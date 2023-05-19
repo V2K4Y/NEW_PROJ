@@ -272,11 +272,11 @@ function egServiceRemoveMeetingInviteButton() {
 
 function egVideoRecordingHandling() {
     let element = $(".send-video-container__btn");
-    if (element.length == 0){
+    if (element.length == 0) {
         // If the video button is not found try agin after 150 ms
         setTimeout(egVideoRecordingHandling, 150);
     } else {
-        element.click(function(){
+        element.click(function () {
             if (element.find('span').html() == 'Start Video') {
                 let msg_parent = {
                     'if_action': 'start_recording'

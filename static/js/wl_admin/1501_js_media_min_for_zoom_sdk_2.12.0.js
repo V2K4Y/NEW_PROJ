@@ -45,7 +45,7 @@
             return a.d(t, "a", t), t
         }, a.o = function(e, t) {
             return Object.prototype.hasOwnProperty.call(e, t)
-        }, a.p = "", a(a.s = 206)
+        }, a.p = "", a(a.s = 207)
     }([function(e, t) {
         var a = e.exports = {
             version: "2.5.7"
@@ -60,9 +60,9 @@
     }, function(e, t, a) {
         var r = a(3),
             i = a(0),
-            n = a(9),
-            o = a(11),
-            s = a(16),
+            n = a(10),
+            o = a(12),
+            s = a(19),
             u = function(e, t, a) {
                 var d, c, l, h = e & u.F,
                     f = e & u.G,
@@ -96,8 +96,8 @@
         var a = e.exports = "undefined" != typeof window && window.Math == Math ? window : "undefined" != typeof self && self.Math == Math ? self : Function("return this")();
         "number" == typeof __g && (__g = a)
     }, function(e, t, a) {
-        var r = a(62)("wks"),
-            i = a(43),
+        var r = a(64)("wks"),
+            i = a(44),
             n = a(3).Symbol,
             o = "function" == typeof n;
         (e.exports = function(e) {
@@ -109,8 +109,8 @@
         }
     }, function(e, t, a) {
         var r = a(8),
-            i = a(78),
-            n = a(54),
+            i = a(81),
+            n = a(56),
             o = Object.defineProperty;
         t.f = a(7) ? Object.defineProperty : function(e, t, a) {
             if (r(e), t = n(t, !0), r(a), i) try {
@@ -120,7 +120,7 @@
             return "value" in a && (e[t] = a.value), e
         }
     }, function(e, t, a) {
-        e.exports = !a(17)(function() {
+        e.exports = !a(20)(function() {
             return 7 != Object.defineProperty({}, "a", {
                 get: function() {
                     return 7
@@ -134,454 +134,16 @@
             return e
         }
     }, function(e, t, a) {
-        var r = a(30);
-        e.exports = function(e, t, a) {
-            if (r(e), void 0 === t) return e;
-            switch (a) {
-                case 1:
-                    return function(a) {
-                        return e.call(t, a)
-                    };
-                case 2:
-                    return function(a, r) {
-                        return e.call(t, a, r)
-                    };
-                case 3:
-                    return function(a, r, i) {
-                        return e.call(t, a, r, i)
-                    }
-            }
-            return function() {
-                return e.apply(t, arguments)
-            }
-        }
-    }, function(e, t, a) {
-        e.exports = a(141)
-    }, function(e, t, a) {
-        var r = a(6),
-            i = a(29);
-        e.exports = a(7) ? function(e, t, a) {
-            return r.f(e, t, i(1, a))
-        } : function(e, t, a) {
-            return e[t] = a, e
-        }
-    }, function(e, t, a) {
-        e.exports = a(136)
-    }, function(e, t, a) {
-        var r = a(10);
-
-        function i(e, t, a, i, n, o, s) {
-            try {
-                var u = e[o](s),
-                    d = u.value
-            } catch (e) {
-                return void a(e)
-            }
-            u.done ? t(d) : r.resolve(d).then(i, n)
-        }
-        e.exports = function(e) {
-            return function() {
-                var t = this,
-                    a = arguments;
-                return new r(function(r, n) {
-                    var o = e.apply(t, a);
-
-                    function s(e) {
-                        i(o, r, n, s, u, "next", e)
-                    }
-
-                    function u(e) {
-                        i(o, r, n, s, u, "throw", e)
-                    }
-                    s(void 0)
-                })
-            }
-        }
-    }, function(e, t, a) {
-        var r = a(77),
-            i = a(57);
-        e.exports = function(e) {
-            if (e && e.__esModule) return e;
-            var t = {};
-            if (null != e)
-                for (var a in e)
-                    if (Object.prototype.hasOwnProperty.call(e, a)) {
-                        var n = i && r ? r(e, a) : {};
-                        n.get || n.set ? i(t, a, n) : t[a] = e[a]
-                    } return t.default = e, t
-        }
-    }, function(e, t, a) {
-        var r = a(51),
-            i = a(52);
-        e.exports = function(e) {
-            return r(i(e))
-        }
-    }, function(e, t) {
-        var a = {}.hasOwnProperty;
-        e.exports = function(e, t) {
-            return a.call(e, t)
-        }
-    }, function(e, t) {
-        e.exports = function(e) {
-            try {
-                return !!e()
-            } catch (e) {
-                return !0
-            }
-        }
-    }, function(e, t, a) {
-        "use strict";
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.Audio_Dec_WebSocket_OK = t.Audio_Dec_Handle_OK = t.Audio_Dec_WASM_OK = t.PREVIEW_INIT_AUDIO_DECODE_SUCCESS = t.PREVIEW_INIT_VIDEO_DECODE_SUCCESS = t.FIRST_VIDEO_FRAME = t.AUDIO_BRIDGE_CAN_SEND_DATA = t.AUDIO_BRIDGE_FIRST_RECV_DATA = t.NOTIFY_SDK_JOIN_RWG_SUCCESS = t.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK = t.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK = t.NEW_ACTIVE_SPEAKER_SSRC = t.CHANGE_HID_ENABLE = t.SWITCH_SHARING_TYPE = t.ENABLE_VIDEO_OBSERVER = t.VB_MODEL_PRELOADING_OK = t.VB_MODEL_PRELOADING_10S = t.VB_MODEL_PRELOADING_3S = t.SWITCH_MASK_AND_VB = t.START_VIDEO_STREAM_IN_VB_SETTING_SUCCESS = t.STOP_VIDEO_VB_SETTING = t.UPDATE_VIDEO_VB_BG_IMAGE = t.START_VIDEO_VB_SETTING = t.SWITCH_WATER_MARK_FLAG = t.ENABLE_BROADCAST_TO_BO = t.ENABLE_SHARE_TO_BO = t.BUILD_MA_CHANNEL_IN_BO = t.BUILD_MS_CHANNEL_IN_BO = t.SHARING_REMOVE_REV_CHANNEL_TYPE = t.SHARING_ADD_REV_CHANNEL_TYPE = t.UPDATE_MEDIA_PARAMS = t.USER_NODE_LIST_IN_MAIN_SESSION = t.WEBGL_LOST_REPLACE_CANVAS = t.MIRROR_MY_VIDEO = t.SET_DESKTOP_VOLUME = t.LEAVE_DESKTOP_AUDIO = t.JOIN_DESKTOP_AUDIO = t.VIDEO_ENABLE_ENCODE_HW = t.VIDEO_ENABLE_DECODE_HW = t.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS = t.FINISH_MASK_SETTING = t.UPDATE_MASK_INFO = t.UPDATE_BG_IMAGE = t.VIDEO_MASK_SETTING = t.AUDIO_INTERPRETATION_ENABLE = t.AUDIO_INTERPRETATION_LIST_INFO = t.AUDIO_INTERPRETATION_SELECT_LANGUAGE = t.AUIOD_INTERPRETATION_MUTE = t.AUDIO_CC_SELECT_LANGUAGE = t.MOVE_PTZ_CAMERA = t.UPDATE_MASK_CANVAS_SIZE = t.USER_NODE_AUDIO_STATUS_LIST = t.SET_OTHER_AUDIO_VOLUME_LEVEL = t.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE = t.ZOOM_RENDER = t.CLEAR_CANVAS = t.UPDATE_CANVAS_SIZE = t.PAUSE_OR_RESUME_AUDIO_DECODE = t.UPDATE_SHARING_DECODE_PARAM = t.USER_NODE_LIST = t.AES_GCM_IV_VALUE = t.RESEND_REMOTE_CONTROL_POSITION_PDU = t.COMMAND_SOCKET_MESSAGE_NOTIFY = t.CHANGE_CURRENT_SHARING_ACTIVE_SSRC = t.SWITCH_CANVAS_FOR_SHARING_CAPTURE = t.CHECK_CHROME_SHARING_EXTENSION = t.RESUME_DESKTOP_SHARING = t.PAUSE_DESKTOP_SHARING = t.STOP_DESKTOP_SHARING = t.START_DESKTOP_SHARING = t.UPDATE_SUBSCRIBE_VIDEO = t.CANCEL_REMOTE_CONTROL = t.UPDATE_REMOTE_CONTROL_PROPERTIES = t.START_REMOTE_CONTROL = t.SWITCH_CANVAS_FOR_VIDEO_CAPTURE = t.STOP_SHARING = t.START_SHARING = t.JOIN_COMPUTER_AUDIO = t.LEAVE_COMPUTER_AUDIO = t.REMOVE_RENDER_AUDIO = t.WEBRTC_RESTART = t.CHANGE_AUDIO_MIC = t.END_MEDIA = t.MEETING_FAIL_OVER = t.LEAVE_MEETING = t.REMOVE_AUDIO_CAPTURE = t.CHANGE_CURRENT_ACTIVE_SSRC = t.CHANGE_VIDEO_CAPTURE_DEVICE = t.CHANGE_AUDIO_SPEAKER = t.CHANGE_VIDEO_RESOLUTION = t.CHANGE_FRAME_RATE = t.MUTE_AUDIO = t.UNMUTE_AUDIO = t.STOP_RENDER_AUDIO = t.ADD_RENDER_AUDIO = t.STOP_CAPTURE_VIDEO = t.START_CAPTURE_VIDEO = t.STOP_RENDER_VIDEO = t.ADD_RENDER_VIDEO = t.START_MEDIA = void 0, t.HID_STATUS_OFF_HOOK = t.HID_STATUS_MUTE = t.LEAVE_DESKTOP_AUDIO_COMPLETE = t.LEAVE_COMPUTER_AUDIO_COMPLETE = t.JOIN_DESKTOP_AUDIO_COMPLETE = t.JOIN_COMPUTER_AUDIO_COMPLETE = t.FIRST_IOS_FRAME = t.SHARING_DESKTOP_STREAM_HAVE_AUDIO = t.WCL_SIP_CREATE_SUCCESS = t.AES_GCM_IV_RESPONSE = t.SEND_MESSAGE_TO_RWG = t.REQUEST_AUDIO_BRIDGE_TOKEN = t.SHARING_DECODE_MAX_SIZE = t.CHECK_CHROME_SHARING_EXTENSION_RESPONSE = t.DESKTOP_SHARING_CAPTURE_SUCCESS = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = t.MONITOR_LOG = t.REMOTE_CONTROL_COPIED_TEXT_NOTIFY = t.CANCEL_REMOTE_CONTROL_SUCCESS = t.START_REMOTE_CONTROL_SUCCESS = t.STOP_VIDEO_CAPTURE_SUCCESS = t.START_VIDEO_CAPTURE_SUCCESS = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = t.VIDEO_DECODE_MAX_SIZE = t.SHARING_MORE_INFO = t.SHARING_PARA = t.SHARING_DATA = t.SHARING_DEC_THREAD_OK = t.CURRENT_VIDEO_RESOLUTION = t.USER_GRANT_CAPTURE_AUDIO = t.INIT_SUCCESS_SHARING = t.INIT_SUCCESS_AUDIO = t.INIT_SUCCESS_VIDEO = t.INIT_SUCCESS = t.WEBGL_CONTEXT_CREATE_FAILED = t.MULTIVIEW_WEBGL_CONTEXT_LOST = t.Video_Enc_WebSocket_FAILED = t.Sharing_Dec_WebSocket_FAILED = t.Sharing_Handle_FAILED = t.Audio_Mute = t.Sharing_Dec_WASM_FAILED = t.Video_Enc_Handle_FAILED = t.Video_Enc_WASM_FAILED = t.Video_Dec_WebSocket_FAILED = t.Video_Dec_Handle_FAILED = t.Video_Dec_WASM_FAILED = t.Audio_Enc_Handle_FAILED = t.Audio_Enc_WASM_FAILED = t.Audio_Dec_WebSocket_FAILED = t.Audio_Dec_Handle_FAILED = t.Audio_Dec_WASM_FAILED = t.HARDWARE_VIDEO_INFO_LOG = t.CURRENT_SSRC_TIME = t.AES_GCM_IV_CALLBACK_FROM_WASM = t.AES_GCM_IV_TO_WASM = t.SHARING_GET_IMAGE_DATA_WRONG = t.SHARING_RENDER_MONITOR_LOG = t.Sharing_Width_And_Height_Info = t.VIDEO_RENDER_MONITOR_LOG = t.VIDEO_RESOLUTION_UPDATE = t.AUDIO_PREVIEW_ASN = t.AUDIO_MONITOR_LOG = t.WASMPTR = t.THREAD_ENCODE_BUFFER = t.AUDIO_ENCODED_DATA = t.VIDEO_DATA_DROP_RATIO = t.VIDEO_DROP_RATIO_FROM_WCL = t.VIDEO_ENCODED_DATA = t.SHARING_DECODE_MESSAGE = t.MOUSE_DATA_VIDEO_MODE = t.SHARING_DATA_VIDEO_MODE = t.WCL_TROUBLESHOOTING_INFO = t.DELTA_S = t.DELTA_C = t.DELTA_D = t.APP_TROUBLESHOOTING_INFO = t.DOWNLOAD_WASM_FROM_MAIN_THREAD = t.Video_Encode_Preview_OK = t.Audio_Encode_Preview_OK = t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = t.SHARING_DECODE_MONITOR_MESSAGE = t.MONITOR_MESSAGE = t.Video_Capture_Tick = t.Video_Enc_WebSocket_OK = t.DECODE_MESSAGE = t.Sharing_Data = t.Sharing_Handle_OK = t.Sharing_Dec_WebSocket_OK = t.AUDIO_DELAY = t.Sharing_Dec_PICTURE = t.Sharing_Dec_WASM_OK = t.Video_Enc_Handle_OK = t.Video_Enc_WASM_OK = t.Video_Dec_WebSocket_OK = t.Video_Dec_Handle_OK = t.Video_Dec_WASM_OK = t.Audio_Enc_Handle_OK = t.Audio_Enc_WASM_OK = void 0, t.DESTORY_REUSE_STREAM = t.PRESET_MEDIA_CONSTRAINTS = t.ENABLE_REUSE_STREAM = t.CURRENT_DECODE_VIDEO_FPS = t.CURRENT_DECODE_VIDEO_QUALITY = t.sdkIvTypeKeyEnum = t.NETWORK_QUALITY_CHANGE = t.VIDEOSHARE_QOS_DATA = t.VIDEO_QOS_DATA = t.AUDIO_QOS_DATA = t.RWG_WCL_PDU_QOS_DATA_VIDEO = t.RWG_WCL_PDU_QOS_DATA = t.DATA_DIRECTION_FROM_SEND = t.DATA_DIRECTION_FROM_RECEIVE = t.HAVE_WATERMARK = t.HAVE_NO_WATERMARK = t.SET_INTERVAL_MODE = t.RQUEST_ANIMATION_MODE = t.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE = t.CURRENT_ENCODED_TYPE = t.CONNECT_WEBSOCKET_CLOSE = t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = t.CONNECT_WEBTRANSPORT_CLOSE = t.CONNECT_WEBTRANSPORT_OK = t.MEDIA_VIDEO_REPORT_RTT = t.MEDIA_VIDEO_REPORT_DROP_RATIO = t.FIRST_SHARING_FRAME_FOR_MOBILE = t.UNSUPPORTED_VIDEO_FORMAT = t.UNSUPPORTED_SHARING_FORMAT = t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURER_RESOLUTION_CHANGE = t.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC = t.SHARING_FIRST_DECODE_FRAME_RECEIVED = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER = t.PUBSUB_EVT = t.WS_CONF_END_INDICATION = t.WS_CONF_AB_TOKEN_RES = t.WS_CONF_AB_TOKEN_REQ = t.EVT_TYPE_WS_VIDEO_DATACHANNEL_ANSWER = t.ZOOM_CONNECTION_REMOVE_UDP_EVT = t.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT = t.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT = t.ZOOM_CONNECTION_VIDEO_OFFER_EVT = t.VIDEO_ENCODE_DATA_FROM_WORKER = t.AUDIO_DATA_FROM_WORKER = t.VIDEO_DATA_FROM_WORKER = t.SHARING_PARAM_INFO_FROM_SOCKET = t.AUDIO_ILLEGAL = t.AUDIO_REMOVE = t.AUDIO_START = t.AUDIO_STOP = t.NOTIFY_UI_FAILOVER = t.VIDEO_VB_SETTING_PARA_ERROR = t.MASK_SETTING_PARA_ERROR = t.WEBGL_LOST_IN_MULTI_VIEW = t.WCL_SIP_REJECT_INVITE = t.WCL_AUDIO_BRIDGE_RECONNECT_END = t.WCL_AUDIO_BRIDGE_RECONNECT_START = t.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO = t.WCL_SIP_WEBSOCKET_CONNECT_ERROR = t.WCL_SIP_WEBSOCKET_DISCONNECTED = t.WCL_SIP_HUNGUP_FAILED = t.AUDIO_AUTO_PLAY_FAILED = t.AUDIO_CLIPPING = t.DESKTOP_SHARING_SYSTEM_ERROR = t.AUDIO_SPEAKER_SET_ERROR = t.DESKTOP_SHARING_ERROR = t.DESKTOP_SHARING_TIME_OUT = t.DESKTOP_SHARING_PERMISSION_DENIED = t.DESKTOP_SHARING_CHROME_EXTENSION_UNINSTALLED = t.USER_CANCEL_PERMISSION_REQUEST = t.USER_STOP_DESKTOP_SHARING = t.REMOTE_CONTROL_PASTE_TEXT_LENGTH_OVERFLOW = t.CANCEL_REMOTE_CONTROL_FAILED = t.START_REMOTE_CONTROL_FAILED = t.STOP_VIDEO_CAPTURE_FAILED = t.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS = t.USER_FORBIDDED_CAPTURE_VIDEO = t.AUDIO_CTX_SAMPLERATE = t.AUDIO_ZERO_DATA = t.SHARING_DEC_THREAD_FAILED = t.VIDEO_WEBSOCKET_BROKEN = t.AUDIO_WEBSOCKET_BROKEN = t.USER_FORBIDDED_CAPTURE_AUDIO = t.INIT_FAILED_SHARING = t.INIT_FAILED_AUDIO = t.INIT_FAILED_VIDEO = t.INIT_FAILED = void 0;
-        t.START_MEDIA = 0;
-        t.ADD_RENDER_VIDEO = 1;
-        t.STOP_RENDER_VIDEO = 2;
-        t.START_CAPTURE_VIDEO = 3;
-        t.STOP_CAPTURE_VIDEO = 4;
-        t.ADD_RENDER_AUDIO = 5;
-        t.STOP_RENDER_AUDIO = 6;
-        t.UNMUTE_AUDIO = 7;
-        t.MUTE_AUDIO = 8;
-        t.CHANGE_FRAME_RATE = 9;
-        t.CHANGE_VIDEO_RESOLUTION = 10;
-        t.CHANGE_AUDIO_SPEAKER = 11;
-        t.CHANGE_VIDEO_CAPTURE_DEVICE = 12;
-        t.CHANGE_CURRENT_ACTIVE_SSRC = 13;
-        t.REMOVE_AUDIO_CAPTURE = 14;
-        t.LEAVE_MEETING = 15;
-        t.MEETING_FAIL_OVER = 16;
-        t.END_MEDIA = 17;
-        t.CHANGE_AUDIO_MIC = 18;
-        t.WEBRTC_RESTART = 19;
-        t.REMOVE_RENDER_AUDIO = 20;
-        t.LEAVE_COMPUTER_AUDIO = 21;
-        t.JOIN_COMPUTER_AUDIO = 22;
-        t.START_SHARING = 23;
-        t.STOP_SHARING = 24;
-        t.SWITCH_CANVAS_FOR_VIDEO_CAPTURE = 25;
-        t.START_REMOTE_CONTROL = 26;
-        t.UPDATE_REMOTE_CONTROL_PROPERTIES = 27;
-        t.CANCEL_REMOTE_CONTROL = 28;
-        t.UPDATE_SUBSCRIBE_VIDEO = 29;
-        t.START_DESKTOP_SHARING = 30;
-        t.STOP_DESKTOP_SHARING = 31;
-        t.PAUSE_DESKTOP_SHARING = 32;
-        t.RESUME_DESKTOP_SHARING = 33;
-        t.CHECK_CHROME_SHARING_EXTENSION = 34;
-        t.SWITCH_CANVAS_FOR_SHARING_CAPTURE = 35;
-        t.CHANGE_CURRENT_SHARING_ACTIVE_SSRC = 36;
-        t.COMMAND_SOCKET_MESSAGE_NOTIFY = 40;
-        t.RESEND_REMOTE_CONTROL_POSITION_PDU = 41;
-        t.AES_GCM_IV_VALUE = 42;
-        t.USER_NODE_LIST = 43;
-        t.UPDATE_SHARING_DECODE_PARAM = 44;
-        t.PAUSE_OR_RESUME_AUDIO_DECODE = 45;
-        t.UPDATE_CANVAS_SIZE = 46;
-        t.CLEAR_CANVAS = 47;
-        t.ZOOM_RENDER = 48;
-        t.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE = 49;
-        t.SET_OTHER_AUDIO_VOLUME_LEVEL = 50;
-        t.USER_NODE_AUDIO_STATUS_LIST = 51;
-        t.UPDATE_MASK_CANVAS_SIZE = 52;
-        t.MOVE_PTZ_CAMERA = 53;
-        t.AUDIO_CC_SELECT_LANGUAGE = 57;
-        t.AUIOD_INTERPRETATION_MUTE = 58;
-        t.AUDIO_INTERPRETATION_SELECT_LANGUAGE = 59;
-        t.AUDIO_INTERPRETATION_LIST_INFO = 60;
-        t.AUDIO_INTERPRETATION_ENABLE = 61;
-        t.VIDEO_MASK_SETTING = 62;
-        t.UPDATE_BG_IMAGE = 63;
-        t.UPDATE_MASK_INFO = 64;
-        t.FINISH_MASK_SETTING = 65;
-        t.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS = 66;
-        t.VIDEO_ENABLE_DECODE_HW = 70;
-        t.VIDEO_ENABLE_ENCODE_HW = 71;
-        t.JOIN_DESKTOP_AUDIO = 72;
-        t.LEAVE_DESKTOP_AUDIO = 73;
-        t.SET_DESKTOP_VOLUME = 74;
-        t.MIRROR_MY_VIDEO = 75;
-        t.WEBGL_LOST_REPLACE_CANVAS = 77;
-        t.USER_NODE_LIST_IN_MAIN_SESSION = 80;
-        t.UPDATE_MEDIA_PARAMS = 81;
-        t.SHARING_ADD_REV_CHANNEL_TYPE = 82;
-        t.SHARING_REMOVE_REV_CHANNEL_TYPE = 83;
-        t.BUILD_MS_CHANNEL_IN_BO = 84;
-        t.BUILD_MA_CHANNEL_IN_BO = 85;
-        t.ENABLE_SHARE_TO_BO = 86;
-        t.ENABLE_BROADCAST_TO_BO = 87;
-        t.SWITCH_WATER_MARK_FLAG = 90;
-        t.START_VIDEO_VB_SETTING = 91;
-        t.UPDATE_VIDEO_VB_BG_IMAGE = 92;
-        t.STOP_VIDEO_VB_SETTING = 93;
-        t.START_VIDEO_STREAM_IN_VB_SETTING_SUCCESS = 94;
-        t.SWITCH_MASK_AND_VB = 95;
-        t.VB_MODEL_PRELOADING_3S = 96;
-        t.VB_MODEL_PRELOADING_10S = 97;
-        t.VB_MODEL_PRELOADING_OK = 98;
-        t.ENABLE_VIDEO_OBSERVER = 99;
-        t.SWITCH_SHARING_TYPE = 101;
-        t.CHANGE_HID_ENABLE = 100;
-        t.NEW_ACTIVE_SPEAKER_SSRC = 110;
-        t.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK = 111;
-        t.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK = 112;
-        t.NOTIFY_SDK_JOIN_RWG_SUCCESS = 113;
-        t.AUDIO_BRIDGE_FIRST_RECV_DATA = 114;
-        t.AUDIO_BRIDGE_CAN_SEND_DATA = 115;
-        t.FIRST_VIDEO_FRAME = 116;
-        t.PREVIEW_INIT_VIDEO_DECODE_SUCCESS = 117;
-        t.PREVIEW_INIT_AUDIO_DECODE_SUCCESS = 118;
-        t.Audio_Dec_WASM_OK = 1;
-        t.Audio_Dec_Handle_OK = 2;
-        t.Audio_Dec_WebSocket_OK = 3;
-        t.Audio_Enc_WASM_OK = 4;
-        t.Audio_Enc_Handle_OK = 5;
-        t.Video_Dec_WASM_OK = 7;
-        t.Video_Dec_Handle_OK = 8;
-        t.Video_Dec_WebSocket_OK = 9;
-        t.Video_Enc_WASM_OK = 10;
-        t.Video_Enc_Handle_OK = 11;
-        t.Sharing_Dec_WASM_OK = 12;
-        t.Sharing_Dec_PICTURE = 13;
-        t.AUDIO_DELAY = 14;
-        t.Sharing_Dec_WebSocket_OK = 15;
-        t.Sharing_Handle_OK = 16;
-        t.Sharing_Data = 17;
-        t.DECODE_MESSAGE = 18;
-        t.Video_Enc_WebSocket_OK = 19;
-        t.Video_Capture_Tick = 20;
-        t.MONITOR_MESSAGE = 21;
-        t.SHARING_DECODE_MONITOR_MESSAGE = 3021;
-        t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = 22;
-        t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = 23;
-        t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = 24;
-        t.Audio_Encode_Preview_OK = 26;
-        t.Video_Encode_Preview_OK = 27;
-        t.DOWNLOAD_WASM_FROM_MAIN_THREAD = 30;
-        t.APP_TROUBLESHOOTING_INFO = 31;
-        t.DELTA_D = 32;
-        t.DELTA_C = 33;
-        t.DELTA_S = 34;
-        t.WCL_TROUBLESHOOTING_INFO = 35;
-        t.SHARING_DATA_VIDEO_MODE = 36;
-        t.MOUSE_DATA_VIDEO_MODE = 37;
-        t.SHARING_DECODE_MESSAGE = 38;
-        t.VIDEO_ENCODED_DATA = 39;
-        t.VIDEO_DROP_RATIO_FROM_WCL = 40;
-        t.VIDEO_DATA_DROP_RATIO = 41;
-        t.AUDIO_ENCODED_DATA = 42;
-        t.THREAD_ENCODE_BUFFER = 46;
-        t.WASMPTR = 47;
-        t.AUDIO_MONITOR_LOG = 48;
-        t.AUDIO_PREVIEW_ASN = 49;
-        t.VIDEO_RESOLUTION_UPDATE = 50;
-        t.VIDEO_RENDER_MONITOR_LOG = 51;
-        t.Sharing_Width_And_Height_Info = 52;
-        t.SHARING_RENDER_MONITOR_LOG = 53;
-        t.SHARING_GET_IMAGE_DATA_WRONG = 54;
-        t.AES_GCM_IV_TO_WASM = 55;
-        t.AES_GCM_IV_CALLBACK_FROM_WASM = 56;
-        t.CURRENT_SSRC_TIME = 57;
-        t.HARDWARE_VIDEO_INFO_LOG = 58;
-        t.Audio_Dec_WASM_FAILED = -1;
-        t.Audio_Dec_Handle_FAILED = -2;
-        t.Audio_Dec_WebSocket_FAILED = -3;
-        t.Audio_Enc_WASM_FAILED = -4;
-        t.Audio_Enc_Handle_FAILED = -5;
-        t.Video_Dec_WASM_FAILED = -7;
-        t.Video_Dec_Handle_FAILED = -8;
-        t.Video_Dec_WebSocket_FAILED = -9;
-        t.Video_Enc_WASM_FAILED = -10;
-        t.Video_Enc_Handle_FAILED = -11;
-        t.Sharing_Dec_WASM_FAILED = -12;
-        t.Audio_Mute = -13;
-        t.Sharing_Handle_FAILED = -14;
-        t.Sharing_Dec_WebSocket_FAILED = -15;
-        t.Video_Enc_WebSocket_FAILED = -16;
-        t.MULTIVIEW_WEBGL_CONTEXT_LOST = -26;
-        t.WEBGL_CONTEXT_CREATE_FAILED = -27;
-        t.INIT_SUCCESS = 1;
-        t.INIT_SUCCESS_VIDEO = 1.1;
-        t.INIT_SUCCESS_AUDIO = 1.2;
-        t.INIT_SUCCESS_SHARING = 1.3;
-        t.USER_GRANT_CAPTURE_AUDIO = 2;
-        t.CURRENT_VIDEO_RESOLUTION = 3;
-        t.SHARING_DEC_THREAD_OK = 4;
-        t.SHARING_DATA = 5;
-        t.SHARING_PARA = 6;
-        t.SHARING_MORE_INFO = 6.1;
-        t.VIDEO_DECODE_MAX_SIZE = 7;
-        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = 8;
-        t.START_VIDEO_CAPTURE_SUCCESS = 9;
-        t.STOP_VIDEO_CAPTURE_SUCCESS = 10;
-        t.START_REMOTE_CONTROL_SUCCESS = 11;
-        t.CANCEL_REMOTE_CONTROL_SUCCESS = 12;
-        t.REMOTE_CONTROL_COPIED_TEXT_NOTIFY = 13;
-        t.MONITOR_LOG = 14;
-        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = 15;
-        t.DESKTOP_SHARING_CAPTURE_SUCCESS = 16;
-        t.CHECK_CHROME_SHARING_EXTENSION_RESPONSE = 17;
-        t.SHARING_DECODE_MAX_SIZE = 18;
-        t.REQUEST_AUDIO_BRIDGE_TOKEN = 19;
-        t.SEND_MESSAGE_TO_RWG = 20;
-        t.AES_GCM_IV_RESPONSE = 21;
-        t.WCL_SIP_CREATE_SUCCESS = 22;
-        t.SHARING_DESKTOP_STREAM_HAVE_AUDIO = 23;
-        t.FIRST_IOS_FRAME = 24;
-        t.JOIN_COMPUTER_AUDIO_COMPLETE = 24;
-        t.JOIN_DESKTOP_AUDIO_COMPLETE = 25;
-        t.LEAVE_COMPUTER_AUDIO_COMPLETE = 26;
-        t.LEAVE_DESKTOP_AUDIO_COMPLETE = 27;
-        t.HID_STATUS_MUTE = 28;
-        t.HID_STATUS_OFF_HOOK = 29;
-        t.INIT_FAILED = -1;
-        t.INIT_FAILED_VIDEO = -1.1;
-        t.INIT_FAILED_AUDIO = -1.2;
-        t.INIT_FAILED_SHARING = -1.3;
-        t.USER_FORBIDDED_CAPTURE_AUDIO = -2;
-        t.AUDIO_WEBSOCKET_BROKEN = -3;
-        t.VIDEO_WEBSOCKET_BROKEN = -4;
-        t.SHARING_DEC_THREAD_FAILED = -5;
-        t.AUDIO_ZERO_DATA = -6;
-        t.AUDIO_CTX_SAMPLERATE = -7;
-        t.USER_FORBIDDED_CAPTURE_VIDEO = -8;
-        t.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS = -9;
-        t.STOP_VIDEO_CAPTURE_FAILED = -10;
-        t.START_REMOTE_CONTROL_FAILED = -11;
-        t.CANCEL_REMOTE_CONTROL_FAILED = -12;
-        t.REMOTE_CONTROL_PASTE_TEXT_LENGTH_OVERFLOW = -14;
-        t.USER_STOP_DESKTOP_SHARING = -15;
-        t.USER_CANCEL_PERMISSION_REQUEST = -16;
-        t.DESKTOP_SHARING_CHROME_EXTENSION_UNINSTALLED = -17;
-        t.DESKTOP_SHARING_PERMISSION_DENIED = -18;
-        t.DESKTOP_SHARING_TIME_OUT = -19;
-        t.DESKTOP_SHARING_ERROR = -20;
-        t.AUDIO_SPEAKER_SET_ERROR = -21;
-        t.DESKTOP_SHARING_SYSTEM_ERROR = -22;
-        t.AUDIO_CLIPPING = -23;
-        t.AUDIO_AUTO_PLAY_FAILED = -24;
-        t.WCL_SIP_HUNGUP_FAILED = -25;
-        t.WCL_SIP_WEBSOCKET_DISCONNECTED = -26;
-        t.WCL_SIP_WEBSOCKET_CONNECT_ERROR = -28;
-        t.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO = -27;
-        t.WCL_AUDIO_BRIDGE_RECONNECT_START = -29;
-        t.WCL_AUDIO_BRIDGE_RECONNECT_END = -31;
-        t.WCL_SIP_REJECT_INVITE = -30;
-        t.WEBGL_LOST_IN_MULTI_VIEW = -32;
-        t.MASK_SETTING_PARA_ERROR = -33;
-        t.VIDEO_VB_SETTING_PARA_ERROR = -34;
-        t.NOTIFY_UI_FAILOVER = -35;
-        t.AUDIO_STOP = 0;
-        t.AUDIO_START = 1;
-        t.AUDIO_REMOVE = 2;
-        t.AUDIO_ILLEGAL = -1;
-        t.SHARING_PARAM_INFO_FROM_SOCKET = "SHARING_PARAM_INFO_FROM_SOCKET";
-        t.VIDEO_DATA_FROM_WORKER = "VIDEO_DATA_FROM_WORKER";
-        t.AUDIO_DATA_FROM_WORKER = "AUDIO_DATA_FROM_WORKER";
-        t.VIDEO_ENCODE_DATA_FROM_WORKER = "VIDEO_ENCODE_DATA_FROM_WORKER";
-        t.ZOOM_CONNECTION_VIDEO_OFFER_EVT = 24321;
-        t.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT = 24322;
-        t.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT = 24322;
-        t.ZOOM_CONNECTION_REMOVE_UDP_EVT = 24323;
-        t.EVT_TYPE_WS_VIDEO_DATACHANNEL_ANSWER = 24322;
-        t.WS_CONF_AB_TOKEN_REQ = 4300;
-        t.WS_CONF_AB_TOKEN_RES = 4299;
-        t.WS_CONF_END_INDICATION = 7939;
-        t.PUBSUB_EVT = {
-            ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT: "ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT",
-            ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT: "ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT",
-            END_MEDIA: "END_MEDIA",
-            DESTROY: "DESTROY",
-            VIDEO_DATACHANNEL_SPEED: "VIDEO_DATACHANNEL_SPEED",
-            DC_COMING_MESSAGE: "DC_COMING_MESSAGE",
-            AUDIO_BRIDGE_WS_TOKEN: "AUDIO_BRIDGE_WS_TOKEN"
-        };
-        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER = 67;
-        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER = 68;
-        t.SHARING_FIRST_DECODE_FRAME_RECEIVED = 69;
-        t.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC = 70;
-        t.VIDEO_CAPTURER_RESOLUTION_CHANGE = 71;
-        t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = 72;
-        t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = 73;
-        t.UNSUPPORTED_SHARING_FORMAT = 75;
-        t.UNSUPPORTED_VIDEO_FORMAT = 76;
-        t.FIRST_SHARING_FRAME_FOR_MOBILE = 78;
-        t.MEDIA_VIDEO_REPORT_DROP_RATIO = 100;
-        t.MEDIA_VIDEO_REPORT_RTT = 101;
-        t.CONNECT_WEBTRANSPORT_OK = 105;
-        t.CONNECT_WEBTRANSPORT_CLOSE = 106;
-        t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = 107;
-        t.CONNECT_WEBSOCKET_CLOSE = 108;
-        t.CURRENT_ENCODED_TYPE = 109;
-        t.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE = 110;
-        t.RQUEST_ANIMATION_MODE = 0;
-        t.SET_INTERVAL_MODE = 1;
-        t.HAVE_NO_WATERMARK = !1;
-        t.HAVE_WATERMARK = !0;
-        t.DATA_DIRECTION_FROM_RECEIVE = 0;
-        t.DATA_DIRECTION_FROM_SEND = 1;
-        t.RWG_WCL_PDU_QOS_DATA = 108;
-        t.RWG_WCL_PDU_QOS_DATA_VIDEO = 104;
-        t.AUDIO_QOS_DATA = "AUDIO_QOS_DATA";
-        t.VIDEO_QOS_DATA = "VIDEO_QOS_DATA";
-        t.VIDEOSHARE_QOS_DATA = "VIDEOSHARE_QOS_DATA";
-        t.NETWORK_QUALITY_CHANGE = "NETWORK_QUALITY_CHANGE";
-        t.sdkIvTypeKeyEnum = {
-            VIDEO_ENCODE: "0",
-            VIDEO_DECODE: "1",
-            AUDIO_ENCODE: "2",
-            AUDIO_DECODE: "3",
-            SHARING_ENCODE: "4",
-            SHARING_DECODE: "5"
-        };
-        t.CURRENT_DECODE_VIDEO_QUALITY = 66.5;
-        t.CURRENT_DECODE_VIDEO_FPS = 66.6;
-        t.ENABLE_REUSE_STREAM = "ENABLE_REUSE_STREAM";
-        t.PRESET_MEDIA_CONSTRAINTS = "PRESET_MEDIA_CONSTRAINTS";
-        t.DESTORY_REUSE_STREAM = "DESTORY_REUSE_STREAM"
-    }, function(e, t, a) {
         "use strict";
         var r = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var i = r(a(58)),
-            n = r(a(47)),
-            o = "object" === ("undefined" == typeof localStorage ? "undefined" : (0, n.default)(localStorage)) && localStorage.__islogdebug,
-            s = function(e, t) {
-                function a() {
-                    var e = [];
-                    return e.push.apply(e, arguments), 0, e
-                }!0 === t && (o = !0);
-                var r = function() {
-                    var t;
-                    o && (t = console).log.apply(t, [e].concat((0, i.default)(a(arguments))))
-                };
-                return ["log", "info", "warn", "error"].forEach(function(t) {
-                    r[t] = function() {
-                        var r;
-                        o && (r = console)[t].apply(r, [e].concat((0, i.default)(a(arguments))))
-                    }
-                }), r.isEnable = function() {
-                    return o
-                }, r
-            };
-        s.isEnable = function() {
-            return o
-        };
-        var u = s;
-        t.default = u
-    }, function(e, t, a) {
-        "use strict";
-        var r = a(1);
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.default = void 0;
-        var i = r(a(74)),
-            n = r(a(27)),
+        var i = r(a(76)),
+            n = r(a(29)),
             o = a(175),
-            s = r(a(19)),
-            u = a(37),
+            s = r(a(22)),
+            u = a(38),
             d = (0, s.default)("sdk.variables");
 
         function c() {}
@@ -670,19 +232,481 @@
                 }
             } else this.queueMessageToRwg(e, t)
         }, c.prototype.reinit = function() {
-            this.SPECIAL_ID = 0, this._Notify_APPUI = null, this.localAudioDecMGR = null, this.localVideoDecMGR = null, this.localAudioEncMGR = null, this.localVideoEncMGR = null, this.localSharingDecMGR = null, this.localMouseDecMGR = null, this.localSharingEncMGR = null, this.localAudioPara = null, this.localVideoPara = null, this.localSharingPara = null, this.Audio_WebSocket_Ip_Address = null, this.Audio_Web_Transport_Ip_Address = null, this.Video_WebSocket_Ip_Address = null, this.Video_Web_Transport_Ip_Address = null, this.Sharing_WebSocket_Ip_Address = null, this.mediaSDKHandle = null, this.audio_pcm_queue = new i.default, this.int16Array = null, this.isInitialFailed = !1, this.isAudioEncodeWASMOK = !1, this.isAudioDecodeWASMOK = !1, this.isVideoEncodeWASMOK = !1, this.isVideoDecodeWASMOK = !1, this.isSharingDecodeWASMOK = !1, this.isSharingEncodeWASMOK = !1, this.audioEncWorkerPath = "", this.audioDecWorkerPath = "", this.videoDecWorkerPath = "", this.videoEncWorkerPath = "", this.sharingDecWorkerPath = "", this.sharingEncWorkerPath = "", this.isAudioEncodePostStart = !1, this.isAudioDecodePostStart = !1, this.isVideoDecodePostStart = !1, this.isVideoEncodePostStart = !1, this.isSharingDecodePostStart = !1, this.isSharingEncodePostStart = !1, this.isAudioEncodeThreadStart = !1, this.isAudioDecodeThreadStart = !1, this.isVideoDecodeThreadStart = !1, this.isSharingDecodeThreadStart = !1, this.isVideoEncodeThreadStart = !1, this.isSharingEncodeThreadStart = !1, this.isAudioPlayWork = !1, this.isVideoPlayWork = !1, this.isSharingPlayWork = !1, this.shareBufferSampleNumb = 30, this.initialSuccessNumb = 0, this.TotalWaitEvent = 0, this.audioPostInterval = null, this.sharedBuffer = null, this.indexDbObject = null, this.audioDelay = 0, this.openIndexFlag = !1, this.audioBufferSize = n.default.browser.isEdge || n.default.browser.isFirefox ? 30 : 15, this.monitorEncodeVideo = null, this.monitorDecodeVideo = null, this.monitorEncodeSharing = null, this.monitorDecodeSharing = null, this.monitorEncodeAudio = null, this.monitorDecodeAudio = null, this.monitorVideoCapture = null, this.monitorVideoReadyCaptureWidth = 0, this.monitorVideoReadyCaptureHeight = 0, this.monitorIntervalHandle = null, this.monitorVideoUserID = null, this.monitorSharingUserID = null, this.monitorSharingEncodeAPPInfo = null, this.monitorVideoDecodeAPPInfo = null, this.monitorVideoEncodeAPPInfo = null, this.monitorCid = null, this.e2eencrypt = !1, this.AudioNode = null, this.CurrentSSRC = 0, this.CurrentSSRCTime = 0, this.videoDecResponseText = null, this.videoEncResponseText = null, this.sharingDecodeResponse = null, this.sharingEncodeResponse = null, this.sharingDecInitInstance = new o.SharingInit(u.WORKER_TYPE.SHARING_DECODE), this.sharingEncInitInstance = new o.SharingInit(u.WORKER_TYPE.SHARING_ENCODE), this.videoDecInitInstance = new o.VideoInit(u.WORKER_TYPE.VIDEO_DECODE), this.videoInitInstance = new o.VideoInit(u.WORKER_TYPE.VIDEO_ENCODE), this.audioDecInitInstance = new o.AudioInit(u.WORKER_TYPE.AUDIO_DECODE), this.audioEncodeInitInstance = new o.AudioInit(u.WORKER_TYPE.AUDIO_ENCODE), this.audioDecodeResponse = null, this.audioEncodeResponse = null, this.ivObj = {}, this.userNodeList = [], this.rwgAgent = null, this.ComputerAudioStatus = u.AudioStatus.ComputerAudio_Null, this.DesktopAudioStatus = u.AudioStatus.DesktopAudio_Null, this.initDB(), this.resourceManager = null, this.vbarraybuffer = null, this.vbbin = null, this.vbjson = null, this.tfjsurl = null, this.videoEncodeInitSuccess = null, this.vbPreloadSuccess = null, this.isPreviewMode = {
+            this.SPECIAL_ID = 0, this._Notify_APPUI = null, this.localAudioDecMGR = null, this.localVideoDecMGR = null, this.localAudioEncMGR = null, this.localVideoEncMGR = null, this.localSharingDecMGR = null, this.localMouseDecMGR = null, this.localSharingEncMGR = null, this.localAudioPara = null, this.localVideoPara = null, this.localSharingPara = null, this.Audio_WebSocket_Ip_Address = null, this.Audio_Web_Transport_Ip_Address = null, this.Video_WebSocket_Ip_Address = null, this.Video_Web_Transport_Ip_Address = null, this.Sharing_WebSocket_Ip_Address = null, this.mediaSDKHandle = null, this.audio_pcm_queue = new i.default, this.int16Array = null, this.isInitialFailed = !1, this.isAudioEncodeWASMOK = !1, this.isAudioDecodeWASMOK = !1, this.isVideoEncodeWASMOK = !1, this.isVideoDecodeWASMOK = !1, this.isSharingDecodeWASMOK = !1, this.isSharingEncodeWASMOK = !1, this.audioEncWorkerPath = "", this.audioDecWorkerPath = "", this.videoDecWorkerPath = "", this.videoEncWorkerPath = "", this.sharingDecWorkerPath = "", this.sharingEncWorkerPath = "", this.isAudioEncodePostStart = !1, this.isAudioDecodePostStart = !1, this.isVideoDecodePostStart = !1, this.isVideoEncodePostStart = !1, this.isSharingDecodePostStart = !1, this.isSharingEncodePostStart = !1, this.isAudioEncodeThreadStart = !1, this.isAudioDecodeThreadStart = !1, this.isVideoDecodeThreadStart = !1, this.isSharingDecodeThreadStart = !1, this.isVideoEncodeThreadStart = !1, this.isSharingEncodeThreadStart = !1, this.isAudioPlayWork = !1, this.isVideoPlayWork = !1, this.isSharingPlayWork = !1, this.shareBufferSampleNumb = 30, this.audioWasmInfo = null, this.audioWasm = null, this.initialSuccessNumb = 0, this.TotalWaitEvent = 0, this.audioPostInterval = null, this.sharedBuffer = null, this.decoderinworklet = null, this.decoderinworkletOP = null, this.chromeWideAEC = null, this.shareSystemAudio = !1, this.indexDbObject = null, this.audioDelay = 0, this.openIndexFlag = !1, this.audioBufferSize = n.default.browser.isEdge || n.default.browser.isFirefox ? 30 : 15, this.monitorEncodeVideo = null, this.monitorDecodeVideo = null, this.monitorEncodeSharing = null, this.monitorDecodeSharing = null, this.monitorEncodeAudio = null, this.monitorDecodeAudio = null, this.monitorVideoCapture = null, this.monitorVideoReadyCaptureWidth = 0, this.monitorVideoReadyCaptureHeight = 0, this.monitorIntervalHandle = null, this.monitorVideoUserID = null, this.monitorSharingUserID = null, this.monitorSharingEncodeAPPInfo = null, this.monitorVideoDecodeAPPInfo = null, this.monitorVideoEncodeAPPInfo = null, this.monitorCid = null, this.e2eencrypt = !1, this.AudioNode = null, this.SharingAudioNode = null, this.CurrentSSRC = 0, this.CurrentSSRCTime = 0, this.videoDecResponseText = null, this.videoEncResponseText = null, this.sharingDecodeResponse = null, this.sharingEncodeResponse = null, this.sharingDecInitInstance = new o.SharingInit(u.WORKER_TYPE.SHARING_DECODE), this.sharingEncInitInstance = new o.SharingInit(u.WORKER_TYPE.SHARING_ENCODE), this.videoDecInitInstance = new o.VideoInit(u.WORKER_TYPE.VIDEO_DECODE), this.videoInitInstance = new o.VideoInit(u.WORKER_TYPE.VIDEO_ENCODE), this.audioDecInitInstance = new o.AudioInit(u.WORKER_TYPE.AUDIO_DECODE), this.audioEncodeInitInstance = new o.AudioInit(u.WORKER_TYPE.AUDIO_ENCODE), this.audioDecodeResponse = null, this.audioEncodeResponse = null, this.ivObj = {}, this.userNodeList = [], this.rwgAgent = null, this.ComputerAudioStatus = u.AudioStatus.ComputerAudio_Null, this.DesktopAudioStatus = u.AudioStatus.DesktopAudio_Null, this.initDB(), this.resourceManager = null, this.vbarraybuffer = null, this.vbbin = null, this.vbjson = null, this.tfjsurl = null, this.interpretationMessage = new i.default, this.workletWasmInitSuccess = !1, this.videoEncodeInitSuccess = null, this.vbPreloadSuccess = null, this.isPreviewMode = {
                 audioEncode: !1,
                 audioDecode: !1,
                 videoEncode: !1,
                 videoDecode: !1
-            }, this.rwgConnectSuccess = !1, this.rwgMessageList = []
+            }, this.rwgConnectSuccess = !1, this.rwgMessageList = [], this.localSsrc = 0
         };
         var l = new c;
         t.default = l
     }, function(e, t, a) {
+        var r = a(32);
+        e.exports = function(e, t, a) {
+            if (r(e), void 0 === t) return e;
+            switch (a) {
+                case 1:
+                    return function(a) {
+                        return e.call(t, a)
+                    };
+                case 2:
+                    return function(a, r) {
+                        return e.call(t, a, r)
+                    };
+                case 3:
+                    return function(a, r, i) {
+                        return e.call(t, a, r, i)
+                    }
+            }
+            return function() {
+                return e.apply(t, arguments)
+            }
+        }
+    }, function(e, t, a) {
+        e.exports = a(143)
+    }, function(e, t, a) {
+        var r = a(6),
+            i = a(31);
+        e.exports = a(7) ? function(e, t, a) {
+            return r.f(e, t, i(1, a))
+        } : function(e, t, a) {
+            return e[t] = a, e
+        }
+    }, function(e, t, a) {
+        e.exports = a(138)
+    }, function(e, t, a) {
+        var r = a(11);
+
+        function i(e, t, a, i, n, o, s) {
+            try {
+                var u = e[o](s),
+                    d = u.value
+            } catch (e) {
+                return void a(e)
+            }
+            u.done ? t(d) : r.resolve(d).then(i, n)
+        }
+        e.exports = function(e) {
+            return function() {
+                var t = this,
+                    a = arguments;
+                return new r(function(r, n) {
+                    var o = e.apply(t, a);
+
+                    function s(e) {
+                        i(o, r, n, s, u, "next", e)
+                    }
+
+                    function u(e) {
+                        i(o, r, n, s, u, "throw", e)
+                    }
+                    s(void 0)
+                })
+            }
+        }
+    }, function(e, t, a) {
+        var r = a(80),
+            i = a(59);
+        e.exports = function(e) {
+            if (e && e.__esModule) return e;
+            var t = {};
+            if (null != e)
+                for (var a in e)
+                    if (Object.prototype.hasOwnProperty.call(e, a)) {
+                        var n = i && r ? r(e, a) : {};
+                        n.get || n.set ? i(t, a, n) : t[a] = e[a]
+                    } return t.default = e, t
+        }
+    }, function(e, t) {
+        e.exports = function(e, t) {
+            if (!(e instanceof t)) throw new TypeError("Cannot call a class as a function")
+        }
+    }, function(e, t, a) {
+        var r = a(59);
+
+        function i(e, t) {
+            for (var a = 0; a < t.length; a++) {
+                var i = t[a];
+                i.enumerable = i.enumerable || !1, i.configurable = !0, "value" in i && (i.writable = !0), r(e, i.key, i)
+            }
+        }
+        e.exports = function(e, t, a) {
+            return t && i(e.prototype, t), a && i(e, a), e
+        }
+    }, function(e, t, a) {
+        var r = a(53),
+            i = a(54);
+        e.exports = function(e) {
+            return r(i(e))
+        }
+    }, function(e, t) {
+        var a = {}.hasOwnProperty;
+        e.exports = function(e, t) {
+            return a.call(e, t)
+        }
+    }, function(e, t) {
+        e.exports = function(e) {
+            try {
+                return !!e()
+            } catch (e) {
+                return !0
+            }
+        }
+    }, function(e, t, a) {
         "use strict";
-        var r = a(115)(!0);
-        a(60)(String, "String", function(e) {
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.WHITEBOARD_JOIN_MESSAGE = t.PREVIEW_INIT_AUDIO_DECODE_SUCCESS = t.PREVIEW_INIT_VIDEO_DECODE_SUCCESS = t.FIRST_VIDEO_FRAME = t.AUDIO_BRIDGE_CAN_SEND_DATA = t.AUDIO_BRIDGE_FIRST_RECV_DATA = t.NOTIFY_SDK_JOIN_RWG_SUCCESS = t.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK = t.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK = t.NEW_ACTIVE_SPEAKER_SSRC = t.CHANGE_HID_ENABLE = t.SWITCH_SHARING_TYPE = t.ENABLE_VIDEO_OBSERVER = t.VB_MODEL_PRELOADING_OK = t.VB_MODEL_PRELOADING_10S = t.VB_MODEL_PRELOADING_3S = t.SWITCH_MASK_AND_VB = t.START_VIDEO_STREAM_IN_VB_SETTING_SUCCESS = t.STOP_VIDEO_VB_SETTING = t.UPDATE_VIDEO_VB_BG_IMAGE = t.START_VIDEO_VB_SETTING = t.SWITCH_WATER_MARK_FLAG = t.ENABLE_BROADCAST_TO_BO = t.ENABLE_SHARE_TO_BO = t.BUILD_MA_CHANNEL_IN_BO = t.BUILD_MS_CHANNEL_IN_BO = t.SHARING_REMOVE_REV_CHANNEL_TYPE = t.SHARING_ADD_REV_CHANNEL_TYPE = t.UPDATE_MEDIA_PARAMS = t.USER_NODE_LIST_IN_MAIN_SESSION = t.WEBGL_LOST_REPLACE_CANVAS = t.MIRROR_MY_VIDEO = t.SET_DESKTOP_VOLUME = t.LEAVE_DESKTOP_AUDIO = t.JOIN_DESKTOP_AUDIO = t.VIDEO_ENABLE_ENCODE_HW = t.VIDEO_ENABLE_DECODE_HW = t.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS = t.FINISH_MASK_SETTING = t.UPDATE_MASK_INFO = t.UPDATE_BG_IMAGE = t.VIDEO_MASK_SETTING = t.AUDIO_INTERPRETATION_ENABLE = t.AUDIO_INTERPRETATION_LIST_INFO = t.AUDIO_INTERPRETATION_SELECT_LANGUAGE = t.AUIOD_INTERPRETATION_MUTE = t.AUDIO_CC_SELECT_LANGUAGE = t.MOVE_PTZ_CAMERA = t.UPDATE_MASK_CANVAS_SIZE = t.USER_NODE_AUDIO_STATUS_LIST = t.SET_OTHER_AUDIO_VOLUME_LEVEL = t.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE = t.ZOOM_RENDER = t.CLEAR_CANVAS = t.UPDATE_CANVAS_SIZE = t.PAUSE_OR_RESUME_AUDIO_DECODE = t.UPDATE_SHARING_DECODE_PARAM = t.USER_NODE_LIST = t.AES_GCM_IV_VALUE = t.RESEND_REMOTE_CONTROL_POSITION_PDU = t.COMMAND_SOCKET_MESSAGE_NOTIFY = t.CHANGE_CURRENT_SHARING_ACTIVE_SSRC = t.SWITCH_CANVAS_FOR_SHARING_CAPTURE = t.CHECK_CHROME_SHARING_EXTENSION = t.RESUME_DESKTOP_SHARING = t.PAUSE_DESKTOP_SHARING = t.STOP_SHARING_WHITEBOARD = t.STOP_DESKTOP_SHARING = t.START_SHARING_WHITEBOARD = t.START_DESKTOP_SHARING = t.UPDATE_SUBSCRIBE_VIDEO = t.CANCEL_REMOTE_CONTROL = t.UPDATE_REMOTE_CONTROL_PROPERTIES = t.START_REMOTE_CONTROL = t.SWITCH_CANVAS_FOR_VIDEO_CAPTURE = t.STOP_SHARING = t.START_SHARING = t.JOIN_COMPUTER_AUDIO = t.LEAVE_COMPUTER_AUDIO = t.REMOVE_RENDER_AUDIO = t.WEBRTC_RESTART = t.CHANGE_AUDIO_MIC = t.END_MEDIA = t.MEETING_FAIL_OVER = t.LEAVE_MEETING = t.REMOVE_AUDIO_CAPTURE = t.CHANGE_CURRENT_ACTIVE_SSRC = t.CHANGE_VIDEO_CAPTURE_DEVICE = t.CHANGE_AUDIO_SPEAKER = t.CHANGE_VIDEO_RESOLUTION = t.CHANGE_FRAME_RATE = t.MUTE_AUDIO = t.UNMUTE_AUDIO = t.STOP_RENDER_AUDIO = t.ADD_RENDER_AUDIO = t.STOP_CAPTURE_VIDEO = t.START_CAPTURE_VIDEO = t.STOP_RENDER_VIDEO = t.ADD_RENDER_VIDEO = t.START_MEDIA = void 0, t.FIRST_IOS_FRAME = t.SHARING_DESKTOP_STREAM_HAVE_AUDIO = t.WCL_SIP_CREATE_SUCCESS = t.AES_GCM_IV_RESPONSE = t.SEND_MESSAGE_TO_RWG = t.REQUEST_AUDIO_BRIDGE_TOKEN = t.SHARING_DECODE_MAX_SIZE = t.CHECK_CHROME_SHARING_EXTENSION_RESPONSE = t.DESKTOP_SHARING_CAPTURE_SUCCESS = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = t.MONITOR_LOG = t.REMOTE_CONTROL_COPIED_TEXT_NOTIFY = t.CANCEL_REMOTE_CONTROL_SUCCESS = t.START_REMOTE_CONTROL_SUCCESS = t.STOP_VIDEO_CAPTURE_SUCCESS = t.START_VIDEO_CAPTURE_SUCCESS = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = t.VIDEO_DECODE_MAX_SIZE = t.SHARING_MORE_INFO = t.SHARING_PARA = t.SHARING_DATA = t.SHARING_DEC_THREAD_OK = t.CURRENT_VIDEO_RESOLUTION = t.USER_GRANT_CAPTURE_AUDIO = t.INIT_SUCCESS_SHARING = t.INIT_SUCCESS_AUDIO = t.INIT_SUCCESS_VIDEO = t.INIT_SUCCESS = t.WEBGL_CONTEXT_CREATE_FAILED = t.MULTIVIEW_WEBGL_CONTEXT_LOST = t.Video_Enc_WebSocket_FAILED = t.Sharing_Dec_WebSocket_FAILED = t.Sharing_Handle_FAILED = t.Audio_Mute = t.Sharing_Dec_WASM_FAILED = t.Video_Enc_Handle_FAILED = t.Video_Enc_WASM_FAILED = t.Video_Dec_WebSocket_FAILED = t.Video_Dec_Handle_FAILED = t.Video_Dec_WASM_FAILED = t.Audio_Enc_Handle_FAILED = t.Audio_Enc_WASM_FAILED = t.Audio_Dec_WebSocket_FAILED = t.Audio_Dec_Handle_FAILED = t.Audio_Dec_WASM_FAILED = t.WhiteBoard_Video_Capture_Tick = t.HARDWARE_VIDEO_INFO_LOG = t.CURRENT_SSRC_TIME = t.AES_GCM_IV_CALLBACK_FROM_WASM = t.AES_GCM_IV_TO_WASM = t.SHARING_GET_IMAGE_DATA_WRONG = t.SHARING_RENDER_MONITOR_LOG = t.Sharing_Width_And_Height_Info = t.VIDEO_RENDER_MONITOR_LOG = t.VIDEO_RESOLUTION_UPDATE = t.AUDIO_PREVIEW_ASN = t.AUDIO_MONITOR_LOG = t.WASMPTR = t.THREAD_ENCODE_BUFFER = t.AUDIO_ENCODED_DATA = t.VIDEO_DATA_DROP_RATIO = t.VIDEO_DROP_RATIO_FROM_WCL = t.VIDEO_ENCODED_DATA = t.SHARING_DECODE_MESSAGE = t.MOUSE_DATA_VIDEO_MODE = t.SHARING_DATA_VIDEO_MODE = t.WCL_TROUBLESHOOTING_INFO = t.DELTA_S = t.DELTA_C = t.DELTA_D = t.APP_TROUBLESHOOTING_INFO = t.DOWNLOAD_WASM_FROM_MAIN_THREAD = t.Video_Encode_Preview_OK = t.Audio_Encode_Preview_OK = t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = t.SHARING_DECODE_MONITOR_MESSAGE = t.MONITOR_MESSAGE = t.Video_Capture_Tick = t.Video_Enc_WebSocket_OK = t.DECODE_MESSAGE = t.Sharing_Data = t.Sharing_Handle_OK = t.Sharing_Dec_WebSocket_OK = t.AUDIO_DELAY = t.Sharing_Dec_PICTURE = t.Sharing_Dec_WASM_OK = t.Video_Enc_Handle_OK = t.Video_Enc_WASM_OK = t.Video_Dec_WebSocket_OK = t.Video_Dec_Handle_OK = t.Video_Dec_WASM_OK = t.Audio_Enc_Handle_OK = t.Audio_Enc_WASM_OK = t.Audio_Dec_WebSocket_OK = t.Audio_Dec_Handle_OK = t.Audio_Dec_WASM_OK = t.AUDIO_DENOISE_SWITCH = t.STOP_AUDIO_INCOMING = void 0, t.DESTORY_REUSE_STREAM = t.PRESET_MEDIA_CONSTRAINTS = t.ENABLE_REUSE_STREAM = t.CURRENT_DECODE_VIDEO_FPS = t.CURRENT_DECODE_VIDEO_QUALITY = t.sdkIvTypeKeyEnum = t.NETWORK_QUALITY_CHANGE = t.VIDEOSHARE_QOS_DATA = t.VIDEO_QOS_DATA = t.AUDIO_QOS_DATA = t.WHITEBOARD_WORKER_MESSAGE = t.RWG_WCL_PDU_QOS_DATA_VIDEO = t.RWG_WCL_PDU_QOS_DATA = t.DATA_DIRECTION_FROM_SEND = t.DATA_DIRECTION_FROM_RECEIVE = t.HAVE_WATERMARK = t.HAVE_NO_WATERMARK = t.SET_INTERVAL_MODE = t.RQUEST_ANIMATION_MODE = t.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE = t.CURRENT_ENCODED_TYPE = t.CONNECT_WEBSOCKET_CLOSE = t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = t.CONNECT_WEBTRANSPORT_CLOSE = t.CONNECT_WEBTRANSPORT_OK = t.MEDIA_VIDEO_REPORT_RTT = t.MEDIA_VIDEO_REPORT_DROP_RATIO = t.FIRST_SHARING_FRAME_FOR_MOBILE = t.UNSUPPORTED_VIDEO_FORMAT = t.UNSUPPORTED_SHARING_FORMAT = t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURER_RESOLUTION_CHANGE = t.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC = t.SHARING_FIRST_DECODE_FRAME_RECEIVED = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER = t.PUBSUB_EVT = t.WS_CONF_END_INDICATION = t.WS_CONF_AB_TOKEN_RES = t.WS_CONF_AB_TOKEN_REQ = t.EVT_TYPE_WS_VIDEO_DATACHANNEL_ANSWER = t.ZOOM_CONNECTION_REMOVE_UDP_EVT = t.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT = t.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT = t.ZOOM_CONNECTION_VIDEO_OFFER_EVT = t.VIDEO_ENCODE_DATA_FROM_WORKER = t.AUDIO_DATA_FROM_WORKER = t.VIDEO_DATA_FROM_WORKER = t.SHARING_PARAM_INFO_FROM_SOCKET = t.AUDIO_ILLEGAL = t.AUDIO_REMOVE = t.AUDIO_START = t.AUDIO_STOP = t.NOTIFY_UI_FAILOVER = t.VIDEO_VB_SETTING_PARA_ERROR = t.MASK_SETTING_PARA_ERROR = t.WEBGL_LOST_IN_MULTI_VIEW = t.WCL_SIP_REJECT_INVITE = t.WCL_AUDIO_BRIDGE_RECONNECT_END = t.WCL_AUDIO_BRIDGE_RECONNECT_START = t.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO = t.WCL_SIP_WEBSOCKET_CONNECT_ERROR = t.WCL_SIP_WEBSOCKET_DISCONNECTED = t.WCL_SIP_HUNGUP_FAILED = t.AUDIO_AUTO_PLAY_FAILED = t.AUDIO_CLIPPING = t.DESKTOP_SHARING_SYSTEM_ERROR = t.AUDIO_SPEAKER_SET_ERROR = t.DESKTOP_SHARING_ERROR = t.DESKTOP_SHARING_TIME_OUT = t.DESKTOP_SHARING_PERMISSION_DENIED = t.DESKTOP_SHARING_CHROME_EXTENSION_UNINSTALLED = t.USER_CANCEL_PERMISSION_REQUEST = t.USER_STOP_DESKTOP_SHARING = t.REMOTE_CONTROL_PASTE_TEXT_LENGTH_OVERFLOW = t.CANCEL_REMOTE_CONTROL_FAILED = t.START_REMOTE_CONTROL_FAILED = t.STOP_VIDEO_CAPTURE_FAILED = t.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS = t.USER_FORBIDDED_CAPTURE_VIDEO = t.AUDIO_CTX_SAMPLERATE = t.AUDIO_ZERO_DATA = t.SHARING_DEC_THREAD_FAILED = t.VIDEO_WEBSOCKET_BROKEN = t.AUDIO_WEBSOCKET_BROKEN = t.USER_FORBIDDED_CAPTURE_AUDIO = t.INIT_FAILED_SHARING = t.INIT_FAILED_AUDIO = t.INIT_FAILED_VIDEO = t.INIT_FAILED = t.WB_MESSAGE = t.HID_STATUS_OFF_HOOK = t.HID_STATUS_MUTE = t.LEAVE_DESKTOP_AUDIO_COMPLETE = t.LEAVE_COMPUTER_AUDIO_COMPLETE = t.JOIN_DESKTOP_AUDIO_COMPLETE = t.JOIN_COMPUTER_AUDIO_COMPLETE = void 0;
+        t.START_MEDIA = 0;
+        t.ADD_RENDER_VIDEO = 1;
+        t.STOP_RENDER_VIDEO = 2;
+        t.START_CAPTURE_VIDEO = 3;
+        t.STOP_CAPTURE_VIDEO = 4;
+        t.ADD_RENDER_AUDIO = 5;
+        t.STOP_RENDER_AUDIO = 6;
+        t.UNMUTE_AUDIO = 7;
+        t.MUTE_AUDIO = 8;
+        t.CHANGE_FRAME_RATE = 9;
+        t.CHANGE_VIDEO_RESOLUTION = 10;
+        t.CHANGE_AUDIO_SPEAKER = 11;
+        t.CHANGE_VIDEO_CAPTURE_DEVICE = 12;
+        t.CHANGE_CURRENT_ACTIVE_SSRC = 13;
+        t.REMOVE_AUDIO_CAPTURE = 14;
+        t.LEAVE_MEETING = 15;
+        t.MEETING_FAIL_OVER = 16;
+        t.END_MEDIA = 17;
+        t.CHANGE_AUDIO_MIC = 18;
+        t.WEBRTC_RESTART = 19;
+        t.REMOVE_RENDER_AUDIO = 20;
+        t.LEAVE_COMPUTER_AUDIO = 21;
+        t.JOIN_COMPUTER_AUDIO = 22;
+        t.START_SHARING = 23;
+        t.STOP_SHARING = 24;
+        t.SWITCH_CANVAS_FOR_VIDEO_CAPTURE = 25;
+        t.START_REMOTE_CONTROL = 26;
+        t.UPDATE_REMOTE_CONTROL_PROPERTIES = 27;
+        t.CANCEL_REMOTE_CONTROL = 28;
+        t.UPDATE_SUBSCRIBE_VIDEO = 29;
+        t.START_DESKTOP_SHARING = 30;
+        t.START_SHARING_WHITEBOARD = 30.1;
+        t.STOP_DESKTOP_SHARING = 31;
+        t.STOP_SHARING_WHITEBOARD = 31.1;
+        t.PAUSE_DESKTOP_SHARING = 32;
+        t.RESUME_DESKTOP_SHARING = 33;
+        t.CHECK_CHROME_SHARING_EXTENSION = 34;
+        t.SWITCH_CANVAS_FOR_SHARING_CAPTURE = 35;
+        t.CHANGE_CURRENT_SHARING_ACTIVE_SSRC = 36;
+        t.COMMAND_SOCKET_MESSAGE_NOTIFY = 40;
+        t.RESEND_REMOTE_CONTROL_POSITION_PDU = 41;
+        t.AES_GCM_IV_VALUE = 42;
+        t.USER_NODE_LIST = 43;
+        t.UPDATE_SHARING_DECODE_PARAM = 44;
+        t.PAUSE_OR_RESUME_AUDIO_DECODE = 45;
+        t.UPDATE_CANVAS_SIZE = 46;
+        t.CLEAR_CANVAS = 47;
+        t.ZOOM_RENDER = 48;
+        t.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE = 49;
+        t.SET_OTHER_AUDIO_VOLUME_LEVEL = 50;
+        t.USER_NODE_AUDIO_STATUS_LIST = 51;
+        t.UPDATE_MASK_CANVAS_SIZE = 52;
+        t.MOVE_PTZ_CAMERA = 53;
+        t.AUDIO_CC_SELECT_LANGUAGE = 57;
+        t.AUIOD_INTERPRETATION_MUTE = 58;
+        t.AUDIO_INTERPRETATION_SELECT_LANGUAGE = 59;
+        t.AUDIO_INTERPRETATION_LIST_INFO = 60;
+        t.AUDIO_INTERPRETATION_ENABLE = 61;
+        t.VIDEO_MASK_SETTING = 62;
+        t.UPDATE_BG_IMAGE = 63;
+        t.UPDATE_MASK_INFO = 64;
+        t.FINISH_MASK_SETTING = 65;
+        t.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS = 66;
+        t.VIDEO_ENABLE_DECODE_HW = 70;
+        t.VIDEO_ENABLE_ENCODE_HW = 71;
+        t.JOIN_DESKTOP_AUDIO = 72;
+        t.LEAVE_DESKTOP_AUDIO = 73;
+        t.SET_DESKTOP_VOLUME = 74;
+        t.MIRROR_MY_VIDEO = 75;
+        t.WEBGL_LOST_REPLACE_CANVAS = 77;
+        t.USER_NODE_LIST_IN_MAIN_SESSION = 80;
+        t.UPDATE_MEDIA_PARAMS = 81;
+        t.SHARING_ADD_REV_CHANNEL_TYPE = 82;
+        t.SHARING_REMOVE_REV_CHANNEL_TYPE = 83;
+        t.BUILD_MS_CHANNEL_IN_BO = 84;
+        t.BUILD_MA_CHANNEL_IN_BO = 85;
+        t.ENABLE_SHARE_TO_BO = 86;
+        t.ENABLE_BROADCAST_TO_BO = 87;
+        t.SWITCH_WATER_MARK_FLAG = 90;
+        t.START_VIDEO_VB_SETTING = 91;
+        t.UPDATE_VIDEO_VB_BG_IMAGE = 92;
+        t.STOP_VIDEO_VB_SETTING = 93;
+        t.START_VIDEO_STREAM_IN_VB_SETTING_SUCCESS = 94;
+        t.SWITCH_MASK_AND_VB = 95;
+        t.VB_MODEL_PRELOADING_3S = 96;
+        t.VB_MODEL_PRELOADING_10S = 97;
+        t.VB_MODEL_PRELOADING_OK = 98;
+        t.ENABLE_VIDEO_OBSERVER = 99;
+        t.SWITCH_SHARING_TYPE = 101;
+        t.CHANGE_HID_ENABLE = 100;
+        t.NEW_ACTIVE_SPEAKER_SSRC = 110;
+        t.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK = 111;
+        t.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK = 112;
+        t.NOTIFY_SDK_JOIN_RWG_SUCCESS = 113;
+        t.AUDIO_BRIDGE_FIRST_RECV_DATA = 114;
+        t.AUDIO_BRIDGE_CAN_SEND_DATA = 115;
+        t.FIRST_VIDEO_FRAME = 116;
+        t.PREVIEW_INIT_VIDEO_DECODE_SUCCESS = 117;
+        t.PREVIEW_INIT_AUDIO_DECODE_SUCCESS = 118;
+        t.WHITEBOARD_JOIN_MESSAGE = 120;
+        t.STOP_AUDIO_INCOMING = 123;
+        t.AUDIO_DENOISE_SWITCH = 121;
+        t.Audio_Dec_WASM_OK = 1;
+        t.Audio_Dec_Handle_OK = 2;
+        t.Audio_Dec_WebSocket_OK = 3;
+        t.Audio_Enc_WASM_OK = 4;
+        t.Audio_Enc_Handle_OK = 5;
+        t.Video_Dec_WASM_OK = 7;
+        t.Video_Dec_Handle_OK = 8;
+        t.Video_Dec_WebSocket_OK = 9;
+        t.Video_Enc_WASM_OK = 10;
+        t.Video_Enc_Handle_OK = 11;
+        t.Sharing_Dec_WASM_OK = 12;
+        t.Sharing_Dec_PICTURE = 13;
+        t.AUDIO_DELAY = 14;
+        t.Sharing_Dec_WebSocket_OK = 15;
+        t.Sharing_Handle_OK = 16;
+        t.Sharing_Data = 17;
+        t.DECODE_MESSAGE = 18;
+        t.Video_Enc_WebSocket_OK = 19;
+        t.Video_Capture_Tick = 20;
+        t.MONITOR_MESSAGE = 21;
+        t.SHARING_DECODE_MONITOR_MESSAGE = 3021;
+        t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = 22;
+        t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = 23;
+        t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = 24;
+        t.Audio_Encode_Preview_OK = 26;
+        t.Video_Encode_Preview_OK = 27;
+        t.DOWNLOAD_WASM_FROM_MAIN_THREAD = 30;
+        t.APP_TROUBLESHOOTING_INFO = 31;
+        t.DELTA_D = 32;
+        t.DELTA_C = 33;
+        t.DELTA_S = 34;
+        t.WCL_TROUBLESHOOTING_INFO = 35;
+        t.SHARING_DATA_VIDEO_MODE = 36;
+        t.MOUSE_DATA_VIDEO_MODE = 37;
+        t.SHARING_DECODE_MESSAGE = 38;
+        t.VIDEO_ENCODED_DATA = 39;
+        t.VIDEO_DROP_RATIO_FROM_WCL = 40;
+        t.VIDEO_DATA_DROP_RATIO = 41;
+        t.AUDIO_ENCODED_DATA = 42;
+        t.THREAD_ENCODE_BUFFER = 46;
+        t.WASMPTR = 47;
+        t.AUDIO_MONITOR_LOG = 48;
+        t.AUDIO_PREVIEW_ASN = 49;
+        t.VIDEO_RESOLUTION_UPDATE = 50;
+        t.VIDEO_RENDER_MONITOR_LOG = 51;
+        t.Sharing_Width_And_Height_Info = 52;
+        t.SHARING_RENDER_MONITOR_LOG = 53;
+        t.SHARING_GET_IMAGE_DATA_WRONG = 54;
+        t.AES_GCM_IV_TO_WASM = 55;
+        t.AES_GCM_IV_CALLBACK_FROM_WASM = 56;
+        t.CURRENT_SSRC_TIME = 57;
+        t.HARDWARE_VIDEO_INFO_LOG = 58;
+        t.WhiteBoard_Video_Capture_Tick = 60;
+        t.Audio_Dec_WASM_FAILED = -1;
+        t.Audio_Dec_Handle_FAILED = -2;
+        t.Audio_Dec_WebSocket_FAILED = -3;
+        t.Audio_Enc_WASM_FAILED = -4;
+        t.Audio_Enc_Handle_FAILED = -5;
+        t.Video_Dec_WASM_FAILED = -7;
+        t.Video_Dec_Handle_FAILED = -8;
+        t.Video_Dec_WebSocket_FAILED = -9;
+        t.Video_Enc_WASM_FAILED = -10;
+        t.Video_Enc_Handle_FAILED = -11;
+        t.Sharing_Dec_WASM_FAILED = -12;
+        t.Audio_Mute = -13;
+        t.Sharing_Handle_FAILED = -14;
+        t.Sharing_Dec_WebSocket_FAILED = -15;
+        t.Video_Enc_WebSocket_FAILED = -16;
+        t.MULTIVIEW_WEBGL_CONTEXT_LOST = -26;
+        t.WEBGL_CONTEXT_CREATE_FAILED = -27;
+        t.INIT_SUCCESS = 1;
+        t.INIT_SUCCESS_VIDEO = 1.1;
+        t.INIT_SUCCESS_AUDIO = 1.2;
+        t.INIT_SUCCESS_SHARING = 1.3;
+        t.USER_GRANT_CAPTURE_AUDIO = 2;
+        t.CURRENT_VIDEO_RESOLUTION = 3;
+        t.SHARING_DEC_THREAD_OK = 4;
+        t.SHARING_DATA = 5;
+        t.SHARING_PARA = 6;
+        t.SHARING_MORE_INFO = 6.1;
+        t.VIDEO_DECODE_MAX_SIZE = 7;
+        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = 8;
+        t.START_VIDEO_CAPTURE_SUCCESS = 9;
+        t.STOP_VIDEO_CAPTURE_SUCCESS = 10;
+        t.START_REMOTE_CONTROL_SUCCESS = 11;
+        t.CANCEL_REMOTE_CONTROL_SUCCESS = 12;
+        t.REMOTE_CONTROL_COPIED_TEXT_NOTIFY = 13;
+        t.MONITOR_LOG = 14;
+        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = 15;
+        t.DESKTOP_SHARING_CAPTURE_SUCCESS = 16;
+        t.CHECK_CHROME_SHARING_EXTENSION_RESPONSE = 17;
+        t.SHARING_DECODE_MAX_SIZE = 18;
+        t.REQUEST_AUDIO_BRIDGE_TOKEN = 19;
+        t.SEND_MESSAGE_TO_RWG = 20;
+        t.AES_GCM_IV_RESPONSE = 21;
+        t.WCL_SIP_CREATE_SUCCESS = 22;
+        t.SHARING_DESKTOP_STREAM_HAVE_AUDIO = 23;
+        t.FIRST_IOS_FRAME = 24;
+        t.JOIN_COMPUTER_AUDIO_COMPLETE = 24;
+        t.JOIN_DESKTOP_AUDIO_COMPLETE = 25;
+        t.LEAVE_COMPUTER_AUDIO_COMPLETE = 26;
+        t.LEAVE_DESKTOP_AUDIO_COMPLETE = 27;
+        t.HID_STATUS_MUTE = 28;
+        t.HID_STATUS_OFF_HOOK = 29;
+        t.WB_MESSAGE = 30;
+        t.INIT_FAILED = -1;
+        t.INIT_FAILED_VIDEO = -1.1;
+        t.INIT_FAILED_AUDIO = -1.2;
+        t.INIT_FAILED_SHARING = -1.3;
+        t.USER_FORBIDDED_CAPTURE_AUDIO = -2;
+        t.AUDIO_WEBSOCKET_BROKEN = -3;
+        t.VIDEO_WEBSOCKET_BROKEN = -4;
+        t.SHARING_DEC_THREAD_FAILED = -5;
+        t.AUDIO_ZERO_DATA = -6;
+        t.AUDIO_CTX_SAMPLERATE = -7;
+        t.USER_FORBIDDED_CAPTURE_VIDEO = -8;
+        t.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS = -9;
+        t.STOP_VIDEO_CAPTURE_FAILED = -10;
+        t.START_REMOTE_CONTROL_FAILED = -11;
+        t.CANCEL_REMOTE_CONTROL_FAILED = -12;
+        t.REMOTE_CONTROL_PASTE_TEXT_LENGTH_OVERFLOW = -14;
+        t.USER_STOP_DESKTOP_SHARING = -15;
+        t.USER_CANCEL_PERMISSION_REQUEST = -16;
+        t.DESKTOP_SHARING_CHROME_EXTENSION_UNINSTALLED = -17;
+        t.DESKTOP_SHARING_PERMISSION_DENIED = -18;
+        t.DESKTOP_SHARING_TIME_OUT = -19;
+        t.DESKTOP_SHARING_ERROR = -20;
+        t.AUDIO_SPEAKER_SET_ERROR = -21;
+        t.DESKTOP_SHARING_SYSTEM_ERROR = -22;
+        t.AUDIO_CLIPPING = -23;
+        t.AUDIO_AUTO_PLAY_FAILED = -24;
+        t.WCL_SIP_HUNGUP_FAILED = -25;
+        t.WCL_SIP_WEBSOCKET_DISCONNECTED = -26;
+        t.WCL_SIP_WEBSOCKET_CONNECT_ERROR = -28;
+        t.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO = -27;
+        t.WCL_AUDIO_BRIDGE_RECONNECT_START = -29;
+        t.WCL_AUDIO_BRIDGE_RECONNECT_END = -31;
+        t.WCL_SIP_REJECT_INVITE = -30;
+        t.WEBGL_LOST_IN_MULTI_VIEW = -32;
+        t.MASK_SETTING_PARA_ERROR = -33;
+        t.VIDEO_VB_SETTING_PARA_ERROR = -34;
+        t.NOTIFY_UI_FAILOVER = -35;
+        t.AUDIO_STOP = 0;
+        t.AUDIO_START = 1;
+        t.AUDIO_REMOVE = 2;
+        t.AUDIO_ILLEGAL = -1;
+        t.SHARING_PARAM_INFO_FROM_SOCKET = "SHARING_PARAM_INFO_FROM_SOCKET";
+        t.VIDEO_DATA_FROM_WORKER = "VIDEO_DATA_FROM_WORKER";
+        t.AUDIO_DATA_FROM_WORKER = "AUDIO_DATA_FROM_WORKER";
+        t.VIDEO_ENCODE_DATA_FROM_WORKER = "VIDEO_ENCODE_DATA_FROM_WORKER";
+        t.ZOOM_CONNECTION_VIDEO_OFFER_EVT = 24321;
+        t.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT = 24322;
+        t.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT = 24322;
+        t.ZOOM_CONNECTION_REMOVE_UDP_EVT = 24323;
+        t.EVT_TYPE_WS_VIDEO_DATACHANNEL_ANSWER = 24322;
+        t.WS_CONF_AB_TOKEN_REQ = 4300;
+        t.WS_CONF_AB_TOKEN_RES = 4299;
+        t.WS_CONF_END_INDICATION = 7939;
+        t.PUBSUB_EVT = {
+            ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT: "ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT",
+            ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT: "ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT",
+            END_MEDIA: "END_MEDIA",
+            DESTROY: "DESTROY",
+            VIDEO_DATACHANNEL_SPEED: "VIDEO_DATACHANNEL_SPEED",
+            DC_COMING_MESSAGE: "DC_COMING_MESSAGE",
+            AUDIO_BRIDGE_WS_TOKEN: "AUDIO_BRIDGE_WS_TOKEN"
+        };
+        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER = 67;
+        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER = 68;
+        t.SHARING_FIRST_DECODE_FRAME_RECEIVED = 69;
+        t.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC = 70;
+        t.VIDEO_CAPTURER_RESOLUTION_CHANGE = 71;
+        t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = 72;
+        t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = 73;
+        t.UNSUPPORTED_SHARING_FORMAT = 75;
+        t.UNSUPPORTED_VIDEO_FORMAT = 76;
+        t.FIRST_SHARING_FRAME_FOR_MOBILE = 78;
+        t.MEDIA_VIDEO_REPORT_DROP_RATIO = 100;
+        t.MEDIA_VIDEO_REPORT_RTT = 101;
+        t.CONNECT_WEBTRANSPORT_OK = 105;
+        t.CONNECT_WEBTRANSPORT_CLOSE = 106;
+        t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = 107;
+        t.CONNECT_WEBSOCKET_CLOSE = 108;
+        t.CURRENT_ENCODED_TYPE = 109;
+        t.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE = 110;
+        t.RQUEST_ANIMATION_MODE = 0;
+        t.SET_INTERVAL_MODE = 1;
+        t.HAVE_NO_WATERMARK = !1;
+        t.HAVE_WATERMARK = !0;
+        t.DATA_DIRECTION_FROM_RECEIVE = 0;
+        t.DATA_DIRECTION_FROM_SEND = 1;
+        t.RWG_WCL_PDU_QOS_DATA = 108;
+        t.RWG_WCL_PDU_QOS_DATA_VIDEO = 104;
+        t.WHITEBOARD_WORKER_MESSAGE = 120;
+        t.AUDIO_QOS_DATA = "AUDIO_QOS_DATA";
+        t.VIDEO_QOS_DATA = "VIDEO_QOS_DATA";
+        t.VIDEOSHARE_QOS_DATA = "VIDEOSHARE_QOS_DATA";
+        t.NETWORK_QUALITY_CHANGE = "NETWORK_QUALITY_CHANGE";
+        t.sdkIvTypeKeyEnum = {
+            VIDEO_ENCODE: "0",
+            VIDEO_DECODE: "1",
+            AUDIO_ENCODE: "2",
+            AUDIO_DECODE: "3",
+            SHARING_ENCODE: "4",
+            SHARING_DECODE: "5"
+        };
+        t.CURRENT_DECODE_VIDEO_QUALITY = 66.5;
+        t.CURRENT_DECODE_VIDEO_FPS = 66.6;
+        t.ENABLE_REUSE_STREAM = "ENABLE_REUSE_STREAM";
+        t.PRESET_MEDIA_CONSTRAINTS = "PRESET_MEDIA_CONSTRAINTS";
+        t.DESTORY_REUSE_STREAM = "DESTORY_REUSE_STREAM"
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.default = void 0;
+        var i = r(a(60)),
+            n = r(a(49)),
+            o = "object" === ("undefined" == typeof localStorage ? "undefined" : (0, n.default)(localStorage)) && localStorage.__islogdebug,
+            s = function(e, t) {
+                function a() {
+                    var e = [];
+                    return e.push.apply(e, arguments), 0, e
+                }!0 === t && (o = !0);
+                var r = function() {
+                    var t;
+                    o && (t = console).log.apply(t, [e].concat((0, i.default)(a(arguments))))
+                };
+                return ["log", "info", "warn", "error"].forEach(function(t) {
+                    r[t] = function() {
+                        var r;
+                        o && (r = console)[t].apply(r, [e].concat((0, i.default)(a(arguments))))
+                    }
+                }), r.isEnable = function() {
+                    return o
+                }, r
+            };
+        s.isEnable = function() {
+            return o
+        };
+        var u = s;
+        t.default = u
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(117)(!0);
+        a(62)(String, "String", function(e) {
             this._t = String(e), this._i = 0
         }, function() {
             var e, t = this._t,
@@ -698,28 +722,16 @@
     }, function(e, t) {
         e.exports = {}
     }, function(e, t, a) {
-        var r = a(52);
+        var r = a(54);
         e.exports = function(e) {
             return Object(r(e))
         }
     }, function(e, t, a) {
-        e.exports = a(151)
-    }, function(e, t) {
-        e.exports = function(e, t) {
-            if (!(e instanceof t)) throw new TypeError("Cannot call a class as a function")
-        }
+        e.exports = a(140)
     }, function(e, t, a) {
-        var r = a(57);
-
-        function i(e, t) {
-            for (var a = 0; a < t.length; a++) {
-                var i = t[a];
-                i.enumerable = i.enumerable || !1, i.configurable = !0, "value" in i && (i.writable = !0), r(e, i.key, i)
-            }
-        }
-        e.exports = function(e, t, a) {
-            return t && i(e.prototype, t), a && i(e, a), e
-        }
+        e.exports = a(151)
+    }, function(e, t, a) {
+        e.exports = a(153)
     }, function(e, t, a) {
         "use strict";
         var r = a(1);
@@ -727,18 +739,18 @@
             value: !0
         }), t.Deferred = function() {
             var e = this;
-            this.promise = new o.default(function(t, a) {
+            this.promise = new s.default(function(t, a) {
                 e.reject = a, e.resolve = t
             })
-        }, t.getFilename = P, t.getGcd = w, t.getLcm = V, t.AdjustRegion_AspectRatio = function(e, t, a, r, i, n, o) {
+        }, t.getFilename = G, t.getGcd = H, t.getLcm = B, t.AdjustRegion_AspectRatio = function(e, t, a, r, i, n, o) {
             if (0 == e || 0 == t) return !1;
             if (0 != i) {
-                var s = V(e, i),
+                var s = B(e, i),
                     u = s / e;
                 e = s, t *= u
             }
             if (0 != n) {
-                var d = V(t, n),
+                var d = B(t, n),
                     c = d / t;
                 t = d, e *= c
             }
@@ -756,153 +768,176 @@
             return A.left = E, A.top = S, A.width = _, A.height = p, A
         }, t.deepEqual = function e(t, a) {
             if (t === a) return !0;
-            if (o(t) && o(a)) {
+            if (n(t) && n(a)) {
                 if ((0, i.default)(t).length !== (0, i.default)(a).length) return !1;
                 for (var r in t)
                     if (!e(t[r], a[r])) return !1;
                 return !0
             }
 
-            function o(e) {
-                return "object" === (0, n.default)(e) && null != e
+            function n(e) {
+                return "object" === (0, o.default)(e) && null != e
             }
         }, t.IntegrityHelper = t.default = t.apiSupportUtility = void 0;
-        var i = r(a(36)),
-            n = r(a(47)),
-            o = r(a(10)),
-            s = r(a(12)),
+        var i = r(a(27)),
+            n = r(a(26)),
+            o = r(a(49)),
+            s = r(a(11)),
             u = r(a(13)),
-            d = r(a(25)),
-            c = r(a(26)),
-            l = r(a(172)),
-            h = {},
-            f = function() {
+            d = r(a(14)),
+            c = r(a(16)),
+            l = r(a(17)),
+            h = r(a(174)),
+            f = r(a(103)),
+            _ = r(a(47)),
+            p = r(a(9)),
+            E = {},
+            S = function() {
                 var e, t = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : 90,
                     a = {},
                     r = navigator.userAgent.toLowerCase();
                 if (((e = r.match(/rv:([\d.]+)\) like gecko/)) ? a.ie = e[1] : (e = r.match(/msie ([\d\.]+)/)) ? a.ie = e[1] : (e = r.match(/edge\/([\d\.]+)/)) ? a.edge = e[1] : (e = r.match(/firefox\/([\d\.]+)/)) ? a.firefox = e[1] : (e = r.match(/(?:opera|opr).([\d\.]+)/)) ? a.opera = e[1] : (e = r.match(/chrome\/([\d\.]+)/)) ? a.chrome = e[1] : (e = r.match(/version\/([\d\.]+).*safari/)) && (a.safari = e[1]), a.chrome) && parseInt(a.chrome) >= t) return !0;
                 return !1
-            },
-            _ = new(function() {
-                function e() {
-                    (0, d.default)(this, e), this._isSupportMultiThread = !1, this._isSupportSIMD = !1, this.inProgressPromise = {
-                        checkSupportMultiThread: null,
-                        checkSupportSIMD: null
-                    }, this._isSupportWebtransport = !1
+            };
+
+        function A() {
+            return "function" == typeof MediaStreamTrackProcessor && T()
+        }
+        var v = new(function() {
+            function e() {
+                (0, c.default)(this, e), this._isSupportMultiThread = !1, this._isSupportSIMD = !1, this.inProgressPromise = {
+                    checkSupportMultiThread: null,
+                    checkSupportSIMD: null
+                }, this._isSupportWebtransport = !1, this._isSupportVirtualBackground = !1
+            }
+            var t, a;
+            return (0, l.default)(e, [{
+                key: "checkIsSupportMultiThread",
+                value: (a = (0, d.default)(u.default.mark(function e() {
+                    return u.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                if (!this.getIsSupportMultiThread()) {
+                                    e.next = 2;
+                                    break
+                                }
+                                return e.abrupt("return");
+                            case 2:
+                                if (e.prev = 2, !this.inProgressPromise.checkSupportMultiThread) {
+                                    e.next = 8;
+                                    break
+                                }
+                                return e.next = 6, this.inProgressPromise.checkSupportMultiThread;
+                            case 6:
+                                e.next = 14;
+                                break;
+                            case 8:
+                                return this.inProgressPromise.checkSupportMultiThread = h.default.threads(), e.t0 = this, e.next = 12, this.inProgressPromise.checkSupportMultiThread;
+                            case 12:
+                                e.t1 = e.sent, e.t0._setIsSupportMultiThread.call(e.t0, e.t1);
+                            case 14:
+                                e.next = 19;
+                                break;
+                            case 16:
+                                e.prev = 16, e.t2 = e.catch(2), this._setIsSupportMultiThread(!1);
+                            case 19:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this, [
+                        [2, 16]
+                    ])
+                })), function() {
+                    return a.apply(this, arguments)
+                })
+            }, {
+                key: "_setIsSupportMultiThread",
+                value: function(e) {
+                    this._isSupportMultiThread = e
                 }
-                var t, a;
-                return (0, c.default)(e, [{
-                    key: "checkIsSupportMultiThread",
-                    value: (a = (0, u.default)(s.default.mark(function e() {
-                        return s.default.wrap(function(e) {
-                            for (;;) switch (e.prev = e.next) {
-                                case 0:
-                                    if (!this.getIsSupportMultiThread()) {
-                                        e.next = 2;
-                                        break
-                                    }
-                                    return e.abrupt("return");
-                                case 2:
-                                    if (e.prev = 2, !this.inProgressPromise.checkSupportMultiThread) {
-                                        e.next = 8;
-                                        break
-                                    }
-                                    return e.next = 6, this.inProgressPromise.checkSupportMultiThread;
-                                case 6:
-                                    e.next = 14;
-                                    break;
-                                case 8:
-                                    return this.inProgressPromise.checkSupportMultiThread = l.default.threads(), e.t0 = this, e.next = 12, this.inProgressPromise.checkSupportMultiThread;
-                                case 12:
-                                    e.t1 = e.sent, e.t0._setIsSupportMultiThread.call(e.t0, e.t1);
-                                case 14:
-                                    e.next = 19;
-                                    break;
-                                case 16:
-                                    e.prev = 16, e.t2 = e.catch(2), this._setIsSupportMultiThread(!1);
-                                case 19:
-                                case "end":
-                                    return e.stop()
-                            }
-                        }, e, this, [
-                            [2, 16]
-                        ])
-                    })), function() {
-                        return a.apply(this, arguments)
-                    })
-                }, {
-                    key: "_setIsSupportMultiThread",
-                    value: function(e) {
-                        this._isSupportMultiThread = e
-                    }
-                }, {
-                    key: "getIsSupportMultiThread",
-                    value: function() {
-                        return this._isSupportMultiThread
-                    }
-                }, {
-                    key: "checkIsSupportSIMD",
-                    value: (t = (0, u.default)(s.default.mark(function e() {
-                        return s.default.wrap(function(e) {
-                            for (;;) switch (e.prev = e.next) {
-                                case 0:
-                                    if (!this.getIsSupportSIMD()) {
-                                        e.next = 2;
-                                        break
-                                    }
-                                    return e.abrupt("return");
-                                case 2:
-                                    if (e.prev = 2, !this.inProgressPromise.checkSupportSIMD) {
-                                        e.next = 8;
-                                        break
-                                    }
-                                    return e.next = 6, this.inProgressPromise.checkSupportSIMD;
-                                case 6:
-                                    e.next = 14;
-                                    break;
-                                case 8:
-                                    return this.inProgressPromise.checkSupportSIMD = l.default.simd(), e.t0 = this, e.next = 12, this.inProgressPromise.checkSupportSIMD;
-                                case 12:
-                                    e.t1 = e.sent, e.t0._setIsSupportSIMD.call(e.t0, e.t1);
-                                case 14:
-                                    e.next = 19;
-                                    break;
-                                case 16:
-                                    e.prev = 16, e.t2 = e.catch(2), this._setIsSupportSIMD(!1);
-                                case 19:
-                                case "end":
-                                    return e.stop()
-                            }
-                        }, e, this, [
-                            [2, 16]
-                        ])
-                    })), function() {
-                        return t.apply(this, arguments)
-                    })
-                }, {
-                    key: "_setIsSupportSIMD",
-                    value: function(e) {
-                        this._isSupportSIMD = e
-                    }
-                }, {
-                    key: "getIsSupportSIMD",
-                    value: function() {
-                        return this._isSupportSIMD
-                    }
-                }, {
-                    key: "getIsSupportWebtransport",
-                    value: function() {
-                        return f(97) && "function" == typeof WebTransport && this._isSupportWebtransport
-                    }
-                }, {
-                    key: "setIsSupportWebtransport",
-                    value: function(e) {
-                        this._isSupportWebtransport = !!e
-                    }
-                }]), e
-            }());
-        t.apiSupportUtility = _;
-        var p = {
+            }, {
+                key: "getIsSupportMultiThread",
+                value: function() {
+                    return this._isSupportMultiThread
+                }
+            }, {
+                key: "checkIsSupportSIMD",
+                value: (t = (0, d.default)(u.default.mark(function e() {
+                    return u.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                if (!this.getIsSupportSIMD()) {
+                                    e.next = 2;
+                                    break
+                                }
+                                return e.abrupt("return");
+                            case 2:
+                                if (e.prev = 2, !this.inProgressPromise.checkSupportSIMD) {
+                                    e.next = 8;
+                                    break
+                                }
+                                return e.next = 6, this.inProgressPromise.checkSupportSIMD;
+                            case 6:
+                                e.next = 14;
+                                break;
+                            case 8:
+                                return this.inProgressPromise.checkSupportSIMD = h.default.simd(), e.t0 = this, e.next = 12, this.inProgressPromise.checkSupportSIMD;
+                            case 12:
+                                e.t1 = e.sent, e.t0._setIsSupportSIMD.call(e.t0, e.t1);
+                            case 14:
+                                e.next = 19;
+                                break;
+                            case 16:
+                                e.prev = 16, e.t2 = e.catch(2), this._setIsSupportSIMD(!1);
+                            case 19:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this, [
+                        [2, 16]
+                    ])
+                })), function() {
+                    return t.apply(this, arguments)
+                })
+            }, {
+                key: "_setIsSupportSIMD",
+                value: function(e) {
+                    this._isSupportSIMD = e
+                }
+            }, {
+                key: "getIsSupportSIMD",
+                value: function() {
+                    return this._isSupportSIMD
+                }
+            }, {
+                key: "getIsSupportWebtransport",
+                value: function() {
+                    return S(97) && "function" == typeof WebTransport && this._isSupportWebtransport
+                }
+            }, {
+                key: "setIsSupportWebtransport",
+                value: function(e) {
+                    this._isSupportWebtransport = !!e
+                }
+            }, {
+                key: "getIsSupportVirtualBackground",
+                value: function() {
+                    return navigator.hardwareConcurrency && navigator.hardwareConcurrency > 2 && S(91) && A() && "function" == typeof OffscreenCanvas && this._isSupportVirtualBackground
+                }
+            }, {
+                key: "setIsSupportVirtualBackground",
+                value: function(e) {
+                    this._isSupportVirtualBackground = !!e
+                }
+            }, {
+                key: "getIsRenderSelfVideoInEncodeWorker",
+                value: function() {
+                    return arguments.length > 0 && void 0 !== arguments[0] && arguments[0] && !this.getIsSupportMultiThread() && this.getIsSupportVirtualBackground()
+                }
+            }]), e
+        }());
+        t.apiSupportUtility = v;
+        var m = {
                 capacity: void 0,
                 get capacityfor720() {
                     return void 0 !== this.capacity && this.capacity
@@ -911,7 +946,7 @@
                     this.capacity = e
                 }
             },
-            E = {
+            g = {
                 capacitydeco: void 0,
                 get capacitydecofor1080() {
                     return void 0 !== this.capacitydeco && this.capacitydeco
@@ -921,30 +956,30 @@
                 }
             };
 
-        function S(e, t, a) {
+        function C(e, t, a) {
             var r = e.match(t);
             return r && r.length >= a && parseInt(r[a], 10)
         }
 
-        function A() {
+        function I() {
             var e = window.navigator,
                 t = {
                     browser: null,
                     version: null
                 };
             if ("undefined" == typeof window || !window.navigator) return t.browser = "Not a browser.", t;
-            if (e.mozGetUserMedia) t.browser = "firefox", t.version = S(e.userAgent, /Firefox\/(\d+)\./, 1);
-            else if (e.webkitGetUserMedia) t.browser = "chrome", t.version = S(e.userAgent, /Chrom(e|ium)\/(\d+)\./, 2);
-            else if (e.mediaDevices && e.userAgent.match(/Edge\/(\d+).(\d+)$/)) t.browser = "edge", t.version = S(e.userAgent, /Edge\/(\d+).(\d+)$/, 2);
+            if (e.mozGetUserMedia) t.browser = "firefox", t.version = C(e.userAgent, /Firefox\/(\d+)\./, 1);
+            else if (e.webkitGetUserMedia) t.browser = "chrome", t.version = C(e.userAgent, /Chrom(e|ium)\/(\d+)\./, 2);
+            else if (e.mediaDevices && e.userAgent.match(/Edge\/(\d+).(\d+)$/)) t.browser = "edge", t.version = C(e.userAgent, /Edge\/(\d+).(\d+)$/, 2);
             else {
                 if (!window.RTCPeerConnection || !e.userAgent.match(/AppleWebKit\/(\d+)\./)) return t.browser = "Not a supported browser.", t;
-                t.browser = "safari", t.version = S(e.userAgent, /AppleWebKit\/(\d+)\./, 1)
+                t.browser = "safari", t.version = C(e.userAgent, /AppleWebKit\/(\d+)\./, 1)
             }
             return t
         }
-        var v = A();
+        var R = I();
 
-        function m() {
+        function O() {
             try {
                 var e = navigator.userAgent.match(/OPR\/(\d+)\./);
                 return !!(e && Number(e[1]) < 66)
@@ -953,7 +988,7 @@
             }
         }
 
-        function g() {
+        function D() {
             var e = navigator.userAgent.match(/CrKey\/([\d.]+)/);
             if (e) {
                 var t = e[1].match(/[0-9]{0,2}[.][0-9]{0,2}/);
@@ -962,15 +997,15 @@
             return -1
         }
 
-        function C() {
-            return "function" == typeof OffscreenCanvas && !m()
+        function T() {
+            return "function" == typeof OffscreenCanvas && !O()
         }
 
-        function I() {
+        function y() {
             return -1 !== navigator.userAgent.indexOf("CrKey")
         }
 
-        function R() {
+        function M() {
             return function() {
                 try {
                     var e = navigator.userAgent || navigator.vendor || window.opera;
@@ -978,63 +1013,63 @@
                 } catch (e) {
                     return !1
                 }
-            }() && !I()
+            }() && !y()
         }
 
-        function O() {
+        function b() {
             return "function" == typeof VideoTrackReader && "function" == typeof VideoFrame
         }
-        var D, T, y, M, b, N = {
+        var N, k, P, w, V, U, x, L, W = {
             isGoogleNestChrome: function() {
-                return I()
+                return y()
             },
             isHighVersionGoolgeNestChrome: function() {
-                return -1 !== navigator.userAgent.indexOf("CrKey") && g() >= 1.54
+                return -1 !== navigator.userAgent.indexOf("CrKey") && D() >= 1.54
             },
             isSupport2DCanvasDrawFrame: function() {
-                return ("function" == typeof MediaStreamTrackProcessor || O()) && !I() && "chrome" == v.browser && v.version >= 90 && -1 == navigator.appVersion.indexOf("Mac")
+                return ("function" == typeof MediaStreamTrackProcessor || b()) && !y() && "chrome" == R.browser && R.version >= 90 && -1 == navigator.appVersion.indexOf("Mac")
             },
             checkLocalP2PConnection: function() {
-                return new o.default(function() {
-                    var e = (0, u.default)(s.default.mark(function e(t, a) {
-                        var r, i, n, u, d, c, l, h;
-                        return s.default.wrap(function(e) {
+                return new s.default(function() {
+                    var e = (0, d.default)(u.default.mark(function e(t, a) {
+                        var r, i, n, o, d, c, l, h;
+                        return u.default.wrap(function(e) {
                             for (;;) switch (e.prev = e.next) {
                                 case 0:
                                     return i = function(e) {
                                         e && e.close()
                                     }, r = function(e) {
-                                        return new o.default(function(t, a) {
+                                        return new s.default(function(t, a) {
                                             e.onconnectionstatechange = function(a) {
                                                 "connected" === e.connectionState && t(!0)
                                             }
                                         })
-                                    }, n = null, u = null, d = document.createElement("canvas"), e.prev = 5, d.width = 200, d.height = 200, d.getContext("2d"), h = d.captureStream(), n = new RTCPeerConnection, u = new RTCPeerConnection, n.onicecandidate = function(e) {
-                                        e.candidate && u.addIceCandidate(new RTCIceCandidate(e.candidate))
-                                    }, u.onicecandidate = function(e) {
+                                    }, n = null, o = null, d = document.createElement("canvas"), e.prev = 5, d.width = 200, d.height = 200, d.getContext("2d"), h = d.captureStream(), n = new RTCPeerConnection, o = new RTCPeerConnection, n.onicecandidate = function(e) {
+                                        e.candidate && o.addIceCandidate(new RTCIceCandidate(e.candidate))
+                                    }, o.onicecandidate = function(e) {
                                         e.candidate && n.addIceCandidate(new RTCIceCandidate(e.candidate))
-                                    }, o.default.all([r(n), r(u)]).then(function() {
-                                        t(!0), i(n), i(u)
+                                    }, s.default.all([r(n), r(o)]).then(function() {
+                                        t(!0), i(n), i(o)
                                     }), e.next = 17, n.addStream(h);
                                 case 17:
                                     return e.next = 19, n.createOffer();
                                 case 19:
                                     return c = e.sent, e.next = 22, n.setLocalDescription(c);
                                 case 22:
-                                    return e.next = 24, u.setRemoteDescription(c);
+                                    return e.next = 24, o.setRemoteDescription(c);
                                 case 24:
-                                    return e.next = 26, u.createAnswer();
+                                    return e.next = 26, o.createAnswer();
                                 case 26:
-                                    return l = e.sent, e.next = 29, u.setLocalDescription(l);
+                                    return l = e.sent, e.next = 29, o.setLocalDescription(l);
                                 case 29:
                                     return e.next = 31, n.setRemoteDescription(l);
                                 case 31:
                                     setTimeout(function() {
-                                        t(!1), i(n), i(u)
+                                        t(!1), i(n), i(o)
                                     }, 200), e.next = 38;
                                     break;
                                 case 34:
-                                    e.prev = 34, e.t0 = e.catch(5), console.log(e.t0), t(!1);
+                                    e.prev = 34, e.t0 = e.catch(5), _.default.error("Error when trying to check for local RTC peer connection: ".concat(e.t0)), t(!1);
                                 case 38:
                                 case "end":
                                     return e.stop()
@@ -1051,12 +1086,12 @@
             getDocumentHandle: function(e) {
                 return document.getElementById(e)
             },
-            browserType: v,
+            browserType: R,
             browser: {
-                isFirefox: "firefox" === v.browser,
-                isChrome: "chrome" === v.browser,
-                isEdge: "edge" === v.browser,
-                isSafari: "safari" === v.browser
+                isFirefox: "firefox" === R.browser,
+                isChrome: "chrome" === R.browser,
+                isEdge: "edge" === R.browser,
+                isSafari: "safari" === R.browser
             },
             isIphoneOrIpadSafari: function() {
                 var e = navigator.userAgent,
@@ -1067,10 +1102,10 @@
                 return t && a && (r || i)
             },
             isOpera65: function() {
-                return m()
+                return O()
             },
             isAndroidBrowser: function() {
-                return R()
+                return M()
             },
             isQuestBrowser: function() {
                 return function() {
@@ -1082,7 +1117,7 @@
                 }()
             },
             isSelfPreviewRenderWithVideo: function() {
-                return !_.getIsSupportMultiThread() && this.isSupportVideoFrameOrBitmapCapture() || this.isAndroidBrowser()
+                return !v.getIsSupportMultiThread() && !v.getIsSupportVirtualBackground() && this.isSupportVideoFrameOrBitmapCapture() || this.isAndroidBrowser()
             },
             isIphoneOrIpadBrowser: function() {
                 try {
@@ -1110,10 +1145,22 @@
             isMac: function() {
                 return navigator.platform.indexOf("Mac") > -1
             },
+            isWindows: function() {
+                return navigator.platform.indexOf("Win") > -1
+            },
+            isLinux: function() {
+                return navigator.platform.indexOf("Linux") > -1 && !this.isChromeOS()
+            },
+            isSupportChromeWideAEC: function() {
+                return (this.isMac() || this.isWindows() || this.isLinux()) && S(111)
+            },
+            isSupportOpenMicWhenShareAudio: function() {
+                return this.isSupportChromeWideAEC() && p.default.chromeWideAEC && !p.default.shareSystemAudio
+            },
             download: function(e) {
                 var t = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : null;
-                if (h[e]) return h[e];
-                var a = new o.default(function(a, r) {
+                if (E[e]) return E[e];
+                var a = new s.default(function(a, r) {
                     var i = {};
                     t && (i.integrity = t), fetch(e, i).then(function(e) {
                         a(e.text())
@@ -1121,11 +1168,11 @@
                         r(e)
                     })
                 });
-                return h[e] = a, a
+                return E[e] = a, a
             },
             downloadBinary: function(e) {
-                if (h[e]) return h[e];
-                var t = new o.default(function(t, a) {
+                if (E[e]) return E[e];
+                var t = new s.default(function(t, a) {
                     var r = new XMLHttpRequest;
                     r.responseType = "arraybuffer", r.addEventListener("load", function() {
                         t(this.response)
@@ -1133,10 +1180,10 @@
                         a(e)
                     }, r.open("get", e, !0), r.send()
                 });
-                return h[e] = t, t
+                return E[e] = t, t
             },
             readBlob: function(e) {
-                return new o.default(function(t, a) {
+                return new s.default(function(t, a) {
                     var r = new FileReader;
                     r.onload = function() {
                         t(r.result)
@@ -1144,7 +1191,7 @@
                 })
             },
             readBlobAsBuffer: function(e) {
-                return new o.default(function(t, a) {
+                return new s.default(function(t, a) {
                     var r = new FileReader;
                     r.onload = function(e) {
                         t(e.target.result)
@@ -1162,36 +1209,43 @@
                 return t[0] = 170, t[1] = 187, 48042 === a[0]
             },
             sleep: function(e) {
-                return new o.default(function(t, a) {
+                return new s.default(function(t, a) {
                     setTimeout(function() {
                         t(!0)
                     }, e)
                 })
             },
-            isSDKSupportMultiThread: (b = (0, u.default)(s.default.mark(function e() {
-                return s.default.wrap(function(e) {
+            isSDKSupportMultiThread: (L = (0, d.default)(u.default.mark(function e() {
+                return u.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            return e.next = 2, _.checkIsSupportMultiThread();
+                            return e.next = 2, v.checkIsSupportMultiThread();
                         case 2:
-                            return e.abrupt("return", _.getIsSupportMultiThread() && navigator.userAgent && (-1 == navigator.userAgent.indexOf("CrKey") || g() >= 1.54));
+                            return e.abrupt("return", v.getIsSupportMultiThread() && navigator.userAgent && (-1 == navigator.userAgent.indexOf("CrKey") || D() >= 1.54));
                         case 3:
                         case "end":
                             return e.stop()
                     }
                 }, e, this)
             })), function() {
-                return b.apply(this, arguments)
+                return L.apply(this, arguments)
             }),
             isAMDGraphic: function() {
                 try {
-                    if ("function" != typeof OffscreenCanvas) return !1;
+                    return this.graphicName().includes("amd")
+                } catch (e) {
+                    return _.default.error("Error determining whether graphics card is AMD"), !1
+                }
+            },
+            graphicName: function() {
+                try {
+                    if ("function" != typeof OffscreenCanvas) return "";
                     var e = new OffscreenCanvas(1, 1).getContext("webgl"),
                         t = e.getExtension("WEBGL_debug_renderer_info");
                     e.getParameter(t.UNMASKED_VENDOR_WEBGL);
-                    return e.getParameter(t.UNMASKED_RENDERER_WEBGL).toLowerCase().includes("amd")
+                    return e.getParameter(t.UNMASKED_RENDERER_WEBGL).toLowerCase()
                 } catch (e) {
-                    return console.error(e), !1
+                    return ""
                 }
             },
             isGraphicShouldUseHardwareAccelerationDecode: function() {
@@ -1208,17 +1262,17 @@
                         width: 1080
                     }
                 });
-                return new o.default(function(t, a) {
+                return new s.default(function(t, a) {
                     e.then(function(e) {
-                        e.supported || (console.error("video/vp9 codec isn't supported in sw or hw"), t(!1)), t(e.powerEfficient)
+                        e.supported || (_.default.error("Error: video/vp9 codec isn't supported in software or hardware"), t(!1)), t(e.powerEfficient)
                     }).catch(function(e) {
-                        console.error(e), t(!1)
+                        _.default.error("Error when trying to determine support for VP9 codec: ".concat(e)), t(!1)
                     })
                 })
             },
-            IsSupportVideoDecodeHardwareAcceleration: (M = (0, u.default)(s.default.mark(function e() {
+            IsSupportVideoDecodeHardwareAcceleration: (x = (0, d.default)(u.default.mark(function e() {
                 var t, a;
-                return s.default.wrap(function(e) {
+                return u.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
                             if ("function" != typeof VideoDecoder) {
@@ -1258,11 +1312,11 @@
                     [3, 14]
                 ])
             })), function() {
-                return M.apply(this, arguments)
+                return x.apply(this, arguments)
             }),
-            IsSupportVideoEncodeHardwareAcceleration: (y = (0, u.default)(s.default.mark(function e() {
+            IsSupportVideoEncodeHardwareAcceleration: (U = (0, d.default)(u.default.mark(function e() {
                 var t;
-                return s.default.wrap(function(e) {
+                return u.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
                             if ("function" != typeof VideoEncoder) {
@@ -1302,39 +1356,39 @@
                     }
                 }, e, this)
             })), function() {
-                return y.apply(this, arguments)
+                return U.apply(this, arguments)
             }),
             AdapterWhiteListCheckForEncoder: function() {
-                if ("function" == !("undefined" == typeof OffscreenCanvas || (0, n.default)(OffscreenCanvas))) return -1;
+                if ("function" == !("undefined" == typeof OffscreenCanvas || (0, o.default)(OffscreenCanvas))) return -1;
                 var e = new OffscreenCanvas(1, 1).getContext("webgl"),
                     t = e.getExtension("WEBGL_debug_renderer_info"),
                     a = e.getParameter(t.UNMASKED_VENDOR_WEBGL),
                     r = e.getParameter(t.UNMASKED_RENDERER_WEBGL).toLowerCase(),
                     i = a.includes("ARM"),
-                    o = (r.includes("amd"), r.includes("intel"));
+                    n = (r.includes("amd"), r.includes("intel"));
                 r.includes("hd graphics"), r.includes("nvidia"), r.includes("geforce");
-                return o ? 0 : i ? -1 : 0
+                return n ? 0 : i ? -1 : 0
             },
-            isChromeVersionHigherThan: f,
-            isSDKSupportSIMD: (T = (0, u.default)(s.default.mark(function e() {
-                return s.default.wrap(function(e) {
+            isChromeVersionHigherThan: S,
+            isSDKSupportSIMD: (V = (0, d.default)(u.default.mark(function e() {
+                return u.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            if ("object" === ("undefined" == typeof WebAssembly ? "undefined" : (0, n.default)(WebAssembly))) {
+                            if ("object" === ("undefined" == typeof WebAssembly ? "undefined" : (0, o.default)(WebAssembly))) {
                                 e.next = 2;
                                 break
                             }
                             return e.abrupt("return", !1);
                         case 2:
-                            if ("chrome" != v.browser) {
+                            if ("chrome" != R.browser) {
                                 e.next = 11;
                                 break
                             }
-                            if (!(v.version >= 84)) {
+                            if (!(R.version >= 84)) {
                                 e.next = 8;
                                 break
                             }
-                            return e.next = 6, _.checkIsSupportSIMD();
+                            return e.next = 6, v.checkIsSupportSIMD();
                         case 6:
                             e.next = 9;
                             break;
@@ -1344,16 +1398,16 @@
                             e.next = 13;
                             break;
                         case 11:
-                            return e.next = 13, _.checkIsSupportSIMD();
+                            return e.next = 13, v.checkIsSupportSIMD();
                         case 13:
-                            return e.abrupt("return", _.getIsSupportSIMD());
+                            return e.abrupt("return", v.getIsSupportSIMD());
                         case 14:
                         case "end":
                             return e.stop()
                     }
                 }, e, this)
             })), function() {
-                return T.apply(this, arguments)
+                return V.apply(this, arguments)
             }),
             buffer2stringSplitByComma: function(e) {
                 return new Uint8Array(e).join(",")
@@ -1404,25 +1458,23 @@
                 return null
             },
             isSupportImageCapture: function() {
-                return "function" == typeof ImageCapture && C()
+                return "function" == typeof ImageCapture && T()
             },
             isSupportOffscreenCanvas: function() {
-                return C()
+                return T()
             },
             isSupportVideoTrackReader: function() {
-                return O() && C()
+                return b() && T()
             },
-            isSupportMediaStreamTrackProcessor: function() {
-                return "function" == typeof MediaStreamTrackProcessor && C()
-            },
+            isSupportMediaStreamTrackProcessor: A,
             isSupportVideoFrameOrBitmapCapture: function() {
                 return this.isSupportImageCapture() || this.isSupportVideoTrackReader() || this.isSupportMediaStreamTrackProcessor()
             },
             isSupportSharedArrayBuffer: function() {
                 return "undefined" != typeof SharedArrayBuffer
             },
-            queryPTZPermisson: (D = (0, u.default)(s.default.mark(function e() {
-                return s.default.wrap(function(e) {
+            queryPTZPermisson: (w = (0, d.default)(u.default.mark(function e() {
+                return u.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
                             return e.prev = 0, e.next = 3, navigator.permissions.query({
@@ -1438,7 +1490,7 @@
                         case 6:
                             return e.abrupt("return", !1);
                         case 9:
-                            return e.prev = 9, e.t0 = e.catch(0), console.log("query ptz permission error", e.t0), e.abrupt("return", !1);
+                            return e.prev = 9, e.t0 = e.catch(0), _.default.error("Error when querying pan-tilt-zoom permission: ".concat(e.t0)), e.abrupt("return", !1);
                         case 13:
                         case "end":
                             return e.stop()
@@ -1447,7 +1499,7 @@
                     [0, 9]
                 ])
             })), function() {
-                return D.apply(this, arguments)
+                return w.apply(this, arguments)
             }),
             isSupportCameraPan: function() {
                 return !!navigator.mediaDevices.getSupportedConstraints().pan
@@ -1463,19 +1515,19 @@
                 return e.pan && e.tilt && e.zoom
             },
             get720pcapacity: function() {
-                return p.capacityfor720
+                return m.capacityfor720
             },
             set720pcapacity: function(e) {
-                p.capacityfor720 = e
+                m.capacityfor720 = e
             },
             getsub1080pcapacity: function() {
-                return E.capacitydecofor1080
+                return g.capacitydecofor1080
             },
             setsub1080pcapacity: function(e) {
-                E.capacitydecofor1080 = e
+                g.capacitydecofor1080 = e
             },
             checkAudioAutoPlay: function() {
-                return new o.default(function(e, t) {
+                return new s.default(function(e, t) {
                     var a = new Blob([new Uint8Array([255, 227, 24, 196, 0, 0, 0, 3, 72, 1, 64, 0, 0, 4, 132, 16, 31, 227, 192, 225, 76, 255, 67, 12, 255, 221, 27, 255, 228, 97, 73, 63, 255, 195, 131, 69, 192, 232, 223, 255, 255, 207, 102, 239, 255, 255, 255, 101, 158, 206, 70, 20, 59, 255, 254, 95, 70, 149, 66, 4, 16, 128, 0, 2, 2, 32, 240, 138, 255, 36, 106, 183, 255, 227, 24, 196, 59, 11, 34, 62, 80, 49, 135, 40, 0, 253, 29, 191, 209, 200, 141, 71, 7, 255, 252, 152, 74, 15, 130, 33, 185, 6, 63, 255, 252, 195, 70, 203, 86, 53, 15, 255, 255, 247, 103, 76, 121, 64, 32, 47, 255, 34, 227, 194, 209, 138, 76, 65, 77, 69, 51, 46, 57, 55, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 255, 227, 24, 196, 73, 13, 153, 210, 100, 81, 135, 56, 0, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])], {
                             type: "audio/mpeg"
                         }),
@@ -1490,39 +1542,88 @@
                 })
             },
             isSupportVideoShare: function() {
-                var e, t = A();
+                var e, t = I();
+                return "chrome" == t.browser && (e = this.getBrowserVersion()), !!this.isSupportSharedArrayBuffer() && !("chrome" !== t.browser || e && e <= 100 || navigator.hardwareConcurrency <= 2 || this.isTeslaMode() || this.isAndroidBrowser() || this.isIphoneOrIpadBrowser() || this.isGoogleNestChrome())
+            },
+            watermark: (N = new f.default, k = document.createElement("canvas"), P = {
+                enableWaterMark: !1,
+                waterMarkText: "",
+                watermarkOpacity: 0,
+                watermarkRepeated: !1,
+                watermarkPosition: void 0
+            }, {
+                getWaterMarkData: function(e) {
+                    var t = e.width,
+                        a = e.height;
+                    if (!P.enableWaterMark) return null;
+                    var r = t < 512 || a < 288 ? 16 : P.watermarkPosition,
+                        i = P.watermarkRepeated && t > 306 && a > 202,
+                        n = function(e, t) {
+                            if (e < 640 && e) {
+                                var a = 640 / e;
+                                e = 640, t = Math.round(t * a)
+                            }
+                            return {
+                                width: e,
+                                height: t
+                            }
+                        }(t, a);
+                    return t = n.width, a = n.height, i ? N.Get_Repeated_WaterMarkRGBA({
+                        canvas: k,
+                        name: P.waterMarkText,
+                        width: n.width,
+                        height: n.height,
+                        opacity: P.watermarkOpacity,
+                        position: r,
+                        convertToDataUrl: !0
+                    }) : N.Get_WaterMarkRGBA({
+                        canvas: k,
+                        name: P.waterMarkText,
+                        width: n.width,
+                        height: n.height,
+                        opacity: P.watermarkOpacity,
+                        position: r,
+                        convertToDataUrl: !0
+                    })
+                },
+                updateWaterMarkInfo: function(e) {
+                    (0, n.default)(P, e)
+                }
+            }),
+            isSupportAudioDenoise: function() {
+                var e, t = I();
                 return "chrome" == t.browser && (e = this.getBrowserVersion()), !!this.isSupportSharedArrayBuffer() && !("chrome" !== t.browser || e && e <= 100 || navigator.hardwareConcurrency <= 2 || this.isTeslaMode() || this.isAndroidBrowser() || this.isIphoneOrIpadBrowser() || this.isGoogleNestChrome())
             }
         };
 
-        function P(e) {
+        function G(e) {
             return e.split("/").pop().split("?")[0].split("#")[0]
         }
-        t.default = N;
-        var k = function() {
+        t.default = W;
+        var F = function() {
             function e(t, a) {
-                (0, d.default)(this, e), this.scriptURL = t, this.lateLoadedAssetsHash = a
+                (0, c.default)(this, e), this.scriptURL = t, this.lateLoadedAssetsHash = a
             }
-            return (0, c.default)(e, [{
+            return (0, l.default)(e, [{
                 key: "getIntegrity",
                 value: function() {
-                    var e = P(this.scriptURL),
+                    var e = G(this.scriptURL),
                         t = this.lateLoadedAssetsHash[e];
                     return t || null
                 }
             }]), e
         }();
 
-        function w(e, t) {
+        function H(e, t) {
             var a = Math.max(e, t),
                 r = Math.min(e, t);
-            return a % r == 0 ? r : w(a % r, r)
+            return a % r == 0 ? r : H(a % r, r)
         }
 
-        function V(e, t) {
-            return e * t / w(e, t)
+        function B(e, t) {
+            return e * t / H(e, t)
         }
-        t.IntegrityHelper = k
+        t.IntegrityHelper = F
     }, function(e, t) {
         var a = {}.toString;
         e.exports = function(e) {
@@ -1545,14 +1646,14 @@
     }, function(e, t) {
         e.exports = !0
     }, function(e, t, a) {
-        var r = a(81),
-            i = a(63);
+        var r = a(84),
+            i = a(65);
         e.exports = Object.keys || function(e) {
             return r(e, i)
         }
     }, function(e, t, a) {
         var r = a(6).f,
-            i = a(16),
+            i = a(19),
             n = a(4)("toStringTag");
         e.exports = function(e, t, a) {
             e && !i(e = a ? e : e.prototype, n) && r(e, n, {
@@ -1561,20 +1662,20 @@
             })
         }
     }, function(e, t, a) {
-        a(124);
-        for (var r = a(3), i = a(11), n = a(22), o = a(4)("toStringTag"), s = "CSSRuleList,CSSStyleDeclaration,CSSValueList,ClientRectList,DOMRectList,DOMStringList,DOMTokenList,DataTransferItemList,FileList,HTMLAllCollection,HTMLCollection,HTMLFormElement,HTMLSelectElement,MediaList,MimeTypeArray,NamedNodeMap,NodeList,PaintRequestList,Plugin,PluginArray,SVGLengthList,SVGNumberList,SVGPathSegList,SVGPointList,SVGStringList,SVGTransformList,SourceBufferList,StyleSheetList,TextTrackCueList,TextTrackList,TouchList".split(","), u = 0; u < s.length; u++) {
+        a(126);
+        for (var r = a(3), i = a(12), n = a(24), o = a(4)("toStringTag"), s = "CSSRuleList,CSSStyleDeclaration,CSSValueList,ClientRectList,DOMRectList,DOMStringList,DOMTokenList,DataTransferItemList,FileList,HTMLAllCollection,HTMLCollection,HTMLFormElement,HTMLSelectElement,MediaList,MimeTypeArray,NamedNodeMap,NodeList,PaintRequestList,Plugin,PluginArray,SVGLengthList,SVGNumberList,SVGPathSegList,SVGPointList,SVGStringList,SVGTransformList,SourceBufferList,StyleSheetList,TextTrackCueList,TextTrackList,TouchList".split(","), u = 0; u < s.length; u++) {
             var d = s[u],
                 c = r[d],
                 l = c && c.prototype;
             l && !l[o] && i(l, o, d), n[d] = n.Array
         }
     }, function(e, t, a) {
-        var r = a(9),
-            i = a(84),
-            n = a(85),
+        var r = a(10),
+            i = a(87),
+            n = a(88),
             o = a(8),
-            s = a(42),
-            u = a(64),
+            s = a(43),
+            u = a(66),
             d = {},
             c = {};
         (t = e.exports = function(e, t, a, l, h) {
@@ -1591,8 +1692,6 @@
                 for (p = S.call(e); !(_ = p.next()).done;)
                     if ((E = i(p, A, _.value, t)) === d || E === c) return E
         }).BREAK = d, t.RETURN = c
-    }, function(e, t, a) {
-        e.exports = a(149)
     }, function(e, t, a) {
         "use strict";
         Object.defineProperty(t, "__esModule", {
@@ -1668,29 +1767,152 @@
             DesktopAudio_Connected: 2
         }
     }, function(e, t, a) {
-        e.exports = a(138)
-    }, function(e, t, a) {
-        var r = a(101),
-            i = a(192),
-            n = a(193),
+        var r = a(105),
+            i = a(194),
+            n = a(195),
             o = "[object Null]",
             s = "[object Undefined]",
             u = r ? r.toStringTag : void 0;
         e.exports = function(e) {
             return null == e ? void 0 === e ? s : o : u && u in Object(e) ? i(e) : n(e)
         }
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(15),
+            i = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.default = void 0;
+        var n = i(a(82)),
+            o = i(a(28)),
+            s = r(a(21)),
+            u = i(a(9)),
+            d = i(a(47)),
+            c = {
+                GIDF: "An error occurred when trying to encode a sharing frame",
+                SICF: "An error occurred when trying to encode a sharing frame using the ImageCapture API",
+                VICF: "An error occurred when trying to encode a video frame using the ImageCapture API",
+                MVPF: "An error occurred when trying to play video in Background Setting tab",
+                AODF: "An error occurred when trying to set the audio output device",
+                RMCTF: "An error occurred when trying to start remote control",
+                MWGLF: "WebGL lost context",
+                MWCGLF: "WebGL context failed to be restored",
+                VDSERR: "Video Decode WebSocket connection error",
+                VESERR: "Video Encode WebSocket connection error",
+                ADSERR: "Audio Decode WebSocket connection error",
+                AESERR: "Audio Encode WebSocket connection error",
+                VCFF: "Captured video format is not supported",
+                SDWF: "Compilation of sharing decode WASM failed",
+                SHHF: "Initialization of sharing decode WASM failed",
+                SDSF: "Sharing decode WebSocket failed to connect after 10 attempts",
+                SEWF: "Compilation of sharing encode WASM failed",
+                SESF: "Initialization of sharing encode WASM failed",
+                SEHF: "Sharing encode WebSocket failed to connect after 10 attempts",
+                SCCF: "An error occurred when trying to capture screen share",
+                ADWF: "Compilation of audio decode WASM failed",
+                ADHF: "Initialization of audio decode WASM failed",
+                ADSF: "Audio decode WebSocket failed to connect after 10 attempts",
+                AEWF: "Compilation of audio encode WASM failed",
+                AEHF: "Initialization of audio encode WASM failed",
+                AESF: "Audio encode WebSocket failed to connect after 10 attempts",
+                HADF: "An error occurred when trying to capture audio",
+                VDWF: "Compilation of video decode WASM failed",
+                VDHF: "Initialization of video decode WASM failed",
+                VDSF: "Video decode WebSocket failed to connect after 10 attempts",
+                VEWF: "Compilation of video encode WASM failed",
+                VEHF: "Initialization of video encode WASM failed",
+                VESF: "Video encode WebSocket failed to connect after 10 attempts",
+                DCERROR: "WebRTC DataChannel received error",
+                INITVDCERR: "An error occurred when initializing video WebRTC DataChannel",
+                INITADCERR: "An error occurred when initializing audio WebRTC DataChannel",
+                ABWSE: "Audio Bridge WebSocket received error",
+                VBDECRYPTF: "An error occurred when decrypting the virtual background file",
+                VBFF: "An error occurred when trying to obtain the virtual background file"
+            },
+            l = function() {
+                function e() {
+                    this.base_time = null, this.monitor = "", this.last_get_monitor_time = 0, this.checkIsNecessaryLogMap = new o.default, this.highfrequencyerror = new o.default
+                }
+                return e.prototype = {
+                    init: function() {
+                        this.base_time = (new Date).getTime(), this.checkIsNecessaryLogMap = new o.default
+                    },
+                    add_monitor: function(e, t) {
+                        if (e) try {
+                            if (c[e]) {
+                                var a = errorDescriptions[e];
+                                t && (a += ". Additional information: ".concat(t)), d.default.error(a)
+                            }
+                            var r = !1;
+                            "F" != e[e.length - 1] && "f" != e[e.length - 1] || (r = !0);
+                            var i = (new Date).getTime() - this.base_time;
+                            this.monitor ? this.monitor = this.monitor + e + "(" + Math.ceil(i) + ")" : this.monitor = e + "(" + Math.ceil(i) + ")", this.monitor.length > 2e3 && (r = !0), r && this.send_instant_monitor()
+                        } catch (e) {}
+                    },
+                    get_monitor: function() {
+                        var e = this.monitor,
+                            t = (new Date).getTime();
+                        return null != e && (e.length > 80 || t - this.last_get_monitor_time > 180) ? (this.last_get_monitor_time = t, this.monitor = null, "WCL_M, " + e) : ""
+                    },
+                    get_instant_monitor: function() {
+                        var e = this.monitor;
+                        return this.monitor = null, "WCL_M, " + e
+                    },
+                    send_instant_monitor: function() {
+                        var e = this.get_instant_monitor();
+                        e && u.default.sendMessageToRwg(s.MONITOR_LOG, {
+                            evt: 4167,
+                            seq: 1,
+                            body: {
+                                data: e
+                            }
+                        })
+                    },
+                    add_monitor2: function(e) {
+                        e && (this.monitor ? this.monitor = this.monitor + e + "()" : this.monitor = e + "()")
+                    },
+                    add_monitor3: function(e) {
+                        e && (this.highfrequencyerror[e] ? this.highfrequencyerror[e] += 1 : this.highfrequencyerror[e] = 1, 0 == (this.highfrequencyerror[e] & this.highfrequencyerror[e] - 1) && this.add_monitor(e, "Occurred ".concat(this.highfrequencyerror[e], " times")))
+                    },
+                    checkIsNecessaryExceptionLogAndReturnRepeatTimes: function(e) {
+                        var t = this,
+                            a = !0,
+                            r = 0;
+                        try {
+                            return this.checkIsNecessaryLogMap.get(e) && this.checkIsNecessaryLogMap.get(e) % 100 != 0 && (a = !1), {
+                                isNecessary: a,
+                                repeatNumber: void 0 === (r = this.checkIsNecessaryLogMap.get(e)) ? 0 : r
+                            }
+                        } catch (e) {
+                            return {
+                                isNecessary: !0,
+                                repeatNumber: 0
+                            }
+                        } finally {
+                            var i = this.checkIsNecessaryLogMap.get(e) || 0;
+                            if (this.checkIsNecessaryLogMap.set(e, i + 1), this.checkIsNecessaryLogMap.size > 200) {
+                                var o = (0, n.default)(this.checkIsNecessaryLogMap.keys()).slice(0, 20);
+                                console.log("delete log cache keys", o), o.forEach(function(e) {
+                                    return t.checkIsNecessaryLogMap.delete(e)
+                                })
+                            }
+                        }
+                    }
+                }, new e
+            }();
+        t.default = l
     }, function(e, t) {
         t.f = {}.propertyIsEnumerable
     }, function(e, t, a) {
         var r = a(8),
-            i = a(117),
-            n = a(63),
-            o = a(61)("IE_PROTO"),
+            i = a(119),
+            n = a(65),
+            o = a(63)("IE_PROTO"),
             s = function() {},
             u = function() {
-                var e, t = a(55)("iframe"),
+                var e, t = a(57)("iframe"),
                     r = n.length;
-                for (t.style.display = "none", a(82).appendChild(t), t.src = "javascript:", (e = t.contentWindow.document).open(), e.write("<script>document.F=Object<\/script>"), e.close(), u = e.F; r--;) delete u.prototype[n[r]];
+                for (t.style.display = "none", a(85).appendChild(t), t.src = "javascript:", (e = t.contentWindow.document).open(), e.write("<script>document.F=Object<\/script>"), e.close(), u = e.F; r--;) delete u.prototype[n[r]];
                 return u()
             };
         e.exports = Object.create || function(e, t) {
@@ -1698,7 +1920,7 @@
             return null !== e ? (s.prototype = r(e), a = new s, s.prototype = null, a[o] = e) : a = u(), void 0 === t ? a : i(a, t)
         }
     }, function(e, t, a) {
-        var r = a(59),
+        var r = a(61),
             i = Math.min;
         e.exports = function(e) {
             return e > 0 ? i(r(e), 9007199254740991) : 0
@@ -1710,7 +1932,7 @@
             return "Symbol(".concat(void 0 === e ? "" : e, ")_", (++a + r).toString(36))
         }
     }, function(e, t, a) {
-        var r = a(28),
+        var r = a(30),
             i = a(4)("toStringTag"),
             n = "Arguments" == r(function() {
                 return arguments
@@ -1724,15 +1946,40 @@
             }(t = Object(e), i)) ? a : n ? r(t) : "Object" == (o = r(t)) && "function" == typeof t.callee ? "Arguments" : o
         }
     }, function(e, t, a) {
-        e.exports = a(169)
+        e.exports = a(171)
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.default = void 0;
+        var i = r(a(16)),
+            n = r(a(17)),
+            o = new(function() {
+                function e() {
+                    (0, i.default)(this, e)
+                }
+                return (0, n.default)(e, [{
+                    key: "setInstance",
+                    value: function(e) {
+                        this._instance = e
+                    }
+                }, {
+                    key: "error",
+                    value: function(e) {
+                        console.error(e), this._instance && this._instance.error(e)
+                    }
+                }]), e
+            }());
+        t.default = o
     }, function(e, t) {
         e.exports = function(e) {
             var t = typeof e;
             return null != e && ("object" == t || "function" == t)
         }
     }, function(e, t, a) {
-        var r = a(128),
-            i = a(130);
+        var r = a(130),
+            i = a(132);
 
         function n(e) {
             return (n = "function" == typeof i && "symbol" == typeof r ? function(e) {
@@ -1752,11 +1999,157 @@
         e.exports = o
     }, function(e, t, a) {
         "use strict";
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.CONNECT_WEBSOCKET_CLOSE = t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = t.CONNECT_WEBTRANSPORT_CLOSE = t.CONNECT_WEBTRANSPORT_OK = t.UPDATE_ENCRYPTION_GCM_MODEL_KEY = t.VB_PTHREAD_MODEL_ALL_READY = t.FIRST_SHARING_FRAME_FOR_MOBILE = t.UNSUPPORTED_VIDEO_FORMAT = t.UNSUPPORTED_SHARING_FORMAT = t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURER_RESOLUTION_CHANGE = t.SHARING_FIRST_DECODE_FRAME_RECEIVED = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = t.CURRENT_DECODE_VIDEO_FPS = t.CURRENT_DECODE_VIDEO_QUALITY = t.CURRENT_SSRC_TIME = t.AES_GCM_IV_CALLBACK_FROM_WASM = t.AES_GCM_IV_TO_WASM = t.SHARING_GET_IMAGE_DATA_WRONG = t.SHARING_RENDER_MONITOR_LOG = t.Sharing_Width_And_Height_Info = t.VIDEO_RENDER_MONITOR_LOG = t.CURRENT_VIDEO_RESOLUTION = t.VIDEO_CAPTURER_RESOLUTION_720P = t.VIDEO_CAPTURER_RESOLUTION_360P = t.MEDIA_NTP_UPDATE = t.MEDIA_VIDEO_RTCP = t.MEDIA_VIDEO_DATA = t.MEDIA_AUDIO_RTCP = t.MEDIA_AUDIO_DATA = t.MEDIA_S2C_KEEPALIVE = t.MEDIA_VIDEO_REPORT_DROP_RATIO = t.WEBGL_CONTEXT_CREATE_FAILED = t.MULTIVIEW_WEBGL_CONTEXT_LOST = t.AUDIO_CLIPPING = t.Sharing_Dec_WebSocket_FAILED = t.Sharing_Handle_FAILED = t.Audio_Mute = t.Sharing_Dec_WASM_FAILED = t.Video_Enc_Handle_FAILED = t.Video_Enc_WASM_FAILED = t.Video_Dec_WebSocket_FAILED = t.Video_Dec_Handle_FAILED = t.Video_Dec_WASM_FAILED = t.Audio_Enc_Handle_FAILED = t.Audio_Enc_WASM_FAILED = t.Audio_Dec_WebSocket_FAILED = t.Audio_Dec_Handle_FAILED = t.Audio_Dec_WASM_FAILED = t.GLOBAL_TRACING_LOG = t.WhiteBoard_Video_Capture_Tick = t.AUDIO_MONITOR_LOG = t.WASMPTR = t.THREAD_ENCODE_BUFFER = t.THREAD_STATE_CREATED = t.THREAD_STATE_CREATING = t.THREAD_STATE_IDLE = t.AUDIO_ENCODED_DATA = t.VIDEO_DATA_DROP_RATIO = t.VIDEO_DROP_RATIO_FROM_WCL = t.VIDEO_ENCODED_DATA = t.SHARING_DECODE_MESSAGE = t.MOUSE_DATA_VIDEO_MODE = t.SHARING_DATA_VIDEO_MODE = t.WCL_TROUBLESHOOTING_INFO = t.DELTA_S = t.DELTA_C = t.DELTA_D = t.APP_TROUBLESHOOTING_INFO = t.DOWNLOAD_WASM_FROM_MAIN_THREAD = t.VIDEO_MONITOR_LOG_SECOENDS = t.QOS_DEFAULT_POLLING_INTERVAL = t.QOS_MONITORING = t.Video_Encode_Preview_OK = t.Audio_Encode_Preview_OK = t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = t.SHARING_DECODE_MONITOR_MESSAGE = t.MONITOR_MESSAGE = t.Video_Capture_Tick = t.DECODE_MESSAGE = t.Sharing_Data = t.Sharing_Handle_OK = t.Sharing_Dec_WebSocket_OK = t.AUDIO_DELAY = t.Sharing_Dec_PICTURE = t.Sharing_Dec_WASM_OK = t.Video_Enc_Handle_OK = t.Video_Enc_WASM_OK = t.Video_Dec_WebSocket_OK = t.Video_Dec_Handle_OK = t.Video_Dec_WASM_OK = t.Audio_Enc_Handle_OK = t.Audio_Enc_WASM_OK = t.Audio_Dec_WebSocket_OK = t.Audio_Dec_Handle_OK = t.Audio_Dec_WASM_OK = void 0, t.NETWORK_QUALITY_CHANGE = t.VIDEO_RINGBUF_PKG_NUM = t.SHARING_NORMAL_MODE_CAPTURED_FPS = t.SHARING_VIDEO_MODE_CAPTURED_FPS = t.SHARING_VIDEO_MODE = t.SHARING_NORMAL = t.SHARING_NULL = t.QosConnectType = t.QosSession = t.VB_SIGNAL_TYPE_SET_BLUR = t.VB_SIGNAL_TYPE_SET_BG = t.WEBCODEC_ENCODE_OPEN_FLAG = t.EVENT_CACHE_SIZE = t.EVENT_CAPTURE_DATA = t.EVENT_NEEDMORE_DATA = t.EVENT_ROLLBACK_BUFFER = t.VIDEO_NV12 = t.VIDEO_I420 = t.VIDEO_RGBA = t.VIDEO_INVALID = t.SET_INTERVAL_MODE = t.RQUEST_ANIMATION_MODE = t.serverHeartbeatMaxTimeoutSeconds = t.INTERPRETATION_SET_INTERPRETER = t.INTERPRETATION_MUTE = t.INTERPRETATION_SET_LANG = t.INTERPRETATION_ENABLE = t.WHITEBOARD_WORKER_MESSAGE = t.CURRENT_ENCODED_TYPE = void 0;
+        t.Audio_Dec_WASM_OK = 1;
+        t.Audio_Dec_Handle_OK = 2;
+        t.Audio_Dec_WebSocket_OK = 3;
+        t.Audio_Enc_WASM_OK = 4;
+        t.Audio_Enc_Handle_OK = 5;
+        t.Video_Dec_WASM_OK = 7;
+        t.Video_Dec_Handle_OK = 8;
+        t.Video_Dec_WebSocket_OK = 9;
+        t.Video_Enc_WASM_OK = 10;
+        t.Video_Enc_Handle_OK = 11;
+        t.Sharing_Dec_WASM_OK = 12;
+        t.Sharing_Dec_PICTURE = 13;
+        t.AUDIO_DELAY = 14;
+        t.Sharing_Dec_WebSocket_OK = 15;
+        t.Sharing_Handle_OK = 16;
+        t.Sharing_Data = 17;
+        t.DECODE_MESSAGE = 18;
+        t.Video_Capture_Tick = 20;
+        t.MONITOR_MESSAGE = 21;
+        t.SHARING_DECODE_MONITOR_MESSAGE = 3021;
+        t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = 22;
+        t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = 23;
+        t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = 24;
+        t.Audio_Encode_Preview_OK = 26;
+        t.Video_Encode_Preview_OK = 27;
+        t.QOS_MONITORING = "QosMonitoring";
+        t.QOS_DEFAULT_POLLING_INTERVAL = 1e3;
+        t.VIDEO_MONITOR_LOG_SECOENDS = 5;
+        t.DOWNLOAD_WASM_FROM_MAIN_THREAD = 30;
+        t.APP_TROUBLESHOOTING_INFO = 31;
+        t.DELTA_D = 32;
+        t.DELTA_C = 33;
+        t.DELTA_S = 34;
+        t.WCL_TROUBLESHOOTING_INFO = 35;
+        t.SHARING_DATA_VIDEO_MODE = 36;
+        t.MOUSE_DATA_VIDEO_MODE = 37;
+        t.SHARING_DECODE_MESSAGE = 38;
+        t.VIDEO_ENCODED_DATA = 39;
+        t.VIDEO_DROP_RATIO_FROM_WCL = 40;
+        t.VIDEO_DATA_DROP_RATIO = 41;
+        t.AUDIO_ENCODED_DATA = 42;
+        t.THREAD_STATE_IDLE = 43;
+        t.THREAD_STATE_CREATING = 44;
+        t.THREAD_STATE_CREATED = 45;
+        t.THREAD_ENCODE_BUFFER = 46;
+        t.WASMPTR = 47;
+        t.AUDIO_MONITOR_LOG = 48;
+        t.WhiteBoard_Video_Capture_Tick = 60;
+        t.GLOBAL_TRACING_LOG = 61;
+        t.Audio_Dec_WASM_FAILED = -1;
+        t.Audio_Dec_Handle_FAILED = -2;
+        t.Audio_Dec_WebSocket_FAILED = -3;
+        t.Audio_Enc_WASM_FAILED = -4;
+        t.Audio_Enc_Handle_FAILED = -5;
+        t.Video_Dec_WASM_FAILED = -7;
+        t.Video_Dec_Handle_FAILED = -8;
+        t.Video_Dec_WebSocket_FAILED = -9;
+        t.Video_Enc_WASM_FAILED = -10;
+        t.Video_Enc_Handle_FAILED = -11;
+        t.Sharing_Dec_WASM_FAILED = -12;
+        t.Audio_Mute = -13;
+        t.Sharing_Handle_FAILED = -14;
+        t.Sharing_Dec_WebSocket_FAILED = -15;
+        t.AUDIO_CLIPPING = -23;
+        t.MULTIVIEW_WEBGL_CONTEXT_LOST = -26;
+        t.WEBGL_CONTEXT_CREATE_FAILED = -27;
+        t.MEDIA_VIDEO_REPORT_DROP_RATIO = 100;
+        t.MEDIA_S2C_KEEPALIVE = 0;
+        t.MEDIA_AUDIO_DATA = 1;
+        t.MEDIA_AUDIO_RTCP = 6;
+        t.MEDIA_VIDEO_DATA = 2;
+        t.MEDIA_VIDEO_RTCP = 7;
+        t.MEDIA_NTP_UPDATE = 9;
+        t.VIDEO_CAPTURER_RESOLUTION_360P = 10;
+        t.VIDEO_CAPTURER_RESOLUTION_720P = 11;
+        t.CURRENT_VIDEO_RESOLUTION = 50;
+        t.VIDEO_RENDER_MONITOR_LOG = 51;
+        t.Sharing_Width_And_Height_Info = 52;
+        t.SHARING_RENDER_MONITOR_LOG = 53;
+        t.SHARING_GET_IMAGE_DATA_WRONG = 54;
+        t.AES_GCM_IV_TO_WASM = 55;
+        t.AES_GCM_IV_CALLBACK_FROM_WASM = 56;
+        t.CURRENT_SSRC_TIME = 57;
+        t.CURRENT_DECODE_VIDEO_QUALITY = 66.5;
+        t.CURRENT_DECODE_VIDEO_FPS = 66.6;
+        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = 67;
+        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = 68;
+        t.SHARING_FIRST_DECODE_FRAME_RECEIVED = 69;
+        t.VIDEO_CAPTURER_RESOLUTION_CHANGE = 71;
+        t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = 72;
+        t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = 73;
+        t.UNSUPPORTED_SHARING_FORMAT = 75;
+        t.UNSUPPORTED_VIDEO_FORMAT = 76;
+        t.FIRST_SHARING_FRAME_FOR_MOBILE = 78;
+        t.VB_PTHREAD_MODEL_ALL_READY = 95;
+        t.UPDATE_ENCRYPTION_GCM_MODEL_KEY = 102;
+        t.CONNECT_WEBTRANSPORT_OK = 105;
+        t.CONNECT_WEBTRANSPORT_CLOSE = 106;
+        t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = 107;
+        t.CONNECT_WEBSOCKET_CLOSE = 108;
+        t.CURRENT_ENCODED_TYPE = 109;
+        t.WHITEBOARD_WORKER_MESSAGE = 120;
+        t.INTERPRETATION_ENABLE = 0;
+        t.INTERPRETATION_SET_LANG = 1;
+        t.INTERPRETATION_MUTE = 2;
+        t.INTERPRETATION_SET_INTERPRETER = 3;
+        t.serverHeartbeatMaxTimeoutSeconds = 65;
+        t.RQUEST_ANIMATION_MODE = 0;
+        t.SET_INTERVAL_MODE = 1;
+        t.VIDEO_INVALID = -1;
+        t.VIDEO_RGBA = 0;
+        t.VIDEO_I420 = 1;
+        t.VIDEO_NV12 = 2;
+        t.EVENT_ROLLBACK_BUFFER = 0;
+        t.EVENT_NEEDMORE_DATA = 1;
+        t.EVENT_CAPTURE_DATA = 2;
+        t.EVENT_CACHE_SIZE = 3;
+        t.WEBCODEC_ENCODE_OPEN_FLAG = !0;
+        t.VB_SIGNAL_TYPE_SET_BG = 0;
+        t.VB_SIGNAL_TYPE_SET_BLUR = 1;
+        t.QosSession = {
+            SESSION_TYPE_CONF: 0,
+            SESSION_TYPE_AUDIO: 1,
+            SESSION_TYPE_DESKSHARE: 2,
+            SESSION_TYPE_VIDEO: 3,
+            SESSION_TYPE_CHAT: 4,
+            SESSION_TYPE_TELEPHONE: 5,
+            SESSION_TYPE_ZC_PING: 6,
+            SESSION_TYPE_TOTAL_CNT: 7
+        };
+        t.QosConnectType = {
+            CONNECT_TYPE_UDP: 0,
+            CONNECT_TYPE_TCP: 1
+        };
+        t.SHARING_NULL = 0;
+        t.SHARING_NORMAL = 1;
+        t.SHARING_VIDEO_MODE = 2;
+        t.SHARING_VIDEO_MODE_CAPTURED_FPS = 15;
+        t.SHARING_NORMAL_MODE_CAPTURED_FPS = 5;
+        t.VIDEO_RINGBUF_PKG_NUM = 400;
+        t.NETWORK_QUALITY_CHANGE = "NETWORK_QUALITY_CHANGE"
+    }, function(e, t, a) {
+        "use strict";
         var r = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var i = r(a(173)),
+        var i = r(a(190)),
             n = function() {};
         n.prototype = {
             publish: function() {
@@ -1789,91 +2182,12 @@
         };
         var o = new n;
         t.default = o
-    }, function(e, t, a) {
-        "use strict";
-        var r = a(14),
-            i = a(1);
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.default = void 0;
-        var n = i(a(79)),
-            o = i(a(24)),
-            s = r(a(18)),
-            u = i(a(20)),
-            d = function() {
-                function e() {
-                    this.base_time = null, this.monitor = "", this.last_get_monitor_time = 0, this.checkIsNecessaryLogMap = new o.default, this.highfrequencyerror = new o.default
-                }
-                return e.prototype = {
-                    init: function() {
-                        this.base_time = (new Date).getTime(), this.checkIsNecessaryLogMap = new o.default
-                    },
-                    add_monitor: function(e) {
-                        if (e) try {
-                            var t = !1;
-                            "F" != e[e.length - 1] && "f" != e[e.length - 1] || (t = !0);
-                            var a = (new Date).getTime() - this.base_time;
-                            this.monitor ? this.monitor = this.monitor + e + "(" + Math.ceil(a) + ")" : this.monitor = e + "(" + Math.ceil(a) + ")", this.monitor.length > 2e3 && (t = !0), t && this.send_instant_monitor()
-                        } catch (e) {}
-                    },
-                    get_monitor: function() {
-                        var e = this.monitor,
-                            t = (new Date).getTime();
-                        return null != e && (e.length > 80 || t - this.last_get_monitor_time > 180) ? (this.last_get_monitor_time = t, this.monitor = null, "WCL_M, " + e) : ""
-                    },
-                    get_instant_monitor: function() {
-                        var e = this.monitor;
-                        return this.monitor = null, "WCL_M, " + e
-                    },
-                    send_instant_monitor: function() {
-                        var e = this.get_instant_monitor();
-                        e && u.default.sendMessageToRwg(s.MONITOR_LOG, {
-                            evt: 4167,
-                            seq: 1,
-                            body: {
-                                data: e
-                            }
-                        })
-                    },
-                    add_monitor2: function(e) {
-                        e && (this.monitor ? this.monitor = this.monitor + e + "()" : this.monitor = e + "()")
-                    },
-                    add_monitor3: function(e) {
-                        e && (this.highfrequencyerror[e] ? this.highfrequencyerror[e] += 1 : this.highfrequencyerror[e] = 1, 0 == (this.highfrequencyerror[e] & this.highfrequencyerror[e] - 1) && this.add_monitor(e.substring(0, e.length - 1) + this.highfrequencyerror[e] + "F"))
-                    },
-                    checkIsNecessaryExceptionLogAndReturnRepeatTimes: function(e) {
-                        var t = this,
-                            a = !0,
-                            r = 0;
-                        try {
-                            return this.checkIsNecessaryLogMap.get(e) && this.checkIsNecessaryLogMap.get(e) % 100 != 0 && (a = !1), {
-                                isNecessary: a,
-                                repeatNumber: void 0 === (r = this.checkIsNecessaryLogMap.get(e)) ? 0 : r
-                            }
-                        } catch (e) {
-                            return {
-                                isNecessary: !0,
-                                repeatNumber: 0
-                            }
-                        } finally {
-                            var i = this.checkIsNecessaryLogMap.get(e) || 0;
-                            if (this.checkIsNecessaryLogMap.set(e, i + 1), this.checkIsNecessaryLogMap.size > 200) {
-                                var o = (0, n.default)(this.checkIsNecessaryLogMap.keys()).slice(0, 20);
-                                console.log("delete log cache keys", o), o.forEach(function(e) {
-                                    return t.checkIsNecessaryLogMap.delete(e)
-                                })
-                            }
-                        }
-                    }
-                }, new e
-            }();
-        t.default = d
     }, function(e, t) {
         e.exports = function(e) {
             return null != e && "object" == typeof e
         }
     }, function(e, t, a) {
-        var r = a(28);
+        var r = a(30);
         e.exports = Object("z").propertyIsEnumerable(0) ? Object : function(e) {
             return "String" == r(e) ? e.split("") : Object(e)
         }
@@ -1883,12 +2197,12 @@
             return e
         }
     }, function(e, t, a) {
-        var r = a(40),
-            i = a(29),
-            n = a(15),
-            o = a(54),
-            s = a(16),
-            u = a(78),
+        var r = a(41),
+            i = a(31),
+            n = a(18),
+            o = a(56),
+            s = a(19),
+            u = a(81),
             d = Object.getOwnPropertyDescriptor;
         t.f = a(7) ? d : function(e, t) {
             if (e = n(e), t = o(t, !0), u) try {
@@ -1916,7 +2230,7 @@
     }, function(e, t, a) {
         var r = a(2),
             i = a(0),
-            n = a(17);
+            n = a(20);
         e.exports = function(e, t) {
             var a = (i.Object || {})[e] || Object[e],
                 o = {};
@@ -1925,11 +2239,11 @@
             }), "Object", o)
         }
     }, function(e, t, a) {
-        e.exports = a(110)
+        e.exports = a(112)
     }, function(e, t, a) {
-        var r = a(112),
-            i = a(113),
-            n = a(127);
+        var r = a(114),
+            i = a(115),
+            n = a(129);
         e.exports = function(e) {
             return r(e) || i(e) || n()
         }
@@ -1941,14 +2255,14 @@
         }
     }, function(e, t, a) {
         "use strict";
-        var r = a(31),
+        var r = a(33),
             i = a(2),
-            n = a(80),
-            o = a(11),
-            s = a(22),
-            u = a(116),
-            d = a(33),
-            c = a(83),
+            n = a(83),
+            o = a(12),
+            s = a(24),
+            u = a(118),
+            d = a(35),
+            c = a(86),
             l = a(4)("iterator"),
             h = !([].keys && "next" in [].keys()),
             f = function() {
@@ -1990,8 +2304,8 @@
             return A
         }
     }, function(e, t, a) {
-        var r = a(62)("keys"),
-            i = a(43);
+        var r = a(64)("keys"),
+            i = a(44);
         e.exports = function(e) {
             return r[e] || (r[e] = i(e))
         }
@@ -2003,30 +2317,30 @@
             return n[e] || (n[e] = void 0 !== t ? t : {})
         })("versions", []).push({
             version: r.version,
-            mode: a(31) ? "pure" : "global",
-            copyright: "Â© 2018 Denis Pushkarev (zloirock.ru)"
+            mode: a(33) ? "pure" : "global",
+            copyright: "© 2018 Denis Pushkarev (zloirock.ru)"
         })
     }, function(e, t) {
         e.exports = "constructor,hasOwnProperty,isPrototypeOf,propertyIsEnumerable,toLocaleString,toString,valueOf".split(",")
     }, function(e, t, a) {
-        var r = a(44),
+        var r = a(45),
             i = a(4)("iterator"),
-            n = a(22);
+            n = a(24);
         e.exports = a(0).getIteratorMethod = function(e) {
             if (null != e) return e[i] || e["@@iterator"] || n[r(e)]
         }
     }, function(e, t, a) {
         t.f = a(4)
     }, function(e, t, a) {
-        var r = a(43)("meta"),
+        var r = a(44)("meta"),
             i = a(5),
-            n = a(16),
+            n = a(19),
             o = a(6).f,
             s = 0,
             u = Object.isExtensible || function() {
                 return !0
             },
-            d = !a(17)(function() {
+            d = !a(20)(function() {
                 return u(Object.preventExtensions({}))
             }),
             c = function(e) {
@@ -2064,8 +2378,8 @@
     }, function(e, t, a) {
         var r = a(3),
             i = a(0),
-            n = a(31),
-            o = a(65),
+            n = a(33),
+            o = a(67),
             s = a(6).f;
         e.exports = function(e) {
             var t = i.Symbol || (i.Symbol = n ? {} : r.Symbol || {});
@@ -2082,7 +2396,7 @@
         }
     }, function(e, t, a) {
         "use strict";
-        var r = a(30);
+        var r = a(32);
 
         function i(e) {
             var t, a;
@@ -2095,15 +2409,15 @@
             return new i(e)
         }
     }, function(e, t, a) {
-        var r = a(11);
+        var r = a(12);
         e.exports = function(e, t, a) {
             for (var i in t) a && e[i] ? e[i] = t[i] : r(e, i, t[i]);
             return e
         }
     }, function(e, t, a) {
-        var r = a(167),
-            i = a(168),
-            n = a(171);
+        var r = a(169),
+            i = a(170),
+            n = a(173);
         e.exports = function(e, t) {
             return r(e) || i(e, t) || n()
         }
@@ -2135,10 +2449,10 @@
         var i = r;
         t.default = i
     }, function(e, t, a) {
-        var r = a(77),
-            i = a(96),
-            n = a(36),
-            o = a(97);
+        var r = a(80),
+            i = a(99),
+            n = a(27),
+            o = a(100);
         e.exports = function(e) {
             for (var t = 1; t < arguments.length; t++) {
                 var a = null != arguments[t] ? arguments[t] : {},
@@ -2152,26 +2466,2283 @@
             return e
         }
     }, function(e, t, a) {
-        e.exports = a(195)
+        e.exports = a(197)
     }, function(e, t, a) {
-        e.exports = a(108)
+        "use strict";
+        var r = a(1),
+            i = a(15);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.setUserNodeListToWorker = function(e) {
+            var t = O.default.userNodeList || [],
+                a = e.concat(t);
+            O.default.userNodeList = v.default.removeDuplicates(a, function(e, t) {
+                return e.userid !== t.userid
+            }), [R.WORKER_TYPE.AUDIO_ENCODE, R.WORKER_TYPE.AUDIO_DECODE, R.WORKER_TYPE.VIDEO_ENCODE, R.WORKER_TYPE.VIDEO_DECODE, R.WORKER_TYPE.SHARING_ENCODE, R.WORKER_TYPE.SHARING_DECODE].forEach((r = (0, p.default)(f.default.mark(function e(t) {
+                var a;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            e.t0 = t, e.next = e.t0 === R.WORKER_TYPE.AUDIO_ENCODE ? 3 : e.t0 === R.WORKER_TYPE.AUDIO_DECODE ? 5 : e.t0 === R.WORKER_TYPE.VIDEO_ENCODE ? 7 : e.t0 === R.WORKER_TYPE.VIDEO_DECODE ? 9 : e.t0 === R.WORKER_TYPE.SHARING_ENCODE ? 11 : e.t0 === R.WORKER_TYPE.SHARING_DECODE ? 13 : 15;
+                            break;
+                        case 3:
+                            return a = O.default.audioEncodeInitInstance, e.abrupt("break", 15);
+                        case 5:
+                            return a = O.default.audioDecInitInstance, e.abrupt("break", 15);
+                        case 7:
+                            return a = O.default.videoInitInstance, e.abrupt("break", 15);
+                        case 9:
+                            return a = O.default.videoDecInitInstance, e.abrupt("break", 15);
+                        case 11:
+                            return a = O.default.sharingEncInitInstance, e.abrupt("break", 15);
+                        case 13:
+                            return a = O.default.sharingDecInitInstance, e.abrupt("break", 15);
+                        case 15:
+                            return e.prev = 15, e.next = 18, a.waitforInitSuccess();
+                        case 18:
+                            D("setUserNodeListToWorker init success", t), He(t, {
+                                userNodeList: O.default.userNodeList
+                            }, R.MAIN_WORKER_COMMAND.SET_USER_NODE_LIST, !1, !0), e.next = 25;
+                            break;
+                        case 22:
+                            e.prev = 22, e.t1 = e.catch(15), D(e.t1);
+                        case 25:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this, [
+                    [15, 22]
+                ])
+            })), function(e) {
+                return r.apply(this, arguments)
+            }));
+            var r
+        }, t.UpdateAudioPlayStatus = function(e) {
+            O.default.isAudioPlayWork = e
+        }, t.UpdateVideoPlayStatus = function(e) {
+            O.default.isVideoPlayWork = e, He(R.WORKER_TYPE.VIDEO_DECODE, {
+                isVideoPlayWork: e
+            }, "VideoPlayStatus", !1, !0)
+        }, t.UpdateSharingPlayStatus = function(e) {
+            O.default.isSharingPlayWork = e
+        }, t.initVideoEncode = function(e, t) {
+            return U.apply(this, arguments)
+        }, t.initVideoDecode = function(e, t) {
+            return x.apply(this, arguments)
+        }, t.initAudioEncode = function(e, t) {
+            return L.apply(this, arguments)
+        }, t.initAudioDecode = function(e, t) {
+            return W.apply(this, arguments)
+        }, t.initSharingDecode = function(e, t) {
+            return G.apply(this, arguments)
+        }, t.initSharingEncode = function(e, t) {
+            return F.apply(this, arguments)
+        }, t.Sharing_Decode_Post_message = H, t.Sharing_Encode_Post_message = K, t.setSharingEngineInitProperties = function(e, t) {
+            O.default.localSharingPara ? (0, s.default)(O.default.localSharingPara, t) : O.default.localSharingPara = t;
+            a = e, O.default.Sharing_WebSocket_Ip_Address || (O.default.Sharing_WebSocket_Ip_Address = a);
+            var a
+        }, t.setAudioEngineInitProperties = function(e, t) {
+            O.default.localAudioPara ? (0, s.default)(O.default.localAudioPara, t) : O.default.localAudioPara = t;
+            ce(e)
+        }, t.setVideoEngineInitProperties = function(e, t) {
+            O.default.localVideoPara ? (0, s.default)(O.default.localVideoPara, t) : O.default.localVideoPara = t;
+            le(e)
+        }, t.Set_Audio_WebSocket_Ip_Address = ce, t.Set_Audio_Web_Transport_Ip_Address = function(e) {
+            O.default.Audio_Web_Transport_Ip_Address = e
+        }, t.Set_Video_WebSocket_Ip_Address = le, t.Set_Video_Web_Transport_Ip_Address = function(e) {
+            O.default.Video_Web_Transport_Ip_Address = e
+        }, t.JsAudioEngine_UnInit = function() {
+            (function(e) {
+                if (e = O.default.SPECIAL_ID, O.default.localAudioEncMGR) {
+                    var t = O.default.localAudioEncMGR.map.get(e);
+                    t && (t.postMessage({
+                        command: "closeMedia"
+                    }), O.default.localAudioEncMGR.map.delete(e)), O.default.isAudioEncodePostStart = !1
+                }
+            })(O.default.SPECIAL_ID),
+            function(e) {
+                if (e = O.default.SPECIAL_ID, O.default.localAudioDecMGR) {
+                    var t = O.default.localAudioDecMGR.map.get(O.default.SPECIAL_ID);
+                    t && (t.postMessage({
+                        command: "closeMedia"
+                    }), O.default.localAudioDecMGR.map.delete(e)), O.default.isAudioDecodePostStart = !1
+                }
+            }(O.default.SPECIAL_ID), O.default.localAudioDecMGR = null, O.default.localAudioEncMGR = null
+        }, t.JsVideoEngine_UnInit = function() {
+            (function(e) {
+                if (e = O.default.SPECIAL_ID, O.default.localVideoDecMGR) {
+                    var t = O.default.localVideoDecMGR.map.get(e);
+                    t && (t.postMessage({
+                        command: "closeMedia"
+                    }), O.default.localVideoDecMGR.map.delete(e)), O.default.isVideoDecodePostStart = !1
+                }
+            })(O.default.SPECIAL_ID), O.default.localVideoDecMGR = null, O.default.localVideoEncMGR = null
+        }, t.JsSharingEngine_UnInit = function() {
+            ! function() {
+                var e = O.default.SPECIAL_ID;
+                if (O.default.localSharingDecMGR) {
+                    var t = O.default.localSharingDecMGR.Get(e);
+                    t && (t.postMessage({
+                        command: "closeMedia"
+                    }), O.default.localSharingDecMGR = null), O.default.isSharingDecodeThreadStart = !1
+                }
+            }()
+        }, t.Audio_Encode_Frame = function(e, t, a, r) {
+            if (e = O.default.SPECIAL_ID, O.default.localAudioEncMGR) {
+                var i = O.default.localAudioEncMGR.map.get(e);
+                if (i) {
+                    var n = {
+                        command: "EncodeAudioFrame",
+                        data: t
+                    };
+                    i.postMessage(n, [n.data.buffer])
+                }
+            }
+        }, t.Video_Encode_Frame = function(e, t, a, r, i) {
+            if (O.default.localVideoEncMGR) {
+                var n = O.default.localVideoEncMGR.map.get(e);
+                if (n) {
+                    var o = {
+                        command: "encodeVideoFrame",
+                        data: t,
+                        stride: a,
+                        x: r,
+                        y: i
+                    };
+                    n.postMessage(o, [o.data.buffer])
+                }
+            }
+        }, t.Sharing_Encode_Frame = function(e, t, a, r, i, n) {
+            var o, s;
+            (o = T ? O.default.localVideoEncMGR.map.get(e) : O.default.localSharingEncMGR.map.get(e)) && (t ? (s = {
+                command: "encodeSharingFrame",
+                data: t,
+                width: i,
+                height: n
+            }, o.postMessage(s, [s.data.buffer])) : (s = {
+                command: "encodeSharingFrame"
+            }, o.postMessage(s)))
+        }, t.Put_Video_Frame_Buffer = fe, t.Clear_Decoded_Sharing_Frame = function() {
+            if (O.default.localSharingDecMGR) return O.default.localSharingDecMGR.SharingQueueMGR.ClearQueue();
+            if (O.default.localMouseDecMGR) return O.default.localMouseDecMGR.SharingQueueMGR.ClearQueue();
+            return 0
+        }, t.Get_Decoded_Audio_Buffer_Length = pe, t.Get_Decoded_Audio_Frame = function(e, t, a) {
+            if (!O.default.localAudioDecMGR) return;
+            e = O.default.SPECIAL_ID;
+            var r = a,
+                i = O.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e),
+                n = null;
+            if (i) {
+                if (i.residue) {
+                    if (i.residue.buffer.length > a) return n = i.residue.buffer.slice(0, a), i.residue.buffer = i.residue.buffer.slice(a), Ee(i.residue.ntptime), n;
+                    if (i.residue.buffer.length === a) return n = i.residue.buffer, Ee(i.residue.ntptime), i.residue = null, n;
+                    n = i.residue.buffer, Ee(i.residue.ntptime), i.residue = null, a -= n.length
+                }
+                for (var o = i.dequeue(); o && o.buffer.length < a;) Ee(o.ntptime), n = k(n, o.buffer), a -= o.buffer.length, o = i.dequeue();
+                if (o && (Ee(o.ntptime), 0 !== a && o.buffer.length === a ? n = k(n, o.buffer) : 0 !== a && o.buffer.length > a && (n = k(n, o.buffer.slice(0, a)), i.residue = {
+                        buffer: o.buffer.slice(a),
+                        ntptime: o.ntptime
+                    })), n) {
+                    if (n.length < r) return i.residue = {
+                        buffer: n,
+                        ntptime: null
+                    }, null;
+                    if (n.length == r) return n
+                }
+            }
+            return null
+        }, t.Add_Video_Decode_Thread = me, t.Clear_Audio_Interval = function() {
+            (function() {
+                var e = O.default.SPECIAL_ID;
+                if (!O.default.localAudioEncMGR) return;
+                var t = O.default.audio_pcm_queue.dequeue();
+                for (; t;) {
+                    var a = O.default.localAudioEncMGR.map.get(e);
+                    O.default.isAudioEncodeWASMOK && a && a.postMessage(t, [t.data.buffer]), t = O.default.audio_pcm_queue.dequeue()
+                }
+            })(), clearInterval(O.default.audioPostInterval), O.default.audioPostInterval = null
+        }, t.Add_Audio_Decode_Thread = ye, t.Get_SSRC_Latest_Time = be, t.Get_Video_SSRC_Latest_Time = function(e) {
+            var t;
+            t = "function" == typeof AudioWorklet ? O.default.CurrentSSRCTime : be(e);
+            return t
+        }, t.Meeting_Fail_Over = function(e, t) {
+            var a = O.default.SPECIAL_ID,
+                r = O.default.localVideoDecMGR.map.get(a);
+            r.postMessage({
+                command: "failover",
+                websocket_ip_address: t
+            }), (r = O.default.localAudioDecMGR.map.get(a)).postMessage({
+                command: "failover",
+                websocket_ip_address: e
+            })
+        }, t.Modify_Audio_SampleRate = function(e) {
+            var t, a = O.default.SPECIAL_ID,
+                r = O.default.audio_pcm_queue.dequeue();
+            for (; r;) r = O.default.audio_pcm_queue.dequeue();
+            O.default.localAudioEncMGR && (t = O.default.localAudioEncMGR.map.get(a)) && O.default.isAudioEncodePostStart && t.postMessage({
+                command: "modifySampleRate",
+                sampleRate: e
+            });
+            O.default.localAudioDecMGR && (t = O.default.localAudioDecMGR.map.get(a)) && O.default.isAudioDecodePostStart && t.postMessage({
+                command: "modifySampleRate",
+                sampleRate: e
+            })
+        }, t.Notify_Audio_Thread_Status = function(e, t, a) {
+            if (e = O.default.SPECIAL_ID, O.default.localAudioDecMGR) {
+                var r = O.default.localAudioDecMGR.map.get(e);
+                r && r.postMessage({
+                    command: "mute",
+                    bOn: t,
+                    fakeLeave: a
+                })
+            }
+            if (O.default.localAudioEncMGR) {
+                var r = O.default.localAudioEncMGR.map.get(e);
+                r && r.postMessage({
+                    command: "mute",
+                    bOn: t,
+                    fakeLeave: a
+                })
+            }
+        }, t.Notify_Audio_Thread_AEC_Status = function(e, t) {
+            if (e = O.default.SPECIAL_ID, O.default.localAudioDecMGR) {
+                var a = O.default.localAudioDecMGR.map.get(e);
+                a && a.postMessage({
+                    command: "AecFlag",
+                    flag: t
+                })
+            }
+            if (O.default.localAudioEncMGR) {
+                var a = O.default.localAudioEncMGR.map.get(e);
+                a && a.postMessage({
+                    command: "AecFlag",
+                    flag: t
+                })
+            }
+        }, t.Notify_Audio_Thread_Msg_Channel = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localAudioDecMGR) {
+                var r = O.default.localAudioDecMGR.map.get(a);
+                r && r.postMessage({
+                    command: "decodeAudioPort"
+                }, [e.port2])
+            }
+            if (O.default.localAudioEncMGR) {
+                var r = O.default.localAudioEncMGR.map.get(a);
+                r && r.postMessage({
+                    command: "encodeAudioPort"
+                }, [t.port1])
+            }
+        }, t.Notify_Video_Thread_Msg_Channel = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoDecMGR) {
+                var r = O.default.localVideoDecMGR.map.get(a);
+                r && r.postMessage({
+                    command: "decodeVideoPort"
+                }, [e.port1])
+            }
+            if (O.default.localVideoEncMGR) {
+                var i = O.default.localVideoEncMGR.map.get(a);
+                i && i.postMessage({
+                    command: "encodeVideoPort"
+                }, [t.port2])
+            }
+        }, t.Notify_Audio_Thread_Msg_Channel2 = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localAudioDecMGR) {
+                var a = O.default.localAudioDecMGR.map.get(t);
+                a && a.postMessage({
+                    command: "decodeAudioPort2"
+                }, [e.port2])
+            }
+        }, t.Notify_Audio_Video_Thread_Msg_Channel = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoDecMGR) {
+                var a = O.default.localVideoDecMGR.map.get(t);
+                a && a.postMessage({
+                    command: "decodeVideoPortWithAudio",
+                    port: e.port1
+                }, [e.port1])
+            }
+        }, t.Notify_Video_Encode_Thread = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var a = O.default.localVideoEncMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }, t.Notify_Video_Encode_Thread_Transferable_Data = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var r = O.default.localVideoEncMGR.map.get(a);
+                r && r.postMessage({
+                    command: e,
+                    data: t
+                }, [t])
+            }
+        }, t.Notify_Video_Decode_Thread = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoDecMGR) {
+                var a = O.default.localVideoDecMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }, t.Notify_Sharing_Video_Encode_Thread_Transferable_Data = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var r = O.default.localVideoEncMGR.map.get(a);
+                r && r.postMessage({
+                    command: e,
+                    data: t
+                }, [t])
+            }
+        }, t.Notify_Sharing_Encode_Thread_Transferable_Data = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localSharingEncMGR) {
+                var r = O.default.localSharingEncMGR.map.get(a);
+                r && r.postMessage({
+                    command: e,
+                    data: t
+                }, [t])
+            }
+        }, t.Notify_Sharing_Video_Decode_Thread = function(e) {
+            if (!O.default.localVideoDecMGR) return;
+            var t = O.default.localVideoDecMGR.map.get(O.default.SPECIAL_ID);
+            t && t.postMessage(e)
+        }, t.Notify_Sharing_Decode_Thread = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localSharingDecMGR) {
+                var a = O.default.localSharingDecMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }, t.Notify_Audio_Thread_CurrentSSRC = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localAudioDecMGR) {
+                var a = O.default.localAudioDecMGR.map.get(t);
+                a && a.postMessage({
+                    command: "updateCurrentSSRC",
+                    SSRC: e
+                })
+            }
+        }, t.Notify_Audio_Encode_Thread = Ve, t.Notify_Audio_Decode_Thread = Ue, t.Notify_Audio_Thread_Interpretation_Enable = function(e) {
+            var t = {
+                command: "interpretation_enable",
+                enable: e
+            };
+            Ve(t), O.default.decoderinworklet ? O.default.workletWasmInitSuccess ? O.default.AudioNode.postCMD("interpretation_enable", t) : O.default.interpretationMessage.enqueue(t) : Ue(t)
+        }, t.Notify_Audio_Thread_CC_Set_Lang = function(e) {
+            Ve({
+                command: "cc_set_lang",
+                lang: e
+            })
+        }, t.Notify_Audio_Thread_Interpretation_Set_Lang = function(e) {
+            var t = {
+                command: "interpretation_set_lang",
+                lang: e
+            };
+            Ve(t), O.default.decoderinworklet ? O.default.workletWasmInitSuccess ? O.default.AudioNode.postCMD("interpretation_set_lang", t) : O.default.interpretationMessage.enqueue(t) : Ue(t)
+        }, t.Notify_Audio_Thread_Interpretation_Mute = function(e) {
+            var t = {
+                command: "interpretation_mute_origin",
+                mute: e
+            };
+            Ve(t), O.default.decoderinworklet ? O.default.workletWasmInitSuccess ? O.default.AudioNode.postCMD("interpretation_mute_origin", t) : O.default.interpretationMessage.enqueue(t) : Ue(t)
+        }, t.Notify_Audio_Thread_Interpretation_Set_Interpreter = function(e) {
+            var t = {
+                command: "interpretation_set_interpreter",
+                interpreterList: e
+            };
+            Ve(t), O.default.decoderinworklet ? O.default.workletWasmInitSuccess ? O.default.AudioNode.postCMD("interpretation_set_interpreter", t) : O.default.interpretationMessage.enqueue(t) : Ue(t)
+        }, t.Reset_Aec = function() {
+            var e = O.default.SPECIAL_ID;
+            if (O.default.localAudioEncMGR) {
+                var t = O.default.localAudioEncMGR.map.get(e);
+                t && t.postMessage({
+                    command: "resetAec"
+                })
+            }
+        }, t.Set_Aec_Delay = function() {
+            var e = O.default.SPECIAL_ID,
+                t = 20;
+            O.default.audioDelay && (t = O.default.audioDelay);
+            if (O.default.localAudioEncMGR) {
+                var a = O.default.localAudioEncMGR.map.get(e);
+                a && a.postMessage({
+                    command: "SetAECDelay",
+                    delay: t
+                })
+            }
+        }, t.Start_Monitor = function() {
+            I.default.init(), window.addEventListener("error", xe),
+                function() {
+                    try {
+                        I.default.add_monitor(["BSAGT:", navigator.userAgent].join("")), I.default.add_monitor("BSLITEND:" + (v.default.isLittleEndian() ? 1 : 0)), window.navigator.hardwareConcurrency && I.default.add_monitor("OSCPUS:" + window.navigator.hardwareConcurrency)
+                    } catch (e) {}
+                }(), O.default.monitorIntervalHandle = setInterval(function() {
+                    var e, t = I.default.get_monitor();
+                    (t && Le(t), null != O.default.monitorEncodeVideo || null != O.default.monitorDecodeVideo || null != O.default.monitorVideoCapture || null != O.default.monitorEncodeSharing || null != O.default.monitorDecodeSharing || null != O.default.monitorSharingEncodeAPPInfo || null != O.default.monitorVideoDecodeAPPInfo || null != O.default.monitorVideoEncodeAPPInfo) && (null != O.default.monitorVideoCapture && (e = function(e, t) {
+                        if (t <= 0) return e;
+                        for (var a = 0; a < t; a++) e += ",";
+                        return e
+                    }(e = "WCL_CAMERA," + O.default.monitorVideoUserID + ",0,," + O.default.monitorVideoCapture + ",," + O.default.monitorVideoReadyCaptureWidth + "," + O.default.monitorVideoReadyCaptureHeight, 3), Le(e += ",{[END]}"), O.default.monitorVideoCapture = null), null != O.default.monitorSharingEncodeAPPInfo && (Le(O.default.monitorSharingEncodeAPPInfo.data), O.default.monitorSharingEncodeAPPInfo = null), null != O.default.monitorVideoDecodeAPPInfo && (Le(O.default.monitorVideoDecodeAPPInfo.data), O.default.monitorVideoDecodeAPPInfo = null), null != O.default.monitorVideoEncodeAPPInfo && (Le(O.default.monitorVideoEncodeAPPInfo.data), O.default.monitorVideoEncodeAPPInfo = null))
+                }, 1e4)
+        }, t.Send_Render_Monitor_Log = function(e) {
+            I.default.add_monitor2(e)
+        }, t.Stop_Monitor = function() {
+            window.removeEventListener("error", xe), clearInterval(O.default.monitorIntervalHandle), I.default.send_instant_monitor()
+        }, t.Update_Video_Encrpt = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var a = O.default.localVideoEncMGR.map.get(t);
+                a && a.postMessage({
+                    command: "ENCRYPT",
+                    encrypt: e
+                })
+            }
+        }, t.Update_Sharing_Encrpt = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localSharingEncMGR) {
+                var a = O.default.localSharingEncMGR.Get(t);
+                a && a.postMessage({
+                    command: "ENCRYPT",
+                    encrypt: e
+                })
+            }
+        }, t.Update_Sharing_Video_Encode_Status = function(e) {
+            if (!O.default.localVideoEncMGR) return;
+            var t = O.default.localVideoEncMGR.map.get(O.default.SPECIAL_ID);
+            t && t.postMessage(e)
+        }, t.Update_Sharing_Encode_Status = function(e) {
+            if (!O.default.localSharingEncMGR) return;
+            var t = O.default.localSharingEncMGR.map.get(O.default.SPECIAL_ID);
+            t && t.postMessage(e)
+        }, t.Notify_Sharing_Video_Encode_Thread = function(e) {
+            if (!O.default.localVideoEncMGR) return;
+            var t = O.default.localVideoEncMGR.map.get(O.default.SPECIAL_ID);
+            t && t.postMessage(e)
+        }, t.Notify_Sharing_Encode_Thread = function(e) {
+            if (!O.default.localSharingEncMGR) return;
+            var t = O.default.localSharingEncMGR.map.get(O.default.SPECIAL_ID);
+            t && t.postMessage(e)
+        }, t.Update_Audio_Encrpt = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localAudioEncMGR) {
+                var a = O.default.localAudioEncMGR.map.get(t);
+                a && a.postMessage({
+                    command: "ENCRYPT",
+                    encrypt: e
+                })
+            }
+        }, t.disableSocketReconnect = function() {
+            var e = O.default.SPECIAL_ID;
+            [O.default.localAudioDecMGR, O.default.localAudioEncMGR, O.default.localVideoDecMGR, O.default.localVideoEncMGR, O.default.localSharingDecMGR, O.default.localSharingEncMGR].forEach(function(t) {
+                if (t && t.map.get(e)) {
+                    var a = t.map.get(e);
+                    a.postMessage({
+                        command: "SOCKET_RECONNECT",
+                        disable: !0
+                    })
+                }
+            })
+        }, t.closeAllMedia = function() {
+            var e = O.default.SPECIAL_ID;
+            [O.default.localVideoDecMGR, O.default.localVideoEncMGR, O.default.localSharingDecMGR, O.default.localSharingEncMGR].forEach(function(t) {
+                if (t && t.map.get(e)) {
+                    var a = t.map.get(e);
+                    a.postMessage({
+                        command: "closeMedia"
+                    })
+                }
+            })
+        }, t.destroyAllWorkers = function() {
+            var e = O.default.SPECIAL_ID,
+                t = [O.default.localVideoDecMGR, O.default.localVideoEncMGR, O.default.localSharingDecMGR, O.default.localSharingEncMGR];
+            t.forEach(function(t) {
+                t && t.map.get(e) && t.map.get(e).terminate()
+            }), t = [O.default.localAudioDecMGR, O.default.localAudioEncMGR], O.default.mediaSDKHandle.is32bitbrowser ? t.forEach(function(t) {
+                if (t && t.map.get(e)) {
+                    var a = t.map.get(e);
+                    a.postMessage({
+                        command: "closeMedia"
+                    })
+                }
+            }) : t.forEach(function(t) {
+                if (t && t.map.get(e)) {
+                    var a = t.map.get(e);
+                    a.terminate()
+                }
+            })
+        }, t.pushMessageToWorker = He, t.isVideoEncodeHandleReady = function() {
+            return null !== We(R.WORKER_TYPE.VIDEO_ENCODE)
+        }, t.transportOfflineCanvas = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var r = O.default.localVideoEncMGR.map.get(a);
+                r && r.postMessage({
+                    command: "OfflineCanvas",
+                    canvas: e,
+                    canvasname: t
+                }, [e])
+            }
+        }, t.transportSettingCanvas = function(e, t, a) {
+            var r = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var i = O.default.localVideoEncMGR.map.get(r);
+                i && (e ? i.postMessage({
+                    command: t,
+                    canvas: e,
+                    rendercanvasID: a
+                }, [e]) : i.postMessage({
+                    command: t,
+                    canvas: e,
+                    rendercanvasID: a
+                }))
+            }
+        }, t.initResourceManager = Ke, t.prepareVBfile = function(e, t) {
+            var a = {};
+            (O.default.resourceManager ? _.default.resolve(O.default.resourceManager) : Ke(t)).then(function(t) {
+                O.default.resourceManager = t;
+                for (var r = 0; r < e.length; r++)
+                    if ("bin" == e[r].type) O.default.resourceManager.getFile(e[r].path, {
+                        saveRootPath: e[r].path,
+                        downloadOptions: {
+                            xhrParams: {
+                                headers: a,
+                                url: e[r].path,
+                                encoding: "arraybuffer",
+                                method: "GET"
+                            }
+                        }
+                    }).getResult().then(function(e) {
+                        I.default.add_monitor("VDBIN"), O.default.vbarraybuffer = e.data;
+                        try {
+                            Ye(O.default.vbarraybuffer)
+                        } catch (e) {
+                            I.default.add_monitor("VBDECRYPTF", e), console.error(e), O.default.Notify_APPUI(E.VIDEO_VB_SETTING_PARA_ERROR, 4)
+                        }
+                    }).catch(function(e) {
+                        console.log(e), I.default.add_monitor("VBFF"), O.default.Notify_APPUI(E.VIDEO_VB_SETTING_PARA_ERROR, 4)
+                    });
+                    else if ("js" == e[r].type) {
+                    I.default.add_monitor("VDTF"), O.default.tfjsurl = e[r].path;
+                    var i = O.default.SPECIAL_ID;
+                    if (O.default.localVideoEncMGR) {
+                        var n = O.default.localVideoEncMGR.map.get(i);
+                        n && n.postMessage({
+                            command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                            data: O.default.tfjsurl,
+                            type: "js"
+                        })
+                    }
+                }
+            })
+        }, t.transportImageBitMap = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var a = O.default.localVideoEncMGR.map.get(t);
+                a && (e ? a.postMessage({
+                    command: "imagebitmap",
+                    data: e
+                }, [e]) : a.postMessage({
+                    command: "imagebitmap"
+                }))
+            }
+        }, t.transportBgImageBitMap = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var r = O.default.localVideoEncMGR.map.get(a);
+                r && (e ? r.postMessage({
+                    command: "maskandbgimagebitmap",
+                    imagename: t,
+                    data: e
+                }, [e]) : r.postMessage({
+                    command: "maskandbgimagebitmap",
+                    imagename: t,
+                    data: e
+                }))
+            }
+        }, t.transportVBBgImageBitMap = function(e, t) {
+            var a = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var r = O.default.localVideoEncMGR.map.get(a);
+                r && (e ? r.postMessage({
+                    command: "vbbgimagebitmap",
+                    imagename: t,
+                    data: e
+                }, [e]) : r.postMessage({
+                    command: "vbbgimagebitmap",
+                    imagename: t,
+                    data: e
+                }))
+            }
+        }, t.transportMaskImageBitMap = function(e, t, a) {
+            var r = arguments.length > 3 && void 0 !== arguments[3] ? arguments[3] : 0,
+                i = arguments.length > 4 && void 0 !== arguments[4] ? arguments[4] : 0,
+                n = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var o = O.default.localVideoEncMGR.map.get(n);
+                o && (e ? o.postMessage({
+                    command: "maskandbgimagebitmap",
+                    imagename: t,
+                    data: e,
+                    maskCoordinate: a,
+                    width: r,
+                    height: i
+                }, [e]) : o.postMessage({
+                    command: "maskandbgimagebitmap",
+                    imagename: t,
+                    data: e,
+                    maskCoordinate: a,
+                    width: r,
+                    height: i
+                }))
+            }
+        }, t.MirrorSendVideo = function(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localVideoDecMGR) {
+                var a = O.default.localVideoDecMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }, t.isSharingNotClearChromeVersion = function() {
+            try {
+                return v.default.browser.isChrome && -1 !== ["85", "86"].indexOf(v.default.getBrowserVersion())
+            } catch (e) {
+                return D(e), !1
+            }
+        }, t.MEDIA_INIT_SUCCESS_CALLBACK_METADATA = t.addAudioMonitorLog = t.previewController = t.preserveMessageController = void 0;
+        var n, o = r(a(100)),
+            s = r(a(26)),
+            u = r(a(77)),
+            d = r(a(167)),
+            c = r(a(75)),
+            l = r(a(60)),
+            h = r(a(28)),
+            f = r(a(13)),
+            _ = r(a(11)),
+            p = r(a(14)),
+            E = i(a(21)),
+            S = i(a(50)),
+            A = i(a(102)),
+            v = r(a(29)),
+            m = r(a(22)),
+            g = r(a(47)),
+            C = r(a(51)),
+            I = r(a(40)),
+            R = a(38),
+            O = r(a(9)),
+            D = (0, m.default)("sdk.engine"),
+            T = v.default.isSupportVideoShare();
+
+        function y() {
+            return (y = (0, p.default)(f.default.mark(function e(t, a, r, i, n) {
+                var o, u, d, c, l;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            e.t0 = i, e.next = e.t0 === R.WORKER_TYPE.VIDEO_ENCODE ? 3 : e.t0 === R.WORKER_TYPE.VIDEO_DECODE ? 5 : e.t0 === R.WORKER_TYPE.AUDIO_ENCODE ? 7 : e.t0 === R.WORKER_TYPE.AUDIO_DECODE ? 9 : e.t0 === R.WORKER_TYPE.SHARING_DECODE ? 11 : e.t0 === R.WORKER_TYPE.SHARING_ENCODE ? 13 : 15;
+                            break;
+                        case 3:
+                            return o = O.default.videoEncResponseText, e.abrupt("break", 15);
+                        case 5:
+                            return o = O.default.videoDecResponseText, e.abrupt("break", 15);
+                        case 7:
+                            return o = O.default.audioEncodeResponse, e.abrupt("break", 15);
+                        case 9:
+                            return o = O.default.audioDecodeResponse, e.abrupt("break", 15);
+                        case 11:
+                            return o = O.default.sharingDecodeResponse, e.abrupt("break", 15);
+                        case 13:
+                            return o = O.default.sharingEncodeResponse, e.abrupt("break", 15);
+                        case 15:
+                            if (o) {
+                                e.next = 19;
+                                break
+                            }
+                            return e.next = 18, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 18:
+                            o = e.sent;
+                        case 19:
+                            if (!n || !n.isDestroy) {
+                                e.next = 21;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:".concat(i, ";The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. ")));
+                        case 21:
+                            u = "wasmUrl = '" + t.workerWasmFileUrl + "';" + o, d = {}, R.workerStartTypeToDevToolWorkerNameEnum[i] && (0, s.default)(d, {
+                                name: R.workerStartTypeToDevToolWorkerNameEnum[i]
+                            }), !1, i == R.WORKER_TYPE.AUDIO_ENCODE ? window.AEW && (c = window.AEW) : i == R.WORKER_TYPE.AUDIO_DECODE && window.ADW && (c = window.ADW), c ? i == R.WORKER_TYPE.AUDIO_ENCODE ? window.AEWF = !0 : i == R.WORKER_TYPE.AUDIO_DECODE && (window.ADWF = !0) : (l = window.URL.createObjectURL(new Blob([u])), c = new Worker(l, d), i === R.WORKER_TYPE.VIDEO_ENCODE && c.postMessage({
+                                command: "WORKER_BOLB_URL",
+                                blobUrl: l
+                            }), O.default.mediaSDKHandle.is32bitbrowser && (i == R.WORKER_TYPE.AUDIO_ENCODE ? window.AEW = c : i == R.WORKER_TYPE.AUDIO_DECODE && (window.ADW = c))), a && a.call(r, c);
+                        case 28:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function M(e, t) {
+            var a = null;
+            return t && (a = t.getIntegrity()), v.default.download(e, a)
+        }
+
+        function b(e, t, a, r, i) {
+            var n = this;
+            return new _.default(function(o, s) {
+                ! function(e, t, a, r, i) {
+                    y.apply(this, arguments)
+                }(e, function(e) {
+                    var i = O.default.SPECIAL_ID;
+                    t && t.Add(i, e), e.onmessage = function(e) {
+                        a(e),
+                            function(e, t) {
+                                var a = t.data;
+                                [N].forEach(function(t) {
+                                    try {
+                                        t.call(null, e, a)
+                                    } catch (e) {
+                                        D.error(e)
+                                    }
+                                })
+                            }(r, e)
+                    }, o()
+                }, n, r, i)
+            })
+        }
+
+        function N(e, t) {
+            -1 !== [R.WORKER_TYPE.AUDIO_ENCODE, R.WORKER_TYPE.VIDEO_ENCODE, R.WORKER_TYPE.SHARING_ENCODE].indexOf(e) && t.status === E.AES_GCM_IV_CALLBACK_FROM_WASM && (D("allWorkersListener_AES_IV", e, t), O.default.Notify_APPUI_SAFE(E.AES_GCM_IV_RESPONSE, {
+                workerType: e,
+                iv: v.default.buffer2stringSplitByComma(t.data)
+            }))
+        }
+
+        function k(e, t) {
+            var a = 0;
+            if (null !== e) {
+                a = e.length;
+                var r = new Float32Array(a + t.length);
+                return r.set(e), r.set(t, a), r
+            }
+            return t
+        }
+        var P, w = (P = {
+            SDK_TO_WORKER: "SDK_TO_WORKER",
+            SDK_TO_WORKER_WAIT_OK: "SDK_TO_WORKER_WAIT_OK",
+            SDK_TO_APP: "SDK_TO_APP",
+            SDK_TO_SDK: "SDK_TO_SDK"
+        }, {
+            nameMap: {
+                INIT_VIDEO_ENCODE_SUCCESS: "INIT_VIDEO_ENCODE_SUCCESS",
+                INIT_VIDEO_DECODE_SUCCESS: "INIT_VIDEO_DECODE_SUCCESS",
+                CREATE_VIDEO_ENCODE_HANDLE_SUCCESS: "CREATE_VIDEO_ENCODE_HANDLE_SUCCESS",
+                CREATE_VIDEO_DECODE_HANDLE_SUCCESS: "CREATE_VIDEO_DECODE_HANDLE_SUCCESS",
+                CREATE_AUDIO_ENCODE_HANDLE_SUCCESS: "CREATE_AUDIO_ENCODE_HANDLE_SUCCESS",
+                CREATE_AUDIO_DECODE_HANDLE_SUCCESS: "CREATE_AUDIO_DECODE_HANDLE_SUCCESS"
+            },
+            map: new h.default,
+            direction: P,
+            clear: function() {
+                this.map.clear()
+            },
+            subscribeMessage: function(e) {
+                var t = this.map.get(e);
+                t && (t.forEach(function(e) {
+                    var t = e.direction,
+                        a = e.messageParams,
+                        r = e.handler;
+                    if (t === P.SDK_TO_APP) O.default.Notify_APPUI.apply(O.default, (0, l.default)(a));
+                    else if (t === P.SDK_TO_WORKER_WAIT_OK) He.apply(void 0, (0, l.default)(a));
+                    else if (t === P.SDK_TO_WORKER) {
+                        var i = (0, c.default)(a, 2),
+                            n = i[0],
+                            o = i[1],
+                            s = We(n);
+                        s && s.postMessage(o)
+                    } else t === P.SDK_TO_SDK && r && r(a)
+                }), this.map.delete(e))
+            },
+            enqueueMessage: function(e) {
+                var t = e.name,
+                    a = e.messageParams,
+                    r = e.direction,
+                    i = (0, d.default)(e, ["name", "messageParams", "direction"]);
+                this.map.has(t) || this.map.set(t, []), this.map.get(t).push((0, u.default)({
+                    direction: r,
+                    messageParams: a || []
+                }, i))
+            }
+        });
+        t.preserveMessageController = w;
+        var V = {
+            resetAudioEncode: function(e) {
+                !e && O.default.isPreviewMode.audioEncode && (O.default.isAudioEncodePostStart = !1), O.default.isPreviewMode.audioEncode = !!e
+            },
+            resetAudioDecode: function(e) {
+                !e && O.default.isPreviewMode.audioDecode && (O.default.isAudioDecodePostStart = !1), O.default.isPreviewMode.audioDecode = !!e
+            },
+            resetVideoEncode: function(e) {
+                !e && O.default.isPreviewMode.videoEncode && (O.default.isVideoEncodePostStart = !1), O.default.isPreviewMode.videoEncode = !!e
+            },
+            resetVideoDecode: function(e) {
+                !e && O.default.isPreviewMode.videoDecode && (O.default.isVideoDecodePostStart = !1), O.default.isPreviewMode.videoDecode = !!e
+            }
+        };
+
+        function U() {
+            return (U = (0, p.default)(f.default.mark(function e(t, a) {
+                var r;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return O.default.localVideoEncMGR || (O.default.localVideoEncMGR = new A.VideoMGR), O.default.videoEncWorkerPath = t.workerJsFileUrl, e.next = 4, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 4:
+                            return r = e.sent, O.default.videoEncResponseText = r, e.next = 8, Re(0, null, a, t);
+                        case 8:
+                            return w.subscribeMessage(w.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS), e.next = 11, Ce();
+                        case 11:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function x() {
+            return (x = (0, p.default)(f.default.mark(function e(t, a) {
+                var r;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return O.default.localVideoDecMGR || (O.default.localVideoDecMGR = new A.VideoMGR), O.default.videoDecWorkerPath = t.workerJsFileUrl, e.next = 4, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 4:
+                            return r = e.sent, O.default.videoDecResponseText = r, e.next = 8, me(0, null, a, t);
+                        case 8:
+                            return w.subscribeMessage(w.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS), e.next = 11, Ae();
+                        case 11:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function L() {
+            return (L = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return e.next = 2, ue();
+                        case 2:
+                            return O.default.localAudioEncMGR || (O.default.localAudioEncMGR = new A.AudioMGR), O.default.audioEncWorkerPath = t.workerJsFileUrl, e.next = 6, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 6:
+                            return O.default.audioEncodeResponse = e.sent, e.next = 9, Pe(0, a, t);
+                        case 9:
+                            return w.subscribeMessage(w.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS), e.next = 12, Ne();
+                        case 12:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function W() {
+            return (W = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return e.next = 2, ue();
+                        case 2:
+                            return O.default.localAudioDecMGR || (O.default.localAudioDecMGR = new A.AudioMGR), O.default.audioDecWorkerPath = t.workerJsFileUrl, e.next = 6, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 6:
+                            return O.default.audioDecodeResponse = e.sent, e.next = 9, ye(0, null, a, t);
+                        case 9:
+                            return w.subscribeMessage(w.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS), e.next = 12, De();
+                        case 12:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function G() {
+            return (G = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return O.default.localSharingDecMGR || (O.default.localSharingDecMGR = new A.SharingMGR), O.default.localMouseDecMGR || (O.default.localMouseDecMGR = new A.SharingMGR), O.default.sharingDecWorkerPath = t.workerJsFileUrl, e.next = 5, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 5:
+                            return O.default.sharingDecodeResponse = e.sent, e.next = 8, oe(a, t);
+                        case 8:
+                            return e.next = 10, H();
+                        case 10:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function F() {
+            return (F = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return O.default.localSharingEncMGR || (O.default.localSharingEncMGR = new A.SharingMGR), O.default.sharingEncWorkerPath = t.workerJsFileUrl, e.next = 4, M(t.workerJsFileUrl, t.integrityHelper);
+                        case 4:
+                            return O.default.sharingEncodeResponse = e.sent, e.next = 7, ie(a, t);
+                        case 7:
+                            return e.next = 9, K();
+                        case 9:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function H() {
+            return B.apply(this, arguments)
+        }
+
+        function B() {
+            return (B = (0, p.default)(f.default.mark(function e() {
+                var t;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return e.next = 2, O.default.sharingDecInitInstance.wasmSuccessPromise;
+                        case 2:
+                            (t = O.default.localSharingDecMGR.Get(O.default.SPECIAL_ID)) && !O.default.isSharingDecodePostStart && (t.postMessage({
+                                command: "startMedia",
+                                websocket_ip_address: O.default.Sharing_WebSocket_Ip_Address,
+                                confId: O.default.localSharingPara.userid,
+                                confKey: "",
+                                logon: O.default.localSharingPara.logon,
+                                meetingid: O.default.localSharingPara.meetingid,
+                                meetingnumb: O.default.localSharingPara.meetingnumb,
+                                multiThreadNum: 1,
+                                enableReplaceCanvasWhenContextLost: O.default.enableReplaceCanvasWhenContextLost
+                            }), O.default.isSharingDecodePostStart = !0);
+                        case 4:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function K() {
+            return Y.apply(this, arguments)
+        }
+
+        function Y() {
+            return (Y = (0, p.default)(f.default.mark(function e() {
+                var t, a;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return e.next = 2, O.default.sharingEncInitInstance.wasmSuccessPromise;
+                        case 2:
+                            (t = O.default.localSharingEncMGR.Get(O.default.SPECIAL_ID)) && !O.default.isSharingEncodePostStart && (1, I.default.add_monitor2("STN1"), a = null, O.default.ivObj && (a = O.default.ivObj[R.WORKER_TYPE.SHARING_ENCODE], a = v.default.stringSplitByComma2Buffer(a)), t.postMessage({
+                                command: "startMedia",
+                                encode: !0,
+                                websocket_ip_address: O.default.Sharing_WebSocket_Ip_Address,
+                                confId: O.default.localSharingPara.userid,
+                                confKey: "",
+                                logon: O.default.localSharingPara.logon,
+                                isChromeOrEdge: v.default.browser.isChrome || v.default.browser.isEdge,
+                                meetingid: O.default.localSharingPara.meetingid,
+                                meetingnumb: O.default.localSharingPara.meetingnumb,
+                                multiThreadNum: 1,
+                                iv: a,
+                                uplimit: O.default.uplimit
+                            }), O.default.isSharingEncodePostStart = !0);
+                        case 4:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function j(e) {
+            var t = e.data;
+            O.default.SPECIAL_ID;
+            try {
+                ! function() {
+                    if (t.status === E.Sharing_Data)(function(e) {
+                        try {
+                            var t = e.ssrcFromPDU;
+                            return null == t || (4294966272 & O.default.localSharingPara.userid) != (4294966272 & t)
+                        } catch (e) {
+                            return !0
+                        }
+                    })(t.data) && he(t.data);
+                    else if (t.status === E.Sharing_Width_And_Height_Info) C.default.publish(E.SHARING_PARAM_INFO_FROM_SOCKET, {
+                        body: {
+                            width: t.logicWidth,
+                            height: t.logicHeight,
+                            logicWidth: t.logicWidth,
+                            logicHeight: t.logicHeight
+                        }
+                    }), O.default.Notify_APPUI(E.SHARING_PARA, {
+                        body: {
+                            width: t.logicWidth,
+                            height: t.logicHeight,
+                            logicWidth: t.logicWidth,
+                            logicHeight: t.logicHeight
+                        }
+                    });
+                    else if (t.status === E.FIRST_SHARING_FRAME_FOR_MOBILE) O.default.Notify_APPUI(E.FIRST_IOS_FRAME, t.ssrc);
+                    else if (t.status === E.SHARING_RENDER_MONITOR_LOG) I.default.add_monitor2(t.data);
+                    else if (t.status === E.SHARING_FIRST_DECODE_FRAME_RECEIVED) O.default.Notify_APPUI(E.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC, {
+                        ssrc: t.ssrc
+                    });
+                    else if (t.status === E.SHARING_DATA_VIDEO_MODE) ! function(e, t, a, r, i, n, o, s, u, d, c, l, h) {
+                        if (!O.default.isSharingPlayWork) return;
+                        var f = {
+                            yuvdata: t,
+                            ntptime: a,
+                            ssrc: e,
+                            width: r,
+                            height: i,
+                            r_x: n,
+                            r_y: o,
+                            r_w: s,
+                            r_h: u,
+                            logic_w: d,
+                            logic_h: c,
+                            yuv_limited: l,
+                            isFromMainSession: h
+                        };
+                        O.default.mediaSDKHandle.SharingRenderObj.Put_Sharing_Data_From_Queue(f)
+                    }(t.sharing_ssrc, t.data, t.sharing_timestamp, t.sharing_width, t.sharing_height, t.rendering_x, t.rendering_y, t.rendering_w, t.rendering_h, t.logic_w, t.logic_h, t.yuv_limited, t.isFromMainSession);
+                    else if (t.status === E.MOUSE_DATA_VIDEO_MODE) ! function(e, t, a, r, i, n, o, s, u, d) {
+                        if (!O.default.isSharingPlayWork) return;
+                        var c = {
+                            buffer: t,
+                            ntptime: a,
+                            ssrc: e,
+                            width: r,
+                            height: i,
+                            r_x: n,
+                            r_y: o,
+                            mLogic_w: s,
+                            mLogic_h: u,
+                            sync_id: d
+                        };
+                        O.default.mediaSDKHandle.SharingRenderObj.Put_Mouse_Data_Into_Queue(c)
+                    }(t.mouse_ssrc, t.data, t.mouse_timestamp, t.mouse_width, t.mouse_height, t.mouse_x, t.mouse_y, t.mLogic_w, t.mLogic_h, t.sync_id);
+                    else if (t.status === E.SHARING_DECODE_MESSAGE) O.default.Notify_APPUI(E.SHARING_DECODE_MAX_SIZE, {
+                        ssrc: t.ssrc,
+                        size: t.size,
+                        fps: t.size
+                    });
+                    else if (t.status === E.VIDEOSHARE_QOS_DATA) {
+                        var e = (0, u.default)({
+                            encoding: !1
+                        }, t.data);
+                        O.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, e)
+                    } else if (t.status === E.Sharing_Dec_WASM_OK) I.default.add_monitor("SDWS"), O.default.isSharingDecodeWASMOK = !0, O.default.sharingDecInitInstance.setWasmSuccess();
+                    else if (t.status === E.Sharing_Dec_WASM_FAILED) I.default.add_monitor("SDWF"), O.default.sharingDecInitInstance.setWasmSuccess(!1);
+                    else if (t.status === E.Sharing_Handle_OK) I.default.add_monitor("SDHS"), O.default.sharingDecInitInstance.setHanderSuccess();
+                    else if (t.status === E.Sharing_Handle_FAILED) I.default.add_monitor("SHHF"), O.default.sharingDecInitInstance.setHanderSuccess(!1);
+                    else if (t.status === E.Sharing_Dec_WebSocket_OK) I.default.add_monitor("SDSS"), O.default.sharingDecInitInstance.setSocketSuccess();
+                    else if (t.status === E.Sharing_Dec_WebSocket_FAILED) I.default.add_monitor("SDSF"), O.default.sharingDecInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), O.default.sharingDecInitInstance.setSocketSuccess(!1);
+                    else {
+                        if (t.status == E.MONITOR_MESSAGE) return void Le(t.data);
+                        if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                            var a = O.default.localSharingDecMGR.map.get(O.default.SPECIAL_ID);
+                            Z(t.url, a)
+                        } else t.status == E.APP_TROUBLESHOOTING_INFO ? (O.default.monitorSharingDecodeAPPInfo = t, Le(O.default.monitorSharingDecodeAPPInfo.data), O.default.monitorSharingDecodeAPPInfo = null) : t.status == E.WCL_TROUBLESHOOTING_INFO ? I.default.add_monitor("SD" + t.data) : t.status == S.GLOBAL_TRACING_LOG ? g.default.error("Error from sharing decode worker: ".concat(t.data)) : t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? O.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
+                            canvasId: t.canvasId,
+                            replaceCanvas: !!t.replaceCanvas
+                        }) : t.status == E.SHARING_DECODE_MONITOR_MESSAGE ? O.default.monitorDecodeSharing = t : "WFMO" == t.status && z(R.WORKER_TYPE.SHARING_DECODE)
+                    }
+                }()
+            } catch (e) {
+                D.error(e)
+            }
+        }
+
+        function Q(e) {
+            var t = e.data;
+            O.default.SPECIAL_ID;
+            try {
+                ! function() {
+                    if (t.status === E.Sharing_Data) he(t.data);
+                    else if (t.status === E.SHARING_GET_IMAGE_DATA_WRONG) I.default.add_monitor("GIDF");
+                    else if (t.status === E.Sharing_Dec_WASM_OK) I.default.add_monitor("SEWS"), O.default.isSharingEncodeWASMOK = !0, O.default.sharingEncInitInstance.setWasmSuccess();
+                    else if (t.status === E.Sharing_Dec_WASM_FAILED) I.default.add_monitor("SEWF"), O.default.sharingEncInitInstance.setWasmSuccess(!1);
+                    else if (t.status === E.Sharing_Handle_OK) I.default.add_monitor("SEHS"), O.default.sharingEncInitInstance.setHanderSuccess();
+                    else if (t.status === E.Sharing_Handle_FAILED) I.default.add_monitor("SEHF"), O.default.sharingEncInitInstance.setHanderSuccess(!1);
+                    else if (t.status === E.Sharing_Dec_WebSocket_OK) I.default.add_monitor("SESS"), O.default.sharingEncInitInstance.setSocketSuccess();
+                    else if (t.status === E.Sharing_Dec_WebSocket_FAILED) I.default.add_monitor("SEWF"), O.default.sharingEncInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), O.default.sharingEncInitInstance.setSocketSuccess(!1);
+                    else if (t.status == E.SHARING_CAPTURE_FRAME_COUNT_STATISTIC) I.default.add_monitor2("SCFOK");
+                    else if (t.status == E.UNSUPPORTED_SHARING_FORMAT) I.default.add_monitor("SCFF" + t.format);
+                    else if (t.status == E.Video_Capture_Tick) O.default.mediaSDKHandle.isSupportVideoTrackReader ? (O.default.mediaSDKHandle.canISendNextSharingFrame = !0, O.default.mediaSDKHandle.Process_Sharing()) : O.default.mediaSDKHandle.Process_Sharing();
+                    else if (t.status == E.WhiteBoard_Video_Capture_Tick) O.default.mediaSDKHandle.Process_Sharing();
+                    else if (t.status === E.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER) O.default.Notify_APPUI(E.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT, {
+                        width: t.width,
+                        height: t.height
+                    });
+                    else {
+                        if (t.status == E.MONITOR_MESSAGE) return void Le(t.data);
+                        if (t.status == E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                            var e = O.default.localSharingEncMGR.map.get(O.default.SPECIAL_ID);
+                            Z(t.url, e)
+                        } else if (t.status === E.VIDEOSHARE_QOS_DATA) {
+                            var a = (0, u.default)({
+                                encoding: !0
+                            }, t.data);
+                            O.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, a)
+                        } else t.status == E.APP_TROUBLESHOOTING_INFO ? (O.default.monitorSharingEncodeAPPInfo = t, Le(O.default.monitorSharingEncodeAPPInfo.data), O.default.monitorSharingEncodeAPPInfo = null) : t.status == E.WCL_TROUBLESHOOTING_INFO ? I.default.add_monitor("SE" + t.data) : t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? O.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
+                            canvasId: t.canvasId,
+                            replaceCanvas: !!t.replaceCanvas
+                        }) : t.status == S.GLOBAL_TRACING_LOG ? g.default.error("Error from sharing encode worker: ".concat(t.data)) : t.status == E.WHITEBOARD_WORKER_MESSAGE ? O.default.Notify_APPUI(E.WB_MESSAGE, {
+                            data: t.data
+                        }) : "WFMO" == t.status && z(R.WORKER_TYPE.SHARING_ENCODE)
+                    }
+                }()
+            } catch (e) {
+                D.error(e)
+            }
+        }
+
+        function q(e) {
+            var t = e.data,
+                a = (O.default.SPECIAL_ID, !0);
+            try {
+                ! function() {
+                    if (t.status === E.VIDEO_DATA_DROP_RATIO);
+                    else if ("NewActiveSpeakerFirstframeCallback" === t.status) O.default.Notify_APPUI(E.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK, {
+                        ssrc: t.ssrc
+                    });
+                    else if (t.status === E.VIDEO_RESOLUTION_UPDATE) O.default.Notify_APPUI(E.CURRENT_VIDEO_RESOLUTION, {
+                        width: t.width,
+                        height: t.height
+                    });
+                    else if (t.status === E.VIDEO_ENCODED_DATA) {
+                        var e = t.data;
+                        C.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, e)
+                    } else if (t.status === E.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK) {
+                        var r = O.default.mediaSDKHandle.videoDecodeFrameBackSABRingBufferConsumer;
+                        r && r.consumeAll(O.default.mediaSDKHandle.bVideoDecodeFrameBackSABRingBufferConsumeCopyData)
+                    } else if (t.status === E.VIDEO_RENDER_MONITOR_LOG) I.default.add_monitor2(t.data);
+                    else if (t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST) I.default.add_monitor("MWGLF"), O.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
+                        canvasId: t.canvasId,
+                        replaceCanvas: !!t.replaceCanvas
+                    });
+                    else if (t.status == E.WEBGL_CONTEXT_CREATE_FAILED) I.default.add_monitor("MWCGLF");
+                    else if (t.status === E.VIDEO_DROP_RATIO_FROM_WCL) {
+                        var i = t.data;
+                        C.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, i)
+                    } else if (0 === t.status) fe(t.video_ssrc, t.data, t.video_timestamp, t.video_width, t.video_height, t.rendering_x, t.rendering_y, t.rendering_w, t.rendering_h, t.rotation, t.yuv_limited);
+                    else if (t.status === E.Video_Dec_WASM_OK) I.default.add_monitor("VDWS"), O.default.isVideoDecodeWASMOK = !0, O.default.videoDecInitInstance.setWasmSuccess(), O.default.videoDecInitInstance.setSocketSuccess(), O.default.isPreviewMode.videoDecode && O.default.Notify_APPUI_SAFE(E.PREVIEW_INIT_VIDEO_DECODE_SUCCESS);
+                    else if (t.status === E.DECODE_MESSAGE) {
+                        var n = t.size;
+                        v.default.isGoogleNestChrome() && (n = n <= 2 ? n : 2), O.default.Notify_APPUI(E.VIDEO_DECODE_MAX_SIZE, {
+                            ssrc: t.ssrc,
+                            size: n
+                        }), I.default.add_monitor("VDMS:" + n)
+                    } else if (t.status === E.Video_Dec_WASM_FAILED) I.default.add_monitor("VDWF"), O.default.videoDecInitInstance.setWasmSuccess(!1);
+                    else if (t.status === E.Video_Dec_Handle_OK) I.default.add_monitor("VDHS"), O.default.videoDecInitInstance.setHanderSuccess();
+                    else if (t.status === E.Video_Dec_Handle_FAILED) I.default.add_monitor("VDHF"), O.default.videoDecInitInstance.setHanderSuccess(!1);
+                    else if (t.status === E.Video_Dec_WebSocket_OK) I.default.add_monitor("VDSS");
+                    else if (t.status === E.Video_Dec_WebSocket_FAILED) I.default.add_monitor("VDSF"), O.default.videoDecInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), O.default.videoDecInitInstance.setSocketSuccess(!1);
+                    else if (t.status === E.CONNECT_WEBTRANSPORT_OK) I.default.add_monitor("VDWPS");
+                    else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) I.default.add_monitor("VDWPCLOSE"), O.default.sendMessageToRwg(E.SEND_MESSAGE_TO_RWG, {
+                        evt: E.ZOOM_CONNECTION_REMOVE_UDP_EVT,
+                        body: {
+                            flag: 2,
+                            type: ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO
+                        }
+                    }, !1);
+                    else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) I.default.add_monitor("VDWSCLOSE");
+                    else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) I.default.add_monitor("VDTTP:" + t.type);
+                    else if (t.status == E.MONITOR_MESSAGE) O.default.monitorDecodeVideo = t, Le(t.data), a = !1;
+                    else if (t.status == E.APP_TROUBLESHOOTING_INFO) O.default.monitorVideoDecodeAPPInfo = t, O.default.sendMessageToRwg(E.MONITOR_LOG, {
+                        evt: 4167,
+                        seq: 1,
+                        body: {
+                            data: O.default.monitorVideoDecodeAPPInfo.data
+                        }
+                    }), O.default.monitorVideoDecodeAPPInfo = null;
+                    else if (t.status == E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                        var o = O.default.localVideoDecMGR.map.get(O.default.SPECIAL_ID);
+                        Z(t.url, o)
+                    } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) I.default.add_monitor("VD" + t.data);
+                    else if (t.status == S.GLOBAL_TRACING_LOG) g.default.error("Error from video decode worker: ".concat(t.data));
+                    else if (t.status === E.CURRENT_DECODE_VIDEO_QUALITY) O.default.Notify_APPUI_SAFE(E.CURRENT_DECODE_VIDEO_QUALITY, t.data);
+                    else if (t.status === E.CURRENT_DECODE_VIDEO_FPS) O.default.Notify_APPUI_SAFE(E.CURRENT_DECODE_VIDEO_FPS, t.data);
+                    else if (t.status === E.VIDEO_QOS_DATA) {
+                        var s = (0, u.default)({
+                            encoding: !1
+                        }, t.data);
+                        O.default.Notify_APPUI_SAFE(E.VIDEO_QOS_DATA, s)
+                    } else t.status === E.HARDWARE_VIDEO_INFO_LOG ? I.default.add_monitor(t.data) : "VIDEO_DECODE_PTR" === t.status ? C.default.triggerSync("VIDEO_DECODE_PTR", t) : "FIRST_VIDEO_FRAME" === t.status ? O.default.Notify_APPUI_SAFE(E.FIRST_VIDEO_FRAME) : t.status === E.NETWORK_QUALITY_CHANGE ? O.default.Notify_APPUI_SAFE(E.NETWORK_QUALITY_CHANGE, {
+                        isUplink: t.isUplink,
+                        networkLevel: t.networkLevel,
+                        bwLevel: t.bwLevel
+                    }) : "WFMO" == t.status && z(R.WORKER_TYPE.VIDEO_DECODE)
+                }()
+            } catch (e) {
+                D.error(e)
+            }
+            a && T && j(e)
+        }
+
+        function X(e) {
+            var t = e.data,
+                a = (O.default.SPECIAL_ID, !0);
+            if (t !== E.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK) {
+                try {
+                    ! function() {
+                        if (t.status === E.VIDEO_DATA_DROP_RATIO);
+                        else if ("VBPredictDone" === t.status) I.default.add_monitor("VBPOK" + t.predictCostTime), O.default.isPreviewMode.videoEncode && w.enqueueMessage({
+                            name: w.nameMap.INIT_VIDEO_ENCODE_SUCCESS,
+                            messageParams: [E.VB_MODEL_PRELOADING_OK, null],
+                            direction: w.direction.SDK_TO_APP
+                        }), O.default.Notify_APPUI(E.VB_MODEL_PRELOADING_OK, null);
+                        else if ("VBPredictAbout3s" === t.status) I.default.add_monitor("VBP3S"), O.default.Notify_APPUI(E.VB_MODEL_PRELOADING_3S, null);
+                        else if ("VBPredictAbout10s" === t.status) I.default.add_monitor("VBP10S"), O.default.Notify_APPUI(E.VB_MODEL_PRELOADING_10S, null);
+                        else if (t.status === E.VIDEO_ENCODED_DATA) {
+                            var e = t.data;
+                            C.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, e)
+                        } else if (0 === t.status);
+                        else if (t.status === E.Video_Enc_WASM_OK || t.status === E.Video_Dec_WASM_OK) I.default.add_monitor("VEWS"), O.default.isVideoEncodeWASMOK = !0, O.default.videoInitInstance.setWasmSuccess();
+                        else if (t.status === E.Video_Enc_WASM_FAILED) I.default.add_monitor("VEWF"), O.default.videoInitInstance.setWasmSuccess(!1);
+                        else if (t.status === E.Video_Enc_Handle_OK || E.Video_Dec_Handle_OK === t.status) I.default.add_monitor("VEHS"), O.default.videoInitInstance.setHanderSuccess();
+                        else if (t.status === E.Video_Enc_Handle_FAILED || E.Video_Dec_Handle_FAILED === t.status) I.default.add_monitor("VEHF"), O.default.videoInitInstance.setHanderSuccess(!1);
+                        else if (t.status === E.Video_Enc_WebSocket_OK || E.Video_Dec_WebSocket_OK === t.status) I.default.add_monitor("VESS"), O.default.videoInitInstance.setSocketSuccess();
+                        else if (t.status === E.Video_Enc_WebSocket_FAILED || t.status === E.Video_Dec_WebSocket_FAILED) I.default.add_monitor("VESF"), O.default.videoInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), O.default.videoInitInstance.setSocketSuccess(!1);
+                        else if (t.status === E.CONNECT_WEBTRANSPORT_OK) I.default.add_monitor("VEWPS");
+                        else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) I.default.add_monitor("VEWPCLOSE");
+                        else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) I.default.add_monitor("VEWSCLOSE");
+                        else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) I.default.add_monitor("VETTP:" + t.type);
+                        else if (t.status === E.CURRENT_ENCODED_TYPE) I.default.add_monitor("VEHORS:" + t.type);
+                        else if (t.status === E.Video_Capture_Tick) O.default.mediaSDKHandle.Process_Video();
+                        else if (t.status === E.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER) O.default.Notify_APPUI(E.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
+                            width: t.width,
+                            height: t.height
+                        });
+                        else if (t.status === E.VIDEO_CAPTURER_RESOLUTION_CHANGE) O.default.mediaSDKHandle.Change_Video_Capture_Resolution(t.width, t.height);
+                        else if (t.status == E.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC) I.default.add_monitor2("VCFOK");
+                        else if (t.status == E.UNSUPPORTED_VIDEO_FORMAT) I.default.add_monitor("VCFF", "format: ".concat(t.format));
+                        else {
+                            if (t.status == E.MONITOR_MESSAGE) return a = !1, void Le(t.data);
+                            if (t.status == E.APP_TROUBLESHOOTING_INFO) O.default.monitorVideoEncodeAPPInfo = t, Le(O.default.monitorVideoEncodeAPPInfo.data), O.default.monitorVideoEncodeAPPInfo = null;
+                            else if (t.status == E.SHARING_DECODE_MONITOR_MESSAGE) O.default.monitorEncodeSharing = t;
+                            else if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                                var r = O.default.localVideoEncMGR.map.get(O.default.SPECIAL_ID);
+                                Z(t.url, r)
+                            } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) I.default.add_monitor("VE" + t.data);
+                            else if (t.status == S.GLOBAL_TRACING_LOG) g.default.error("Error from video encode worker: ".concat(t.data));
+                            else if (t.status == E.THREAD_ENCODE_BUFFER) {
+                                var i = O.default.SPECIAL_ID;
+                                if (O.default.localVideoDecMGR)(n = O.default.localVideoDecMGR.map.get(i)) && n.postMessage({
+                                    command: "encodedbuffer",
+                                    wasmMemory: t.wasmMemory
+                                })
+                            } else if (t.status == E.WASMPTR) {
+                                var n, o = O.default.SPECIAL_ID;
+                                if (O.default.localVideoDecMGR)(n = O.default.localVideoDecMGR.map.get(o)) && n.postMessage({
+                                    command: "encodedimagebitmapwasmptr",
+                                    data: t.data,
+                                    wasmMemory: t.wasmMemory
+                                });
+                                else O.default.isPreviewMode.videoEncode && w.enqueueMessage({
+                                    name: w.nameMap.INIT_VIDEO_DECODE_SUCCESS,
+                                    messageParams: [R.WORKER_TYPE.VIDEO_DECODE, {
+                                        command: "encodedimagebitmapwasmptr",
+                                        data: t.data,
+                                        wasmMemory: t.wasmMemory
+                                    }],
+                                    direction: w.direction.SDK_TO_WORKER
+                                })
+                            } else if (t.status === E.VIDEO_QOS_DATA) {
+                                var s = (0, u.default)({
+                                    encoding: !0
+                                }, t.data);
+                                O.default.Notify_APPUI_SAFE(E.VIDEO_QOS_DATA, s)
+                            } else if (t.status === E.VIDEOSHARE_QOS_DATA) {
+                                var d = (0, u.default)({
+                                    encoding: !0
+                                }, t.data);
+                                O.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, d)
+                            } else t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? O.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
+                                canvasId: t.canvasId,
+                                replaceCanvas: !!t.replaceCanvas
+                            }) : "VIDEO_ENCODE_PTR" === t.status ? C.default.triggerSync("VIDEO_ENCODE_PTR", t) : t.status === E.Video_Encode_Preview_OK ? O.default.mediaSDKHandle.init_Notify_APPUI(!0, R.WORKER_TYPE.VIDEO_ENCODE) : t.status == E.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE ? O.default.mediaSDKHandle.Change_Sharing_Capture_Resolution(t.mode) : t.status === E.NETWORK_QUALITY_CHANGE ? O.default.Notify_APPUI_SAFE(E.NETWORK_QUALITY_CHANGE, {
+                                isUplink: t.isUplink,
+                                networkLevel: t.networkLevel,
+                                bwLevel: t.bwLevel
+                            }) : "WFMO" == t.status && z(R.WORKER_TYPE.VIDEO_ENCODE)
+                        }
+                    }()
+                } catch (e) {
+                    D.error(e)
+                }
+                a && T && Q(e)
+            } else {
+                var r = O.default.mediaSDKHandle.videoEncodeRingbufferConsumer;
+                r && r.consumeAll()
+            }
+        }
+
+        function J(e, t) {
+            return new WebAssembly.Memory({
+                initial: e,
+                maximum: t,
+                shared: !0
+            })
+        }
+
+        function z(e) {
+            var t, a, r = !1,
+                i = v.default.isIphoneOrIpadBrowser() ? 4096 : 8192;
+            (e == R.WORKER_TYPE.VIDEO_ENCODE ? (a = O.default.localVideoEncMGR.map.get(0), window.VE ? r = !0 : window.VE = J(1024, i), t = window.VE) : e == R.WORKER_TYPE.VIDEO_DECODE ? (a = O.default.localVideoDecMGR.map.get(0), window.VD ? r = !0 : window.VD = J(1024, i), t = window.VD) : e == R.WORKER_TYPE.SHARING_ENCODE ? (a = O.default.localSharingEncMGR.map.get(0), window.SE ? r = !0 : window.SE = J(1024, i), t = window.SE) : e == R.WORKER_TYPE.SHARING_DECODE && (a = O.default.localSharingDecMGR.map.get(0), window.SD ? r = !0 : window.SD = J(1024, i), t = window.SD), r) && new Uint8Array(t.buffer).fill(0);
+            a.postMessage({
+                command: "wasmMemory",
+                data: t
+            })
+        }
+
+        function Z(e, t) {
+            v.default.downloadBinary(e).then(function(e) {
+                t.postMessage({
+                    command: "DOWNLOAD_WASM_FROM_MAIN_THREAD_OK",
+                    data: e
+                })
+            }).catch(function(e) {
+                t.postMessage({
+                    command: "DOWNLOAD_WASM_FROM_MAIN_THREAD_FAILED",
+                    data: e.message
+                })
+            })
+        }
+        t.previewController = V;
+        var $, ee, te = ($ = {
+            send: null,
+            recv: null
+        }, ee = null, {
+            push: function(e) {
+                var t = e.log,
+                    a = e.isSend;
+                t && (-1 === t.indexOf("SPEECHOUTPUT") && -1 === t.indexOf("SPEECHINPUT") || (a ? $.send = t : $.recv = t, this._clearTImer(), ee = setTimeout(function() {
+                    if ($.send || $.recv) {
+                        var e = /(WCL_MCM_AUDIO)(.*?)(\d+)(.*?)(\{\[SPEECHOUTPUT\]\})(.*?)(\{\[NETWORK\]\})(.*?)(\{\[END\]\})/.exec($.send || "") || [],
+                            t = /(WCL_MCM_AUDIO)(.*?)(\d+)(.*?)(\{\[SPEECHINPUT\]\})(.*?)(\{\[SEND\]\})(.*?)(\{\[DENOISE\]\})(.*?)(\{\[END\]\})/.exec($.recv || "") || [],
+                            a = "".concat(e[1] || t[1]).concat(e[2] || t[2] || "").concat(e[3] || t[3]).concat(e[4] || t[4] || ""),
+                            r = (t[6] || ",0,0,0,").trim(),
+                            i = (e[6] || ",0,0,0,").trim();
+                        "," === r[r.length - 1] && "," === i[0] ? r = r.slice(0, r.length - 1) : "," !== r[r.length - 1] && "," !== i[0] && (r += ",");
+                        var n = "{[SPEECH]}".concat(r).concat(i, "{[NETWORK]}").concat(e[8] || ",0,0,0,", "{[SEND]}").concat(t[8] || ",0,0,", "{[DENOISE]}").concat(t[10], "{[END]}"),
+                            o = "".concat(a).concat(n);
+                        O.default.sendMessageToRwg(E.MONITOR_LOG, {
+                            evt: 4167,
+                            seq: 1,
+                            body: {
+                                data: o
+                            }
+                        })
+                    }
+                }, 2e3)))
+            },
+            _clearTImer: function() {
+                clearTimeout(ee), ee = null
+            },
+            clear: function() {
+                $ = {
+                    send: null,
+                    recv: null
+                }, this._clearTImer()
+            }
+        });
+
+        function ae(e) {
+            var t = e.data,
+                a = O.default.SPECIAL_ID;
+            try {
+                ! function() {
+                    if (0 === t.status) t.time ? O.default.AudioNode ? O.default.AudioNode.postData("data", {
+                        ssrc: O.default.CurrentSSRC,
+                        data: t.data,
+                        time: t.time
+                    }) : _e(a, t.data, t.time) : O.default.AudioNode ? O.default.AudioNode.postData("data", {
+                        ssrc: O.default.CurrentSSRC,
+                        data: t.data,
+                        time: null
+                    }) : _e(a, t.data, null);
+                    else if (t.status === E.Audio_Enc_WASM_OK || t.status === E.Audio_Dec_WASM_OK) I.default.add_monitor("ADWS"), O.default.isAudioDecodeWASMOK = !0, O.default.audioDecInitInstance.setWasmSuccess(), O.default.isPreviewMode.audioDecode && O.default.Notify_APPUI_SAFE(E.PREVIEW_INIT_AUDIO_DECODE_SUCCESS);
+                    else if (t.status === E.Audio_Dec_WASM_FAILED) I.default.add_monitor("ADWF"), O.default.audioDecInitInstance.setWasmSuccess(!1);
+                    else if (t.status === E.Audio_Dec_Handle_OK) I.default.add_monitor("ADHS"), O.default.audioDecInitInstance.setHanderSuccess();
+                    else if (t.status === E.Audio_Dec_Handle_FAILED) I.default.add_monitor("ADHF"), O.default.audioDecInitInstance.setHanderSuccess(!1);
+                    else if (t.status === E.Audio_Dec_WebSocket_OK) I.default.add_monitor("ADSS"), O.default.audioDecInitInstance.setSocketSuccess();
+                    else if (t.status === E.Audio_Dec_WebSocket_FAILED) I.default.add_monitor("ADSF"), O.default.audioDecInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.AUDIO_WEBSOCKET_BROKEN, null), O.default.audioDecInitInstance.setSocketSuccess(!1);
+                    else if (t.status === E.CONNECT_WEBTRANSPORT_OK) I.default.add_monitor("ADWPS");
+                    else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) I.default.add_monitor("ADWPCLOSE"), O.default.sendMessageToRwg(E.SEND_MESSAGE_TO_RWG, {
+                        evt: E.ZOOM_CONNECTION_REMOVE_UDP_EVT,
+                        body: {
+                            flag: 2,
+                            type: ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO
+                        }
+                    }, !1);
+                    else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) I.default.add_monitor("ADWSCLOSE");
+                    else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) I.default.add_monitor("ADTTP:" + t.type);
+                    else if (t.status == E.MONITOR_MESSAGE) O.default.monitorDecodeAudio = t;
+                    else if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                        var e = O.default.localAudioDecMGR.map.get(O.default.SPECIAL_ID);
+                        Z(t.url, e)
+                    } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) I.default.add_monitor("AD" + t.data);
+                    else if (t.status == S.GLOBAL_TRACING_LOG) g.default.error("Error from audio decode worker: ".concat(t.data));
+                    else if (t.status == E.CURRENT_SSRC_TIME) O.default.CurrentSSRCTime = t.data;
+                    else if ("multiCurrentTime" == t.status) {
+                        if (O.default.localVideoDecMGR) {
+                            var r = O.default.localVideoDecMGR.map.get(O.default.SPECIAL_ID);
+                            r && r.postMessage({
+                                command: "audioDecodeTime",
+                                data: t.data,
+                                status: 1
+                            })
+                        }
+                    } else if (t.status == E.AUDIO_ENCODED_DATA) C.default.triggerSync(E.AUDIO_DATA_FROM_WORKER, t.data);
+                    else if (t.status === E.AUDIO_MONITOR_LOG) te.push({
+                        log: t.data,
+                        isSend: !0
+                    });
+                    else if (t.status === E.AUDIO_QOS_DATA) {
+                        var i = (0, u.default)({
+                            encoding: !1
+                        }, t.data);
+                        O.default.Notify_APPUI_SAFE(E.AUDIO_QOS_DATA, i)
+                    } else "AUDIO_WASM_INFO" === t.status && (O.default.audioWasmInfo = t.data)
+                }()
+            } catch (e) {
+                D.error(e)
+            }
+        }
+
+        function re(e) {
+            if (O.default.localAudioDecMGR || O.default.isPreviewMode.audioEncode) try {
+                ! function() {
+                    var t = O.default.SPECIAL_ID,
+                        a = e.data;
+                    if (0 == a.status) {
+                        var r = O.default.localAudioDecMGR.map.get(t);
+                        r && r.postMessage({
+                            command: "EncodedAudioFrame",
+                            data: a.data
+                        }, [a.data.buffer])
+                    } else if (a.status == E.AUDIO_ENCODED_DATA) C.default.triggerSync(E.AUDIO_DATA_FROM_WORKER, a.data);
+                    else if (a.status === E.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK) {
+                        var i = O.default.mediaSDKHandle.audioEncodeRingBufferConsumer;
+                        i && i.consumeAll(!0)
+                    } else if (a.status === E.Audio_Enc_WASM_OK || a.status === E.Audio_Dec_WASM_OK) I.default.add_monitor("AEWS"), O.default.isAudioEncodeWASMOK = !0, O.default.audioEncodeInitInstance.setWasmSuccess();
+                    else if (a.status === E.Audio_Enc_WASM_FAILED || a.status === E.Audio_Dec_WASM_FAILED) I.default.add_monitor("AEWF"), O.default.audioEncodeInitInstance.setWasmSuccess(!1);
+                    else if (a.status === E.Audio_Dec_Handle_OK) I.default.add_monitor("AEHS"), O.default.audioEncodeInitInstance.setHanderSuccess();
+                    else if (a.status === E.Audio_Dec_WebSocket_OK) I.default.add_monitor("AESS"), O.default.audioEncodeInitInstance.setSocketSuccess();
+                    else if (a.status === E.Audio_Dec_WebSocket_FAILED) I.default.add_monitor("AESF"), O.default.audioEncodeInitInstance.isSocketInitSuccess() && O.default.Notify_APPUI_SAFE(E.AUDIO_WEBSOCKET_BROKEN, null), O.default.audioEncodeInitInstance.setSocketSuccess(!1);
+                    else if (a.status === E.Audio_Enc_Handle_FAILED || a.status === E.Audio_Dec_Handle_FAILED) I.default.add_monitor("AEHF"), O.default.audioEncodeInitInstance.setHanderSuccess(!1);
+                    else if (a.status === E.CONNECT_WEBTRANSPORT_OK) I.default.add_monitor("AEWPS");
+                    else if (a.status === E.CONNECT_WEBTRANSPORT_CLOSE) I.default.add_monitor("AEWPCLOSE");
+                    else if (a.status === E.CONNECT_WEBSOCKET_CLOSE) I.default.add_monitor("AEWSCLOSE");
+                    else if (a.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) I.default.add_monitor("AETTP:" + a.type);
+                    else if (a.status === E.Audio_Mute) O.default.Notify_APPUI && O.default.Notify_APPUI(E.AUDIO_ZERO_DATA, null);
+                    else if (a.status === E.AUDIO_DELAY) O.default.indexDbObject.put(a.delay, "delay"), O.default.openIndexFlag && O.default.indexDbObject.select("delay");
+                    else if (a.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
+                        var n = O.default.localAudioEncMGR.map.get(O.default.SPECIAL_ID);
+                        Z(a.url, n)
+                    } else if (a.status == E.WCL_TROUBLESHOOTING_INFO) I.default.add_monitor("AE" + a.data);
+                    else if (a.status == S.GLOBAL_TRACING_LOG) g.default.error("Error from audio encode worker: ".concat(a.data));
+                    else if (a.status == E.AUDIO_CLIPPING);
+                    else if (a.status === E.AUDIO_MONITOR_LOG) te.push({
+                        log: a.data,
+                        isSend: !1
+                    });
+                    else if (a.status === E.AUDIO_QOS_DATA) {
+                        var o = (0, u.default)({
+                            encoding: !0
+                        }, a.data);
+                        O.default.Notify_APPUI_SAFE(E.AUDIO_QOS_DATA, o)
+                    } else a.status === E.Audio_Encode_Preview_OK ? O.default.mediaSDKHandle.init_Notify_APPUI(!0, R.WORKER_TYPE.AUDIO_ENCODE) : "AUDIO_WASM_INFO" === a.status && (O.default.audioWasmInfo = a.data)
+                }()
+            } catch (e) {
+                D.error(e)
+            }
+        }
+
+        function ie(e, t) {
+            return ne.apply(this, arguments)
+        }
+
+        function ne() {
+            return (ne = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!t || !t.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:sharingEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.isSharingEncodeThreadStart) {
+                                e.next = 6;
+                                break
+                            }
+                            return O.default.isSharingEncodeThreadStart = !0, e.next = 6, b(a, O.default.localSharingEncMGR, Q, R.WORKER_TYPE.SHARING_ENCODE, t);
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function oe(e, t) {
+            return se.apply(this, arguments)
+        }
+
+        function se() {
+            return (se = (0, p.default)(f.default.mark(function e(t, a) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!t || !t.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:sharingDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.isSharingDecodeThreadStart) {
+                                e.next = 6;
+                                break
+                            }
+                            return O.default.isSharingDecodeThreadStart = !0, e.next = 6, b(a, O.default.localSharingDecMGR, j, R.WORKER_TYPE.SHARING_DECODE, t);
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function ue() {
+            return de.apply(this, arguments)
+        }
+
+        function de() {
+            return (de = (0, p.default)(f.default.mark(function e() {
+                var t, a;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            t = v.default.browser.isSafari && v.default.getMacSafariMajorVersion() < 16, O.default.sharedBuffer || !v.default.isSupportSharedArrayBuffer() || "function" != typeof AudioWorklet || t || (D("LP2PSP"), a = 1, v.default.browser.isFirefox && (a = 48), O.default.sharedBuffer = {
+                                inputState: new SharedArrayBuffer(24),
+                                inputBuffer: new SharedArrayBuffer(640 * a * 4 * 4),
+                                sharingInputState: new SharedArrayBuffer(24),
+                                sharingInputBuffer: new SharedArrayBuffer(640 * a * 4 * 4),
+                                outputState: new SharedArrayBuffer(24),
+                                outputBuffer: new SharedArrayBuffer(640 * a * 4 * 4),
+                                rtpBuffer: new SharedArrayBuffer(120008)
+                            }), O.default.decoderinworklet = O.default.decoderinworkletOP && O.default.sharedBuffer;
+                        case 3:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function ce(e) {
+            O.default.Audio_WebSocket_Ip_Address || (O.default.Audio_WebSocket_Ip_Address = e)
+        }
+
+        function le(e) {
+            O.default.Video_WebSocket_Ip_Address || (O.default.Video_WebSocket_Ip_Address = e)
+        }
+
+        function he(e) {
+            O.default.localSharingDecMGR && ("sharingPara" == e.type && (I.default.add_monitor("SHPA"), C.default.publish(E.SHARING_PARAM_INFO_FROM_SOCKET, e.data), O.default.Notify_APPUI(E.SHARING_PARA, e.data)), O.default.isSharingPlayWork && O.default.localSharingDecMGR.PutData(e))
+        }
+
+        function fe(e, t, a, r, i, n, o, s, u, d, c) {
+            if (O.default.isVideoPlayWork) {
+                var l = {
+                    yuvdata: t,
+                    ntptime: a,
+                    ssrc: e,
+                    width: r,
+                    height: i,
+                    r_x: n,
+                    r_y: o,
+                    r_w: s,
+                    r_h: u,
+                    rotation: d,
+                    yuv_limited: c
+                };
+                l.ssrc = l.ssrc >> 10 << 10, O.default.mediaSDKHandle.VideoRenderObj.Put_Video_Data_Queue(l)
+            }
+        }
+
+        function _e(e, t, a) {
+            if (e = O.default.SPECIAL_ID, O.default.isAudioPlayWork && O.default.localAudioDecMGR) {
+                var r = O.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e);
+                if (r || (r = O.default.localAudioDecMGR.AudioQueueMGR.AddQueue(e)), a) {
+                    var i = new h.default,
+                        n = a.length / 12,
+                        o = 0,
+                        s = 0;
+                    for (o = 0; o < n; o++) {
+                        e = 0;
+                        for (s = 12 * o + 0; s < 12 * o + 4; s++) e += a[s] * Math.pow(256, s - 12 * o);
+                        e >>= 10;
+                        var u = 0;
+                        for (s = 12 * o + 4; s < 12 * o + 12; s++) u += a[s] * Math.pow(256, s - 12 * o - 4);
+                        i.set(e, u)
+                    }
+                    var d = {
+                        buffer: t,
+                        ntptime: i
+                    }
+                } else d = {
+                    buffer: t,
+                    ntptime: null
+                };
+                r.enqueue(d);
+                var c = pe(e);
+                if (c > O.default.audioBufferSize + 2 && D("the length is " + c), c > 50)
+                    for (var l = c - O.default.audioBufferSize; l >= 0;) Se(e), l--;
+                else if (c > O.default.audioBufferSize) {
+                    var f = O.default.localAudioDecMGR.map.get(O.default.SPECIAL_ID);
+                    f && f.postMessage({
+                        command: "delay"
+                    })
+                }
+            }
+        }
+
+        function pe(e) {
+            return e = O.default.SPECIAL_ID, O.default.localAudioDecMGR ? O.default.localAudioDecMGR.AudioQueueMGR.GetQueueLength(e) : 0
+        }
+
+        function Ee(e) {
+            O.default.localAudioDecMGR && O.default.localAudioDecMGR.UpdateSSRCTimeMap(e)
+        }
+
+        function Se(e) {
+            if (e = O.default.SPECIAL_ID, O.default.localAudioDecMGR) {
+                var t = O.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e);
+                return t ? t.dequeue() : null
+            }
+        }
+
+        function Ae() {
+            return ve.apply(this, arguments)
+        }
+
+        function ve() {
+            return (ve = (0, p.default)(f.default.mark(function e() {
+                var t, a;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!O.default.isPreviewMode.videoDecode) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 2:
+                            if (O.default.localVideoDecMGR) {
+                                e.next = 4;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 4:
+                            return e.next = 6, O.default.videoDecInitInstance.wasmSuccessPromise;
+                        case 6:
+                            (t = O.default.localVideoDecMGR.map.get(O.default.SPECIAL_ID)) && !O.default.isVideoDecodePostStart && (O.default.isVideoDecodePostStart = !0, a = (0, u.default)({
+                                command: "startMedia",
+                                websocket_ip_address: O.default.Video_WebSocket_Ip_Address + "&mode=5",
+                                confId: O.default.localVideoPara.confId,
+                                confKey: "",
+                                logon: O.default.localVideoPara.logon,
+                                mtu_size: 0,
+                                meetingid: O.default.localVideoPara.meetingid,
+                                meetingnumb: O.default.localVideoPara.meetingnumb,
+                                videoencodethreadnumb: 1,
+                                videodecodethreadnumb: O.default.localVideoPara.videodecodethreadnumb,
+                                isFirefox: O.default.localVideoPara.isFirefox,
+                                isSupportMultiThread: O.default.localVideoPara.isSupportMultiThread,
+                                isSupportVideoTrackReader: O.default.localVideoPara.isSupportVideoTrackReader,
+                                isSupportOffscreenCanvas: O.default.localVideoPara.isSupportOffscreenCanvas,
+                                isenablehw: O.default.localVideoPara.isenablehw,
+                                isEnableVideoDecodeHardWareThread: O.default.localVideoPara.isEnableVideoDecodeHardWareThread,
+                                qoson: O.default.localVideoPara.qoson,
+                                isEnableHardWareThread: O.default.localVideoPara.isEnableHardWareThread,
+                                isTeslaMode: O.default.localVideoPara.isTeslaMode,
+                                enableMultiDecodeVideoWithoutSAB: !!O.default.enableMultiDecodeVideoWithoutSAB,
+                                enableReplaceCanvasWhenContextLost: O.default.enableReplaceCanvasWhenContextLost
+                            }, O.default.Video_Web_Transport_Ip_Address ? {
+                                webtransportURL: O.default.Video_Web_Transport_Ip_Address + "&mode=1"
+                            } : {}), t.postMessage(a), O.default.isVideoDecodePostStart = !0);
+                        case 8:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function me(e, t, a, r) {
+            return ge.apply(this, arguments)
+        }
+
+        function ge() {
+            return (ge = (0, p.default)(f.default.mark(function e(t, a, r, i) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!r || !r.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:videoDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.isVideoDecodeThreadStart) {
+                                e.next = 6;
+                                break
+                            }
+                            return O.default.isVideoDecodeThreadStart = !0, e.next = 6, b(i, O.default.localVideoDecMGR, q, R.WORKER_TYPE.VIDEO_DECODE, r);
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function Ce() {
+            return Ie.apply(this, arguments)
+        }
+
+        function Ie() {
+            return (Ie = (0, p.default)(f.default.mark(function e() {
+                var t, a, r, i;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (O.default.localVideoEncMGR) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 2:
+                            return e.next = 4, O.default.videoInitInstance.wasmSuccessPromise;
+                        case 4:
+                            (t = O.default.localVideoEncMGR.map.get(O.default.SPECIAL_ID)) && !O.default.isVideoEncodePostStart && (O.default.isVideoEncodePostStart = !0, a = 0, a = "firefox" === v.default.browserType.browser ? 1080 : 1070, O.default.mediaSDKHandle.mtu_size = a, r = null, O.default.ivObj && (r = O.default.ivObj[R.WORKER_TYPE.VIDEO_ENCODE], r = v.default.stringSplitByComma2Buffer(r)), i = (0, u.default)({
+                                command: "startMedia",
+                                websocket_ip_address: O.default.Video_WebSocket_Ip_Address + "&mode=2",
+                                confId: O.default.localVideoPara.confId,
+                                confKey: "",
+                                logon: O.default.localVideoPara.logon,
+                                sendvideo: !0,
+                                isChromeOrEdge: v.default.browser.isEdge || v.default.browser.isChrome,
+                                mtu_size: a,
+                                meetingid: O.default.localVideoPara.meetingid,
+                                meetingnumb: O.default.localVideoPara.meetingnumb,
+                                videoencodethreadnumb: O.default.localVideoPara.videoencodethreadnumb,
+                                iv: r,
+                                videodecodethreadnumb: O.default.localVideoPara.videodecodethreadnumb,
+                                isSupportMultiThread: O.default.localVideoPara.isSupportMultiThread,
+                                qoson: O.default.localVideoPara.qoson,
+                                isSupportVirtualBackground: O.default.localVideoPara.isSupportVirtualBackground,
+                                uplimit: O.default.uplimit,
+                                isSupportWebCodecEnocde: O.default.localVideoPara.isSupportWebCodecEnocde,
+                                initWebCodecFlag: O.default.localVideoPara.initWebCodecFlag,
+                                is360penablehw: O.default.localVideoPara.is360penablehw,
+                                enable720p: O.default.localVideoPara.enable720p,
+                                enableReplaceCanvasWhenContextLost: O.default.enableReplaceCanvasWhenContextLost,
+                                isPreviewMode: O.default.isPreviewMode.videoEncode
+                            }, O.default.Video_Web_Transport_Ip_Address ? {
+                                webtransportURL: O.default.Video_Web_Transport_Ip_Address + "&mode=2"
+                            } : {}), t.postMessage(i), O.default.vbbin && t.postMessage({
+                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                                data: O.default.vbbin,
+                                type: "bin"
+                            }), O.default.vbjson && t.postMessage({
+                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                                data: O.default.vbjson,
+                                type: "json"
+                            }), O.default.tfjsurl && t.postMessage({
+                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                                data: O.default.tfjsurl,
+                                type: "js"
+                            }));
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function Re(e, t, a, r) {
+            return Oe.apply(this, arguments)
+        }
+
+        function Oe() {
+            return (Oe = (0, p.default)(f.default.mark(function e(t, a, r, i) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!r || !r.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:videoEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.localVideoEncMGR) {
+                                e.next = 4;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 4:
+                            if (O.default.isVideoEncodeThreadStart) {
+                                e.next = 8;
+                                break
+                            }
+                            return O.default.isVideoEncodeThreadStart = !0, e.next = 8, b(i, O.default.localVideoEncMGR, X, R.WORKER_TYPE.VIDEO_ENCODE, r);
+                        case 8:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function De() {
+            return Te.apply(this, arguments)
+        }
+
+        function Te() {
+            return (Te = (0, p.default)(f.default.mark(function e() {
+                var t, a, r;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!O.default.isPreviewMode.audioDecode) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 2:
+                            return t = O.default.localAudioDecMGR.map.get(O.default.SPECIAL_ID), window.ADWF && t.postMessage({
+                                command: "RIWM"
+                            }), a = O.default.localVideoPara.videodecodethreadnumb > 1, e.next = 7, O.default.audioDecInitInstance.wasmSuccessPromise;
+                        case 7:
+                            if (t && !O.default.isAudioDecodePostStart && (O.default.isAudioDecodePostStart = !0, r = (0, u.default)({
+                                    command: "startMedia",
+                                    websocket_ip_address: O.default.Audio_WebSocket_Ip_Address + "&mode=5",
+                                    sampleRate: O.default.localAudioPara.sampleRate,
+                                    userid: O.default.localAudioPara.userid,
+                                    logon: O.default.localAudioPara.logon,
+                                    isEdge: v.default.browser.isEdge,
+                                    decode: 1,
+                                    meetingid: O.default.localAudioPara.meetingid,
+                                    meetingnumb: O.default.localAudioPara.meetingnumb,
+                                    videodecodethreadnumb: O.default.localAudioPara.videodecodethreadnumb,
+                                    isSupportMultiThread: O.default.localAudioPara.isSupportMultiThread,
+                                    qoson: O.default.localAudioPara.qoson,
+                                    decoderInWorklet: O.default.decoderinworklet,
+                                    multiView: a,
+                                    shouldNotChangeSampleRate: v.default.browser.isFirefox || v.default.browser.isSafari
+                                }, O.default.Audio_Web_Transport_Ip_Address ? {
+                                    webtransportURL: O.default.Audio_Web_Transport_Ip_Address + "&mode=1"
+                                } : {}), t.postMessage(r), O.default.sharedBuffer)) {
+                                D("post audioDec sab");
+                                try {
+                                    t.postMessage({
+                                        command: "sharedBuffer",
+                                        data: O.default.sharedBuffer
+                                    })
+                                } catch (e) {
+                                    t.postMessage({
+                                        command: "sharedBuffer",
+                                        data: O.default.sharedBuffer
+                                    }, [O.default.sharedBuffer])
+                                }
+                            }
+                        case 8:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function ye(e, t, a, r) {
+            return Me.apply(this, arguments)
+        }
+
+        function Me() {
+            return (Me = (0, p.default)(f.default.mark(function e(t, a, r, i) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!r || !r.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:audioDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.isAudioDecodeThreadStart) {
+                                e.next = 6;
+                                break
+                            }
+                            return O.default.isAudioDecodeThreadStart = !0, e.next = 6, b(i, O.default.localAudioDecMGR, ae, R.WORKER_TYPE.AUDIO_DECODE, r);
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function be(e) {
+            if (e >>= 10, O.default.localAudioDecMGR) {
+                var t = O.default.localAudioDecMGR.GetSSRCTimeMap(e);
+                return null === t ? 0 : t
+            }
+        }
+
+        function Ne() {
+            return ke.apply(this, arguments)
+        }
+
+        function ke() {
+            return (ke = (0, p.default)(f.default.mark(function e() {
+                var t, a, r;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            return t = O.default.localAudioEncMGR.map.get(O.default.SPECIAL_ID), window.AEWF && t.postMessage({
+                                command: "RIWM"
+                            }), e.next = 4, O.default.audioEncodeInitInstance.wasmSuccessPromise;
+                        case 4:
+                            if (t && !O.default.isAudioEncodePostStart && (O.default.isAudioEncodePostStart = !0, a = null, O.default.ivObj && (a = O.default.ivObj[R.WORKER_TYPE.AUDIO_ENCODE], a = v.default.stringSplitByComma2Buffer(a)), r = (0, u.default)({
+                                    command: "startMedia",
+                                    websocket_ip_address: O.default.Audio_WebSocket_Ip_Address + "&mode=2",
+                                    sampleRate: O.default.localAudioPara.sampleRate,
+                                    userid: O.default.localAudioPara.userid,
+                                    encode: 1,
+                                    meetingid: O.default.localAudioPara.meetingid,
+                                    meetingnumb: O.default.localAudioPara.meetingnumb,
+                                    iv: a,
+                                    qoson: O.default.localAudioPara.qoson,
+                                    shouldNotChangeSampleRate: v.default.browser.isFirefox || v.default.browser.isSafari,
+                                    isPreviewMode: O.default.isPreviewMode.audioEncode
+                                }, O.default.Audio_Web_Transport_Ip_Address ? {
+                                    webtransportURL: O.default.Audio_Web_Transport_Ip_Address + "&mode=2"
+                                } : {}), t.postMessage(r), O.default.sharedBuffer)) {
+                                D("post audioEnc sab");
+                                try {
+                                    t.postMessage({
+                                        command: "sharedBuffer",
+                                        data: O.default.sharedBuffer
+                                    })
+                                } catch (e) {
+                                    t.postMessage({
+                                        command: "sharedBuffer",
+                                        data: O.default.sharedBuffer
+                                    }, [O.default.sharedBuffer])
+                                }
+                            }
+                        case 5:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function Pe(e, t, a) {
+            return we.apply(this, arguments)
+        }
+
+        function we() {
+            return (we = (0, p.default)(f.default.mark(function e(t, a, r) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (!a || !a.isDestroy) {
+                                e.next = 2;
+                                break
+                            }
+                            return e.abrupt("return", D("WorkerType:audioEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
+                        case 2:
+                            if (O.default.isAudioEncodeThreadStart) {
+                                e.next = 6;
+                                break
+                            }
+                            return O.default.isAudioEncodeThreadStart = !0, e.next = 6, b(r, O.default.localAudioEncMGR, re, R.WORKER_TYPE.AUDIO_ENCODE, a);
+                        case 6:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function Ve(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localAudioEncMGR) {
+                var a = O.default.localAudioEncMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }
+
+        function Ue(e) {
+            var t = O.default.SPECIAL_ID;
+            if (O.default.localAudioDecMGR) {
+                var a = O.default.localAudioDecMGR.map.get(t);
+                a && a.postMessage(e)
+            }
+        }
+
+        function xe(e) {
+            try {
+                if (I.default && e) {
+                    var t = ["ERR:", e.message, "f"].join(""),
+                        a = I.default.checkIsNecessaryExceptionLogAndReturnRepeatTimes(t);
+                    a.isNecessary ? (D("error repeat ".concat(a.repeatNumber), t), I.default.add_monitor(t + "(repeat:".concat(a.repeatNumber, ")"))) : D("error but ignore", e.message)
+                }
+            } catch (e) {
+                D("_listenWindowErrorEvent error", e)
+            }
+        }
+
+        function Le(e) {
+            O.default.sendMessageToRwg(E.MONITOR_LOG, {
+                evt: 4167,
+                seq: 1,
+                body: {
+                    data: e
+                }
+            })
+        }
+
+        function We(e) {
+            var t;
+            switch (e) {
+                case R.WORKER_TYPE.AUDIO_DECODE:
+                    t = O.default.localAudioDecMGR;
+                    break;
+                case R.WORKER_TYPE.AUDIO_ENCODE:
+                    t = O.default.localAudioEncMGR;
+                    break;
+                case R.WORKER_TYPE.VIDEO_DECODE:
+                    t = O.default.localVideoDecMGR;
+                    break;
+                case R.WORKER_TYPE.VIDEO_ENCODE:
+                    t = O.default.localVideoEncMGR;
+                    break;
+                case R.WORKER_TYPE.SHARING_DECODE:
+                    t = O.default.localSharingDecMGR;
+                    break;
+                case R.WORKER_TYPE.SHARING_ENCODE:
+                    t = O.default.localSharingEncMGR
+            }
+            var a = O.default.SPECIAL_ID;
+            return t && t.map.get(a) ? t.map.get(a) : null
+        }
+
+        function Ge(e) {
+            return Fe.apply(this, arguments)
+        }
+
+        function Fe() {
+            return (Fe = (0, p.default)(f.default.mark(function e(t) {
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            e.t0 = t, e.next = e.t0 === R.WORKER_TYPE.VIDEO_ENCODE ? 3 : e.t0 === R.WORKER_TYPE.VIDEO_DECODE ? 6 : e.t0 === R.WORKER_TYPE.AUDIO_ENCODE ? 9 : e.t0 === R.WORKER_TYPE.AUDIO_DECODE ? 12 : e.t0 === R.WORKER_TYPE.SHARING_ENCODE ? 15 : e.t0 === R.WORKER_TYPE.SHARING_DECODE ? 18 : 21;
+                            break;
+                        case 3:
+                            return e.next = 5, O.default.videoInitInstance.initSuccessPromise;
+                        case 5:
+                            return e.abrupt("break", 23);
+                        case 6:
+                            return e.next = 8, O.default.videoDecInitInstance.initSuccessPromise;
+                        case 8:
+                            return e.abrupt("break", 23);
+                        case 9:
+                            return e.next = 11, O.default.audioEncodeInitInstance.initSuccessPromise;
+                        case 11:
+                            return e.abrupt("break", 23);
+                        case 12:
+                            return e.next = 14, O.default.audioDecInitInstance.initSuccessPromise;
+                        case 14:
+                            return e.abrupt("break", 23);
+                        case 15:
+                            return e.next = 17, O.default.sharingEncInitInstance.initSuccessPromise;
+                        case 17:
+                            return e.abrupt("break", 23);
+                        case 18:
+                            return e.next = 20, O.default.sharingDecInitInstance.initSuccessPromise;
+                        case 20:
+                            return e.abrupt("break", 23);
+                        case 21:
+                            return g.default.error("No matched worker type: ".concat(t)), e.abrupt("break", 23);
+                        case 23:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function He(e, t) {
+            return Be.apply(this, arguments)
+        }
+
+        function Be() {
+            return (Be = (0, p.default)(f.default.mark(function e(t, a) {
+                var r, i, n, o, s = arguments;
+                return f.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (r = s.length > 2 && void 0 !== s[2] ? s[2] : "PUSH_MESSAGE_FROM_MAIN_TO_WORKER", i = s.length > 3 && void 0 !== s[3] && s[3], !(n = s.length > 4 && void 0 !== s[4] && s[4])) {
+                                e.next = 6;
+                                break
+                            }
+                            return e.next = 6, Ge(t);
+                        case 6:
+                            if (o = We(t)) {
+                                e.next = 17;
+                                break
+                            }
+                            if (n) {
+                                e.next = 13;
+                                break
+                            }
+                            return D("worker handle not ready, drop!", t, a, r), e.abrupt("return", !1);
+                        case 13:
+                            if (D.warn("worker handle not ready, waiting!", t, a, r), o = We(t)) {
+                                e.next = 17;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 17:
+                            return i ? o.postMessage({
+                                command: r,
+                                data: a
+                            }, [a]) : o.postMessage({
+                                command: r,
+                                data: a
+                            }), e.abrupt("return", !0);
+                        case 19:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            }))).apply(this, arguments)
+        }
+
+        function Ke(e) {
+            var t;
+            return t = new e({
+                storeOptions: {
+                    nameSpaceId: "vbFile"
+                }
+            }), new _.default(function(e, a) {
+                t.on("ready", function() {
+                    e(t)
+                })
+            })
+        }
+
+        function Ye(e) {
+            var t = new Uint8Array(e, 0, 12);
+            O.default.vbbin = e.slice(12, 496936);
+            var a, r, i, n = new Uint8Array(e, 496936, 32),
+                o = new Uint8Array(e, 496968, 87253),
+                s = O.default.SPECIAL_ID;
+            if (O.default.localVideoEncMGR) {
+                var u = O.default.localVideoEncMGR.map.get(s);
+                u && u.postMessage({
+                    command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                    data: O.default.vbbin,
+                    type: "bin"
+                })
+            }
+            a = t, r = n, i = o, window.crypto.subtle.importKey("raw", r, "AES-GCM", !0, ["encrypt", "decrypt"]).then(function(e) {
+                window.crypto.subtle.decrypt({
+                    name: "AES-GCM",
+                    iv: a
+                }, e, i).then(function(e) {
+                    O.default.vbjson = (new TextDecoder).decode(e);
+                    var t = O.default.SPECIAL_ID;
+                    if (O.default.localVideoEncMGR) {
+                        var a = O.default.localVideoEncMGR.map.get(t);
+                        a && a.postMessage({
+                            command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
+                            data: O.default.vbjson,
+                            type: "json"
+                        })
+                    }
+                })
+            })
+        }
+        t.addAudioMonitorLog = te;
+        var je = (n = {}, (0, o.default)(n, R.WORKER_TYPE.VIDEO_ENCODE, {
+            success: E.INIT_SUCCESS_VIDEO,
+            failed: E.INIT_FAILED_VIDEO,
+            callbackDataValue: R.EncodeDecodeEnum.encode
+        }), (0, o.default)(n, R.WORKER_TYPE.VIDEO_DECODE, {
+            success: E.INIT_SUCCESS_VIDEO,
+            failed: E.INIT_FAILED_VIDEO,
+            callbackDataValue: R.EncodeDecodeEnum.decode
+        }), (0, o.default)(n, R.WORKER_TYPE.AUDIO_ENCODE, {
+            success: E.INIT_SUCCESS_AUDIO,
+            failed: E.INIT_FAILED_AUDIO,
+            callbackDataValue: R.EncodeDecodeEnum.encode
+        }), (0, o.default)(n, R.WORKER_TYPE.AUDIO_DECODE, {
+            success: E.INIT_SUCCESS_AUDIO,
+            failed: E.INIT_FAILED_AUDIO,
+            callbackDataValue: R.EncodeDecodeEnum.decode
+        }), (0, o.default)(n, R.WORKER_TYPE.SHARING_DECODE, {
+            success: E.INIT_SUCCESS_SHARING,
+            failed: E.INIT_FAILED_SHARING,
+            callbackDataValue: R.EncodeDecodeEnum.decode
+        }), (0, o.default)(n, R.WORKER_TYPE.SHARING_ENCODE, {
+            success: E.INIT_SUCCESS_SHARING,
+            failed: E.INIT_FAILED_SHARING,
+            callbackDataValue: R.EncodeDecodeEnum.encode
+        }), n);
+        t.MEDIA_INIT_SUCCESS_CALLBACK_METADATA = je
     }, function(e, t, a) {
-        e.exports = !a(7) && !a(17)(function() {
-            return 7 != Object.defineProperty(a(55)("div"), "a", {
+        e.exports = a(110)
+    }, function(e, t, a) {
+        e.exports = !a(7) && !a(20)(function() {
+            return 7 != Object.defineProperty(a(57)("div"), "a", {
                 get: function() {
                     return 7
                 }
             }).a
         })
     }, function(e, t, a) {
-        e.exports = a(114)
+        e.exports = a(116)
     }, function(e, t, a) {
-        e.exports = a(11)
+        e.exports = a(12)
     }, function(e, t, a) {
-        var r = a(16),
-            i = a(15),
-            n = a(118)(!1),
-            o = a(61)("IE_PROTO");
+        var r = a(19),
+            i = a(18),
+            n = a(120)(!1),
+            o = a(63)("IE_PROTO");
         e.exports = function(e, t) {
             var a, s = i(e),
                 u = 0,
@@ -2184,9 +4755,9 @@
         var r = a(3).document;
         e.exports = r && r.documentElement
     }, function(e, t, a) {
-        var r = a(16),
-            i = a(23),
-            n = a(61)("IE_PROTO"),
+        var r = a(19),
+            i = a(25),
+            n = a(63)("IE_PROTO"),
             o = Object.prototype;
         e.exports = Object.getPrototypeOf || function(e) {
             return e = i(e), r(e, n) ? e[n] : "function" == typeof e.constructor && e instanceof e.constructor ? e.constructor.prototype : e instanceof Object ? o : null
@@ -2202,7 +4773,7 @@
             }
         }
     }, function(e, t, a) {
-        var r = a(22),
+        var r = a(24),
             i = a(4)("iterator"),
             n = Array.prototype;
         e.exports = function(e) {
@@ -2245,36 +4816,36 @@
     }, function(e, t, a) {
         "use strict";
         var r = a(3),
-            i = a(16),
+            i = a(19),
             n = a(7),
             o = a(2),
-            s = a(80),
-            u = a(66).KEY,
-            d = a(17),
-            c = a(62),
-            l = a(33),
-            h = a(43),
+            s = a(83),
+            u = a(68).KEY,
+            d = a(20),
+            c = a(64),
+            l = a(35),
+            h = a(44),
             f = a(4),
-            _ = a(65),
-            p = a(67),
-            E = a(132),
-            S = a(89),
+            _ = a(67),
+            p = a(69),
+            E = a(134),
+            S = a(92),
             A = a(8),
             v = a(5),
-            m = a(15),
-            g = a(54),
-            C = a(29),
-            I = a(41),
-            R = a(133),
-            O = a(53),
+            m = a(18),
+            g = a(56),
+            C = a(31),
+            I = a(42),
+            R = a(135),
+            O = a(55),
             D = a(6),
-            T = a(32),
+            T = a(34),
             y = O.f,
             M = D.f,
             b = R.f,
             N = r.Symbol,
-            P = r.JSON,
-            k = P && P.stringify,
+            k = r.JSON,
+            P = k && k.stringify,
             w = f("_hidden"),
             V = f("toPrimitive"),
             U = {}.propertyIsEnumerable,
@@ -2346,7 +4917,7 @@
             }), Y(e)
         }).prototype, "toString", function() {
             return this._k
-        }), O.f = J, D.f = Q, a(90).f = R.f = z, a(40).f = X, a(68).f = Z, n && !a(31) && s(G, "propertyIsEnumerable", X, !0), _.f = function(e) {
+        }), O.f = J, D.f = Q, a(93).f = R.f = z, a(41).f = X, a(70).f = Z, n && !a(33) && s(G, "propertyIsEnumerable", X, !0), _.f = function(e) {
             return Y(f(e))
         }), o(o.G + o.W + o.F * !F, {
             Symbol: N
@@ -2377,43 +4948,43 @@
             getOwnPropertyDescriptor: J,
             getOwnPropertyNames: z,
             getOwnPropertySymbols: Z
-        }), P && o(o.S + o.F * (!F || d(function() {
+        }), k && o(o.S + o.F * (!F || d(function() {
             var e = N();
-            return "[null]" != k([e]) || "{}" != k({
+            return "[null]" != P([e]) || "{}" != P({
                 a: e
-            }) || "{}" != k(Object(e))
+            }) || "{}" != P(Object(e))
         })), "JSON", {
             stringify: function(e) {
                 for (var t, a, r = [e], i = 1; arguments.length > i;) r.push(arguments[i++]);
                 if (a = t = r[1], (v(t) || void 0 !== e) && !j(e)) return S(t) || (t = function(e, t) {
                     if ("function" == typeof a && (t = a.call(this, e, t)), !j(t)) return t
-                }), r[1] = t, k.apply(P, r)
+                }), r[1] = t, P.apply(k, r)
             }
-        }), N.prototype[V] || a(11)(N.prototype, V, N.prototype.valueOf), l(N, "Symbol"), l(Math, "Math", !0), l(r.JSON, "JSON", !0)
+        }), N.prototype[V] || a(12)(N.prototype, V, N.prototype.valueOf), l(N, "Symbol"), l(Math, "Math", !0), l(r.JSON, "JSON", !0)
     }, function(e, t, a) {
-        var r = a(28);
+        var r = a(30);
         e.exports = Array.isArray || function(e) {
             return "Array" == r(e)
         }
     }, function(e, t, a) {
-        var r = a(81),
-            i = a(63).concat("length", "prototype");
+        var r = a(84),
+            i = a(65).concat("length", "prototype");
         t.f = Object.getOwnPropertyNames || function(e) {
             return r(e, i)
         }
     }, function(e, t, a) {
         var r = a(8),
-            i = a(30),
+            i = a(32),
             n = a(4)("species");
         e.exports = function(e, t) {
             var a, o = r(e).constructor;
             return void 0 === o || null == (a = r(o)[n]) ? t : i(a)
         }
     }, function(e, t, a) {
-        var r, i, n, o = a(9),
-            s = a(143),
-            u = a(82),
-            d = a(55),
+        var r, i, n, o = a(10),
+            s = a(145),
+            u = a(85),
+            d = a(57),
             c = a(3),
             l = c.process,
             h = c.setImmediate,
@@ -2439,7 +5010,7 @@
             }, r(E), E
         }, f = function(e) {
             delete S[e]
-        }, "process" == a(28)(l) ? r = function(e) {
+        }, "process" == a(30)(l) ? r = function(e) {
             l.nextTick(o(A, e, 1))
         } : p && p.now ? r = function(e) {
             p.now(o(A, e, 1))
@@ -2472,7 +5043,7 @@
     }, function(e, t, a) {
         var r = a(8),
             i = a(5),
-            n = a(71);
+            n = a(73);
         e.exports = function(e, t) {
             if (r(e), i(t) && t.constructor === e) return t;
             var a = n.f(e);
@@ -2495,9 +5066,9 @@
             })
         }
     }, function(e, t, a) {
-        e.exports = a(148)
+        e.exports = a(150)
     }, function(e, t, a) {
-        var r = a(57);
+        var r = a(59);
         e.exports = function(e, t, a) {
             return t in e ? r(e, t, {
                 value: a,
@@ -2518,8 +5089,8 @@
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.AudioQueueMGR = u, t.VideoQueueMGR = l, t.SharingQueueMGR = E, t.VideoMGR = f, t.SharingMGR = S, t.AudioMGR = t.SharingInfoMGR = t.SharingInfo = t.VideoInfoMGR = t.VideoInfo = t.VideoData = t.AudioData = void 0;
-        var i = r(a(24)),
-            n = r(a(74)),
+        var i = r(a(28)),
+            n = r(a(76)),
             o = function() {
                 return function(e, t) {
                     this.timeStamp = t, this.buf = e
@@ -2706,12 +5277,221 @@
             this.sQueue && (this.sQueue = new n.default)
         }
     }, function(e, t, a) {
+        "use strict";
+        var r = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.default = void 0;
+        var i = r(a(16)),
+            n = r(a(17)),
+            o = function() {
+                function e() {
+                    (0, i.default)(this, e)
+                }
+                return (0, n.default)(e, [{
+                    key: "_drawWatermarkWithShadow",
+                    value: function(e) {
+                        var t = e.ctx,
+                            a = e.textPos,
+                            r = e.opacity,
+                            i = e.name;
+                        t.fillStyle = "rgba(0, 0, 0, ".concat(r, ")"), t.fillText(i, a.x, a.y), t.fillStyle = "rgba(255, 255, 255, ".concat(r, ")"), t.fillText(i, a.x + 1, a.y + 1)
+                    }
+                }, {
+                    key: "_getTransformInfo",
+                    value: function(e) {
+                        var t, a = e.canvas,
+                            r = e.position;
+                        if (1 === r) t = {
+                            x: a.width / 2,
+                            y: 0,
+                            rateRadio: 0,
+                            maxWidth: a.width
+                        };
+                        else if (2 === r) t = {
+                            x: a.width / 2,
+                            y: a.height,
+                            rateRadio: 0,
+                            maxWidth: a.width
+                        };
+                        else if (4 === r) t = {
+                            x: 0,
+                            y: a.height / 2,
+                            rateRadio: Math.PI / 2,
+                            maxWidth: a.height
+                        };
+                        else if (8 === r) t = {
+                            x: a.width,
+                            y: a.height / 2,
+                            rateRadio: -Math.PI / 2,
+                            maxWidth: a.height
+                        };
+                        else {
+                            var i = -21 * Math.PI / 180;
+                            t = {
+                                x: a.width / 2,
+                                y: a.height / 2,
+                                rateRadio: i,
+                                maxWidth: Math.min(a.width / Math.cos(i), -a.height / Math.sin(i))
+                            }
+                        }
+                        return t.maxWidth > 100 && (t.maxWidth -= 50), t
+                    }
+                }, {
+                    key: "_calcTextPos",
+                    value: function(e) {
+                        var t = e.position,
+                            a = e.ctx,
+                            r = e.name,
+                            i = e.textWidth,
+                            n = this._getPaddingWidth({
+                                ctx: a,
+                                position: t,
+                                name: r
+                            });
+                        return 1 === t ? {
+                            x: -i.width / 2,
+                            y: n
+                        } : 2 === t ? {
+                            x: -i.width / 2,
+                            y: -n
+                        } : 4 === t ? {
+                            x: -i.width / 2,
+                            y: -n
+                        } : 8 === t ? {
+                            x: -i.width / 2,
+                            y: -n
+                        } : {
+                            x: -i.width / 2,
+                            y: a.measureText(r[0]).width / 2
+                        }
+                    }
+                }, {
+                    key: "_getPaddingWidth",
+                    value: function(e) {
+                        var t = e.ctx,
+                            a = e.position,
+                            r = e.name;
+                        return [1, 2, 4, 8].includes(a) ? 32 : t.measureText(r[0]).width
+                    }
+                }, {
+                    key: "_setBaseLine",
+                    value: function(e) {
+                        var t = e.ctx,
+                            a = e.position;
+                        t.textBaseline = 1 === a ? "top" : 2 === a ? "bottom" : 4 === a ? "bottom" : 8 === a ? "bottom" : "middle"
+                    }
+                }, {
+                    key: "Get_WaterMarkRGBA",
+                    value: function(e) {
+                        var t = e.canvas,
+                            a = e.name,
+                            r = e.width,
+                            i = e.height,
+                            n = e.opacity,
+                            o = void 0 === n ? .15 : n,
+                            s = e.position,
+                            u = e.convertToDataUrl;
+                        if (a && r && i) {
+                            o = o || .15;
+                            r *= 1, i *= 1, t.width = r, t.height = i;
+                            var d, c = this._getTransformInfo({
+                                    canvas: t,
+                                    position: s
+                                }),
+                                l = t.getContext("2d");
+                            if (l.clearRect(0, 0, t.width, t.height), l.translate(c.x, c.y), l.rotate(c.rateRadio), this._setBaseLine({
+                                    ctx: l,
+                                    position: s
+                                }), l.lineWidth = 1, l.imageSmoothingEnabled = !0, 1 == a.length) {
+                                var h = c.maxWidth / a.length;
+                                l.font = h + "px  'Segoe UI'", d = l.measureText(a)
+                            } else {
+                                var f = 16;
+                                for (l.font = f + "px  'Segoe UI'", d = l.measureText(a); d.width < c.maxWidth - 2 * this._getPaddingWidth({
+                                        ctx: l,
+                                        position: s,
+                                        name: a
+                                    });) f += 1, l.font = f + "px  'Segoe UI'", d = l.measureText(a);
+                                if (d.width > c.maxWidth - 2 * this._getPaddingWidth({
+                                        ctx: l,
+                                        position: s,
+                                        name: a
+                                    }))
+                                    if (f > 16) f -= 1, l.font = f + "px  'Segoe UI'", d = l.measureText(a);
+                                    else {
+                                        for (var _ = a; a.length > 5 && d.width > c.maxWidth - 2 * this._getPaddingWidth({
+                                                ctx: l,
+                                                position: s,
+                                                name: a + "..."
+                                            });) a = a.slice(0, a.length - 1), d = l.measureText(a + "...");
+                                        _ !== a && (a += "...")
+                                    }
+                            }
+                            var p, E = this._calcTextPos({
+                                position: s,
+                                ctx: l,
+                                name: a,
+                                textWidth: d
+                            });
+                            if (this._drawWatermarkWithShadow({
+                                    ctx: l,
+                                    name: a,
+                                    opacity: o,
+                                    textPos: E
+                                }), u) p = t.toDataURL();
+                            else {
+                                var S = l.getImageData(0, 0, l.canvas.width, l.canvas.height);
+                                p = new Uint8Array(S.data.buffer)
+                            }
+                            return l.rotate(-c.rateRadio), l.translate(-c.x, -c.y), p
+                        }
+                    }
+                }, {
+                    key: "Get_Repeated_WaterMarkRGBA",
+                    value: function(e) {
+                        var t = e.canvas,
+                            a = e.name,
+                            r = e.width,
+                            i = e.height,
+                            n = e.opacity,
+                            o = void 0 === n ? .15 : n,
+                            s = (e.position, e.convertToDataUrl);
+                        if (a && r && i) {
+                            o = o || .15;
+                            r *= 1, i *= 1, t.width = r, t.height = i;
+                            var u = t.getContext("2d");
+                            u.clearRect(0, 0, t.width, t.height), u.translate(r / 2, i / 2), u.rotate(-21 * Math.PI / 180), u.imageSmoothingEnabled = !0;
+                            u.font = "".concat(32, "px 'Segoe UI'"), u.textBaseline = "top";
+                            var d, c = u.measureText(a),
+                                l = .37 * c.width,
+                                h = 0,
+                                f = -i;
+                            do {
+                                var _ = h % 2 == 0 ? l - r : -r;
+                                do {
+                                    u.fillStyle = "rgba(0, 0, 0, ".concat(o, ")"), u.fillText(a, _, f), u.fillStyle = "rgba(255, 255, 255, ".concat(o, ")"), u.fillText(a, _ + 1, f + 1), _ += c.width + l
+                                } while (_ < r);
+                                f += 32 + l, h++
+                            } while (f < i);
+                            if (s) d = t.toDataURL();
+                            else {
+                                var p = u.getImageData(0, 0, u.canvas.width, u.canvas.height);
+                                d = new Uint8Array(p.data.buffer)
+                            }
+                            return u.rotate(21 * Math.PI / 180), u.translate(-r / 2, -i / 2), d
+                        }
+                    }
+                }]), e
+            }();
+        t.default = o
+    }, function(e, t, a) {
         e.exports = a(182)
     }, function(e, t, a) {
-        var r = a(102).Symbol;
+        var r = a(106).Symbol;
         e.exports = r
     }, function(e, t, a) {
-        var r = a(191),
+        var r = a(193),
             i = "object" == typeof self && self && self.Object === Object && self,
             n = r || i || Function("return this")();
         e.exports = n
@@ -2727,8 +5507,8 @@
         }
         e.exports = a
     }, function(e, t, a) {
-        var r = a(196),
-            i = a(46),
+        var r = a(198),
+            i = a(48),
             n = "Expected a function";
         e.exports = function(e, t, a) {
             var o = !0,
@@ -2742,2460 +5522,27 @@
         }
     }, function(e, t, a) {
         var r = a(39),
-            i = a(50),
+            i = a(52),
             n = "[object Number]";
         e.exports = function(e) {
             return "number" == typeof e || i(e) && r(e) == n
         }
     }, function(e, t, a) {
-        "use strict";
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.INTERPRETATION_ENABLE = t.CURRENT_ENCODED_TYPE = t.CONNECT_WEBSOCKET_CLOSE = t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = t.CONNECT_WEBTRANSPORT_CLOSE = t.CONNECT_WEBTRANSPORT_OK = t.UPDATE_ENCRYPTION_GCM_MODEL_KEY = t.VB_PTHREAD_MODEL_ALL_READY = t.FIRST_SHARING_FRAME_FOR_MOBILE = t.UNSUPPORTED_VIDEO_FORMAT = t.UNSUPPORTED_SHARING_FORMAT = t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = t.VIDEO_CAPTURER_RESOLUTION_CHANGE = t.SHARING_FIRST_DECODE_FRAME_RECEIVED = t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = t.CURRENT_DECODE_VIDEO_FPS = t.CURRENT_DECODE_VIDEO_QUALITY = t.CURRENT_SSRC_TIME = t.AES_GCM_IV_CALLBACK_FROM_WASM = t.AES_GCM_IV_TO_WASM = t.SHARING_GET_IMAGE_DATA_WRONG = t.SHARING_RENDER_MONITOR_LOG = t.Sharing_Width_And_Height_Info = t.VIDEO_RENDER_MONITOR_LOG = t.CURRENT_VIDEO_RESOLUTION = t.VIDEO_CAPTURER_RESOLUTION_720P = t.VIDEO_CAPTURER_RESOLUTION_360P = t.MEDIA_NTP_UPDATE = t.MEDIA_VIDEO_RTCP = t.MEDIA_VIDEO_DATA = t.MEDIA_AUDIO_RTCP = t.MEDIA_AUDIO_DATA = t.MEDIA_S2C_KEEPALIVE = t.MEDIA_VIDEO_REPORT_DROP_RATIO = t.WEBGL_CONTEXT_CREATE_FAILED = t.MULTIVIEW_WEBGL_CONTEXT_LOST = t.AUDIO_CLIPPING = t.Sharing_Dec_WebSocket_FAILED = t.Sharing_Handle_FAILED = t.Audio_Mute = t.Sharing_Dec_WASM_FAILED = t.Video_Enc_Handle_FAILED = t.Video_Enc_WASM_FAILED = t.Video_Dec_WebSocket_FAILED = t.Video_Dec_Handle_FAILED = t.Video_Dec_WASM_FAILED = t.Audio_Enc_Handle_FAILED = t.Audio_Enc_WASM_FAILED = t.Audio_Dec_WebSocket_FAILED = t.Audio_Dec_Handle_FAILED = t.Audio_Dec_WASM_FAILED = t.AUDIO_MONITOR_LOG = t.WASMPTR = t.THREAD_ENCODE_BUFFER = t.THREAD_STATE_CREATED = t.THREAD_STATE_CREATING = t.THREAD_STATE_IDLE = t.AUDIO_ENCODED_DATA = t.VIDEO_DATA_DROP_RATIO = t.VIDEO_DROP_RATIO_FROM_WCL = t.VIDEO_ENCODED_DATA = t.SHARING_DECODE_MESSAGE = t.MOUSE_DATA_VIDEO_MODE = t.SHARING_DATA_VIDEO_MODE = t.WCL_TROUBLESHOOTING_INFO = t.DELTA_S = t.DELTA_C = t.DELTA_D = t.APP_TROUBLESHOOTING_INFO = t.DOWNLOAD_WASM_FROM_MAIN_THREAD = t.VIDEO_MONITOR_LOG_SECOENDS = t.QOS_DEFAULT_POLLING_INTERVAL = t.QOS_MONITORING = t.Video_Encode_Preview_OK = t.Audio_Encode_Preview_OK = t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = t.SHARING_DECODE_MONITOR_MESSAGE = t.MONITOR_MESSAGE = t.Video_Capture_Tick = t.DECODE_MESSAGE = t.Sharing_Data = t.Sharing_Handle_OK = t.Sharing_Dec_WebSocket_OK = t.AUDIO_DELAY = t.Sharing_Dec_PICTURE = t.Sharing_Dec_WASM_OK = t.Video_Enc_Handle_OK = t.Video_Enc_WASM_OK = t.Video_Dec_WebSocket_OK = t.Video_Dec_Handle_OK = t.Video_Dec_WASM_OK = t.Audio_Enc_Handle_OK = t.Audio_Enc_WASM_OK = t.Audio_Dec_WebSocket_OK = t.Audio_Dec_Handle_OK = t.Audio_Dec_WASM_OK = void 0, t.NETWORK_QUALITY_CHANGE = t.VIDEO_RINGBUF_PKG_NUM = t.SHARING_NORMAL_MODE_CAPTURED_FPS = t.SHARING_VIDEO_MODE_CAPTURED_FPS = t.SHARING_VIDEO_MODE = t.SHARING_NORMAL = t.SHARING_NULL = t.QosConnectType = t.QosSession = t.VB_SIGNAL_TYPE_SET_BLUR = t.VB_SIGNAL_TYPE_SET_BG = t.WEBCODEC_ENCODE_OPEN_FLAG = t.EVENT_CACHE_SIZE = t.EVENT_CAPTURE_DATA = t.EVENT_NEEDMORE_DATA = t.EVENT_ROLLBACK_BUFFER = t.VIDEO_NV12 = t.VIDEO_I420 = t.VIDEO_RGBA = t.VIDEO_INVALID = t.SET_INTERVAL_MODE = t.RQUEST_ANIMATION_MODE = t.serverHeartbeatMaxTimeoutSeconds = t.INTERPRETATION_SET_INTERPRETER = t.INTERPRETATION_MUTE = t.INTERPRETATION_SET_LANG = void 0;
-        t.Audio_Dec_WASM_OK = 1;
-        t.Audio_Dec_Handle_OK = 2;
-        t.Audio_Dec_WebSocket_OK = 3;
-        t.Audio_Enc_WASM_OK = 4;
-        t.Audio_Enc_Handle_OK = 5;
-        t.Video_Dec_WASM_OK = 7;
-        t.Video_Dec_Handle_OK = 8;
-        t.Video_Dec_WebSocket_OK = 9;
-        t.Video_Enc_WASM_OK = 10;
-        t.Video_Enc_Handle_OK = 11;
-        t.Sharing_Dec_WASM_OK = 12;
-        t.Sharing_Dec_PICTURE = 13;
-        t.AUDIO_DELAY = 14;
-        t.Sharing_Dec_WebSocket_OK = 15;
-        t.Sharing_Handle_OK = 16;
-        t.Sharing_Data = 17;
-        t.DECODE_MESSAGE = 18;
-        t.Video_Capture_Tick = 20;
-        t.MONITOR_MESSAGE = 21;
-        t.SHARING_DECODE_MONITOR_MESSAGE = 3021;
-        t.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK = 22;
-        t.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK = 23;
-        t.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK = 24;
-        t.Audio_Encode_Preview_OK = 26;
-        t.Video_Encode_Preview_OK = 27;
-        t.QOS_MONITORING = "QosMonitoring";
-        t.QOS_DEFAULT_POLLING_INTERVAL = 1e3;
-        t.VIDEO_MONITOR_LOG_SECOENDS = 5;
-        t.DOWNLOAD_WASM_FROM_MAIN_THREAD = 30;
-        t.APP_TROUBLESHOOTING_INFO = 31;
-        t.DELTA_D = 32;
-        t.DELTA_C = 33;
-        t.DELTA_S = 34;
-        t.WCL_TROUBLESHOOTING_INFO = 35;
-        t.SHARING_DATA_VIDEO_MODE = 36;
-        t.MOUSE_DATA_VIDEO_MODE = 37;
-        t.SHARING_DECODE_MESSAGE = 38;
-        t.VIDEO_ENCODED_DATA = 39;
-        t.VIDEO_DROP_RATIO_FROM_WCL = 40;
-        t.VIDEO_DATA_DROP_RATIO = 41;
-        t.AUDIO_ENCODED_DATA = 42;
-        t.THREAD_STATE_IDLE = 43;
-        t.THREAD_STATE_CREATING = 44;
-        t.THREAD_STATE_CREATED = 45;
-        t.THREAD_ENCODE_BUFFER = 46;
-        t.WASMPTR = 47;
-        t.AUDIO_MONITOR_LOG = 48;
-        t.Audio_Dec_WASM_FAILED = -1;
-        t.Audio_Dec_Handle_FAILED = -2;
-        t.Audio_Dec_WebSocket_FAILED = -3;
-        t.Audio_Enc_WASM_FAILED = -4;
-        t.Audio_Enc_Handle_FAILED = -5;
-        t.Video_Dec_WASM_FAILED = -7;
-        t.Video_Dec_Handle_FAILED = -8;
-        t.Video_Dec_WebSocket_FAILED = -9;
-        t.Video_Enc_WASM_FAILED = -10;
-        t.Video_Enc_Handle_FAILED = -11;
-        t.Sharing_Dec_WASM_FAILED = -12;
-        t.Audio_Mute = -13;
-        t.Sharing_Handle_FAILED = -14;
-        t.Sharing_Dec_WebSocket_FAILED = -15;
-        t.AUDIO_CLIPPING = -23;
-        t.MULTIVIEW_WEBGL_CONTEXT_LOST = -26;
-        t.WEBGL_CONTEXT_CREATE_FAILED = -27;
-        t.MEDIA_VIDEO_REPORT_DROP_RATIO = 100;
-        t.MEDIA_S2C_KEEPALIVE = 0;
-        t.MEDIA_AUDIO_DATA = 1;
-        t.MEDIA_AUDIO_RTCP = 6;
-        t.MEDIA_VIDEO_DATA = 2;
-        t.MEDIA_VIDEO_RTCP = 7;
-        t.MEDIA_NTP_UPDATE = 9;
-        t.VIDEO_CAPTURER_RESOLUTION_360P = 10;
-        t.VIDEO_CAPTURER_RESOLUTION_720P = 11;
-        t.CURRENT_VIDEO_RESOLUTION = 50;
-        t.VIDEO_RENDER_MONITOR_LOG = 51;
-        t.Sharing_Width_And_Height_Info = 52;
-        t.SHARING_RENDER_MONITOR_LOG = 53;
-        t.SHARING_GET_IMAGE_DATA_WRONG = 54;
-        t.AES_GCM_IV_TO_WASM = 55;
-        t.AES_GCM_IV_CALLBACK_FROM_WASM = 56;
-        t.CURRENT_SSRC_TIME = 57;
-        t.CURRENT_DECODE_VIDEO_QUALITY = 66.5;
-        t.CURRENT_DECODE_VIDEO_FPS = 66.6;
-        t.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT = 67;
-        t.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT = 68;
-        t.SHARING_FIRST_DECODE_FRAME_RECEIVED = 69;
-        t.VIDEO_CAPTURER_RESOLUTION_CHANGE = 71;
-        t.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC = 72;
-        t.SHARING_CAPTURE_FRAME_COUNT_STATISTIC = 73;
-        t.UNSUPPORTED_SHARING_FORMAT = 75;
-        t.UNSUPPORTED_VIDEO_FORMAT = 76;
-        t.FIRST_SHARING_FRAME_FOR_MOBILE = 78;
-        t.VB_PTHREAD_MODEL_ALL_READY = 95;
-        t.UPDATE_ENCRYPTION_GCM_MODEL_KEY = 102;
-        t.CONNECT_WEBTRANSPORT_OK = 105;
-        t.CONNECT_WEBTRANSPORT_CLOSE = 106;
-        t.CURRENT_MEDIA_DATA_TRANSPORT_TYPE = 107;
-        t.CONNECT_WEBSOCKET_CLOSE = 108;
-        t.CURRENT_ENCODED_TYPE = 109;
-        t.INTERPRETATION_ENABLE = 0;
-        t.INTERPRETATION_SET_LANG = 1;
-        t.INTERPRETATION_MUTE = 2;
-        t.INTERPRETATION_SET_INTERPRETER = 3;
-        t.serverHeartbeatMaxTimeoutSeconds = 65;
-        t.RQUEST_ANIMATION_MODE = 0;
-        t.SET_INTERVAL_MODE = 1;
-        t.VIDEO_INVALID = -1;
-        t.VIDEO_RGBA = 0;
-        t.VIDEO_I420 = 1;
-        t.VIDEO_NV12 = 2;
-        t.EVENT_ROLLBACK_BUFFER = 0;
-        t.EVENT_NEEDMORE_DATA = 1;
-        t.EVENT_CAPTURE_DATA = 2;
-        t.EVENT_CACHE_SIZE = 3;
-        t.WEBCODEC_ENCODE_OPEN_FLAG = !0;
-        t.VB_SIGNAL_TYPE_SET_BG = 0;
-        t.VB_SIGNAL_TYPE_SET_BLUR = 1;
-        t.QosSession = {
-            SESSION_TYPE_CONF: 0,
-            SESSION_TYPE_AUDIO: 1,
-            SESSION_TYPE_DESKSHARE: 2,
-            SESSION_TYPE_VIDEO: 3,
-            SESSION_TYPE_CHAT: 4,
-            SESSION_TYPE_TELEPHONE: 5,
-            SESSION_TYPE_ZC_PING: 6,
-            SESSION_TYPE_TOTAL_CNT: 7
-        };
-        t.QosConnectType = {
-            CONNECT_TYPE_UDP: 0,
-            CONNECT_TYPE_TCP: 1
-        };
-        t.SHARING_NULL = 0;
-        t.SHARING_NORMAL = 1;
-        t.SHARING_VIDEO_MODE = 2;
-        t.SHARING_VIDEO_MODE_CAPTURED_FPS = 15;
-        t.SHARING_NORMAL_MODE_CAPTURED_FPS = 5;
-        t.VIDEO_RINGBUF_PKG_NUM = 400;
-        t.NETWORK_QUALITY_CHANGE = "NETWORK_QUALITY_CHANGE"
-    }, function(e, t, a) {
-        "use strict";
-        var r = a(1),
-            i = a(14);
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.setUserNodeListToWorker = function(e) {
-            var t = I.default.userNodeList || [],
-                a = e.concat(t);
-            I.default.userNodeList = A.default.removeDuplicates(a, function(e, t) {
-                return e.userid !== t.userid
-            }), [C.WORKER_TYPE.AUDIO_ENCODE, C.WORKER_TYPE.AUDIO_DECODE, C.WORKER_TYPE.VIDEO_ENCODE, C.WORKER_TYPE.VIDEO_DECODE, C.WORKER_TYPE.SHARING_ENCODE, C.WORKER_TYPE.SHARING_DECODE].forEach((r = (0, p.default)(f.default.mark(function e(t) {
-                var a;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            e.t0 = t, e.next = e.t0 === C.WORKER_TYPE.AUDIO_ENCODE ? 3 : e.t0 === C.WORKER_TYPE.AUDIO_DECODE ? 5 : e.t0 === C.WORKER_TYPE.VIDEO_ENCODE ? 7 : e.t0 === C.WORKER_TYPE.VIDEO_DECODE ? 9 : e.t0 === C.WORKER_TYPE.SHARING_ENCODE ? 11 : e.t0 === C.WORKER_TYPE.SHARING_DECODE ? 13 : 15;
-                            break;
-                        case 3:
-                            return a = I.default.audioEncodeInitInstance, e.abrupt("break", 15);
-                        case 5:
-                            return a = I.default.audioDecInitInstance, e.abrupt("break", 15);
-                        case 7:
-                            return a = I.default.videoInitInstance, e.abrupt("break", 15);
-                        case 9:
-                            return a = I.default.videoDecInitInstance, e.abrupt("break", 15);
-                        case 11:
-                            return a = I.default.sharingEncInitInstance, e.abrupt("break", 15);
-                        case 13:
-                            return a = I.default.sharingDecInitInstance, e.abrupt("break", 15);
-                        case 15:
-                            return e.prev = 15, e.next = 18, a.waitforInitSuccess();
-                        case 18:
-                            R("setUserNodeListToWorker init success", t), Ge(t, {
-                                userNodeList: I.default.userNodeList
-                            }, C.MAIN_WORKER_COMMAND.SET_USER_NODE_LIST, !1, !0), e.next = 25;
-                            break;
-                        case 22:
-                            e.prev = 22, e.t1 = e.catch(15), R(e.t1);
-                        case 25:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this, [
-                    [15, 22]
-                ])
-            })), function(e) {
-                return r.apply(this, arguments)
-            }));
-            var r
-        }, t.UpdateAudioPlayStatus = function(e) {
-            I.default.isAudioPlayWork = e
-        }, t.UpdateVideoPlayStatus = function(e) {
-            I.default.isVideoPlayWork = e, Ge(C.WORKER_TYPE.VIDEO_DECODE, {
-                isVideoPlayWork: e
-            }, "VideoPlayStatus", !1, !0)
-        }, t.UpdateSharingPlayStatus = function(e) {
-            I.default.isSharingPlayWork = e
-        }, t.initVideoEncode = function(e, t) {
-            return w.apply(this, arguments)
-        }, t.initVideoDecode = function(e, t) {
-            return V.apply(this, arguments)
-        }, t.initAudioEncode = function(e, t) {
-            return U.apply(this, arguments)
-        }, t.initAudioDecode = function(e, t) {
-            return x.apply(this, arguments)
-        }, t.initSharingDecode = function(e, t) {
-            return L.apply(this, arguments)
-        }, t.initSharingEncode = function(e, t) {
-            return W.apply(this, arguments)
-        }, t.Sharing_Decode_Post_message = G, t.Sharing_Encode_Post_message = H, t.setSharingEngineInitProperties = function(e, t) {
-            I.default.localSharingPara ? (0, s.default)(I.default.localSharingPara, t) : I.default.localSharingPara = t;
-            a = e, I.default.Sharing_WebSocket_Ip_Address || (I.default.Sharing_WebSocket_Ip_Address = a);
-            var a
-        }, t.setAudioEngineInitProperties = function(e, t) {
-            I.default.localAudioPara ? (0, s.default)(I.default.localAudioPara, t) : I.default.localAudioPara = t;
-            ue(e)
-        }, t.setVideoEngineInitProperties = function(e, t) {
-            I.default.localVideoPara ? (0, s.default)(I.default.localVideoPara, t) : I.default.localVideoPara = t;
-            de(e)
-        }, t.Set_Audio_WebSocket_Ip_Address = ue, t.Set_Audio_Web_Transport_Ip_Address = function(e) {
-            I.default.Audio_Web_Transport_Ip_Address = e
-        }, t.Set_Video_WebSocket_Ip_Address = de, t.Set_Video_Web_Transport_Ip_Address = function(e) {
-            I.default.Video_Web_Transport_Ip_Address = e
-        }, t.JsAudioEngine_UnInit = function() {
-            (function(e) {
-                if (e = I.default.SPECIAL_ID, I.default.localAudioEncMGR) {
-                    var t = I.default.localAudioEncMGR.map.get(e);
-                    t && (t.postMessage({
-                        command: "closeMedia"
-                    }), I.default.localAudioEncMGR.map.delete(e)), I.default.isAudioEncodePostStart = !1
-                }
-            })(I.default.SPECIAL_ID),
-            function(e) {
-                if (e = I.default.SPECIAL_ID, I.default.localAudioDecMGR) {
-                    var t = I.default.localAudioDecMGR.map.get(I.default.SPECIAL_ID);
-                    t && (t.postMessage({
-                        command: "closeMedia"
-                    }), I.default.localAudioDecMGR.map.delete(e)), I.default.isAudioDecodePostStart = !1
-                }
-            }(I.default.SPECIAL_ID), I.default.localAudioDecMGR = null, I.default.localAudioEncMGR = null
-        }, t.JsVideoEngine_UnInit = function() {
-            (function(e) {
-                if (e = I.default.SPECIAL_ID, I.default.localVideoDecMGR) {
-                    var t = I.default.localVideoDecMGR.map.get(e);
-                    t && (t.postMessage({
-                        command: "closeMedia"
-                    }), I.default.localVideoDecMGR.map.delete(e)), I.default.isVideoDecodePostStart = !1
-                }
-            })(I.default.SPECIAL_ID), I.default.localVideoDecMGR = null, I.default.localVideoEncMGR = null
-        }, t.JsSharingEngine_UnInit = function() {
-            ! function() {
-                var e = I.default.SPECIAL_ID;
-                if (I.default.localSharingDecMGR) {
-                    var t = I.default.localSharingDecMGR.Get(e);
-                    t && (t.postMessage({
-                        command: "closeMedia"
-                    }), I.default.localSharingDecMGR = null), I.default.isSharingDecodeThreadStart = !1
-                }
-            }()
-        }, t.Audio_Encode_Frame = function(e, t, a, r) {
-            if (e = I.default.SPECIAL_ID, I.default.localAudioEncMGR) {
-                var i = I.default.localAudioEncMGR.map.get(e);
-                if (i) {
-                    var n = {
-                        command: "EncodeAudioFrame",
-                        data: t
-                    };
-                    i.postMessage(n, [n.data.buffer])
-                }
-            }
-        }, t.Video_Encode_Frame = function(e, t, a, r, i) {
-            if (I.default.localVideoEncMGR) {
-                var n = I.default.localVideoEncMGR.map.get(e);
-                if (n) {
-                    var o = {
-                        command: "encodeVideoFrame",
-                        data: t,
-                        stride: a,
-                        x: r,
-                        y: i
-                    };
-                    n.postMessage(o, [o.data.buffer])
-                }
-            }
-        }, t.Sharing_Encode_Frame = function(e, t, a, r, i, n) {
-            if (I.default.localSharingEncMGR) {
-                var o, s = I.default.localSharingEncMGR.map.get(e);
-                if (s) t ? (o = {
-                    command: "encodeSharingFrame",
-                    data: t,
-                    width: i,
-                    height: n
-                }, s.postMessage(o, [o.data.buffer])) : (o = {
-                    command: "encodeSharingFrame"
-                }, s.postMessage(o))
-            }
-        }, t.Put_Video_Frame_Buffer = le, t.Clear_Decoded_Sharing_Frame = function() {
-            if (I.default.localSharingDecMGR) return I.default.localSharingDecMGR.SharingQueueMGR.ClearQueue();
-            if (I.default.localMouseDecMGR) return I.default.localMouseDecMGR.SharingQueueMGR.ClearQueue();
-            return 0
-        }, t.Get_Decoded_Audio_Buffer_Length = fe, t.Get_Decoded_Audio_Frame = function(e, t, a) {
-            if (!I.default.localAudioDecMGR) return;
-            e = I.default.SPECIAL_ID;
-            var r = a,
-                i = I.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e),
-                n = null;
-            if (i) {
-                if (i.residue) {
-                    if (i.residue.buffer.length > a) return n = i.residue.buffer.slice(0, a), i.residue.buffer = i.residue.buffer.slice(a), _e(i.residue.ntptime), n;
-                    if (i.residue.buffer.length === a) return n = i.residue.buffer, _e(i.residue.ntptime), i.residue = null, n;
-                    n = i.residue.buffer, _e(i.residue.ntptime), i.residue = null, a -= n.length
-                }
-                for (var o = i.dequeue(); o && o.buffer.length < a;) _e(o.ntptime), n = b(n, o.buffer), a -= o.buffer.length, o = i.dequeue();
-                if (o && (_e(o.ntptime), 0 !== a && o.buffer.length === a ? n = b(n, o.buffer) : 0 !== a && o.buffer.length > a && (n = b(n, o.buffer.slice(0, a)), i.residue = {
-                        buffer: o.buffer.slice(a),
-                        ntptime: o.ntptime
-                    })), n) {
-                    if (n.length < r) return i.residue = {
-                        buffer: n,
-                        ntptime: null
-                    }, null;
-                    if (n.length == r) return n
-                }
-            }
-            return null
-        }, t.Add_Video_Decode_Thread = Ae, t.Clear_Audio_Interval = function() {
-            (function() {
-                var e = I.default.SPECIAL_ID;
-                if (!I.default.localAudioEncMGR) return;
-                var t = I.default.audio_pcm_queue.dequeue();
-                for (; t;) {
-                    var a = I.default.localAudioEncMGR.map.get(e);
-                    I.default.isAudioEncodeWASMOK && a && a.postMessage(t, [t.data.buffer]), t = I.default.audio_pcm_queue.dequeue()
-                }
-            })(), clearInterval(I.default.audioPostInterval), I.default.audioPostInterval = null
-        }, t.Add_Audio_Decode_Thread = De, t.Get_SSRC_Latest_Time = ye, t.Get_Video_SSRC_Latest_Time = function(e) {
-            var t;
-            t = "function" == typeof AudioWorklet ? I.default.CurrentSSRCTime : ye(e);
-            return t
-        }, t.Meeting_Fail_Over = function(e, t) {
-            var a = I.default.SPECIAL_ID,
-                r = I.default.localVideoDecMGR.map.get(a);
-            r.postMessage({
-                command: "failover",
-                websocket_ip_address: t
-            }), (r = I.default.localAudioDecMGR.map.get(a)).postMessage({
-                command: "failover",
-                websocket_ip_address: e
-            })
-        }, t.Modify_Audio_SampleRate = function(e) {
-            var t, a = I.default.SPECIAL_ID,
-                r = I.default.audio_pcm_queue.dequeue();
-            for (; r;) r = I.default.audio_pcm_queue.dequeue();
-            I.default.localAudioEncMGR && (t = I.default.localAudioEncMGR.map.get(a)) && I.default.isAudioEncodePostStart && t.postMessage({
-                command: "modifySampleRate",
-                sampleRate: e
-            });
-            I.default.localAudioDecMGR && (t = I.default.localAudioDecMGR.map.get(a)) && I.default.isAudioDecodePostStart && t.postMessage({
-                command: "modifySampleRate",
-                sampleRate: e
-            })
-        }, t.Notify_Audio_Thread_Status = function(e, t, a) {
-            if (e = I.default.SPECIAL_ID, I.default.localAudioDecMGR) {
-                var r = I.default.localAudioDecMGR.map.get(e);
-                r && r.postMessage({
-                    command: "mute",
-                    bOn: t,
-                    fakeLeave: a
-                })
-            }
-            if (I.default.localAudioEncMGR) {
-                var r = I.default.localAudioEncMGR.map.get(e);
-                r && r.postMessage({
-                    command: "mute",
-                    bOn: t,
-                    fakeLeave: a
-                })
-            }
-        }, t.Notify_Audio_Thread_AEC_Status = function(e, t) {
-            if (e = I.default.SPECIAL_ID, I.default.localAudioDecMGR) {
-                var a = I.default.localAudioDecMGR.map.get(e);
-                a && a.postMessage({
-                    command: "AecFlag",
-                    flag: t
-                })
-            }
-            if (I.default.localAudioEncMGR) {
-                var a = I.default.localAudioEncMGR.map.get(e);
-                a && a.postMessage({
-                    command: "AecFlag",
-                    flag: t
-                })
-            }
-        }, t.Notify_Audio_Thread_Msg_Channel = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localAudioDecMGR) {
-                var r = I.default.localAudioDecMGR.map.get(a);
-                r && r.postMessage({
-                    command: "decodeAudioPort"
-                }, [e.port2])
-            }
-            if (I.default.localAudioEncMGR) {
-                var r = I.default.localAudioEncMGR.map.get(a);
-                r && r.postMessage({
-                    command: "encodeAudioPort"
-                }, [t.port1])
-            }
-        }, t.Notify_Video_Thread_Msg_Channel = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoDecMGR) {
-                var r = I.default.localVideoDecMGR.map.get(a);
-                r && r.postMessage({
-                    command: "decodeVideoPort"
-                }, [e.port1])
-            }
-            if (I.default.localVideoEncMGR) {
-                var i = I.default.localVideoEncMGR.map.get(a);
-                i && i.postMessage({
-                    command: "encodeVideoPort"
-                }, [t.port2])
-            }
-        }, t.Notify_Audio_Thread_Msg_Channel2 = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localAudioDecMGR) {
-                var a = I.default.localAudioDecMGR.map.get(t);
-                a && a.postMessage({
-                    command: "decodeAudioPort2"
-                }, [e.port2])
-            }
-        }, t.Notify_Audio_Video_Thread_Msg_Channel = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoDecMGR) {
-                var a = I.default.localVideoDecMGR.map.get(t);
-                a && a.postMessage({
-                    command: "decodeVideoPortWithAudio",
-                    port: e.port1
-                }, [e.port1])
-            }
-        }, t.Notify_Video_Encode_Thread = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var a = I.default.localVideoEncMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }, t.Notify_Video_Encode_Thread_Transferable_Data = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var r = I.default.localVideoEncMGR.map.get(a);
-                r && r.postMessage({
-                    command: e,
-                    data: t
-                }, [t])
-            }
-        }, t.Notify_Video_Decode_Thread = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoDecMGR) {
-                var a = I.default.localVideoDecMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }, t.Notify_Sharing_Video_Encode_Thread_Transferable_Data = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var r = I.default.localVideoEncMGR.map.get(a);
-                r && r.postMessage({
-                    command: e,
-                    data: t
-                }, [t])
-            }
-        }, t.Notify_Sharing_Encode_Thread_Transferable_Data = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localSharingEncMGR) {
-                var r = I.default.localSharingEncMGR.map.get(a);
-                r && r.postMessage({
-                    command: e,
-                    data: t
-                }, [t])
-            }
-        }, t.Notify_Sharing_Video_Decode_Thread = function(e) {
-            if (!I.default.localVideoDecMGR) return;
-            var t = I.default.localVideoDecMGR.map.get(I.default.SPECIAL_ID);
-            t && t.postMessage(e)
-        }, t.Notify_Sharing_Decode_Thread = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localSharingDecMGR) {
-                var a = I.default.localSharingDecMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }, t.Notify_Audio_Thread_CurrentSSRC = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localAudioDecMGR) {
-                var a = I.default.localAudioDecMGR.map.get(t);
-                a && a.postMessage({
-                    command: "updateCurrentSSRC",
-                    SSRC: e
-                })
-            }
-        }, t.Notify_Audio_Encode_Thread = ke, t.Notify_Audio_Decode_Thread = we, t.Notify_Audio_Thread_Interpretation_Enable = function(e) {
-            var t = {
-                command: "interpretation_enable",
-                enable: e
-            };
-            ke(t), we(t)
-        }, t.Notify_Audio_Thread_CC_Set_Lang = function(e) {
-            ke({
-                command: "cc_set_lang",
-                lang: e
-            })
-        }, t.Notify_Audio_Thread_Interpretation_Set_Lang = function(e) {
-            var t = {
-                command: "interpretation_set_lang",
-                lang: e
-            };
-            ke(t), we(t)
-        }, t.Notify_Audio_Thread_Interpretation_Mute = function(e) {
-            var t = {
-                command: "interpretation_mute_origin",
-                mute: e
-            };
-            ke(t), we(t)
-        }, t.Notify_Audio_Thread_Interpretation_Set_Interpreter = function(e) {
-            var t = {
-                command: "interpretation_set_interpreter",
-                interpreterList: e
-            };
-            ke(t), we(t)
-        }, t.Reset_Aec = function() {
-            var e = I.default.SPECIAL_ID;
-            if (I.default.localAudioEncMGR) {
-                var t = I.default.localAudioEncMGR.map.get(e);
-                t && t.postMessage({
-                    command: "resetAec"
-                })
-            }
-        }, t.Set_Aec_Delay = function() {
-            var e = I.default.SPECIAL_ID,
-                t = 20;
-            I.default.audioDelay && (t = I.default.audioDelay);
-            if (I.default.localAudioEncMGR) {
-                var a = I.default.localAudioEncMGR.map.get(e);
-                a && a.postMessage({
-                    command: "SetAECDelay",
-                    delay: t
-                })
-            }
-        }, t.Start_Monitor = function() {
-            g.default.init(), window.addEventListener("error", Ue),
-                function() {
-                    try {
-                        g.default.add_monitor(["BSAGT:", navigator.userAgent].join("")), g.default.add_monitor("BSLITEND:" + (A.default.isLittleEndian() ? 1 : 0)), window.navigator.hardwareConcurrency && g.default.add_monitor("OSCPUS:" + window.navigator.hardwareConcurrency)
-                    } catch (e) {}
-                }(), I.default.monitorIntervalHandle = setInterval(function() {
-                    var e, t = g.default.get_monitor();
-                    (t && I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: t
-                        }
-                    }), null != I.default.monitorEncodeVideo || null != I.default.monitorDecodeVideo || null != I.default.monitorVideoCapture || null != I.default.monitorEncodeSharing || null != I.default.monitorDecodeSharing || null != I.default.monitorSharingEncodeAPPInfo || null != I.default.monitorVideoDecodeAPPInfo || null != I.default.monitorVideoEncodeAPPInfo) && (null != I.default.monitorVideoCapture && (e = Ve(e = "WCL_CAMERA," + I.default.monitorVideoUserID + ",0,," + I.default.monitorVideoCapture + ",," + I.default.monitorVideoReadyCaptureWidth + "," + I.default.monitorVideoReadyCaptureHeight, 3), e += ",{[END]}", I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: e
-                        }
-                    }), I.default.monitorVideoCapture = null), null == I.default.monitorEncodeVideo && null == I.default.monitorDecodeVideo || (e = "WCL_MCM_VIDEO," + (I.default.monitorVideoUserID ? I.default.monitorVideoUserID : 0) + ",0,0,0", null != I.default.monitorEncodeVideo && (e = (e = Ve(e = e + ",{[SEND]}," + I.default.monitorEncodeVideo.monitor_video_max_sub_for_me + "," + I.default.monitorEncodeVideo.video_width + "," + I.default.monitorEncodeVideo.video_height + "," + I.default.monitorEncodeVideo.max_fps + "," + I.default.monitorEncodeVideo.min_fps + "," + I.default.monitorEncodeVideo.avg_fps, 12)) + "," + I.default.monitorEncodeVideo.video_encoded_max_fps + "," + I.default.monitorEncodeVideo.video_encoded_min_fps + "," + I.default.monitorEncodeVideo.video_encoded_avg_fps + "," + I.default.monitorEncodeVideo.video_encoded_width + "," + I.default.monitorEncodeVideo.video_encoded_heigth + "," + I.default.monitorEncodeVideo.video_total_encoded_frames + "," + I.default.monitorEncodeVideo.video_send_buffer + ",,"), null != I.default.monitorEncodeVideo && (e += ",{[ENCO]}," + I.default.monitorEncodeVideo.monitor_video_max_encode_time + "," + I.default.monitorEncodeVideo.monitor_video_min_encode_time + "," + I.default.monitorEncodeVideo.monitor_video_avg_encode_time + "," + I.default.monitorEncodeVideo.monitor_video_sdev_encode_time + "," + I.default.monitorEncodeVideo.monitor_video_hw_encode_flag), null != I.default.monitorDecodeVideo && (e = Ve(e += ",{[RECV]}", 16), e = Ve(e = e + "," + I.default.monitorDecodeVideo.max_fps + "," + I.default.monitorDecodeVideo.min_fps + "," + I.default.monitorDecodeVideo.avg_fps + "," + I.default.monitorDecodeVideo.video_width + "," + I.default.monitorDecodeVideo.video_height + "," + I.default.monitorDecodeVideo.monitor_video_max_size, 17)), null != I.default.monitorDecodeVideo && (e = Ve(e += ",{[DECO]}," + I.default.monitorDecodeVideo.monitor_video_max_decoding_time + "," + I.default.monitorDecodeVideo.monitor_video_min_decoding_time + "," + I.default.monitorDecodeVideo.monitor_video_avg_decoding_time + "," + I.default.monitorDecodeVideo.monitor_video_sdev_decoding_time, 2)), I.default.monitorDecodeVideo = null, I.default.monitorEncodeVideo = null, e += ",{[END]}", I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: e
-                        }
-                    })), null == I.default.monitorEncodeSharing && null == I.default.monitorDecodeSharing || null == I.default.monitorSharingUserID || (e = "WCL_MCM_AS," + I.default.monitorSharingUserID + ",0,0", I.default.monitorEncodeSharing && (e = (e = e + ",{[SEND]}," + I.default.monitorEncodeSharing.sharing_max_sub_for_me + "," + I.default.monitorEncodeSharing.sharing_width + "," + I.default.monitorEncodeSharing.sharing_height + "," + I.default.monitorEncodeSharing.max_fps + "," + I.default.monitorEncodeSharing.min_fps + "," + I.default.monitorEncodeSharing.avg_fps + ",,,," + I.default.monitorEncodeSharing.sharing_encoded_max_fps + "," + I.default.monitorEncodeSharing.sharing_encoded_min_fps + "," + I.default.monitorEncodeSharing.sharing_encoded_avg_fps + ",,,,,,,,," + I.default.monitorEncodeSharing.sharing_encode_total_frames + ",,," + I.default.monitorEncodeSharing.monitor_stream_index + ",,") + ",{[ENCO]}," + I.default.monitorEncodeSharing.sharing_max_encoding_time + "," + I.default.monitorEncodeSharing.sharing_min_encoding_time + "," + I.default.monitorEncodeSharing.sharing_avg_encoding_time + "," + I.default.monitorEncodeSharing.sharing_sdev_encoding_time + ","), I.default.monitorDecodeSharing && (e = Ve(e = e + ",{[RECV_INDEX]}," + I.default.monitorDecodeSharing.ssrc + ",,,,,,,," + I.default.monitorDecodeSharing.max_fps + "," + I.default.monitorDecodeSharing.min_fps + "," + I.default.monitorDecodeSharing.avg_fps + "," + I.default.monitorDecodeSharing.sharing_decode_width + "," + I.default.monitorDecodeSharing.sharing_decode_height + "," + I.default.monitorDecodeSharing.monitor_sharing_max_size, 12)), I.default.monitorEncodeSharing = null, I.default.monitorDecodeSharing = null, e += ",{[END]}", I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: e
-                        }
-                    })), null != I.default.monitorSharingEncodeAPPInfo && (I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorSharingEncodeAPPInfo.data
-                        }
-                    }), I.default.monitorSharingEncodeAPPInfo = null), null != I.default.monitorVideoDecodeAPPInfo && (I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorVideoDecodeAPPInfo.data
-                        }
-                    }), I.default.monitorVideoDecodeAPPInfo = null), null != I.default.monitorVideoEncodeAPPInfo && (I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorVideoEncodeAPPInfo.data
-                        }
-                    }), I.default.monitorVideoEncodeAPPInfo = null))
-                }, 1e4)
-        }, t.Send_Render_Monitor_Log = function(e) {
-            g.default.add_monitor2(e)
-        }, t.Stop_Monitor = function() {
-            window.removeEventListener("error", Ue), clearInterval(I.default.monitorIntervalHandle), g.default.send_instant_monitor()
-        }, t.Update_Video_Encrpt = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var a = I.default.localVideoEncMGR.map.get(t);
-                a && a.postMessage({
-                    command: "ENCRYPT",
-                    encrypt: e
-                })
-            }
-        }, t.Update_Sharing_Encrpt = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localSharingEncMGR) {
-                var a = I.default.localSharingEncMGR.Get(t);
-                a && a.postMessage({
-                    command: "ENCRYPT",
-                    encrypt: e
-                })
-            }
-        }, t.Update_Sharing_Video_Encode_Status = function(e) {
-            if (!I.default.localVideoEncMGR) return;
-            var t = I.default.localVideoEncMGR.map.get(I.default.SPECIAL_ID);
-            t && t.postMessage(e)
-        }, t.Update_Sharing_Encode_Status = function(e) {
-            if (!I.default.localSharingEncMGR) return;
-            var t = I.default.localSharingEncMGR.map.get(I.default.SPECIAL_ID);
-            t && t.postMessage(e)
-        }, t.Notify_Sharing_Video_Encode_Thread = function(e) {
-            if (!I.default.localVideoEncMGR) return;
-            var t = I.default.localVideoEncMGR.map.get(I.default.SPECIAL_ID);
-            t && t.postMessage(e)
-        }, t.Notify_Sharing_Encode_Thread = function(e) {
-            if (!I.default.localSharingEncMGR) return;
-            var t = I.default.localSharingEncMGR.map.get(I.default.SPECIAL_ID);
-            t && t.postMessage(e)
-        }, t.Update_Audio_Encrpt = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localAudioEncMGR) {
-                var a = I.default.localAudioEncMGR.map.get(t);
-                a && a.postMessage({
-                    command: "ENCRYPT",
-                    encrypt: e
-                })
-            }
-        }, t.disableSocketReconnect = function() {
-            var e = I.default.SPECIAL_ID;
-            [I.default.localAudioDecMGR, I.default.localAudioEncMGR, I.default.localVideoDecMGR, I.default.localVideoEncMGR, I.default.localSharingDecMGR, I.default.localSharingEncMGR].forEach(function(t) {
-                if (t && t.map.get(e)) {
-                    var a = t.map.get(e);
-                    a.postMessage({
-                        command: "SOCKET_RECONNECT",
-                        disable: !0
-                    })
-                }
-            })
-        }, t.closeAllMedia = function() {
-            var e = I.default.SPECIAL_ID;
-            [I.default.localVideoDecMGR, I.default.localVideoEncMGR, I.default.localSharingDecMGR, I.default.localSharingEncMGR].forEach(function(t) {
-                if (t && t.map.get(e)) {
-                    var a = t.map.get(e);
-                    a.postMessage({
-                        command: "closeMedia"
-                    })
-                }
-            })
-        }, t.destroyAllWorkers = function() {
-            var e = I.default.SPECIAL_ID,
-                t = [I.default.localVideoDecMGR, I.default.localVideoEncMGR, I.default.localSharingDecMGR, I.default.localSharingEncMGR];
-            t.forEach(function(t) {
-                t && t.map.get(e) && t.map.get(e).terminate()
-            }), t = [I.default.localAudioDecMGR, I.default.localAudioEncMGR], I.default.mediaSDKHandle.is32bitbrowser ? t.forEach(function(t) {
-                if (t && t.map.get(e)) {
-                    var a = t.map.get(e);
-                    a.postMessage({
-                        command: "closeMedia"
-                    })
-                }
-            }) : t.forEach(function(t) {
-                if (t && t.map.get(e)) {
-                    var a = t.map.get(e);
-                    a.terminate()
-                }
-            })
-        }, t.pushMessageToWorker = Ge, t.isVideoEncodeHandleReady = function() {
-            return null !== xe(C.WORKER_TYPE.VIDEO_ENCODE)
-        }, t.transportOfflineCanvas = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var r = I.default.localVideoEncMGR.map.get(a);
-                r && r.postMessage({
-                    command: "OfflineCanvas",
-                    canvas: e,
-                    canvasname: t
-                }, [e])
-            }
-        }, t.transportSettingCanvas = function(e, t, a) {
-            var r = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var i = I.default.localVideoEncMGR.map.get(r);
-                i && (e ? i.postMessage({
-                    command: t,
-                    canvas: e,
-                    rendercanvasID: a
-                }, [e]) : i.postMessage({
-                    command: t,
-                    canvas: e,
-                    rendercanvasID: a
-                }))
-            }
-        }, t.initResourceManager = He, t.prepareVBfile = function(e, t) {
-            var a = {};
-            (I.default.resourceManager ? _.default.resolve(I.default.resourceManager) : He(t)).then(function(t) {
-                I.default.resourceManager = t;
-                for (var r = 0; r < e.length; r++)
-                    if ("bin" == e[r].type) I.default.resourceManager.getFile(e[r].path, {
-                        saveRootPath: e[r].path,
-                        downloadOptions: {
-                            xhrParams: {
-                                headers: a,
-                                url: e[r].path,
-                                encoding: "arraybuffer",
-                                method: "GET"
-                            }
-                        }
-                    }).getResult().then(function(e) {
-                        g.default.add_monitor("VDBIN"), I.default.vbarraybuffer = e.data;
-                        try {
-                            Be(I.default.vbarraybuffer)
-                        } catch (e) {
-                            g.default.add_monitor("VBDECRYPTF"), console.error(e), I.default.Notify_APPUI(E.VIDEO_VB_SETTING_PARA_ERROR, 4)
-                        }
-                    }).catch(function(e) {
-                        console.log(e), g.default.add_monitor("VBFF"), I.default.Notify_APPUI(E.VIDEO_VB_SETTING_PARA_ERROR, 4)
-                    });
-                    else if ("js" == e[r].type) {
-                    g.default.add_monitor("VDTF"), I.default.tfjsurl = e[r].path;
-                    var i = I.default.SPECIAL_ID;
-                    if (I.default.localVideoEncMGR) {
-                        var n = I.default.localVideoEncMGR.map.get(i);
-                        n && n.postMessage({
-                            command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                            data: I.default.tfjsurl,
-                            type: "js"
-                        })
-                    }
-                }
-            })
-        }, t.transportImageBitMap = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var a = I.default.localVideoEncMGR.map.get(t);
-                a && (e ? a.postMessage({
-                    command: "imagebitmap",
-                    data: e
-                }, [e]) : a.postMessage({
-                    command: "imagebitmap"
-                }))
-            }
-        }, t.transportBgImageBitMap = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var r = I.default.localVideoEncMGR.map.get(a);
-                r && (e ? r.postMessage({
-                    command: "maskandbgimagebitmap",
-                    imagename: t,
-                    data: e
-                }, [e]) : r.postMessage({
-                    command: "maskandbgimagebitmap",
-                    imagename: t,
-                    data: e
-                }))
-            }
-        }, t.transportVBBgImageBitMap = function(e, t) {
-            var a = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var r = I.default.localVideoEncMGR.map.get(a);
-                r && (e ? r.postMessage({
-                    command: "vbbgimagebitmap",
-                    imagename: t,
-                    data: e
-                }, [e]) : r.postMessage({
-                    command: "vbbgimagebitmap",
-                    imagename: t,
-                    data: e
-                }))
-            }
-        }, t.transportMaskImageBitMap = function(e, t, a) {
-            var r = arguments.length > 3 && void 0 !== arguments[3] ? arguments[3] : 0,
-                i = arguments.length > 4 && void 0 !== arguments[4] ? arguments[4] : 0,
-                n = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var o = I.default.localVideoEncMGR.map.get(n);
-                o && (e ? o.postMessage({
-                    command: "maskandbgimagebitmap",
-                    imagename: t,
-                    data: e,
-                    maskCoordinate: a,
-                    width: r,
-                    height: i
-                }, [e]) : o.postMessage({
-                    command: "maskandbgimagebitmap",
-                    imagename: t,
-                    data: e,
-                    maskCoordinate: a,
-                    width: r,
-                    height: i
-                }))
-            }
-        }, t.MirrorSendVideo = function(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localVideoDecMGR) {
-                var a = I.default.localVideoDecMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }, t.isSharingNotClearChromeVersion = function() {
-            try {
-                return A.default.browser.isChrome && -1 !== ["85", "86"].indexOf(A.default.getBrowserVersion())
-            } catch (e) {
-                return R(e), !1
-            }
-        }, t.MEDIA_INIT_SUCCESS_CALLBACK_METADATA = t.addAudioMonitorLog = t.previewController = t.preserveMessageController = void 0;
-        var n, o = r(a(97)),
-            s = r(a(38)),
-            u = r(a(75)),
-            d = r(a(165)),
-            c = r(a(73)),
-            l = r(a(58)),
-            h = r(a(24)),
-            f = r(a(12)),
-            _ = r(a(10)),
-            p = r(a(13)),
-            E = i(a(18)),
-            S = i(a(99)),
-            A = r(a(27)),
-            v = r(a(19)),
-            m = r(a(48)),
-            g = r(a(49)),
-            C = a(37),
-            I = r(a(20)),
-            R = (0, v.default)("sdk.engine"),
-            O = A.default.isSupportVideoShare();
-
-        function D() {
-            return (D = (0, p.default)(f.default.mark(function e(t, a, r, i, n) {
-                var o, u, d, c;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            e.t0 = i, e.next = e.t0 === C.WORKER_TYPE.VIDEO_ENCODE ? 3 : e.t0 === C.WORKER_TYPE.VIDEO_DECODE ? 5 : e.t0 === C.WORKER_TYPE.AUDIO_ENCODE ? 7 : e.t0 === C.WORKER_TYPE.AUDIO_DECODE ? 9 : e.t0 === C.WORKER_TYPE.SHARING_DECODE ? 11 : e.t0 === C.WORKER_TYPE.SHARING_ENCODE ? 13 : 15;
-                            break;
-                        case 3:
-                            return o = I.default.videoEncResponseText, e.abrupt("break", 15);
-                        case 5:
-                            return o = I.default.videoDecResponseText, e.abrupt("break", 15);
-                        case 7:
-                            return o = I.default.audioEncodeResponse, e.abrupt("break", 15);
-                        case 9:
-                            return o = I.default.audioDecodeResponse, e.abrupt("break", 15);
-                        case 11:
-                            return o = I.default.sharingDecodeResponse, e.abrupt("break", 15);
-                        case 13:
-                            return o = I.default.sharingEncodeResponse, e.abrupt("break", 15);
-                        case 15:
-                            if (o) {
-                                e.next = 19;
-                                break
-                            }
-                            return e.next = 18, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 18:
-                            o = e.sent;
-                        case 19:
-                            if (!n || !n.isDestroy) {
-                                e.next = 21;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:".concat(i, ";The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. ")));
-                        case 21:
-                            u = "wasmUrl = '" + t.workerWasmFileUrl + "';" + o, d = {}, C.workerStartTypeToDevToolWorkerNameEnum[i] && (0, s.default)(d, {
-                                name: C.workerStartTypeToDevToolWorkerNameEnum[i]
-                            }), !1, i == C.WORKER_TYPE.AUDIO_ENCODE ? window.AEW && (c = window.AEW) : i == C.WORKER_TYPE.AUDIO_DECODE && window.ADW && (c = window.ADW), c ? i == C.WORKER_TYPE.AUDIO_ENCODE ? window.AEWF = !0 : i == C.WORKER_TYPE.AUDIO_DECODE && (window.ADWF = !0) : (c = new Worker(window.URL.createObjectURL(new Blob([u])), d), I.default.mediaSDKHandle.is32bitbrowser && (i == C.WORKER_TYPE.AUDIO_ENCODE ? window.AEW = c : i == C.WORKER_TYPE.AUDIO_DECODE && (window.ADW = c))), a && a.call(r, c);
-                        case 28:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function T(e, t) {
-            var a = null;
-            return t && (a = t.getIntegrity()), A.default.download(e, a)
-        }
-
-        function y(e, t, a, r, i) {
-            var n = this;
-            return new _.default(function(o, s) {
-                ! function(e, t, a, r, i) {
-                    D.apply(this, arguments)
-                }(e, function(e) {
-                    var i = I.default.SPECIAL_ID;
-                    t && t.Add(i, e), e.onmessage = function(e) {
-                        a(e),
-                            function(e, t) {
-                                var a = t.data;
-                                [M].forEach(function(t) {
-                                    try {
-                                        t.call(null, e, a)
-                                    } catch (e) {
-                                        R.error(e)
-                                    }
-                                })
-                            }(r, e)
-                    }, o()
-                }, n, r, i)
-            })
-        }
-
-        function M(e, t) {
-            -1 !== [C.WORKER_TYPE.AUDIO_ENCODE, C.WORKER_TYPE.VIDEO_ENCODE, C.WORKER_TYPE.SHARING_ENCODE].indexOf(e) && t.status === E.AES_GCM_IV_CALLBACK_FROM_WASM && (R("allWorkersListener_AES_IV", e, t), I.default.Notify_APPUI_SAFE(E.AES_GCM_IV_RESPONSE, {
-                workerType: e,
-                iv: A.default.buffer2stringSplitByComma(t.data)
-            }))
-        }
-
-        function b(e, t) {
-            var a = 0;
-            if (null !== e) {
-                a = e.length;
-                var r = new Float32Array(a + t.length);
-                return r.set(e), r.set(t, a), r
-            }
-            return t
-        }
-        var N, P = (N = {
-            SDK_TO_WORKER: "SDK_TO_WORKER",
-            SDK_TO_WORKER_WAIT_OK: "SDK_TO_WORKER_WAIT_OK",
-            SDK_TO_APP: "SDK_TO_APP",
-            SDK_TO_SDK: "SDK_TO_SDK"
-        }, {
-            nameMap: {
-                INIT_VIDEO_ENCODE_SUCCESS: "INIT_VIDEO_ENCODE_SUCCESS",
-                INIT_VIDEO_DECODE_SUCCESS: "INIT_VIDEO_DECODE_SUCCESS",
-                CREATE_VIDEO_ENCODE_HANDLE_SUCCESS: "CREATE_VIDEO_ENCODE_HANDLE_SUCCESS",
-                CREATE_VIDEO_DECODE_HANDLE_SUCCESS: "CREATE_VIDEO_DECODE_HANDLE_SUCCESS",
-                CREATE_AUDIO_ENCODE_HANDLE_SUCCESS: "CREATE_AUDIO_ENCODE_HANDLE_SUCCESS",
-                CREATE_AUDIO_DECODE_HANDLE_SUCCESS: "CREATE_AUDIO_DECODE_HANDLE_SUCCESS"
-            },
-            map: new h.default,
-            direction: N,
-            clear: function() {
-                this.map.clear()
-            },
-            subscribeMessage: function(e) {
-                var t = this.map.get(e);
-                t && (t.forEach(function(e) {
-                    var t = e.direction,
-                        a = e.messageParams,
-                        r = e.handler;
-                    if (t === N.SDK_TO_APP) I.default.Notify_APPUI.apply(I.default, (0, l.default)(a));
-                    else if (t === N.SDK_TO_WORKER_WAIT_OK) Ge.apply(void 0, (0, l.default)(a));
-                    else if (t === N.SDK_TO_WORKER) {
-                        var i = (0, c.default)(a, 2),
-                            n = i[0],
-                            o = i[1],
-                            s = xe(n);
-                        s && s.postMessage(o)
-                    } else t === N.SDK_TO_SDK && r && r(a)
-                }), this.map.delete(e))
-            },
-            enqueueMessage: function(e) {
-                var t = e.name,
-                    a = e.messageParams,
-                    r = e.direction,
-                    i = (0, d.default)(e, ["name", "messageParams", "direction"]);
-                this.map.has(t) || this.map.set(t, []), this.map.get(t).push((0, u.default)({
-                    direction: r,
-                    messageParams: a || []
-                }, i))
-            }
-        });
-        t.preserveMessageController = P;
-        var k = {
-            resetAudioEncode: function(e) {
-                !e && I.default.isPreviewMode.audioEncode && (I.default.isAudioEncodePostStart = !1), I.default.isPreviewMode.audioEncode = !!e
-            },
-            resetAudioDecode: function(e) {
-                !e && I.default.isPreviewMode.audioDecode && (I.default.isAudioDecodePostStart = !1), I.default.isPreviewMode.audioDecode = !!e
-            },
-            resetVideoEncode: function(e) {
-                !e && I.default.isPreviewMode.videoEncode && (I.default.isVideoEncodePostStart = !1), I.default.isPreviewMode.videoEncode = !!e
-            },
-            resetVideoDecode: function(e) {
-                !e && I.default.isPreviewMode.videoDecode && (I.default.isVideoDecodePostStart = !1), I.default.isPreviewMode.videoDecode = !!e
-            }
-        };
-
-        function w() {
-            return (w = (0, p.default)(f.default.mark(function e(t, a) {
-                var r;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return I.default.localVideoEncMGR || (I.default.localVideoEncMGR = new S.VideoMGR), I.default.videoEncWorkerPath = t.workerJsFileUrl, e.next = 4, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 4:
-                            return r = e.sent, I.default.videoEncResponseText = r, e.next = 8, Ce(0, null, a, t);
-                        case 8:
-                            return P.subscribeMessage(P.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS), e.next = 11, me();
-                        case 11:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function V() {
-            return (V = (0, p.default)(f.default.mark(function e(t, a) {
-                var r;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return I.default.localVideoDecMGR || (I.default.localVideoDecMGR = new S.VideoMGR), I.default.videoDecWorkerPath = t.workerJsFileUrl, e.next = 4, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 4:
-                            return r = e.sent, I.default.videoDecResponseText = r, e.next = 8, Ae(0, null, a, t);
-                        case 8:
-                            return P.subscribeMessage(P.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS), e.next = 11, Ee();
-                        case 11:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function U() {
-            return (U = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return e.next = 2, oe();
-                        case 2:
-                            return I.default.localAudioEncMGR || (I.default.localAudioEncMGR = new S.AudioMGR), I.default.audioEncWorkerPath = t.workerJsFileUrl, e.next = 6, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 6:
-                            return I.default.audioEncodeResponse = e.sent, e.next = 9, Ne(0, a, t);
-                        case 9:
-                            return P.subscribeMessage(P.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS), e.next = 12, Me();
-                        case 12:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function x() {
-            return (x = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return e.next = 2, oe();
-                        case 2:
-                            return I.default.localAudioDecMGR || (I.default.localAudioDecMGR = new S.AudioMGR), I.default.audioDecWorkerPath = t.workerJsFileUrl, e.next = 6, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 6:
-                            return I.default.audioDecodeResponse = e.sent, e.next = 9, De(0, null, a, t);
-                        case 9:
-                            return P.subscribeMessage(P.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS), e.next = 12, Re();
-                        case 12:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function L() {
-            return (L = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return I.default.localSharingDecMGR || (I.default.localSharingDecMGR = new S.SharingMGR), I.default.localMouseDecMGR || (I.default.localMouseDecMGR = new S.SharingMGR), I.default.sharingDecWorkerPath = t.workerJsFileUrl, e.next = 5, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 5:
-                            return I.default.sharingDecodeResponse = e.sent, e.next = 8, ie(a, t);
-                        case 8:
-                            return e.next = 10, G();
-                        case 10:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function W() {
-            return (W = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return I.default.localSharingEncMGR || (I.default.localSharingEncMGR = new S.SharingMGR), I.default.sharingEncWorkerPath = t.workerJsFileUrl, e.next = 4, T(t.workerJsFileUrl, t.integrityHelper);
-                        case 4:
-                            return I.default.sharingEncodeResponse = e.sent, e.next = 7, ae(a, t);
-                        case 7:
-                            return e.next = 9, H();
-                        case 9:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function G() {
-            return F.apply(this, arguments)
-        }
-
-        function F() {
-            return (F = (0, p.default)(f.default.mark(function e() {
-                var t;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return e.next = 2, I.default.sharingDecInitInstance.wasmSuccessPromise;
-                        case 2:
-                            (t = I.default.localSharingDecMGR.Get(I.default.SPECIAL_ID)) && !I.default.isSharingDecodePostStart && (t.postMessage({
-                                command: "startMedia",
-                                websocket_ip_address: I.default.Sharing_WebSocket_Ip_Address,
-                                confId: I.default.localSharingPara.userid,
-                                confKey: "",
-                                logon: I.default.localSharingPara.logon,
-                                meetingid: I.default.localSharingPara.meetingid,
-                                meetingnumb: I.default.localSharingPara.meetingnumb,
-                                multiThreadNum: 1,
-                                enableReplaceCanvasWhenContextLost: I.default.enableReplaceCanvasWhenContextLost
-                            }), I.default.isSharingDecodePostStart = !0);
-                        case 4:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function H() {
-            return B.apply(this, arguments)
-        }
-
-        function B() {
-            return (B = (0, p.default)(f.default.mark(function e() {
-                var t, a;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return e.next = 2, I.default.sharingEncInitInstance.wasmSuccessPromise;
-                        case 2:
-                            (t = I.default.localSharingEncMGR.Get(I.default.SPECIAL_ID)) && !I.default.isSharingEncodePostStart && (1, g.default.add_monitor2("STN1"), a = null, I.default.ivObj && (a = I.default.ivObj[C.WORKER_TYPE.SHARING_ENCODE], a = A.default.stringSplitByComma2Buffer(a)), t.postMessage({
-                                command: "startMedia",
-                                encode: !0,
-                                websocket_ip_address: I.default.Sharing_WebSocket_Ip_Address,
-                                confId: I.default.localSharingPara.userid,
-                                confKey: "",
-                                logon: I.default.localSharingPara.logon,
-                                isChromeOrEdge: A.default.browser.isChrome || A.default.browser.isEdge,
-                                meetingid: I.default.localSharingPara.meetingid,
-                                meetingnumb: I.default.localSharingPara.meetingnumb,
-                                multiThreadNum: 1,
-                                iv: a,
-                                uplimit: I.default.uplimit
-                            }), I.default.isSharingEncodePostStart = !0);
-                        case 4:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function K(e) {
-            var t = e.data;
-            I.default.SPECIAL_ID;
-            try {
-                ! function() {
-                    if (t.status === E.Sharing_Data)(function(e) {
-                        try {
-                            var t = e.ssrcFromPDU;
-                            return null == t || (4294966272 & I.default.localSharingPara.userid) != (4294966272 & t)
-                        } catch (e) {
-                            return !0
-                        }
-                    })(t.data) && ce(t.data);
-                    else if (t.status === E.Sharing_Width_And_Height_Info) m.default.publish(E.SHARING_PARAM_INFO_FROM_SOCKET, {
-                        body: {
-                            width: t.logicWidth,
-                            height: t.logicHeight,
-                            logicWidth: t.logicWidth,
-                            logicHeight: t.logicHeight
-                        }
-                    }), I.default.Notify_APPUI(E.SHARING_PARA, {
-                        body: {
-                            width: t.logicWidth,
-                            height: t.logicHeight,
-                            logicWidth: t.logicWidth,
-                            logicHeight: t.logicHeight
-                        }
-                    });
-                    else if (t.status === E.FIRST_SHARING_FRAME_FOR_MOBILE) I.default.Notify_APPUI(E.FIRST_IOS_FRAME, t.ssrc);
-                    else if (t.status === E.SHARING_RENDER_MONITOR_LOG) g.default.add_monitor2(t.data);
-                    else if (t.status === E.SHARING_FIRST_DECODE_FRAME_RECEIVED) I.default.Notify_APPUI(E.SHARING_FIRST_DECODE_FRAME_RECEIVED_SSRC, {
-                        ssrc: t.ssrc
-                    });
-                    else if (t.status === E.SHARING_DATA_VIDEO_MODE) ! function(e, t, a, r, i, n, o, s, u, d, c, l, h) {
-                        if (!I.default.isSharingPlayWork) return;
-                        var f = {
-                            yuvdata: t,
-                            ntptime: a,
-                            ssrc: e,
-                            width: r,
-                            height: i,
-                            r_x: n,
-                            r_y: o,
-                            r_w: s,
-                            r_h: u,
-                            logic_w: d,
-                            logic_h: c,
-                            yuv_limited: l,
-                            isFromMainSession: h
-                        };
-                        I.default.mediaSDKHandle.SharingRenderObj.Put_Sharing_Data_From_Queue(f)
-                    }(t.sharing_ssrc, t.data, t.sharing_timestamp, t.sharing_width, t.sharing_height, t.rendering_x, t.rendering_y, t.rendering_w, t.rendering_h, t.logic_w, t.logic_h, t.yuv_limited, t.isFromMainSession);
-                    else if (t.status === E.MOUSE_DATA_VIDEO_MODE) ! function(e, t, a, r, i, n, o, s, u, d) {
-                        if (!I.default.isSharingPlayWork) return;
-                        var c = {
-                            buffer: t,
-                            ntptime: a,
-                            ssrc: e,
-                            width: r,
-                            height: i,
-                            r_x: n,
-                            r_y: o,
-                            mLogic_w: s,
-                            mLogic_h: u,
-                            sync_id: d
-                        };
-                        I.default.mediaSDKHandle.SharingRenderObj.Get_Mouse_Data_From_Queue(c)
-                    }(t.mouse_ssrc, t.data, t.mouse_timestamp, t.mouse_width, t.mouse_height, t.mouse_x, t.mouse_y, t.mLogic_w, t.mLogic_h, t.sync_id);
-                    else if (t.status === E.SHARING_DECODE_MESSAGE) I.default.Notify_APPUI(E.SHARING_DECODE_MAX_SIZE, {
-                        ssrc: t.ssrc,
-                        size: t.size,
-                        fps: t.size
-                    });
-                    else if (t.status === E.VIDEOSHARE_QOS_DATA) {
-                        var e = (0, u.default)({
-                            encoding: !1
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, e)
-                    } else if (t.status === E.Sharing_Dec_WASM_OK) g.default.add_monitor("SDWS"), I.default.isSharingDecodeWASMOK = !0, I.default.sharingDecInitInstance.setWasmSuccess(), I.default.sharingDecInitInstance.setSocketSuccess();
-                    else if (t.status === E.Sharing_Dec_WASM_FAILED) g.default.add_monitor("SDWF"), I.default.sharingDecInitInstance.setWasmSuccess(!1);
-                    else if (t.status === E.Sharing_Handle_OK) g.default.add_monitor("SDHS"), I.default.sharingDecInitInstance.setHanderSuccess();
-                    else if (t.status === E.Sharing_Handle_FAILED) g.default.add_monitor("SHHF"), I.default.sharingDecInitInstance.setHanderSuccess(!1);
-                    else if (t.status === E.Sharing_Dec_WebSocket_OK) g.default.add_monitor("SDSS");
-                    else if (t.status === E.Sharing_Dec_WebSocket_FAILED) g.default.add_monitor("SDSF"), I.default.sharingDecInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), I.default.sharingDecInitInstance.setSocketSuccess(!1);
-                    else if (t.status == E.MONITOR_MESSAGE) I.default.monitorDecodeSharing = t;
-                    else if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var a = I.default.localSharingDecMGR.map.get(I.default.SPECIAL_ID);
-                        J(t.url, a)
-                    } else t.status == E.APP_TROUBLESHOOTING_INFO ? (I.default.monitorSharingDecodeAPPInfo = t, I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorSharingDecodeAPPInfo.data
-                        }
-                    }), I.default.monitorSharingDecodeAPPInfo = null) : t.status == E.WCL_TROUBLESHOOTING_INFO ? g.default.add_monitor("SD" + t.data) : t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? I.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
-                        canvasId: t.canvasId,
-                        replaceCanvas: !!t.replaceCanvas
-                    }) : t.status == E.SHARING_DECODE_MONITOR_MESSAGE ? I.default.monitorDecodeSharing = t : "WFMO" == t.status && X(C.WORKER_TYPE.SHARING_DECODE)
-                }()
-            } catch (e) {
-                R.error(e)
-            }
-        }
-
-        function Y(e) {
-            var t = e.data;
-            I.default.SPECIAL_ID;
-            try {
-                ! function() {
-                    if (t.status === E.Sharing_Data) ce(t.data);
-                    else if (t.status === E.SHARING_GET_IMAGE_DATA_WRONG) g.default.add_monitor("GIDF");
-                    else if (t.status === E.Sharing_Dec_WASM_OK) g.default.add_monitor("SEWS"), I.default.isSharingEncodeWASMOK = !0, I.default.sharingEncInitInstance.setWasmSuccess();
-                    else if (t.status === E.Sharing_Dec_WASM_FAILED) g.default.add_monitor("SEWF"), I.default.sharingEncInitInstance.setWasmSuccess(!1);
-                    else if (t.status === E.Sharing_Handle_OK) g.default.add_monitor("SEHS"), I.default.sharingEncInitInstance.setHanderSuccess();
-                    else if (t.status === E.Sharing_Handle_FAILED) g.default.add_monitor("SEHF"), I.default.sharingEncInitInstance.setHanderSuccess(!1);
-                    else if (t.status === E.Sharing_Dec_WebSocket_OK) g.default.add_monitor("SESS"), I.default.sharingEncInitInstance.setSocketSuccess();
-                    else if (t.status === E.Sharing_Dec_WebSocket_FAILED) g.default.add_monitor("SEWF"), I.default.sharingEncInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), I.default.sharingEncInitInstance.setSocketSuccess(!1);
-                    else if (t.status == E.SHARING_CAPTURE_FRAME_COUNT_STATISTIC) g.default.add_monitor2("SCFOK");
-                    else if (t.status == E.UNSUPPORTED_SHARING_FORMAT) g.default.add_monitor("SCFF" + t.format);
-                    else if (t.status == E.Video_Capture_Tick) I.default.mediaSDKHandle.isSupportVideoTrackReader ? (I.default.mediaSDKHandle.canISendNextSharingFrame = !0, I.default.mediaSDKHandle.Process_Sharing()) : I.default.mediaSDKHandle.Process_Sharing();
-                    else if (t.status === E.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT_FROM_WORKER) I.default.Notify_APPUI(E.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT, {
-                        width: t.width,
-                        height: t.height
-                    });
-                    else if (t.status == E.MONITOR_MESSAGE) I.default.monitorEncodeSharing = t;
-                    else if (t.status == E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var e = I.default.localSharingEncMGR.map.get(I.default.SPECIAL_ID);
-                        J(t.url, e)
-                    } else if (t.status === E.VIDEOSHARE_QOS_DATA) {
-                        var a = (0, u.default)({
-                            encoding: !0
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, a)
-                    } else t.status == E.APP_TROUBLESHOOTING_INFO ? (I.default.monitorSharingEncodeAPPInfo = t, I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorSharingEncodeAPPInfo.data
-                        }
-                    }), I.default.monitorSharingEncodeAPPInfo = null) : t.status == E.WCL_TROUBLESHOOTING_INFO ? g.default.add_monitor("SE" + t.data) : t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? I.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
-                        canvasId: t.canvasId,
-                        replaceCanvas: !!t.replaceCanvas
-                    }) : "WFMO" == t.status && X(C.WORKER_TYPE.SHARING_ENCODE)
-                }()
-            } catch (e) {
-                R.error(e)
-            }
-        }
-
-        function j(e) {
-            var t = e.data;
-            I.default.SPECIAL_ID;
-            try {
-                ! function() {
-                    if (t.status === E.VIDEO_DATA_DROP_RATIO);
-                    else if ("NewActiveSpeakerFirstframeCallback" === t.status) I.default.Notify_APPUI(E.NEW_ACTIVE_SPEAKER_FIRST_FRAME_CALLBACK, {
-                        ssrc: t.ssrc
-                    });
-                    else if (t.status === E.VIDEO_RESOLUTION_UPDATE) I.default.Notify_APPUI(E.CURRENT_VIDEO_RESOLUTION, {
-                        width: t.width,
-                        height: t.height
-                    });
-                    else if (t.status === E.VIDEO_ENCODED_DATA) {
-                        var e = t.data;
-                        m.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, e)
-                    } else if (t.status === E.WORKER_MAIN_VIDEO_DECODE_RINGBUFFER_TICK) {
-                        var a = I.default.mediaSDKHandle.videoDecodeFrameBackSABRingBufferConsumer;
-                        a && a.consumeAll(I.default.mediaSDKHandle.bVideoDecodeFrameBackSABRingBufferConsumeCopyData)
-                    } else if (t.status === E.VIDEO_RENDER_MONITOR_LOG) g.default.add_monitor2(t.data);
-                    else if (t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST) g.default.add_monitor("MWGLF"), I.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
-                        canvasId: t.canvasId,
-                        replaceCanvas: !!t.replaceCanvas
-                    });
-                    else if (t.status == E.WEBGL_CONTEXT_CREATE_FAILED) g.default.add_monitor("MWCGLF");
-                    else if (t.status === E.VIDEO_DROP_RATIO_FROM_WCL) {
-                        var r = t.data;
-                        m.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, r)
-                    } else if (0 === t.status) le(t.video_ssrc, t.data, t.video_timestamp, t.video_width, t.video_height, t.rendering_x, t.rendering_y, t.rendering_w, t.rendering_h, t.rotation, t.yuv_limited);
-                    else if (t.status === E.Video_Dec_WASM_OK) g.default.add_monitor("VDWS"), I.default.isVideoDecodeWASMOK = !0, I.default.videoDecInitInstance.setWasmSuccess(), I.default.videoDecInitInstance.setSocketSuccess(), I.default.isPreviewMode.videoDecode && I.default.Notify_APPUI_SAFE(E.PREVIEW_INIT_VIDEO_DECODE_SUCCESS);
-                    else if (t.status === E.DECODE_MESSAGE) {
-                        var i = t.size;
-                        A.default.isGoogleNestChrome() && (i = i <= 2 ? i : 2), I.default.Notify_APPUI(E.VIDEO_DECODE_MAX_SIZE, {
-                            ssrc: t.ssrc,
-                            size: i
-                        }), g.default.add_monitor("VDMS:" + i)
-                    } else if (t.status === E.Video_Dec_WASM_FAILED) g.default.add_monitor("VDWF"), I.default.videoDecInitInstance.setWasmSuccess(!1);
-                    else if (t.status === E.Video_Dec_Handle_OK) g.default.add_monitor("VDHS"), I.default.videoDecInitInstance.setHanderSuccess();
-                    else if (t.status === E.Video_Dec_Handle_FAILED) g.default.add_monitor("VDHF"), I.default.videoDecInitInstance.setHanderSuccess(!1);
-                    else if (t.status === E.Video_Dec_WebSocket_OK) g.default.add_monitor("VDSS");
-                    else if (t.status === E.Video_Dec_WebSocket_FAILED) g.default.add_monitor("VDSF"), I.default.videoDecInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), I.default.videoDecInitInstance.setSocketSuccess(!1);
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_OK) g.default.add_monitor("VDWPS");
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) g.default.add_monitor("VDWPCLOSE"), I.default.sendMessageToRwg(E.SEND_MESSAGE_TO_RWG, {
-                        evt: E.ZOOM_CONNECTION_REMOVE_UDP_EVT,
-                        body: {
-                            flag: 2,
-                            type: ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO
-                        }
-                    }, !1);
-                    else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) g.default.add_monitor("VDWSCLOSE");
-                    else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) g.default.add_monitor("VDTTP:" + t.type);
-                    else if (t.status == E.MONITOR_MESSAGE) I.default.monitorDecodeVideo = t;
-                    else if (t.status == E.APP_TROUBLESHOOTING_INFO) I.default.monitorVideoDecodeAPPInfo = t, I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorVideoDecodeAPPInfo.data
-                        }
-                    }), I.default.monitorVideoDecodeAPPInfo = null;
-                    else if (t.status == E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var n = I.default.localVideoDecMGR.map.get(I.default.SPECIAL_ID);
-                        J(t.url, n)
-                    } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) g.default.add_monitor("VD" + t.data);
-                    else if (t.status === E.CURRENT_DECODE_VIDEO_QUALITY) I.default.Notify_APPUI_SAFE(E.CURRENT_DECODE_VIDEO_QUALITY, t.data);
-                    else if (t.status === E.CURRENT_DECODE_VIDEO_FPS) I.default.Notify_APPUI_SAFE(E.CURRENT_DECODE_VIDEO_FPS, t.data);
-                    else if (t.status === E.VIDEO_QOS_DATA) {
-                        var o = (0, u.default)({
-                            encoding: !1
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.VIDEO_QOS_DATA, o)
-                    } else t.status === E.HARDWARE_VIDEO_INFO_LOG ? g.default.add_monitor(t.data) : "VIDEO_DECODE_PTR" === t.status ? m.default.triggerSync("VIDEO_DECODE_PTR", t) : "FIRST_VIDEO_FRAME" === t.status ? I.default.Notify_APPUI_SAFE(E.FIRST_VIDEO_FRAME) : t.status === E.NETWORK_QUALITY_CHANGE ? I.default.Notify_APPUI_SAFE(E.NETWORK_QUALITY_CHANGE, {
-                        isUplink: t.isUplink,
-                        networkLevel: t.networkLevel,
-                        bwLevel: t.bwLevel
-                    }) : "WFMO" == t.status && X(C.WORKER_TYPE.VIDEO_DECODE)
-                }()
-            } catch (e) {
-                R.error(e)
-            }
-            O && !I.default.rwgAgent && K(e)
-        }
-
-        function Q(e) {
-            var t = e.data;
-            I.default.SPECIAL_ID;
-            if (t !== E.WORKER_MAIN_VIDEO_ENCODE_RINGBUFFER_TICK) try {
-                ! function() {
-                    if (t.status === E.VIDEO_DATA_DROP_RATIO);
-                    else if ("VBPredictDone" === t.status) g.default.add_monitor("VBPOK" + t.predictCostTime), I.default.isPreviewMode.videoEncode && P.enqueueMessage({
-                        name: P.nameMap.INIT_VIDEO_ENCODE_SUCCESS,
-                        messageParams: [E.VB_MODEL_PRELOADING_OK, null],
-                        direction: P.direction.SDK_TO_APP
-                    }), I.default.Notify_APPUI(E.VB_MODEL_PRELOADING_OK, null);
-                    else if ("VBPredictAbout3s" === t.status) g.default.add_monitor("VBP3S"), I.default.Notify_APPUI(E.VB_MODEL_PRELOADING_3S, null);
-                    else if ("VBPredictAbout10s" === t.status) g.default.add_monitor("VBP10S"), I.default.Notify_APPUI(E.VB_MODEL_PRELOADING_10S, null);
-                    else if (t.status === E.VIDEO_ENCODED_DATA) {
-                        var e = t.data;
-                        m.default.triggerSync(E.VIDEO_DATA_FROM_WORKER, e)
-                    } else if (0 === t.status);
-                    else if (t.status === E.Video_Enc_WASM_OK || t.status === E.Video_Dec_WASM_OK) g.default.add_monitor("VEWS"), I.default.isVideoEncodeWASMOK = !0, I.default.videoInitInstance.setWasmSuccess();
-                    else if (t.status === E.Video_Enc_WASM_FAILED) g.default.add_monitor("VEWF"), I.default.videoInitInstance.setWasmSuccess(!1);
-                    else if (t.status === E.Video_Enc_Handle_OK || E.Video_Dec_Handle_OK === t.status) g.default.add_monitor("VEHS"), I.default.videoInitInstance.setHanderSuccess();
-                    else if (t.status === E.Video_Enc_Handle_FAILED || E.Video_Dec_Handle_FAILED === t.status) g.default.add_monitor("VEHF"), I.default.videoInitInstance.setHanderSuccess(!1);
-                    else if (t.status === E.Video_Enc_WebSocket_OK || E.Video_Dec_WebSocket_OK === t.status) g.default.add_monitor("VESS"), I.default.videoInitInstance.setSocketSuccess();
-                    else if (t.status === E.Video_Enc_WebSocket_FAILED || t.status === E.Video_Dec_WebSocket_FAILED) g.default.add_monitor("VESF"), I.default.videoInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.VIDEO_WEBSOCKET_BROKEN, null), I.default.videoInitInstance.setSocketSuccess(!1);
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_OK) g.default.add_monitor("VEWPS");
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) g.default.add_monitor("VEWPCLOSE");
-                    else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) g.default.add_monitor("VEWSCLOSE");
-                    else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) g.default.add_monitor("VETTP:" + t.type);
-                    else if (t.status === E.CURRENT_ENCODED_TYPE) g.default.add_monitor("VEHORS:" + t.type);
-                    else if (t.status === E.Video_Capture_Tick) I.default.mediaSDKHandle.Process_Video();
-                    else if (t.status === E.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT_FROM_WORKER) I.default.Notify_APPUI(E.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
-                        width: t.width,
-                        height: t.height
-                    });
-                    else if (t.status === E.VIDEO_CAPTURER_RESOLUTION_CHANGE) I.default.mediaSDKHandle.Change_Video_Capture_Resolution(t.width, t.height);
-                    else if (t.status == E.VIDEO_CAPTURE_FRAME_COUNT_STATISTIC) g.default.add_monitor2("VCFOK");
-                    else if (t.status == E.UNSUPPORTED_VIDEO_FORMAT) g.default.add_monitor("VCFF" + t.format);
-                    else if (t.status == E.MONITOR_MESSAGE) I.default.monitorEncodeVideo = t;
-                    else if (t.status == E.APP_TROUBLESHOOTING_INFO) I.default.monitorVideoEncodeAPPInfo = t, I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                        evt: 4167,
-                        seq: 1,
-                        body: {
-                            data: I.default.monitorVideoEncodeAPPInfo.data
-                        }
-                    }), I.default.monitorVideoEncodeAPPInfo = null;
-                    else if (t.status == E.SHARING_DECODE_MONITOR_MESSAGE) I.default.monitorEncodeSharing = t;
-                    else if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var a = I.default.localVideoEncMGR.map.get(I.default.SPECIAL_ID);
-                        J(t.url, a)
-                    } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) g.default.add_monitor("VE" + t.data);
-                    else if (t.status == E.THREAD_ENCODE_BUFFER) {
-                        var r = I.default.SPECIAL_ID;
-                        if (I.default.localVideoDecMGR)(i = I.default.localVideoDecMGR.map.get(r)) && i.postMessage({
-                            command: "encodedbuffer",
-                            wasmMemory: t.wasmMemory
-                        })
-                    } else if (t.status == E.WASMPTR) {
-                        var i, n = I.default.SPECIAL_ID;
-                        if (I.default.localVideoDecMGR)(i = I.default.localVideoDecMGR.map.get(n)) && i.postMessage({
-                            command: "encodedimagebitmapwasmptr",
-                            data: t.data,
-                            wasmMemory: t.wasmMemory
-                        });
-                        else I.default.isPreviewMode.videoEncode && P.enqueueMessage({
-                            name: P.nameMap.INIT_VIDEO_DECODE_SUCCESS,
-                            messageParams: [C.WORKER_TYPE.VIDEO_DECODE, {
-                                command: "encodedimagebitmapwasmptr",
-                                data: t.data,
-                                wasmMemory: t.wasmMemory
-                            }],
-                            direction: P.direction.SDK_TO_WORKER
-                        })
-                    } else if (t.status === E.VIDEO_QOS_DATA) {
-                        var o = (0, u.default)({
-                            encoding: !0
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.VIDEO_QOS_DATA, o)
-                    } else if (t.status === E.VIDEOSHARE_QOS_DATA) {
-                        var s = (0, u.default)({
-                            encoding: !0
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.VIDEOSHARE_QOS_DATA, s)
-                    } else t.status == E.MULTIVIEW_WEBGL_CONTEXT_LOST ? I.default.Notify_APPUI(E.WEBGL_LOST_IN_MULTI_VIEW, {
-                        canvasId: t.canvasId,
-                        replaceCanvas: !!t.replaceCanvas
-                    }) : "VIDEO_ENCODE_PTR" === t.status ? m.default.triggerSync("VIDEO_ENCODE_PTR", t) : t.status === E.Video_Encode_Preview_OK ? I.default.mediaSDKHandle.init_Notify_APPUI(!0, C.WORKER_TYPE.VIDEO_ENCODE) : t.status == E.VIDEO_SHARING_CAPTURER_RESOLUTION_CHANGE ? I.default.mediaSDKHandle.Change_Sharing_Capture_Resolution(t.mode) : t.status === E.NETWORK_QUALITY_CHANGE ? I.default.Notify_APPUI_SAFE(E.NETWORK_QUALITY_CHANGE, {
-                        isUplink: t.isUplink,
-                        networkLevel: t.networkLevel,
-                        bwLevel: t.bwLevel
-                    }) : "WFMO" == t.status && X(C.WORKER_TYPE.VIDEO_ENCODE)
-                }()
-            } catch (e) {
-                R.error(e)
-            } else {
-                var a = I.default.mediaSDKHandle.videoEncodeRingbufferConsumer;
-                a && a.consumeAll()
-            }
-        }
-
-        function q(e, t) {
-            return new WebAssembly.Memory({
-                initial: e,
-                maximum: t,
-                shared: !0
-            })
-        }
-
-        function X(e) {
-            var t, a, r = !1,
-                i = A.default.isIphoneOrIpadBrowser() ? 4096 : 8192;
-            (e == C.WORKER_TYPE.VIDEO_ENCODE ? (a = I.default.localVideoEncMGR.map.get(0), window.VE ? r = !0 : window.VE = q(1024, i), t = window.VE) : e == C.WORKER_TYPE.VIDEO_DECODE ? (a = I.default.localVideoDecMGR.map.get(0), window.VD ? r = !0 : window.VD = q(1024, i), t = window.VD) : e == C.WORKER_TYPE.SHARING_ENCODE ? (a = I.default.localSharingEncMGR.map.get(0), window.SE ? r = !0 : window.SE = q(1024, i), t = window.SE) : e == C.WORKER_TYPE.SHARING_DECODE && (a = I.default.localSharingDecMGR.map.get(0), window.SD ? r = !0 : window.SD = q(1024, i), t = window.SD), r) && new Uint8Array(t.buffer).fill(0);
-            a.postMessage({
-                command: "wasmMemory",
-                data: t
-            })
-        }
-
-        function J(e, t) {
-            A.default.downloadBinary(e).then(function(e) {
-                t.postMessage({
-                    command: "DOWNLOAD_WASM_FROM_MAIN_THREAD_OK",
-                    data: e
-                })
-            }).catch(function(e) {
-                t.postMessage({
-                    command: "DOWNLOAD_WASM_FROM_MAIN_THREAD_FAILED",
-                    data: e.message
-                })
-            })
-        }
-        t.previewController = k;
-        var z, Z, $ = (z = {
-            send: null,
-            recv: null
-        }, Z = null, {
-            push: function(e) {
-                var t = e.log,
-                    a = e.isSend;
-                t && (-1 === t.indexOf("SPEECHOUTPUT") && -1 === t.indexOf("SPEECHINPUT") || (a ? z.send = t : z.recv = t, this._clearTImer(), Z = setTimeout(function() {
-                    if (z.send || z.recv) {
-                        var e = /(WCL_MCM_AUDIO)(.*?)(\d+)(.*?)(\{\[SPEECHOUTPUT\]\})(.*?)(\{\[NETWORK\]\})(.*?)(\{\[END\]\})/.exec(z.send || "") || [],
-                            t = /(WCL_MCM_AUDIO)(.*?)(\d+)(.*?)(\{\[SPEECHINPUT\]\})(.*?)(\{\[SEND\]\})(.*?)(\{\[END\]\})/.exec(z.recv || "") || [],
-                            a = "".concat(e[1] || t[1]).concat(e[2] || t[2] || "").concat(e[3] || t[3]).concat(e[4] || t[4] || ""),
-                            r = (t[6] || ",0,0,0,").trim(),
-                            i = (e[6] || ",0,0,0,").trim();
-                        "," === r[r.length - 1] && "," === i[0] ? r = r.slice(0, r.length - 1) : "," !== r[r.length - 1] && "," !== i[0] && (r += ",");
-                        var n = "{[SPEECH]}".concat(r).concat(i, "{[NETWORK]}").concat(e[8] || ",0,0,0,", "{[SEND]}").concat(t[8] || ",0,0,", "{[END]}"),
-                            o = "".concat(a).concat(n);
-                        I.default.sendMessageToRwg(E.MONITOR_LOG, {
-                            evt: 4167,
-                            seq: 1,
-                            body: {
-                                data: o
-                            }
-                        })
-                    }
-                }, 2e3)))
-            },
-            _clearTImer: function() {
-                clearTimeout(Z), Z = null
-            },
-            clear: function() {
-                z = {
-                    send: null,
-                    recv: null
-                }, this._clearTImer()
-            }
-        });
-
-        function ee(e) {
-            var t = e.data,
-                a = I.default.SPECIAL_ID;
-            try {
-                ! function() {
-                    if (0 === t.status) {
-                        if (t.time ? I.default.AudioNode ? I.default.AudioNode.postData("data", {
-                                ssrc: I.default.CurrentSSRC,
-                                data: t.data,
-                                time: t.time
-                            }) : he(a, t.data, t.time) : I.default.AudioNode ? I.default.AudioNode.postData("data", {
-                                ssrc: I.default.CurrentSSRC,
-                                data: t.data,
-                                time: null
-                            }) : he(a, t.data, null), I.default.localAudioEncMGR && !I.default.sharedBuffer) {
-                            var e = I.default.localAudioEncMGR.map.get(a);
-                            if (e && t.aec.length) {
-                                var r = {
-                                    command: "EchoCancel",
-                                    data: t.aec,
-                                    channels: t.channels,
-                                    sampleHz: t.sampleHz
-                                };
-                                e.postMessage(r, [r.data.buffer])
-                            }
-                        }
-                    } else if (t.status === E.Audio_Enc_WASM_OK || t.status === E.Audio_Dec_WASM_OK) g.default.add_monitor("ADWS"), I.default.isAudioDecodeWASMOK = !0, I.default.audioDecInitInstance.setWasmSuccess(), I.default.isPreviewMode.audioDecode && I.default.Notify_APPUI_SAFE(E.PREVIEW_INIT_AUDIO_DECODE_SUCCESS);
-                    else if (t.status === E.Audio_Dec_WASM_FAILED) g.default.add_monitor("ADWF"), I.default.audioDecInitInstance.setWasmSuccess(!1);
-                    else if (t.status === E.Audio_Dec_Handle_OK) g.default.add_monitor("ADHS"), I.default.audioDecInitInstance.setHanderSuccess();
-                    else if (t.status === E.Audio_Dec_Handle_FAILED) g.default.add_monitor("ADHF"), I.default.audioDecInitInstance.setHanderSuccess(!1);
-                    else if (t.status === E.Audio_Dec_WebSocket_OK) g.default.add_monitor("ADSS"), I.default.audioDecInitInstance.setSocketSuccess();
-                    else if (t.status === E.Audio_Dec_WebSocket_FAILED) g.default.add_monitor("ADSF"), I.default.audioDecInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.AUDIO_WEBSOCKET_BROKEN, null), I.default.audioDecInitInstance.setSocketSuccess(!1);
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_OK) g.default.add_monitor("ADWPS");
-                    else if (t.status === E.CONNECT_WEBTRANSPORT_CLOSE) g.default.add_monitor("ADWPCLOSE"), I.default.sendMessageToRwg(E.SEND_MESSAGE_TO_RWG, {
-                        evt: E.ZOOM_CONNECTION_REMOVE_UDP_EVT,
-                        body: {
-                            flag: 2,
-                            type: ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO
-                        }
-                    }, !1);
-                    else if (t.status === E.CONNECT_WEBSOCKET_CLOSE) g.default.add_monitor("ADWSCLOSE");
-                    else if (t.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) g.default.add_monitor("ADTTP:" + t.type);
-                    else if (t.status == E.MONITOR_MESSAGE) I.default.monitorDecodeAudio = t;
-                    else if (t.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var i = I.default.localAudioDecMGR.map.get(I.default.SPECIAL_ID);
-                        J(t.url, i)
-                    } else if (t.status == E.WCL_TROUBLESHOOTING_INFO) g.default.add_monitor("AD" + t.data);
-                    else if (t.status == E.CURRENT_SSRC_TIME) I.default.CurrentSSRCTime = t.data;
-                    else if (t.status == E.AUDIO_ENCODED_DATA) m.default.triggerSync(E.AUDIO_DATA_FROM_WORKER, t.data);
-                    else if (t.status === E.AUDIO_MONITOR_LOG) $.push({
-                        log: t.data,
-                        isSend: !0
-                    });
-                    else if (t.status === E.AUDIO_QOS_DATA) {
-                        var n = (0, u.default)({
-                            encoding: !1
-                        }, t.data);
-                        I.default.Notify_APPUI_SAFE(E.AUDIO_QOS_DATA, n)
-                    }
-                }()
-            } catch (e) {
-                R.error(e)
-            }
-        }
-
-        function te(e) {
-            if (I.default.localAudioDecMGR || I.default.isPreviewMode.audioEncode) try {
-                ! function() {
-                    var t = I.default.SPECIAL_ID,
-                        a = e.data;
-                    if (0 == a.status) {
-                        var r = I.default.localAudioDecMGR.map.get(t);
-                        r && r.postMessage({
-                            command: "EncodedAudioFrame",
-                            data: a.data
-                        }, [a.data.buffer])
-                    } else if (a.status == E.AUDIO_ENCODED_DATA) m.default.triggerSync(E.AUDIO_DATA_FROM_WORKER, a.data);
-                    else if (a.status === E.WORKER_MAIN_AUDIO_ENCODE_RINGBUFFER_TICK) {
-                        var i = I.default.mediaSDKHandle.audioEncodeRingBufferConsumer;
-                        i && i.consumeAll(!0)
-                    } else if (a.status === E.Audio_Enc_WASM_OK || a.status === E.Audio_Dec_WASM_OK) g.default.add_monitor("AEWS"), I.default.isAudioEncodeWASMOK = !0, I.default.audioEncodeInitInstance.setWasmSuccess();
-                    else if (a.status === E.Audio_Enc_WASM_FAILED || a.status === E.Audio_Dec_WASM_FAILED) g.default.add_monitor("AEWF"), I.default.audioEncodeInitInstance.setWasmSuccess(!1);
-                    else if (a.status === E.Audio_Dec_Handle_OK) g.default.add_monitor("AEHS"), I.default.audioEncodeInitInstance.setHanderSuccess();
-                    else if (a.status === E.Audio_Dec_WebSocket_OK) g.default.add_monitor("AESS"), I.default.audioEncodeInitInstance.setSocketSuccess();
-                    else if (a.status === E.Audio_Dec_WebSocket_FAILED) g.default.add_monitor("AESF"), I.default.audioEncodeInitInstance.isSocketInitSuccess() && I.default.Notify_APPUI_SAFE(E.AUDIO_WEBSOCKET_BROKEN, null), I.default.audioEncodeInitInstance.setSocketSuccess(!1);
-                    else if (a.status === E.Audio_Enc_Handle_FAILED || a.status === E.Audio_Dec_Handle_FAILED) g.default.add_monitor("AEHF"), I.default.audioEncodeInitInstance.setHanderSuccess(!1);
-                    else if (a.status === E.CONNECT_WEBTRANSPORT_OK) g.default.add_monitor("AEWPS");
-                    else if (a.status === E.CONNECT_WEBTRANSPORT_CLOSE) g.default.add_monitor("AEWPCLOSE");
-                    else if (a.status === E.CONNECT_WEBSOCKET_CLOSE) g.default.add_monitor("AEWSCLOSE");
-                    else if (a.status === E.CURRENT_MEDIA_DATA_TRANSPORT_TYPE) g.default.add_monitor("AETTP:" + a.type);
-                    else if (a.status === E.Audio_Mute) I.default.Notify_APPUI && I.default.Notify_APPUI(E.AUDIO_ZERO_DATA, null);
-                    else if (a.status === E.AUDIO_DELAY) I.default.indexDbObject.put(a.delay, "delay"), I.default.openIndexFlag && I.default.indexDbObject.select("delay");
-                    else if (a.status === E.DOWNLOAD_WASM_FROM_MAIN_THREAD) {
-                        var n = I.default.localAudioEncMGR.map.get(I.default.SPECIAL_ID);
-                        J(a.url, n)
-                    } else if (a.status == E.WCL_TROUBLESHOOTING_INFO) g.default.add_monitor("AE" + a.data);
-                    else if (a.status == E.AUDIO_CLIPPING);
-                    else if (a.status === E.AUDIO_MONITOR_LOG) $.push({
-                        log: a.data,
-                        isSend: !1
-                    });
-                    else if (a.status === E.AUDIO_QOS_DATA) {
-                        var o = (0, u.default)({
-                            encoding: !0
-                        }, a.data);
-                        I.default.Notify_APPUI_SAFE(E.AUDIO_QOS_DATA, o)
-                    } else a.status === E.Audio_Encode_Preview_OK && I.default.mediaSDKHandle.init_Notify_APPUI(!0, C.WORKER_TYPE.AUDIO_ENCODE)
-                }()
-            } catch (e) {
-                R.error(e)
-            }
-        }
-
-        function ae(e, t) {
-            return re.apply(this, arguments)
-        }
-
-        function re() {
-            return (re = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!t || !t.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:sharingEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.isSharingEncodeThreadStart) {
-                                e.next = 6;
-                                break
-                            }
-                            return I.default.isSharingEncodeThreadStart = !0, e.next = 6, y(a, I.default.localSharingEncMGR, Y, C.WORKER_TYPE.SHARING_ENCODE, t);
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function ie(e, t) {
-            return ne.apply(this, arguments)
-        }
-
-        function ne() {
-            return (ne = (0, p.default)(f.default.mark(function e(t, a) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!t || !t.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:sharingDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.isSharingDecodeThreadStart) {
-                                e.next = 6;
-                                break
-                            }
-                            return I.default.isSharingDecodeThreadStart = !0, e.next = 6, y(a, I.default.localSharingDecMGR, K, C.WORKER_TYPE.SHARING_DECODE, t);
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function oe() {
-            return se.apply(this, arguments)
-        }
-
-        function se() {
-            return (se = (0, p.default)(f.default.mark(function e() {
-                var t, a;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            t = A.default.browser.isSafari && A.default.getMacSafariMajorVersion() < 16, I.default.sharedBuffer || !A.default.isSupportSharedArrayBuffer() || "function" != typeof AudioWorklet || t || (R("LP2PSP"), a = 1, A.default.browser.isFirefox && (a = 48), I.default.sharedBuffer = {
-                                inputState: new SharedArrayBuffer(24),
-                                inputBuffer: new SharedArrayBuffer(640 * a * 4 * 4),
-                                outputState: new SharedArrayBuffer(24),
-                                outputBuffer: new SharedArrayBuffer(640 * a * 4 * 4),
-                                aecState: new SharedArrayBuffer(24),
-                                aecBuffer: new SharedArrayBuffer(640 * a * 4 * 4)
-                            });
-                        case 2:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function ue(e) {
-            I.default.Audio_WebSocket_Ip_Address || (I.default.Audio_WebSocket_Ip_Address = e)
-        }
-
-        function de(e) {
-            I.default.Video_WebSocket_Ip_Address || (I.default.Video_WebSocket_Ip_Address = e)
-        }
-
-        function ce(e) {
-            I.default.localSharingDecMGR && ("sharingPara" == e.type && (g.default.add_monitor("SHPA"), m.default.publish(E.SHARING_PARAM_INFO_FROM_SOCKET, e.data), I.default.Notify_APPUI(E.SHARING_PARA, e.data)), I.default.isSharingPlayWork && I.default.localSharingDecMGR.PutData(e))
-        }
-
-        function le(e, t, a, r, i, n, o, s, u, d, c) {
-            if (I.default.isVideoPlayWork) {
-                var l = {
-                    yuvdata: t,
-                    ntptime: a,
-                    ssrc: e,
-                    width: r,
-                    height: i,
-                    r_x: n,
-                    r_y: o,
-                    r_w: s,
-                    r_h: u,
-                    rotation: d,
-                    yuv_limited: c
-                };
-                l.ssrc = l.ssrc >> 10 << 10, I.default.mediaSDKHandle.VideoRenderObj.Put_Video_Data_Queue(l)
-            }
-        }
-
-        function he(e, t, a) {
-            if (e = I.default.SPECIAL_ID, I.default.isAudioPlayWork && I.default.localAudioDecMGR) {
-                var r = I.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e);
-                if (r || (r = I.default.localAudioDecMGR.AudioQueueMGR.AddQueue(e)), a) {
-                    var i = new h.default,
-                        n = a.length / 12,
-                        o = 0,
-                        s = 0;
-                    for (o = 0; o < n; o++) {
-                        e = 0;
-                        for (s = 12 * o + 0; s < 12 * o + 4; s++) e += a[s] * Math.pow(256, s - 12 * o);
-                        e >>= 10;
-                        var u = 0;
-                        for (s = 12 * o + 4; s < 12 * o + 12; s++) u += a[s] * Math.pow(256, s - 12 * o - 4);
-                        i.set(e, u)
-                    }
-                    var d = {
-                        buffer: t,
-                        ntptime: i
-                    }
-                } else d = {
-                    buffer: t,
-                    ntptime: null
-                };
-                r.enqueue(d);
-                var c = fe(e);
-                if (c > I.default.audioBufferSize + 2 && R("the length is " + c), c > 50)
-                    for (var l = c - I.default.audioBufferSize; l >= 0;) pe(e), l--;
-                else if (c > I.default.audioBufferSize) {
-                    var f = I.default.localAudioDecMGR.map.get(I.default.SPECIAL_ID);
-                    f && f.postMessage({
-                        command: "delay"
-                    })
-                }
-            }
-        }
-
-        function fe(e) {
-            return e = I.default.SPECIAL_ID, I.default.localAudioDecMGR ? I.default.localAudioDecMGR.AudioQueueMGR.GetQueueLength(e) : 0
-        }
-
-        function _e(e) {
-            I.default.localAudioDecMGR && I.default.localAudioDecMGR.UpdateSSRCTimeMap(e)
-        }
-
-        function pe(e) {
-            if (e = I.default.SPECIAL_ID, I.default.localAudioDecMGR) {
-                var t = I.default.localAudioDecMGR.AudioQueueMGR.GetQueue(e);
-                return t ? t.dequeue() : null
-            }
-        }
-
-        function Ee() {
-            return Se.apply(this, arguments)
-        }
-
-        function Se() {
-            return (Se = (0, p.default)(f.default.mark(function e() {
-                var t, a;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!I.default.isPreviewMode.videoDecode) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 2:
-                            if (I.default.localVideoDecMGR) {
-                                e.next = 4;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 4:
-                            return e.next = 6, I.default.videoDecInitInstance.wasmSuccessPromise;
-                        case 6:
-                            (t = I.default.localVideoDecMGR.map.get(I.default.SPECIAL_ID)) && !I.default.isVideoDecodePostStart && (I.default.isVideoDecodePostStart = !0, a = (0, u.default)({
-                                command: "startMedia",
-                                websocket_ip_address: I.default.Video_WebSocket_Ip_Address + "&mode=5",
-                                confId: I.default.localVideoPara.confId,
-                                confKey: "",
-                                logon: I.default.localVideoPara.logon,
-                                mtu_size: 0,
-                                meetingid: I.default.localVideoPara.meetingid,
-                                meetingnumb: I.default.localVideoPara.meetingnumb,
-                                videoencodethreadnumb: 1,
-                                videodecodethreadnumb: I.default.localVideoPara.videodecodethreadnumb,
-                                isFirefox: I.default.localVideoPara.isFirefox,
-                                isSupportMultiThread: I.default.localVideoPara.isSupportMultiThread,
-                                isSupportVideoTrackReader: I.default.localVideoPara.isSupportVideoTrackReader,
-                                isSupportOffscreenCanvas: I.default.localVideoPara.isSupportOffscreenCanvas,
-                                isenablehw: I.default.localVideoPara.isenablehw,
-                                isEnableVideoDecodeHardWareThread: I.default.localVideoPara.isEnableVideoDecodeHardWareThread,
-                                qoson: I.default.localVideoPara.qoson,
-                                isEnableHardWareThread: I.default.localVideoPara.isEnableHardWareThread,
-                                isTeslaMode: I.default.localVideoPara.isTeslaMode,
-                                enableMultiDecodeVideoWithoutSAB: !!I.default.enableMultiDecodeVideoWithoutSAB,
-                                enableReplaceCanvasWhenContextLost: I.default.enableReplaceCanvasWhenContextLost
-                            }, I.default.Video_Web_Transport_Ip_Address ? {
-                                webtransportURL: I.default.Video_Web_Transport_Ip_Address + "&mode=1"
-                            } : {}), t.postMessage(a), I.default.isVideoDecodePostStart = !0);
-                        case 8:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function Ae(e, t, a, r) {
-            return ve.apply(this, arguments)
-        }
-
-        function ve() {
-            return (ve = (0, p.default)(f.default.mark(function e(t, a, r, i) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!r || !r.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:videoDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.isVideoDecodeThreadStart) {
-                                e.next = 6;
-                                break
-                            }
-                            return I.default.isVideoDecodeThreadStart = !0, e.next = 6, y(i, I.default.localVideoDecMGR, j, C.WORKER_TYPE.VIDEO_DECODE, r);
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function me() {
-            return ge.apply(this, arguments)
-        }
-
-        function ge() {
-            return (ge = (0, p.default)(f.default.mark(function e() {
-                var t, a, r, i;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (I.default.localVideoEncMGR) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 2:
-                            return e.next = 4, I.default.videoInitInstance.wasmSuccessPromise;
-                        case 4:
-                            (t = I.default.localVideoEncMGR.map.get(I.default.SPECIAL_ID)) && !I.default.isVideoEncodePostStart && (I.default.isVideoEncodePostStart = !0, a = 0, a = "firefox" === A.default.browserType.browser ? 1080 : 1070, I.default.mediaSDKHandle.mtu_size = a, r = null, I.default.ivObj && (r = I.default.ivObj[C.WORKER_TYPE.VIDEO_ENCODE], r = A.default.stringSplitByComma2Buffer(r)), i = (0, u.default)({
-                                command: "startMedia",
-                                websocket_ip_address: I.default.Video_WebSocket_Ip_Address + "&mode=2",
-                                confId: I.default.localVideoPara.confId,
-                                confKey: "",
-                                logon: I.default.localVideoPara.logon,
-                                sendvideo: !0,
-                                isChromeOrEdge: A.default.browser.isEdge || A.default.browser.isChrome,
-                                mtu_size: a,
-                                meetingid: I.default.localVideoPara.meetingid,
-                                meetingnumb: I.default.localVideoPara.meetingnumb,
-                                videoencodethreadnumb: I.default.localVideoPara.videoencodethreadnumb,
-                                iv: r,
-                                videodecodethreadnumb: I.default.localVideoPara.videodecodethreadnumb,
-                                isSupportMultiThread: I.default.localVideoPara.isSupportMultiThread,
-                                qoson: I.default.localVideoPara.qoson,
-                                isSupportVirtualBackground: I.default.localVideoPara.isSupportVirtualBackground,
-                                uplimit: I.default.uplimit,
-                                isSupportWebCodecEnocde: I.default.localVideoPara.isSupportWebCodecEnocde,
-                                initWebCodecFlag: I.default.localVideoPara.initWebCodecFlag,
-                                is360penablehw: I.default.localVideoPara.is360penablehw,
-                                enable720p: I.default.localVideoPara.enable720p,
-                                enableReplaceCanvasWhenContextLost: I.default.enableReplaceCanvasWhenContextLost,
-                                isPreviewMode: I.default.isPreviewMode.videoEncode
-                            }, I.default.Video_Web_Transport_Ip_Address ? {
-                                webtransportURL: I.default.Video_Web_Transport_Ip_Address + "&mode=2"
-                            } : {}), t.postMessage(i), I.default.vbbin && t.postMessage({
-                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                                data: I.default.vbbin,
-                                type: "bin"
-                            }), I.default.vbjson && t.postMessage({
-                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                                data: I.default.vbjson,
-                                type: "json"
-                            }), I.default.tfjsurl && t.postMessage({
-                                command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                                data: I.default.tfjsurl,
-                                type: "js"
-                            }));
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function Ce(e, t, a, r) {
-            return Ie.apply(this, arguments)
-        }
-
-        function Ie() {
-            return (Ie = (0, p.default)(f.default.mark(function e(t, a, r, i) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!r || !r.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:videoEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.localVideoEncMGR) {
-                                e.next = 4;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 4:
-                            if (I.default.isVideoEncodeThreadStart) {
-                                e.next = 8;
-                                break
-                            }
-                            return I.default.isVideoEncodeThreadStart = !0, e.next = 8, y(i, I.default.localVideoEncMGR, Q, C.WORKER_TYPE.VIDEO_ENCODE, r);
-                        case 8:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function Re() {
-            return Oe.apply(this, arguments)
-        }
-
-        function Oe() {
-            return (Oe = (0, p.default)(f.default.mark(function e() {
-                var t, a;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!I.default.isPreviewMode.audioDecode) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 2:
-                            return t = I.default.localAudioDecMGR.map.get(I.default.SPECIAL_ID), window.ADWF && t.postMessage({
-                                command: "RIWM"
-                            }), e.next = 6, I.default.audioDecInitInstance.wasmSuccessPromise;
-                        case 6:
-                            if (t && !I.default.isAudioDecodePostStart && (I.default.isAudioDecodePostStart = !0, a = (0, u.default)({
-                                    command: "startMedia",
-                                    websocket_ip_address: I.default.Audio_WebSocket_Ip_Address + "&mode=5",
-                                    sampleRate: I.default.localAudioPara.sampleRate,
-                                    userid: I.default.localAudioPara.userid,
-                                    logon: I.default.localAudioPara.logon,
-                                    isEdge: A.default.browser.isEdge,
-                                    decode: 1,
-                                    meetingid: I.default.localAudioPara.meetingid,
-                                    meetingnumb: I.default.localAudioPara.meetingnumb,
-                                    videodecodethreadnumb: I.default.localAudioPara.videodecodethreadnumb,
-                                    isSupportMultiThread: I.default.localAudioPara.isSupportMultiThread,
-                                    qoson: I.default.localAudioPara.qoson,
-                                    shouldNotChangeSampleRate: A.default.browser.isFirefox || A.default.browser.isSafari
-                                }, I.default.Audio_Web_Transport_Ip_Address ? {
-                                    webtransportURL: I.default.Audio_Web_Transport_Ip_Address + "&mode=1"
-                                } : {}), t.postMessage(a), I.default.sharedBuffer)) {
-                                R("post audioDec sab");
-                                try {
-                                    t.postMessage({
-                                        command: "sharedBuffer",
-                                        data: I.default.sharedBuffer
-                                    })
-                                } catch (e) {
-                                    t.postMessage({
-                                        command: "sharedBuffer",
-                                        data: I.default.sharedBuffer
-                                    }, [I.default.sharedBuffer])
-                                }
-                            }
-                        case 7:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function De(e, t, a, r) {
-            return Te.apply(this, arguments)
-        }
-
-        function Te() {
-            return (Te = (0, p.default)(f.default.mark(function e(t, a, r, i) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!r || !r.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:audioDec;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.isAudioDecodeThreadStart) {
-                                e.next = 6;
-                                break
-                            }
-                            return I.default.isAudioDecodeThreadStart = !0, e.next = 6, y(i, I.default.localAudioDecMGR, ee, C.WORKER_TYPE.AUDIO_DECODE, r);
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function ye(e) {
-            if (e >>= 10, I.default.localAudioDecMGR) {
-                var t = I.default.localAudioDecMGR.GetSSRCTimeMap(e);
-                return null === t ? 0 : t
-            }
-        }
-
-        function Me() {
-            return be.apply(this, arguments)
-        }
-
-        function be() {
-            return (be = (0, p.default)(f.default.mark(function e() {
-                var t, a, r;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            return t = I.default.localAudioEncMGR.map.get(I.default.SPECIAL_ID), window.AEWF && t.postMessage({
-                                command: "RIWM"
-                            }), e.next = 4, I.default.audioEncodeInitInstance.wasmSuccessPromise;
-                        case 4:
-                            if (t && !I.default.isAudioEncodePostStart && (I.default.isAudioEncodePostStart = !0, a = null, I.default.ivObj && (a = I.default.ivObj[C.WORKER_TYPE.AUDIO_ENCODE], a = A.default.stringSplitByComma2Buffer(a)), r = (0, u.default)({
-                                    command: "startMedia",
-                                    websocket_ip_address: I.default.Audio_WebSocket_Ip_Address + "&mode=2",
-                                    sampleRate: I.default.localAudioPara.sampleRate,
-                                    userid: I.default.localAudioPara.userid,
-                                    encode: 1,
-                                    meetingid: I.default.localAudioPara.meetingid,
-                                    meetingnumb: I.default.localAudioPara.meetingnumb,
-                                    iv: a,
-                                    qoson: I.default.localAudioPara.qoson,
-                                    shouldNotChangeSampleRate: A.default.browser.isFirefox || A.default.browser.isSafari,
-                                    isPreviewMode: I.default.isPreviewMode.audioEncode
-                                }, I.default.Audio_Web_Transport_Ip_Address ? {
-                                    webtransportURL: I.default.Audio_Web_Transport_Ip_Address + "&mode=2"
-                                } : {}), t.postMessage(r), I.default.sharedBuffer)) {
-                                R("post audioEnc sab");
-                                try {
-                                    t.postMessage({
-                                        command: "sharedBuffer",
-                                        data: I.default.sharedBuffer
-                                    })
-                                } catch (e) {
-                                    t.postMessage({
-                                        command: "sharedBuffer",
-                                        data: I.default.sharedBuffer
-                                    }, [I.default.sharedBuffer])
-                                }
-                            }
-                        case 5:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function Ne(e, t, a) {
-            return Pe.apply(this, arguments)
-        }
-
-        function Pe() {
-            return (Pe = (0, p.default)(f.default.mark(function e(t, a, r) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (!a || !a.isDestroy) {
-                                e.next = 2;
-                                break
-                            }
-                            return e.abrupt("return", R("WorkerType:audioEnc;The relative SDK instance is destroy, don't start relative worker, avoid multiple same workers. "));
-                        case 2:
-                            if (I.default.isAudioEncodeThreadStart) {
-                                e.next = 6;
-                                break
-                            }
-                            return I.default.isAudioEncodeThreadStart = !0, e.next = 6, y(r, I.default.localAudioEncMGR, te, C.WORKER_TYPE.AUDIO_ENCODE, a);
-                        case 6:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function ke(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localAudioEncMGR) {
-                var a = I.default.localAudioEncMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }
-
-        function we(e) {
-            var t = I.default.SPECIAL_ID;
-            if (I.default.localAudioDecMGR) {
-                var a = I.default.localAudioDecMGR.map.get(t);
-                a && a.postMessage(e)
-            }
-        }
-
-        function Ve(e, t) {
-            if (t <= 0) return e;
-            for (var a = 0; a < t; a++) e += ",";
-            return e
-        }
-
-        function Ue(e) {
-            try {
-                if (g.default && e) {
-                    var t = ["ERR:", e.message, "f"].join(""),
-                        a = g.default.checkIsNecessaryExceptionLogAndReturnRepeatTimes(t);
-                    a.isNecessary ? (R("error repeat ".concat(a.repeatNumber), t), g.default.add_monitor(t + "(repeat:".concat(a.repeatNumber, ")"))) : R("error but ignore", e.message)
-                }
-            } catch (e) {
-                R("_listenWindowErrorEvent error", e)
-            }
-        }
-
-        function xe(e) {
-            var t;
-            switch (e) {
-                case C.WORKER_TYPE.AUDIO_DECODE:
-                    t = I.default.localAudioDecMGR;
-                    break;
-                case C.WORKER_TYPE.AUDIO_ENCODE:
-                    t = I.default.localAudioEncMGR;
-                    break;
-                case C.WORKER_TYPE.VIDEO_DECODE:
-                    t = I.default.localVideoDecMGR;
-                    break;
-                case C.WORKER_TYPE.VIDEO_ENCODE:
-                    t = I.default.localVideoEncMGR;
-                    break;
-                case C.WORKER_TYPE.SHARING_DECODE:
-                    t = I.default.localSharingDecMGR;
-                    break;
-                case C.WORKER_TYPE.SHARING_ENCODE:
-                    t = I.default.localSharingEncMGR
-            }
-            var a = I.default.SPECIAL_ID;
-            return t && t.map.get(a) ? t.map.get(a) : null
-        }
-
-        function Le(e) {
-            return We.apply(this, arguments)
-        }
-
-        function We() {
-            return (We = (0, p.default)(f.default.mark(function e(t) {
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            e.t0 = t, e.next = e.t0 === C.WORKER_TYPE.VIDEO_ENCODE ? 3 : e.t0 === C.WORKER_TYPE.VIDEO_DECODE ? 6 : e.t0 === C.WORKER_TYPE.AUDIO_ENCODE ? 9 : e.t0 === C.WORKER_TYPE.AUDIO_DECODE ? 12 : e.t0 === C.WORKER_TYPE.SHARING_ENCODE ? 15 : e.t0 === C.WORKER_TYPE.SHARING_DECODE ? 18 : 21;
-                            break;
-                        case 3:
-                            return e.next = 5, I.default.videoInitInstance.initSuccessPromise;
-                        case 5:
-                            return e.abrupt("break", 23);
-                        case 6:
-                            return e.next = 8, I.default.videoDecInitInstance.initSuccessPromise;
-                        case 8:
-                            return e.abrupt("break", 23);
-                        case 9:
-                            return e.next = 11, I.default.audioEncodeInitInstance.initSuccessPromise;
-                        case 11:
-                            return e.abrupt("break", 23);
-                        case 12:
-                            return e.next = 14, I.default.audioDecInitInstance.initSuccessPromise;
-                        case 14:
-                            return e.abrupt("break", 23);
-                        case 15:
-                            return e.next = 17, I.default.sharingEncInitInstance.initSuccessPromise;
-                        case 17:
-                            return e.abrupt("break", 23);
-                        case 18:
-                            return e.next = 20, I.default.sharingDecInitInstance.initSuccessPromise;
-                        case 20:
-                            return e.abrupt("break", 23);
-                        case 21:
-                            return console.error("no matched workerType", t), e.abrupt("break", 23);
-                        case 23:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function Ge(e, t) {
-            return Fe.apply(this, arguments)
-        }
-
-        function Fe() {
-            return (Fe = (0, p.default)(f.default.mark(function e(t, a) {
-                var r, i, n, o, s = arguments;
-                return f.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (r = s.length > 2 && void 0 !== s[2] ? s[2] : "PUSH_MESSAGE_FROM_MAIN_TO_WORKER", i = s.length > 3 && void 0 !== s[3] && s[3], !(n = s.length > 4 && void 0 !== s[4] && s[4])) {
-                                e.next = 6;
-                                break
-                            }
-                            return e.next = 6, Le(t);
-                        case 6:
-                            if (o = xe(t)) {
-                                e.next = 17;
-                                break
-                            }
-                            if (n) {
-                                e.next = 13;
-                                break
-                            }
-                            return R("worker handle not ready, drop!", t, a, r), e.abrupt("return", !1);
-                        case 13:
-                            if (R.warn("worker handle not ready, waiting!", t, a, r), o = xe(t)) {
-                                e.next = 17;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 17:
-                            return i ? o.postMessage({
-                                command: r,
-                                data: a
-                            }, [a]) : o.postMessage({
-                                command: r,
-                                data: a
-                            }), e.abrupt("return", !0);
-                        case 19:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            }))).apply(this, arguments)
-        }
-
-        function He(e) {
-            var t;
-            return t = new e({
-                storeOptions: {
-                    nameSpaceId: "vbFile"
-                }
-            }), new _.default(function(e, a) {
-                t.on("ready", function() {
-                    e(t)
-                })
-            })
-        }
-
-        function Be(e) {
-            var t = new Uint8Array(e, 0, 12);
-            I.default.vbbin = e.slice(12, 496936);
-            var a, r, i, n = new Uint8Array(e, 496936, 32),
-                o = new Uint8Array(e, 496968, 87253),
-                s = I.default.SPECIAL_ID;
-            if (I.default.localVideoEncMGR) {
-                var u = I.default.localVideoEncMGR.map.get(s);
-                u && u.postMessage({
-                    command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                    data: I.default.vbbin,
-                    type: "bin"
-                })
-            }
-            a = t, r = n, i = o, window.crypto.subtle.importKey("raw", r, "AES-GCM", !0, ["encrypt", "decrypt"]).then(function(e) {
-                window.crypto.subtle.decrypt({
-                    name: "AES-GCM",
-                    iv: a
-                }, e, i).then(function(e) {
-                    I.default.vbjson = (new TextDecoder).decode(e);
-                    var t = I.default.SPECIAL_ID;
-                    if (I.default.localVideoEncMGR) {
-                        var a = I.default.localVideoEncMGR.map.get(t);
-                        a && a.postMessage({
-                            command: "DOWNLOAD_JSON_FROM_MAIN_THREAD_OK",
-                            data: I.default.vbjson,
-                            type: "json"
-                        })
-                    }
-                })
-            })
-        }
-        t.addAudioMonitorLog = $;
-        var Ke = (n = {}, (0, o.default)(n, C.WORKER_TYPE.VIDEO_ENCODE, {
-            success: E.INIT_SUCCESS_VIDEO,
-            failed: E.INIT_FAILED_VIDEO,
-            callbackDataValue: C.EncodeDecodeEnum.encode
-        }), (0, o.default)(n, C.WORKER_TYPE.VIDEO_DECODE, {
-            success: E.INIT_SUCCESS_VIDEO,
-            failed: E.INIT_FAILED_VIDEO,
-            callbackDataValue: C.EncodeDecodeEnum.decode
-        }), (0, o.default)(n, C.WORKER_TYPE.AUDIO_ENCODE, {
-            success: E.INIT_SUCCESS_AUDIO,
-            failed: E.INIT_FAILED_AUDIO,
-            callbackDataValue: C.EncodeDecodeEnum.encode
-        }), (0, o.default)(n, C.WORKER_TYPE.AUDIO_DECODE, {
-            success: E.INIT_SUCCESS_AUDIO,
-            failed: E.INIT_FAILED_AUDIO,
-            callbackDataValue: C.EncodeDecodeEnum.decode
-        }), (0, o.default)(n, C.WORKER_TYPE.SHARING_DECODE, {
-            success: E.INIT_SUCCESS_SHARING,
-            failed: E.INIT_FAILED_SHARING,
-            callbackDataValue: C.EncodeDecodeEnum.decode
-        }), (0, o.default)(n, C.WORKER_TYPE.SHARING_ENCODE, {
-            success: E.INIT_SUCCESS_SHARING,
-            failed: E.INIT_FAILED_SHARING,
-            callbackDataValue: C.EncodeDecodeEnum.encode
-        }), n);
-        t.MEDIA_INIT_SUCCESS_CALLBACK_METADATA = Ke
-    }, function(e, t, a) {
-        a(109);
+        a(111);
         var r = a(0).Object;
         e.exports = function(e, t) {
             return r.getOwnPropertyDescriptor(e, t)
         }
     }, function(e, t, a) {
-        var r = a(15),
-            i = a(53).f;
-        a(56)("getOwnPropertyDescriptor", function() {
+        var r = a(18),
+            i = a(55).f;
+        a(58)("getOwnPropertyDescriptor", function() {
             return function(e, t) {
                 return i(r(e), t)
             }
         })
     }, function(e, t, a) {
-        a(111);
+        a(113);
         var r = a(0).Object;
         e.exports = function(e, t, a) {
             return r.defineProperty(e, t, a)
@@ -5213,16 +5560,16 @@
             }
         }
     }, function(e, t, a) {
-        var r = a(79),
-            i = a(122);
+        var r = a(82),
+            i = a(124);
         e.exports = function(e) {
             if (i(Object(e)) || "[object Arguments]" === Object.prototype.toString.call(e)) return r(e)
         }
     }, function(e, t, a) {
-        a(21), a(120), e.exports = a(0).Array.from
+        a(23), a(122), e.exports = a(0).Array.from
     }, function(e, t, a) {
-        var r = a(59),
-            i = a(52);
+        var r = a(61),
+            i = a(54);
         e.exports = function(e) {
             return function(t, a) {
                 var n, o, s = String(i(t)),
@@ -5233,11 +5580,11 @@
         }
     }, function(e, t, a) {
         "use strict";
-        var r = a(41),
-            i = a(29),
-            n = a(33),
+        var r = a(42),
+            i = a(31),
+            n = a(35),
             o = {};
-        a(11)(o, a(4)("iterator"), function() {
+        a(12)(o, a(4)("iterator"), function() {
             return this
         }), e.exports = function(e, t, a) {
             e.prototype = r(o, {
@@ -5247,16 +5594,16 @@
     }, function(e, t, a) {
         var r = a(6),
             i = a(8),
-            n = a(32);
+            n = a(34);
         e.exports = a(7) ? Object.defineProperties : function(e, t) {
             i(e);
             for (var a, o = n(t), s = o.length, u = 0; s > u;) r.f(e, a = o[u++], t[a]);
             return e
         }
     }, function(e, t, a) {
-        var r = a(15),
-            i = a(42),
-            n = a(119);
+        var r = a(18),
+            i = a(43),
+            n = a(121);
         e.exports = function(e) {
             return function(t, a, o) {
                 var s, u = r(t),
@@ -5272,7 +5619,7 @@
             }
         }
     }, function(e, t, a) {
-        var r = a(59),
+        var r = a(61),
             i = Math.max,
             n = Math.min;
         e.exports = function(e, t) {
@@ -5280,15 +5627,15 @@
         }
     }, function(e, t, a) {
         "use strict";
-        var r = a(9),
+        var r = a(10),
             i = a(2),
-            n = a(23),
-            o = a(84),
-            s = a(85),
-            u = a(42),
-            d = a(121),
-            c = a(64);
-        i(i.S + i.F * !a(86)(function(e) {
+            n = a(25),
+            o = a(87),
+            s = a(88),
+            u = a(43),
+            d = a(123),
+            c = a(66);
+        i(i.S + i.F * !a(89)(function(e) {
             Array.from(e)
         }), "Array", {
             from: function(e) {
@@ -5309,21 +5656,21 @@
     }, function(e, t, a) {
         "use strict";
         var r = a(6),
-            i = a(29);
+            i = a(31);
         e.exports = function(e, t, a) {
             t in e ? r.f(e, t, i(0, a)) : e[t] = a
         }
     }, function(e, t, a) {
-        e.exports = a(123)
+        e.exports = a(125)
     }, function(e, t, a) {
-        a(34), a(21), e.exports = a(126)
+        a(36), a(23), e.exports = a(128)
     }, function(e, t, a) {
         "use strict";
-        var r = a(125),
-            i = a(87),
-            n = a(22),
-            o = a(15);
-        e.exports = a(60)(Array, "Array", function(e, t) {
+        var r = a(127),
+            i = a(90),
+            n = a(24),
+            o = a(18);
+        e.exports = a(62)(Array, "Array", function(e, t) {
             this._t = o(e), this._i = 0, this._k = t
         }, function() {
             var e = this._t,
@@ -5334,9 +5681,9 @@
     }, function(e, t) {
         e.exports = function() {}
     }, function(e, t, a) {
-        var r = a(44),
+        var r = a(45),
             i = a(4)("iterator"),
-            n = a(22);
+            n = a(24);
         e.exports = a(0).isIterable = function(e) {
             var t = Object(e);
             return void 0 !== t[i] || "@@iterator" in t || n.hasOwnProperty(r(t))
@@ -5346,17 +5693,17 @@
             throw new TypeError("Invalid attempt to spread non-iterable instance")
         }
     }, function(e, t, a) {
-        e.exports = a(129)
-    }, function(e, t, a) {
-        a(21), a(34), e.exports = a(65).f("iterator")
-    }, function(e, t, a) {
         e.exports = a(131)
     }, function(e, t, a) {
-        a(88), a(69), a(134), a(135), e.exports = a(0).Symbol
+        a(23), a(36), e.exports = a(67).f("iterator")
     }, function(e, t, a) {
-        var r = a(32),
-            i = a(68),
-            n = a(40);
+        e.exports = a(133)
+    }, function(e, t, a) {
+        a(91), a(71), a(136), a(137), e.exports = a(0).Symbol
+    }, function(e, t, a) {
+        var r = a(34),
+            i = a(70),
+            n = a(41);
         e.exports = function(e) {
             var t = r(e),
                 a = i.f;
@@ -5365,8 +5712,8 @@
             return t
         }
     }, function(e, t, a) {
-        var r = a(15),
-            i = a(90).f,
+        var r = a(18),
+            i = a(93).f,
             n = {}.toString,
             o = "object" == typeof window && window && Object.getOwnPropertyNames ? Object.getOwnPropertyNames(window) : [];
         e.exports.f = function(e) {
@@ -5379,16 +5726,16 @@
             }(e) : i(r(e))
         }
     }, function(e, t, a) {
-        a(67)("asyncIterator")
+        a(69)("asyncIterator")
     }, function(e, t, a) {
-        a(67)("observable")
+        a(69)("observable")
     }, function(e, t, a) {
         var r = function() {
                 return this
             }() || Function("return this")(),
             i = r.regeneratorRuntime && Object.getOwnPropertyNames(r).indexOf("regeneratorRuntime") >= 0,
             n = i && r.regeneratorRuntime;
-        if (r.regeneratorRuntime = void 0, e.exports = a(137), i) r.regeneratorRuntime = n;
+        if (r.regeneratorRuntime = void 0, e.exports = a(139), i) r.regeneratorRuntime = n;
         else try {
             delete r.regeneratorRuntime
         } catch (e) {
@@ -5546,7 +5893,7 @@
                         if (r === f) throw new Error("Generator is already running");
                         if (r === _) {
                             if ("throw" === i) throw n;
-                            return P()
+                            return k()
                         }
                         for (a.method = i, a.arg = n;;) {
                             var o = a.delegate;
@@ -5682,11 +6029,11 @@
                     }
                 }
                 return {
-                    next: P
+                    next: k
                 }
             }
 
-            function P() {
+            function k() {
                 return {
                     value: a,
                     done: !0
@@ -5696,21 +6043,21 @@
             return this
         }() || Function("return this")())
     }, function(e, t, a) {
-        a(139), e.exports = a(0).Object.assign
+        a(141), e.exports = a(0).Object.assign
     }, function(e, t, a) {
         var r = a(2);
         r(r.S + r.F, "Object", {
-            assign: a(140)
+            assign: a(142)
         })
     }, function(e, t, a) {
         "use strict";
-        var r = a(32),
-            i = a(68),
-            n = a(40),
-            o = a(23),
-            s = a(51),
+        var r = a(34),
+            i = a(70),
+            n = a(41),
+            o = a(25),
+            s = a(53),
             u = Object.assign;
-        e.exports = !u || a(17)(function() {
+        e.exports = !u || a(20)(function() {
             var e = {},
                 t = {},
                 a = Symbol(),
@@ -5724,25 +6071,25 @@
             return a
         } : u
     }, function(e, t, a) {
-        a(69), a(21), a(34), a(142), a(146), a(147), e.exports = a(0).Promise
+        a(71), a(23), a(36), a(144), a(148), a(149), e.exports = a(0).Promise
     }, function(e, t, a) {
         "use strict";
-        var r, i, n, o, s = a(31),
+        var r, i, n, o, s = a(33),
             u = a(3),
-            d = a(9),
-            c = a(44),
+            d = a(10),
+            c = a(45),
             l = a(2),
             h = a(5),
-            f = a(30),
-            _ = a(70),
-            p = a(35),
-            E = a(91),
-            S = a(92).set,
-            A = a(144)(),
-            v = a(71),
-            m = a(93),
-            g = a(145),
-            C = a(94),
+            f = a(32),
+            _ = a(72),
+            p = a(37),
+            E = a(94),
+            S = a(95).set,
+            A = a(146)(),
+            v = a(73),
+            m = a(96),
+            g = a(147),
+            C = a(97),
             I = u.TypeError,
             R = u.process,
             O = R && R.versions,
@@ -5760,11 +6107,11 @@
                     return (y || "function" == typeof PromiseRejectionEvent) && e.then(M) instanceof t && 0 !== D.indexOf("6.6") && -1 === g.indexOf("Chrome/66")
                 } catch (e) {}
             }(),
-            P = function(e) {
+            k = function(e) {
                 var t;
                 return !(!h(e) || "function" != typeof(t = e.then)) && t
             },
-            k = function(e, t) {
+            P = function(e, t) {
                 if (!e._n) {
                     e._n = !0;
                     var a = e._c;
@@ -5775,7 +6122,7 @@
                                     d = t.reject,
                                     c = t.domain;
                                 try {
-                                    s ? (i || (2 == e._h && U(e), e._h = 1), !0 === s ? a = r : (c && c.enter(), a = s(r), c && (c.exit(), o = !0)), a === t.promise ? d(I("Promise-chain cycle")) : (n = P(a)) ? n.call(a, u, d) : u(a)) : d(r)
+                                    s ? (i || (2 == e._h && U(e), e._h = 1), !0 === s ? a = r : (c && c.enter(), a = s(r), c && (c.exit(), o = !0)), a === t.promise ? d(I("Promise-chain cycle")) : (n = k(a)) ? n.call(a, u, d) : u(a)) : d(r)
                                 } catch (e) {
                                     c && !o && c.exit(), d(e)
                                 }
@@ -5810,7 +6157,7 @@
             },
             x = function(e) {
                 var t = this;
-                t._d || (t._d = !0, (t = t._w || t)._v = e, t._s = 2, t._a || (t._a = t._c.slice()), k(t, !0))
+                t._d || (t._d = !0, (t = t._w || t)._v = e, t._s = 2, t._a || (t._a = t._c.slice()), P(t, !0))
             },
             L = function(e) {
                 var t, a = this;
@@ -5818,7 +6165,7 @@
                     a._d = !0, a = a._w || a;
                     try {
                         if (a === e) throw I("Promise can't be resolved itself");
-                        (t = P(e)) ? A(function() {
+                        (t = k(e)) ? A(function() {
                             var r = {
                                 _w: a,
                                 _d: !1
@@ -5828,7 +6175,7 @@
                             } catch (e) {
                                 x.call(r, e)
                             }
-                        }): (a._v = e, a._s = 1, k(a, !1))
+                        }): (a._v = e, a._s = 1, P(a, !1))
                     } catch (e) {
                         x.call({
                             _w: a,
@@ -5846,10 +6193,10 @@
             }
         }, (r = function(e) {
             this._c = [], this._a = void 0, this._s = 0, this._d = !1, this._v = void 0, this._h = 0, this._n = !1
-        }).prototype = a(72)(T.prototype, {
+        }).prototype = a(74)(T.prototype, {
             then: function(e, t) {
                 var a = b(E(this, T));
-                return a.ok = "function" != typeof e || e, a.fail = "function" == typeof t && t, a.domain = y ? R.domain : void 0, this._c.push(a), this._a && this._a.push(a), this._s && k(this, !1), a.promise
+                return a.ok = "function" != typeof e || e, a.fail = "function" == typeof t && t, a.domain = y ? R.domain : void 0, this._c.push(a), this._a && this._a.push(a), this._s && P(this, !1), a.promise
             },
             catch: function(e) {
                 return this.then(void 0, e)
@@ -5861,7 +6208,7 @@
             return e === T || e === o ? new n(e) : i(e)
         }), l(l.G + l.W + l.F * !N, {
             Promise: T
-        }), a(33)(T, "Promise"), a(95)("Promise"), o = a(0).Promise, l(l.S + l.F * !N, "Promise", {
+        }), a(35)(T, "Promise"), a(98)("Promise"), o = a(0).Promise, l(l.S + l.F * !N, "Promise", {
             reject: function(e) {
                 var t = b(this);
                 return (0, t.reject)(e), t.promise
@@ -5870,7 +6217,7 @@
             resolve: function(e) {
                 return C(s && this === o ? T : this, e)
             }
-        }), l(l.S + l.F * !(N && a(86)(function(e) {
+        }), l(l.S + l.F * !(N && a(89)(function(e) {
             T.all(e).catch(M)
         })), "Promise", {
             all: function(e) {
@@ -5923,11 +6270,11 @@
         }
     }, function(e, t, a) {
         var r = a(3),
-            i = a(92).set,
+            i = a(95).set,
             n = r.MutationObserver || r.WebKitMutationObserver,
             o = r.process,
             s = r.Promise,
-            u = "process" == a(28)(o);
+            u = "process" == a(30)(o);
         e.exports = function() {
             var e, t, a, d = function() {
                 var r, i;
@@ -5978,8 +6325,8 @@
         var r = a(2),
             i = a(0),
             n = a(3),
-            o = a(91),
-            s = a(94);
+            o = a(94),
+            s = a(97);
         r(r.P + r.R, "Promise", {
             finally: function(e) {
                 var t = o(this, i.Promise || n.Promise),
@@ -5998,8 +6345,8 @@
     }, function(e, t, a) {
         "use strict";
         var r = a(2),
-            i = a(71),
-            n = a(93);
+            i = a(73),
+            n = a(96);
         r(r.S, "Promise", {
             try: function(e) {
                 var t = i.f(this),
@@ -6008,24 +6355,24 @@
             }
         })
     }, function(e, t, a) {
-        a(88), e.exports = a(0).Object.getOwnPropertySymbols
+        a(91), e.exports = a(0).Object.getOwnPropertySymbols
     }, function(e, t, a) {
-        a(150), e.exports = a(0).Object.keys
+        a(152), e.exports = a(0).Object.keys
     }, function(e, t, a) {
-        var r = a(23),
-            i = a(32);
-        a(56)("keys", function() {
+        var r = a(25),
+            i = a(34);
+        a(58)("keys", function() {
             return function(e) {
                 return i(r(e))
             }
         })
     }, function(e, t, a) {
-        a(69), a(21), a(34), a(152), a(158), a(161), a(163), e.exports = a(0).Map
+        a(71), a(23), a(36), a(154), a(160), a(163), a(165), e.exports = a(0).Map
     }, function(e, t, a) {
         "use strict";
-        var r = a(153),
-            i = a(98);
-        e.exports = a(154)("Map", function(e) {
+        var r = a(155),
+            i = a(101);
+        e.exports = a(156)("Map", function(e) {
             return function() {
                 return e(this, arguments.length > 0 ? arguments[0] : void 0)
             }
@@ -6041,17 +6388,17 @@
     }, function(e, t, a) {
         "use strict";
         var r = a(6).f,
-            i = a(41),
-            n = a(72),
-            o = a(9),
-            s = a(70),
-            u = a(35),
-            d = a(60),
-            c = a(87),
-            l = a(95),
+            i = a(42),
+            n = a(74),
+            o = a(10),
+            s = a(72),
+            u = a(37),
+            d = a(62),
+            c = a(90),
+            l = a(98),
             h = a(7),
-            f = a(66).fastKey,
-            _ = a(98),
+            f = a(68).fastKey,
+            _ = a(101),
             p = h ? "_s" : "size",
             E = function(e, t) {
                 var a, r = f(t);
@@ -6118,16 +6465,16 @@
         "use strict";
         var r = a(3),
             i = a(2),
-            n = a(66),
-            o = a(17),
-            s = a(11),
-            u = a(72),
-            d = a(35),
-            c = a(70),
+            n = a(68),
+            o = a(20),
+            s = a(12),
+            u = a(74),
+            d = a(37),
+            c = a(72),
             l = a(5),
-            h = a(33),
+            h = a(35),
             f = a(6).f,
-            _ = a(155)(0),
+            _ = a(157)(0),
             p = a(7);
         e.exports = function(e, t, a, E, S, A) {
             var v = r[e],
@@ -6153,11 +6500,11 @@
             })) : (m = E.getConstructor(t, e, S, g), u(m.prototype, a), n.NEED = !0), h(m, e), I[e] = m, i(i.G + i.W + i.F, I), A || E.setStrong(m, e, S), m
         }
     }, function(e, t, a) {
-        var r = a(9),
-            i = a(51),
-            n = a(23),
-            o = a(42),
-            s = a(156);
+        var r = a(10),
+            i = a(53),
+            n = a(25),
+            o = a(43),
+            s = a(158);
         e.exports = function(e, t) {
             var a = 1 == e,
                 u = 2 == e,
@@ -6184,13 +6531,13 @@
             }
         }
     }, function(e, t, a) {
-        var r = a(157);
+        var r = a(159);
         e.exports = function(e, t) {
             return new(r(e))(t)
         }
     }, function(e, t, a) {
         var r = a(5),
-            i = a(89),
+            i = a(92),
             n = a(4)("species");
         e.exports = function(e) {
             var t;
@@ -6199,11 +6546,11 @@
     }, function(e, t, a) {
         var r = a(2);
         r(r.P + r.R, "Map", {
-            toJSON: a(159)("Map")
+            toJSON: a(161)("Map")
         })
     }, function(e, t, a) {
-        var r = a(44),
-            i = a(160);
+        var r = a(45),
+            i = a(162);
         e.exports = function(e) {
             return function() {
                 if (r(this) != e) throw TypeError(e + "#toJSON isn't generic");
@@ -6211,13 +6558,13 @@
             }
         }
     }, function(e, t, a) {
-        var r = a(35);
+        var r = a(37);
         e.exports = function(e, t) {
             var a = [];
             return r(e, !1, a.push, a, t), a
         }
     }, function(e, t, a) {
-        a(162)("Map")
+        a(164)("Map")
     }, function(e, t, a) {
         "use strict";
         var r = a(2);
@@ -6230,13 +6577,13 @@
             })
         }
     }, function(e, t, a) {
-        a(164)("Map")
+        a(166)("Map")
     }, function(e, t, a) {
         "use strict";
         var r = a(2),
-            i = a(30),
-            n = a(9),
-            o = a(35);
+            i = a(32),
+            n = a(10),
+            o = a(37);
         e.exports = function(e) {
             r(r.S, e, {
                 from: function(e) {
@@ -6248,8 +6595,8 @@
             })
         }
     }, function(e, t, a) {
-        var r = a(96),
-            i = a(166);
+        var r = a(99),
+            i = a(168);
         e.exports = function(e, t) {
             if (null == e) return {};
             var a, n, o = i(e, t);
@@ -6260,7 +6607,7 @@
             return o
         }
     }, function(e, t, a) {
-        var r = a(36);
+        var r = a(27);
         e.exports = function(e, t) {
             if (null == e) return {};
             var a, i, n = {},
@@ -6273,7 +6620,7 @@
             if (Array.isArray(e)) return e
         }
     }, function(e, t, a) {
-        var r = a(45);
+        var r = a(46);
         e.exports = function(e, t) {
             var a = [],
                 i = !0,
@@ -6293,10 +6640,10 @@
             return a
         }
     }, function(e, t, a) {
-        a(34), a(21), e.exports = a(170)
+        a(36), a(23), e.exports = a(172)
     }, function(e, t, a) {
         var r = a(8),
-            i = a(64);
+            i = a(66);
         e.exports = a(0).getIterator = function(e) {
             var t = i(e);
             if ("function" != typeof t) throw TypeError(e + " is not iterable!");
@@ -6312,8 +6659,8 @@
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var i, n, o = r(a(12)),
-            s = r(a(13)),
+        var i, n, o = r(a(13)),
+            s = r(a(14)),
             u = function() {};
         u.prototype = {
             threads: (n = (0, s.default)(o.default.mark(function e() {
@@ -6370,6 +6717,186 @@
         };
         var d = new u;
         t.default = d
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.AudioInit = t.VideoInit = t.SharingInit = void 0;
+        var i = r(a(176)),
+            n = r(a(178)),
+            o = r(a(185)),
+            s = r(a(11)),
+            u = r(a(16)),
+            d = r(a(17)),
+            c = a(29),
+            l = (0, r(a(22)).default)("sdk.init"),
+            h = function() {
+                function e() {
+                    var t = this,
+                        a = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : "";
+                    (0, u.default)(this, e), this.name = a, this.handler = null, this.wasm = null, this.socket = null, this.defered = new c.Deferred, this.initSuccessPromise = this.defered.promise, this.wasmDefered = new c.Deferred, this.wasmSuccessPromise = this.wasmDefered.promise, this.handlerDefered = new c.Deferred, this.handlerSuccessPromise = this.handlerDefered.promise, this.socketDefered = new c.Deferred, this.socketSuccessPromise = this.socketDefered.promise, s.default.all([this.wasmSuccessPromise, this.handlerSuccessPromise, this.socketSuccessPromise]).then(function(e) {
+                        var a = e.every(function(e) {
+                            return !0 === e
+                        });
+                        t.defered.resolve(a), a || l.error(t.name, {
+                            handler: t.handler,
+                            wasm: t.wasm,
+                            socket: t.socket
+                        })
+                    })
+                }
+                return (0, d.default)(e, [{
+                    key: "setHanderSuccess",
+                    value: function() {
+                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
+                        this.handler = e, this.handlerDefered.resolve(e)
+                    }
+                }, {
+                    key: "setWasmSuccess",
+                    value: function() {
+                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
+                        this.wasm = e, this.wasmDefered.resolve(e)
+                    }
+                }, {
+                    key: "setSocketSuccess",
+                    value: function() {
+                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
+                        this.socket = e, this.socketDefered.resolve(e)
+                    }
+                }, {
+                    key: "checkInitSuccess",
+                    value: function() {
+                        var e = this.handler && this.wasm && this.socket;
+                        return e && this.defered.resolve(!0), e
+                    }
+                }, {
+                    key: "isSocketInitSuccess",
+                    value: function() {
+                        return this.socket
+                    }
+                }, {
+                    key: "waitforInitSuccess",
+                    value: function() {
+                        return this.initSuccessPromise
+                    }
+                }]), e
+            }(),
+            f = function(e) {
+                function t(e) {
+                    return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
+                }
+                return (0, o.default)(t, e), t
+            }(h);
+        t.SharingInit = f;
+        var _ = function(e) {
+            function t(e) {
+                return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
+            }
+            return (0, o.default)(t, e), t
+        }(h);
+        t.VideoInit = _;
+        var p = function(e) {
+            function t(e) {
+                return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
+            }
+            return (0, o.default)(t, e), t
+        }(h);
+        t.AudioInit = p
+    }, function(e, t, a) {
+        var r = a(49),
+            i = a(177);
+        e.exports = function(e, t) {
+            return !t || "object" !== r(t) && "function" != typeof t ? i(e) : t
+        }
+    }, function(e, t) {
+        e.exports = function(e) {
+            if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+            return e
+        }
+    }, function(e, t, a) {
+        var r = a(179),
+            i = a(104);
+
+        function n(t) {
+            return e.exports = n = i ? r : function(e) {
+                return e.__proto__ || r(e)
+            }, n(t)
+        }
+        e.exports = n
+    }, function(e, t, a) {
+        e.exports = a(180)
+    }, function(e, t, a) {
+        a(181), e.exports = a(0).Object.getPrototypeOf
+    }, function(e, t, a) {
+        var r = a(25),
+            i = a(86);
+        a(58)("getPrototypeOf", function() {
+            return function(e) {
+                return i(r(e))
+            }
+        })
+    }, function(e, t, a) {
+        a(183), e.exports = a(0).Object.setPrototypeOf
+    }, function(e, t, a) {
+        var r = a(2);
+        r(r.S, "Object", {
+            setPrototypeOf: a(184).set
+        })
+    }, function(e, t, a) {
+        var r = a(5),
+            i = a(8),
+            n = function(e, t) {
+                if (i(e), !r(t) && null !== t) throw TypeError(t + ": can't set as prototype!")
+            };
+        e.exports = {
+            set: Object.setPrototypeOf || ("__proto__" in {} ? function(e, t, r) {
+                try {
+                    (r = a(10)(Function.call, a(55).f(Object.prototype, "__proto__").set, 2))(e, []), t = !(e instanceof Array)
+                } catch (e) {
+                    t = !0
+                }
+                return function(e, a) {
+                    return n(e, a), t ? e.__proto__ = a : r(e, a), e
+                }
+            }({}, !1) : void 0),
+            check: n
+        }
+    }, function(e, t, a) {
+        var r = a(186),
+            i = a(189);
+        e.exports = function(e, t) {
+            if ("function" != typeof t && null !== t) throw new TypeError("Super expression must either be null or a function");
+            e.prototype = r(t && t.prototype, {
+                constructor: {
+                    value: e,
+                    writable: !0,
+                    configurable: !0
+                }
+            }), t && i(e, t)
+        }
+    }, function(e, t, a) {
+        e.exports = a(187)
+    }, function(e, t, a) {
+        a(188);
+        var r = a(0).Object;
+        e.exports = function(e, t) {
+            return r.create(e, t)
+        }
+    }, function(e, t, a) {
+        var r = a(2);
+        r(r.S, "Object", {
+            create: a(42)
+        })
+    }, function(e, t, a) {
+        var r = a(104);
+
+        function i(t, a) {
+            return e.exports = i = r || function(e, t) {
+                return e.__proto__ = t, e
+            }, i(t, a)
+        }
+        e.exports = i
     }, function(e, t, a) {
         (function(e) {
             ! function(a, r) {
@@ -6474,7 +7001,7 @@
                     return i
                 }) : (void 0 !== e && e.exports && (t = e.exports = i), t.PubSub = i, e.exports = t = i)
             }("object" == typeof window && window || this)
-        }).call(this, a(174)(e))
+        }).call(this, a(191)(e))
     }, function(e, t) {
         e.exports = function(e) {
             return e.webpackPolyfill || (e.deprecate = function() {}, e.paths = [], e.children || (e.children = []), Object.defineProperty(e, "loaded", {
@@ -6490,188 +7017,8 @@
             }), e.webpackPolyfill = 1), e
         }
     }, function(e, t, a) {
-        "use strict";
-        var r = a(1);
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.AudioInit = t.VideoInit = t.SharingInit = void 0;
-        var i = r(a(176)),
-            n = r(a(178)),
-            o = r(a(185)),
-            s = r(a(10)),
-            u = r(a(25)),
-            d = r(a(26)),
-            c = a(27),
-            l = (0, r(a(19)).default)("sdk.init"),
-            h = function() {
-                function e() {
-                    var t = this,
-                        a = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : "";
-                    (0, u.default)(this, e), this.name = a, this.handler = null, this.wasm = null, this.socket = null, this.defered = new c.Deferred, this.initSuccessPromise = this.defered.promise, this.wasmDefered = new c.Deferred, this.wasmSuccessPromise = this.wasmDefered.promise, this.handlerDefered = new c.Deferred, this.handlerSuccessPromise = this.handlerDefered.promise, this.socketDefered = new c.Deferred, this.socketSuccessPromise = this.socketDefered.promise, s.default.all([this.wasmSuccessPromise, this.handlerSuccessPromise, this.socketSuccessPromise]).then(function(e) {
-                        var a = !e.some(function(e) {
-                            return !1 === e
-                        });
-                        t.defered.resolve(a), a || l.error(t.name, {
-                            handler: t.handler,
-                            wasm: t.wasm,
-                            socket: t.socket
-                        })
-                    })
-                }
-                return (0, d.default)(e, [{
-                    key: "setHanderSuccess",
-                    value: function() {
-                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
-                        this.handler = e, this.handlerDefered.resolve(e)
-                    }
-                }, {
-                    key: "setWasmSuccess",
-                    value: function() {
-                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
-                        this.wasm = e, this.wasmDefered.resolve(e)
-                    }
-                }, {
-                    key: "setSocketSuccess",
-                    value: function() {
-                        var e = !(arguments.length > 0 && void 0 !== arguments[0]) || arguments[0];
-                        this.socket = e, this.socketDefered.resolve(e)
-                    }
-                }, {
-                    key: "checkInitSuccess",
-                    value: function() {
-                        var e = this.handler && this.wasm && this.socket;
-                        return e && this.defered.resolve(!0), e
-                    }
-                }, {
-                    key: "isSocketInitSuccess",
-                    value: function() {
-                        return this.socket
-                    }
-                }, {
-                    key: "waitforInitSuccess",
-                    value: function() {
-                        return this.initSuccessPromise
-                    }
-                }]), e
-            }(),
-            f = function(e) {
-                function t(e) {
-                    return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
-                }
-                return (0, o.default)(t, e), t
-            }(h);
-        t.SharingInit = f;
-        var _ = function(e) {
-            function t(e) {
-                return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
-            }
-            return (0, o.default)(t, e), t
-        }(h);
-        t.VideoInit = _;
-        var p = function(e) {
-            function t(e) {
-                return (0, u.default)(this, t), (0, i.default)(this, (0, n.default)(t).call(this, e))
-            }
-            return (0, o.default)(t, e), t
-        }(h);
-        t.AudioInit = p
-    }, function(e, t, a) {
-        var r = a(47),
-            i = a(177);
-        e.exports = function(e, t) {
-            return !t || "object" !== r(t) && "function" != typeof t ? i(e) : t
-        }
-    }, function(e, t) {
-        e.exports = function(e) {
-            if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-            return e
-        }
-    }, function(e, t, a) {
-        var r = a(179),
-            i = a(100);
-
-        function n(t) {
-            return e.exports = n = i ? r : function(e) {
-                return e.__proto__ || r(e)
-            }, n(t)
-        }
-        e.exports = n
-    }, function(e, t, a) {
-        e.exports = a(180)
-    }, function(e, t, a) {
-        a(181), e.exports = a(0).Object.getPrototypeOf
-    }, function(e, t, a) {
-        var r = a(23),
-            i = a(83);
-        a(56)("getPrototypeOf", function() {
-            return function(e) {
-                return i(r(e))
-            }
-        })
-    }, function(e, t, a) {
-        a(183), e.exports = a(0).Object.setPrototypeOf
-    }, function(e, t, a) {
-        var r = a(2);
-        r(r.S, "Object", {
-            setPrototypeOf: a(184).set
-        })
-    }, function(e, t, a) {
-        var r = a(5),
-            i = a(8),
-            n = function(e, t) {
-                if (i(e), !r(t) && null !== t) throw TypeError(t + ": can't set as prototype!")
-            };
-        e.exports = {
-            set: Object.setPrototypeOf || ("__proto__" in {} ? function(e, t, r) {
-                try {
-                    (r = a(9)(Function.call, a(53).f(Object.prototype, "__proto__").set, 2))(e, []), t = !(e instanceof Array)
-                } catch (e) {
-                    t = !0
-                }
-                return function(e, a) {
-                    return n(e, a), t ? e.__proto__ = a : r(e, a), e
-                }
-            }({}, !1) : void 0),
-            check: n
-        }
-    }, function(e, t, a) {
-        var r = a(186),
-            i = a(189);
-        e.exports = function(e, t) {
-            if ("function" != typeof t && null !== t) throw new TypeError("Super expression must either be null or a function");
-            e.prototype = r(t && t.prototype, {
-                constructor: {
-                    value: e,
-                    writable: !0,
-                    configurable: !0
-                }
-            }), t && i(e, t)
-        }
-    }, function(e, t, a) {
-        e.exports = a(187)
-    }, function(e, t, a) {
-        a(188);
-        var r = a(0).Object;
-        e.exports = function(e, t) {
-            return r.create(e, t)
-        }
-    }, function(e, t, a) {
-        var r = a(2);
-        r(r.S, "Object", {
-            create: a(41)
-        })
-    }, function(e, t, a) {
-        var r = a(100);
-
-        function i(t, a) {
-            return e.exports = i = r || function(e, t) {
-                return e.__proto__ = t, e
-            }, i(t, a)
-        }
-        e.exports = i
-    }, function(e, t, a) {
         var r = a(39),
-            i = a(46),
+            i = a(48),
             n = "[object AsyncFunction]",
             o = "[object Function]",
             s = "[object GeneratorFunction]",
@@ -6685,9 +7032,9 @@
         (function(t) {
             var a = "object" == typeof t && t && t.Object === Object && t;
             e.exports = a
-        }).call(this, a(103))
+        }).call(this, a(107))
     }, function(e, t, a) {
-        var r = a(101),
+        var r = a(105),
             i = Object.prototype,
             n = i.hasOwnProperty,
             o = i.toString,
@@ -6710,25 +7057,25 @@
     }, function(e, t, a) {
         "use strict";
         (function(e) {
-            var r = a(14),
+            var r = a(15),
                 i = a(1);
             Object.defineProperty(t, "__esModule", {
                 value: !0
             }), t.default = void 0;
-            var n, o, s, u, d, c = i(a(76)),
-                l = i(a(36)),
-                h = i(a(38)),
-                f = i(a(12)),
-                _ = i(a(13)),
-                p = i(a(10)),
-                E = i(a(104)),
-                S = i(a(19)),
-                A = i(a(48)),
-                v = r(a(18)),
-                m = i(a(105)),
-                g = i(a(200)),
-                C = i(a(27)),
-                I = a(37),
+            var n, o, s, u, d, c = i(a(78)),
+                l = i(a(27)),
+                h = i(a(26)),
+                f = i(a(13)),
+                _ = i(a(14)),
+                p = i(a(11)),
+                E = i(a(108)),
+                S = i(a(22)),
+                A = i(a(51)),
+                v = r(a(21)),
+                m = i(a(109)),
+                g = i(a(202)),
+                C = i(a(29)),
+                I = a(38),
                 R = (0, S.default)("sdk.remoteControl"),
                 O = 0,
                 D = 0,
@@ -6737,9 +7084,9 @@
                 M = 84,
                 b = 85,
                 N = 87,
-                P = 88;
+                k = 88;
 
-            function k(e) {
+            function P(e) {
                 var t = this;
                 this.dom = e.dom, this.socketURL = e.socketURL, this.meetingID = e.meetingID, this.condID = e.condID, this.blobSocket = null;
                 var a = this._keyMouseEventHandler.bind(this);
@@ -6775,7 +7122,7 @@
                     y2video: 0
                 }, this.isControllerNow = !0, this.remoteOS = I.OS_ENUM.UNKNOWN, this.localOS = this.getLocalOS(), this._blockedCopyKeyboardList = []
             }
-            k.prototype = {
+            P.prototype = {
                 start: function() {
                     var e = this;
                     return new p.default(function() {
@@ -7406,7 +7753,7 @@
                                         case 0:
                                             return r = a.data, t.next = 3, C.default.readBlobAsBuffer(r, r.size);
                                         case 3:
-                                            if (i = t.sent, n = new Int8Array(i), (o = n[0]) !== P) {
+                                            if (i = t.sent, n = new Int8Array(i), (o = n[0]) !== k || !e.isControllerNow) {
                                                 t.next = 14;
                                                 break
                                             }
@@ -7457,9 +7804,9 @@
                     void 0 !== e && (this.remoteOS = e)
                 }
             };
-            var w = k;
+            var w = P;
             t.default = w
-        }).call(this, a(103))
+        }).call(this, a(107))
     }, function(e, t, a) {
         var r = a(0),
             i = r.JSON || (r.JSON = {
@@ -7469,9 +7816,9 @@
             return i.stringify.apply(i, arguments)
         }
     }, function(e, t, a) {
-        var r = a(46),
-            i = a(197),
-            n = a(198),
+        var r = a(48),
+            i = a(199),
+            n = a(200),
             o = "Expected a function",
             s = Math.max,
             u = Math.min;
@@ -7524,13 +7871,13 @@
             }, I
         }
     }, function(e, t, a) {
-        var r = a(102);
+        var r = a(106);
         e.exports = function() {
             return r.Date.now()
         }
     }, function(e, t, a) {
-        var r = a(46),
-            i = a(199),
+        var r = a(48),
+            i = a(201),
             n = NaN,
             o = /^\s+|\s+$/g,
             s = /^[-+]0x[0-9a-f]+$/i,
@@ -7551,7 +7898,7 @@
         }
     }, function(e, t, a) {
         var r = a(39),
-            i = a(50),
+            i = a(52),
             n = "[object Symbol]";
         e.exports = function(e) {
             return "symbol" == typeof e || i(e) && r(e) == n
@@ -7616,76 +7963,581 @@
         }(t)
     }, function(e, t, a) {
         var r = a(39),
-            i = a(50),
+            i = a(52),
             n = "[object Boolean]";
         e.exports = function(e) {
             return !0 === e || !1 === e || i(e) && r(e) == n
         }
     }, function(e, t, a) {
         "use strict";
-
-        function r() {}
+        var r = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
-        }), t.default = void 0, r.prototype.Get_WaterMarkRGBA = function(e, t, a, r) {
-            var i = arguments.length > 4 && void 0 !== arguments[4] ? arguments[4] : .15;
-            if (t && a && r) {
-                i = i || .15;
-                a *= 1, r *= 1;
-                var n = -21 * Math.PI / 180,
-                    o = Math.min(a / Math.cos(n), -r / Math.sin(n));
-                o > 100 && (o -= 50), e.width = a, e.height = r;
-                var s = e.getContext("2d");
-                s.clearRect(0, 0, e.width, e.height), s.translate(e.width / 2, e.height / 2), s.textBaseline = "middle", s.rotate(n), s.lineWidth = 1;
-                var u = o / t.length;
-                s.imageSmoothingEnabled = !0, s.font = u + "px  'Segoe UI'";
-                var d = s.measureText(t);
-                if (1 == t.length) s.fillStyle = "rgba(0, 0, 0, ".concat(i, ")"), s.fillText(t, -d.width / 2, d.width / 2), s.fillStyle = "rgba(255, 255, 255, ".concat(i, ")"), s.fillText(t, -d.width / 2 + 1, d.width / 2 + 1);
-                else {
-                    for (u = 2, s.font = u + "px  'Segoe UI'", d = s.measureText(t); d.width < o - 2 * s.measureText(t[0]).width;) u += 1, s.font = u + "px  'Segoe UI'", d = s.measureText(t);
-                    s.fillStyle = "rgba(0, 0, 0, ".concat(i, ")"), s.fillText(t, -o / 2 + Math.abs(o / 2 - d.width / 2), s.measureText(t[0]).width / 2), s.fillStyle = "rgba(255, 255, 255, ".concat(i, ")"), s.fillText(t, -o / 2 + Math.abs(o / 2 - d.width / 2) + 1, s.measureText(t[0]).width / 2 + 1)
+        }), t.globaltracing_error = l, t.add_monitor = h, t.add_audio_monitor_log = function(e) {
+            postMessage({
+                status: c.AUDIO_MONITOR_LOG,
+                data: e
+            })
+        }, t.multiview_webgl_monitor = function(e) {
+            var t = arguments.length > 1 && void 0 !== arguments[1] && arguments[1];
+            postMessage({
+                status: c.MULTIVIEW_WEBGL_CONTEXT_LOST,
+                canvasId: e,
+                replaceCanvas: t
+            })
+        }, t.create_webgl_context_failed_monitor = function(e) {
+            postMessage({
+                status: c.WEBGL_CONTEXT_CREATE_FAILED,
+                canvasId: e
+            })
+        }, t.instantiateCachedURL = function e(t, a, r, i, n, o, s) {
+            var u;
+            var l;
+            var p;
+            var E;
+            if (n) p = o, E = s;
+            else if (u = self.wasmSuccessEvent, l = self.wasmFailEvent, p = self.databaseName, E = self.databaseDataType, f(a).includes("audio")) {
+                var S = {};
+                S.databaseName = p, S.databaseDataType = E, S.dbVersion = t, S.url = a, postMessage({
+                    status: "AUDIO_WASM_INFO",
+                    data: S
+                })
+            }
+
+            function A(e, t) {
+                return function(e) {
+                    var t = self;
+                    return new d.default(function(a, r) {
+                        t.addEventListener("message", function(e) {
+                            var t = e.data;
+                            "DOWNLOAD_WASM_FROM_MAIN_THREAD_OK" === t.command && (h("DE"), a(t.data)), "DOWNLOAD_WASM_FROM_MAIN_THREAD_FAILED" === t.command && r()
+                        }), h("DS"), postMessage({
+                            status: c.DOWNLOAD_WASM_FROM_MAIN_THREAD,
+                            url: e
+                        })
+                    })
+                }(e)
+            }
+
+            function v(e) {
+                return new d.default(function(a, o) {
+                    try {
+                        if (indexedDB) {
+                            var s, u = void 0 === IDBTransaction.READ_WRITE ? "readwrite" : IDBTransaction.READ_WRITE,
+                                d = indexedDB.open(p, t);
+                            d.onerror = function(t) {
+                                var i = indexedDB.deleteDatabase(p);
+                                i.onerror = function(e) {
+                                    console.log("Error deleting database")
+                                }, i.onsuccess = function(e) {
+                                    console.log("Database deleted successfully")
+                                }, a(!n && A(e, r).then(function(e) {
+                                    h("CS");
+                                    var t = WebAssembly.instantiate(e, r);
+                                    return h("CE"), t
+                                }))
+                            }, d.onsuccess = function(t) {
+                                if (!(s = t.target.result).objectStoreNames.contains("file")) return n ? void a(!1) : void a(A(e, r).then(function(e) {
+                                    h("CS");
+                                    var t = WebAssembly.instantiate(e, r);
+                                    h("CE");
+                                    try {
+                                        s.objectStoreNames.contains("file") || indexedDB.deleteDatabase(p)
+                                    } catch (e) {}
+                                    return t
+                                }));
+                                var o = s.transaction(["file"], u).objectStore("file"),
+                                    d = o.get(E);
+                                d.onsuccess = function(t) {
+                                    if (d.result && !i) {
+                                        var o = t.target.result;
+                                        if (n) return a(o);
+                                        h("CS");
+                                        var c = WebAssembly.instantiate(o, r);
+                                        return h("CE"), a(c)
+                                    }
+                                    a(!n && A(e, r).then(function(e) {
+                                        s.transaction(["file"], u).objectStore("file").put(e, E), h("CS");
+                                        var t = WebAssembly.instantiate(e, r);
+                                        return h("CE"), t
+                                    }))
+                                }, d.onerror = function(t) {
+                                    a(!n && A(e, r).then(function(e) {
+                                        h("CS");
+                                        var t = WebAssembly.instantiate(e, r);
+                                        return h("CE"), t
+                                    }))
+                                }
+                            }, d.onupgradeneeded = function(e) {
+                                ! function(e) {
+                                    e.objectStoreNames.contains("file") && e.deleteObjectStore("file");
+                                    e.createObjectStore("file")
+                                }(e.target.result)
+                            }
+                        } else {
+                            if (n) return void a(!1);
+                            a(A(e, r).then(function(e) {
+                                h("CS");
+                                var t = WebAssembly.instantiate(e, r);
+                                return h("CE"), t
+                            }))
+                        }
+                    } catch (t) {
+                        if (n) return void a(!1);
+                        a(A(e, r).then(function(e) {
+                            h("CS");
+                            var t = WebAssembly.instantiate(e, r);
+                            return h("CE"), t
+                        }))
+                    }
+                })
+            }
+
+            function m(e) {
+                ! function(e, t) {
+                    var a = e.exports;
+                    Module.asm = a, wasmTable = Module.asm.__indirect_function_table, wasmModule = t, ENVIRONMENT_IS_PTHREAD || removeRunDependency("wasm-instantiate")
+                }(e.instance, e.module)
+            }
+            if (n) return v(a);
+            return v(a).then(function(e) {
+                var t = f(a) || "";
+                _ = 0, t.includes("video.mt") ? m(e) : t.includes("video") ? function(e, t) {
+                    var a = e.exports;
+                    Module.asm = a, wasmMemory = Module.asm.memory, updateGlobalBufferAndViews(wasmMemory.buffer), wasmTable = Module.asm.__indirect_function_table, removeRunDependency("wasm-instantiate")
+                }(e.instance) : function(e, t) {
+                    var a = e.exports;
+                    Module.asm = a, wasmTable = Module.asm.__indirect_function_table, removeRunDependency("wasm-instantiate")
+                }(e.instance), self.Fetch_WASM_OK = !0, postMessage({
+                    status: u
+                })
+            }).catch(function(i) {
+                console.log(i), i && i instanceof WebAssembly.CompileError && _ < 3 ? (_++, e(t, a, r, !0)) : postMessage({
+                    status: l
+                })
+            })
+        }, t.str2uint8s = function(e) {
+            if (!e) return null;
+            for (var t = new Uint8Array(e.length), a = 0; a < e.length; a++) t[a] = e.charCodeAt(a);
+            return t
+        }, t.Deferred = p, t.observeVideoQuality = function(e, t) {
+            var a = e.width,
+                r = e.height,
+                i = e.ssrc >> 10 << 10,
+                n = g.reduce(function(e, t) {
+                    return Math.abs(e - r) > Math.abs(t - r) ? t : e
+                }, g[0]),
+                o = g.findIndex(function(e) {
+                    return e === n
+                });
+            if (!m.get(i) || m.get(i).quality !== o) {
+                var s = {
+                    width: a,
+                    height: r,
+                    ssrc: i,
+                    quality: o
+                };
+                m.set(i, s), t ? t(s) : postMessage({
+                    status: c.CURRENT_DECODE_VIDEO_QUALITY,
+                    data: s
+                })
+            }
+            C.updateSSRCInfo(i, Date.now())
+        }, t.WebTransportUtil = t.YuvWrap = t.SharedBufferList = void 0;
+        var i = r(a(28)),
+            n = r(a(13)),
+            o = r(a(14)),
+            s = r(a(16)),
+            u = r(a(17)),
+            d = r(a(11)),
+            c = a(50);
+
+        function l(e) {
+            postMessage({
+                status: c.GLOBAL_TRACING_LOG,
+                data: e
+            })
+        }
+
+        function h(e) {
+            postMessage({
+                status: c.WCL_TROUBLESHOOTING_INFO,
+                data: e
+            })
+        }
+
+        function f(e) {
+            return e.split("/").pop().split("?")[0].split("#")[0]
+        }
+        var _ = 0;
+
+        function p() {
+            var e = this;
+            this.promise = new d.default(function(t, a) {
+                e.reject = a, e.resolve = t
+            })
+        }
+        var E = function() {
+            function e() {
+                var t = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : 10,
+                    a = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : 15e5;
+                (0, s.default)(this, e), this.uint8Map = {}, this.availableIndex = [], this.capacity = t, this.bytesPerElement = a, this.avaiableIndexMap = {}, this.deferedList = [];
+                for (var r = 0; r < t; r++) this.uint8Map[r] = new Uint8Array(a), this.availableIndex.push(r), this.avaiableIndexMap[r] = !0
+            }
+            return (0, u.default)(e, [{
+                key: "increaseBufferSize",
+                value: function(e) {
+                    var t = this.bytesPerElement + e;
+                    this.bytesPerElement = t;
+                    for (var a = 0; a < this.capacity; a++) {
+                        var r = this.uint8Map[a],
+                            i = new Uint8Array(t);
+                        i.set(r, 0), this.uint8Map[a] = i
+                    }
                 }
-                var c = s.getImageData(0, 0, s.canvas.width, s.canvas.height),
-                    l = new Uint8Array(c.data.buffer);
-                return s.rotate(-n), s.translate(-e.width / 2, -e.height / 2), l
+            }, {
+                key: "getCapacity",
+                value: function() {
+                    return this.capacity
+                }
+            }, {
+                key: "get",
+                value: function() {
+                    var e = this;
+                    if (this.availableIndex.length > 0) {
+                        var t = this.availableIndex.shift();
+                        return this.avaiableIndexMap[t] = !1, new d.default(function(a, r) {
+                            a({
+                                index: t,
+                                uint8s: e.uint8Map[t]
+                            })
+                        })
+                    }
+                    var a = new p;
+                    return this.deferedList.push(a), a.promise
+                }
+            }, {
+                key: "getSync",
+                value: function() {
+                    if (this.availableIndex.length > 0) {
+                        var e = this.availableIndex.shift();
+                        return this.avaiableIndexMap[e] = !1, {
+                            index: e,
+                            uint8s: this.uint8Map[e]
+                        }
+                    }
+                    return null
+                }
+            }, {
+                key: "recycle",
+                value: function(e) {
+                    !0 !== this.avaiableIndexMap[e] && (this.avaiableIndexMap[e] = !0, this.availableIndex.push(e), this.deferedList.length > 0 && this.deferedList.shift().resolve(this.get()))
+                }
+            }]), e
+        }();
+        t.SharedBufferList = E;
+        var S = function() {
+            function e(t) {
+                (0, s.default)(this, e), this.sharedBufferList = t
             }
-        }, r.prototype.Get_Repeated_WaterMarkRGBA = function(e, t, a, r) {
-            var i = arguments.length > 4 && void 0 !== arguments[4] ? arguments[4] : .15;
-            if (t && a && r) {
-                i = i || .15;
-                a *= 1, r *= 1, e.width = a, e.height = r;
-                var n = e.getContext("2d");
-                n.clearRect(0, 0, e.width, e.height), n.translate(a / 2, r / 2), n.rotate(-21 * Math.PI / 180), n.imageSmoothingEnabled = !0;
-                n.font = "".concat(32, "px 'Segoe UI'"), n.textBaseline = "top";
-                var o = n.measureText(t),
-                    s = .37 * o.width,
-                    u = 0,
-                    d = -r;
-                do {
-                    var c = u % 2 == 0 ? s - a : -a;
-                    do {
-                        n.fillStyle = "rgba(0, 0, 0, ".concat(i, ")"), n.fillText(t, c, d), n.fillStyle = "rgba(255, 255, 255, ".concat(i, ")"), n.fillText(t, c + 1, d + 1), c += o.width + s
-                    } while (c < a);
-                    d += 32 + s, u++
-                } while (d < r);
-                var l = n.getImageData(0, 0, n.canvas.width, n.canvas.height),
-                    h = new Uint8Array(l.data.buffer);
-                return n.rotate(21 * Math.PI / 180), n.translate(-a / 2, -r / 2), h
+            return (0, u.default)(e, [{
+                key: "storeFlexible",
+                value: function(e, t) {
+                    var a = e.byteLength - this.sharedBufferList.bytesPerElement;
+                    if (a > 0) {
+                        var r = Math.floor(.1 * this.sharedBufferList.bytesPerElement),
+                            i = a > r ? a : r;
+                        if (i + this.sharedBufferList.bytesPerElement > t) return d.default.reject("too big, more than maxBytesPerElement");
+                        this.sharedBufferList.increaseBufferSize(i)
+                    }
+                    return this.store(e)
+                }
+            }, {
+                key: "store",
+                value: function(e) {
+                    var t = this;
+                    return this.sharedBufferList.get().then(function(a) {
+                        try {
+                            return t.obj = a, a.uint8s.set(e, 0), t.yuvdata = new Uint8Array(a.uint8s.buffer, 0, e.byteLength), !0
+                        } catch (e) {
+                            throw e
+                        } finally {
+                            t.autoRecycle()
+                        }
+                    })
+                }
+            }, {
+                key: "storeSync",
+                value: function(e) {
+                    var t = this.sharedBufferList.getSync();
+                    return null !== t && (this.obj = t, t.uint8s.set(e, 0), this.yuvdata = new Uint8Array(t.uint8s.buffer, 0, e.byteLength), !0)
+                }
+            }, {
+                key: "autoRecycle",
+                value: function() {
+                    var e = this;
+                    this.autoRecycleInterval = setTimeout(function() {
+                        console.log("autoRecycle", e.obj.index), e.recycle()
+                    }, 5e3)
+                }
+            }, {
+                key: "recycle",
+                value: function() {
+                    try {
+                        this.autoRecycleInterval && clearInterval(this.autoRecycleInterval), this.sharedBufferList.recycle(this.obj.index)
+                    } catch (e) {
+                        l("Error in YuvWrap.recycle: ".concat(e))
+                    }
+                }
+            }]), e
+        }();
+        t.YuvWrap = S;
+        var A = function() {
+            function e(t) {
+                (0, s.default)(this, e), this.params = t, this.label = this.params.label || "", this.successfulConnectedCount = 0, this.connectIndex = 0, this.heartbeat = new Uint8Array([104, 101, 97, 114, 116, 98, 101, 97, 116]), this.transport = null, this.transport_ready = !1, this.isDestroyed = !1
             }
-        };
-        var i = r;
-        t.default = i
+            var t, a, r, i, c;
+            return (0, u.default)(e, [{
+                key: "connect",
+                value: (c = (0, o.default)(n.default.mark(function e() {
+                    return n.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                this.reconnect();
+                            case 1:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this)
+                })), function() {
+                    return c.apply(this, arguments)
+                })
+            }, {
+                key: "reconnect",
+                value: (i = (0, o.default)(n.default.mark(function e() {
+                    var t, a = this;
+                    return n.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                if (!(this.isReconnectNow || this.isTimerExist || this.isDestroyed)) {
+                                    e.next = 2;
+                                    break
+                                }
+                                return e.abrupt("return");
+                            case 2:
+                                this.isReconnectNow = !0, this.isTimerExist = !0, t = Math.pow(2, this.connectIndex) - 1, this.connectIndex += 1, setTimeout((0, o.default)(n.default.mark(function e() {
+                                    var t, r;
+                                    return n.default.wrap(function(e) {
+                                        for (;;) switch (e.prev = e.next) {
+                                            case 0:
+                                                if (!a.isDestroyed) {
+                                                    e.next = 2;
+                                                    break
+                                                }
+                                                return e.abrupt("return");
+                                            case 2:
+                                                return a.isTimerExist = !1, t = a.params.url, r = new WebTransport(t), a.transport = r, r.closed.then(function() {
+                                                    a.transport_ready = !1, a.params.onclose && a.params.onclose(a, a.successfulConnectedCount)
+                                                }).catch(function(e) {
+                                                    a.transport_ready = !1, a.params.onerror && a.params.onerror(e), a.connectIndex < 8 ? a.reconnect() : a.params.onclose && a.params.onclose(a)
+                                                }), e.prev = 7, a.isReconnectNow = !1, e.next = 11, r.ready;
+                                            case 11:
+                                                if (!a.isDestroyed) {
+                                                    e.next = 14;
+                                                    break
+                                                }
+                                                return a.close(), e.abrupt("return");
+                                            case 14:
+                                                return a.transport_ready = !0, a.successfulConnectedCount++, r.datagrams.incomingMaxAge = 3e4, r.datagrams.outgoingMaxAge = 3e4, r.datagrams.incomingHighWaterMark = 1e4, r.datagrams.outgoingHighWaterMark = 1e4, r.datagrams.writable.maxAge = 3e4, r.datagrams.readable.maxAge = 3e4, a.writer = r.datagrams.writable.getWriter(), a.reader = r.datagrams.readable.getReader(), e.next = 26, a.writer.ready;
+                                            case 26:
+                                                a.params.onopen(a), e.next = 34;
+                                                break;
+                                            case 29:
+                                                return e.prev = 29, e.t0 = e.catch(7), a.params.onerror && a.params.onerror(e.t0), a.close(), e.abrupt("return");
+                                            case 34:
+                                                a.startHeartbeat(), a.read();
+                                            case 36:
+                                            case "end":
+                                                return e.stop()
+                                        }
+                                    }, e, this, [
+                                        [7, 29]
+                                    ])
+                                })), 1e3 * t);
+                            case 7:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this)
+                })), function() {
+                    return i.apply(this, arguments)
+                })
+            }, {
+                key: "send",
+                value: function(e) {
+                    this.writer.write(e)
+                }
+            }, {
+                key: "sendAwaitReady",
+                value: (r = (0, o.default)(n.default.mark(function e(t) {
+                    return n.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                return e.next = 2, this.writer.ready;
+                            case 2:
+                                return e.next = 4, this.writer.write(t);
+                            case 4:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this)
+                })), function(e) {
+                    return r.apply(this, arguments)
+                })
+            }, {
+                key: "startHeartbeat",
+                value: (a = (0, o.default)(n.default.mark(function e() {
+                    return n.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                return e.next = 3, this.sleep(3e3);
+                            case 3:
+                                return e.next = 5, this.sendAwaitReady(this.heartbeat);
+                            case 5:
+                                e.next = 0;
+                                break;
+                            case 7:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this)
+                })), function() {
+                    return a.apply(this, arguments)
+                })
+            }, {
+                key: "sleep",
+                value: function(e) {
+                    return new d.default(function(t) {
+                        return setTimeout(t, e)
+                    })
+                }
+            }, {
+                key: "localTime",
+                value: function() {
+                    var e = new Date;
+                    return "local time : " + e.getDate() + "/" + (e.getMonth() + 1) + "/" + e.getFullYear() + " @ " + e.getHours() + ":" + e.getMinutes() + ":" + e.getSeconds() + " "
+                }
+            }, {
+                key: "close",
+                value: function() {
+                    this.transport_ready = !1, this.transport && this.transport.close()
+                }
+            }, {
+                key: "forceClose",
+                value: function() {
+                    this.isDestroyed = !0, this.close()
+                }
+            }, {
+                key: "read",
+                value: (t = (0, o.default)(n.default.mark(function e() {
+                    var t, a, r;
+                    return n.default.wrap(function(e) {
+                        for (;;) switch (e.prev = e.next) {
+                            case 0:
+                                t = this.reader;
+                            case 1:
+                                return e.next = 4, t.read();
+                            case 4:
+                                if (a = e.sent, r = a.value, !a.done) {
+                                    e.next = 9;
+                                    break
+                                }
+                                return e.abrupt("break", 12);
+                            case 9:
+                                this.params.onmessage(r), e.next = 1;
+                                break;
+                            case 12:
+                            case "end":
+                                return e.stop()
+                        }
+                    }, e, this)
+                })), function() {
+                    return t.apply(this, arguments)
+                })
+            }]), e
+        }();
+        t.WebTransportUtil = A;
+        var v = function() {
+                function e() {
+                    (0, s.default)(this, e), this.ssrcInfoMap = new i.default, this.timer = null
+                }
+                return (0, u.default)(e, [{
+                    key: "updateSSRCInfo",
+                    value: function(e, t) {
+                        this.ssrcInfoMap.has(e) || this.ssrcInfoMap.set(e, {
+                            timeList: [],
+                            lastTime: 0,
+                            fps: 0
+                        }), this._calculateFPS(e, t), this._removeZeroFPS(), this._checkIfNewFrameComing()
+                    }
+                }, {
+                    key: "_calculateFPS",
+                    value: function(e, t) {
+                        var a = this.ssrcInfoMap.get(e);
+                        if (a.timeList.push(t), a.lastTime = t, a.timeList.length > 2) {
+                            var r = a.timeList[0],
+                                i = a.timeList[a.timeList.length - 1];
+                            if (i - r >= 1e3) {
+                                var n = Math.floor(1e3 / ((i - r) / (a.timeList.length - 1)));
+                                a.fps !== n && (this._notifyFPS(e, n), a.fps = n), a.timeList = []
+                            }
+                        }
+                        a.timeList.length > 30 && (a.timeList = a.timeList.slice(a.timeList.length - 30))
+                    }
+                }, {
+                    key: "_removeZeroFPS",
+                    value: function() {
+                        var e = this;
+                        this.ssrcInfoMap.forEach(function(t, a) {
+                            var r = e.ssrcInfoMap.get(a);
+                            r && Date.now() - r.lastTime > 2e3 && (e.ssrcInfoMap.delete(a), e._notifyFPS(a, 0))
+                        })
+                    }
+                }, {
+                    key: "_notifyFPS",
+                    value: function(e, t) {
+                        postMessage({
+                            status: c.CURRENT_DECODE_VIDEO_FPS,
+                            data: {
+                                ssrc: e,
+                                fps: t
+                            }
+                        })
+                    }
+                }, {
+                    key: "_checkIfNewFrameComing",
+                    value: function() {
+                        var e = this;
+                        this.timer && (clearTimeout(this.timer), this.timer = null), this.timer = setTimeout(function() {
+                            e._removeZeroFPS(), e.timer = null
+                        }, 2500)
+                    }
+                }]), e
+            }(),
+            m = new i.default,
+            g = [90, 180, 360, 720],
+            C = new v
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var n = i(a(204)),
-            o = i(a(38)),
-            s = i(a(58)),
-            u = r(a(106));
+        var n = i(a(206)),
+            o = i(a(26)),
+            s = i(a(60)),
+            u = r(a(50));
 
         function d(e, t, a, r, i, n) {
             if (this.canvasElement = e, this.contextOptions = r, this.glInitSucceed = 0, this.textureindex = t || 0, this.texturestride = this.textureindex ? 3 : n ? 4 : 6, this.initmask = n || !1, d.prototype.ROTATION_CLOCK0 = 0, d.prototype.ROTATION_CLOCK90 = 1, d.prototype.ROTATION_CLOCK180 = 2, d.prototype.ROTATION_CLOCK270 = 3, i ? this.contextGL = i.contextgl : this.initContextGL(), this.contextGL) {
@@ -8058,7 +8910,7 @@
         }, d.prototype.IsSetWaterMark = function() {
             return this.hasWaterMark
         }, d.prototype.SetWaterMarkFlag = function(e) {
-            this.hasWaterMark = e, e || (this.SetWatermarkRepeated(!1), this.SetWatermarkOpacity())
+            this.hasWaterMark = e, e || (this.SetWatermarkRepeated(!1), this.SetWatermarkOpacity(), this.SetWatermarkPosition(16))
         }, d.prototype.setUniformFlag = function(e, t, a) {
             var r = this.contextGL;
             r && (r.uniform1i(this.onlyRGBARef, e), r.uniform1i(this.cursorFlagRef, t), e || r.uniform1i(this.yuvmodeRef, a))
@@ -8074,6 +8926,10 @@
             this.watermarkOpacity = e || .15
         }, d.prototype.GetWatermarkOpacity = function() {
             return this.watermarkOpacity
+        }, d.prototype.SetWatermarkPosition = function(e) {
+            this.watermarkPosition = e || 16
+        }, d.prototype.GetWatermarkPosition = function() {
+            return this.watermarkPosition
         }, d.prototype.SetMultiView = function(e) {
             return this.isMultiView = e
         }, d.prototype.GetRepeatedWatermarkUniformValue = function() {
@@ -8099,600 +8955,54 @@
         var c = d;
         t.default = c
     }, function(e, t, a) {
-        e.exports = a(214)
+        e.exports = a(215)
     }, function(e, t, a) {
         "use strict";
-        var r = a(1);
-        Object.defineProperty(t, "__esModule", {
-            value: !0
-        }), t.add_monitor = l, t.add_audio_monitor_log = function(e) {
-            postMessage({
-                status: c.AUDIO_MONITOR_LOG,
-                data: e
-            })
-        }, t.multiview_webgl_monitor = function(e) {
-            var t = arguments.length > 1 && void 0 !== arguments[1] && arguments[1];
-            postMessage({
-                status: c.MULTIVIEW_WEBGL_CONTEXT_LOST,
-                canvasId: e,
-                replaceCanvas: t
-            })
-        }, t.create_webgl_context_failed_monitor = function(e) {
-            postMessage({
-                status: c.WEBGL_CONTEXT_CREATE_FAILED,
-                canvasId: e
-            })
-        }, t.instantiateCachedURL = function e(t, a, r, i) {
-            var n = self.wasmSuccessEvent;
-            var o = self.wasmFailEvent;
-            var s = self.databaseName;
-            var u = self.databaseDataType;
-
-            function f(e, t) {
-                return function(e) {
-                    var t = self;
-                    return new d.default(function(a, r) {
-                        t.addEventListener("message", function(e) {
-                            var t = e.data;
-                            "DOWNLOAD_WASM_FROM_MAIN_THREAD_OK" === t.command && (l("DE"), a(t.data)), "DOWNLOAD_WASM_FROM_MAIN_THREAD_FAILED" === t.command && r()
-                        }), l("DS"), postMessage({
-                            status: c.DOWNLOAD_WASM_FROM_MAIN_THREAD,
-                            url: e
-                        })
-                    })
-                }(e)
-            }
-
-            function _(e) {
-                ! function(e, t) {
-                    var a = e.exports;
-                    Module.asm = a, wasmTable = Module.asm.__indirect_function_table, wasmModule = t, ENVIRONMENT_IS_PTHREAD || removeRunDependency("wasm-instantiate")
-                }(e.instance, e.module)
-            }
-            return function(e) {
-                return new d.default(function(a, n) {
-                    try {
-                        if (indexedDB) {
-                            var o, d = void 0 === IDBTransaction.READ_WRITE ? "readwrite" : IDBTransaction.READ_WRITE,
-                                c = indexedDB.open(s, t);
-                            c.onerror = function(t) {
-                                var i = indexedDB.deleteDatabase(s);
-                                i.onerror = function(e) {
-                                    console.log("Error deleting database")
-                                }, i.onsuccess = function(e) {
-                                    console.log("Database deleted successfully")
-                                }, a(f(e, r).then(function(e) {
-                                    l("CS");
-                                    var t = WebAssembly.instantiate(e, r);
-                                    return l("CE"), t
-                                }))
-                            }, c.onsuccess = function(t) {
-                                if ((o = t.target.result).objectStoreNames.contains("file")) {
-                                    var n = o.transaction(["file"], d).objectStore("file"),
-                                        c = n.get(u);
-                                    c.onsuccess = function(t) {
-                                        if (c.result && !i) {
-                                            var n = t.target.result;
-                                            l("CS");
-                                            var s = WebAssembly.instantiate(n, r);
-                                            return l("CE"), a(s)
-                                        }
-                                        a(f(e, r).then(function(e) {
-                                            o.transaction(["file"], d).objectStore("file").put(e, u), l("CS");
-                                            var t = WebAssembly.instantiate(e, r);
-                                            return l("CE"), t
-                                        }))
-                                    }, c.onerror = function(t) {
-                                        a(f(e, r).then(function(e) {
-                                            l("CS");
-                                            var t = WebAssembly.instantiate(e, r);
-                                            return l("CE"), t
-                                        }))
-                                    }
-                                } else a(f(e, r).then(function(e) {
-                                    l("CS");
-                                    var t = WebAssembly.instantiate(e, r);
-                                    l("CE");
-                                    try {
-                                        o.objectStoreNames.contains("file") || indexedDB.deleteDatabase(s)
-                                    } catch (e) {}
-                                    return t
-                                }))
-                            }, c.onupgradeneeded = function(e) {
-                                ! function(e) {
-                                    e.objectStoreNames.contains("file") && e.deleteObjectStore("file");
-                                    e.createObjectStore("file")
-                                }(e.target.result)
-                            }
-                        } else a(f(e, r).then(function(e) {
-                            l("CS");
-                            var t = WebAssembly.instantiate(e, r);
-                            return l("CE"), t
-                        }))
-                    } catch (t) {
-                        a(f(e, r).then(function(e) {
-                            l("CS");
-                            var t = WebAssembly.instantiate(e, r);
-                            return l("CE"), t
-                        }))
-                    }
-                })
-            }(a).then(function(e) {
-                var t = function(e) {
-                    return e.split("/").pop().split("?")[0].split("#")[0]
-                }(a) || "";
-                h = 0, t.includes("video.mt") ? _(e) : t.includes("video") ? function(e, t) {
-                    var a = e.exports;
-                    Module.asm = a, wasmMemory = Module.asm.memory, updateGlobalBufferAndViews(wasmMemory.buffer), wasmTable = Module.asm.__indirect_function_table, removeRunDependency("wasm-instantiate")
-                }(e.instance) : function(e, t) {
-                    var a = e.exports;
-                    Module.asm = a, wasmTable = Module.asm.__indirect_function_table, removeRunDependency("wasm-instantiate")
-                }(e.instance), self.Fetch_WASM_OK = !0, postMessage({
-                    status: n
-                })
-            }).catch(function(i) {
-                console.log(i), i && i instanceof WebAssembly.CompileError && h < 3 ? (h++, e(t, a, r, !0)) : postMessage({
-                    status: o
-                })
-            })
-        }, t.str2uint8s = function(e) {
-            if (!e) return null;
-            for (var t = new Uint8Array(e.length), a = 0; a < e.length; a++) t[a] = e.charCodeAt(a);
-            return t
-        }, t.Deferred = f, t.observeVideoQuality = function(e, t) {
-            var a = e.width,
-                r = e.height,
-                i = e.ssrc >> 10 << 10,
-                n = v.reduce(function(e, t) {
-                    return Math.abs(e - r) > Math.abs(t - r) ? t : e
-                }, v[0]),
-                o = v.findIndex(function(e) {
-                    return e === n
-                });
-            if (!A.get(i) || A.get(i).quality !== o) {
-                var s = {
-                    width: a,
-                    height: r,
-                    ssrc: i,
-                    quality: o
-                };
-                A.set(i, s), t ? t(s) : postMessage({
-                    status: c.CURRENT_DECODE_VIDEO_QUALITY,
-                    data: s
-                })
-            }
-            m.updateSSRCInfo(i, Date.now())
-        }, t.WebTransportUtil = t.YuvWrap = t.SharedBufferList = void 0;
-        var i = r(a(24)),
-            n = r(a(12)),
-            o = r(a(13)),
-            s = r(a(25)),
-            u = r(a(26)),
-            d = r(a(10)),
-            c = a(106);
-
-        function l(e) {
-            postMessage({
-                status: c.WCL_TROUBLESHOOTING_INFO,
-                data: e
-            })
-        }
-        var h = 0;
-
-        function f() {
-            var e = this;
-            this.promise = new d.default(function(t, a) {
-                e.reject = a, e.resolve = t
-            })
-        }
-        var _ = function() {
-            function e() {
-                var t = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : 10,
-                    a = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : 15e5;
-                (0, s.default)(this, e), this.uint8Map = {}, this.availableIndex = [], this.capacity = t, this.bytesPerElement = a, this.avaiableIndexMap = {}, this.deferedList = [];
-                for (var r = 0; r < t; r++) this.uint8Map[r] = new Uint8Array(a), this.availableIndex.push(r), this.avaiableIndexMap[r] = !0
-            }
-            return (0, u.default)(e, [{
-                key: "increaseBufferSize",
-                value: function(e) {
-                    var t = this.bytesPerElement + e;
-                    this.bytesPerElement = t;
-                    for (var a = 0; a < this.capacity; a++) {
-                        var r = this.uint8Map[a],
-                            i = new Uint8Array(t);
-                        i.set(r, 0), this.uint8Map[a] = i
-                    }
-                }
-            }, {
-                key: "getCapacity",
-                value: function() {
-                    return this.capacity
-                }
-            }, {
-                key: "get",
-                value: function() {
-                    var e = this;
-                    if (this.availableIndex.length > 0) {
-                        var t = this.availableIndex.shift();
-                        return this.avaiableIndexMap[t] = !1, new d.default(function(a, r) {
-                            a({
-                                index: t,
-                                uint8s: e.uint8Map[t]
-                            })
-                        })
-                    }
-                    var a = new f;
-                    return this.deferedList.push(a), a.promise
-                }
-            }, {
-                key: "getSync",
-                value: function() {
-                    if (this.availableIndex.length > 0) {
-                        var e = this.availableIndex.shift();
-                        return this.avaiableIndexMap[e] = !1, {
-                            index: e,
-                            uint8s: this.uint8Map[e]
-                        }
-                    }
-                    return null
-                }
-            }, {
-                key: "recycle",
-                value: function(e) {
-                    !0 !== this.avaiableIndexMap[e] && (this.avaiableIndexMap[e] = !0, this.availableIndex.push(e), this.deferedList.length > 0 && this.deferedList.shift().resolve(this.get()))
-                }
-            }]), e
-        }();
-        t.SharedBufferList = _;
-        var p = function() {
-            function e(t) {
-                (0, s.default)(this, e), this.sharedBufferList = t
-            }
-            return (0, u.default)(e, [{
-                key: "storeFlexible",
-                value: function(e, t) {
-                    var a = e.byteLength - this.sharedBufferList.bytesPerElement;
-                    if (a > 0) {
-                        var r = Math.floor(.1 * this.sharedBufferList.bytesPerElement),
-                            i = a > r ? a : r;
-                        if (i + this.sharedBufferList.bytesPerElement > t) return d.default.reject("too big, more than maxBytesPerElement");
-                        this.sharedBufferList.increaseBufferSize(i)
-                    }
-                    return this.store(e)
-                }
-            }, {
-                key: "store",
-                value: function(e) {
-                    var t = this;
-                    return this.sharedBufferList.get().then(function(a) {
-                        try {
-                            return t.obj = a, a.uint8s.set(e, 0), t.yuvdata = new Uint8Array(a.uint8s.buffer, 0, e.byteLength), !0
-                        } catch (e) {
-                            throw e
-                        } finally {
-                            t.autoRecycle()
-                        }
-                    })
-                }
-            }, {
-                key: "storeSync",
-                value: function(e) {
-                    var t = this.sharedBufferList.getSync();
-                    return null !== t && (this.obj = t, t.uint8s.set(e, 0), this.yuvdata = new Uint8Array(t.uint8s.buffer, 0, e.byteLength), !0)
-                }
-            }, {
-                key: "autoRecycle",
-                value: function() {
-                    var e = this;
-                    this.autoRecycleInterval = setTimeout(function() {
-                        console.log("autoRecycle", e.obj.index), e.recycle()
-                    }, 5e3)
-                }
-            }, {
-                key: "recycle",
-                value: function() {
-                    try {
-                        this.autoRecycleInterval && clearInterval(this.autoRecycleInterval), this.sharedBufferList.recycle(this.obj.index)
-                    } catch (e) {
-                        console.error(e)
-                    }
-                }
-            }]), e
-        }();
-        t.YuvWrap = p;
-        var E = function() {
-            function e(t) {
-                (0, s.default)(this, e), this.params = t, this.label = this.params.label || "", this.successfulConnectedCount = 0, this.connectIndex = 0, this.heartbeat = new Uint8Array([104, 101, 97, 114, 116, 98, 101, 97, 116]), this.transport = null, this.transport_ready = !1, this.isDestroyed = !1
-            }
-            var t, a, r, i, c;
-            return (0, u.default)(e, [{
-                key: "connect",
-                value: (c = (0, o.default)(n.default.mark(function e() {
-                    return n.default.wrap(function(e) {
-                        for (;;) switch (e.prev = e.next) {
-                            case 0:
-                                this.reconnect();
-                            case 1:
-                            case "end":
-                                return e.stop()
-                        }
-                    }, e, this)
-                })), function() {
-                    return c.apply(this, arguments)
-                })
-            }, {
-                key: "reconnect",
-                value: (i = (0, o.default)(n.default.mark(function e() {
-                    var t, a = this;
-                    return n.default.wrap(function(e) {
-                        for (;;) switch (e.prev = e.next) {
-                            case 0:
-                                if (!(this.isReconnectNow || this.isTimerExist || this.isDestroyed)) {
-                                    e.next = 2;
-                                    break
-                                }
-                                return e.abrupt("return");
-                            case 2:
-                                this.isReconnectNow = !0, this.isTimerExist = !0, t = Math.pow(2, this.connectIndex) - 1, this.connectIndex += 1, setTimeout((0, o.default)(n.default.mark(function e() {
-                                    var t, r;
-                                    return n.default.wrap(function(e) {
-                                        for (;;) switch (e.prev = e.next) {
-                                            case 0:
-                                                if (!a.isDestroyed) {
-                                                    e.next = 2;
-                                                    break
-                                                }
-                                                return e.abrupt("return");
-                                            case 2:
-                                                return a.isTimerExist = !1, t = a.params.url, r = new WebTransport(t), a.transport = r, r.closed.then(function() {
-                                                    a.transport_ready = !1, a.params.onclose && a.params.onclose(a, a.successfulConnectedCount)
-                                                }).catch(function(e) {
-                                                    a.transport_ready = !1, a.params.onerror && a.params.onerror(e), a.connectIndex < 8 ? a.reconnect() : a.params.onclose && a.params.onclose(a)
-                                                }), e.prev = 7, a.isReconnectNow = !1, e.next = 11, r.ready;
-                                            case 11:
-                                                if (!a.isDestroyed) {
-                                                    e.next = 14;
-                                                    break
-                                                }
-                                                return a.close(), e.abrupt("return");
-                                            case 14:
-                                                return a.transport_ready = !0, a.successfulConnectedCount++, r.datagrams.incomingMaxAge = 3e4, r.datagrams.outgoingMaxAge = 3e4, r.datagrams.incomingHighWaterMark = 1e4, r.datagrams.outgoingHighWaterMark = 1e4, r.datagrams.writable.maxAge = 3e4, r.datagrams.readable.maxAge = 3e4, a.writer = r.datagrams.writable.getWriter(), a.reader = r.datagrams.readable.getReader(), e.next = 26, a.writer.ready;
-                                            case 26:
-                                                a.params.onopen(a), e.next = 34;
-                                                break;
-                                            case 29:
-                                                return e.prev = 29, e.t0 = e.catch(7), a.params.onerror && a.params.onerror(e.t0), a.close(), e.abrupt("return");
-                                            case 34:
-                                                a.startHeartbeat(), a.read();
-                                            case 36:
-                                            case "end":
-                                                return e.stop()
-                                        }
-                                    }, e, this, [
-                                        [7, 29]
-                                    ])
-                                })), 1e3 * t);
-                            case 7:
-                            case "end":
-                                return e.stop()
-                        }
-                    }, e, this)
-                })), function() {
-                    return i.apply(this, arguments)
-                })
-            }, {
-                key: "send",
-                value: function(e) {
-                    this.writer.write(e)
-                }
-            }, {
-                key: "sendAwaitReady",
-                value: (r = (0, o.default)(n.default.mark(function e(t) {
-                    return n.default.wrap(function(e) {
-                        for (;;) switch (e.prev = e.next) {
-                            case 0:
-                                return e.next = 2, this.writer.ready;
-                            case 2:
-                                return e.next = 4, this.writer.write(t);
-                            case 4:
-                            case "end":
-                                return e.stop()
-                        }
-                    }, e, this)
-                })), function(e) {
-                    return r.apply(this, arguments)
-                })
-            }, {
-                key: "startHeartbeat",
-                value: (a = (0, o.default)(n.default.mark(function e() {
-                    return n.default.wrap(function(e) {
-                        for (;;) switch (e.prev = e.next) {
-                            case 0:
-                                return e.next = 3, this.sleep(3e3);
-                            case 3:
-                                return e.next = 5, this.sendAwaitReady(this.heartbeat);
-                            case 5:
-                                e.next = 0;
-                                break;
-                            case 7:
-                            case "end":
-                                return e.stop()
-                        }
-                    }, e, this)
-                })), function() {
-                    return a.apply(this, arguments)
-                })
-            }, {
-                key: "isHeartBeat",
-                value: function(e) {
-                    if (e.byteLength != this.heartbeat.byteLength) return !1;
-                    for (var t = 0; t != e.byteLength; t++)
-                        if (e[t] != this.heartbeat[t]) return !1;
-                    return !0
-                }
-            }, {
-                key: "sleep",
-                value: function(e) {
-                    return new d.default(function(t) {
-                        return setTimeout(t, e)
-                    })
-                }
-            }, {
-                key: "localTime",
-                value: function() {
-                    var e = new Date;
-                    return "local time : " + e.getDate() + "/" + (e.getMonth() + 1) + "/" + e.getFullYear() + " @ " + e.getHours() + ":" + e.getMinutes() + ":" + e.getSeconds() + " "
-                }
-            }, {
-                key: "close",
-                value: function() {
-                    this.transport_ready = !1, this.transport && this.transport.close()
-                }
-            }, {
-                key: "forceClose",
-                value: function() {
-                    this.isDestroyed = !0, this.close()
-                }
-            }, {
-                key: "read",
-                value: (t = (0, o.default)(n.default.mark(function e() {
-                    var t, a, r;
-                    return n.default.wrap(function(e) {
-                        for (;;) switch (e.prev = e.next) {
-                            case 0:
-                                t = this.reader;
-                            case 1:
-                                return e.next = 4, t.read();
-                            case 4:
-                                if (a = e.sent, r = a.value, !a.done) {
-                                    e.next = 9;
-                                    break
-                                }
-                                return e.abrupt("break", 14);
-                            case 9:
-                                if (!this.isHeartBeat(r)) {
-                                    e.next = 11;
-                                    break
-                                }
-                                return e.abrupt("continue", 1);
-                            case 11:
-                                this.params.onmessage(r), e.next = 1;
-                                break;
-                            case 14:
-                            case "end":
-                                return e.stop()
-                        }
-                    }, e, this)
-                })), function() {
-                    return t.apply(this, arguments)
-                })
-            }]), e
-        }();
-        t.WebTransportUtil = E;
-        var S = function() {
-                function e() {
-                    (0, s.default)(this, e), this.ssrcInfoMap = new i.default, this.timer = null
-                }
-                return (0, u.default)(e, [{
-                    key: "updateSSRCInfo",
-                    value: function(e, t) {
-                        this.ssrcInfoMap.has(e) || this.ssrcInfoMap.set(e, {
-                            timeList: [],
-                            lastTime: 0,
-                            fps: 0
-                        }), this._calculateFPS(e, t), this._removeZeroFPS(), this._checkIfNewFrameComing()
-                    }
-                }, {
-                    key: "_calculateFPS",
-                    value: function(e, t) {
-                        var a = this.ssrcInfoMap.get(e);
-                        if (a.timeList.push(t), a.lastTime = t, a.timeList.length > 2) {
-                            var r = a.timeList[0],
-                                i = a.timeList[a.timeList.length - 1];
-                            if (i - r >= 1e3) {
-                                var n = Math.floor(1e3 / ((i - r) / (a.timeList.length - 1)));
-                                a.fps !== n && (this._notifyFPS(e, n), a.fps = n), a.timeList = []
-                            }
-                        }
-                        a.timeList.length > 30 && (a.timeList = a.timeList.slice(a.timeList.length - 30))
-                    }
-                }, {
-                    key: "_removeZeroFPS",
-                    value: function() {
-                        var e = this;
-                        this.ssrcInfoMap.forEach(function(t, a) {
-                            var r = e.ssrcInfoMap.get(a);
-                            r && Date.now() - r.lastTime > 2e3 && (e.ssrcInfoMap.delete(a), e._notifyFPS(a, 0))
-                        })
-                    }
-                }, {
-                    key: "_notifyFPS",
-                    value: function(e, t) {
-                        postMessage({
-                            status: c.CURRENT_DECODE_VIDEO_FPS,
-                            data: {
-                                ssrc: e,
-                                fps: t
-                            }
-                        })
-                    }
-                }, {
-                    key: "_checkIfNewFrameComing",
-                    value: function() {
-                        var e = this;
-                        this.timer && (clearTimeout(this.timer), this.timer = null), this.timer = setTimeout(function() {
-                            e._removeZeroFPS(), e.timer = null
-                        }, 2500)
-                    }
-                }]), e
-            }(),
-            A = new i.default,
-            v = [90, 180, 360, 720],
-            m = new S
-    }, function(e, t, a) {
-        "use strict";
-        var r = a(207);
+        var r = a(208);
         e.exports = r
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1),
-            n = i(a(58)),
-            o = i(a(47)),
-            s = i(a(12)),
-            u = i(a(38)),
-            d = i(a(13)),
-            c = i(a(10)),
-            l = i(a(75)),
-            h = i(a(24)),
-            f = i(a(25)),
-            _ = i(a(26)),
-            p = i(a(208)),
-            E = r(a(27)),
-            S = r(a(18)),
-            A = i(a(20)),
-            v = r(a(107)),
-            m = a(209),
-            g = i(a(19)),
-            C = i(a(48)),
-            I = i(a(190)),
-            R = i(a(194)),
-            O = a(37),
-            D = i(a(201)),
-            T = i(a(105)),
-            y = i(a(104));
-        a(210);
-        var M, b, N, P, k, w, V, U, x, L, W, G, F, H, B, K, Y = i(a(49)),
-            j = a(211),
-            Q = r(a(213)),
-            q = i(a(216)),
-            X = i(a(203)),
-            J = a(217),
-            z = r(a(106)),
-            Z = (i(a(74)), i(a(218))),
-            $ = a(219),
-            ee = a(223),
-            te = new(function() {
+            n = i(a(60)),
+            o = i(a(49)),
+            s = i(a(13)),
+            u = i(a(26)),
+            d = i(a(14)),
+            c = i(a(11)),
+            l = i(a(77)),
+            h = i(a(28)),
+            f = i(a(16)),
+            _ = i(a(17)),
+            p = i(a(209)),
+            E = r(a(29)),
+            S = r(a(21)),
+            A = i(a(9)),
+            v = i(a(47)),
+            m = r(a(79)),
+            g = a(210),
+            C = i(a(22)),
+            I = i(a(51)),
+            R = i(a(192)),
+            O = i(a(196)),
+            D = a(38),
+            T = i(a(203)),
+            y = i(a(109)),
+            M = i(a(108));
+        a(211);
+        var b, N, k, P, w, V, U, x, L, W, G, F, H, B, K, Y, j, Q = i(a(40)),
+            q = a(212),
+            X = r(a(214)),
+            J = i(a(217)),
+            z = i(a(205)),
+            Z = a(218),
+            $ = r(a(50)),
+            ee = (i(a(76)), i(a(219))),
+            te = a(220),
+            ae = a(224),
+            re = a(204),
+            ie = i(a(225)),
+            ne = new(function() {
                 function e() {
                     (0, f.default)(this, e), this._isReuseStreamEnabled = !1, this._isStreamInReuseMap = new h.default, this.presetedConstraints = {
                         audioConstraints: null,
@@ -8868,7 +9178,7 @@
                 }, {
                     key: "_storeAudioStream",
                     value: function(e, t, a) {
-                        e && (ae("audio stream is ok"), this.destoryAudioMediaStream(), this.audioStream = e, this.audioConstraints = t, a && this._setPresetAudioStreamAutoStopTimer())
+                        e && (oe("audio stream is ok"), this.destoryAudioMediaStream(), this.audioStream = e, this.audioConstraints = t, a && this._setPresetAudioStreamAutoStopTimer())
                     }
                 }, {
                     key: "_setPresetAudioStreamAutoStopTimer",
@@ -8998,14 +9308,14 @@
                     key: "_updateVideoConstraints",
                     value: function(e) {
                         return this.videoStreamTrack ? this.videoStreamTrack.applyConstraints(e).catch(function(e) {
-                            console.error("apply video constraints failed", e)
+                            v.default.error("Applying video constraints failed: ".concat(e.message))
                         }) : c.default.reject(new Error("video stream not exist! update video constraints failed"))
                     }
                 }, {
                     key: "changeVideoResolution",
                     value: function(e, t) {
                         var a = this;
-                        return this.videoStreamTrack ? (Y.default.add_monitor("CCWidth" + e), this._updateVideoConstraints({
+                        return this.videoStreamTrack ? (Q.default.add_monitor("CCWidth" + e), this._updateVideoConstraints({
                             width: e,
                             height: t,
                             frameRate: 24
@@ -9051,7 +9361,7 @@
                         var e = this;
                         return new c.default(function(t, a) {
                             e._clearCheckVideoStreamActiveTimer(), e.checkVideoStreamActiveTimer = setTimeout(function() {
-                                e.videoStream ? !1 === e.videoStream.active ? a(new m.CameraOccupiedError("VideoMediaStram.active equals false")) : t(!0) : a(!1)
+                                e.videoStream ? !1 === e.videoStream.active ? a(new g.CameraOccupiedError("VideoMediaStram.active equals false")) : t(!0) : a(!1)
                             }, 1e3)
                         })
                     }
@@ -9065,7 +9375,7 @@
                             this.videoTrackReader = null
                         }
                         if (this.mediaStreamTrackProcessor) {
-                            if (this.mediaStreamTrackProcessor = null, v.Notify_Video_Encode_Thread({
+                            if (this.mediaStreamTrackProcessor = null, m.Notify_Video_Encode_Thread({
                                     command: "releaseStream"
                                 }), this.reableStream && this.reableStream.close) try {
                                 this.reableStream.close()
@@ -9092,14 +9402,14 @@
                 }, {
                     key: "_createVideoProcessor",
                     value: function() {
-                        this.videoStreamTrack ? this.streamProcessAbility.isSupportMediaStreamTrackProcessor ? (this.mediaStreamTrackProcessor = new MediaStreamTrackProcessor(this.videoStreamTrack), this.reableStream = this.mediaStreamTrackProcessor.readable, v.Notify_Video_Encode_Thread({
+                        this.videoStreamTrack ? this.streamProcessAbility.isSupportMediaStreamTrackProcessor ? (this.mediaStreamTrackProcessor = new MediaStreamTrackProcessor(this.videoStreamTrack), this.reableStream = this.mediaStreamTrackProcessor.readable, m.Notify_Video_Encode_Thread({
                             command: "releaseStream"
-                        }), v.Notify_Video_Encode_Thread_Transferable_Data("frameStream", this.reableStream), Y.default.add_monitor("VCTP")) : this.streamProcessAbility.isSupportVideoTrackReader ? (this.videoTrackReader = new VideoTrackReader(this.videoStreamTrack), Y.default.add_monitor("VCTR")) : this.streamProcessAbility.isSupportImageCapture && (this.videoImageCapture = new ImageCapture(this.videoStreamTrack), Y.default.add_monitor("VCIC")) : console.error("video stream is not exist! can not create video processor")
+                        }), m.Notify_Video_Encode_Thread_Transferable_Data("frameStream", this.reableStream), Q.default.add_monitor("VCTP")) : this.streamProcessAbility.isSupportVideoTrackReader ? (this.videoTrackReader = new VideoTrackReader(this.videoStreamTrack), Q.default.add_monitor("VCTR")) : this.streamProcessAbility.isSupportImageCapture && (this.videoImageCapture = new ImageCapture(this.videoStreamTrack), Q.default.add_monitor("VCIC")) : v.default.error("Video stream track does not exist - cannot create video processor")
                     }
                 }, {
                     key: "_storeVideoStream",
                     value: function(e, t, a) {
-                        e && (ae("video stream is ok"), this.destoryVideoMediaStream(), this.videoStream = e, this.videoStreamTrack = this.videoStream.getVideoTracks()[0], this.videoConstraints = t, a && this._setPresetVideoStreamAutoStopTimer())
+                        e && (oe("video stream is ok"), this.destoryVideoMediaStream(), this.videoStream = e, this.videoStreamTrack = this.videoStream.getVideoTracks()[0], this.videoConstraints = t, a && this._setPresetVideoStreamAutoStopTimer())
                     }
                 }, {
                     key: "_setPresetVideoStreamAutoStopTimer",
@@ -9155,7 +9465,7 @@
                                     }
                                     return this._handleVideoCaptureSuccess(this.videoStream, o, i, !0), e.abrupt("return");
                                 case 9:
-                                    return this.destoryVideoMediaStream(), ae("try to getusermedia", l = {
+                                    return this.destoryVideoMediaStream(), oe("try to getusermedia", l = {
                                         audio: c,
                                         video: o
                                     }), e.prev = 12, this.isCaptureVideoInProgress = !0, h = !1, this._clearCaptureVideoTimer(), r && (this.captureVideoTimer = setTimeout(function() {
@@ -9211,7 +9521,7 @@
                             }
                             var a = e.play();
                             return a ? a.then(function() {}).catch(function(e) {
-                                throw console.error(e), e
+                                throw v.default.error("Automatic playback failed: ".concat(e)), e
                             }) : c.default.resolve(void 0)
                         }
                         return c.default.reject(new Error("video dom node not provided!"))
@@ -9226,18 +9536,18 @@
                     }
                 }]), e
             }()),
-            ae = (0, g.default)("sdk"),
-            re = function e() {
+            oe = (0, C.default)("sdk"),
+            se = function e() {
                 var t = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : {};
-                ae("sdkProps", t);
+                oe("sdkProps", t);
                 try {
-                    Y.default.add_monitor("JSBN:".concat(e.buildNumber)), ae("JSBN:".concat(e.buildNumber))
+                    Q.default.add_monitor("JSBN:".concat(e.buildNumber)), oe("JSBN:".concat(e.buildNumber))
                 } catch (e) {
-                    ae(e)
+                    oe(e)
                 }
-                if (this.lateLoadedAssetsHash = t.lateLoadedAssetsHash || {}, this.isSupportThread = "object" === ("undefined" == typeof WebAssembly ? "undefined" : (0, o.default)(WebAssembly)) && "function" == typeof Worker, !this.isSupportThread) throw new Error("Webassemly or worker is not supported on this browser");
+                if (this.lateLoadedAssetsHash = t.lateLoadedAssetsHash || {}, t.globalTracingLogger && v.default.setInstance(t.globalTracingLogger), this.isSupportThread = "object" === ("undefined" == typeof WebAssembly ? "undefined" : (0, o.default)(WebAssembly)) && "function" == typeof Worker, !this.isSupportThread) throw new Error("Webassemly or worker is not supported on this browser");
                 var a = A.default.sharedBuffer;
-                A.default.reinit(), a && (A.default.sharedBuffer = a), this.audioCtx = new(window.AudioContext || window.webkitAudioContext), this.audioPlayNode = null, this.audioRecordNode = null, this.webrtcAudioNode = null, this.videoRenderArray = [], this.videoCaptureValue = null, this.audioRenderArray = [], this.audioCapture = null, this.display = [], this.isMediaStart = !1, this.sampleRate = this.audioCtx.sampleRate, this.videoRenderIntervalHandle = null, this.audioDomNode = null, this.audioSpeakerValue = null, this.audionodebuffersize = this.sampleRate <= 32e3 || E.default.browser.isSafari ? 2048 : 1024, this.audionoderecordbuffersize = 2048, this.lastresidual = null, this.currentactive = 0, this.audioPlay = !1, this.sharingInterval = null, this.sharingIntervalTime = 100, this.sharingDisplay = null, this.currentshareactive = 0, this.videorenderinterval = 10, this.waterMarkCanvas = null, this.videoCaptureHiddenCanvas = null, this.videoCaptureHiddenCanvasCtx = null, this.isSetCursor = !1, this.captureAudioStatus = S.AUDIO_ILLEGAL, this.logon = !1, this.canvas = null, this.firstSetDelay = !0, this.isSupportAudioWorklet = "function" == typeof AudioWorklet, this.isSupportOffscreenCanvas = E.default.isSupportOffscreenCanvas(), this.isSupportImageCapture = E.default.isSupportImageCapture(), this.isSharingSupportImageCapture = this.isSupportImageCapture, this.isSupportVideoTrackReader = E.default.isSupportVideoTrackReader(), this.isSupportSharingTrackReader = this.isSupportVideoTrackReader, this.isSupportVideoShare = E.default.isSupportVideoShare(), this.isSupportMediaStreamTrackProcessor = E.default.isSupportMediaStreamTrackProcessor(), this.isSupportVideoFrameOrBitmapCapture = E.default.isSupportVideoFrameOrBitmapCapture(), this.isMultipleCanvasForMultipleView = 0, this.canISendNextSharingFrame = !0, this.isCaputureNodeConnect = !1, this.audioWorkletJsPath = null, this.isSupport2DCanvasDrawFrame = E.default.isSupport2DCanvasDrawFrame(), this.MaskImage = null, this.BgImage = null, this.bgCanvas = null, this.bgCanvasctx = null, this.maskCoordinate = {
+                A.default.reinit(), a && (A.default.sharedBuffer = a), this.audioCtx = new(window.AudioContext || window.webkitAudioContext), this.sharingAudioCtx = new(window.AudioContext || window.webkitAudioContext), this.audioPlayNode = null, this.audioRecordNode = null, this.webrtcAudioNode = null, this.sharingWebrtcAudioNode = null, this.videoRenderArray = [], this.videoCaptureValue = null, this.audioRenderArray = [], this.audioCapture = null, this.denoiseSwitch = !1, this.deviceInfo = new h.default, this.display = [], this.isMediaStart = !1, this.sampleRate = this.audioCtx.sampleRate, this.videoRenderIntervalHandle = null, this.audioDomNode = null, this.audioSpeakerValue = null, this.audionodebuffersize = this.sampleRate <= 32e3 || E.default.browser.isSafari ? 2048 : 1024, this.audionoderecordbuffersize = 2048, this.lastresidual = null, this.currentactive = 0, this.audioPlay = !1, this.sharingInterval = null, this.sharingIntervalTime = 100, this.sharingDisplay = null, this.currentshareactive = 0, this.videorenderinterval = 10, this.waterMarkCanvas = null, this.videoCaptureHiddenCanvas = null, this.videoCaptureHiddenCanvasCtx = null, this.isSetCursor = !1, this.captureAudioStatus = S.AUDIO_ILLEGAL, this.logon = !1, this.canvas = null, this.firstSetDelay = !0, this.isSupportAudioWorklet = "function" == typeof AudioWorklet, this.isSupportOffscreenCanvas = E.default.isSupportOffscreenCanvas() && !E.default.browser.isSafari, this.isSupportImageCapture = E.default.isSupportImageCapture(), this.isSharingSupportImageCapture = this.isSupportImageCapture, this.isSupportVideoTrackReader = E.default.isSupportVideoTrackReader(), this.isSupportSharingTrackReader = this.isSupportVideoTrackReader, this.isSupportVideoShare = E.default.isSupportVideoShare(), this.isSupportMediaStreamTrackProcessor = E.default.isSupportMediaStreamTrackProcessor(), this.isSupportVideoFrameOrBitmapCapture = E.default.isSupportVideoFrameOrBitmapCapture(), this.isMultipleCanvasForMultipleView = 0, this.canISendNextSharingFrame = !0, this.isCaputureNodeConnect = !1, this.isSharingCaptureNodeConnect = !1, this.audioWorkletJsPath = null, this.isSupport2DCanvasDrawFrame = E.default.isSupport2DCanvasDrawFrame(), this.MaskImage = null, this.BgImage = null, this.bgCanvas = null, this.bgCanvasctx = null, this.maskCoordinate = {
                     dx: 0,
                     dy: 0,
                     dWidth: 0,
@@ -9253,35 +9563,44 @@
                     logicHeight: 0,
                     logicWidth: 0,
                     width: 0
-                }, this.remoteControl = null, this.isMirrorMyVideo = !1, this.isCanvasScaled = !1, this.isInitVideoDataChannel = !1, this.isInitAudioDataChannel = !1, this.rtcPeerConnectionList = [], this.isDestroy = !1, this.rwgAgentMessageListenerWrapper = this.rwgAgentMessageListener.bind(this), this.bVideoDecodeWorker2MainSABPostSuccessDeferred = new E.Deferred, this.bVideoDecodeFrameBackSABRingBufferConsumeCopyData = !1, this.bVideoDecodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bVideoDecodeWorker2MainUsingSAB = !1, this.bVideoEncodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bAudioEncodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bAudioDecodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.audioEncodeRingBufferConsumer = null, this.audioDecodeRingBuffer = null, this.videoEncodeRingbufferConsumer = null, this.videoDecodeFrameBackSABRingBufferConsumer = null, this.bVideoEncodeMainThreadConsumerIntervalEnable = E.default.isGoogleNestChrome(), this.bAudioEncodeMainThreadConsumerIntervalEnable = E.default.isGoogleNestChrome(), this.isSupportOffscreenCanvasForVideoDecode = !this.bVideoDecodeWorker2MainUsingSAB && E.default.isSupportOffscreenCanvas(), this.bAudioDatachannelOpen = null, this.isMultiView = !1, this.webrtcaudiodom = null, t.ivObj && (A.default.ivObj = t.ivObj), this.WebSipClient = null, this.lastRealRect = {
+                }, this.remoteControl = null, this.isMirrorMyVideo = !1, this.isCanvasScaled = !1, this.isInitVideoDataChannel = !1, this.isInitAudioDataChannel = !1, this.rtcPeerConnectionList = [], this.isDestroy = !1, this.rwgAgentMessageListenerWrapper = this.rwgAgentMessageListener.bind(this), this.bVideoDecodeWorker2MainSABPostSuccessDeferred = new E.Deferred, this.bVideoDecodeFrameBackSABRingBufferConsumeCopyData = !1, this.bVideoDecodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bVideoDecodeWorker2MainUsingSAB = !1, this.bVideoEncodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bAudioEncodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.bAudioDecodeUsingSAB = E.default.isSupportSharedArrayBuffer(), this.audioEncodeRingBufferConsumer = null, this.audioDecodeRingBuffer = null, this.videoEncodeRingbufferConsumer = null, this.videoDecodeFrameBackSABRingBufferConsumer = null, this.bVideoEncodeMainThreadConsumerIntervalEnable = E.default.isGoogleNestChrome(), this.bAudioEncodeMainThreadConsumerIntervalEnable = E.default.isGoogleNestChrome(), this.isSupportOffscreenCanvasForVideoDecode = !this.bVideoDecodeWorker2MainUsingSAB && E.default.isSupportOffscreenCanvas(), this.bAudioDatachannelOpen = null, this.isMultiView = !1, this.webrtcaudiodom = null, this.updateDevice = this.getDeviceInfo.bind(this), t.ivObj && (A.default.ivObj = t.ivObj), this.WebSipClient = null, this.lastRealRect = {
                     left: 0,
                     top: 0,
                     width: 0,
                     height: 0
-                }, this.videodecodehardwareflag = null, this.videoencodehardwareflag = null, this.isEnableVideoDecodeHardWareThread = !1, this.hardwareflag = null, this.isEnableHardWareThread = !1, this.isTeslaMode = !1, this.useAudioBridge = !1, this.audioBridge = null, this.replaceCanvasMap = {}, this.hidAvalible = !1, this.enableHID = !1, this.audioInputLevel = null, this.captureAudioMuted = !1, this.setvideokk = !1
+                }, this.videodecodehardwareflag = null, this.videoencodehardwareflag = null, this.isEnableVideoDecodeHardWareThread = !1, this.hardwareflag = null, this.isEnableHardWareThread = !1, this.isTeslaMode = !1, this.useAudioBridge = !1, this.audioBridge = null, this.replaceCanvasMap = {}, this.hidAvalible = !1, this.enableHID = !1, this.audioInputLevel = null, this.captureAudioMuted = !1, this.setvideokk = !1, this.isStartWhiteboardSharing = !1
             };
-        re.buildNumber = 2545, re.version = "15.0.2545", re.util = E.default, re.prototype = {
+        se.buildNumber = 2880, se.version = "15.0.2880", se.util = E.default, se.prototype = {
             JsMediaSDK_Log: function(e) {
-                this.logon && ae(e)
+                this.logon && oe(e)
             },
             JsMediaSDK_PreLoad: function(e, t, a) {
                 var r = a || {},
                     i = r.isTeslaMode,
                     n = r.enableMultiDecodeVideoWithoutSAB,
-                    o = r.enableReplaceCanvasWhenContextLost;
-                A.default.enableMultiDecodeVideoWithoutSAB = n, A.default.enableReplaceCanvasWhenContextLost = o, this.isTeslaMode = !!i, this.setPropsBeforeInit({
+                    o = r.enableReplaceCanvasWhenContextLost,
+                    s = r.enableVirtualBackgroundWithoutSAB,
+                    u = r.enableDecoderInWorklet;
+                A.default.decoderinworkletOP = !0, A.default.chromeWideAEC = u, A.default.enableMultiDecodeVideoWithoutSAB = n, A.default.enableReplaceCanvasWhenContextLost = o, A.default.enableVirtualBackgroundWithoutSAB = s, this.isTeslaMode = !!i;
+                var d = {
+                    audioWorkletPath: e.audioWorkletPath,
+                    audioWorkletSIMDPath: e.audioWorkletSIMDPath,
+                    audioWorkletProcessPath: e.audioWorkletProcessPath,
+                    sharingAudioWorkletPath: e.sharingAudioWorkletPath
+                };
+                this.setPropsBeforeInit({
                     callback: t,
-                    audioWorkletPath: e.audioWorkletPath
-                }), this._preloadMeetingParam = e, v.Start_Monitor(), Y.default.add_monitor("JSPLD"), a && a.file && a.resourceManager && v.prepareVBfile(a.file, a.resourceManager)
+                    audioWorkletPath: d
+                }), this._preloadMeetingParam = e, m.Start_Monitor(), Q.default.add_monitor("JSPLD"), a && a.file && a.resourceManager && m.prepareVBfile(a.file, a.resourceManager)
             },
             recordSharingParamInfo: function() {
                 var e = this;
-                C.default.on(S.SHARING_PARAM_INFO_FROM_SOCKET, function(t, a) {
+                I.default.on(S.SHARING_PARAM_INFO_FROM_SOCKET, function(t, a) {
                     (0, u.default)(e.sharingWidthAndHeightInfo, a.body)
                 })
             },
             setCallback: function(e) {
-                if (!(0, I.default)(e)) throw new Error("callback must be function");
+                if (!(0, R.default)(e)) throw new Error("callback must be function");
                 A.default._Notify_APPUI = e
             },
             setPropsBeforeInit: function(e) {
@@ -9291,18 +9610,18 @@
                 }), e.bandwidth ? e.bandwidth.uplimit >= 800 ? A.default.uplimit = 1e3 * (e.bandwidth.uplimit - 120) : A.default.uplimit = 0 : A.default.uplimit || (A.default.uplimit = 0)
             },
             setRWGAgent: function(e) {
-                A.default.rwgAgent = e, this.addEventListenerForRWGAgent(e), this.isSupportVideoShare = !1
+                A.default.rwgAgent = e, this.addEventListenerForRWGAgent(e)
             },
             updateQosSubscription: function(e, t, a) {
                 var r = !0;
-                this.isSupportVideoShare && (t == O.WORKER_TYPE.SHARING_DECODE && (t = O.WORKER_TYPE.VIDEO_DECODE, r = !1), t == O.WORKER_TYPE.SHARING_ENCODE && (t = O.WORKER_TYPE.VIDEO_ENCODE, r = !1));
+                this.isSupportVideoShare && (t == D.WORKER_TYPE.SHARING_DECODE && (t = D.WORKER_TYPE.VIDEO_DECODE, r = !1), t == D.WORKER_TYPE.SHARING_ENCODE && (t = D.WORKER_TYPE.VIDEO_ENCODE, r = !1));
                 var i = {
                     enable: e,
                     workerType: t,
                     pollingInterval: a,
                     isVideo: r
                 };
-                v.pushMessageToWorker(t, i, z.QOS_MONITORING, !1)
+                m.pushMessageToWorker(t, i, $.QOS_MONITORING, !1)
             },
             addEventListenerForRWGAgent: function(e) {
                 e.on("message", this.rwgAgentMessageListenerWrapper)
@@ -9318,30 +9637,30 @@
             },
             setRTCPeerConnectionDatachannelAnswer: function(e) {
                 if (e.evt === S.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT || e.evt === S.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT) {
-                    if (ae("rwg answer", e), !e.answer) return;
+                    if (oe("rwg answer", e), !e.answer) return;
                     switch (e.answer.type) {
-                        case O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO:
-                            C.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT, e);
+                        case D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO:
+                            I.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT, e);
                             break;
-                        case O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO:
-                            C.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT, e)
+                        case D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO:
+                            I.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT, e)
                     }
                 }
             },
             checkISDatachannelOrWebsocket: function() {
-                var e = (0, y.default)(function() {
+                var e = (0, M.default)(function() {
                         console.log("Datachannel Return Message")
                     }, 1e3),
-                    t = (0, y.default)(function() {
+                    t = (0, M.default)(function() {
                         console.log("Datachannel Send Message")
                     }, 1e3);
-                C.default.on(S.PUBSUB_EVT.DC_COMING_MESSAGE, function() {
+                I.default.on(S.PUBSUB_EVT.DC_COMING_MESSAGE, function() {
                     e()
-                }), C.default.on(S.VIDEO_DATA_FROM_WORKER, function(e, a) {
+                }), I.default.on(S.VIDEO_DATA_FROM_WORKER, function(e, a) {
                     -1 !== [2, 7].indexOf(a[0]) && t()
                 })
             },
-            initVideoDataChannel: (K = (0, d.default)(s.default.mark(function e(t, a) {
+            initVideoDataChannel: (j = (0, d.default)(s.default.mark(function e(t, a) {
                 var r, i, n = this;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
@@ -9351,36 +9670,36 @@
                                 break
                             }
                             return a && (r = this.rtcPeerConnectionList.find(function(e) {
-                                return e.connectionType === O.ConnectionType.VIDEO
+                                return e.connectionType === D.ConnectionType.VIDEO
                             })) && r.checkEmptyUserIdAndResendMonitor(a), e.abrupt("return");
                         case 3:
-                            this.isInitVideoDataChannel = !0, Y.default.add_monitor("INITVDC"), ae("initVideoDataChannel", t), (i = new j.RTCPeerConnectionUtil).setUserid(a), i.setConnectionType(O.ConnectionType.VIDEO), ae("rtc", i), i.onConnectionCreated(function() {
+                            this.isInitVideoDataChannel = !0, Q.default.add_monitor("INITVDC"), oe("initVideoDataChannel", t), (i = new q.RTCPeerConnectionUtil).setUserid(a), i.setConnectionType(D.ConnectionType.VIDEO), oe("rtc", i), i.onConnectionCreated(function() {
                                 var e = (0, d.default)(s.default.mark(function e(t) {
                                     var a, r, o;
                                     return s.default.wrap(function(e) {
                                         for (;;) switch (e.prev = e.next) {
                                             case 0:
-                                                return a = t.localDescription, ae("localDesc", a), A.default.sendMessageToRwg(S.SEND_MESSAGE_TO_RWG, {
+                                                return a = t.localDescription, oe("localDesc", a), A.default.sendMessageToRwg(S.SEND_MESSAGE_TO_RWG, {
                                                     evt: S.ZOOM_CONNECTION_VIDEO_OFFER_EVT,
                                                     offer: {
                                                         sdp: a.sdp,
-                                                        type: O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO
+                                                        type: D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO
                                                     }
                                                 }, !1), e.next = 5, i.waitForAnswerFromRWG(S.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT);
                                             case 5:
-                                                r = e.sent, ae("jsEvent.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT", r), i.setRemoteDescription(r.answer), i.closeIfTimeout(), o = r.answer.sdp.match(/a=candidate:.+/)[0], ae("received candidate", o), o = o.replace(/^a=/, ""), i.addIceCandidate(o), i.listenOnDataAndSend(S.VIDEO_DATA_FROM_WORKER), i.onMessage(function(e) {
+                                                r = e.sent, oe("jsEvent.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT", r), i.setRemoteDescription(r.answer), i.closeIfTimeout(), o = r.answer.sdp.match(/a=candidate:.+/)[0], oe("received candidate", o), o = o.replace(/^a=/, ""), i.addIceCandidate(o), i.listenOnDataAndSend(S.VIDEO_DATA_FROM_WORKER), i.onMessage(function(e) {
                                                     var t = new Uint8Array(e);
-                                                    C.default.trigger(S.PUBSUB_EVT.DC_COMING_MESSAGE), t[0] != S.RWG_WCL_PDU_QOS_DATA_VIDEO && 132 != t[0] || (1 & t[1]) != S.DATA_DIRECTION_FROM_RECEIVE ? n.videoDecodeRingBuffer ? n.videoDecodeRingBuffer.enqueueSafe(t) : v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, e, void 0, !0) : v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, e, void 0, !0)
+                                                    I.default.trigger(S.PUBSUB_EVT.DC_COMING_MESSAGE), t[0] != S.RWG_WCL_PDU_QOS_DATA_VIDEO && 132 != t[0] || (1 & t[1]) != S.DATA_DIRECTION_FROM_RECEIVE ? n.videoDecodeRingBuffer ? n.videoDecodeRingBuffer.enqueueSafe(t, !0, Q.default.add_monitor.bind(Q.default)) : m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, e, void 0, !0) : m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, e, void 0, !0)
                                                 }), i.dataChannel.addEventListener("open", function() {
-                                                    v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, {
+                                                    m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, {
                                                         isDataChannelOpen: !0
-                                                    }, "UPDATE_DATACHANNEL_STATUS", !1, !0), v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
+                                                    }, "UPDATE_DATACHANNEL_STATUS", !1, !0), m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
                                                         isDataChannelOpen: !0
                                                     }, "UPDATE_DATACHANNEL_STATUS", !1, !0)
                                                 }), i.dataChannel.addEventListener("close", function() {
-                                                    v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, {
+                                                    m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, {
                                                         isDataChannelOpen: !1
-                                                    }, "UPDATE_DATACHANNEL_STATUS"), v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
+                                                    }, "UPDATE_DATACHANNEL_STATUS"), m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
                                                         isDataChannelOpen: !1
                                                     }, "UPDATE_DATACHANNEL_STATUS")
                                                 });
@@ -9394,9 +9713,9 @@
                                     return e.apply(this, arguments)
                                 }
                             }()), i.initConnection(t).catch(function(e) {
-                                ae.warn("initConnection", e), Y.default.add_monitor("INITVDCERR:" + e.message)
-                            }), this.rtcPeerConnectionList.push(i), C.default.on(S.PUBSUB_EVT.VIDEO_DATACHANNEL_SPEED, function(e, t) {
-                                ae("VIDEO_DATACHANNEL_SPEED", t), v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
+                                oe.warn("initConnection", e), Q.default.add_monitor("INITVDCERR", e.message)
+                            }), this.rtcPeerConnectionList.push(i), I.default.on(S.PUBSUB_EVT.VIDEO_DATACHANNEL_SPEED, function(e, t) {
+                                oe("VIDEO_DATACHANNEL_SPEED", t), m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
                                     speed: t
                                 }, "UPDATE_BANDWIDTH_SPEED")
                             });
@@ -9406,9 +9725,9 @@
                     }
                 }, e, this)
             })), function(e, t) {
-                return K.apply(this, arguments)
+                return j.apply(this, arguments)
             }),
-            initAudioDataChannel: (B = (0, d.default)(s.default.mark(function e(t, a) {
+            initAudioDataChannel: (Y = (0, d.default)(s.default.mark(function e(t, a) {
                 var r, i, n = this;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
@@ -9418,36 +9737,36 @@
                                 break
                             }
                             return a && (r = this.rtcPeerConnectionList.find(function(e) {
-                                return e.connectionType === O.ConnectionType.AUDIO
+                                return e.connectionType === D.ConnectionType.AUDIO
                             })) && r.checkEmptyUserIdAndResendMonitor(a), e.abrupt("return");
                         case 3:
-                            this.isInitAudioDataChannel = !0, Y.default.add_monitor("INITADC"), ae("initAudioDataChannel", t), (i = new j.RTCPeerConnectionUtil).setUserid(a), i.setConnectionType(O.ConnectionType.AUDIO), ae("rtc", i), i.onConnectionCreated(function() {
+                            this.isInitAudioDataChannel = !0, Q.default.add_monitor("INITADC"), oe("initAudioDataChannel", t), (i = new q.RTCPeerConnectionUtil).setUserid(a), i.setConnectionType(D.ConnectionType.AUDIO), oe("rtc", i), i.onConnectionCreated(function() {
                                 var e = (0, d.default)(s.default.mark(function e(t) {
                                     var a, r, o;
                                     return s.default.wrap(function(e) {
                                         for (;;) switch (e.prev = e.next) {
                                             case 0:
-                                                return a = t.localDescription, ae("localDesc", a), A.default.sendMessageToRwg(S.SEND_MESSAGE_TO_RWG, {
+                                                return a = t.localDescription, oe("localDesc", a), A.default.sendMessageToRwg(S.SEND_MESSAGE_TO_RWG, {
                                                     evt: S.ZOOM_CONNECTION_VIDEO_OFFER_EVT,
                                                     offer: {
                                                         sdp: a.sdp,
-                                                        type: O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO
+                                                        type: D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO
                                                     }
                                                 }, !1), e.next = 5, i.waitForAnswerFromRWG(S.PUBSUB_EVT.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT);
                                             case 5:
-                                                r = e.sent, ae("answer", r), i.setRemoteDescription(r.answer), i.closeIfTimeout(), o = r.answer.sdp.match(/a=candidate:.+/)[0], ae("received candidate", o), o = o.replace(/^a=/, ""), i.addIceCandidate(o), i.listenOnDataAndSendAudio(S.AUDIO_DATA_FROM_WORKER), i.onMessage(function(e) {
+                                                r = e.sent, oe("answer", r), i.setRemoteDescription(r.answer), i.closeIfTimeout(), o = r.answer.sdp.match(/a=candidate:.+/)[0], oe("received candidate", o), o = o.replace(/^a=/, ""), i.addIceCandidate(o), i.listenOnDataAndSendAudio(S.AUDIO_DATA_FROM_WORKER), i.onMessage(function(e) {
                                                     var t = new Uint8Array(e);
-                                                    t[0] == S.RWG_WCL_PDU_QOS_DATA && t[1] == S.DATA_DIRECTION_FROM_RECEIVE ? v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_ENCODE, e, void 0, !0) : n.audioDecodeRingBuffer && A.default.sharedBuffer ? n.audioDecodeRingBuffer.enqueue(t) : v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, e, void 0, !0)
+                                                    t[0] == S.RWG_WCL_PDU_QOS_DATA && t[1] == S.DATA_DIRECTION_FROM_RECEIVE ? m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_ENCODE, e, void 0, !0) : n.audioDecodeRingBuffer && A.default.sharedBuffer ? n.audioDecodeRingBuffer.enqueue(t) : m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, e, void 0, !0)
                                                 }), i.dataChannel.addEventListener("open", function() {
-                                                    n.bAudioDatachannelOpen = !0, v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, {
+                                                    n.bAudioDatachannelOpen = !0, m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, {
                                                         isDataChannelOpen: !0
-                                                    }, "UPDATE_DATACHANNEL_STATUS", !1, !0), v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_ENCODE, {
+                                                    }, "UPDATE_DATACHANNEL_STATUS", !1, !0), m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_ENCODE, {
                                                         isDataChannelOpen: !0
                                                     }, "UPDATE_DATACHANNEL_STATUS", !1, !0)
                                                 }), i.dataChannel.addEventListener("close", function() {
-                                                    n.bAudioDatachannelOpen = !1, v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, {
+                                                    n.bAudioDatachannelOpen = !1, m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, {
                                                         isDataChannelOpen: !1
-                                                    }, "UPDATE_DATACHANNEL_STATUS"), v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_ENCODE, {
+                                                    }, "UPDATE_DATACHANNEL_STATUS"), m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_ENCODE, {
                                                         isDataChannelOpen: !1
                                                     }, "UPDATE_DATACHANNEL_STATUS")
                                                 });
@@ -9461,7 +9780,7 @@
                                     return e.apply(this, arguments)
                                 }
                             }()), i.initConnection(t, "ZoomWebclientAudioDataChannel").catch(function(e) {
-                                ae.warn("initConnection", e), Y.default.add_monitor("INITADCERR:" + e.message)
+                                oe.warn("initConnection", e), Q.default.add_monitor("INITADCERR", e.message)
                             }), this.rtcPeerConnectionList.push(i);
                         case 13:
                         case "end":
@@ -9469,10 +9788,10 @@
                     }
                 }, e, this)
             })), function(e, t) {
-                return B.apply(this, arguments)
+                return Y.apply(this, arguments)
             }),
             init_Notify_APPUI: function(e, t) {
-                var a = v.MEDIA_INIT_SUCCESS_CALLBACK_METADATA[t],
+                var a = m.MEDIA_INIT_SUCCESS_CALLBACK_METADATA[t],
                     r = e ? a.success : a.fail;
                 A.default.Notify_APPUI(r, a.callbackDataValue)
             },
@@ -9491,33 +9810,33 @@
                         enable: !0,
                         webtransportPort: i
                     }), E.apiSupportUtility.getIsSupportWebtransport()) {
-                    var o = n === O.WORKER_TYPE.AUDIO_ENCODE,
-                        s = n === O.WORKER_TYPE.AUDIO_DECODE,
-                        u = n === O.WORKER_TYPE.VIDEO_ENCODE,
-                        d = n === O.WORKER_TYPE.VIDEO_DECODE,
+                    var o = n === D.WORKER_TYPE.AUDIO_ENCODE,
+                        s = n === D.WORKER_TYPE.AUDIO_DECODE,
+                        u = n === D.WORKER_TYPE.VIDEO_ENCODE,
+                        d = n === D.WORKER_TYPE.VIDEO_DECODE,
                         c = o || s,
                         l = c ? "a" : "v",
                         h = o || u ? 2 : 1,
                         f = "https://".concat(r, ":").concat(A.default.webtransportPort, "/wc/media/").concat(a, "?type=").concat(l, "&cid=").concat(t),
                         _ = "".concat(f, "&mode=").concat(h);
-                    c ? v.Set_Audio_Web_Transport_Ip_Address(f) : v.Set_Video_Web_Transport_Ip_Address(f);
+                    c ? m.Set_Audio_Web_Transport_Ip_Address(f) : m.Set_Video_Web_Transport_Ip_Address(f);
                     var p = A.default.SPECIAL_ID,
                         S = "",
-                        m = null;
-                    o ? (S = "localAudioEncMGR", m = v.preserveMessageController.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS) : s ? (S = "localAudioDecMGR", m = v.preserveMessageController.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS) : u ? (S = "localVideoEncMGR", m = v.preserveMessageController.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS) : d && (S = "localVideoDecMGR", m = v.preserveMessageController.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS);
+                        v = null;
+                    o ? (S = "localAudioEncMGR", v = m.preserveMessageController.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS) : s ? (S = "localAudioDecMGR", v = m.preserveMessageController.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS) : u ? (S = "localVideoEncMGR", v = m.preserveMessageController.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS) : d && (S = "localVideoDecMGR", v = m.preserveMessageController.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS);
                     var g = A.default[S] && A.default[S].map.get(p);
                     g ? g.postMessage({
                         command: "OPEN_MEDIA_WEBTRANSPORT",
                         webtransportURL: _
-                    }) : v.preserveMessageController.enqueueMessage({
-                        name: m,
+                    }) : m.preserveMessageController.enqueueMessage({
+                        name: v,
                         handler: function() {
                             (g = A.default[S].map.get(p)).postMessage({
                                 command: "OPEN_MEDIA_WEBTRANSPORT",
                                 webtransportURL: _
                             })
                         },
-                        direction: v.preserveMessageController.direction.SDK_TO_SDK
+                        direction: m.preserveMessageController.direction.SDK_TO_SDK
                     })
                 }
             },
@@ -9525,20 +9844,20 @@
                 var t = e.websocketUrl,
                     a = e.workType,
                     r = A.default.SPECIAL_ID,
-                    i = a === O.WORKER_TYPE.AUDIO_ENCODE,
-                    n = a === O.WORKER_TYPE.AUDIO_DECODE,
-                    o = a === O.WORKER_TYPE.VIDEO_ENCODE,
-                    s = a === O.WORKER_TYPE.VIDEO_DECODE;
-                i || n ? v.Set_Audio_WebSocket_Ip_Address(t) : v.Set_Video_WebSocket_Ip_Address(t);
+                    i = a === D.WORKER_TYPE.AUDIO_ENCODE,
+                    n = a === D.WORKER_TYPE.AUDIO_DECODE,
+                    o = a === D.WORKER_TYPE.VIDEO_ENCODE,
+                    s = a === D.WORKER_TYPE.VIDEO_DECODE;
+                i || n ? m.Set_Audio_WebSocket_Ip_Address(t) : m.Set_Video_WebSocket_Ip_Address(t);
                 var u = "",
                     d = null,
                     c = 0;
-                i ? (c = 2, u = "localAudioEncMGR", d = v.preserveMessageController.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS) : n ? (c = 5, u = "localAudioDecMGR", d = v.preserveMessageController.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS) : o ? (c = 2, u = "localVideoEncMGR", d = v.preserveMessageController.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS) : s && (c = 5, u = "localVideoDecMGR", d = v.preserveMessageController.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS);
+                i ? (c = 2, u = "localAudioEncMGR", d = m.preserveMessageController.nameMap.CREATE_AUDIO_ENCODE_HANDLE_SUCCESS) : n ? (c = 5, u = "localAudioDecMGR", d = m.preserveMessageController.nameMap.CREATE_AUDIO_DECODE_HANDLE_SUCCESS) : o ? (c = 2, u = "localVideoEncMGR", d = m.preserveMessageController.nameMap.CREATE_VIDEO_ENCODE_HANDLE_SUCCESS) : s && (c = 5, u = "localVideoDecMGR", d = m.preserveMessageController.nameMap.CREATE_VIDEO_DECODE_HANDLE_SUCCESS);
                 var l = A.default[u] && A.default[u].map.get(r);
                 l ? l.postMessage({
                     command: "OPEN_MEDIA_WEBSOCKET",
                     websocket_ip_address: "".concat(t, "&mode=").concat(c)
-                }) : v.preserveMessageController.enqueueMessage({
+                }) : m.preserveMessageController.enqueueMessage({
                     name: d,
                     handler: function() {
                         (l = A.default[u].map.get(r)).postMessage({
@@ -9546,11 +9865,11 @@
                             websocket_ip_address: "".concat(t, "&mode=").concat(c)
                         })
                     },
-                    direction: v.preserveMessageController.direction.SDK_TO_SDK
+                    direction: m.preserveMessageController.direction.SDK_TO_SDK
                 })
             },
-            previewInit: (H = (0, d.default)(s.default.mark(function e(t) {
-                var a, r, i, n, o, u, d, c, l, h, f, _, p, S, m, g, C, I, R, D, T, y, M, b, N, P, k, w, V, U, x, L, W, G, F, H, B, K, Y, j, Q, q, X, J, z, $, ee, ae, re;
+            previewInit: (K = (0, d.default)(s.default.mark(function e(t) {
+                var a, r, i, n, o, u, d, c, l, h, f, _, p, S, v, g, C, I, R, O, T, y, M, b, N, k, P, w, V, U, x, L, W, G, F, H, B, K, Y, j, Q, q, X, J, z, Z, $, te, ae;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
@@ -9566,60 +9885,60 @@
                             }
                             e.t0 = !E.default.isSelfPreviewRenderWithVideo();
                         case 8:
-                            return m = e.t0, e.next = 11, E.default.isSDKSupportSIMD();
+                            return v = e.t0, e.next = 11, E.default.isSDKSupportSIMD();
                         case 11:
-                            g = e.sent, C = g && m, I = {}, this.isSupportVideoShare ? (I.workerJsFileUrl = S.vsmiworkerpath, I.workerWasmFileUrl = S.videoMSIMDWasm) : C ? (I.workerJsFileUrl = S.videoMSIMDWorkerPath, I.workerWasmFileUrl = S.videoMSIMDWasm) : m ? (I.workerJsFileUrl = S.videoMtWorkerPath, I.workerWasmFileUrl = S.videoMtWasm) : g ? (I.workerJsFileUrl = S.videoSIMDWorkerPath, I.workerWasmFileUrl = S.videoSIMDWasm) : (I.workerJsFileUrl = S.videoWorkerPath, I.workerWasmFileUrl = S.videoWasm), I.integrityHelper = new E.IntegrityHelper(I.workerJsFileUrl, this.lateLoadedAssetsHash), v.previewController.resetVideoDecode(!0), v.initVideoDecode(I, this);
+                            g = e.sent, C = g && v, I = {}, this.isSupportVideoShare ? (I.workerJsFileUrl = S.vsmiworkerpath, I.workerWasmFileUrl = S.videoMSIMDWasm) : C ? (I.workerJsFileUrl = S.videoMSIMDWorkerPath, I.workerWasmFileUrl = S.videoMSIMDWasm) : v ? (I.workerJsFileUrl = S.videoMtWorkerPath, I.workerWasmFileUrl = S.videoMtWasm) : g ? (I.workerJsFileUrl = S.videoSIMDWorkerPath, I.workerWasmFileUrl = S.videoSIMDWasm) : (I.workerJsFileUrl = S.videoWorkerPath, I.workerWasmFileUrl = S.videoWasm), I.integrityHelper = new E.IntegrityHelper(I.workerJsFileUrl, this.lateLoadedAssetsHash), m.previewController.resetVideoDecode(!0), m.initVideoDecode(I, this);
                         case 18:
-                            if (r && (R = r.conId, D = r.userid, this.initVideoDataChannel(R, D), A.default.monitorCid = R), i && (T = i.websocketUrl, this._previewInitMediaWebsocket({
+                            if (r && (R = r.conId, O = r.userid, this.initVideoDataChannel(R, O), A.default.monitorCid = R), i && (T = i.websocketUrl, this._previewInitMediaWebsocket({
                                     websocketUrl: T,
-                                    workType: O.WORKER_TYPE.VIDEO_ENCODE
+                                    workType: D.WORKER_TYPE.VIDEO_ENCODE
                                 })), n && (y = n.websocketUrl, this._previewInitMediaWebsocket({
                                     websocketUrl: y,
-                                    workType: O.WORKER_TYPE.VIDEO_DECODE
-                                })), o && (M = o.conId, b = o.meetingNumber, N = o.rwgHost, P = o.webtransportPort, this._previewInitWebtransport({
+                                    workType: D.WORKER_TYPE.VIDEO_DECODE
+                                })), o && (M = o.conId, b = o.meetingNumber, N = o.rwgHost, k = o.webtransportPort, this._previewInitWebtransport({
                                     conId: M,
                                     meetingNumber: b,
                                     rwgHost: N,
-                                    webtransportPort: P,
-                                    workType: O.WORKER_TYPE.VIDEO_ENCODE
-                                })), u && (k = u.conId, w = u.meetingNumber, V = u.rwgHost, U = u.webtransportPort, this._previewInitWebtransport({
-                                    conId: k,
+                                    webtransportPort: k,
+                                    workType: D.WORKER_TYPE.VIDEO_ENCODE
+                                })), u && (P = u.conId, w = u.meetingNumber, V = u.rwgHost, U = u.webtransportPort, this._previewInitWebtransport({
+                                    conId: P,
                                     meetingNumber: w,
                                     rwgHost: V,
                                     webtransportPort: U,
-                                    workType: O.WORKER_TYPE.VIDEO_DECODE
+                                    workType: D.WORKER_TYPE.VIDEO_DECODE
                                 })), !d) {
                                 e.next = 33;
                                 break
                             }
                             return x = (d || {}).urlParameters, L = {}, e.next = 28, E.default.isSDKSupportSIMD();
                         case 28:
-                            e.sent ? (L.workerJsFileUrl = x.audioSIMDWorkletPath, L.workerWasmFileUrl = x.audioSIMDWasm) : (L.workerJsFileUrl = x.audioWorkerPath, L.workerWasmFileUrl = x.audioWasm), L.integrityHelper = new E.IntegrityHelper(L.workerJsFileUrl, this.lateLoadedAssetsHash), v.previewController.resetAudioDecode(!0), v.initAudioDecode(L, this);
+                            e.sent ? (L.workerJsFileUrl = x.audioSIMDWorkletPath, L.workerWasmFileUrl = x.audioSIMDWasm) : (L.workerJsFileUrl = x.audioWorkerPath, L.workerWasmFileUrl = x.audioWasm), L.integrityHelper = new E.IntegrityHelper(L.workerJsFileUrl, this.lateLoadedAssetsHash), m.previewController.resetAudioDecode(!0), m.initAudioDecode(L, this);
                         case 33:
                             if (c && (W = c.conId, G = c.userid, this.initAudioDataChannel(W, G), A.default.monitorCid = W), !l) {
                                 e.next = 41;
                                 break
                             }
-                            return this.useAudioBridge = !0, F = l.nginxHost, H = l.rwgHost, B = l.cid, K = l.abToken, Y = l.isCapturingAudio, this.audioBridge ? this.audioBridge.destroy() : this.audioBridge = new Z.default(F, H, B, !Y), Y && this.audioBridge.setRecvOnly(!1, te.audioStream), e.next = 41, this.audioBridge.join(!1, K);
+                            return this.useAudioBridge = !0, F = l.nginxHost, H = l.rwgHost, B = l.cid, K = l.abToken, Y = l.isCapturingAudio, this.audioBridge ? this.audioBridge.destroy() : this.audioBridge = new ee.default(F, H, B, !Y), Y && this.audioBridge.setRecvOnly(!1, ne.audioStream), e.next = 41, this.audioBridge.join(!1, K);
                         case 41:
                             h && (j = h.websocketUrl, this._previewInitMediaWebsocket({
                                 websocketUrl: j,
-                                workType: O.WORKER_TYPE.AUDIO_ENCODE
+                                workType: D.WORKER_TYPE.AUDIO_ENCODE
                             })), f && (Q = f.websocketUrl, this._previewInitMediaWebsocket({
                                 websocketUrl: Q,
-                                workType: O.WORKER_TYPE.AUDIO_DECODE
+                                workType: D.WORKER_TYPE.AUDIO_DECODE
                             })), _ && (q = _.conId, X = _.meetingNumber, J = _.rwgHost, z = _.webtransportPort, this._previewInitWebtransport({
                                 conId: q,
                                 meetingNumber: X,
                                 rwgHost: J,
                                 webtransportPort: z,
-                                workType: O.WORKER_TYPE.AUDIO_ENCODE
-                            })), p && ($ = p.conId, ee = p.meetingNumber, ae = p.rwgHost, re = p.webtransportPort, this._previewInitWebtransport({
-                                conId: $,
-                                meetingNumber: ee,
-                                rwgHost: ae,
-                                webtransportPort: re,
-                                workType: O.WORKER_TYPE.AUDIO_DECODE
+                                workType: D.WORKER_TYPE.AUDIO_ENCODE
+                            })), p && (Z = p.conId, $ = p.meetingNumber, te = p.rwgHost, ae = p.webtransportPort, this._previewInitWebtransport({
+                                conId: Z,
+                                meetingNumber: $,
+                                rwgHost: te,
+                                webtransportPort: ae,
+                                workType: D.WORKER_TYPE.AUDIO_DECODE
                             }));
                         case 45:
                         case "end":
@@ -9627,7 +9946,7 @@
                     }
                 }, e, this)
             })), function(e) {
-                return H.apply(this, arguments)
+                return K.apply(this, arguments)
             }),
             previewUnInitRtcConnection: function() {
                 try {
@@ -9635,7 +9954,7 @@
                         e && (e.forceClose(), e = null)
                     }), this.rtcPeerConnectionList = []
                 } catch (e) {
-                    ae.error("clear rtcPeerConnectionList err", e)
+                    oe.error("clear rtcPeerConnectionList err", e)
                 }
                 this.audioBridge && (this.audioBridge.destroy(!1), this.audioBridge = null);
                 var e = A.default.SPECIAL_ID;
@@ -9647,15 +9966,15 @@
                     }))
                 })
             },
-            initVideoEncode: (F = (0, d.default)(s.default.mark(function e(t, a, r) {
-                var i, n, o, u, d, c, l, h, f, _, p, S, m, g, I, R, D, T, y, M, b, N, P, k, w = this,
-                    V = arguments;
+            initVideoEncode: (B = (0, d.default)(s.default.mark(function e(t, a, r) {
+                var i, n, o, u, d, c, l, h, f, _, p, S, v, g, C, R, O, T, y, M, b, N, k, P, w, V, U, x = this,
+                    L = arguments;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            return i = V.length > 3 && void 0 !== V[3] && V[3], n = V.length > 4 ? V[4] : void 0, o = V.length > 5 ? V[5] : void 0, u = V.length > 6 ? V[6] : void 0, d = V.length > 7 ? V[7] : void 0, c = !(V.length > 8 && void 0 !== V[8]) || V[8], l = V.length > 9 ? V[9] : void 0, h = V.length > 10 ? V[10] : void 0, f = V.length > 11 && void 0 !== V[11] && V[11], _ = V.length > 12 ? V[12] : void 0, this.isSupportImageCapture = !d && this.isSupportImageCapture, te.setStreamProcessAbility({
+                            return i = L.length > 3 && void 0 !== L[3] && L[3], n = L.length > 4 ? L[4] : void 0, o = L.length > 5 ? L[5] : void 0, u = L.length > 6 ? L[6] : void 0, d = L.length > 7 ? L[7] : void 0, c = !(L.length > 8 && void 0 !== L[8]) || L[8], l = L.length > 9 ? L[9] : void 0, h = L.length > 10 ? L[10] : void 0, f = L.length > 11 && void 0 !== L[11] && L[11], _ = L.length > 12 ? L[12] : void 0, this.isSupportImageCapture = !d && this.isSupportImageCapture, ne.setStreamProcessAbility({
                                 isSupportImageCapture: this.isSupportImageCapture
-                            }), this.isSupportVideoFrameOrBitmapCapture = this.isSupportImageCapture || this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor, ae("initVideoEncode"), Y.default.add_monitor("INITVE"), v.previewController.resetVideoEncode(_), e.next = 18, E.default.isSDKSupportMultiThread();
+                            }), this.isSupportVideoFrameOrBitmapCapture = this.isSupportImageCapture || this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor, oe("initVideoEncode"), Q.default.add_monitor("INITVE"), m.previewController.resetVideoEncode(_), e.next = 18, E.default.isSDKSupportMultiThread();
                         case 18:
                             if (e.t0 = e.sent, !e.t0) {
                                 e.next = 21;
@@ -9663,128 +9982,128 @@
                             }
                             e.t0 = !E.default.isSelfPreviewRenderWithVideo();
                         case 21:
-                            return p = e.t0, e.next = 24, E.default.isSDKSupportSIMD();
-                        case 24:
-                            if (S = e.sent, m = S && p, g = {}, I = !1, e.t2 = navigator.hardwareConcurrency && navigator.hardwareConcurrency > 7, e.t2) {
+                            return p = e.t0, E.apiSupportUtility.setIsSupportVirtualBackground(!this.isTeslaMode && !E.default.isGoogleNestChrome() && !E.default.isAndroidBrowser() && !d && (p || A.default.enableVirtualBackgroundWithoutSAB)), S = E.apiSupportUtility.getIsSupportVirtualBackground(), e.next = 26, E.default.isSDKSupportSIMD();
+                        case 26:
+                            if (v = e.sent, g = v && p, C = {}, R = !1, O = E.default.graphicName(), T = !!O && O.includes("amd"), e.t2 = navigator.hardwareConcurrency && navigator.hardwareConcurrency > 7, e.t2) {
+                                e.next = 46;
+                                break
+                            }
+                            return e.next = 36, E.default.VP9MachineDetect();
+                        case 36:
+                            if (e.t5 = e.sent, !e.t5) {
+                                e.next = 39;
+                                break
+                            }
+                            e.t5 = T;
+                        case 39:
+                            if (e.t4 = e.t5, !e.t4) {
                                 e.next = 42;
                                 break
                             }
-                            return e.next = 32, E.default.VP9MachineDetect();
-                        case 32:
-                            if (e.t5 = e.sent, !e.t5) {
-                                e.next = 35;
-                                break
-                            }
-                            e.t5 = E.default.isAMDGraphic();
-                        case 35:
-                            if (e.t4 = e.t5, !e.t4) {
-                                e.next = 38;
-                                break
-                            }
                             e.t4 = navigator.hardwareConcurrency;
-                        case 38:
-                            if (e.t3 = e.t4, !e.t3) {
-                                e.next = 41;
-                                break
-                            }
-                            e.t3 = navigator.hardwareConcurrency >= 4;
-                        case 41:
-                            e.t2 = e.t3;
                         case 42:
-                            if (e.t1 = e.t2, !e.t1) {
+                            if (e.t3 = e.t4, !e.t3) {
                                 e.next = 45;
                                 break
                             }
-                            e.t1 = l;
+                            e.t3 = navigator.hardwareConcurrency >= 4;
                         case 45:
+                            e.t2 = e.t3;
+                        case 46:
+                            if (e.t1 = e.t2, !e.t1) {
+                                e.next = 49;
+                                break
+                            }
+                            e.t1 = l;
+                        case 49:
                             if (!e.t1) {
-                                e.next = 47;
+                                e.next = 51;
                                 break
                             }
-                            I = !0;
-                        case 47:
-                            if (Y.default.add_monitor("ENABLE720:" + I), R = z.WEBCODEC_ENCODE_OPEN_FLAG && h, !(p && (l || f) && this.isSupportMediaStreamTrackProcessor && E.default.isChromeVersionHigherThan(95)) || E.default.isGoogleNestChrome() || 0 !== E.default.AdapterWhiteListCheckForEncoder()) {
-                                e.next = 59;
+                            R = !0;
+                        case 51:
+                            if (Q.default.add_monitor("ENABLE720:" + R), Q.default.add_monitor("ISVSV:" + this.isSupportVideoShare), Q.default.add_monitor("graphicname: " + O), y = $.WEBCODEC_ENCODE_OPEN_FLAG && h, !(p && (l || f) && this.isSupportMediaStreamTrackProcessor && E.default.isChromeVersionHigherThan(95)) || E.default.isGoogleNestChrome() || 0 !== E.default.AdapterWhiteListCheckForEncoder()) {
+                                e.next = 65;
                                 break
                             }
-                            if (e.t6 = z.WEBCODEC_ENCODE_OPEN_FLAG, !e.t6) {
-                                e.next = 55;
+                            if (e.t6 = $.WEBCODEC_ENCODE_OPEN_FLAG, !e.t6) {
+                                e.next = 61;
                                 break
                             }
-                            return e.next = 54, E.default.IsSupportVideoEncodeHardwareAcceleration();
-                        case 54:
+                            return e.next = 60, E.default.IsSupportVideoEncodeHardwareAcceleration();
+                        case 60:
                             e.t6 = e.sent;
-                        case 55:
-                            this.videoencodehardwareflag = e.t6, h = this.videoencodehardwareflag, e.next = 61;
-                            break;
-                        case 59:
-                            this.videoencodehardwareflag = !1, h = !1;
                         case 61:
-                            return this.isSupportVideoShare ? (g.workerJsFileUrl = t.vsmiworkerpath, g.workerWasmFileUrl = t.videoMSIMDWasm) : m ? (g.workerJsFileUrl = t.videoMSIMDWorkerPath, g.workerWasmFileUrl = t.videoMSIMDWasm) : p ? (g.workerJsFileUrl = t.videoMtWorkerPath, g.workerWasmFileUrl = t.videoMtWasm) : S ? (g.workerJsFileUrl = t.videoSIMDWorkerPath, g.workerWasmFileUrl = t.videoSIMDWasm) : (g.workerJsFileUrl = t.videoWorkerPath, g.workerWasmFileUrl = t.videoWasm), g.integrityHelper = new E.IntegrityHelper(g.workerJsFileUrl, this.lateLoadedAssetsHash), console.log(g.workerJsFileUrl), _ || (D = new URL(a).searchParams.get("cid"), T = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && v.Set_Video_Web_Transport_Ip_Address("https://".concat(T, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=v&cid=").concat(D)), this.previewInit({
+                            this.videoencodehardwareflag = e.t6, h = this.videoencodehardwareflag, e.next = 67;
+                            break;
+                        case 65:
+                            this.videoencodehardwareflag = !1, h = !1;
+                        case 67:
+                            return this.isSupportVideoShare ? (C.workerJsFileUrl = t.vsmiworkerpath, C.workerWasmFileUrl = t.videoMSIMDWasm) : g ? (C.workerJsFileUrl = t.videoMSIMDWorkerPath, C.workerWasmFileUrl = t.videoMSIMDWasm) : p ? (C.workerJsFileUrl = t.videoMtWorkerPath, C.workerWasmFileUrl = t.videoMtWasm) : v ? (C.workerJsFileUrl = t.videoSIMDWorkerPath, C.workerWasmFileUrl = t.videoSIMDWasm) : (C.workerJsFileUrl = t.videoWorkerPath, C.workerWasmFileUrl = t.videoWasm), C.integrityHelper = new E.IntegrityHelper(C.workerJsFileUrl, this.lateLoadedAssetsHash), _ || (M = new URL(a).searchParams.get("cid"), b = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && m.Set_Video_Web_Transport_Ip_Address("https://".concat(b, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=v&cid=").concat(M)), this.previewInit({
                                 videoDataChannel: {
-                                    conId: D,
+                                    conId: M,
                                     userid: r
                                 }
-                            })), y = 1, M = !1, b = !1, N = !1, !this.isTeslaMode && !E.default.isGoogleNestChrome() && !E.default.isAndroidBrowser() && !d && p && navigator.hardwareConcurrency && navigator.hardwareConcurrency > 2 && E.default.isChromeVersionHigherThan(91) && this.isSupportMediaStreamTrackProcessor && "function" == typeof OffscreenCanvas && (M = !0), M && h ? (y = 3, b = !0, N = !!R) : M || h ? (y = 2, h && (b = !0, N = !!R)) : this.isSupportVideoShare && (y = 2), P = b && N && I, E.default.set720pcapacity(P), Y.default.add_monitor("CAPTURE720:" + P), Y.default.add_monitor("VETNum:" + y), k = {
+                            })), N = 1, k = !1, P = !1, (w = S && p) && h ? (N = 3, k = !0, P = !!y) : w || h ? (N = 2, h && (k = !0, P = !!y)) : this.isSupportVideoShare && (N = 2), V = k && P && R, E.default.set720pcapacity(V), Q.default.add_monitor("CAPTURE720:" + V), Q.default.add_monitor("VETNum:" + N), U = {
                                 log: i,
                                 confId: r,
                                 meetingid: n,
                                 meetingnumb: o,
                                 videodecodethreadnumb: u,
                                 isSupportMultiThread: p,
-                                videoencodethreadnumb: y,
+                                videoencodethreadnumb: N,
                                 qoson: c,
-                                isSupportVirtualBackground: M,
-                                isSupportWebCodecEnocde: b,
-                                initWebCodecFlag: N,
+                                isSupportVirtualBackground: S,
+                                isSupportWebCodecEnocde: k,
+                                initWebCodecFlag: P,
                                 is360penablehw: f,
-                                enable720p: I
-                            }, e.t7 = console, e.next = 79, E.default.VP9MachineDetect();
-                        case 79:
-                            return e.t8 = e.sent, e.t9 = E.default.isAMDGraphic(), e.t10 = E.default.isGraphicShouldUseHardwareAccelerationDecode(), e.t11 = I, e.t12 = P, e.t7.log.call(e.t7, "VP9?:", e.t8, "AMD?:", e.t9, "AMDdecodecheck:", e.t10, "enable720p?:", e.t11, "capacityfor720:", e.t12), v.setVideoEngineInitProperties(a, k), e.next = 88, v.initVideoEncode(g, this);
-                        case 88:
+                                enable720p: R
+                            }, e.t7 = console, e.next = 83, E.default.VP9MachineDetect();
+                        case 83:
+                            return e.t8 = e.sent, e.t9 = E.default.isAMDGraphic(), e.t10 = E.default.isGraphicShouldUseHardwareAccelerationDecode(), e.t11 = R, e.t12 = V, e.t7.log.call(e.t7, "VP9?:", e.t8, "AMD?:", e.t9, "AMDdecodecheck:", e.t10, "enable720p?:", e.t11, "capacityfor720:", e.t12), m.setVideoEngineInitProperties(a, U), e.next = 92, m.initVideoEncode(C, this);
+                        case 92:
                             if (!_) {
-                                e.next = 90;
+                                e.next = 94;
                                 break
                             }
                             return e.abrupt("return");
-                        case 90:
-                            return e.next = 92, A.default.videoInitInstance.initSuccessPromise.then(function(e) {
-                                if (e && w.bVideoEncodeUsingSAB)
-                                    if (p) C.default.on("VIDEO_ENCODE_PTR", function(e, t) {
-                                        var a = new J.RingBuffer(t.data.buffer, void 0, void 0, !0, t.offset, t.length, t.data);
-                                        w.videoEncodeRingbufferConsumer = new J.ConsumeRB(a, w.consumeVideoEncodeRingbuffer)
-                                    }), v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
-                                        bVideoEncodeMainThreadConsumerIntervalEnable: w.bVideoEncodeMainThreadConsumerIntervalEnable
+                        case 94:
+                            return e.next = 96, A.default.videoInitInstance.initSuccessPromise.then(function(e) {
+                                if (e && x.bVideoEncodeUsingSAB)
+                                    if (p) I.default.on("VIDEO_ENCODE_PTR", function(e, t) {
+                                        var a = new Z.RingBuffer(t.data.buffer, void 0, void 0, !0, t.offset, t.length, t.data);
+                                        x.videoEncodeRingbufferConsumer = new Z.ConsumeRB(a, x.consumeVideoEncodeRingbuffer)
+                                    }), m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
+                                        bVideoEncodeMainThreadConsumerIntervalEnable: x.bVideoEncodeMainThreadConsumerIntervalEnable
                                     }, "VIDEO_ENCODE_SAB", !1, !0);
                                     else {
-                                        var t = J.RingBuffer.getStorageForCapacity(),
-                                            a = new J.RingBuffer(t, void 0, void 0, !0);
-                                        w.videoEncodeRingbufferConsumer = new J.ConsumeRB(a, w.consumeVideoEncodeRingbuffer), v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
+                                        var t = Z.RingBuffer.getStorageForCapacity(),
+                                            a = new Z.RingBuffer(t, void 0, void 0, !0);
+                                        x.videoEncodeRingbufferConsumer = new Z.ConsumeRB(a, x.consumeVideoEncodeRingbuffer), m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
                                             buffer: t,
-                                            bVideoEncodeMainThreadConsumerIntervalEnable: w.bVideoEncodeMainThreadConsumerIntervalEnable
+                                            bVideoEncodeMainThreadConsumerIntervalEnable: x.bVideoEncodeMainThreadConsumerIntervalEnable
                                         }, "VIDEO_ENCODE_SAB", !1, !0)
                                     } return e
                             }).then(function(e) {
-                                return w.init_Notify_APPUI(e, O.WORKER_TYPE.VIDEO_ENCODE), w.isSupportVideoShare && w.init_Notify_APPUI(e, O.WORKER_TYPE.SHARING_ENCODE), v.preserveMessageController.subscribeMessage(v.preserveMessageController.nameMap.INIT_VIDEO_ENCODE_SUCCESS), e
+                                return x.init_Notify_APPUI(e, D.WORKER_TYPE.VIDEO_ENCODE), m.preserveMessageController.subscribeMessage(m.preserveMessageController.nameMap.INIT_VIDEO_ENCODE_SUCCESS), e
                             });
-                        case 92:
+                        case 96:
                             return e.abrupt("return", e.sent);
-                        case 93:
+                        case 97:
                         case "end":
                             return e.stop()
                     }
                 }, e, this)
             })), function(e, t, a) {
-                return F.apply(this, arguments)
+                return B.apply(this, arguments)
             }),
-            initVideoDecode: (G = (0, d.default)(s.default.mark(function e(t, a, r) {
-                var i, n, o, u, c, l, h, f, _, p, S, m, g, I, R, D, T, y, M = this,
+            initVideoDecode: (H = (0, d.default)(s.default.mark(function e(t, a, r) {
+                var i, n, o, u, c, l, h, f, _, p, S, v, g, C, R, O, T, y, M = this,
                     b = arguments;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            return i = b.length > 3 && void 0 !== b[3] && b[3], n = b.length > 4 ? b[4] : void 0, o = b.length > 5 ? b[5] : void 0, u = b.length > 6 ? b[6] : void 0, c = b.length > 7 && void 0 !== b[7] && b[7], l = !(b.length > 8 && void 0 !== b[8]) || b[8], v.previewController.resetVideoDecode(!1), ae("initVideoDecode"), Y.default.add_monitor("INITVD"), u > 1 && (this.isMultiView = !0), e.next = 12, E.default.isSDKSupportMultiThread();
+                            return i = b.length > 3 && void 0 !== b[3] && b[3], n = b.length > 4 ? b[4] : void 0, o = b.length > 5 ? b[5] : void 0, u = b.length > 6 ? b[6] : void 0, c = b.length > 7 && void 0 !== b[7] && b[7], l = !(b.length > 8 && void 0 !== b[8]) || b[8], m.previewController.resetVideoDecode(!1), oe("initVideoDecode"), Q.default.add_monitor("INITVD"), u > 1 && (this.isMultiView = !0), e.next = 12, E.default.isSDKSupportMultiThread();
                         case 12:
                             if (e.t0 = e.sent, !e.t0) {
                                 e.next = 15;
@@ -9802,12 +10121,12 @@
                         case 25:
                             this.videodecodehardwareflag = e.sent, c = this.videodecodehardwareflag;
                         case 27:
-                            return this.isSupportVideoShare ? (p.workerJsFileUrl = t.vsmiworkerpath, p.workerWasmFileUrl = t.videoMSIMDWasm) : _ ? (p.workerJsFileUrl = t.videoMSIMDWorkerPath, p.workerWasmFileUrl = t.videoMSIMDWasm) : h ? (p.workerJsFileUrl = t.videoMtWorkerPath, p.workerWasmFileUrl = t.videoMtWasm) : f ? (p.workerJsFileUrl = t.videoSIMDWorkerPath, p.workerWasmFileUrl = t.videoSIMDWasm) : (p.workerJsFileUrl = t.videoWorkerPath, p.workerWasmFileUrl = t.videoWasm), p.integrityHelper = new E.IntegrityHelper(p.workerJsFileUrl, this.lateLoadedAssetsHash), S = new URL(a).searchParams.get("cid"), m = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && v.Set_Video_Web_Transport_Ip_Address("https://".concat(m, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=v&cid=").concat(S)), this.previewInit({
+                            return this.isSupportVideoShare ? (p.workerJsFileUrl = t.vsmiworkerpath, p.workerWasmFileUrl = t.videoMSIMDWasm) : _ ? (p.workerJsFileUrl = t.videoMSIMDWorkerPath, p.workerWasmFileUrl = t.videoMSIMDWasm) : h ? (p.workerJsFileUrl = t.videoMtWorkerPath, p.workerWasmFileUrl = t.videoMtWasm) : f ? (p.workerJsFileUrl = t.videoSIMDWorkerPath, p.workerWasmFileUrl = t.videoSIMDWasm) : (p.workerJsFileUrl = t.videoWorkerPath, p.workerWasmFileUrl = t.videoWasm), p.integrityHelper = new E.IntegrityHelper(p.workerJsFileUrl, this.lateLoadedAssetsHash), S = new URL(a).searchParams.get("cid"), v = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && m.Set_Video_Web_Transport_Ip_Address("https://".concat(v, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=v&cid=").concat(S)), this.previewInit({
                                 videoDataChannel: {
                                     conId: S,
                                     userid: r
                                 }
-                            }), g = c && this.isEnableVideoDecodeHardWareThread && u > 1 && navigator.hardwareConcurrency && navigator.hardwareConcurrency >= 4, E.default.setsub1080pcapacity(g), I = {
+                            }), g = c && this.isEnableVideoDecodeHardWareThread && u > 1 && navigator.hardwareConcurrency && navigator.hardwareConcurrency >= 4, E.default.setsub1080pcapacity(g), C = {
                                 log: i,
                                 confId: r,
                                 meetingid: n,
@@ -9822,9 +10141,9 @@
                                 qoson: l,
                                 isEnableHardWareThread: this.isEnableHardWareThread,
                                 isTeslaMode: this.isTeslaMode
-                            }, v.setVideoEngineInitProperties(a, I), T = 15e5, this.bVideoDecodeUsingSAB && (h ? C.default.on("VIDEO_DECODE_PTR", function(e, t) {
-                                M.videoDecodeRingBuffer = new J.RingBuffer(t.data.buffer, void 0, void 0, void 0, t.offset, t.length, t.data)
-                            }) : (R = J.RingBuffer.getStorageForCapacity(), this.videoDecodeRingBuffer = new J.RingBuffer(R))), this.bVideoDecodeWorker2MainUsingSAB && (D = J.RingBuffer.getStorageForCapacity(10, T), y = new J.RingBuffer(D, T, "vdfb"), this.videoDecodeFrameBackSABRingBufferConsumer = new J.ConsumeRB(y, this.videoDecodeFrameBackSABRingBufferConsumeCallback.bind(this))), e.next = 42, v.initVideoDecode(p, this);
+                            }, m.setVideoEngineInitProperties(a, C), T = 15e5, this.bVideoDecodeUsingSAB && (h ? I.default.on("VIDEO_DECODE_PTR", function(e, t) {
+                                M.videoDecodeRingBuffer = new Z.RingBuffer(t.data.buffer, void 0, void 0, void 0, t.offset, t.length, t.data)
+                            }) : (R = Z.RingBuffer.getStorageForCapacity(), this.videoDecodeRingBuffer = new Z.RingBuffer(R))), this.bVideoDecodeWorker2MainUsingSAB && (O = Z.RingBuffer.getStorageForCapacity(10, T), y = new Z.RingBuffer(O, T, "vdfb"), this.videoDecodeFrameBackSABRingBufferConsumer = new Z.ConsumeRB(y, this.videoDecodeFrameBackSABRingBufferConsumeCallback.bind(this))), e.next = 42, m.initVideoDecode(p, this);
                         case 42:
                             return e.next = 44, A.default.videoDecInitInstance.initSuccessPromise.then(function() {
                                 var e = (0, d.default)(s.default.mark(function e(t) {
@@ -9836,20 +10155,20 @@
                                                     e.next = 6;
                                                     break
                                                 }
-                                                return e.next = 3, v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, h ? null : R, "VIDEO_DECODE_SAB_FROM_DATACHANNEL", !1, !0);
+                                                return e.next = 3, m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, h ? null : R, "VIDEO_DECODE_SAB_FROM_DATACHANNEL", !1, !0);
                                             case 3:
-                                                (a = e.sent) || (M.videoDecodeRingBuffer = null), ae("videoDatachannelSAB", a);
+                                                (a = e.sent) || (M.videoDecodeRingBuffer = null), oe("videoDatachannelSAB", a);
                                             case 6:
-                                                if (!t || !D) {
+                                                if (!t || !O) {
                                                     e.next = 13;
                                                     break
                                                 }
-                                                return e.next = 9, v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, {
-                                                    buffer: D,
+                                                return e.next = 9, m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, {
+                                                    buffer: O,
                                                     bytesPerEle: T
                                                 }, "VIDEO_DECODE_FRAME_BACK_SAB", !1, !0);
                                             case 9:
-                                                (r = e.sent) || (M.bVideoDecodeWorker2MainUsingSAB = null), M.bVideoDecodeWorker2MainSABPostSuccessDeferred.resolve(r), ae("videoDecodeFrameBackSAB", r);
+                                                (r = e.sent) || (M.bVideoDecodeWorker2MainUsingSAB = null), M.bVideoDecodeWorker2MainSABPostSuccessDeferred.resolve(r), oe("videoDecodeFrameBackSAB", r);
                                             case 13:
                                                 return e.abrupt("return", t);
                                             case 14:
@@ -9862,7 +10181,7 @@
                                     return e.apply(this, arguments)
                                 }
                             }()).then(function(e) {
-                                return M.init_Notify_APPUI(e, O.WORKER_TYPE.VIDEO_DECODE), M.isSupportVideoShare && M.init_Notify_APPUI(e, O.WORKER_TYPE.SHARING_DECODE), v.preserveMessageController.subscribeMessage(v.preserveMessageController.nameMap.INIT_VIDEO_DECODE_SUCCESS), e
+                                return M.init_Notify_APPUI(e, D.WORKER_TYPE.VIDEO_DECODE), m.preserveMessageController.subscribeMessage(m.preserveMessageController.nameMap.INIT_VIDEO_DECODE_SUCCESS), e
                             });
                         case 44:
                             return e.abrupt("return", e.sent);
@@ -9872,17 +10191,17 @@
                     }
                 }, e, this)
             })), function(e, t, a) {
-                return G.apply(this, arguments)
+                return H.apply(this, arguments)
             }),
-            initAudioEncode: (W = (0, d.default)(s.default.mark(function e(t, a, r) {
-                var i, n, o, u, d, c, l, h, f, _, p, S, m = this,
+            initAudioEncode: (F = (0, d.default)(s.default.mark(function e(t, a, r) {
+                var i, n, o, u, d, c, l, h, f, _, p, S, v = this,
                     g = arguments;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            return i = g.length > 3 && void 0 !== g[3] && g[3], n = g.length > 4 ? g[4] : void 0, o = g.length > 5 ? g[5] : void 0, u = g.length > 6 ? g[6] : void 0, d = !(g.length > 7 && void 0 !== g[7]) || g[7], c = g.length > 8 ? g[8] : void 0, ae("initAudioEncode"), Y.default.add_monitor("INITAE"), v.previewController.resetAudioEncode(c), l = {}, e.next = 12, E.default.isSDKSupportSIMD();
+                            return i = g.length > 3 && void 0 !== g[3] && g[3], n = g.length > 4 ? g[4] : void 0, o = g.length > 5 ? g[5] : void 0, u = g.length > 6 ? g[6] : void 0, d = !(g.length > 7 && void 0 !== g[7]) || g[7], c = g.length > 8 ? g[8] : void 0, oe("initAudioEncode"), Q.default.add_monitor("INITAE"), m.previewController.resetAudioEncode(c), l = {}, e.next = 12, E.default.isSDKSupportSIMD();
                         case 12:
-                            return e.sent ? (l.workerJsFileUrl = t.audioSIMDWorkletPath, l.workerWasmFileUrl = t.audioSIMDWasm) : (l.workerJsFileUrl = t.audioWorkerPath, l.workerWasmFileUrl = t.audioWasm), l.integrityHelper = new E.IntegrityHelper(l.workerJsFileUrl, this.lateLoadedAssetsHash), c || (h = new URL(a).searchParams.get("cid"), f = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && v.Set_Audio_Web_Transport_Ip_Address("https://".concat(f, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=a&cid=").concat(h)), this.previewInit({
+                            return e.sent ? (l.workerJsFileUrl = t.audioSIMDWorkletPath, l.workerWasmFileUrl = t.audioSIMDWasm) : (l.workerJsFileUrl = t.audioWorkerPath, l.workerWasmFileUrl = t.audioWasm), l.integrityHelper = new E.IntegrityHelper(l.workerJsFileUrl, this.lateLoadedAssetsHash), c || (h = new URL(a).searchParams.get("cid"), f = new URL(a).host, E.apiSupportUtility.getIsSupportWebtransport() && m.Set_Audio_Web_Transport_Ip_Address("https://".concat(f, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=a&cid=").concat(h)), this.previewInit({
                                 audioDataChannel: {
                                     conId: h,
                                     userid: r
@@ -9895,7 +10214,7 @@
                                 meetingnumb: o,
                                 videodecodethreadnumb: u,
                                 qoson: d
-                            }, v.setAudioEngineInitProperties(a, _), S = 1500, this.bAudioEncodeUsingSAB && !c && (p = J.RingBuffer.getStorageForCapacity(100, S), this.audioEncodeRingBufferConsumer = new J.ConsumeRB(new J.RingBuffer(p, S, void 0, !0), this.audioEncodeRingBufferConsumerCallback.bind(this))), e.next = 23, v.initAudioEncode(l, this);
+                            }, m.setAudioEngineInitProperties(a, _), S = 1500, this.bAudioEncodeUsingSAB && !c && (p = Z.RingBuffer.getStorageForCapacity(100, S), this.audioEncodeRingBufferConsumer = new Z.ConsumeRB(new Z.RingBuffer(p, S, void 0, !0), this.audioEncodeRingBufferConsumerCallback.bind(this))), e.next = 23, m.initAudioEncode(l, this);
                         case 23:
                             if (!c) {
                                 e.next = 25;
@@ -9904,15 +10223,15 @@
                             return e.abrupt("return");
                         case 25:
                             return e.next = 27, A.default.audioEncodeInitInstance.initSuccessPromise.then(function(e) {
-                                return e && null !== m.bAudioDatachannelOpen && v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_ENCODE, {
-                                    isDataChannelOpen: m.bAudioDatachannelOpen
-                                }, "UPDATE_DATACHANNEL_STATUS"), e && p && v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_ENCODE, {
+                                return e && null !== v.bAudioDatachannelOpen && m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_ENCODE, {
+                                    isDataChannelOpen: v.bAudioDatachannelOpen
+                                }, "UPDATE_DATACHANNEL_STATUS"), e && p && m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_ENCODE, {
                                     buffer: p,
                                     bytesPerEle: S,
-                                    bAudioEncodeMainThreadConsumerIntervalEnable: m.bAudioEncodeMainThreadConsumerIntervalEnable
+                                    bAudioEncodeMainThreadConsumerIntervalEnable: v.bAudioEncodeMainThreadConsumerIntervalEnable
                                 }, "audioEncodeSAB", !1, !0), e
                             }).then(function(e) {
-                                return m.init_Notify_APPUI(e, O.WORKER_TYPE.AUDIO_ENCODE), e
+                                return v.init_Notify_APPUI(e, D.WORKER_TYPE.AUDIO_ENCODE), e
                             });
                         case 27:
                             return e.abrupt("return", e.sent);
@@ -9922,24 +10241,24 @@
                     }
                 }, e, this)
             })), function(e, t, a) {
-                return W.apply(this, arguments)
+                return F.apply(this, arguments)
             }),
-            initAudioDecode: (L = (0, d.default)(s.default.mark(function e(t, a, r) {
-                var i, n, o, u, c, l, h, f, _, p, S, m, g = this,
+            initAudioDecode: (G = (0, d.default)(s.default.mark(function e(t, a, r) {
+                var i, n, o, u, c, l, h, f, _, p, S, v, g = this,
                     C = arguments;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            return i = C.length > 3 && void 0 !== C[3] && C[3], n = C.length > 4 ? C[4] : void 0, o = C.length > 5 ? C[5] : void 0, u = C.length > 6 ? C[6] : void 0, c = !(C.length > 7 && void 0 !== C[7]) || C[7], v.previewController.resetAudioDecode(!1), ae("initAudioDecode"), Y.default.add_monitor("INITAD"), l = new URL(a).searchParams.get("cid"), h = new URL(a).host, (f = {}).workerJsFileUrl = t.audioWorkerPath, f.workerWasmFileUrl = t.audioWasm, E.apiSupportUtility.getIsSupportWebtransport() && v.Set_Audio_Web_Transport_Ip_Address("https://".concat(h, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=a&cid=").concat(l)), this.previewInit({
+                            return i = C.length > 3 && void 0 !== C[3] && C[3], n = C.length > 4 ? C[4] : void 0, o = C.length > 5 ? C[5] : void 0, u = C.length > 6 ? C[6] : void 0, c = !(C.length > 7 && void 0 !== C[7]) || C[7], m.previewController.resetAudioDecode(!1), oe("initAudioDecode"), Q.default.add_monitor("INITAD"), l = new URL(a).searchParams.get("cid"), h = new URL(a).host, (f = {}).workerJsFileUrl = t.audioWorkerPath, f.workerWasmFileUrl = t.audioWasm, E.apiSupportUtility.getIsSupportWebtransport() && m.Set_Audio_Web_Transport_Ip_Address("https://".concat(h, ":").concat(A.default.webtransportPort, "/wc/media/").concat(o, "?type=a&cid=").concat(l)), this.previewInit({
                                 audioDataChannel: {
                                     conId: l,
                                     userid: r
                                 }
-                            }), p = 1500, this.bAudioDecodeUsingSAB && (_ = J.RingBuffer.getStorageForCapacity(100, p), this.audioDecodeRingBuffer = new J.RingBuffer(_, p)), e.next = 19, E.default.isSDKSupportMultiThread();
+                            }), p = 1500, this.bAudioDecodeUsingSAB && (_ = Z.RingBuffer.getStorageForCapacity(100, p), this.audioDecodeRingBuffer = new Z.RingBuffer(_, p)), e.next = 19, E.default.isSDKSupportMultiThread();
                         case 19:
                             return S = e.sent, e.next = 22, E.default.isSDKSupportSIMD();
                         case 22:
-                            return e.sent ? (f.workerJsFileUrl = t.audioSIMDWorkletPath, f.workerWasmFileUrl = t.audioSIMDWasm) : (f.workerJsFileUrl = t.audioWorkerPath, f.workerWasmFileUrl = t.audioWasm), f.integrityHelper = new E.IntegrityHelper(f.workerJsFileUrl, this.lateLoadedAssetsHash), this.audioCtx || (this.audioCtx = new(window.AudioContext || window.webkitAudioContext)), m = {
+                            return e.sent ? (f.workerJsFileUrl = t.audioSIMDWorkletPath, f.workerWasmFileUrl = t.audioSIMDWasm) : (f.workerJsFileUrl = t.audioWorkerPath, f.workerWasmFileUrl = t.audioWasm), f.integrityHelper = new E.IntegrityHelper(f.workerJsFileUrl, this.lateLoadedAssetsHash), this.audioCtx || (this.audioCtx = new(window.AudioContext || window.webkitAudioContext)), v = {
                                 sampleRate: this.audioCtx.sampleRate,
                                 userid: r,
                                 log: i,
@@ -9948,7 +10267,7 @@
                                 videodecodethreadnumb: u,
                                 isSupportMultiThread: S,
                                 qoson: c
-                            }, v.setAudioEngineInitProperties(a, m), e.next = 30, v.initAudioDecode(f, this);
+                            }, m.setAudioEngineInitProperties(a, v), e.next = 30, m.initAudioDecode(f, this);
                         case 30:
                             return e.next = 32, A.default.audioDecInitInstance.initSuccessPromise.then(function() {
                                 var e = (0, d.default)(s.default.mark(function e(t) {
@@ -9959,14 +10278,14 @@
                                                     e.next = 5;
                                                     break
                                                 }
-                                                return e.next = 3, v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, {
+                                                return e.next = 3, m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, {
                                                     buffer: _,
                                                     bytesPerEle: p
                                                 }, "audioDecodeSAB", !1, !0);
                                             case 3:
                                                 e.sent || (g.audioDecodeRingBuffer = null);
                                             case 5:
-                                                return t && null !== g.bAudioDatachannelOpen && v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, {
+                                                return t && null !== g.bAudioDatachannelOpen && m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, {
                                                     isDataChannelOpen: g.bAudioDatachannelOpen
                                                 }, "UPDATE_DATACHANNEL_STATUS"), e.abrupt("return", t);
                                             case 7:
@@ -9979,7 +10298,7 @@
                                     return e.apply(this, arguments)
                                 }
                             }()).then(function(e) {
-                                return g.init_Notify_APPUI(e, O.WORKER_TYPE.AUDIO_DECODE), e
+                                return g.init_Notify_APPUI(e, D.WORKER_TYPE.AUDIO_DECODE), e
                             });
                         case 32:
                             return e.abrupt("return", e.sent);
@@ -9989,34 +10308,79 @@
                     }
                 }, e, this)
             })), function(e, t, a) {
-                return L.apply(this, arguments)
+                return G.apply(this, arguments)
             }),
-            initSharingDecode: (x = (0, d.default)(s.default.mark(function e(t, a, r) {
+            initSharingDecode: (W = (0, d.default)(s.default.mark(function e(t, a, r) {
                 var i, n, o, u, d, c, l, h = this,
                     f = arguments;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            if (i = f.length > 3 && void 0 !== f[3] && f[3], n = f.length > 4 ? f[4] : void 0, o = f.length > 5 ? f[5] : void 0, f.length > 6 ? f[6] : void 0, Y.default.add_monitor("INITSD"), this.recordSharingParamInfo(), ae("initSharingDecode"), !this.isSupportVideoShare) {
-                                e.next = 9;
+                            if (i = f.length > 3 && void 0 !== f[3] && f[3], n = f.length > 4 ? f[4] : void 0, o = f.length > 5 ? f[5] : void 0, f.length > 6 ? f[6] : void 0, Q.default.add_monitor("INITSD"), this.recordSharingParamInfo(), oe("initSharingDecode"), !this.isSupportVideoShare) {
+                                e.next = 11;
                                 break
                             }
-                            return e.abrupt("return", !0);
-                        case 9:
-                            return A.default.monitorCid = new URL(a).searchParams.get("cid"), e.next = 12, E.default.isSDKSupportMultiThread();
-                        case 12:
-                            return u = e.sent, e.next = 15, E.default.isSDKSupportSIMD();
-                        case 15:
-                            return d = e.sent, c = {}, d && u ? (c.workerJsFileUrl = t.sharingMSIMDWorkerPath, c.workerWasmFileUrl = t.videoMSIMDWasm) : u ? (c.workerJsFileUrl = t.sharingMtWorkerPath, c.workerWasmFileUrl = t.videoMtWasm) : d ? (c.workerJsFileUrl = t.sharingSIMDWorkerPath, c.workerWasmFileUrl = t.videoSIMDWasm) : (c.workerJsFileUrl = t.sharingWorkerPath, c.workerWasmFileUrl = t.videoWasm), c.integrityHelper = new E.IntegrityHelper(c.workerJsFileUrl, this.lateLoadedAssetsHash), console.log("sharing decode fileURL:", c.workerJsFileUrl), l = {
+                            return e.next = 10, A.default.sharingDecInitInstance.socketSuccessPromise.then(function(e) {
+                                return h.init_Notify_APPUI(e, D.WORKER_TYPE.SHARING_DECODE), e
+                            });
+                        case 10:
+                            return e.abrupt("return", e.sent);
+                        case 11:
+                            return A.default.monitorCid = new URL(a).searchParams.get("cid"), e.next = 14, E.default.isSDKSupportMultiThread();
+                        case 14:
+                            return u = e.sent, e.next = 17, E.default.isSDKSupportSIMD();
+                        case 17:
+                            return d = e.sent, c = {}, d && u ? (c.workerJsFileUrl = t.sharingMSIMDWorkerPath, c.workerWasmFileUrl = t.videoMSIMDWasm) : u ? (c.workerJsFileUrl = t.sharingMtWorkerPath, c.workerWasmFileUrl = t.videoMtWasm) : d ? (c.workerJsFileUrl = t.sharingSIMDWorkerPath, c.workerWasmFileUrl = t.videoSIMDWasm) : (c.workerJsFileUrl = t.sharingWorkerPath, c.workerWasmFileUrl = t.videoWasm), c.integrityHelper = new E.IntegrityHelper(c.workerJsFileUrl, this.lateLoadedAssetsHash), l = {
                                 log: i,
                                 userid: r,
                                 meetingid: n,
                                 meetingnumb: o,
                                 isSupportMultiThread: u
-                            }, v.setSharingEngineInitProperties(a, l), e.next = 25, v.initSharingDecode(c, this);
+                            }, m.setSharingEngineInitProperties(a, l), e.next = 26, m.initSharingDecode(c, this);
+                        case 26:
+                            return e.next = 28, A.default.sharingDecInitInstance.initSuccessPromise.then(function(e) {
+                                return h.init_Notify_APPUI(e, D.WORKER_TYPE.SHARING_DECODE), e
+                            });
+                        case 28:
+                            return e.abrupt("return", e.sent);
+                        case 29:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            })), function(e, t, a) {
+                return W.apply(this, arguments)
+            }),
+            initSharingEncode: (L = (0, d.default)(s.default.mark(function e(t, a, r) {
+                var i, n, o, u, d, c, l, h = this,
+                    f = arguments;
+                return s.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            if (i = f.length > 3 && void 0 !== f[3] && f[3], n = f.length > 4 ? f[4] : void 0, o = f.length > 5 ? f[5] : void 0, f.length > 6 ? f[6] : void 0, oe("initSharingEncode"), !this.isSupportVideoShare) {
+                                e.next = 9;
+                                break
+                            }
+                            return e.next = 8, A.default.sharingEncInitInstance.socketSuccessPromise.then(function(e) {
+                                return h.init_Notify_APPUI(e, D.WORKER_TYPE.SHARING_ENCODE), e
+                            });
+                        case 8:
+                            return e.abrupt("return", e.sent);
+                        case 9:
+                            return Q.default.add_monitor("INITSE"), e.next = 12, E.default.isSDKSupportMultiThread();
+                        case 12:
+                            return u = e.sent, e.next = 15, E.default.isSDKSupportSIMD();
+                        case 15:
+                            return d = e.sent, c = {}, d && u ? (c.workerJsFileUrl = t.sharingMSIMDWorkerPath, c.workerWasmFileUrl = t.videoMSIMDWasm) : u ? (c.workerJsFileUrl = t.sharingMtWorkerPath, c.workerWasmFileUrl = t.videoMtWasm) : d ? (c.workerJsFileUrl = t.sharingSIMDWorkerPath, c.workerWasmFileUrl = t.videoSIMDWasm) : (c.workerJsFileUrl = t.sharingWorkerPath, c.workerWasmFileUrl = t.videoWasm), c.integrityHelper = new E.IntegrityHelper(c.workerJsFileUrl, this.lateLoadedAssetsHash), A.default.monitorCid = new URL(a).searchParams.get("cid"), l = {
+                                log: i,
+                                userid: r,
+                                meetingid: n,
+                                meetingnumb: o,
+                                isSupportMultiThread: u
+                            }, m.setSharingEngineInitProperties(a, l), e.next = 25, m.initSharingEncode(c, this);
                         case 25:
-                            return e.next = 27, A.default.sharingDecInitInstance.initSuccessPromise.then(function(e) {
-                                return h.init_Notify_APPUI(e, O.WORKER_TYPE.SHARING_DECODE), e
+                            return e.next = 27, A.default.sharingEncInitInstance.initSuccessPromise.then(function(e) {
+                                return h.init_Notify_APPUI(e, D.WORKER_TYPE.SHARING_ENCODE), e
                             });
                         case 27:
                             return e.abrupt("return", e.sent);
@@ -10026,52 +10390,15 @@
                     }
                 }, e, this)
             })), function(e, t, a) {
-                return x.apply(this, arguments)
-            }),
-            initSharingEncode: (U = (0, d.default)(s.default.mark(function e(t, a, r) {
-                var i, n, o, u, d, c, l, h = this,
-                    f = arguments;
-                return s.default.wrap(function(e) {
-                    for (;;) switch (e.prev = e.next) {
-                        case 0:
-                            if (i = f.length > 3 && void 0 !== f[3] && f[3], n = f.length > 4 ? f[4] : void 0, o = f.length > 5 ? f[5] : void 0, f.length > 6 ? f[6] : void 0, !this.isSupportVideoShare) {
-                                e.next = 6;
-                                break
-                            }
-                            return e.abrupt("return", !0);
-                        case 6:
-                            return ae("initSharingEncode"), Y.default.add_monitor("INITSE"), e.next = 10, E.default.isSDKSupportMultiThread();
-                        case 10:
-                            return u = e.sent, e.next = 13, E.default.isSDKSupportSIMD();
-                        case 13:
-                            return d = e.sent, c = {}, d && u ? (c.workerJsFileUrl = t.sharingMSIMDWorkerPath, c.workerWasmFileUrl = t.videoMSIMDWasm) : u ? (c.workerJsFileUrl = t.sharingMtWorkerPath, c.workerWasmFileUrl = t.videoMtWasm) : d ? (c.workerJsFileUrl = t.sharingSIMDWorkerPath, c.workerWasmFileUrl = t.videoSIMDWasm) : (c.workerJsFileUrl = t.sharingWorkerPath, c.workerWasmFileUrl = t.videoWasm), c.integrityHelper = new E.IntegrityHelper(c.workerJsFileUrl, this.lateLoadedAssetsHash), A.default.monitorCid = new URL(a).searchParams.get("cid"), l = {
-                                log: i,
-                                userid: r,
-                                meetingid: n,
-                                meetingnumb: o,
-                                isSupportMultiThread: u
-                            }, v.setSharingEngineInitProperties(a, l), e.next = 23, v.initSharingEncode(c, this);
-                        case 23:
-                            return e.next = 25, A.default.sharingEncInitInstance.initSuccessPromise.then(function(e) {
-                                return h.init_Notify_APPUI(e, O.WORKER_TYPE.SHARING_ENCODE), e
-                            });
-                        case 25:
-                            return e.abrupt("return", e.sent);
-                        case 26:
-                        case "end":
-                            return e.stop()
-                    }
-                }, e, this)
-            })), function(e, t, a) {
-                return U.apply(this, arguments)
+                return L.apply(this, arguments)
             }),
             JsMediaSDK_UnInit: function() {
-                v.Stop_Monitor(), v.JsAudioEngine_UnInit(), v.JsVideoEngine_UnInit(), v.JsSharingEngine_UnInit(), this.videoRenderArray.length && this.videoRenderArray.forEach(function(e) {
+                m.Stop_Monitor(), m.JsAudioEngine_UnInit(), m.JsVideoEngine_UnInit(), m.JsSharingEngine_UnInit(), this.videoRenderArray.length && this.videoRenderArray.forEach(function(e) {
                     e.display && (e.display.cleanup(), e.display = null)
                 }), A.default._Notify_APPUI = null
             },
             StartAudioMediaCapture: function() {
-                te.startCaptureAudio({
+                ne.startCaptureAudio({
                     audioConstraints: this.audioCapture ? {
                         audioSource: this.audioCapture ? this.audioCapture.AudioSelectValue : null,
                         isSupportBrowserAec: this.isSupportBrowserAec,
@@ -10082,7 +10409,7 @@
                     errorHandler: this.handleAudioError.bind(this)
                 })
             },
-            StartDesktopMediaCapture: (V = (0, d.default)(s.default.mark(function e() {
+            StartDesktopMediaCapture: (x = (0, d.default)(s.default.mark(function e() {
                 var t, a, r, i, n, o, u, d, c, l, h;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
@@ -10125,11 +10452,11 @@
                         case 22:
                             E.default.browser.isEdge ? (i = this.handleDesktopCapture.bind(this), n = this.handleCaptureError.bind(this), navigator.getDisplayMedia({
                                 video: !0
-                            }).then(i, n)) : navigator.mediaDevices.getDisplayMedia ? (c = this.handleDesktopCapture.bind(this), l = this.handleCaptureError.bind(this), h = !!this.desktopSharingValue.showShareAudioOption && {
+                            }).then(i, n)) : navigator.mediaDevices.getDisplayMedia ? (c = this.handleDesktopCapture.bind(this), l = this.handleCaptureError.bind(this), h = !(!E.default.isSupportSharedArrayBuffer() || !this.desktopSharingValue.showShareAudioOption) && {
                                 autoGainControl: !1,
                                 noiseSuppression: !1
                             }, navigator.mediaDevices.getDisplayMedia({
-                                video: !0,
+                                video: this.desktopSharingValue.videoParams || !0,
                                 audio: h
                             }).then(c, l)) : window.getScreenId(function(e, a, r) {
                                 if (e) {
@@ -10144,13 +10471,13 @@
                                         case "WCL.PermissionDeniedError":
                                             i = S.DESKTOP_SHARING_PERMISSION_DENIED
                                     }
-                                    t.StopSharingCapture(), i && (Y.default.add_monitor("SCSF"), A.default.Notify_APPUI(i, null))
+                                    t.StopSharingCapture(), i && (Q.default.add_monitor("SCSF"), A.default.Notify_APPUI(i, null))
                                 } else navigator.mediaDevices.getUserMedia(r).then(function(e) {
                                     t.desktopSharingMediaStram = e, A.default.Notify_APPUI(S.DESKTOP_SHARING_CAPTURE_SUCCESS, null), t.desktopSharingMediaStram.getVideoTracks()[0].onended = function() {
-                                        Y.default.add_monitor("SSBB"), A.default.Notify_APPUI(S.USER_STOP_DESKTOP_SHARING, null), t.StopSharingCapture()
+                                        Q.default.add_monitor("SSBB"), A.default.Notify_APPUI(S.USER_STOP_DESKTOP_SHARING, null), t.StopSharingCapture()
                                     }, t.Start_Desktop_Sharing()
                                 }).catch(function(e) {
-                                    Y.default.add_monitor("SCCF"), t.StopSharingCapture(), A.default.Notify_APPUI(S.DESKTOP_SHARING_ERROR, null)
+                                    Q.default.add_monitor("SCCF"), t.StopSharingCapture(), A.default.Notify_APPUI(S.DESKTOP_SHARING_ERROR, null)
                                 })
                             });
                         case 23:
@@ -10161,14 +10488,14 @@
                     [3, 10]
                 ])
             })), function() {
-                return V.apply(this, arguments)
+                return x.apply(this, arguments)
             }),
-            StartVideoMediaCapture: (w = (0, d.default)(s.default.mark(function e() {
+            StartVideoMediaCapture: (U = (0, d.default)(s.default.mark(function e() {
                 var t, a = this;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            t = this.videoCaptureValue, te.startCaptureVideo({
+                            t = this.videoCaptureValue, ne.startCaptureVideo({
                                 videoConstraints: this.videoCaptureValue ? {
                                     videoSource: this.videoCaptureValue.VideoSelectValue,
                                     usingFacingMode: this.videoCaptureValue.usingFacingMode,
@@ -10185,9 +10512,9 @@
                                         return s.default.wrap(function(e) {
                                             for (;;) switch (e.prev = e.next) {
                                                 case 0:
-                                                    return a.videoCaptureValue = t, te.videoConstraints && (i = te.videoConstraints, n = i.width, o = i.height, n && o && (a.videoCaptureWidth = n, a.videoCaptureHeight = o)), e.prev = 2, e.next = 5, a.handleVideoCapture(r);
+                                                    return a.videoCaptureValue = t, ne.videoConstraints && (i = ne.videoConstraints, n = i.width, o = i.height, n && o && (a.videoCaptureWidth = n, a.videoCaptureHeight = o)), e.prev = 2, e.next = 5, a.handleVideoCapture(r);
                                                 case 5:
-                                                    e.sent && (Y.default.add_monitor("VCMS"), A.default.monitorVideoCapture = !0), e.next = 13;
+                                                    e.sent && (Q.default.add_monitor("VCMS"), A.default.monitorVideoCapture = !0), e.next = 13;
                                                     break;
                                                 case 9:
                                                     e.prev = 9, e.t0 = e.catch(2), console.log(e.t0), a.handleVideoError(e.t0);
@@ -10213,7 +10540,7 @@
                     }
                 }, e, this)
             })), function() {
-                return w.apply(this, arguments)
+                return U.apply(this, arguments)
             }),
             Start_Audio_Play: function() {
                 if (this.audioPlay = !0, this.isSupportAudioWorklet) A.default.AudioNode && A.default.AudioNode.postCMD("startPlayAudio", null);
@@ -10225,10 +10552,10 @@
                         e.JsMediaSDK_OnAudioprocess(t)
                     }, this.audioPlayNode.connect(this.audioCtx.destination)
                 }
-                v.UpdateAudioPlayStatus(!0)
+                m.UpdateAudioPlayStatus(!0)
             },
             Stop_Audio_Play: function() {
-                if (v.UpdateAudioPlayStatus(!1), this.isSupportAudioWorklet) A.default.AudioNode && A.default.AudioNode.postCMD("stopPlayAudio", null);
+                if (m.UpdateAudioPlayStatus(!1), this.isSupportAudioWorklet) A.default.AudioNode && A.default.AudioNode.postCMD("stopPlayAudio", null);
                 else if (this.audioPlay = !1, this.audioPlayNode) try {
                     this.audioPlayNode.disconnect(this.audioCtx.destination)
                 } catch (e) {
@@ -10236,7 +10563,7 @@
                 }
             },
             Remove_Audio_Play: function() {
-                if (v.UpdateAudioPlayStatus(!1), this.audioPlay = !1, this.isSupportAudioWorklet) A.default.AudioNode && A.default.AudioNode.postCMD("stopPlayAudio", null);
+                if (m.UpdateAudioPlayStatus(!1), this.audioPlay = !1, this.isSupportAudioWorklet) A.default.AudioNode && A.default.AudioNode.postCMD("stopPlayAudio", null);
                 else if (this.audioPlayNode) {
                     try {
                         this.audioPlayNode.disconnect(this.audioCtx.destination)
@@ -10247,26 +10574,26 @@
                 }
             },
             Meeting_Fail_Over: function(e, t) {
-                v.Meeting_Fail_Over(e, t)
+                m.Meeting_Fail_Over(e, t)
             },
             Start_Desktop_Audio_Capture: function() {
                 var e = this.desktopSharingMediaStram.getAudioTracks();
                 if (this.desktopSharingMediaStram && e) {
-                    var t = this.audioCtx.createMediaStreamSource(this.desktopSharingMediaStram);
-                    return this.webrtcAudioNode = t, void(this.isSupportAudioWorklet && (this.isCaputureNodeConnect || (this.webrtcAudioNode.connect(A.default.AudioNode), A.default.AudioNode.postCMD("StartCaptureAudio", null), this.isCaputureNodeConnect = !0)))
+                    var t = this.sharingAudioCtx.createMediaStreamSource(this.desktopSharingMediaStram);
+                    return this.sharingWebrtcAudioNode = t, void(this.isSupportAudioWorklet && (this.isSharingCaptureNodeConnect || (this.sharingWebrtcAudioNode.connect(A.default.SharingAudioNode), A.default.SharingAudioNode.postCMD("StartCaptureAudio", null), this.isSharingCaptureNodeConnect = !0)))
                 }
             },
             Start_Audio_Capture: function() {
                 var e = this;
-                if (!(this.audioRecordNode && this.audioCtx.destination && te.shouldCaptureAudio()))
-                    if (te.shouldCaptureAudio()) this.StartAudioMediaCapture(), this.captureAudioStatus = S.AUDIO_START;
+                if (!(this.audioRecordNode && this.audioCtx.destination && ne.shouldCaptureAudio()))
+                    if (ne.shouldCaptureAudio()) this.StartAudioMediaCapture(), this.captureAudioStatus = S.AUDIO_START;
                     else {
-                        if (this.audioInputLevel) return this.audioInputLevel.setAudioStream(te.audioStream), this.captureAudioMuted || this.audioInputLevel.start(), void(A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)));
-                        if (this.audioBridge) return void(this.audioPubished ? this.audioBridge.setAudioStream(te.audioStream) : (this.audioBridge.setAudioStream(te.audioStream), this.audioBridge.publish().then(function() {
-                            e.audioPubished = !0, A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
+                        if (this.audioInputLevel) return this.audioInputLevel.setAudioStream(ne.audioStream), this.captureAudioMuted || this.audioInputLevel.start(), void(A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)));
+                        if (this.audioBridge) return void(this.audioPubished ? this.audioBridge.setAudioStream(ne.audioStream) : (this.audioBridge.setAudioStream(ne.audioStream), this.audioBridge.publish().then(function() {
+                            e.audioPubished = !0, A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
                         })));
-                        var t = this.audioCtx.createMediaStreamSource(te.audioStream);
-                        if (this.webrtcAudioNode = t, this.isSupportAudioWorklet) this.isCaputureNodeConnect || (this.webrtcAudioNode.connect(A.default.AudioNode), A.default.AudioNode.postCMD("StartCaptureAudio", null), this.isCaputureNodeConnect = !0);
+                        var t = this.audioCtx.createMediaStreamSource(ne.audioStream);
+                        if (this.webrtcAudioNode = t, this.isSupportAudioWorklet) this.Change_Denoise_Setting(), !this.isCaputureNodeConnect && A.default.AudioNode && (this.webrtcAudioNode.connect(A.default.AudioNode), A.default.AudioNode.postCMD("StartCaptureAudio", null), this.isCaputureNodeConnect = !0);
                         else {
                             this.audioRecordNode = this.audioCtx.createScriptProcessor(this.audionoderecordbuffersize, 1, 1), t.connect(this.audioRecordNode), this.audioRecordNode.connect(this.audioCtx.destination);
                             var a = this;
@@ -10275,25 +10602,47 @@
                                 else {
                                     var t = e.inputBuffer.getChannelData(0),
                                         r = new Float32Array(t);
-                                    v.Audio_Encode_Frame(a.audioCapture.ssrc, r, t.length, 0)
+                                    m.Audio_Encode_Frame(a.audioCapture.ssrc, r, t.length, 0)
                                 }
                             }
                         }
-                        A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
+                        A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
                     }
             },
             Stop_Audio_Capture: function() {
-                this.captureAudioStatus = S.AUDIO_STOP, v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_STOP)
+                this.captureAudioStatus = S.AUDIO_STOP, m.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_STOP)
+            },
+            Change_Denoise_Setting: function() {
+                if (E.default.isSupportAudioDenoise() && this.audioCapture) {
+                    var e = this.audioCapture.AudioSelectValue ? this.audioCapture.AudioSelectValue : "default",
+                        t = {
+                            command: "audio_denoise_switch",
+                            switch: this.denoiseSwitch,
+                            isHeadSet: (0, ie.default)(this.deviceInfo.get(e))
+                        };
+                    m.Notify_Audio_Encode_Thread(t)
+                }
+            },
+            getDeviceInfo: function() {
+                var e = this;
+                navigator.mediaDevices.enumerateDevices().then(function(t) {
+                    t.forEach(function(t) {
+                        e.deviceInfo.set(t.deviceId, t.label)
+                    }), e.Change_Denoise_Setting()
+                })
+            },
+            listenDeviceChange: function() {
+                this.updateDevice(), navigator.mediaDevices.removeEventListener("devicechange", this.updateDevice), navigator.mediaDevices.addEventListener("devicechange", this.updateDevice)
             },
             Start_Video_Capture: function() {
-                if (!te.shouldCaptureVideo()) {
+                if (!ne.shouldCaptureVideo()) {
                     var e = this;
                     return new c.default(function(t, a) {
                         var r = function t() {
                             var a, r;
                             e.isSupportVideoFrameOrBitmapCapture ? (a = e.videoCaptureWidth, r = e.videoCaptureHeight) : (e.isVideoCaptureLoadedmetadata = !0, a = e.videoCaptureValue.videoCtrl.videoWidth, r = e.videoCaptureValue.videoCtrl.videoHeight, e.videoCaptureWidth = a, e.videoCaptureHeight = r, e.captureVideoOutputCanvasDomList.forEach(function(e) {
                                 e.width = a, e.height = r
-                            }), e.videoCaptureValue.videoCtrl.removeEventListener("loadedmetadata", t)), v.Notify_Video_Encode_Thread({
+                            }), e.videoCaptureValue.videoCtrl.removeEventListener("loadedmetadata", t)), m.Notify_Video_Encode_Thread({
                                 command: "startVideoEncode",
                                 width: e.videoCaptureWidth,
                                 height: e.videoCaptureHeight,
@@ -10305,13 +10654,13 @@
                                 isSupportMediaStreamTrackProcessor: e.isSupportMediaStreamTrackProcessor,
                                 isSupport2DCanvasDrawFrame: e.isSupport2DCanvasDrawFrame,
                                 disableOriginalRatio: !!e.videoCaptureValue.disableOriginalRatio
-                            }), v.Notify_Video_Decode_Thread({
+                            }), m.Notify_Video_Decode_Thread({
                                 command: "startVideoEncode",
                                 ssid: e.videoCaptureValue.ssid,
                                 disableOriginalRatio: !!e.videoCaptureValue.disableOriginalRatio
-                            }), e.isSupportVideoShare || v.Notify_Sharing_Encode_Thread({
+                            }), e.isSupportVideoShare || m.Notify_Sharing_Encode_Thread({
                                 command: "startVideoEncode"
-                            }), v.Notify_Video_Encode_Thread({
+                            }), m.Notify_Video_Encode_Thread({
                                 command: "updateVideoPara",
                                 width: e.videoCaptureWidth,
                                 height: e.videoCaptureHeight,
@@ -10324,16 +10673,16 @@
                         if (e.isSupportVideoFrameOrBitmapCapture) {
                             r();
                             try {
-                                e.videoCaptureValue.videoCtrl.srcObject = te.videoStream
+                                e.videoCaptureValue.videoCtrl.srcObject = ne.videoStream
                             } catch (e) {}
                             if (E.default.isGoogleNestChrome() && !E.default.isHighVersionGoolgeNestChrome() || E.default.isSelfPreviewRenderWithVideo() && E.default.isSupportVideoFrameOrBitmapCapture()) {
                                 var i = e.videoCaptureValue.videoCtrl.play();
                                 void 0 !== i && i.then(function() {}).catch(function(e) {
-                                    console.error(e)
+                                    v.default.error("Automatic playback failed: ".concat(e))
                                 })
                             }
                             t(!0);
-                            var n = te.getVideoCapabilities(),
+                            var n = ne.getVideoCapabilities(),
                                 o = n.deviceId,
                                 s = n.pan,
                                 u = void 0 === s ? null : s,
@@ -10350,23 +10699,23 @@
                                 }
                             })
                         } else {
-                            e.videoCaptureValue.videoCtrl.addEventListener("loadedmetadata", r), te.checkVideoStreamActive().then(t).catch(a), te.playVideoStream(e.videoCaptureValue.videoCtrl, {
+                            e.videoCaptureValue.videoCtrl.addEventListener("loadedmetadata", r), ne.checkVideoStreamActive().then(t).catch(a), ne.playVideoStream(e.videoCaptureValue.videoCtrl, {
                                 playsinline: !0
                             });
-                            var f = te.getVideoCapabilities(),
+                            var f = ne.getVideoCapabilities(),
                                 _ = f.deviceId,
                                 p = f.pan,
-                                m = void 0 === p ? null : p,
-                                g = f.tilt,
-                                C = void 0 === g ? null : g,
-                                I = f.zoom,
-                                R = void 0 === I ? null : I;
+                                g = void 0 === p ? null : p,
+                                C = f.tilt,
+                                I = void 0 === C ? null : C,
+                                R = f.zoom,
+                                O = void 0 === R ? null : R;
                             A.default.Notify_APPUI(S.START_VIDEO_CAPTURE_SUCCESS, {
                                 currentDeviceID: _,
                                 PTZRange: {
-                                    pan: m,
-                                    tilt: C,
-                                    zoom: R
+                                    pan: g,
+                                    tilt: I,
+                                    zoom: O
                                 }
                             })
                         }
@@ -10375,31 +10724,54 @@
                 this.StartVideoMediaCapture()
             },
             Stop_Video_Capture: function() {
-                v.Notify_Video_Encode_Thread({
+                m.Notify_Video_Encode_Thread({
                     command: "stopVideoEncode"
-                }), v.Notify_Video_Decode_Thread({
+                }), m.Notify_Video_Decode_Thread({
                     command: "stopVideoEncode"
-                }), v.Notify_Sharing_Encode_Thread({
+                }), m.Notify_Sharing_Encode_Thread({
                     command: "stopVideoEncode"
-                }), this.isStartVideoCapture = !1, this.isVideoCaptureLoadedmetadata = !1, this.videoCaptureValue && this.videoCaptureValue.videoCtrl && (this.videoCaptureValue.videoCtrl.pause(), this.videoCaptureValue.videoCtrl.srcObject && (this.videoCaptureValue.videoCtrl.srcObject = null), this.videoCaptureValue.videoCtrl.src && (this.videoCaptureValue.videoCtrl.src = null)), te._clearCheckVideoStreamActiveTimer(), this.isMaskSettingOn || this.isVBSettingOn || this.isStartVideoCapture || (te.destoryVideoMediaStream(), this.videoCaptureValue = null), clearInterval(this.videoCaptureInterval), this.videoCaptureInterval = 0
+                }), this.isStartVideoCapture = !1, this.isVideoCaptureLoadedmetadata = !1, this.videoCaptureValue && this.videoCaptureValue.videoCtrl && (this.videoCaptureValue.videoCtrl.pause(), this.videoCaptureValue.videoCtrl.srcObject && (this.videoCaptureValue.videoCtrl.srcObject = null), this.videoCaptureValue.videoCtrl.src && (this.videoCaptureValue.videoCtrl.src = null)), ne._clearCheckVideoStreamActiveTimer(), this.isMaskSettingOn || this.isVBSettingOn || this.isStartVideoCapture || (ne.destoryVideoMediaStream(), this.videoCaptureValue = null), clearInterval(this.videoCaptureInterval), this.videoCaptureInterval = 0
             },
             Remove_Video_Capture: function() {
-                clearInterval(this.videoCaptureInterval), this.videoCaptureInterval = 0, te.destoryVideoMediaStream(), this.videoCaptureValue = null, this.videoCaptureValue.videoCtrl && this.videoCaptureValue.videoCtrl.pause()
+                clearInterval(this.videoCaptureInterval), this.videoCaptureInterval = 0, ne.destoryVideoMediaStream(), this.videoCaptureValue = null, this.videoCaptureValue.videoCtrl && this.videoCaptureValue.videoCtrl.pause()
             },
             Change_Video_Capture_Resolution: function(e, t) {
                 var a = this;
-                te.changeVideoResolution(e, t).then(function() {
+                ne.changeVideoResolution(e, t).then(function() {
                     a.ReadyCapureWidth = e, a.ReadyCapureHeight = t, a.videoCaptureWidth = e, a.videoCaptureHeight = t, A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
                         width: e,
                         height: t
-                    }), v.Notify_Video_Encode_Thread({
+                    }), m.Notify_Video_Encode_Thread({
                         command: "updateVideoPara",
                         width: e,
                         height: t,
                         fps: 24
                     })
-                }), !te.videoStreamTrack || this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor || this.Process_Video()
+                }), !ne.videoStreamTrack || this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor || this.Process_Video()
             },
+            Start_Whiteboard_Sharing: (V = (0, d.default)(s.default.mark(function e() {
+                var t, a, r, i;
+                return s.default.wrap(function(e) {
+                    for (;;) switch (e.prev = e.next) {
+                        case 0:
+                            r = this.desktopSharingValue.canvas, this.whiteboardCanvas = r, this, this.isdesktopCaptureLoadedmetadata = !0, t = r.width, a = r.height, this.desktopSharingCaptureWidth = t, this.desktopSharingCaptureHeight = a, this.desktopCaptureContext = r.getContext("2d"), A.default.monitorSharingUserID = this.desktopSharingValue.ssid, i = {
+                                command: "startSharingEncode",
+                                width: t,
+                                height: a,
+                                fps: 8,
+                                ssid: this.desktopSharingValue.ssid,
+                                isSupportVideoTrackReader: !1,
+                                isSupportMediaStreamTrackProcessor: !1,
+                                isWhiteboardSharing: !0
+                            }, m.Notify_Video_Encode_Thread(i), this.isSupportVideoShare || m.Notify_Sharing_Encode_Thread(i);
+                        case 13:
+                        case "end":
+                            return e.stop()
+                    }
+                }, e, this)
+            })), function() {
+                return V.apply(this, arguments)
+            }),
             Change_Sharing_Capture_Resolution: function(e) {
                 var t;
                 this.shareTrack && (console.log("change sharing capture resolution to", e), t = 1 == e ? {
@@ -10425,14 +10797,14 @@
                                                 t.next = 10;
                                                 break
                                             }
-                                            o = e.desktopSharingMediaStram.getVideoTracks()[0], e.isSupportMediaStreamTrackProcessor ? (e.sharingMediaStreamTrackProcessor = new MediaStreamTrackProcessor(o), e.sharingFrameStream = e.sharingMediaStreamTrackProcessor.readable, e.isSupportVideoShare ? v.Notify_Sharing_Video_Encode_Thread_Transferable_Data("sharingframeStream", e.sharingFrameStream) : v.Notify_Sharing_Encode_Thread_Transferable_Data("frameStream", e.sharingFrameStream), Y.default.add_monitor("SCTP")) : e.isSupportSharingTrackReader && (e.sharingTrackReader = new VideoTrackReader(o), Y.default.add_monitor("SCTPR")), i = e.desktopSharingValue.video.videoWidth, n = e.desktopSharingValue.video.videoHeight, e.desktopSharingCaptureWidth = i, e.desktopSharingCaptureHeight = n, e.desktopSharingValue.video.removeEventListener("loadedmetadata", r), t.next = 33;
+                                            o = e.desktopSharingMediaStram.getVideoTracks()[0], e.isSupportMediaStreamTrackProcessor ? (e.sharingMediaStreamTrackProcessor = new MediaStreamTrackProcessor(o), e.sharingFrameStream = e.sharingMediaStreamTrackProcessor.readable, e.isSupportVideoShare ? m.Notify_Sharing_Video_Encode_Thread_Transferable_Data("sharingframeStream", e.sharingFrameStream) : m.Notify_Sharing_Encode_Thread_Transferable_Data("frameStream", e.sharingFrameStream), Q.default.add_monitor("SCTP")) : e.isSupportSharingTrackReader && (e.sharingTrackReader = new VideoTrackReader(o), Q.default.add_monitor("SCTPR")), i = e.desktopSharingValue.video.videoWidth, n = e.desktopSharingValue.video.videoHeight, e.desktopSharingCaptureWidth = i, e.desktopSharingCaptureHeight = n, e.desktopSharingValue.video.removeEventListener("loadedmetadata", r), t.next = 33;
                                             break;
                                         case 10:
                                             if (!e.isSharingSupportImageCapture) {
                                                 t.next = 24;
                                                 break
                                             }
-                                            return o = e.desktopSharingMediaStram.getVideoTracks()[0], e.sharingImageCapture = new ImageCapture(o), Y.default.add_monitor("SCIC"), t.next = 16, e.sharingImageCapture.grabFrame();
+                                            return o = e.desktopSharingMediaStram.getVideoTracks()[0], e.sharingImageCapture = new ImageCapture(o), Q.default.add_monitor("SCIC"), t.next = 16, e.sharingImageCapture.grabFrame();
                                         case 16:
                                             u = t.sent, e.desktopSharingCaptureWidth = u.width, e.desktopSharingCaptureHeight = u.height, i = u.width, n = u.height;
                                             try {
@@ -10457,7 +10829,7 @@
                                         case 24:
                                             e.isdesktopCaptureLoadedmetadata = !0, i = e.desktopSharingValue.video.videoWidth, n = e.desktopSharingValue.video.videoHeight, e.desktopSharingValue.canvas.width = i, e.desktopSharingValue.canvas.height = n, e.desktopSharingCaptureWidth = i, e.desktopSharingCaptureHeight = n, e.desktopCaptureContext = e.desktopSharingValue.canvas.getContext("2d"), e.desktopSharingValue.video.removeEventListener("loadedmetadata", r);
                                         case 33:
-                                            A.default.monitorSharingUserID = e.desktopSharingValue.ssid, e.isSupportVideoShare ? v.Notify_Sharing_Video_Encode_Thread({
+                                            A.default.monitorSharingUserID = e.desktopSharingValue.ssid, e.isSupportVideoShare ? m.Notify_Sharing_Video_Encode_Thread({
                                                 command: "startSharingEncode",
                                                 width: i,
                                                 height: n,
@@ -10465,7 +10837,7 @@
                                                 ssid: e.desktopSharingValue.ssid,
                                                 isSupportVideoTrackReader: e.isSupportSharingTrackReader,
                                                 isSupportMediaStreamTrackProcessor: e.isSupportMediaStreamTrackProcessor
-                                            }) : v.Notify_Sharing_Encode_Thread({
+                                            }) : m.Notify_Sharing_Encode_Thread({
                                                 command: "startSharingEncode",
                                                 width: i,
                                                 height: n,
@@ -10476,7 +10848,7 @@
                                             }), A.default.Notify_APPUI(S.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT, {
                                                 width: i,
                                                 height: n
-                                            }), v.Notify_Video_Encode_Thread({
+                                            }), m.Notify_Video_Encode_Thread({
                                                 command: "startsharingencode"
                                             });
                                         case 37:
@@ -10510,7 +10882,7 @@
                     if (t = e.planes[0].stride, a = e.planes[0].rows, t == i.desktopSharingCaptureWidth && a == i.desktopSharingCaptureHeight || (A.default.Notify_APPUI(S.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT, {
                             width: t,
                             height: a
-                        }), i.desktopSharingCaptureWidth = t, i.desktopSharingCaptureHeight = a), 1e3 == i.sMonitorCaptureFrameCount && (Y.default.add_monitor2("SCFOK"), i.sMonitorCaptureFrameCount = 0), i.sMonitorCaptureFrameCount++, i.canISendNextSharingFrame) {
+                        }), i.desktopSharingCaptureWidth = t, i.desktopSharingCaptureHeight = a), 1e3 == i.sMonitorCaptureFrameCount && (Q.default.add_monitor2("SCFOK"), i.sMonitorCaptureFrameCount = 0), i.sMonitorCaptureFrameCount++, i.canISendNextSharingFrame) {
                         i.canISendNextSharingFrame = !1;
                         var n = A.default.SPECIAL_ID;
                         if (A.default.localSharingEncMGR) {
@@ -10541,10 +10913,10 @@
                         }, [r])
                     }
                 }).catch(function(e) {
-                    console.error("frame to imageBitMap fail!", e)
+                    v.default.error("Converting sharing frame to image bitmap failed: ".concat(e))
                 })) : "close" in e ? e.close() : e.destroy()
             },
-            Process_Sharing: (k = (0, d.default)(s.default.mark(function e() {
+            Process_Sharing: (w = (0, d.default)(s.default.mark(function e() {
                 var t, a, r, i, n, o, u, d, c;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
@@ -10555,7 +10927,7 @@
                             }
                             return e.abrupt("return");
                         case 2:
-                            if (this, !this.isSupportSharingTrackReader) {
+                            if (this, this.isStartWhiteboardSharing || !this.isSupportSharingTrackReader) {
                                 e.next = 14;
                                 break
                             }
@@ -10568,40 +10940,40 @@
                         case 11:
                             return e.abrupt("return");
                         case 14:
-                            if (!this.isSharingSupportImageCapture) {
+                            if (this.isStartWhiteboardSharing || !this.isSharingSupportImageCapture) {
                                 e.next = 34;
                                 break
                             }
                             return e.prev = 15, e.next = 18, this.sharingImageCapture.grabFrame();
                         case 18:
-                            i = e.sent, t = i.width, a = i.height, 1e3 == this.sMonitorCaptureFrameCount && (Y.default.add_monitor2("SCFOK"), this.sMonitorCaptureFrameCount = 0), this.sMonitorCaptureFrameCount++, n = A.default.SPECIAL_ID, A.default.localSharingEncMGR && (o = A.default.localSharingEncMGR.map.get(n)) && (u = {
+                            i = e.sent, t = i.width, a = i.height, 1e3 == this.sMonitorCaptureFrameCount && (Q.default.add_monitor2("SCFOK"), this.sMonitorCaptureFrameCount = 0), this.sMonitorCaptureFrameCount++, n = A.default.SPECIAL_ID, A.default.localSharingEncMGR && (o = A.default.localSharingEncMGR.map.get(n)) && (u = {
                                 command: "encodeSharingFrame",
                                 data: i,
                                 isImage: !0
                             }, o.postMessage(u, [u.data])), e.next = 32;
                             break;
                         case 27:
-                            e.prev = 27, e.t1 = e.catch(15), Y.default.add_monitor3("SICF"), n = A.default.SPECIAL_ID, A.default.localSharingEncMGR && (o = A.default.localSharingEncMGR.map.get(n)) && (u = {
+                            e.prev = 27, e.t1 = e.catch(15), Q.default.add_monitor3("SICF"), n = A.default.SPECIAL_ID, A.default.localSharingEncMGR && (o = A.default.localSharingEncMGR.map.get(n)) && (u = {
                                 command: "encodeSharingFrame"
                             }, o.postMessage(u));
                         case 32:
-                            e.next = 37;
+                            e.next = 35;
                             break;
                         case 34:
-                            r = this.desktopSharingValue.video, t = r.videoWidth, a = r.videoHeight;
-                        case 37:
+                            this.isStartWhiteboardSharing ? (r = this.whiteboardCanvas, t = r.width, a = r.height) : (r = this.desktopSharingValue.video, t = r.videoWidth, a = r.videoHeight);
+                        case 35:
                             t == this.desktopSharingCaptureWidth && a == this.desktopSharingCaptureHeight || (A.default.Notify_APPUI(S.CURRENT_DESKTOP_SHARING_WIDTH_HEIGHT, {
                                 width: t,
                                 height: a
                             }), this.desktopSharingCaptureWidth = t, this.desktopSharingCaptureHeight = a);
                             try {
-                                this.isdesktopCaptureLoadedmetadata && r && (this.desktopSharingValue.canvas.width = t, this.desktopSharingValue.canvas.height = a, d = this.desktopCaptureContext, !this.is32bitbrowser || this.flipSend ? (d.drawImage(r, 0, 0, t, a, 0, 0, t, a), c = d.getImageData(0, 0, t, a), 1e3 == this.sMonitorCaptureFrameCount && (Y.default.add_monitor2("SCFOK"), this.sMonitorCaptureFrameCount = 0), this.sMonitorCaptureFrameCount++, v.Sharing_Encode_Frame(A.default.SPECIAL_ID, c.data, c.data.length, 0, t, a), this.flipSend = !1) : (this.flipSend = !0, v.Sharing_Encode_Frame(A.default.SPECIAL_ID, null, 0, 0, 0, 0)))
+                                this.isdesktopCaptureLoadedmetadata && r && (this.isStartDesktopSharing || (this.desktopSharingValue.canvas.width = t, this.desktopSharingValue.canvas.height = a), d = this.desktopCaptureContext, !this.is32bitbrowser || this.flipSend ? (this.isStartWhiteboardSharing || d.drawImage(r, 0, 0, t, a, 0, 0, t, a), c = d.getImageData(0, 0, t, a), 1e3 == this.sMonitorCaptureFrameCount && (Q.default.add_monitor2("SCFOK"), this.sMonitorCaptureFrameCount = 0), this.sMonitorCaptureFrameCount++, m.Sharing_Encode_Frame(A.default.SPECIAL_ID, c.data, c.data.length, 0, t, a), this.flipSend = !1) : (this.flipSend = !0, m.Sharing_Encode_Frame(A.default.SPECIAL_ID, null, 0, 0, 0, 0)))
                             } catch (e) {
-                                Y.default.add_monitor3("GIDF"), setTimeout(function() {
-                                    v.Sharing_Encode_Frame(A.default.SPECIAL_ID, null, 0, 0, 0, 0)
+                                Q.default.add_monitor3("GIDF"), setTimeout(function() {
+                                    m.Sharing_Encode_Frame(A.default.SPECIAL_ID, null, 0, 0, 0, 0)
                                 }, 1e3)
                             }
-                        case 39:
+                        case 37:
                         case "end":
                             return e.stop()
                     }
@@ -10610,20 +10982,20 @@
                     [15, 27]
                 ])
             })), function() {
-                return k.apply(this, arguments)
+                return w.apply(this, arguments)
             }),
             VideoFrameOutputCallback: function(e) {
                 var t, a, r, i, n = this;
                 if (null != e.format && null != e.planes) {
-                    r = n.videoCaptureWidth, i = n.videoCaptureHeight, t = e.cropWidth, a = e.cropHeight, t === r && a === i || (ae("video width/height changed old => begin", r, i, t, a), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
+                    r = n.videoCaptureWidth, i = n.videoCaptureHeight, t = e.cropWidth, a = e.cropHeight, t === r && a === i || (oe("video width/height changed old => begin", r, i, t, a), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
                         width: t,
                         height: a
-                    }), v.Notify_Video_Encode_Thread({
+                    }), m.Notify_Video_Encode_Thread({
                         command: "updateVideoPara",
                         width: t,
                         height: a,
                         fps: 24
-                    }), n.videoCaptureWidth = t, n.videoCaptureHeight = a), 3e3 == n.vMonitorCaptureFrameCount && (Y.default.add_monitor2("VCFOK"), n.vMonitorCaptureFrameCount = 0), n.vMonitorCaptureFrameCount++;
+                    }), n.videoCaptureWidth = t, n.videoCaptureHeight = a), 3e3 == n.vMonitorCaptureFrameCount && (Q.default.add_monitor2("VCFOK"), n.vMonitorCaptureFrameCount = 0), n.vMonitorCaptureFrameCount++;
                     var o = A.default.SPECIAL_ID;
                     if (A.default.localVideoEncMGR) {
                         var s = A.default.localVideoEncMGR.map.get(o);
@@ -10635,10 +11007,10 @@
                 } else {
                     var u;
                     e.createImageBitmap().then(function(o) {
-                        u = o, "close" in e ? e.close() : e.destroy(), r = n.videoCaptureWidth, i = n.videoCaptureHeight, t = u.width, a = u.height, t === r && a === i || (ae("video width/height changed old => begin", r, i, t, a), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
+                        u = o, "close" in e ? e.close() : e.destroy(), r = n.videoCaptureWidth, i = n.videoCaptureHeight, t = u.width, a = u.height, t === r && a === i || (oe("video width/height changed old => begin", r, i, t, a), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
                             width: t,
                             height: a
-                        }), v.Notify_Video_Encode_Thread({
+                        }), m.Notify_Video_Encode_Thread({
                             command: "updateVideoPara",
                             width: t,
                             height: a,
@@ -10653,7 +11025,7 @@
                             }, [u])
                         }
                     }).catch(function(e) {
-                        console.error("frame to imageBitMap fail!", e)
+                        v.default.error("Converting video frame to image bitmap failed: ".concat(e))
                     })
                 }
             },
@@ -10679,7 +11051,7 @@
             Draw_Mask_Frame: function() {
                 if (this.VideoMaskSettingCanvas) {
                     this.VideoMaskSettingCanvasctx || (this.VideoMaskSettingCanvasctx = this.VideoMaskSettingCanvas.getContext("2d"));
-                    var e, t, a = this.VideoMaskCanvasFillMode ? (0, Q.get16V9CroppingParams)(this.videoCaptureHiddenCanvas.width, this.videoCaptureHiddenCanvas.height, void 0, void 0, this.VideoMaskSettingCanvas.width / this.VideoMaskSettingCanvas.height) : this.videoCaptureValue && this.videoCaptureValue.disableOriginalRatio ? (0, Q.get16V9CroppingParams)(this.videoCaptureHiddenCanvas.width, this.videoCaptureHiddenCanvas.height) : null;
+                    var e, t, a = this.VideoMaskCanvasFillMode ? (0, X.get16V9CroppingParams)(this.videoCaptureHiddenCanvas.width, this.videoCaptureHiddenCanvas.height, void 0, void 0, this.VideoMaskSettingCanvas.width / this.VideoMaskSettingCanvas.height) : this.videoCaptureValue && this.videoCaptureValue.disableOriginalRatio ? (0, X.get16V9CroppingParams)(this.videoCaptureHiddenCanvas.width, this.videoCaptureHiddenCanvas.height) : null;
                     if (this.isMirrorMyVideo) this.isCanvasScaled || (this.VideoMaskSettingCanvasctx.scale(-1, 1), this.isCanvasScaled = !0), this.VideoMaskSettingCanvasctx.clearRect(0 - this.VideoMaskSettingCanvas.width, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height), (e = this.VideoMaskSettingCanvasctx).drawImage.apply(e, [this.videoCaptureHiddenCanvas].concat((0, n.default)(a ? [a.left, a.top, a.width, a.height] : []), [0 - this.VideoMaskSettingCanvas.width, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height]));
                     else this.isCanvasScaled && (this.VideoMaskSettingCanvasctx.setTransform(1, 0, 0, 1, 0, 0), this.isCanvasScaled = !1), this.VideoMaskSettingCanvasctx.clearRect(0, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height), (t = this.VideoMaskSettingCanvasctx).drawImage.apply(t, [this.videoCaptureHiddenCanvas].concat((0, n.default)(a ? [a.left, a.top, a.width, a.height] : []), [0, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height]))
                 }
@@ -10699,7 +11071,7 @@
                                 e.next = 11;
                                 break
                             }
-                            return e.prev = 3, e.next = 6, te.videoTrackReader.start(this.VideoFrameOutputCallback.bind(this));
+                            return e.prev = 3, e.next = 6, ne.videoTrackReader.start(this.VideoFrameOutputCallback.bind(this));
                         case 6:
                             e.next = 10;
                             break;
@@ -10712,50 +11084,50 @@
                                 e.next = 17;
                                 break
                             }
-                            if (!te.isImageCaptureLocked()) {
+                            if (!ne.isImageCaptureLocked()) {
                                 e.next = 16;
                                 break
                             }
                             return e.abrupt("return");
                         case 16:
-                            te.lockImageCapture();
+                            ne.lockImageCapture();
                         case 17:
                             if (this.videoCaptureValue && this.isStartVideoCapture || this.isMaskSettingOn) {
                                 e.next = 20;
                                 break
                             }
-                            return te.unLockImageCapture(), e.abrupt("return");
+                            return ne.unLockImageCapture(), e.abrupt("return");
                         case 20:
                             if (t = this, i = this.videoCaptureWidth, n = this.videoCaptureHeight, !this.isSupportImageCapture) {
                                 e.next = 40;
                                 break
                             }
-                            return e.prev = 24, e.next = 27, te.videoImageCapture.grabFrame();
+                            return e.prev = 24, e.next = 27, ne.videoImageCapture.grabFrame();
                         case 27:
-                            u = e.sent, a = u.width, r = u.height, a && r && (a !== i || r !== n) && (ae("video width/height changed old => begin", i, n, a, r), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
+                            u = e.sent, a = u.width, r = u.height, a && r && (a !== i || r !== n) && (oe("video width/height changed old => begin", i, n, a, r), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
                                 width: a,
                                 height: r
-                            }), v.Notify_Video_Encode_Thread({
+                            }), m.Notify_Video_Encode_Thread({
                                 command: "updateVideoPara",
                                 width: a,
                                 height: r,
                                 fps: 24
-                            }), 3e3 == this.vMonitorCaptureFrameCount && (Y.default.add_monitor2("VCFOK"), this.vMonitorCaptureFrameCount = 0), this.vMonitorCaptureFrameCount++, this.videoCaptureWidth = a, this.videoCaptureHeight = r), v.transportImageBitMap(u), e.next = 38;
+                            }), 3e3 == this.vMonitorCaptureFrameCount && (Q.default.add_monitor2("VCFOK"), this.vMonitorCaptureFrameCount = 0), this.vMonitorCaptureFrameCount++, this.videoCaptureWidth = a, this.videoCaptureHeight = r), m.transportImageBitMap(u), e.next = 38;
                             break;
                         case 34:
-                            e.prev = 34, e.t1 = e.catch(24), Y.default.add_monitor3("VICF"), v.transportImageBitMap(null);
+                            e.prev = 34, e.t1 = e.catch(24), Q.default.add_monitor3("VICF"), m.transportImageBitMap(null);
                         case 38:
-                            return te.unLockImageCapture(), e.abrupt("return");
+                            return ne.unLockImageCapture(), e.abrupt("return");
                         case 40:
-                            this.isStartVideoCapture ? o = this.videoCaptureValue.videoCtrl : this.isMaskSettingOn && (o = this.MaskSettingVideo), (this.isVideoCaptureLoadedmetadata || this.isMaskSettingOn) && o && ((o.paused || o.ended) && o.play(), a = o.videoWidth ? o.videoWidth : 640, r = o.videoHeight ? o.videoHeight : 360, a && r && (a !== i || r !== n) && (ae("video width/height changed old => begin", i, n, a, r), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
+                            this.isStartVideoCapture ? o = this.videoCaptureValue.videoCtrl : this.isMaskSettingOn && (o = this.MaskSettingVideo), (this.isVideoCaptureLoadedmetadata || this.isMaskSettingOn) && o && ((o.paused || o.ended) && o.play(), a = o.videoWidth ? o.videoWidth : 640, r = o.videoHeight ? o.videoHeight : 360, a && r && (a !== i || r !== n) && (oe("video width/height changed old => begin", i, n, a, r), A.default.Notify_APPUI(S.CURRENT_CAPTURE_VIDEO_WIDTH_HEIGHT, {
                                 width: a,
                                 height: r
-                            }), this.videoCaptureWidth = a, this.videoCaptureHeight = r), !(!t.isMaskSettingOn || t.videoCaptureValue && t.videoCaptureValue.disableOriginalRatio) || t.MaskImage && t.BgImage ? (f = a / r * t.ReadyCapureHeight, _ = r / a * t.ReadyCapureWidth, f > t.ReadyCapureWidth ? (d = 0, c = (t.ReadyCapureHeight - _) / 2) : (d = (t.ReadyCapureWidth - f) / 2, c = 0), l = t.ReadyCapureWidth - 2 * d, h = t.ReadyCapureHeight - 2 * c, t.videoCaptureHiddenCanvas.width = t.ReadyCapureWidth, t.videoCaptureHiddenCanvas.height = t.ReadyCapureHeight) : (l = a, h = r, d = 0, c = 0, t.videoCaptureHiddenCanvas.width = a, t.videoCaptureHiddenCanvas.height = r), t.videoCaptureHiddenCanvasCtx.drawImage(o, 0, 0, a, r, d, c, l, h), t.bgCanvas ? t.videoCaptureHiddenCanvasCtx.drawImage(t.bgCanvas, 0, 0, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height) : t.Update_Mask_Texture(this.maskCoordinate, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height), t.VideoMaskSettingCanvas && t.Draw_Mask_Frame(), t.isStartVideoCapture && (p = t.videoCaptureHiddenCanvasCtx.getImageData(0, 0, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height), E = p.data, t.lastRealRect.width == t.videoCaptureHiddenCanvas.width && t.lastRealRect.height == t.videoCaptureHiddenCanvas.height || (t.lastRealRect.left = 0, t.lastRealRect.top = 0, t.lastRealRect.width = t.videoCaptureHiddenCanvas.width, t.lastRealRect.height = t.videoCaptureHiddenCanvas.height, v.Notify_Video_Encode_Thread({
+                            }), this.videoCaptureWidth = a, this.videoCaptureHeight = r), !(!t.isMaskSettingOn || t.videoCaptureValue && t.videoCaptureValue.disableOriginalRatio) || t.MaskImage && t.BgImage ? (f = a / r * t.ReadyCapureHeight, _ = r / a * t.ReadyCapureWidth, f > t.ReadyCapureWidth ? (d = 0, c = (t.ReadyCapureHeight - _) / 2) : (d = (t.ReadyCapureWidth - f) / 2, c = 0), l = t.ReadyCapureWidth - 2 * d, h = t.ReadyCapureHeight - 2 * c, t.videoCaptureHiddenCanvas.width = t.ReadyCapureWidth, t.videoCaptureHiddenCanvas.height = t.ReadyCapureHeight) : (l = a, h = r, d = 0, c = 0, t.videoCaptureHiddenCanvas.width = a, t.videoCaptureHiddenCanvas.height = r), t.videoCaptureHiddenCanvasCtx.drawImage(o, 0, 0, a, r, d, c, l, h), t.bgCanvas ? t.videoCaptureHiddenCanvasCtx.drawImage(t.bgCanvas, 0, 0, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height) : t.Update_Mask_Texture(this.maskCoordinate, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height), t.VideoMaskSettingCanvas && t.Draw_Mask_Frame(), t.isStartVideoCapture && (p = t.videoCaptureHiddenCanvasCtx.getImageData(0, 0, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height), E = p.data, t.lastRealRect.width == t.videoCaptureHiddenCanvas.width && t.lastRealRect.height == t.videoCaptureHiddenCanvas.height || (t.lastRealRect.left = 0, t.lastRealRect.top = 0, t.lastRealRect.width = t.videoCaptureHiddenCanvas.width, t.lastRealRect.height = t.videoCaptureHiddenCanvas.height, m.Notify_Video_Encode_Thread({
                                 command: "updateVideoPara",
                                 width: t.lastRealRect.width,
                                 height: t.lastRealRect.height,
                                 fps: 24
-                            })), t.videoCaptureValue && t.VideoRenderObj && !t.isMultiView && (p.data instanceof Uint8ClampedArray && (E = new Uint8Array(p.data.buffer)), t.videoCaptureValue && void 0 !== t.videoCaptureValue.disableOriginalRatio && t.VideoRenderObj.Set_Cropping_Mode(!!t.videoCaptureValue.disableOriginalRatio), t.VideoRenderObj.Draw_Send_Video_Img(E, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height, t.videoCaptureValue.ssid, z.VIDEO_RGBA, t.lastRealRect)), 3e3 == t.vMonitorCaptureFrameCount && (Y.default.add_monitor2("VCFOK"), t.vMonitorCaptureFrameCount = 0), t.vMonitorCaptureFrameCount++, v.Video_Encode_Frame(A.default.SPECIAL_ID, E, t.videoCaptureHiddenCanvas.width, t.lastRealRect.left, t.lastRealRect.top)));
+                            })), t.videoCaptureValue && t.VideoRenderObj && !t.isMultiView && (p.data instanceof Uint8ClampedArray && (E = new Uint8Array(p.data.buffer)), t.videoCaptureValue && void 0 !== t.videoCaptureValue.disableOriginalRatio && t.VideoRenderObj.Set_Cropping_Mode(!!t.videoCaptureValue.disableOriginalRatio), t.VideoRenderObj.Draw_Send_Video_Img(E, t.videoCaptureHiddenCanvas.width, t.videoCaptureHiddenCanvas.height, t.videoCaptureValue.ssid, $.VIDEO_RGBA, t.lastRealRect)), 3e3 == t.vMonitorCaptureFrameCount && (Q.default.add_monitor2("VCFOK"), t.vMonitorCaptureFrameCount = 0), t.vMonitorCaptureFrameCount++, m.Video_Encode_Frame(A.default.SPECIAL_ID, E, t.videoCaptureHiddenCanvas.width, t.lastRealRect.left, t.lastRealRect.top)));
                         case 42:
                         case "end":
                             return e.stop()
@@ -10767,8 +11139,21 @@
             })), function() {
                 return P.apply(this, arguments)
             }),
+            Remove_Sharing_Audio_Capture: function() {
+                if (m.Notify_Audio_Encode_Thread({
+                        command: "changeAudioShare",
+                        isStart: !1
+                    }), A.default.ComputerAudioStatus == D.AudioStatus.ComputerAudio_Null && m.addAudioMonitorLog.clear(), this.sharingWebrtcAudioNode && this.isSupportAudioWorklet && A.default.SharingAudioNode) {
+                    try {
+                        this.sharingWebrtcAudioNode.disconnect(A.default.SharingAudioNode)
+                    } catch (e) {
+                        this.JsMediaSDK_Log(e)
+                    }
+                    this.sharingWebrtcAudioNode = null
+                }
+            },
             Remove_Audio_Capture: function(e) {
-                if (v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_REMOVE, e), v.addAudioMonitorLog.clear(), this.captureAudioStatus = S.AUDIO_REMOVE, this.firstSetDelay = !0, this.audioRecordNode) {
+                if (m.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_REMOVE, e), A.default.DesktopAudioStatus == D.AudioStatus.DesktopAudio_Null && m.addAudioMonitorLog.clear(), this.captureAudioStatus = S.AUDIO_REMOVE, this.firstSetDelay = !0, this.audioRecordNode) {
                     try {
                         this.audioRecordNode.disconnect(this.audioCtx.destination)
                     } catch (e) {
@@ -10796,40 +11181,40 @@
                 })), this.videoRenderIntervalHandle) && (this.VideoRenderObj.Stop_Draw.bind(this.VideoRenderObj)(), this.videoRenderIntervalHandle = null)
             },
             Remove_Video_Play: function() {
-                this.UpdateVideoPlayStatus(!1), this.videoRenderIntervalHandle && (clearInterval(this.videoRenderIntervalHandle), this.videoRenderIntervalHandle = null), v.Notify_Video_Decode_Thread({
+                this.UpdateVideoPlayStatus(!1), this.videoRenderIntervalHandle && (clearInterval(this.videoRenderIntervalHandle), this.videoRenderIntervalHandle = null), m.Notify_Video_Decode_Thread({
                     command: "removeVideoPlay"
                 })
             },
             UpdateVideoPlayStatus: function(e) {
-                v.UpdateVideoPlayStatus(e)
+                m.UpdateVideoPlayStatus(e)
             },
             EndMedia: function() {
                 try {
                     A.default.rwgAgent && A.default.rwgAgent.off("message", this.rwgAgentMessageListenerWrapper)
                 } catch (e) {
-                    ae.error("rwgAgent.off error", e)
+                    oe.error("rwgAgent.off error", e)
                 }
                 try {
                     this.rtcPeerConnectionList.forEach(function(e) {
                         e && (e.forceClose(), e = null)
                     }), this.rtcPeerConnectionList = []
                 } catch (e) {
-                    ae.error("clear rtcPeerConnectionList err", e)
+                    oe.error("clear rtcPeerConnectionList err", e)
                 }
                 try {
-                    te.destoryAudioMediaStream(), this.Remove_Audio_Play(), this.Remove_Audio_Capture(), this.Remove_Video_Play(), this.audioCtx && (this.audioCtx.close(), this.audioCtx = null), te.destoryVideoMediaStream(), this.EndSharingMediaStream(), this.CloseBoringPeerConnection()
+                    ne.destoryAudioMediaStream(), this.Remove_Audio_Play(), this.Remove_Audio_Capture(), this.Remove_Sharing_Audio_Capture(), this.Remove_Video_Play(), this.audioCtx && (this.audioCtx.close(), this.audioCtx = null), this.sharingAudioCtx && (this.sharingAudioCtx.close(), this.sharingAudioCtx = null), this.audioDomNode && (this.audioDomNode = null), ne.destoryVideoMediaStream(), this.EndSharingMediaStream(), this.CloseBoringPeerConnection()
                 } catch (e) {
-                    ae("endMedia", e)
+                    oe("endMedia", e)
                 }
                 try {
-                    v.disableSocketReconnect()
+                    m.disableSocketReconnect()
                 } catch (e) {
-                    ae("endMedia", e)
+                    oe("endMedia", e)
                 }
                 try {
                     this.remoteControl && this.remoteControl.destroy()
                 } catch (e) {
-                    ae("endMedia", e)
+                    oe("endMedia", e)
                 }
             },
             EndDesktopAudioMediaStream: function() {
@@ -10846,7 +11231,7 @@
                 }), this.desktopSharingMediaStram = null)
             },
             StopSharingCapture: function() {
-                this.EndSharingMediaStream(), this.desktopSharingSend = !1, this.isStartDesktopSharing && v.Notify_Video_Encode_Thread({
+                this.EndSharingMediaStream(), this.desktopSharingSend = !1, this.isStartDesktopSharing && m.Notify_Video_Encode_Thread({
                     command: "stopsharingencode"
                 }), this.isStartDesktopSharing = !1, this.desktopSharingMediaStram = null, this.desktopSharingValue = null
             },
@@ -10854,14 +11239,14 @@
                 try {
                     this.rtcConnectionB && (this.rtcConnectionB.close(), this.rtcConnectionB = null), this.rtcConnectionA && (this.rtcConnectionA.close(), this.rtcConnectionA = null)
                 } catch (e) {
-                    ae(e)
+                    oe(e)
                 }
             },
             UnMuteAudio: function() {
-                this.isSupportBrowserAec && te.muteUnmuteAudioMediaStream(!1), this.captureAudioStatus = S.AUDIO_START, v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), this.enableHID && this.hidAvalible && $.HIDControl.sendReport("mute", !1)
+                this.isSupportBrowserAec && ne.muteUnmuteAudioMediaStream(!1), this.captureAudioStatus = S.AUDIO_START, m.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), this.enableHID && this.hidAvalible && te.HIDControl.sendReport("mute", !1)
             },
             MuteAudio: function() {
-                this.isSupportBrowserAec && te.muteUnmuteAudioMediaStream(!0), this.Stop_Audio_Capture(), this.enableHID && this.hidAvalible && $.HIDControl.sendReport("mute", !0)
+                this.isSupportBrowserAec && ne.muteUnmuteAudioMediaStream(!0), this.Stop_Audio_Capture(), this.enableHID && this.hidAvalible && te.HIDControl.sendReport("mute", !0)
             },
             handleDesktopCapture: function(e) {
                 let msg_parent = {
@@ -10872,17 +11257,17 @@
                 this.desktopSharingMediaStram = e;
                 var t = this;
                 this.desktopSharingMediaStram.getVideoTracks()[0].onended = function() {
-                    Y.default.add_monitor("SSBB"), A.default.Notify_APPUI(S.USER_STOP_DESKTOP_SHARING, null), t.StopSharingCapture()
-                }, this.desktopSharingMediaStram.getAudioTracks().length ? A.default.Notify_APPUI(S.SHARING_DESKTOP_STREAM_HAVE_AUDIO, null) : A.default.Notify_APPUI(S.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO, null), this.shareTrack = this.desktopSharingMediaStram.getVideoTracks()[0], this.Start_Desktop_Sharing(), A.default.Notify_APPUI(S.DESKTOP_SHARING_CAPTURE_SUCCESS, null)
+                    Q.default.add_monitor("SSBB"), A.default.Notify_APPUI(S.USER_STOP_DESKTOP_SHARING, null), t.StopSharingCapture()
+                }, this.desktopSharingMediaStram.getAudioTracks().length ? ("Tab audio" != this.desktopSharingMediaStram.getAudioTracks()[0].label && (A.default.shareSystemAudio = !0), A.default.Notify_APPUI(S.SHARING_DESKTOP_STREAM_HAVE_AUDIO, null)) : A.default.Notify_APPUI(S.SHARING_DESKTOP_STREAM_HAVE_NO_AUDIO, null), this.shareTrack = this.desktopSharingMediaStram.getVideoTracks()[0], this.Start_Desktop_Sharing(), A.default.Notify_APPUI(S.DESKTOP_SHARING_CAPTURE_SUCCESS, null)
             },
             handleCaptureError: function(e) {
-                this.StopSharingCapture(), Y.default.add_monitor("SCCF"), "Permission denied by system" == e.message ? A.default.Notify_APPUI(S.DESKTOP_SHARING_SYSTEM_ERROR, null) : A.default.Notify_APPUI(S.DESKTOP_SHARING_ERROR, null)
+                this.StopSharingCapture(), Q.default.add_monitor("SCCF"), "Permission denied by system" == e.message ? A.default.Notify_APPUI(S.DESKTOP_SHARING_SYSTEM_ERROR, null) : A.default.Notify_APPUI(S.DESKTOP_SHARING_ERROR, null)
             },
             handleAudioCapture: function() {
                 var e = this;
-                return this.audioBridge && !this.audioInputLevel ? (this.audioPubished ? this.audioBridge.setAudioStream(te.audioStream) : (this.audioBridge.setAudioStream(te.audioStream), this.audioBridge.publish().then(function() {
-                    e.audioPubished = !0, A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
-                })), void A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null)) : this.audioCtx || this.audioInputLevel ? (A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null), void this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), void te.destoryAudioMediaStream())
+                return this.audioBridge && !this.audioInputLevel ? (this.audioPubished ? this.audioBridge.setAudioStream(ne.audioStream) : (this.audioBridge.setAudioStream(ne.audioStream), this.audioBridge.publish().then(function() {
+                    e.audioPubished = !0, A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
+                })), void A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null)) : this.audioCtx || this.audioInputLevel ? (A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null), void this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), void ne.destoryAudioMediaStream())
             },
             handleVideoCapture: function(e) {
                 var t = this;
@@ -10907,9 +11292,9 @@
                                     n = a.sent, r(n), a.next = 16;
                                     break;
                                 case 12:
-                                    a.prev = 12, a.t0 = a.catch(5), ae("Start_Video_Capture", a.t0), i(new Error("media stream is ok, but start video capture fail"));
+                                    a.prev = 12, a.t0 = a.catch(5), oe("Start_Video_Capture", a.t0), i(new Error("media stream is ok, but start video capture fail"));
                                 case 16:
-                                    t.isMaskSettingOn && t.MaskSettingVideo && te.playVideoStream(t.MaskSettingVideo), a.next = 34;
+                                    t.isMaskSettingOn && t.MaskSettingVideo && ne.playVideoStream(t.MaskSettingVideo), a.next = 34;
                                     break;
                                 case 19:
                                     if (!t.isMaskSettingOn && !t.isVBSettingOn) {
@@ -10921,12 +11306,12 @@
                                     o = a.sent, r(o), a.next = 31;
                                     break;
                                 case 27:
-                                    a.prev = 27, a.t1 = a.catch(20), ae("startMaskOrVBSettingVideoCapture", a.t1), i(new Error("media stream is ok, but start setting video capture fail"));
+                                    a.prev = 27, a.t1 = a.catch(20), oe("startMaskOrVBSettingVideoCapture", a.t1), i(new Error("media stream is ok, but start setting video capture fail"));
                                 case 31:
                                     a.next = 34;
                                     break;
                                 case 33:
-                                    te.destoryVideoMediaStream();
+                                    ne.destoryVideoMediaStream();
                                 case 34:
                                 case "end":
                                     return a.stop()
@@ -10948,20 +11333,20 @@
                         if (t.isVBSettingOn) A.default.Notify_APPUI(S.START_VIDEO_STREAM_IN_VB_SETTING_SUCCESS, null);
                         else if (t.isMaskSettingOn)
                             if (t.MaskSettingVideo) {
-                                var r = te.playVideoStream(t.MaskSettingVideo, {
+                                var r = ne.playVideoStream(t.MaskSettingVideo, {
                                     playsinline: E.default.browser.isSafari
                                 });
                                 r && r.then(function() {
                                     A.default.Notify_APPUI(S.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS, null)
                                 }).catch(function(e) {
-                                    a(new Error("media stream is ok, but video.play() fail")), Y.default.add_monitor("MVPF")
+                                    a(new Error("media stream is ok, but video.play() fail")), Q.default.add_monitor("MVPF")
                                 })
                             } else A.default.Notify_APPUI(S.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS, null);
                         if (t.isSupportVideoShare) {
                             var i = new MessageChannel;
-                            v.Notify_Video_Thread_Msg_Channel(i, i)
+                            m.Notify_Video_Thread_Msg_Channel(i, i)
                         }
-                        v.Notify_Video_Encode_Thread({
+                        m.Notify_Video_Encode_Thread({
                             command: "startvideointerval",
                             width: t.videoCaptureValue.width,
                             height: t.videoCaptureValue.height,
@@ -10976,23 +11361,23 @@
                             isMaskSettingOn: t.isMaskSettingOn
                         }), e(!0)
                     } catch (e) {
-                        console.error(e), a(e)
+                        v.default.error("Starting mask or virtual background failed: ".concat(e)), a(e)
                     }
                 })
             },
             handleAudioError: function(e) {
-                Y.default.add_monitor("HADF"), A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_AUDIO, null), A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
+                Q.default.add_monitor("HADF"), A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_AUDIO, e), A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
             },
             handleVideoError: function(e) {
-                A.default.monitorVideoCapture = !1, ae("handleVideoError", e);
-                e instanceof m.CameraOccupiedError || e.name && -1 !== ["NotReadableError", "SourceUnavailableError"].indexOf(e.name) ? A.default.Notify_APPUI(S.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS, null) : (Y.default.add_monitor("HVDF"), A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_VIDEO, null)), this.Stop_Video_Capture()
+                A.default.monitorVideoCapture = !1, oe("handleVideoError", e);
+                e instanceof g.CameraOccupiedError || e.name && -1 !== ["NotReadableError", "SourceUnavailableError"].indexOf(e.name) ? A.default.Notify_APPUI(S.USER_CAMERA_IS_TAKEN_BY_OTHER_PROGRAMS, e) : (Q.default.add_monitor("HVDF"), A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_VIDEO, e)), this.Stop_Video_Capture()
             },
-            chromeAecWorkAround: (N = (0, d.default)(s.default.mark(function e(t) {
+            chromeAecWorkAround: (k = (0, d.default)(s.default.mark(function e(t) {
                 var a, r, i, n, o, u, d, c, l, h;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            if (Y.default.add_monitor("ASCAEC"), !this.rtcConnectionA && !this.rtcConnectionB) {
+                            if (Q.default.add_monitor("ASCAEC"), !this.rtcConnectionA && !this.rtcConnectionB) {
                                 e.next = 3;
                                 break
                             }
@@ -11039,7 +11424,7 @@
                     [20, 30]
                 ])
             })), function(e) {
-                return N.apply(this, arguments)
+                return k.apply(this, arguments)
             }),
             switchCanvasForVideoCapture: function(e) {
                 var t = [].concat(e),
@@ -11053,21 +11438,21 @@
                 }
             },
             videoDecodeFrameBackSABRingBufferConsumeCallback: function(e) {
-                var t = new J.VideoDecodeOBJXBuffer;
+                var t = new Z.VideoDecodeOBJXBuffer;
                 t.setBuffer(e);
                 var a = t.buffer2Obj();
-                v.Put_Video_Frame_Buffer(a.video_ssrc, a.data, a.video_timestamp, a.video_width, a.video_height, a.rendering_x, a.rendering_y, a.rendering_w, a.rendering_h, a.rotation, a.yuv_limited), this.VideoRenderObj.JsMediaSDK_VideoRender.bind(this.VideoRenderObj)()
+                m.Put_Video_Frame_Buffer(a.video_ssrc, a.data, a.video_timestamp, a.video_width, a.video_height, a.rendering_x, a.rendering_y, a.rendering_w, a.rendering_h, a.rotation, a.yuv_limited), this.VideoRenderObj.JsMediaSDK_VideoRender.bind(this.VideoRenderObj)()
             },
             consumeVideoEncodeRingbuffer: function(e) {
-                C.default.triggerSync(S.VIDEO_DATA_FROM_WORKER, e)
+                I.default.triggerSync(S.VIDEO_DATA_FROM_WORKER, e)
             },
             audioEncodeRingBufferConsumerCallback: function(e) {
-                C.default.triggerSync(S.AUDIO_DATA_FROM_WORKER, e)
+                I.default.triggerSync(S.AUDIO_DATA_FROM_WORKER, e)
             },
             CheckCurrentActiveSSRC: function(e) {
-                this.currentactive != e && (this.currentactive = e, A.default.CurrentSSRC = this.currentactive, v.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC))
+                this.currentactive != e && (this.currentactive = e, A.default.CurrentSSRC = this.currentactive, A.default.decoderinworklet ? A.default.AudioNode && A.default.AudioNode.postCMD("currentSSRC", A.default.CurrentSSRC) : m.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC))
             },
-            Notify_MeidaSDK: (b = (0, d.default)(s.default.mark(function e(t, a) {
+            Notify_MeidaSDK: (N = (0, d.default)(s.default.mark(function e(t, a) {
                 if (t === 31){
                     let msg_parent = {
                         'if_action': 'stop_recording'
@@ -11104,16 +11489,16 @@
                     };
                     parent.parent.postMessage(msg_parent, "*");
                 }
-                var r, i, n, o, d, h, f, _, m, g, I, y, M, b, N, P, k, w, V, U, x, L, W, G, F, H, B, K, j, J, Z, re, ie, ne, oe, se, ue, de, ce, le, he, fe, _e, pe, Ee, Se, Ae, ve, me, ge, Ce, Ie, Re, Oe, De, Te, ye, Me, be, Ne, Pe, ke, we, Ve, Ue, xe, Le, We, Ge, Fe, He, Be = this;
+                var r, i, n, o, d, h, f, _, g, C, R, M, b, N, k, P, w, V, U, x, L, W, G, F, H, B, K, Y, j, q, Z, ee, ie, se, ue, de, ce, le, he, fe, _e, pe, Ee, Se, Ae, ve, me, ge, Ce, Ie, Re, Oe, De, Te, ye, Me, be, Ne, ke, Pe, we, Ve, Ue, xe, Le, We, Ge, Fe, He, Be, Ke, Ye, je, Qe, qe, Xe, Je, ze, Ze, $e, et, tt, at, rt, it, nt, ot, st, ut, dt, ct, lt = this;
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            ae(t, a), r = 0, Y.default.add_monitor2("B" + t), e.t0 = t, e.next = e.t0 === S.START_MEDIA ? 6 : e.t0 === S.START_VIDEO_VB_SETTING ? 9 : e.t0 === S.UPDATE_VIDEO_VB_BG_IMAGE ? 45 : e.t0 === S.STOP_VIDEO_VB_SETTING ? 61 : e.t0 === S.VIDEO_MASK_SETTING ? 66 : e.t0 === S.UPDATE_MASK_CANVAS_SIZE ? 119 : e.t0 === S.UPDATE_BG_IMAGE ? 122 : e.t0 === S.UPDATE_MASK_INFO ? 147 : e.t0 === S.FINISH_MASK_SETTING ? 182 : e.t0 === S.MIRROR_MY_VIDEO ? 190 : e.t0 === S.NEW_ACTIVE_SPEAKER_SSRC ? 194 : e.t0 === S.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK ? 196 : e.t0 === S.ADD_RENDER_VIDEO ? 198 : e.t0 === S.UPDATE_CANVAS_SIZE ? 231 : e.t0 === S.ZOOM_RENDER ? 235 : e.t0 === S.STOP_RENDER_VIDEO ? 238 : e.t0 === S.SWITCH_CANVAS_FOR_VIDEO_CAPTURE ? 244 : e.t0 === S.START_CAPTURE_VIDEO ? 246 : e.t0 === S.STOP_CAPTURE_VIDEO ? 255 : e.t0 === S.ADD_RENDER_AUDIO ? 258 : e.t0 === S.STOP_RENDER_AUDIO ? 260 : e.t0 === S.PAUSE_OR_RESUME_AUDIO_DECODE ? 262 : e.t0 === S.UNMUTE_AUDIO ? 265 : e.t0 === S.MUTE_AUDIO ? 276 : e.t0 === S.START_SHARING ? 287 : e.t0 === S.STOP_SHARING ? 293 : e.t0 === S.UPDATE_SHARING_DECODE_PARAM ? 301 : e.t0 === S.CHANGE_FRAME_RATE ? 313 : e.t0 === S.CHANGE_VIDEO_RESOLUTION ? 314 : e.t0 === S.CHANGE_AUDIO_SPEAKER ? 315 : e.t0 === S.CHANGE_VIDEO_CAPTURE_DEVICE ? 320 : e.t0 === S.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE ? 327 : e.t0 === S.CHANGE_CURRENT_ACTIVE_SSRC ? 333 : e.t0 === S.CHANGE_CURRENT_SHARING_ACTIVE_SSRC ? 337 : e.t0 === S.LEAVE_MEETING ? 340 : e.t0 === S.MEETING_FAIL_OVER ? 342 : e.t0 === S.END_MEDIA ? 344 : e.t0 === S.CHANGE_AUDIO_MIC ? 348 : e.t0 === S.WEBRTC_RESTART ? 363 : e.t0 === S.LEAVE_COMPUTER_AUDIO ? 365 : e.t0 === S.JOIN_COMPUTER_AUDIO ? 401 : e.t0 === S.JOIN_DESKTOP_AUDIO ? 563 : e.t0 === S.LEAVE_DESKTOP_AUDIO ? 630 : e.t0 === S.START_REMOTE_CONTROL ? 648 : e.t0 === S.CANCEL_REMOTE_CONTROL ? 660 : e.t0 === S.UPDATE_REMOTE_CONTROL_PROPERTIES ? 662 : e.t0 === S.RESEND_REMOTE_CONTROL_POSITION_PDU ? 664 : e.t0 === S.START_DESKTOP_SHARING ? 666 : e.t0 === S.STOP_DESKTOP_SHARING ? 681 : e.t0 === S.PAUSE_DESKTOP_SHARING ? 692 : e.t0 === S.RESUME_DESKTOP_SHARING ? 701 : e.t0 === S.CHECK_CHROME_SHARING_EXTENSION ? 711 : e.t0 === S.COMMAND_SOCKET_MESSAGE_NOTIFY ? 717 : e.t0 === S.USER_NODE_LIST ? 732 : e.t0 === S.AUIOD_INTERPRETATION_MUTE ? 740 : e.t0 === S.AUDIO_INTERPRETATION_SELECT_LANGUAGE ? 742 : e.t0 === S.AUDIO_INTERPRETATION_LIST_INFO ? 744 : e.t0 === S.AUDIO_INTERPRETATION_ENABLE ? 746 : e.t0 === S.VIDEO_ENABLE_DECODE_HW ? 748 : e.t0 === S.VIDEO_ENABLE_ENCODE_HW ? 759 : "update_videohd_value" === e.t0 ? 761 : e.t0 === S.SET_DESKTOP_VOLUME ? 764 : e.t0 === S.USER_NODE_LIST_IN_MAIN_SESSION ? 766 : e.t0 === S.UPDATE_MEDIA_PARAMS ? 770 : e.t0 === S.SHARING_ADD_REV_CHANNEL_TYPE ? 774 : e.t0 === S.SHARING_REMOVE_REV_CHANNEL_TYPE ? 776 : e.t0 === S.BUILD_MS_CHANNEL_IN_BO ? 778 : e.t0 === S.SWITCH_WATER_MARK_FLAG ? 780 : e.t0 === S.AUDIO_CC_SELECT_LANGUAGE ? 783 : e.t0 === S.BUILD_MA_CHANNEL_IN_BO ? 785 : e.t0 === S.ENABLE_SHARE_TO_BO ? 787 : e.t0 === S.ENABLE_BROADCAST_TO_BO ? 789 : e.t0 === S.WEBGL_LOST_REPLACE_CANVAS ? 791 : e.t0 === S.CHANGE_HID_ENABLE ? 798 : e.t0 === S.ENABLE_VIDEO_OBSERVER ? 815 : e.t0 === S.SWITCH_SHARING_TYPE ? 817 : e.t0 === S.SET_OTHER_AUDIO_VOLUME_LEVEL ? 819 : e.t0 === S.USER_NODE_AUDIO_STATUS_LIST ? 822 : e.t0 === S.MOVE_PTZ_CAMERA ? 824 : e.t0 === S.NOTIFY_SDK_JOIN_RWG_SUCCESS ? 826 : e.t0 === S.ENABLE_REUSE_STREAM ? 828 : e.t0 === S.PRESET_MEDIA_CONSTRAINTS ? 830 : e.t0 === S.DESTORY_REUSE_STREAM ? 832 : 834;
+                            oe(t, a), r = 0, Q.default.add_monitor2("B" + t), e.t0 = t, e.next = e.t0 === S.START_MEDIA ? 6 : e.t0 === S.START_VIDEO_VB_SETTING ? 9 : e.t0 === S.UPDATE_VIDEO_VB_BG_IMAGE ? 46 : e.t0 === S.STOP_VIDEO_VB_SETTING ? 62 : e.t0 === S.VIDEO_MASK_SETTING ? 67 : e.t0 === S.UPDATE_MASK_CANVAS_SIZE ? 121 : e.t0 === S.UPDATE_BG_IMAGE ? 124 : e.t0 === S.UPDATE_MASK_INFO ? 149 : e.t0 === S.FINISH_MASK_SETTING ? 184 : e.t0 === S.MIRROR_MY_VIDEO ? 192 : e.t0 === S.NEW_ACTIVE_SPEAKER_SSRC ? 196 : e.t0 === S.CANCEL_NEW_ACTIVE_SPEAKER_BEFORE_CALL_BACK ? 198 : e.t0 === S.ADD_RENDER_VIDEO ? 200 : e.t0 === S.UPDATE_CANVAS_SIZE ? 240 : e.t0 === S.ZOOM_RENDER ? 244 : e.t0 === S.STOP_RENDER_VIDEO ? 247 : e.t0 === S.SWITCH_CANVAS_FOR_VIDEO_CAPTURE ? 253 : e.t0 === S.START_CAPTURE_VIDEO ? 255 : e.t0 === S.STOP_CAPTURE_VIDEO ? 264 : e.t0 === S.ADD_RENDER_AUDIO ? 267 : e.t0 === S.STOP_RENDER_AUDIO ? 269 : e.t0 === S.PAUSE_OR_RESUME_AUDIO_DECODE ? 271 : e.t0 === S.UNMUTE_AUDIO ? 274 : e.t0 === S.MUTE_AUDIO ? 285 : e.t0 === S.START_SHARING ? 296 : e.t0 === S.STOP_SHARING ? 303 : e.t0 === S.UPDATE_SHARING_DECODE_PARAM ? 311 : e.t0 === S.CHANGE_FRAME_RATE ? 323 : e.t0 === S.CHANGE_VIDEO_RESOLUTION ? 324 : e.t0 === S.CHANGE_AUDIO_SPEAKER ? 325 : e.t0 === S.AUDIO_DENOISE_SWITCH ? 331 : e.t0 === S.CHANGE_VIDEO_CAPTURE_DEVICE ? 334 : e.t0 === S.CHANGE_SHARING_2ND_VIDEO_CAPTUREVIDEO_DEVICE ? 341 : e.t0 === S.CHANGE_CURRENT_ACTIVE_SSRC ? 347 : e.t0 === S.CHANGE_CURRENT_SHARING_ACTIVE_SSRC ? 351 : e.t0 === S.LEAVE_MEETING ? 354 : e.t0 === S.MEETING_FAIL_OVER ? 356 : e.t0 === S.END_MEDIA ? 358 : e.t0 === S.CHANGE_AUDIO_MIC ? 362 : e.t0 === S.WEBRTC_RESTART ? 376 : e.t0 === S.LEAVE_COMPUTER_AUDIO ? 378 : e.t0 === S.JOIN_COMPUTER_AUDIO ? 416 : e.t0 === S.JOIN_DESKTOP_AUDIO ? 591 : e.t0 === S.LEAVE_DESKTOP_AUDIO ? 639 : e.t0 === S.START_REMOTE_CONTROL ? 655 : e.t0 === S.CANCEL_REMOTE_CONTROL ? 667 : e.t0 === S.UPDATE_REMOTE_CONTROL_PROPERTIES ? 669 : e.t0 === S.RESEND_REMOTE_CONTROL_POSITION_PDU ? 671 : e.t0 === S.START_DESKTOP_SHARING ? 673 : e.t0 === S.STOP_DESKTOP_SHARING ? 688 : e.t0 === S.PAUSE_DESKTOP_SHARING ? 700 : e.t0 === S.RESUME_DESKTOP_SHARING ? 709 : e.t0 === S.START_SHARING_WHITEBOARD ? 719 : e.t0 === S.STOP_SHARING_WHITEBOARD ? 732 : e.t0 === S.CHECK_CHROME_SHARING_EXTENSION ? 741 : e.t0 === S.COMMAND_SOCKET_MESSAGE_NOTIFY ? 747 : e.t0 === S.USER_NODE_LIST ? 762 : e.t0 === S.AUIOD_INTERPRETATION_MUTE ? 770 : e.t0 === S.AUDIO_INTERPRETATION_SELECT_LANGUAGE ? 772 : e.t0 === S.AUDIO_INTERPRETATION_LIST_INFO ? 774 : e.t0 === S.AUDIO_INTERPRETATION_ENABLE ? 776 : e.t0 === S.VIDEO_ENABLE_DECODE_HW ? 778 : e.t0 === S.VIDEO_ENABLE_ENCODE_HW ? 789 : "update_videohd_value" === e.t0 ? 791 : e.t0 === S.SET_DESKTOP_VOLUME ? 794 : e.t0 === S.USER_NODE_LIST_IN_MAIN_SESSION ? 796 : e.t0 === S.UPDATE_MEDIA_PARAMS ? 800 : e.t0 === S.SHARING_ADD_REV_CHANNEL_TYPE ? 804 : e.t0 === S.SHARING_REMOVE_REV_CHANNEL_TYPE ? 806 : e.t0 === S.BUILD_MS_CHANNEL_IN_BO ? 808 : e.t0 === S.SWITCH_WATER_MARK_FLAG ? 810 : e.t0 === S.AUDIO_CC_SELECT_LANGUAGE ? 813 : e.t0 === S.BUILD_MA_CHANNEL_IN_BO ? 815 : e.t0 === S.ENABLE_SHARE_TO_BO ? 817 : e.t0 === S.ENABLE_BROADCAST_TO_BO ? 819 : e.t0 === S.WEBGL_LOST_REPLACE_CANVAS ? 821 : e.t0 === S.CHANGE_HID_ENABLE ? 830 : e.t0 === S.ENABLE_VIDEO_OBSERVER ? 847 : e.t0 === S.SWITCH_SHARING_TYPE ? 849 : e.t0 === S.SET_OTHER_AUDIO_VOLUME_LEVEL ? 851 : e.t0 === S.USER_NODE_AUDIO_STATUS_LIST ? 854 : e.t0 === S.MOVE_PTZ_CAMERA ? 856 : e.t0 === S.NOTIFY_SDK_JOIN_RWG_SUCCESS ? 858 : e.t0 === S.ENABLE_REUSE_STREAM ? 860 : e.t0 === S.PRESET_MEDIA_CONSTRAINTS ? 862 : e.t0 === S.DESTORY_REUSE_STREAM ? 864 : e.t0 === S.WHITEBOARD_JOIN_MESSAGE ? 866 : e.t0 === S.STOP_AUDIO_INCOMING ? 869 : 871;
                             break;
                         case 6:
-                            return this.isMediaStart = !0, this.StartAudioMediaCapture(), e.abrupt("break", 835);
+                            return this.isMediaStart = !0, this.StartAudioMediaCapture(), e.abrupt("break", 872);
                         case 9:
-                            if (n = 0, o = 0, (i = this).isVBSettingOn = !0, n = a.width ? a.width : 640, o = a.height ? a.height : 360, i.videoCaptureWidth ? i.videoCaptureWidth = i.videoCaptureWidth : i.videoCaptureWidth = n, i.videoCaptureHeight ? i.videoCaptureHeight = i.videoCaptureHeight : i.videoCaptureHeight = o, v.Notify_Video_Encode_Thread({
+                            if (n = 0, o = 0, (i = this).isVBSettingOn = !0, n = a.width ? a.width : 640, o = a.height ? a.height : 360, i.videoCaptureWidth ? i.videoCaptureWidth = i.videoCaptureWidth : i.videoCaptureWidth = n, i.videoCaptureHeight ? i.videoCaptureHeight = i.videoCaptureHeight : i.videoCaptureHeight = o, m.Notify_Video_Encode_Thread({
                                     command: "StartVBSetting"
                                 }), !a.bgdom) {
                                 e.next = 30;
@@ -11123,7 +11508,7 @@
                                 e.next = 23;
                                 break
                             }
-                            v.Notify_Video_Encode_Thread({
+                            m.Notify_Video_Encode_Thread({
                                 command: "vbbgimagebitmap",
                                 data: a.bgdom
                             }), e.next = 30;
@@ -11133,12 +11518,12 @@
                                 e.next = 28;
                                 break
                             }
-                            return Y.default.add_monitor("VBGF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2), e.abrupt("return");
+                            return Q.default.add_monitor("VBGF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2), e.abrupt("return");
                         case 28:
                             i.BgImage = d, i.isSupportVideoFrameOrBitmapCapture && createImageBitmap(d).then(function(e) {
-                                v.transportVBBgImageBitMap(e, "BgImage")
+                                m.transportVBBgImageBitMap(e, "BgImage")
                             }).catch(function(e) {
-                                Y.default.add_monitor("VBCF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2)
+                                Q.default.add_monitor("VBCF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2)
                             });
                         case 30:
                             if (!a.canvas) {
@@ -11149,278 +11534,281 @@
                                 e.next = 36;
                                 break
                             }
-                            return Y.default.add_monitor("VBCAF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 3), e.abrupt("return");
+                            return Q.default.add_monitor("VBCAF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 3), e.abrupt("return");
                         case 36:
                             try {
-                                h = i.VideoVBSettingCanvas.transferControlToOffscreen(), v.transportSettingCanvas(h, "VBOfflineCanvas", a.canvas)
+                                h = i.VideoVBSettingCanvas.transferControlToOffscreen(), m.transportSettingCanvas(h, "VBOfflineCanvas", a.canvas)
                             } catch (e) {
-                                v.transportSettingCanvas(null, "VBOfflineCanvas", a.canvas)
+                                m.transportSettingCanvas(null, "VBOfflineCanvas", a.canvas)
                             }
                         case 37:
-                            if (!te.shouldCaptureVideo()) {
-                                e.next = 44;
+                            if (!ne.shouldCaptureVideo()) {
+                                e.next = 45;
                                 break
                             }
-                            if (v.isVideoEncodeHandleReady()) {
+                            if (m.isVideoEncodeHandleReady()) {
                                 e.next = 42;
                                 break
                             }
-                            return ae.warn("not isVideoEncodeHandleReady so return"), Y.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
+                            return oe.warn("not isVideoEncodeHandleReady so return"), Q.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
                         case 42:
-                            i.videoCaptureValue ? i.videoCaptureValue = (0, u.default)(i.videoCaptureValue, a) : i.videoCaptureValue = a, i.StartVideoMediaCapture();
-                        case 44:
-                            return e.abrupt("break", 835);
+                            i.videoCaptureValue ? i.videoCaptureValue = (0, u.default)(i.videoCaptureValue, a) : i.videoCaptureValue = a, i.videoCaptureValue.ssid && (A.default.localSsrc = i.videoCaptureValue.ssid), i.StartVideoMediaCapture();
                         case 45:
+                            return e.abrupt("break", 872);
+                        case 46:
                             if (!a.bgdom) {
-                                e.next = 59;
+                                e.next = 60;
                                 break
                             }
                             if ("blur" != a.bgdom) {
-                                e.next = 50;
+                                e.next = 51;
                                 break
                             }
-                            v.Notify_Video_Encode_Thread({
+                            m.Notify_Video_Encode_Thread({
                                 command: "vbbgimagebitmap",
                                 data: a.bgdom
-                            }), e.next = 57;
+                            }), e.next = 58;
                             break;
-                        case 50:
+                        case 51:
                             if ((f = document.getElementById(a.bgdom)) && f.width && f.height) {
-                                e.next = 55;
+                                e.next = 56;
                                 break
                             }
-                            return Y.default.add_monitor("VBGF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2), e.abrupt("return");
-                        case 55:
+                            return Q.default.add_monitor("VBGF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2), e.abrupt("return");
+                        case 56:
                             this.BgImage = f, createImageBitmap(f).then(function(e) {
-                                v.transportVBBgImageBitMap(e, "BgImage")
+                                m.transportVBBgImageBitMap(e, "BgImage")
                             }).catch(function(e) {
-                                Y.default.add_monitor("VBCF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2)
+                                Q.default.add_monitor("VBCF"), A.default.Notify_APPUI(S.VIDEO_VB_SETTING_PARA_ERROR, 2)
                             });
-                        case 57:
-                            e.next = 60;
+                        case 58:
+                            e.next = 61;
                             break;
-                        case 59:
-                            v.transportVBBgImageBitMap(null, "BgImage");
                         case 60:
-                            return e.abrupt("break", 835);
+                            m.transportVBBgImageBitMap(null, "BgImage");
                         case 61:
-                            return this.isVBSettingOn = !1, a.isSwitch && (this.isMaskSettingOn = !0, v.Notify_Video_Encode_Thread({
+                            return e.abrupt("break", 872);
+                        case 62:
+                            return this.isVBSettingOn = !1, a.isSwitch && (this.isMaskSettingOn = !0, m.Notify_Video_Encode_Thread({
                                 command: "StartMaskSetting",
                                 isSwitch: a.isSwitch
-                            })), v.Notify_Video_Encode_Thread({
+                            })), m.Notify_Video_Encode_Thread({
                                 command: "finishVBSetting"
-                            }), this.isStartVideoCapture || this.isMaskSettingOn || this.Stop_Video_Capture(), e.abrupt("break", 835);
-                        case 66:
+                            }), this.isStartVideoCapture || this.isMaskSettingOn || this.Stop_Video_Capture(), e.abrupt("break", 872);
+                        case 67:
                             if (n = 0, o = 0, (_ = this).isMaskSettingOn = !0, n = a.width ? a.width : 640, o = a.height ? a.height : 360, _.ReadyCapureWidth = n, _.ReadyCapureHeight = o, _.videoCaptureWidth ? _.videoCaptureWidth = _.videoCaptureWidth : _.videoCaptureWidth = n, _.videoCaptureHeight ? _.videoCaptureHeight = _.videoCaptureHeight : _.videoCaptureHeight = o, !a.maskdom) {
-                                e.next = 87;
+                                e.next = 88;
                                 break
                             }
-                            if ((m = document.getElementById(a.maskdom)) && m.width && m.height) {
-                                e.next = 81;
+                            if ((g = document.getElementById(a.maskdom)) && g.width && g.height) {
+                                e.next = 82;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 1), e.abrupt("return");
-                        case 81:
-                            _.MaskImage = m, _.maskCoordinate.dx = a.dx ? a.dx : _.maskCoordinate.dx, _.maskCoordinate.dy = a.dy ? a.dy : _.maskCoordinate.dy, _.maskCoordinate.dWidth = a.dWidth ? a.dWidth : _.maskCoordinate.dWidth, _.maskCoordinate.dHeight = a.dHeight ? a.dHeight : _.maskCoordinate.dHeight, _.isSupportVideoFrameOrBitmapCapture && createImageBitmap(m).then(function(e) {
-                                v.transportMaskImageBitMap(e, "MaskImage", _.maskCoordinate, _.videoCaptureWidth, _.videoCaptureHeight)
+                        case 82:
+                            _.MaskImage = g, _.maskCoordinate.dx = a.dx ? a.dx : _.maskCoordinate.dx, _.maskCoordinate.dy = a.dy ? a.dy : _.maskCoordinate.dy, _.maskCoordinate.dWidth = a.dWidth ? a.dWidth : _.maskCoordinate.dWidth, _.maskCoordinate.dHeight = a.dHeight ? a.dHeight : _.maskCoordinate.dHeight, _.isSupportVideoFrameOrBitmapCapture && createImageBitmap(g).then(function(e) {
+                                m.transportMaskImageBitMap(e, "MaskImage", _.maskCoordinate, _.videoCaptureWidth, _.videoCaptureHeight)
                             }).catch(function(e) {
                                 A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 1)
                             });
-                        case 87:
+                        case 88:
                             if (!a.bgdom) {
-                                e.next = 95;
+                                e.next = 96;
                                 break
                             }
-                            if ((g = document.getElementById(a.bgdom)) && g.naturalWidth && g.naturalHeight) {
-                                e.next = 93;
+                            if ((C = document.getElementById(a.bgdom)) && C.naturalWidth && C.naturalHeight) {
+                                e.next = 94;
                                 break
                             }
-                            return Y.default.add_monitor("VMGF"), A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2), e.abrupt("return");
-                        case 93:
-                            _.BgImage = g, _.isSupportVideoFrameOrBitmapCapture && createImageBitmap(g).then(function(e) {
-                                v.transportBgImageBitMap(e, "BgImage")
+                            return Q.default.add_monitor("VMGF"), A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2), e.abrupt("return");
+                        case 94:
+                            _.BgImage = C, _.isSupportVideoFrameOrBitmapCapture && createImageBitmap(C).then(function(e) {
+                                m.transportBgImageBitMap(e, "BgImage")
                             }).catch(function(e) {
-                                Y.default.add_monitor("VMCF"), A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2)
+                                Q.default.add_monitor("VMCF"), A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2)
                             });
-                        case 95:
+                        case 96:
                             if (!a.canvas) {
-                                e.next = 102;
+                                e.next = 103;
                                 break
                             }
                             if (_.VideoMaskSettingCanvas = document.getElementById(a.canvas), _.PrevVideoMaskSettingCanvas = _.VideoMaskSettingCanvas, _.replaceCanvasMap.videoMaskSettingCanvasId = a.canvas, !(!_.VideoMaskSettingCanvas || _.VideoMaskSettingCanvas.width <= 0 || _.VideoMaskSettingCanvas.height <= 0)) {
-                                e.next = 102;
+                                e.next = 103;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 3), e.abrupt("return");
-                        case 102:
-                            if (_.isSupportVideoFrameOrBitmapCapture || _.MaskSettingVideo || (_.MaskSettingVideo = document.createElement("video"), E.default.browser.isSafari && (_.MaskSettingVideo.setAttribute("style", "position:fixed;top:-10000px;left:-10000px;"), document.body.appendChild(_.MaskSettingVideo))), this.VideoMaskCanvasFillMode = a.fillMode ? 1 : 0, v.Notify_Video_Encode_Thread({
+                        case 103:
+                            if (_.isSupportVideoFrameOrBitmapCapture || _.MaskSettingVideo || (_.MaskSettingVideo = document.createElement("video"), E.default.browser.isSafari && (_.MaskSettingVideo.setAttribute("style", "position:fixed;top:-10000px;left:-10000px;"), document.body.appendChild(_.MaskSettingVideo))), this.VideoMaskCanvasFillMode = a.fillMode ? 1 : 0, m.Notify_Video_Encode_Thread({
                                     command: "StartMaskSetting",
                                     fillMode: this.VideoMaskCanvasFillMode
-                                }), te.shouldCaptureVideo()) {
-                                e.next = 110;
+                                }), ne.shouldCaptureVideo()) {
+                                e.next = 111;
                                 break
                             }
-                            _.MaskSettingVideo && te.playVideoStream(_.MaskSettingVideo), _.isMaskSettingOn && A.default.Notify_APPUI(S.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS, null), e.next = 117;
+                            _.MaskSettingVideo && ne.playVideoStream(_.MaskSettingVideo), _.isMaskSettingOn && A.default.Notify_APPUI(S.START_VIDEO_STREAM_IN_MASK_SETTING_SUCCESS, null), e.next = 119;
                             break;
-                        case 110:
-                            if (_.videoCaptureHiddenCanvas || _.isSupportVideoFrameOrBitmapCapture || (_.videoCaptureHiddenCanvas = document.createElement("canvas"), _.videoCaptureHiddenCanvasCtx = _.videoCaptureHiddenCanvas.getContext("2d")), v.isVideoEncodeHandleReady()) {
-                                e.next = 115;
+                        case 111:
+                            if (_.videoCaptureHiddenCanvas || _.isSupportVideoFrameOrBitmapCapture || (_.videoCaptureHiddenCanvas = document.createElement("canvas"), _.videoCaptureHiddenCanvasCtx = _.videoCaptureHiddenCanvas.getContext("2d")), m.isVideoEncodeHandleReady()) {
+                                e.next = 116;
                                 break
                             }
-                            return ae.warn("not isVideoEncodeHandleReady so return"), Y.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
-                        case 115:
-                            _.videoCaptureValue ? _.videoCaptureValue = (0, u.default)(_.videoCaptureValue, a) : _.videoCaptureValue = a, _.StartVideoMediaCapture();
-                        case 117:
-                            if (_.isSupportVideoFrameOrBitmapCapture || E.default.isSupportVideoFrameOrBitmapCapture() && E.default.isSelfPreviewRenderWithVideo()) try {
-                                h = _.VideoMaskSettingCanvas.transferControlToOffscreen(), v.transportSettingCanvas(h, "MaskOfflineCanvas", _.replaceCanvasMap.videoMaskSettingCanvasId)
-                            } catch (e) {
-                                v.transportSettingCanvas(null, "MaskOfflineCanvas", _.replaceCanvasMap.videoMaskSettingCanvasId)
-                            } else _.Update_Mask_Texture(_.maskCoordinate, _.videoCaptureWidth, _.videoCaptureHeight);
-                            return e.abrupt("break", 835);
+                            return oe.warn("not isVideoEncodeHandleReady so return"), Q.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
+                        case 116:
+                            _.videoCaptureValue ? _.videoCaptureValue = (0, u.default)(_.videoCaptureValue, a) : _.videoCaptureValue = a, _.videoCaptureValue.ssid && (A.default.localSsrc = _.videoCaptureValue.ssid), _.StartVideoMediaCapture();
                         case 119:
-                            return I = a.canvas, this.isSupportImageCapture || E.default.isSupportImageCapture() && E.default.isSelfPreviewRenderWithVideo() ? (y = A.default.SPECIAL_ID, A.default.localVideoEncMGR && (M = A.default.localVideoEncMGR.map.get(y)) && (b = {
+                            if (_.isSupportVideoFrameOrBitmapCapture || E.default.isSupportVideoFrameOrBitmapCapture() && E.default.isSelfPreviewRenderWithVideo()) try {
+                                h = _.VideoMaskSettingCanvas.transferControlToOffscreen(), m.transportSettingCanvas(h, "MaskOfflineCanvas", _.replaceCanvasMap.videoMaskSettingCanvasId)
+                            } catch (e) {
+                                m.transportSettingCanvas(null, "MaskOfflineCanvas", _.replaceCanvasMap.videoMaskSettingCanvasId)
+                            } else _.Update_Mask_Texture(_.maskCoordinate, _.videoCaptureWidth, _.videoCaptureHeight);
+                            return e.abrupt("break", 872);
+                        case 121:
+                            return R = a.canvas, this.isSupportImageCapture || E.default.isSupportImageCapture() && E.default.isSelfPreviewRenderWithVideo() ? (M = A.default.SPECIAL_ID, A.default.localVideoEncMGR && (b = A.default.localVideoEncMGR.map.get(M)) && (N = {
                                 command: "update_mask_canvas_size",
-                                rendercanvasID: I,
+                                rendercanvasID: R,
                                 width: a.width,
                                 height: a.height
-                            }, M.postMessage(b))) : (a.canvas = document.getElementById(I), a.canvas && (a.canvas.width = a.width, a.canvas.height = a.height)), e.abrupt("break", 835);
-                        case 122:
+                            }, b.postMessage(N))) : (a.canvas = document.getElementById(R), a.canvas && (a.canvas.width = a.width, a.canvas.height = a.height)), e.abrupt("break", 872);
+                        case 124:
                             if (!this.isSupportVideoFrameOrBitmapCapture) {
-                                e.next = 136;
+                                e.next = 138;
                                 break
                             }
                             if (!a.bgdom) {
-                                e.next = 132;
+                                e.next = 134;
                                 break
                             }
-                            if ((N = document.getElementById(a.bgdom)) && N.width && N.height) {
-                                e.next = 128;
+                            if ((k = document.getElementById(a.bgdom)) && k.width && k.height) {
+                                e.next = 130;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2), e.abrupt("return");
-                        case 128:
-                            this.BgImage = N, createImageBitmap(N).then(function(e) {
-                                v.transportBgImageBitMap(e, "BgImage")
+                        case 130:
+                            this.BgImage = k, createImageBitmap(k).then(function(e) {
+                                m.transportBgImageBitMap(e, "BgImage")
                             }).catch(function(e) {
                                 A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2)
-                            }), e.next = 134;
+                            }), e.next = 136;
                             break;
-                        case 132:
-                            this.BgImage = null, v.transportBgImageBitMap(null, "BgImage");
                         case 134:
-                            e.next = 146;
-                            break;
+                            this.BgImage = null, m.transportBgImageBitMap(null, "BgImage");
                         case 136:
+                            e.next = 148;
+                            break;
+                        case 138:
                             if (!a.bgdom) {
-                                e.next = 144;
+                                e.next = 146;
                                 break
                             }
                             if ((P = document.getElementById(a.bgdom)) && P.width && P.height) {
-                                e.next = 141;
+                                e.next = 143;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 2), e.abrupt("return");
-                        case 141:
-                            this.BgImage = P, e.next = 145;
+                        case 143:
+                            this.BgImage = P, e.next = 147;
                             break;
-                        case 144:
-                            this.BgImage = null;
-                        case 145:
-                            this.Update_Mask_Texture(this.maskCoordinate, this.videoCaptureWidth, this.videoCaptureHeight);
                         case 146:
-                            return e.abrupt("break", 835);
+                            this.BgImage = null;
                         case 147:
+                            this.Update_Mask_Texture(this.maskCoordinate, this.videoCaptureWidth, this.videoCaptureHeight);
+                        case 148:
+                            return e.abrupt("break", 872);
+                        case 149:
                             if (this.maskCoordinate.dx = a.dx, this.maskCoordinate.dy = a.dy, this.maskCoordinate.dWidth = a.dWidth, this.maskCoordinate.dHeight = a.dHeight, !this.isSupportVideoFrameOrBitmapCapture) {
-                                e.next = 171;
+                                e.next = 173;
                                 break
                             }
                             if (!a.maskdom) {
-                                e.next = 164;
+                                e.next = 166;
                                 break
                             }
-                            if ((k = document.getElementById(a.maskdom)) && k.width && k.height) {
-                                e.next = 157;
+                            if ((w = document.getElementById(a.maskdom)) && w.width && w.height) {
+                                e.next = 159;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 1), e.abrupt("return");
-                        case 157:
-                            this.MaskImage = k, w = this.maskCoordinate, V = this.videoCaptureWidth, U = this.videoCaptureHeight, createImageBitmap(k).then(function(e) {
-                                v.transportMaskImageBitMap(e, "MaskImage", w, V, U)
+                        case 159:
+                            this.MaskImage = w, V = this.maskCoordinate, U = this.videoCaptureWidth, x = this.videoCaptureHeight, createImageBitmap(w).then(function(e) {
+                                m.transportMaskImageBitMap(e, "MaskImage", V, U, x)
                             }).catch(function(e) {
                                 A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 1)
-                            }), e.next = 169;
+                            }), e.next = 171;
                             break;
-                        case 164:
-                            this.MaskImage = null, x = this.maskCoordinate, L = this.videoCaptureWidth, W = this.videoCaptureHeight, v.transportMaskImageBitMap(null, "MaskImage", x, L, W);
-                        case 169:
-                            e.next = 181;
-                            break;
+                        case 166:
+                            this.MaskImage = null, L = this.maskCoordinate, W = this.videoCaptureWidth, G = this.videoCaptureHeight, m.transportMaskImageBitMap(null, "MaskImage", L, W, G);
                         case 171:
+                            e.next = 183;
+                            break;
+                        case 173:
                             if (!a.maskdom) {
-                                e.next = 179;
+                                e.next = 181;
                                 break
                             }
-                            if ((G = document.getElementById(a.maskdom)) && G.width && G.height) {
-                                e.next = 176;
+                            if ((F = document.getElementById(a.maskdom)) && F.width && F.height) {
+                                e.next = 178;
                                 break
                             }
                             return A.default.Notify_APPUI(S.MASK_SETTING_PARA_ERROR, 1), e.abrupt("return");
-                        case 176:
-                            this.MaskImage = G, e.next = 180;
+                        case 178:
+                            this.MaskImage = F, e.next = 182;
                             break;
-                        case 179:
-                            this.MaskImage = null;
-                        case 180:
-                            this.Update_Mask_Texture(this.maskCoordinate, this.videoCaptureWidth, this.videoCaptureHeight);
                         case 181:
-                            return e.abrupt("break", 835);
+                            this.MaskImage = null;
                         case 182:
-                            return this.isMaskSettingOn = !1, a.isSwitch && (this.isVBSettingOn = !0, v.Notify_Video_Encode_Thread({
+                            this.Update_Mask_Texture(this.maskCoordinate, this.videoCaptureWidth, this.videoCaptureHeight);
+                        case 183:
+                            return e.abrupt("break", 872);
+                        case 184:
+                            return this.isMaskSettingOn = !1, a.isSwitch && (this.isVBSettingOn = !0, m.Notify_Video_Encode_Thread({
                                 command: "StartVBSetting",
                                 isSwitch: a.isSwitch
-                            })), this.MaskSettingVideo && this.MaskSettingVideo.pause(), this.VideoMaskSettingCanvasctx && (this.VideoMaskSettingCanvasctx.setTransform(1, 0, 0, 1, 0, 0), this.VideoMaskSettingCanvasctx.clearRect(0, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height), this.VideoMaskSettingCanvasctx = null, this.VideoMaskSettingCanvas = null), this.isCanvasScaled = !1, v.Notify_Video_Encode_Thread({
+                            })), this.MaskSettingVideo && this.MaskSettingVideo.pause(), this.VideoMaskSettingCanvasctx && (this.VideoMaskSettingCanvasctx.setTransform(1, 0, 0, 1, 0, 0), this.VideoMaskSettingCanvasctx.clearRect(0, 0, this.VideoMaskSettingCanvas.width, this.VideoMaskSettingCanvas.height), this.VideoMaskSettingCanvasctx = null, this.VideoMaskSettingCanvas = null), this.isCanvasScaled = !1, m.Notify_Video_Encode_Thread({
                                 command: "finishMaskSetting"
-                            }), this.isStartVideoCapture || this.isVBSettingOn || this.Stop_Video_Capture(), e.abrupt("break", 835);
-                        case 190:
-                            return this.isMirrorMyVideo = a.isMirrorMyVideo, v.Notify_Video_Encode_Thread({
+                            }), this.isStartVideoCapture || this.isVBSettingOn || this.Stop_Video_Capture(), e.abrupt("break", 872);
+                        case 192:
+                            return this.isMirrorMyVideo = a.isMirrorMyVideo, m.Notify_Video_Encode_Thread({
                                 command: "mirrorMyVideo",
                                 isMirrorMyVideo: this.isMirrorMyVideo
-                            }), this.isSupportOffscreenCanvas ? v.Notify_Video_Decode_Thread({
+                            }), this.isSupportOffscreenCanvas ? (this.VideoRenderObj && this.VideoRenderObj.setMirrorMyVideoOption(this.isMirrorMyVideo), m.Notify_Video_Decode_Thread({
                                 command: "mirrorMyVideo",
                                 isMirrorMyVideo: this.isMirrorMyVideo,
                                 isSupportOffscreenCanvas: this.isSupportOffscreenCanvas
-                            }) : (this.VideoRenderObj || (this.VideoRenderObj = new Q.default((0, u.default)({}, {
+                            })) : (this.VideoRenderObj || (this.VideoRenderObj = new X.default((0, u.default)({}, {
                                 Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
                                 isSupportOffscreenCanvas: !1,
-                                jsMediaEngine: v
-                            }))), this.VideoRenderObj.setMirrorMyVideoOption(this.isMirrorMyVideo)), e.abrupt("break", 835);
-                        case 194:
-                            return v.Notify_Video_Decode_Thread({
+                                jsMediaEngine: m,
+                                globalTracingLogger: v.default
+                            }))), this.VideoRenderObj.setMirrorMyVideoOption(this.isMirrorMyVideo)), e.abrupt("break", 872);
+                        case 196:
+                            return m.Notify_Video_Decode_Thread({
                                 command: "newActiveSpeakerSsrc",
                                 ssrc: a.ssrc
-                            }), e.abrupt("break", 835);
-                        case 196:
-                            return v.Notify_Video_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 198:
+                            return m.Notify_Video_Decode_Thread({
                                 command: "cancelNewActiveSpeakerSsrcBefreCallback",
                                 ssrc: a.ssrc,
                                 haddata: a.haddata
-                            }), e.abrupt("break", 835);
-                        case 198:
+                            }), e.abrupt("break", 872);
+                        case 200:
                             if (a.ssrc = a.userId, a.canvas = document.getElementById(a.canvas), a.x = Math.floor(a.x), a.y = Math.floor(a.y), a.width = Math.floor(a.width), a.height = Math.floor(a.height), this.isCreateVideoWaterMark = a.enableWaterMark, this.videoWaterMarkName = this.isCreateVideoWaterMark ? a.waterMarkText : "", this.isMultiView || a.isMyself || this.CheckCurrentActiveSSRC(a.ssrc), !this.isMultiView && !this.isSupportVideoFrameOrBitmapCapture) {
-                                e.next = 211;
+                                e.next = 220;
                                 break
                             }
+                            H = E.apiSupportUtility.getIsRenderSelfVideoInEncodeWorker(A.default.localSsrc && a.ssrc >> 10 << 10 == A.default.localSsrc >> 10 << 10), B = H ? A.default.localVideoEncMGR : A.default.localVideoDecMGR, K = A.default.SPECIAL_ID, Y = a.canvas.id, this.replaceCanvasMap.videoDecodeCanvasIds || (this.replaceCanvasMap.videoDecodeCanvasIds = []), this.replaceCanvasMap.videoEncodeCanvasIds || (this.replaceCanvasMap.videoEncodeCanvasIds = []), H ? -1 === this.replaceCanvasMap.videoEncodeCanvasIds.indexOf(Y) && this.replaceCanvasMap.videoEncodeCanvasIds.push(Y) : -1 === this.replaceCanvasMap.videoDecodeCanvasIds.indexOf(Y) && this.replaceCanvasMap.videoDecodeCanvasIds.push(Y);
                             try {
-                                F = a.canvas.id, this.replaceCanvasMap.videoDecodeCanvasIds || (this.replaceCanvasMap.videoDecodeCanvasIds = []), -1 === this.replaceCanvasMap.videoDecodeCanvasIds.indexOf(F) && this.replaceCanvasMap.videoDecodeCanvasIds.push(F), y = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (H = a.canvas.transferControlToOffscreen(), (M = A.default.localVideoDecMGR.map.get(y)) && (b = {
+                                B && (j = a.canvas.transferControlToOffscreen(), (q = B.map.get(K)) && (Z = {
                                     command: "renderOfflineCanvas",
                                     ssrc: a.ssrc,
-                                    rendercanvasID: F,
-                                    canvas: H,
+                                    rendercanvasID: Y,
+                                    canvas: j,
                                     isCreateVideoWaterMark: this.isCreateVideoWaterMark,
                                     videoWaterMarkName: this.videoWaterMarkName,
                                     waterMarkText: a.waterMarkText,
                                     watermarkOpacity: a.watermarkOpacity,
                                     watermarkRepeated: a.watermarkRepeated,
+                                    watermarkPosition: a.watermarkPosition,
                                     x: a.x,
                                     y: a.y,
                                     width: a.width,
@@ -11428,17 +11816,18 @@
                                     zone: a.zone,
                                     fillMode: a.fillMode,
                                     fillModeForResolution: a.fillModeForResolution
-                                }, M.postMessage(b, [H])))
+                                }, q.postMessage(Z, [j])))
                             } catch (e) {
-                                y = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (M = A.default.localVideoDecMGR.map.get(y)) && (b = {
+                                B && (ee = B.map.get(K)) && (ie = {
                                     command: "renderOfflineCanvas",
-                                    rendercanvasID: F,
+                                    rendercanvasID: Y,
                                     ssrc: a.ssrc,
                                     videoWaterMarkName: this.videoWaterMarkName,
                                     isCreateVideoWaterMark: this.isCreateVideoWaterMark,
                                     waterMarkText: a.waterMarkText,
                                     watermarkOpacity: a.watermarkOpacity,
                                     watermarkRepeated: a.watermarkRepeated,
+                                    watermarkPosition: a.watermarkPosition,
                                     x: a.x,
                                     y: a.y,
                                     width: a.width,
@@ -11446,64 +11835,67 @@
                                     zone: a.zone,
                                     fillMode: a.fillMode,
                                     fillModeForResolution: a.fillModeForResolution
-                                }, M.postMessage(b))
+                                }, ee.postMessage(ie))
                             }
-                            e.next = 229;
+                            e.next = 238;
                             break;
-                        case 211:
+                        case 220:
                             if (!this.videoRenderArray.length) {
-                                e.next = 219;
+                                e.next = 228;
                                 break
                             }
                             r = 0;
-                        case 213:
+                        case 222:
                             if (!(r < this.videoRenderArray.length)) {
-                                e.next = 219;
+                                e.next = 228;
                                 break
                             }
                             if (this.videoRenderArray[r].ssrc != a.ssrc || this.videoRenderArray[r].zone != a.zone) {
-                                e.next = 216;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 216:
-                            r++, e.next = 213;
-                            break;
-                        case 219:
-                            if (this.videoRenderArray.push(a), this.VideoRenderObj || (this.VideoRenderObj = new Q.default((0, u.default)({}, (0, l.default)({
-                                    Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
-                                    isSupportOffscreenCanvas: !1,
-                                    jsMediaEngine: v
-                                }, A.default.enableMultiDecodeVideoWithoutSAB ? {
-                                    videodecodethreadnumb: 4
-                                } : {})))), a.canvasList && a.canvasList.forEach(function(e) {
-                                    Be.videoRenderArray.push((0, u.default)({}, a, {
-                                        canvas: e
-                                    }))
-                                }), !this.bVideoDecodeWorker2MainUsingSAB) {
                                 e.next = 225;
                                 break
                             }
-                            return e.next = 225, this.bVideoDecodeWorker2MainSABPostSuccessDeferred.promise;
+                            return e.abrupt("return");
                         case 225:
-                            this.bVideoDecodeWorker2MainUsingSAB || (ae("Start_Video_Play"), this.Start_Video_Play()), this.VideoRenderObj.Set_Render_Array(this.videoRenderArray, A.default.enableMultiDecodeVideoWithoutSAB), this.isCreateVideoWaterMark && !this.waterMarkCanvas && (this.waterMarkCanvas = document.createElement("canvas")), this.VideoRenderObj.Set_WaterMark_Info({
+                            r++, e.next = 222;
+                            break;
+                        case 228:
+                            if (this.videoRenderArray.push(a), this.VideoRenderObj || (this.VideoRenderObj = new X.default((0, u.default)({}, (0, l.default)({
+                                    Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
+                                    isSupportOffscreenCanvas: !1,
+                                    jsMediaEngine: m
+                                }, A.default.enableMultiDecodeVideoWithoutSAB ? {
+                                    videodecodethreadnumb: 4
+                                } : {}, {
+                                    globalTracingLogger: v.default
+                                })))), a.canvasList && a.canvasList.forEach(function(e) {
+                                    lt.videoRenderArray.push((0, u.default)({}, a, {
+                                        canvas: e
+                                    }))
+                                }), !this.bVideoDecodeWorker2MainUsingSAB) {
+                                e.next = 234;
+                                break
+                            }
+                            return e.next = 234, this.bVideoDecodeWorker2MainSABPostSuccessDeferred.promise;
+                        case 234:
+                            this.bVideoDecodeWorker2MainUsingSAB || (oe("Start_Video_Play"), this.Start_Video_Play()), this.VideoRenderObj.Set_Render_Array(this.videoRenderArray, A.default.enableMultiDecodeVideoWithoutSAB), this.isCreateVideoWaterMark && !this.waterMarkCanvas && (this.waterMarkCanvas = document.createElement("canvas")), this.VideoRenderObj.Set_WaterMark_Info({
                                 waterMarkCanvas: this.waterMarkCanvas,
                                 isCreateVideoWaterMark: this.isCreateVideoWaterMark,
                                 videoWaterMarkName: this.videoWaterMarkName,
                                 watermarkOpacity: a.watermarkOpacity,
-                                watermarkRepeated: a.watermarkRepeated
+                                watermarkRepeated: a.watermarkRepeated,
+                                watermarkPosition: a.watermarkPosition
                             });
-                        case 229:
-                            return v.UpdateVideoPlayStatus(!0), e.abrupt("break", 835);
-                        case 231:
-                            return B = a.canvas, this.isMultiView || this.isSupportVideoFrameOrBitmapCapture ? (y = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (M = A.default.localVideoDecMGR.map.get(y)) && (b = {
+                        case 238:
+                            return m.UpdateVideoPlayStatus(!0), e.abrupt("break", 872);
+                        case 240:
+                            return se = a.canvas, this.isMultiView || this.isSupportVideoFrameOrBitmapCapture ? (M = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (b = A.default.localVideoDecMGR.map.get(M)) && (N = {
                                 command: "update_canvas_size",
-                                rendercanvasID: B,
+                                rendercanvasID: se,
                                 width: a.width,
                                 height: a.height
-                            }, M.postMessage(b))) : (a.canvas = document.getElementById(B), a.canvas && (a.canvas.width = a.width, a.canvas.height = a.height)), this.UpdateVideoPlayStatus(!0), e.abrupt("break", 835);
-                        case 235:
-                            if ((this.isMultiView || this.isSupportVideoFrameOrBitmapCapture) && A.default.localVideoDecMGR && (K = A.default.SPECIAL_ID, (M = A.default.localVideoDecMGR.map.get(K)) && (b = {
+                            }, b.postMessage(N))) : (a.canvas = document.getElementById(se), a.canvas && (a.canvas.width = a.width, a.canvas.height = a.height)), this.UpdateVideoPlayStatus(!0), e.abrupt("break", 872);
+                        case 244:
+                            if ((this.isMultiView || this.isSupportVideoFrameOrBitmapCapture) && A.default.localVideoDecMGR && (ue = A.default.SPECIAL_ID, (b = A.default.localVideoDecMGR.map.get(ue)) && (N = {
                                     command: "zoomrender",
                                     ssrc: a.userId,
                                     x: a.x,
@@ -11513,11 +11905,11 @@
                                     canvas: a.canvas,
                                     zone: a.zone,
                                     RGBA: a.RGBA
-                                }, M.postMessage(b))), this.videoRenderArray.length)
+                                }, b.postMessage(N))), this.videoRenderArray.length)
                                 for (r = 0; r < this.videoRenderArray.length; r++) this.videoRenderArray[r].ssrc == a.userId && this.videoRenderArray[r].zone == a.zone && (this.videoRenderArray[r].x = a.x, this.videoRenderArray[r].y = a.y, this.videoRenderArray[r].width = a.width, this.videoRenderArray[r].height = a.height);
-                            return e.abrupt("break", 835);
-                        case 238:
-                            if (this.videoWaterMarkName = "", this.isCreateVideoWaterMark = !1, a.ssrc = a.userId, (this.isMultiView || this.isSupportVideoFrameOrBitmapCapture) && v.Notify_Video_Decode_Thread({
+                            return e.abrupt("break", 872);
+                        case 247:
+                            if (this.videoWaterMarkName = "", this.isCreateVideoWaterMark = !1, a.ssrc = a.userId, (this.isMultiView || this.isSupportVideoFrameOrBitmapCapture) && (E.apiSupportUtility.getIsRenderSelfVideoInEncodeWorker(A.default.localSsrc && a.ssrc >> 10 << 10 == A.default.localSsrc >> 10 << 10) ? m.Notify_Video_Encode_Thread : m.Notify_Video_Decode_Thread)({
                                     command: "stopVideoRender",
                                     ssrc: a.ssrc,
                                     canvas: a.canvas,
@@ -11527,80 +11919,87 @@
                                     y: a.y,
                                     zone: a.zone
                                 }), this.videoRenderArray.length)
-                                for (r = 0; r < this.videoRenderArray.length; r++) this.videoRenderArray[r].ssrc == a.ssrc && this.videoRenderArray[r].zone == a.zone && (j = this.videoRenderArray.splice(r, 1), a.doNotClean || this.VideoRenderObj.clearUseridRender(j, a.RGBA), A.default.enableMultiDecodeVideoWithoutSAB && this.VideoRenderObj.GiveBack_Display(j), this.VideoRenderObj.Set_Render_Array(this.videoRenderArray, A.default.enableMultiDecodeVideoWithoutSAB), 0 == this.videoRenderArray.length && this.Stop_Video_Play());
-                            return e.abrupt("break", 835);
-                        case 244:
-                            return this.isSupportVideoFrameOrBitmapCapture ? (this.videoCaptureValue.videoCtrl && !this.videoCaptureValue.videoCtrl.paused && this.videoCaptureValue.videoCtrl.pause(), this.videoCaptureValue.videoCtrl.srcObject && (this.videoCaptureValue.videoCtrl.srcObject = null), this.videoCaptureValue.videoCtrl.src && (this.videoCaptureValue.videoCtrl.src = null), J = a instanceof Array ? a[0] : a, Z = E.default.getDocumentHandle(J), this.videoCaptureValue.videoCtrl = Z, this.captureVideoOutPutVideoDom = Z, te.playVideoStream(this.videoCaptureValue.videoCtrl)) : (re = [], a instanceof Array ? re = a : re.push(a), ie = this.videoCaptureValue.canvasCtrlList, ne = ie.filter(function(e) {
-                                return -1 !== re.indexOf(e.k)
+                                for (r = 0; r < this.videoRenderArray.length; r++) this.videoRenderArray[r].ssrc == a.ssrc && this.videoRenderArray[r].zone == a.zone && (de = this.videoRenderArray.splice(r, 1), a.doNotClean || this.VideoRenderObj.clearUseridRender(de, a.RGBA), A.default.enableMultiDecodeVideoWithoutSAB && this.VideoRenderObj.GiveBack_Display(de), this.VideoRenderObj.Set_Render_Array(this.videoRenderArray, A.default.enableMultiDecodeVideoWithoutSAB), 0 == this.videoRenderArray.length && (m.Notify_Video_Decode_Thread({
+                                    command: "stopVideoRender",
+                                    MFlag: !0
+                                }), this.Stop_Video_Play()));
+                            return e.abrupt("break", 872);
+                        case 253:
+                            return this.isSupportVideoFrameOrBitmapCapture ? (this.videoCaptureValue.videoCtrl && !this.videoCaptureValue.videoCtrl.paused && this.videoCaptureValue.videoCtrl.pause(), this.videoCaptureValue.videoCtrl.srcObject && (this.videoCaptureValue.videoCtrl.srcObject = null), this.videoCaptureValue.videoCtrl.src && (this.videoCaptureValue.videoCtrl.src = null), ce = a instanceof Array ? a[0] : a, le = E.default.getDocumentHandle(ce), this.videoCaptureValue.videoCtrl = le, this.captureVideoOutPutVideoDom = le, ne.playVideoStream(this.videoCaptureValue.videoCtrl)) : (he = [], a instanceof Array ? he = a : he.push(a), fe = this.videoCaptureValue.canvasCtrlList, _e = fe.filter(function(e) {
+                                return -1 !== he.indexOf(e.k)
                             }).map(function(e) {
                                 return e.dom
-                            }), this.switchCanvasForVideoCapture(ne)), e.abrupt("break", 835);
-                        case 246:
-                            if (v.Update_Video_Encrpt(A.default.e2eencrypt), this.isSupportVideoShare && (oe = new MessageChannel, v.Notify_Video_Thread_Msg_Channel(oe, oe)), this.videoCaptureHiddenCanvas || this.isSupportVideoFrameOrBitmapCapture || (this.videoCaptureHiddenCanvas = document.createElement("canvas"), this.videoCaptureHiddenCanvasCtx = this.videoCaptureHiddenCanvas.getContext("2d")), v.isVideoEncodeHandleReady()) {
-                                e.next = 253;
+                            }), this.switchCanvasForVideoCapture(_e)), e.abrupt("break", 872);
+                        case 255:
+                            if (m.Update_Video_Encrpt(A.default.e2eencrypt), this.isSupportVideoShare && (pe = new MessageChannel, m.Notify_Video_Thread_Msg_Channel(pe, pe)), this.videoCaptureHiddenCanvas || this.isSupportVideoFrameOrBitmapCapture || (this.videoCaptureHiddenCanvas = document.createElement("canvas"), this.videoCaptureHiddenCanvasCtx = this.videoCaptureHiddenCanvas.getContext("2d")), m.isVideoEncodeHandleReady()) {
+                                e.next = 262;
                                 break
                             }
-                            return ae.warn("not isVideoEncodeHandleReady so return"), Y.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
-                        case 253:
-                            return this.isStartVideoCapture ? ae.warn("video capture is already started, do not call again.") : (this.VALUE_CACHE_FOR_START_CAPTURE_VIDEO = (0, u.default)({}, a), this.isStartVideoCapture = !0, this.bVideoEncodeMainThreadConsumerIntervalEnable && this.videoEncodeRingbufferConsumer && this.videoEncodeRingbufferConsumer.consume(), this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor ? (a.canvas instanceof Array ? a.canvas[0] : a.canvas, E.default.isGoogleNestChrome() && !E.default.isHighVersionGoolgeNestChrome() || E.default.isSelfPreviewRenderWithVideo() && E.default.isSupportVideoFrameOrBitmapCapture() ? a.videoCtrl = document.getElementById(a.video) : a.videoCtrl = document.createElement("video")) : (a.canvasCtrlList = [], a.canvasCtrl = this.videoCaptureHiddenCanvas, E.default.isSelfPreviewRenderWithVideo() ? a.videoCtrl = document.getElementById(a.video) : E.default.browser.isSafari ? ((se = document.createElement("video")).setAttribute("style", "position:fixed;top:-10000px;left:-10000px;"), document.body.appendChild(se), a.videoCtrl = se) : a.videoCtrl = document.createElement("video")), this.ReadyCapureWidth = a.width ? a.width : 640, this.ReadyCapureHeight = a.width ? a.height : 360, this.captureVideoOutPutVideoDom = a.videoCtrl, this.videoCaptureValue = a, this.Start_Video_Capture()), e.abrupt("break", 835);
-                        case 255:
-                            return ue = this, e.abrupt("return", new c.default(function(e, t) {
+                            return oe.warn("not isVideoEncodeHandleReady so return"), Q.default.add_monitor("not isVideoEncodeHandleReady so return"), e.abrupt("return");
+                        case 262:
+                            return this.isStartVideoCapture ? oe.warn("video capture is already started, do not call again.") : (this.VALUE_CACHE_FOR_START_CAPTURE_VIDEO = (0, u.default)({}, a), this.isStartVideoCapture = !0, this.bVideoEncodeMainThreadConsumerIntervalEnable && this.videoEncodeRingbufferConsumer && this.videoEncodeRingbufferConsumer.consume(), this.isSupportVideoTrackReader || this.isSupportMediaStreamTrackProcessor ? (a.canvas instanceof Array ? a.canvas[0] : a.canvas, E.default.isGoogleNestChrome() && !E.default.isHighVersionGoolgeNestChrome() || E.default.isSelfPreviewRenderWithVideo() && E.default.isSupportVideoFrameOrBitmapCapture() ? a.videoCtrl = document.getElementById(a.video) : a.videoCtrl = document.createElement("video")) : (a.canvasCtrlList = [], a.canvasCtrl = this.videoCaptureHiddenCanvas, E.default.isSelfPreviewRenderWithVideo() ? a.videoCtrl = document.getElementById(a.video) : E.default.browser.isSafari ? ((Ee = document.createElement("video")).setAttribute("style", "position:fixed;top:-10000px;left:-10000px;"), document.body.appendChild(Ee), a.videoCtrl = Ee) : a.videoCtrl = document.createElement("video")), this.ReadyCapureWidth = a.width ? a.width : 640, this.ReadyCapureHeight = a.width ? a.height : 360, this.captureVideoOutPutVideoDom = a.videoCtrl, this.videoCaptureValue = a, this.videoCaptureValue.ssid && (A.default.localSsrc = this.videoCaptureValue.ssid), this.Start_Video_Capture()), e.abrupt("break", 872);
+                        case 264:
+                            return Se = this, e.abrupt("return", new c.default(function(e, t) {
                                 try {
-                                    if (Be.bVideoEncodeMainThreadConsumerIntervalEnable && Be.videoEncodeRingbufferConsumer && Be.videoEncodeRingbufferConsumer.cancelConsume(), te.isCaptureVideoInProgress) return A.default.Notify_APPUI(S.STOP_VIDEO_CAPTURE_FAILED, null), t(new Error("Too many calls : the device is opening camera now, cannot stop video capture"));
-                                    ue.isStartVideoCapture && ue.Stop_Video_Capture(), A.default.Notify_APPUI(S.STOP_VIDEO_CAPTURE_SUCCESS, null), e(!0)
+                                    if (lt.bVideoEncodeMainThreadConsumerIntervalEnable && lt.videoEncodeRingbufferConsumer && lt.videoEncodeRingbufferConsumer.cancelConsume(), ne.isCaptureVideoInProgress) return A.default.Notify_APPUI(S.STOP_VIDEO_CAPTURE_FAILED, null), t(new Error("Too many calls : the device is opening camera now, cannot stop video capture"));
+                                    Se.isStartVideoCapture && Se.Stop_Video_Capture(), A.default.Notify_APPUI(S.STOP_VIDEO_CAPTURE_SUCCESS, null), e(!0)
                                 } catch (e) {
                                     A.default.Notify_APPUI(S.STOP_VIDEO_CAPTURE_FAILED, null), t(e)
                                 }
                             }));
-                        case 258:
-                            return 0 == this.audioRenderArray.length && (this.audioRenderArray.push(a), this.Start_Audio_Play()), e.abrupt("break", 835);
-                        case 260:
+                        case 267:
+                            return 0 == this.audioRenderArray.length && (this.audioRenderArray.push(a), this.Start_Audio_Play()), e.abrupt("break", 872);
+                        case 269:
                             if (this.audioRenderArray.length > 0)
                                 for (this.Stop_Audio_Play(), r = 0; r < this.audioRenderArray.length; r++) this.audioRenderArray[r].ssrc == a.ssrc && this.audioRenderArray.splice(r, 1);
-                            return e.abrupt("break", 835);
-                        case 262:
-                            return e.next = 264, v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, {
+                            return e.abrupt("break", 872);
+                        case 271:
+                            return e.next = 273, m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, {
                                 bPause: a.bPause
                             }, "PAUSE_OR_RESUME_AUDIO_DECODE", !1, !0);
-                        case 264:
-                            return e.abrupt("break", 835);
-                        case 265:
-                            if (this.captureAudioMuted = !1, this.audioInputLevel && this.audioInputLevel.start(), this.useAudioBridge && this.audioBridge && this.audioBridge.unmute(), !a.issiphone) {
-                                e.next = 274;
-                                break
-                            }
-                            if (!this.WebSipClient) {
-                                e.next = 272;
-                                break
-                            }
-                            return this.WebSipClient.unmute(), e.abrupt("return");
-                        case 272:
-                            e.next = 275;
-                            break;
+                        case 273:
+                            return e.abrupt("break", 872);
                         case 274:
-                            this.UnMuteAudio();
-                        case 275:
-                            return e.abrupt("break", 835);
-                        case 276:
-                            if (this.captureAudioMuted = !0, this.audioInputLevel && this.audioInputLevel.stop(), this.useAudioBridge && this.audioBridge && this.audioBridge.mute(), !a.issiphone) {
-                                e.next = 285;
-                                break
-                            }
-                            if (!this.WebSipClient) {
+                            if (this.captureAudioMuted = !1, this.audioInputLevel && this.audioInputLevel.start(), this.useAudioBridge && this.audioBridge && this.audioBridge.unmute(), !a.issiphone) {
                                 e.next = 283;
                                 break
                             }
-                            return this.WebSipClient.mute(), e.abrupt("return");
-                        case 283:
-                            e.next = 286;
+                            if (!this.WebSipClient) {
+                                e.next = 281;
+                                break
+                            }
+                            return this.WebSipClient.unmute(), e.abrupt("return");
+                        case 281:
+                            e.next = 284;
                             break;
+                        case 283:
+                            this.UnMuteAudio();
+                        case 284:
+                            return e.abrupt("break", 872);
                         case 285:
+                            if (this.captureAudioMuted = !0, this.audioInputLevel && this.audioInputLevel.stop(), this.useAudioBridge && this.audioBridge && this.audioBridge.mute(), !a.issiphone) {
+                                e.next = 294;
+                                break
+                            }
+                            if (!this.WebSipClient) {
+                                e.next = 292;
+                                break
+                            }
+                            return this.WebSipClient.mute(), e.abrupt("return");
+                        case 292:
+                            e.next = 295;
+                            break;
+                        case 294:
                             this.MuteAudio();
-                        case 286:
-                            return e.abrupt("break", 835);
-                        case 287:
-                            if (this.currentshareactive = a.ssrc, null == this.currentshareactive && Y.default.add_monitor2("SSRC"), this.isCreateSharingWaterMark = a.enableWaterMark, this.sharingWaterMarkName = this.isCreateSharingWaterMark ? a.waterMarkText : "", this.isSupportOffscreenCanvas) try {
-                                y = A.default.SPECIAL_ID, this.replaceCanvasMap.sharingMainCanvasId = a.canvas.id, M = null, this.isSupportVideoShare ? A.default.localVideoDecMGR && (M = A.default.localVideoDecMGR.map.get(y)) : A.default.localSharingDecMGR && (M = A.default.localSharingDecMGR.map.get(y)), M && (this.sharingRenderCanvas = a.canvas.transferControlToOffscreen(), b = {
+                        case 295:
+                            return e.abrupt("break", 872);
+                        case 296:
+                            if (this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
+                                    command: "startSharingRender"
+                                }) : m.Notify_Sharing_Decode_Thread({
+                                    command: "startSharingRender"
+                                }), this.currentshareactive = a.ssrc, null == this.currentshareactive && Q.default.add_monitor2("SSRC"), this.isCreateSharingWaterMark = a.enableWaterMark, this.sharingWaterMarkName = this.isCreateSharingWaterMark ? a.waterMarkText : "", this.isSupportOffscreenCanvas) try {
+                                M = A.default.SPECIAL_ID, this.replaceCanvasMap.sharingMainCanvasId = a.canvas.id, b = null, this.isSupportVideoShare ? A.default.localVideoDecMGR && (b = A.default.localVideoDecMGR.map.get(M)) : A.default.localSharingDecMGR && (b = A.default.localSharingDecMGR.map.get(M)), b && (this.sharingRenderCanvas = a.canvas.transferControlToOffscreen(), N = {
                                     command: "sharingRenderCanvas",
                                     canvas: this.sharingRenderCanvas,
                                     rendercanvasID: this.replaceCanvasMap.sharingMainCanvasId,
@@ -11609,10 +12008,11 @@
                                     sharingWaterMarkName: this.sharingWaterMarkName,
                                     watermarkOpacity: a.watermarkOpacity,
                                     watermarkRepeated: a.watermarkRepeated,
-                                    isFromMainSession: a.isFromMainSession
-                                }, M.postMessage(b, [b.canvas]))
+                                    isFromMainSession: a.isFromMainSession,
+                                    watermarkPosition: a.watermarkPosition
+                                }, b.postMessage(N, [N.canvas]))
                             } catch (e) {
-                                y = A.default.SPECIAL_ID, M = null, this.isSupportVideoShare ? A.default.localVideoDecMGR && (M = A.default.localVideoDecMGR.map.get(y)) : A.default.localSharingDecMGR && (M = A.default.localSharingDecMGR.map.get(y)), M && (b = {
+                                M = A.default.SPECIAL_ID, b = null, this.isSupportVideoShare ? A.default.localVideoDecMGR && (b = A.default.localVideoDecMGR.map.get(M)) : A.default.localSharingDecMGR && (b = A.default.localSharingDecMGR.map.get(M)), b && (N = {
                                     command: "sharingRenderCanvas",
                                     rendercanvasID: this.replaceCanvasMap.sharingMainCanvasId,
                                     ssrc: this.currentshareactive,
@@ -11620,745 +12020,782 @@
                                     sharingWaterMarkName: this.sharingWaterMarkName,
                                     watermarkOpacity: a.watermarkOpacity,
                                     watermarkRepeated: a.watermarkRepeated,
-                                    isFromMainSession: a.isFromMainSession
-                                }, M.postMessage(b))
-                            } else this.SharingRenderObj || (this.SharingRenderObj = new q.default((0, u.default)({}, {
+                                    isFromMainSession: a.isFromMainSession,
+                                    watermarkPosition: a.watermarkPosition
+                                }, b.postMessage(N))
+                            } else this.SharingRenderObj || (this.SharingRenderObj = new J.default((0, u.default)({}, {
                                 Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
-                                PubSub: C.default,
-                                jsMediaEngine: v
-                            }))), this.sharingDisplay = new X.default(a.canvas, 0, void 0, {
+                                PubSub: I.default,
+                                jsMediaEngine: m,
+                                globalTracingLogger: v.default
+                            }))), this.sharingDisplay = new z.default(a.canvas, 0, void 0, {
                                 preserveDrawingBuffer: !1
                             }), this.SharingRenderObj.Set_Render_WebGL(this.sharingDisplay), this.SharingRenderObj.Change_Current_SSRC(this.currentshareactive, a.isFromMainSession), this.isCreateSharingWaterMark && !this.waterMarkCanvas && (this.waterMarkCanvas = document.createElement("canvas")), this.SharingRenderObj.Set_WaterMark_Info({
                                 waterMarkCanvas: this.waterMarkCanvas,
                                 isCreateSharingWaterMark: this.isCreateSharingWaterMark,
                                 sharingWaterMarkName: this.sharingWaterMarkName,
                                 watermarkOpacity: a.watermarkOpacity,
-                                watermarkRepeated: a.watermarkRepeated
-                            }), this.sharingInterval || (this.sharingInterval = this.JsMediaSDK_SharingRenderInterval(this.sharingIntervalTime)), v.UpdateSharingPlayStatus(!0);
-                            return e.abrupt("break", 835);
-                        case 293:
-                            return v.UpdateSharingPlayStatus(!1), this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                                watermarkRepeated: a.watermarkRepeated,
+                                watermarkPosition: a.watermarkPosition
+                            }), this.sharingInterval || (this.sharingInterval = this.JsMediaSDK_SharingRenderInterval(this.sharingIntervalTime)), m.UpdateSharingPlayStatus(!0);
+                            return e.abrupt("break", 872);
+                        case 303:
+                            return m.UpdateSharingPlayStatus(!1), this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "stopSharingRender"
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "stopSharingRender"
                             }), this.isCreateSharingWaterMark = !1, this.sharingWaterMarkName = "", this.sharingInterval && (clearInterval(this.sharingInterval), this.sharingInterval = 0), this.sharingDisplay && (this.sharingDisplay.clear(), this.sharingDisplay.cleanup(), this.sharingDisplay = null), this.SharingRenderObj && (this.SharingRenderObj.ClearQueue(), this.SharingRenderObj.Set_WaterMark_Info({
                                 waterMarkCanvas: this.waterMarkCanvas,
                                 isCreateSharingWaterMark: this.isCreateSharingWaterMark,
                                 sharingWaterMarkName: this.sharingWaterMarkName
-                            })), e.abrupt("break", 835);
-                        case 301:
-                            if (de = a.width, ce = a.height, ae("UPDATE_SHARING_DECODE_PARAM", a), this.SharingRenderObj ? this.SharingRenderObj.Update_Sharing_Canvas_Size({
-                                    width: de,
-                                    height: ce
-                                }) : this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            })), e.abrupt("break", 872);
+                        case 311:
+                            if (Ae = a.width, ve = a.height, oe("UPDATE_SHARING_DECODE_PARAM", a), this.SharingRenderObj ? this.SharingRenderObj.Update_Sharing_Canvas_Size({
+                                    width: Ae,
+                                    height: ve
+                                }) : this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                     command: "UPDATE_SHARING_CANVAS_SIZE",
-                                    width: de,
-                                    height: ce
-                                }) : v.Notify_Sharing_Decode_Thread({
+                                    width: Ae,
+                                    height: ve
+                                }) : m.Notify_Sharing_Decode_Thread({
                                     command: "UPDATE_SHARING_CANVAS_SIZE",
-                                    width: de,
-                                    height: ce
-                                }), v.isSharingNotClearChromeVersion()) {
-                                e.next = 306;
+                                    width: Ae,
+                                    height: ve
+                                }), m.isSharingNotClearChromeVersion()) {
+                                e.next = 316;
                                 break
                             }
-                            return e.abrupt("return", ae("isSharingNotClearChromeVersion", v.isSharingNotClearChromeVersion()));
-                        case 306:
+                            return e.abrupt("return", oe("isSharingNotClearChromeVersion", m.isSharingNotClearChromeVersion()));
+                        case 316:
                             if (!this.isSupportVideoShare) {
-                                e.next = 310;
+                                e.next = 320;
                                 break
                             }
-                            v.Notify_Sharing_Video_Decode_Thread({
+                            m.Notify_Sharing_Video_Decode_Thread({
                                 command: "SET_OFFSCREENCANVAS_WIDTH_HEIGHT",
-                                width: de,
-                                height: ce
-                            }), e.next = 312;
+                                width: Ae,
+                                height: ve
+                            }), e.next = 322;
                             break;
-                        case 310:
-                            return e.next = 312, v.pushMessageToWorker(O.WORKER_TYPE.SHARING_DECODE, {
-                                width: de,
-                                height: ce
+                        case 320:
+                            return e.next = 322, m.pushMessageToWorker(D.WORKER_TYPE.SHARING_DECODE, {
+                                width: Ae,
+                                height: ve
                             }, "SET_OFFSCREENCANVAS_WIDTH_HEIGHT", !1, !0);
-                        case 312:
-                        case 313:
-                        case 314:
-                            return e.abrupt("break", 835);
-                        case 315:
+                        case 322:
+                        case 323:
+                        case 324:
+                            return e.abrupt("break", 872);
+                        case 325:
                             if (!(a.AudioSelectValue && this.useAudioBridge && this.audioBridge)) {
-                                e.next = 318;
+                                e.next = 328;
                                 break
                             }
                             return this.audioBridge.changeSpeaker(a.AudioSelectValue), e.abrupt("return");
-                        case 318:
-                            return a.AudioSelectValue && this.audioDomNode && (this.audioSpeakerValue = a.AudioSelectValue, this.audioDomNode.setSinkId(a.AudioSelectValue).catch(function(e) {
-                                Y.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
-                            })), e.abrupt("break", 835);
-                        case 320:
-                            if (le = (0, u.default)({}, this.VALUE_CACHE_FOR_START_CAPTURE_VIDEO, a), !this.isSupportVideoTrackReader && !this.isSupportMediaStreamTrackProcessor) {
-                                if (le.canvasCtrlList = [], le.canvas instanceof Array)
-                                    for (r = 0; r < le.canvas.length; r++) le.canvasCtrlList.push({
-                                        k: le.canvas[r],
-                                        dom: E.default.getDocumentHandle(le.canvas[r])
+                        case 328:
+                            return me = E.default.isSupportChromeWideAEC(), a.AudioSelectValue && (this.audioSpeakerValue = a.AudioSelectValue, me ? (ge = "default" == a.AudioSelectValue ? "" : a.AudioSelectValue, this.audioCtx.setSinkId(ge).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            })) : this.audioDomNode && this.audioDomNode.setSinkId(a.AudioSelectValue).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            })), e.abrupt("break", 872);
+                        case 331:
+                            return this.denoiseSwitch = a.switch, this.Change_Denoise_Setting(), e.abrupt("break", 872);
+                        case 334:
+                            if (Ce = (0, u.default)({}, this.VALUE_CACHE_FOR_START_CAPTURE_VIDEO, a), !this.isSupportVideoTrackReader && !this.isSupportMediaStreamTrackProcessor) {
+                                if (Ce.canvasCtrlList = [], Ce.canvas instanceof Array)
+                                    for (r = 0; r < Ce.canvas.length; r++) Ce.canvasCtrlList.push({
+                                        k: Ce.canvas[r],
+                                        dom: E.default.getDocumentHandle(Ce.canvas[r])
                                     });
-                                else le.canvasCtrlList.push({
-                                    k: le.canvas,
-                                    dom: E.default.getDocumentHandle(le.canvas)
+                                else Ce.canvasCtrlList.push({
+                                    k: Ce.canvas,
+                                    dom: E.default.getDocumentHandle(Ce.canvas)
                                 });
-                                le.canvasCtrl = le.canvasCtrlList[0].dom
+                                Ce.canvasCtrl = Ce.canvasCtrlList[0].dom
                             }
-                            return le.videoCtrl = this.captureVideoOutPutVideoDom, te.destoryVideoMediaStream(), this.videoCaptureValue = le, this.StartVideoMediaCapture(), e.abrupt("break", 835);
-                        case 327:
-                            return a.canvas && (a.rendercanvasID = a.canvas), he = (0, u.default)({}, this.desktopSharingValue, a), this.EndSharingMediaStream(), this.desktopSharingValue = he, this.StartDesktopMediaCapture(), e.abrupt("break", 835);
-                        case 333:
-                            return this.currentactive != a.ssrc && (this.currentactive = a.ssrc, A.default.CurrentSSRC = this.currentactive), v.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC), this.isSupportOffscreenCanvasForVideoDecode ? (y = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (M = A.default.localVideoDecMGR.map.get(y)) && (b = {
+                            return Ce.videoCtrl = this.captureVideoOutPutVideoDom, ne.destoryVideoMediaStream(), this.videoCaptureValue = Ce, this.StartVideoMediaCapture(), e.abrupt("break", 872);
+                        case 341:
+                            return a.canvas && (a.rendercanvasID = a.canvas), Ie = (0, u.default)({}, this.desktopSharingValue, a), this.EndSharingMediaStream(), this.desktopSharingValue = Ie, this.StartDesktopMediaCapture(), e.abrupt("break", 872);
+                        case 347:
+                            return this.currentactive != a.ssrc && (this.currentactive = a.ssrc, A.default.CurrentSSRC = this.currentactive), m.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC), this.isSupportOffscreenCanvasForVideoDecode ? (M = A.default.SPECIAL_ID, A.default.localVideoDecMGR && (b = A.default.localVideoDecMGR.map.get(M)) && (N = {
                                 command: "CHANGE_CURRENT_ACTIVE_SSRC",
                                 ssrc: a.ssrc
-                            }, M.postMessage(b))) : (this.VideoRenderObj || (this.VideoRenderObj = new Q.default((0, u.default)({}, {
+                            }, b.postMessage(N))) : (this.VideoRenderObj || (this.VideoRenderObj = new X.default((0, u.default)({}, {
                                 Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
                                 isSupportOffscreenCanvas: !1,
-                                jsMediaEngine: v
-                            }))), this.VideoRenderObj.Change_Current_SSRC(this.currentactive)), e.abrupt("break", 835);
-                        case 337:
-                            return this.currentshareactive != a.ssrc && (this.currentshareactive = a.ssrc), this.isSupportOffscreenCanvas ? this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                                jsMediaEngine: m,
+                                globalTracingLogger: v.default
+                            }))), this.VideoRenderObj.Change_Current_SSRC(this.currentactive)), e.abrupt("break", 872);
+                        case 351:
+                            return this.currentshareactive != a.ssrc && (this.currentshareactive = a.ssrc), this.isSupportOffscreenCanvas ? this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "CHANGE_CURRENT_SHARING_ACTIVE_SSRC",
                                 ssrc: a.ssrc,
                                 isFromMainSession: a.isFromMainSession
-                            }) : (y = A.default.SPECIAL_ID, A.default.localSharingDecMGR && (M = A.default.localSharingDecMGR.map.get(y)) && (b = {
+                            }) : (M = A.default.SPECIAL_ID, A.default.localSharingDecMGR && (b = A.default.localSharingDecMGR.map.get(M)) && (N = {
                                 command: "CHANGE_CURRENT_SHARING_ACTIVE_SSRC",
                                 ssrc: a.ssrc,
                                 isFromMainSession: a.isFromMainSession
-                            }, M.postMessage(b))) : (this.SharingRenderObj || (this.SharingRenderObj = new q.default((0, u.default)({}, {
+                            }, b.postMessage(N))) : (this.SharingRenderObj || (this.SharingRenderObj = new J.default((0, u.default)({}, {
                                 Notify_APPUI: A.default.Notify_APPUI.bind(A.default),
-                                PubSub: C.default,
-                                jsMediaEngine: v
-                            }))), this.SharingRenderObj.Change_Current_SSRC(this.currentshareactive, a.isFromMainSession)), e.abrupt("break", 835);
-                        case 340:
-                            return this.Stop_Audio_Play(), e.abrupt("break", 835);
-                        case 342:
-                            return this.Meeting_Fail_Over(a.audio_websocket_address, a.video_websocket_address), e.abrupt("break", 835);
-                        case 344:
-                            return ae("jsEvent.END_MEDIA"), C.default.trigger(S.PUBSUB_EVT.END_MEDIA), this.destroy().catch(function(e) {
-                                return ae.error(e)
-                            }), e.abrupt("break", 835);
-                        case 348:
+                                PubSub: I.default,
+                                jsMediaEngine: m,
+                                globalTracingLogger: v.default
+                            }))), this.SharingRenderObj.Change_Current_SSRC(this.currentshareactive, a.isFromMainSession)), e.abrupt("break", 872);
+                        case 354:
+                            return this.Stop_Audio_Play(), e.abrupt("break", 872);
+                        case 356:
+                            return this.Meeting_Fail_Over(a.audio_websocket_address, a.video_websocket_address), e.abrupt("break", 872);
+                        case 358:
+                            return oe("jsEvent.END_MEDIA"), I.default.trigger(S.PUBSUB_EVT.END_MEDIA), this.destroy().catch(function(e) {
+                                return oe.error(e)
+                            }), e.abrupt("break", 872);
+                        case 362:
                             if (!(this.audioCapture && a && this.audioCtx)) {
-                                e.next = 361;
+                                e.next = 374;
                                 break
                             }
                             if (!this.enableHID) {
-                                e.next = 358;
+                                e.next = 372;
                                 break
                             }
                             if (!this.hidAvalible) {
-                                e.next = 354;
+                                e.next = 368;
                                 break
                             }
-                            return e.next = 353, $.HIDControl.destroy();
-                        case 353:
+                            return e.next = 367, te.HIDControl.destroy();
+                        case 367:
                             this.hidAvalible = !1;
-                        case 354:
+                        case 368:
                             if (!a.microphoneLabel) {
-                                e.next = 358;
+                                e.next = 372;
                                 break
                             }
-                            return e.next = 357, $.HIDControl.init(a.microphoneLabel, a.defaultMuted);
-                        case 357:
+                            return e.next = 371, te.HIDControl.init(a.microphoneLabel, a.defaultMuted);
+                        case 371:
                             this.hidAvalible = e.sent;
-                        case 358:
-                            this.Remove_Audio_Capture(!0), te.destoryAudioMediaStream();
+                        case 372:
+                            ne.destoryAudioMediaStream();
                             try {
-                                this.isCaputureNodeConnect = !1, this.audioCapture = a, this.audioCtx.sampleRate != this.sampleRate && (this.sampleRate = this.audioCtx.sampleRate, v.Modify_Audio_SampleRate(this.sampleRate)), this.isSupportAudioWorklet ? (this.Start_Audio_Capture(), v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), v.Reset_Aec()) : (isAudioPlaying && this.Start_Audio_Play(), this.Start_Audio_Capture(), v.Reset_Aec())
+                                this.isCaputureNodeConnect = !1, this.audioCapture = a, this.audioCtx.sampleRate != this.sampleRate && (this.sampleRate = this.audioCtx.sampleRate, m.Modify_Audio_SampleRate(this.sampleRate)), this.isSupportAudioWorklet ? (this.Start_Audio_Capture(), m.Reset_Aec()) : (isAudioPlaying && this.Start_Audio_Play(), this.Start_Audio_Capture(), m.Reset_Aec())
                             } catch (e) {
                                 this.JsMediaSDK_Log(e)
                             }
-                        case 361:
+                        case 374:
                             return e.abrupt("return");
-                        case 363:
-                            return a && (v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), te.destoryAudioMediaStream(), this.Remove_Audio_Capture(), this.audioCapture = a, this.Start_Audio_Capture(), v.Reset_Aec()), e.abrupt("break", 835);
-                        case 365:
-                            if (te.destoryAudioMediaStream(), this.captureAudioMuted = !1, !this.hidAvalible) {
-                                e.next = 371;
+                        case 376:
+                            return a && (m.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), ne.destoryAudioMediaStream(), this.Remove_Audio_Capture(), this.audioCapture = a, this.Start_Audio_Capture(), m.Reset_Aec()), e.abrupt("break", 872);
+                        case 378:
+                            if (ne.destoryAudioMediaStream(), this.captureAudioMuted = !1, !this.hidAvalible) {
+                                e.next = 384;
                                 break
                             }
-                            return e.next = 370, $.HIDControl.destroy();
-                        case 370:
+                            return e.next = 383, te.HIDControl.destroy();
+                        case 383:
                             this.hidAvalible = !1;
-                        case 371:
-                            if (!this.audioInputLevel) {
-                                e.next = 376;
+                        case 384:
+                            if (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, !this.audioInputLevel) {
+                                e.next = 390;
                                 break
                             }
                             return this.audioInputLevel.destroy(), this.audioInputLevel = null, A.default.Notify_APPUI(S.LEAVE_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 376:
+                        case 390:
                             if (!this.useAudioBridge || !this.audioBridge) {
-                                e.next = 381;
+                                e.next = 395;
                                 break
                             }
                             return this.audioPubished = !1, this.audioBridge.destroy(), A.default.Notify_APPUI(S.LEAVE_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 381:
+                        case 395:
                             if (!(a && a.issiphone && this.webrtcaudiodom && this.WebSipClient)) {
-                                e.next = 385;
+                                e.next = 399;
                                 break
                             }
                             return this.webrtcaudiodom.muted = !0, this.WebSipClient.mute(), e.abrupt("return");
-                        case 385:
-                            if (A.default.ComputerAudioStatus !== O.AudioStatus.ComputerAudio_Connecting) {
-                                e.next = 388;
+                        case 399:
+                            if (A.default.ComputerAudioStatus !== D.AudioStatus.ComputerAudio_Connecting) {
+                                e.next = 402;
                                 break
                             }
                             return A.default.Notify_APPUI(S.LEAVE_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 388:
+                        case 402:
                             this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.cancelConsume(), this.Remove_Audio_Capture(), this.Remove_Audio_Play(), this.CloseBoringPeerConnection();
                             try {
                                 A.default.AudioNode && (A.default.AudioNode.port = null)
                             } catch (e) {
-                                ae("AudioNode.port", e)
+                                oe("AudioNode.port", e)
                             }
-                            return A.default.AudioNode = null, this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), this.audioCtx = null, this.audioCapture = null, this.audioPlay = !1, A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.LEAVE_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("break", 835);
-                        case 401:
-                            if (A.default.DesktopAudioStatus === O.AudioStatus.DesktopAudio_Null) {
-                                e.next = 404;
-                                break
-                            }
-                            return A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 404:
+                            return A.default.AudioNode = null, A.default.workletWasmInitSuccess = !1, this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), this.audioCtx = null, this.audioCapture = null, this.audioPlay = !1, this.audioDomNode = null, A.default.Notify_APPUI(S.LEAVE_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("break", 872);
+                        case 416:
                             if (this.enableHID = a.CaptureAudioInfo.enableHID, !this.enableHID) {
-                                e.next = 410;
+                                e.next = 422;
                                 break
                             }
                             if (!a.CaptureAudioInfo.microphoneLabel) {
-                                e.next = 410;
+                                e.next = 422;
                                 break
                             }
-                            return e.next = 409, $.HIDControl.init(a.CaptureAudioInfo.microphoneLabel, a.CaptureAudioInfo.defaultMuted);
-                        case 409:
+                            return e.next = 421, te.HIDControl.init(a.CaptureAudioInfo.microphoneLabel, a.CaptureAudioInfo.defaultMuted);
+                        case 421:
                             this.hidAvalible = e.sent;
-                        case 410:
-                            if (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connecting, e.prev = 411, !a.checkAutoplay) {
-                                e.next = 416;
+                        case 422:
+                            if (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connecting, e.prev = 423, !a.checkAutoplay) {
+                                e.next = 427;
                                 break
                             }
-                            return e.next = 415, E.default.checkAudioAutoPlay();
-                        case 415:
-                            ae("audio auto play success");
-                        case 416:
-                            e.next = 424;
+                            return e.next = 427, E.default.checkAudioAutoPlay();
+                        case 427:
+                            e.next = 435;
                             break;
-                        case 418:
-                            return e.prev = 418, e.t1 = e.catch(411), ae.error("audio auto play", e.t1), A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return", A.default.Notify_APPUI(S.AUDIO_AUTO_PLAY_FAILED, e.t1));
-                        case 424:
+                        case 429:
+                            return e.prev = 429, e.t1 = e.catch(423), oe.error("audio auto play", e.t1), A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), e.abrupt("return", A.default.Notify_APPUI(S.AUDIO_AUTO_PLAY_FAILED, e.t1));
+                        case 435:
                             if (this.audioInputLevel && (this.audioInputLevel.destroy(), this.audioInputLevel = null), !a.isPreviewMode) {
-                                e.next = 428;
+                                e.next = 439;
                                 break
                             }
-                            return a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.audioInputLevel = new ee.AudioInputLevel({
+                            return a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.audioInputLevel = new ae.AudioInputLevel({
                                 analyserCallback: function() {
                                     A.default.Notify_APPUI_SAFE(S.AUDIO_PREVIEW_ASN)
                                 }
-                            }), te.shouldCaptureAudio() || A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null), this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.abrupt("return");
-                        case 428:
+                            }), ne.shouldCaptureAudio() || A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null), this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.abrupt("return");
+                        case 439:
                             if (this.useAudioBridge = a.useAudioBridge && a.audioBridge, !this.useAudioBridge) {
-                                e.next = 435;
+                                e.next = 446;
                                 break
                             }
-                            return fe = a.audioBridge, _e = fe.nginxHost, pe = fe.rwgHost, Ee = fe.cid, Se = fe.abToken, e.next = 433, this.previewInit({
+                            return Re = a.audioBridge, Oe = Re.nginxHost, De = Re.rwgHost, Te = Re.cid, ye = Re.abToken, e.next = 444, this.previewInit({
                                 audioBridge: {
-                                    nginxHost: _e,
-                                    rwgHost: pe,
-                                    cid: Ee,
-                                    abToken: Se,
+                                    nginxHost: Oe,
+                                    rwgHost: De,
+                                    cid: Te,
+                                    abToken: ye,
                                     isCapturingAudio: a.CaptureAudio
                                 }
                             });
-                        case 433:
-                            return a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.abrupt("return");
-                        case 435:
+                        case 444:
+                            return a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.abrupt("return");
+                        case 446:
                             if (!a.issiphone) {
-                                e.next = 464;
+                                e.next = 475;
                                 break
                             }
                             if (!this.WebSipClient) {
-                                e.next = 445;
+                                e.next = 456;
                                 break
                             }
-                            return e.prev = 437, e.next = 440, this.WebSipClient.clear();
-                        case 440:
-                            this.WebSipClient = null, e.next = 445;
+                            return e.prev = 448, e.next = 451, this.WebSipClient.clear();
+                        case 451:
+                            this.WebSipClient = null, e.next = 456;
                             break;
-                        case 443:
-                            e.prev = 443, e.t2 = e.catch(437);
-                        case 445:
-                            Ae = a.sip.sipServer, ve = a.sip.meetingnumber, me = a.sip.participantId;
-                            try {
-                                ge = a.sip.sipNumberList[0].number.replace(" ", "")
-                            } catch (e) {
-                                ge = "+10000"
-                            }
-                            return "sip:zoom.wcl.sip@zoom.us", Ce = a.sip.audio, this.webrtcaudiodom = Ce, this.WebSipClient = new WebSipClient(Ae, ve, me, ge, "sip:zoom.wcl.sip@zoom.us", Ce), e.prev = 453, e.next = 456, this.WebSipClient.connect();
+                        case 454:
+                            e.prev = 454, e.t2 = e.catch(448);
                         case 456:
-                            return e.next = 458, this.WebSipClient.call();
-                        case 458:
-                            e.next = 463;
+                            Me = a.sip.sipServer, be = a.sip.meetingnumber, Ne = a.sip.participantId;
+                            try {
+                                ke = a.sip.sipNumberList[0].number.replace(" ", "")
+                            } catch (e) {
+                                ke = "+10000"
+                            }
+                            return "sip:zoom.wcl.sip@zoom.us", Pe = a.sip.audio, this.webrtcaudiodom = Pe, this.WebSipClient = new WebSipClient(Me, be, Ne, ke, "sip:zoom.wcl.sip@zoom.us", Pe), e.prev = 464, e.next = 467, this.WebSipClient.connect();
+                        case 467:
+                            return e.next = 469, this.WebSipClient.call();
+                        case 469:
+                            e.next = 474;
                             break;
-                        case 460:
-                            e.prev = 460, e.t3 = e.catch(453), e.t3.name && -1 != e.t3.name.indexOf("NotAllowedError") && A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_AUDIO, null);
-                        case 463:
+                        case 471:
+                            e.prev = 471, e.t3 = e.catch(464), e.t3.name && -1 != e.t3.name.indexOf("NotAllowedError") && A.default.Notify_APPUI(S.USER_FORBIDDED_CAPTURE_AUDIO, null);
+                        case 474:
                             return e.abrupt("return");
-                        case 464:
-                            if (e.prev = 464, this.bAudioEncodeMainThreadConsumerIntervalEnable && this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.consume(), this.Remove_Audio_Play(), this.Remove_Audio_Capture(), this.CloseBoringPeerConnection(), v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), Ie = {}, E.default.browser.isChrome && E.default.getBrowserVersion() > 74 && (Ie = {
+                        case 475:
+                            if (e.prev = 475, this.bAudioEncodeMainThreadConsumerIntervalEnable && this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.consume(), this.Remove_Audio_Play(), this.Remove_Audio_Capture(), this.CloseBoringPeerConnection(), m.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), we = {}, E.default.browser.isChrome && E.default.getBrowserVersion() > 74 && (we = {
                                     sampleRate: 16e3,
                                     latencyHint: .02
-                                }), this.audioCtx = new(window.AudioContext || window.webkitAudioContext)(Ie), this.audioCtx.sampleRate != this.sampleRate && (this.sampleRate = this.audioCtx.sampleRate, v.Modify_Audio_SampleRate(this.sampleRate)), this.disableAudioAGC = a.disableAudioAGC, this.disableNoiseSuppression = a.disableNoiseSuppression, this.disableBrowserAec = a.disableBrowserAec, this.bAudioDecodeUsingSAB && Y.default.add_monitor("ASSAB"), !this.isSupportAudioWorklet) {
-                                e.next = 552;
+                                }), this.audioCtx = new(window.AudioContext || window.webkitAudioContext)(we), this.audioCtx.sampleRate != this.sampleRate && (this.sampleRate = this.audioCtx.sampleRate, m.Modify_Audio_SampleRate(this.sampleRate)), this.disableAudioAGC = a.disableAudioAGC, this.disableNoiseSuppression = a.disableNoiseSuppression, this.disableBrowserAec = a.disableBrowserAec, this.bAudioDecodeUsingSAB && Q.default.add_monitor("ASSAB"), !this.isSupportAudioWorklet) {
+                                e.next = 580;
                                 break
                             }
-                            return "suspended" === this.audioCtx.state && this.audioCtx.resume(), ue = this, e.next = 484, this.audioCtx.audioWorklet.addModule(ue.audioWorkletJsPath);
-                        case 484:
-                            if (A.default.AudioNode = new p.default(ue.audioCtx, E.default.browser.isSafari && A.default.sharedBuffer ? {
-                                    processorOptions: {
-                                        sharedBuffer: A.default.sharedBuffer
-                                    }
-                                } : void 0), E.default.browser.isSafari && !A.default.sharedBuffer && A.default.AudioNode.postCMD("diableSharedArrayBuffer"), !E.default.browser.isChrome || E.default.isAndroidBrowser() || E.default.isQuestBrowser()) {
-                                e.next = 513;
+                            if ("suspended" === this.audioCtx.state && this.audioCtx.resume(), Se = this, this.listenDeviceChange(), Ve = null, A.default.decoderinworklet) {
+                                e.next = 499;
                                 break
                             }
-                            if (Re = ue.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(Re), !this.disableBrowserAec) {
-                                e.next = 493;
-                                break
-                            }
-                            this.isSupportBrowserAec = !1, e.next = 496;
+                            Ve = this.audioWorkletJsPath.audioWorkletPath, e.next = 503;
                             break;
-                        case 493:
-                            return e.next = 495, this.isLocalP2PSupportedPromise;
-                        case 495:
-                            this.isSupportBrowserAec = e.sent;
-                        case 496:
-                            if (Oe = Re.stream, A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", A.default.sharedBuffer), E.default.isGoogleNestChrome()) {
-                                e.next = 507;
+                        case 499:
+                            return e.next = 501, E.default.isSDKSupportSIMD();
+                        case 501:
+                            Ue = e.sent, Ve = Ue ? this.audioWorkletJsPath.audioWorkletSIMDPath : this.audioWorkletJsPath.audioWorkletProcessPath;
+                        case 503:
+                            return e.next = 505, this.audioCtx.audioWorklet.addModule(Ve);
+                        case 505:
+                            if (A.default.AudioNode = new p.default(Se.audioCtx, "zoomAudioWorklet", E.default.browser.isSafari && A.default.sharedBuffer ? {
+                                    processorOptions: {
+                                        sharedBuffer: A.default.sharedBuffer,
+                                        userAgent: navigator.userAgent
+                                    }
+                                } : void 0), E.default.browser.isSafari && !A.default.sharedBuffer && A.default.AudioNode.postCMD("diableSharedArrayBuffer"), A.default.decoderinworklet || A.default.AudioNode.postCMD("disableDecoderinworklet"), A.default.decoderinworklet && (this.isMultiView ? A.default.AudioNode.postCMD("multiView", !0) : A.default.CurrentSSRC && A.default.AudioNode.postCMD("currentSSRC", A.default.CurrentSSRC), A.default.AudioNode.postCMD("initData", {
+                                    userid: A.default.localAudioPara.userid,
+                                    meetingnumb: A.default.localAudioPara.meetingnumb,
+                                    meetingid: A.default.localAudioPara.meetingid,
+                                    qoson: A.default.localAudioPara.qoson
+                                }), A.default.audioWasm ? A.default.AudioNode.postCMD("audiowasm", A.default.audioWasm) : (xe = A.default.audioWasmInfo, (0, re.instantiateCachedURL)(xe.dbVersion, xe.url, void 0, !1, !0, xe.databaseName, xe.databaseDataType).then(function(e) {
+                                    e ? (A.default.audioWasm = e, A.default.AudioNode.postCMD("audiowasm", e)) : E.default.downloadBinary(xe.url).then(function(e) {
+                                        A.default.audioWasm = e, A.default.AudioNode.postCMD("audiowasm", e)
+                                    })
+                                }))), Le = E.default.isSupportChromeWideAEC() && !A.default.shareSystemAudio, !E.default.browser.isChrome || E.default.isAndroidBrowser() || E.default.isQuestBrowser()) {
+                                e.next = 541;
+                                break
+                            }
+                            if (We = Se.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(We), !this.disableBrowserAec) {
+                                e.next = 517;
+                                break
+                            }
+                            this.isSupportBrowserAec = !1, e.next = 523;
+                            break;
+                        case 517:
+                            if (e.t4 = Le, e.t4) {
+                                e.next = 522;
+                                break
+                            }
+                            return e.next = 521, this.isLocalP2PSupportedPromise;
+                        case 521:
+                            e.t4 = e.sent;
+                        case 522:
+                            this.isSupportBrowserAec = e.t4;
+                        case 523:
+                            if (Ge = We.stream, A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", A.default.sharedBuffer), E.default.isGoogleNestChrome()) {
+                                e.next = 535;
                                 break
                             }
                             if (this.disableBrowserAec) {
-                                e.next = 507;
+                                e.next = 535;
                                 break
                             }
                             if (!this.isSupportBrowserAec) {
-                                e.next = 506;
+                                e.next = 534;
                                 break
                             }
-                            return e.next = 503, ue.chromeAecWorkAround(Re.stream);
-                        case 503:
-                            Oe = e.sent, e.next = 507;
-                            break;
-                        case 506:
-                            v.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1);
-                        case 507:
-                            ue.audioDomNode || (ue.audioDomNode = new Audio), ue.audioDomNode.srcObject = Oe, a.speakerInfo && a.speakerInfo.defaultDeviceId ? ue.audioDomNode.setSinkId(a.speakerInfo.defaultDeviceId).catch(function(e) {
-                                Y.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
-                            }) : ue.audioDomNode.setSinkId("default").catch(function(e) {
-                                Y.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
-                            }), ue.audioDomNode.play(), e.next = 539;
-                            break;
-                        case 513:
-                            if (A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", E.default.browser.isSafari ? null : A.default.sharedBuffer), !E.default.isAndroidBrowser() && !E.default.isQuestBrowser()) {
-                                e.next = 538;
-                                break
-                            }
-                            if (De = ue.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(De), !this.disableBrowserAec) {
-                                e.next = 521;
-                                break
-                            }
-                            this.isSupportBrowserAec = !1, e.next = 524;
-                            break;
-                        case 521:
-                            return e.next = 523, this.isLocalP2PSupportedPromise;
-                        case 523:
-                            this.isSupportBrowserAec = e.sent;
-                        case 524:
-                            if (Te = De.stream, this.disableBrowserAec) {
-                                e.next = 533;
-                                break
-                            }
-                            if (!this.isSupportBrowserAec) {
+                            if (Le) {
                                 e.next = 532;
                                 break
                             }
-                            return e.next = 529, ue.chromeAecWorkAround(De.stream);
-                        case 529:
-                            Te = e.sent, e.next = 533;
-                            break;
+                            return e.next = 531, Se.chromeAecWorkAround(We.stream);
+                        case 531:
+                            Ge = e.sent;
                         case 532:
-                            v.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1);
-                        case 533:
-                            ue.audioDomNode || (ue.audioDomNode = new Audio), ue.audioDomNode.srcObject = Te, ue.audioDomNode.play(), e.next = 539;
+                            e.next = 535;
                             break;
-                        case 538:
-                            A.default.AudioNode.connect(ue.audioCtx.destination);
-                        case 539:
-                            v.Notify_Audio_Encode_Thread({
-                                command: "startAudioEncode",
-                                ssid: a.CaptureAudioInfo.ssrc
-                            }), v.Update_Audio_Encrpt(A.default.e2eencrypt), ye = new MessageChannel, Me = new MessageChannel, A.default.AudioNode.port.postMessage({
-                                status: "encodeAudioPort"
-                            }, [Me.port2]), A.default.AudioNode.port.postMessage({
-                                status: "decodeAudioPort"
-                            }, [ye.port1]), A.default.AudioNode.port.postMessage({
-                                status: "sampleRate",
-                                data: ue.audioCtx.sampleRate
-                            }), v.Notify_Audio_Thread_Msg_Channel(ye, Me), ue.Start_Audio_Play(), this.isSupportOffscreenCanvasForVideoDecode && (be = new MessageChannel, v.Notify_Audio_Video_Thread_Msg_Channel(be), v.Notify_Audio_Thread_Msg_Channel2(be)), a.CaptureAudio ? (ue.audioCapture = a.CaptureAudioInfo, ue.Start_Audio_Capture(), this.firstSetDelay && (this.firstSetDelay = !1, v.Reset_Aec(), v.Set_Aec_Delay())) : (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.next = 554;
+                        case 534:
+                            m.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1);
+                        case 535:
+                            Fe = null, Fe = a.speakerInfo && a.speakerInfo.defaultDeviceId ? a.speakerInfo.defaultDeviceId : "default", this.audioSpeakerValue = Fe, Le ? (Fe = "default" == Fe ? "" : Fe, A.default.AudioNode.connect(Se.audioCtx.destination), Se.audioCtx.setSinkId(Fe).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            })) : (Se.audioDomNode || (Se.audioDomNode = new Audio), Se.audioDomNode.srcObject = Ge, Se.audioDomNode.setSinkId(Fe).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            }), Se.audioDomNode.play()), e.next = 567;
                             break;
-                        case 552:
-                            this.Start_Audio_Play(), a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null));
-                        case 554:
-                            e.next = 562;
-                            break;
-                        case 556:
-                            e.prev = 556, e.t4 = e.catch(464), A.default.ComputerAudioStatus = O.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), ae.error(e.t4), this.JsMediaSDK_Log(e.t4);
-                        case 562:
-                            return e.abrupt("break", 835);
-                        case 563:
-                            if (A.default.ComputerAudioStatus === O.AudioStatus.ComputerAudio_Null) {
+                        case 541:
+                            if (A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", E.default.browser.isSafari ? null : A.default.sharedBuffer), !E.default.isAndroidBrowser() && !E.default.isQuestBrowser()) {
                                 e.next = 566;
                                 break
                             }
-                            return A.default.Notify_APPUI(S.JOIN_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 566:
-                            if (A.default.DesktopAudioStatus === O.AudioStatus.DesktopAudio_Null) {
-                                e.next = 569;
+                            if (He = Se.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(He), !this.disableBrowserAec) {
+                                e.next = 549;
                                 break
                             }
-                            return A.default.Notify_APPUI(S.JOIN_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 569:
-                            if (A.default.DesktopAudioStatus = O.AudioStatus.DesktopAudio_Connecting, e.prev = 570, this.bAudioEncodeMainThreadConsumerIntervalEnable && this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.consume(), this.CloseBoringPeerConnection(), v.Notify_Audio_Thread_Status(A.default.SPECIAL_ID, S.AUDIO_START), this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), Ne = {}, E.default.browser.isChrome && E.default.getBrowserVersion() > 74 && (Ne = {
-                                    sampleRate: 16e3,
-                                    latencyHint: .02
-                                }), this.audioCtx = new(window.AudioContext || window.webkitAudioContext)(Ne), this.audioCtx.sampleRate != this.sampleRate && (this.sampleRate = this.audioCtx.sampleRate, v.Modify_Audio_SampleRate(this.sampleRate)), !this.isSupportAudioWorklet) {
-                                e.next = 621;
-                                break
-                            }
-                            return ue = this, e.next = 583, this.audioCtx.audioWorklet.addModule(ue.audioWorkletJsPath);
-                        case 583:
-                            if (A.default.AudioNode = new p.default(ue.audioCtx, E.default.browser.isSafari && A.default.sharedBuffer ? {
-                                    processorOptions: {
-                                        sharedBuffer: A.default.sharedBuffer
-                                    }
-                                } : void 0), E.default.browser.isSafari && !A.default.sharedBuffer && A.default.AudioNode.postCMD("diableSharedArrayBuffer"), !E.default.browser.isChrome || E.default.isAndroidBrowser() || E.default.isQuestBrowser()) {
-                                e.next = 607;
-                                break
-                            }
-                            return Pe = ue.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(Pe), e.next = 590, this.isLocalP2PSupportedPromise;
-                        case 590:
-                            if (this.isSupportBrowserAec = e.sent, ke = Pe.stream, A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", A.default.sharedBuffer), E.default.isGoogleNestChrome()) {
-                                e.next = 601;
+                            this.isSupportBrowserAec = !1, e.next = 552;
+                            break;
+                        case 549:
+                            return e.next = 551, this.isLocalP2PSupportedPromise;
+                        case 551:
+                            this.isSupportBrowserAec = e.sent;
+                        case 552:
+                            if (Be = He.stream, this.disableBrowserAec) {
+                                e.next = 561;
                                 break
                             }
                             if (!this.isSupportBrowserAec) {
-                                e.next = 600;
+                                e.next = 560;
                                 break
                             }
-                            return e.next = 597, ue.chromeAecWorkAround(Pe.stream);
-                        case 597:
-                            ke = e.sent, e.next = 601;
+                            return e.next = 557, Se.chromeAecWorkAround(He.stream);
+                        case 557:
+                            Be = e.sent, e.next = 561;
                             break;
-                        case 600:
-                            v.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1);
-                        case 601:
-                            ue.audioDomNode || (ue.audioDomNode = new Audio), ue.audioDomNode.srcObject = ke, a.speakerInfo && a.speakerInfo.defaultDeviceId ? ue.audioDomNode.setSinkId(a.speakerInfo.defaultDeviceId).catch(function(e) {
-                                Y.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
-                            }) : ue.audioDomNode.setSinkId("default").catch(function(e) {
-                                Y.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
-                            }), ue.audioDomNode.play(), e.next = 610;
+                        case 560:
+                            m.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1);
+                        case 561:
+                            Se.audioDomNode || (Se.audioDomNode = new Audio), Se.audioDomNode.srcObject = Be, Se.audioDomNode.play(), e.next = 567;
                             break;
-                        case 607:
-                            A.default.sharedBuffer && A.default.AudioNode.postCMD("sharedBuffer", E.default.browser.isSafari ? null : A.default.sharedBuffer), (E.default.isAndroidBrowser() || E.default.isQuestBrowser()) && (this.isSupportBrowserAec = !1, v.Notify_Audio_Thread_AEC_Status(A.default.SPECIAL_ID, !1)), A.default.AudioNode.connect(ue.audioCtx.destination);
-                        case 610:
-                            v.Notify_Audio_Encode_Thread({
+                        case 566:
+                            A.default.AudioNode.connect(Se.audioCtx.destination);
+                        case 567:
+                            m.Notify_Audio_Encode_Thread({
+                                command: "startAudioEncode",
+                                ssid: a.CaptureAudioInfo.ssrc
+                            }), m.Update_Audio_Encrpt(A.default.e2eencrypt), Ke = new MessageChannel, Ye = new MessageChannel, A.default.AudioNode.port.postMessage({
+                                status: "encodeAudioPort"
+                            }, [Ye.port2]), A.default.AudioNode.port.postMessage({
+                                status: "decodeAudioPort"
+                            }, [Ke.port1]), A.default.AudioNode.port.postMessage({
+                                status: "sampleRate",
+                                data: Se.audioCtx.sampleRate
+                            }), m.Notify_Audio_Thread_Msg_Channel(Ke, Ye), Se.Start_Audio_Play(), this.isSupportOffscreenCanvasForVideoDecode && (je = new MessageChannel, m.Notify_Audio_Video_Thread_Msg_Channel(je), A.default.decoderinworklet ? A.default.AudioNode.port.postMessage({
+                                status: "decodeVideoPort"
+                            }, [je.port2]) : m.Notify_Audio_Thread_Msg_Channel2(je)), a.CaptureAudio ? (Se.audioCapture = a.CaptureAudioInfo, a.denoiseSwitch && (this.denoiseSwitch = a.denoiseSwitch), Se.Start_Audio_Capture(), this.firstSetDelay && (this.firstSetDelay = !1, m.Reset_Aec(), m.Set_Aec_Delay())) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null)), e.next = 582;
+                            break;
+                        case 580:
+                            this.Start_Audio_Play(), a.CaptureAudio ? (this.audioCapture = a.CaptureAudioInfo, this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null));
+                        case 582:
+                            e.next = 590;
+                            break;
+                        case 584:
+                            e.prev = 584, e.t5 = e.catch(475), A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), oe.error(e.t5), this.JsMediaSDK_Log(e.t5);
+                        case 590:
+                            return e.abrupt("break", 872);
+                        case 591:
+                            if (A.default.DesktopAudioStatus === D.AudioStatus.DesktopAudio_Null) {
+                                e.next = 594;
+                                break
+                            }
+                            return A.default.Notify_APPUI(S.JOIN_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("return");
+                        case 594:
+                            if (e.t6 = E.default.isSupportChromeWideAEC() && A.default.ComputerAudioStatus != D.AudioStatus.ComputerAudio_Null && !this.audioDomNode && A.default.shareSystemAudio, !e.t6) {
+                                e.next = 599;
+                                break
+                            }
+                            return e.next = 598, this.isLocalP2PSupportedPromise;
+                        case 598:
+                            e.t6 = e.sent;
+                        case 599:
+                            if (!e.t6) {
+                                e.next = 612;
+                                break
+                            }
+                            return A.default.AudioNode.disconnect(), Qe = this.audioCtx.createMediaStreamDestination(), A.default.AudioNode.connect(Qe), qe = Qe.stream, e.next = 606, this.chromeAecWorkAround(Qe.stream);
+                        case 606:
+                            qe = e.sent, this.audioDomNode || (this.audioDomNode = new Audio), this.audioDomNode.srcObject = qe, Xe = this.audioSpeakerValue, this.audioDomNode.setSinkId(Xe).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            }), this.audioDomNode.play();
+                        case 612:
+                            if (A.default.DesktopAudioStatus = D.AudioStatus.DesktopAudio_Connecting, e.prev = 613, this.bAudioEncodeMainThreadConsumerIntervalEnable && this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.consume(), m.Notify_Audio_Encode_Thread({
+                                    command: "mute",
+                                    bOn: S.AUDIO_START,
+                                    sharing: !0
+                                }), this.sharingAudioCtx && (this.sharingAudioCtx.close(), this.isSharingCaptureNodeConnect = !1), Je = {}, E.default.browser.isChrome && E.default.getBrowserVersion() > 74 && (Je = {
+                                    sampleRate: 16e3,
+                                    latencyHint: .02
+                                }), this.sharingAudioCtx = new(window.AudioContext || window.webkitAudioContext)(Je), !this.isSupportAudioWorklet) {
+                                e.next = 630;
+                                break
+                            }
+                            return Se = this, ze = this.audioWorkletJsPath.sharingAudioWorkletPath, e.next = 625, this.sharingAudioCtx.audioWorklet.addModule(ze);
+                        case 625:
+                            A.default.SharingAudioNode = new p.default(Se.sharingAudioCtx, "zoomSharingAudioWorklet", void 0), A.default.sharedBuffer && A.default.SharingAudioNode.postCMD("sharedBuffer", A.default.sharedBuffer), m.Notify_Audio_Encode_Thread({
                                 command: "startAudioEncode",
                                 ssid: a.CaptureAudioInfo.ssrc,
-                                samplerate: this.audioCtx.sampleRate,
+                                samplerate: this.sharingAudioCtx.sampleRate,
                                 isSharing: !0
-                            }), v.Update_Audio_Encrpt(A.default.e2eencrypt), ye = new MessageChannel, Me = new MessageChannel, A.default.AudioNode.port.postMessage({
-                                status: "encodeAudioPort"
-                            }, [Me.port2]), A.default.AudioNode.port.postMessage({
-                                status: "decodeAudioPort"
-                            }, [ye.port1]), A.default.AudioNode.port.postMessage({
-                                status: "sampleRate",
-                                data: ue.audioCtx.sampleRate
-                            }), v.Notify_Audio_Thread_Msg_Channel(ye, Me), ue.Start_Audio_Play(), this.isSupportOffscreenCanvasForVideoDecode && (be = new MessageChannel, v.Notify_Audio_Video_Thread_Msg_Channel(be), v.Notify_Audio_Thread_Msg_Channel2(be)), ue.Start_Desktop_Audio_Capture();
-                        case 621:
-                            e.next = 627;
-                            break;
-                        case 623:
-                            e.prev = 623, e.t5 = e.catch(570), ae.error(e.t5), this.JsMediaSDK_Log(e.t5);
-                        case 627:
-                            return A.default.DesktopAudioStatus = O.AudioStatus.DesktopAudio_Connected, A.default.Notify_APPUI(S.JOIN_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("break", 835);
+                            }), m.Update_Audio_Encrpt(A.default.e2eencrypt), Se.Start_Desktop_Audio_Capture();
                         case 630:
-                            if (A.default.DesktopAudioStatus === O.AudioStatus.DesktopAudio_Connected) {
-                                e.next = 633;
+                            e.next = 636;
+                            break;
+                        case 632:
+                            e.prev = 632, e.t7 = e.catch(613), oe.error(e.t7), this.JsMediaSDK_Log(e.t7);
+                        case 636:
+                            return A.default.DesktopAudioStatus = D.AudioStatus.DesktopAudio_Connected, A.default.Notify_APPUI(S.JOIN_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("break", 872);
+                        case 639:
+                            if (A.default.DesktopAudioStatus === D.AudioStatus.DesktopAudio_Connected) {
+                                e.next = 642;
                                 break
                             }
                             return A.default.Notify_APPUI(S.LEAVE_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("return");
-                        case 633:
-                            we = !1, a && a.isPause && (we = !0), this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.cancelConsume(), this.Remove_Audio_Play(), this.Remove_Audio_Capture(), we || this.EndDesktopAudioMediaStream(), this.CloseBoringPeerConnection();
+                        case 642:
+                            E.default.isSupportChromeWideAEC() && this.audioDomNode && (A.default.AudioNode.disconnect(), this.CloseBoringPeerConnection(), this.audioDomNode = null, Ze = "default" == this.audioSpeakerValue ? "" : this.audioSpeakerValue, A.default.AudioNode.connect(this.audioCtx.destination), this.audioCtx.setSinkId(Ze).catch(function(e) {
+                                Q.default.add_monitor("AODF"), A.default.Notify_APPUI(S.AUDIO_SPEAKER_SET_ERROR, null)
+                            })), $e = !1, a && a.isPause && ($e = !0), this.audioEncodeRingBufferConsumer && this.audioEncodeRingBufferConsumer.cancelConsume(), this.Remove_Sharing_Audio_Capture(), $e || this.EndDesktopAudioMediaStream();
                             try {
-                                A.default.AudioNode && (A.default.AudioNode.port = null)
+                                A.default.SharingAudioNode && (A.default.SharingAudioNode.port = null)
                             } catch (e) {
-                                ae("AudioNode.port", e)
+                                oe("SharingAudioNode.port", e)
                             }
-                            return A.default.AudioNode = null, this.audioCtx && (this.audioCtx.close(), this.isCaputureNodeConnect = !1), this.audioCtx = null, this.audioPlay = !1, A.default.DesktopAudioStatus = O.AudioStatus.DesktopAudio_Null, A.default.Notify_APPUI(S.LEAVE_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("break", 835);
-                        case 648:
-                            return ae("sdk start remote control 1"), Ve = this.sharingWidthAndHeightInfo, Ue = new R.default((0, u.default)({
+                            return A.default.SharingAudioNode = null, this.sharingAudioCtx && (this.sharingAudioCtx.close(), this.isSharingCaptureNodeConnect = !1), this.sharingAudioCtx = null, A.default.DesktopAudioStatus = D.AudioStatus.DesktopAudio_Null, A.default.Notify_APPUI(S.LEAVE_DESKTOP_AUDIO_COMPLETE, null), e.abrupt("break", 872);
+                        case 655:
+                            return oe("sdk start remote control 1"), et = this.sharingWidthAndHeightInfo, tt = new O.default((0, u.default)({
                                 dom: document
-                            }, a)), this.remoteControl = Ue, ae("sharingInfo", Ve), Ue.setDstWidthAndHeight(Ve.logicWidth, Ve.logicHeight), Ue.setSrcWidthAndHeight(Ve.logicWidth, Ve.logicHeight), Ue.setSrcScaleWidthAndHeight(a.scaleWidth, a.scaleHeight), Ue.setSrcOffsetXY(a.srcOffsetX, a.srcOffsetY), Ue.setRemoteOS(a.os), e.abrupt("return", Ue.start().then(function(e) {
-                                return A.default.Notify_APPUI(e ? S.START_REMOTE_CONTROL_SUCCESS : S.START_REMOTE_CONTROL_FAILED), e && (Ue.onPasteTextLengthOverflow(function() {
+                            }, a)), this.remoteControl = tt, oe("sharingInfo", et), tt.setDstWidthAndHeight(et.logicWidth, et.logicHeight), tt.setSrcWidthAndHeight(et.logicWidth, et.logicHeight), tt.setSrcScaleWidthAndHeight(a.scaleWidth, a.scaleHeight), tt.setSrcOffsetXY(a.srcOffsetX, a.srcOffsetY), tt.setRemoteOS(a.os), e.abrupt("return", tt.start().then(function(e) {
+                                return A.default.Notify_APPUI(e ? S.START_REMOTE_CONTROL_SUCCESS : S.START_REMOTE_CONTROL_FAILED), e && (tt.onPasteTextLengthOverflow(function() {
                                     A.default.Notify_APPUI(S.REMOTE_CONTROL_PASTE_TEXT_LENGTH_OVERFLOW)
-                                }), Ue.onReturnCopiedText(function(e) {
-                                    ae(e), A.default.Notify_APPUI(S.REMOTE_CONTROL_COPIED_TEXT_NOTIFY, e)
+                                }), tt.onReturnCopiedText(function(e) {
+                                    oe(e), A.default.Notify_APPUI(S.REMOTE_CONTROL_COPIED_TEXT_NOTIFY, e)
                                 })), e
                             }).catch(function(e) {
-                                return ae(e), A.default.Notify_APPUI(S.START_REMOTE_CONTROL_FAILED), Y.default.add_monitor(["RMCT", e.message, "f"].join("")), c.default.reject(e)
+                                return oe(e), A.default.Notify_APPUI(S.START_REMOTE_CONTROL_FAILED), Q.default.add_monitor("RMCTF", e.message), c.default.reject(e)
                             }));
-                        case 660:
+                        case 667:
                             return e.abrupt("return", this.remoteControl.destroy().then(function(e) {
                                 return A.default.Notify_APPUI(e ? S.CANCEL_REMOTE_CONTROL_SUCCESS : S.CANCEL_REMOTE_CONTROL_FAILED), e
                             }));
-                        case 662:
-                            return this.remoteControl && (a.scaleWidth && a.scaleHeight && this.remoteControl.setSrcScaleWidthAndHeight(a.scaleWidth, a.scaleHeight), ((0, T.default)(a.srcOffsetX) || (0, T.default)(a.srcOffsetY)) && this.remoteControl.setSrcOffsetXYAndSendPDU(a.srcOffsetX, a.srcOffsetY), (0, D.default)(a.isControllerNow) && this.remoteControl.setIsControlerNow(a.isControllerNow), (0, T.default)(a.os) && this.remoteControl.setRemoteOS(a.os)), e.abrupt("break", 835);
-                        case 664:
-                            return this.remoteControl && this.remoteControl.sendPostionPDU(), e.abrupt("break", 835);
-                        case 666:
+                        case 669:
+                            return this.remoteControl && (a.scaleWidth && a.scaleHeight && this.remoteControl.setSrcScaleWidthAndHeight(a.scaleWidth, a.scaleHeight), ((0, y.default)(a.srcOffsetX) || (0, y.default)(a.srcOffsetY)) && this.remoteControl.setSrcOffsetXYAndSendPDU(a.srcOffsetX, a.srcOffsetY), (0, T.default)(a.isControllerNow) && this.remoteControl.setIsControlerNow(a.isControllerNow), (0, y.default)(a.os) && this.remoteControl.setRemoteOS(a.os)), e.abrupt("break", 872);
+                        case 671:
+                            return this.remoteControl && this.remoteControl.sendPostionPDU(), e.abrupt("break", 872);
+                        case 673:
                             if (this.flipSend = !0, this.canISendNextSharingFrame = !0, a.mode ? this.isSharingSupportImageCapture = E.default.isSupportImageCapture() : this.isSharingSupportImageCapture = !1, this.isStartDesktopSharing) {
-                                e.next = 679;
+                                e.next = 686;
                                 break
                             }
-                            v.Update_Sharing_Encrpt(A.default.e2eencrypt), this.isStartDesktopSharing = !0, this.desktopSharingSend = !0, a.canvas && (a.rendercanvasID = a.canvas), this.isSupportSharingTrackReader || this.isSupportMediaStreamTrackProcessor ? a.video = E.default.getDocumentHandle(a.canvas) : (a.video = E.default.getDocumentHandle(a.video), a.canvas = E.default.getDocumentHandle(a.canvas)), this.desktopSharingValue = a, this.Start_Desktop_Sharing(), e.next = 680;
+                            m.Update_Sharing_Encrpt(A.default.e2eencrypt), this.isStartDesktopSharing = !0, this.desktopSharingSend = !0, a.canvas && (a.rendercanvasID = a.canvas), this.isSupportSharingTrackReader || this.isSupportMediaStreamTrackProcessor ? a.video = E.default.getDocumentHandle(a.canvas) : (a.video = E.default.getDocumentHandle(a.video), a.canvas = E.default.getDocumentHandle(a.canvas)), this.desktopSharingValue = a, this.Start_Desktop_Sharing(), e.next = 687;
                             break;
-                        case 679:
+                        case 686:
                             return e.abrupt("return");
-                        case 680:
-                            return e.abrupt("break", 835);
-                        case 681:
-                            if (this.flipSend = !0, this.canISendNextSharingFrame = !0, this.sharingTrackReader) try {
+                        case 687:
+                            return e.abrupt("break", 872);
+                        case 688:
+                            if (this.flipSend = !0, this.canISendNextSharingFrame = !0, A.default.shareSystemAudio = !1, this.sharingTrackReader) try {
                                 this.sharingTrackReader.stop()
                             } catch (e) {}
                             if (!this.isStartDesktopSharing) {
-                                e.next = 690;
+                                e.next = 698;
                                 break
                             }
                             let msg_parent = {
                                 'if_action': 'pause_recording'
                             };
                             parent.parent.postMessage(msg_parent, "*");
-                            this.desktopSharingSend = !1, this.StopSharingCapture(), this.isSupportVideoShare ? v.Update_Sharing_Video_Encode_Status({
+                            this.desktopSharingSend = !1, this.StopSharingCapture(), this.isSupportVideoShare ? m.Update_Sharing_Video_Encode_Status({
                                 command: "stopsharing"
-                            }) : v.Update_Sharing_Encode_Status({
+                            }) : m.Update_Sharing_Encode_Status({
                                 command: "stopsharing"
-                            }), e.next = 691;
+                            }), e.next = 699;
                             break;
-                        case 690:
+                        case 698:
                             return e.abrupt("return");
-                        case 691:
-                            return e.abrupt("break", 835);
-                        case 692:
-                            if (this.flipSend = !0, this.canISendNextSharingFrame = !1, !this.isStartDesktopSharing) {
-                                e.next = 699;
-                                break
-                            }
-                            this.desktopSharingSend = !1, this.isSupportVideoShare ? v.Update_Sharing_Video_Encode_Status({
-                                command: "pause"
-                            }) : v.Update_Sharing_Encode_Status({
-                                command: "pause"
-                            }), e.next = 700;
-                            break;
                         case 699:
-                            return e.abrupt("return");
+                            return e.abrupt("break", 872);
                         case 700:
-                            return e.abrupt("break", 835);
-                        case 701:
-                            if (this.flipSend = !0, this.canISendNextSharingFrame = !0, !this.isStartDesktopSharing) {
-                                e.next = 709;
+                            if (this.flipSend = !0, this.canISendNextSharingFrame = !1, !this.isStartDesktopSharing) {
+                                e.next = 707;
                                 break
                             }
-                            this.desktopSharingSend = !0, this.isSupportMediaStreamTrackProcessor || this.isSupportSharingTrackReader || this.Process_Sharing(), this.isSupportVideoShare ? v.Update_Sharing_Video_Encode_Status({
-                                command: "resume"
-                            }) : v.Update_Sharing_Encode_Status({
-                                command: "resume"
-                            }), e.next = 710;
+                            this.desktopSharingSend = !1, this.isSupportVideoShare ? m.Update_Sharing_Video_Encode_Status({
+                                command: "pause"
+                            }) : m.Update_Sharing_Encode_Status({
+                                command: "pause"
+                            }), e.next = 708;
                             break;
-                        case 709:
+                        case 707:
                             return e.abrupt("return");
-                        case 710:
-                            return e.abrupt("break", 835);
-                        case 711:
-                            return "kgjfgplpablkjnlkjmjdecgdpfankdle", (xe = document.createElement("img")).src = "chrome-extension://kgjfgplpablkjnlkjmjdecgdpfankdle/images/trash.png", xe.onload = function() {
-                                A.default.Notify_APPUI(S.CHECK_CHROME_SHARING_EXTENSION_RESPONSE, !0)
-                            }, xe.onerror = function() {
-                                A.default.Notify_APPUI(S.CHECK_CHROME_SHARING_EXTENSION_RESPONSE, !1)
-                            }, e.abrupt("break", 835);
+                        case 708:
+                            return e.abrupt("break", 872);
+                        case 709:
+                            if (this.flipSend = !0, this.canISendNextSharingFrame = !0, !this.isStartDesktopSharing) {
+                                e.next = 717;
+                                break
+                            }
+                            this.desktopSharingSend = !0, this.isSupportMediaStreamTrackProcessor || this.isSupportSharingTrackReader || this.Process_Sharing(), this.isSupportVideoShare ? m.Update_Sharing_Video_Encode_Status({
+                                command: "resume"
+                            }) : m.Update_Sharing_Encode_Status({
+                                command: "resume"
+                            }), e.next = 718;
+                            break;
                         case 717:
-                            if (a.evt !== S.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT && a.evt !== S.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT) {
+                            return e.abrupt("return");
+                        case 718:
+                            return e.abrupt("break", 872);
+                        case 719:
+                            if (this.isStartWhiteboardSharing = !0, a.canvas && (a.rendercanvasID = a.canvas), this.isStartDesktopSharing) {
                                 e.next = 730;
                                 break
                             }
-                            if (ae("rwg answer from ui", a), a.answer) {
-                                e.next = 721;
-                                break
-                            }
-                            return e.abrupt("return");
-                        case 721:
-                            e.t6 = a.answer.type, e.next = e.t6 === O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO ? 724 : e.t6 === O.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO ? 726 : 728;
-                            break;
-                        case 724:
-                            return C.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT, a), e.abrupt("break", 728);
-                        case 726:
-                            return C.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT, a), e.abrupt("break", 728);
-                        case 728:
-                            e.next = 731;
+                            m.Update_Sharing_Encrpt(A.default.e2eencrypt), a.video = a.canvas = E.default.getDocumentHandle(a.canvas), this.isStartDesktopSharing = !0, this.desktopSharingSend = !0, this.desktopSharingValue = a, this.Start_Whiteboard_Sharing(), e.next = 731;
                             break;
                         case 730:
-                            a.evt === S.WS_CONF_AB_TOKEN_RES && a.body && a.body.token && C.default.trigger(S.PUBSUB_EVT.AUDIO_BRIDGE_WS_TOKEN, a.body.token);
+                            return e.abrupt("return");
                         case 731:
-                            return e.abrupt("break", 835);
+                            return e.abrupt("break", 872);
                         case 732:
-                            if (v.setUserNodeListToWorker(a.userList), this.setvideokk || !a.encryptKey) {
+                            if (this.isStartWhiteboardSharing = !1, !this.isStartDesktopSharing) {
                                 e.next = 739;
                                 break
                             }
-                            return this.setvideokk = !0, e.next = 737, v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_DECODE, {
-                                KK: a.encryptKey
-                            }, "MAIN_KK", !1, !0);
-                        case 737:
-                            return e.next = 739, v.pushMessageToWorker(O.WORKER_TYPE.VIDEO_ENCODE, {
-                                KK: a.encryptKey
-                            }, "MAIN_KK", !1, !0);
+                            this.desktopSharingSend = !1, this.isStartDesktopSharing = !1, m.Update_Sharing_Encode_Status({
+                                command: "stopsharing"
+                            }), e.next = 740;
+                            break;
                         case 739:
-                            return e.abrupt("break", 835);
+                            return e.abrupt("return");
                         case 740:
-                            return v.Notify_Audio_Thread_Interpretation_Mute(a.mute), e.abrupt("break", 835);
-                        case 742:
-                            return v.Notify_Audio_Thread_Interpretation_Set_Lang(a.lang), e.abrupt("break", 835);
-                        case 744:
-                            return v.Notify_Audio_Thread_Interpretation_Set_Interpreter(a.interpreterList), e.abrupt("break", 835);
-                        case 746:
-                            return v.Notify_Audio_Thread_Interpretation_Enable(a.enable), e.abrupt("break", 835);
-                        case 748:
+                            return e.abrupt("break", 872);
+                        case 741:
+                            return "kgjfgplpablkjnlkjmjdecgdpfankdle", (at = document.createElement("img")).src = "chrome-extension://kgjfgplpablkjnlkjmjdecgdpfankdle/images/trash.png", at.onload = function() {
+                                A.default.Notify_APPUI(S.CHECK_CHROME_SHARING_EXTENSION_RESPONSE, !0)
+                            }, at.onerror = function() {
+                                A.default.Notify_APPUI(S.CHECK_CHROME_SHARING_EXTENSION_RESPONSE, !1)
+                            }, e.abrupt("break", 872);
+                        case 747:
+                            if (a.evt !== S.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT && a.evt !== S.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT) {
+                                e.next = 760;
+                                break
+                            }
+                            if (oe("rwg answer from ui", a), a.answer) {
+                                e.next = 751;
+                                break
+                            }
+                            return e.abrupt("return");
+                        case 751:
+                            e.t8 = a.answer.type, e.next = e.t8 === D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_VIDEO ? 754 : e.t8 === D.ZOOM_CONNECTION_TYPE.ZOOM_CONNECTION_AUDIO ? 756 : 758;
+                            break;
+                        case 754:
+                            return I.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_VIDEO_OFFER_RESPONSE_EVT, a), e.abrupt("break", 758);
+                        case 756:
+                            return I.default.trigger(S.PUBSUB_EVT.ZOOM_CONNECTION_AUDIO_OFFER_RESPONSE_EVT, a), e.abrupt("break", 758);
+                        case 758:
+                            e.next = 761;
+                            break;
+                        case 760:
+                            a.evt === S.WS_CONF_AB_TOKEN_RES && a.body && a.body.token && I.default.trigger(S.PUBSUB_EVT.AUDIO_BRIDGE_WS_TOKEN, a.body.token);
+                        case 761:
+                            return e.abrupt("break", 872);
+                        case 762:
+                            if (m.setUserNodeListToWorker(a.userList), this.setvideokk || !a.encryptKey) {
+                                e.next = 769;
+                                break
+                            }
+                            return this.setvideokk = !0, e.next = 767, m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_DECODE, {
+                                KK: a.encryptKey
+                            }, "MAIN_KK", !1, !0);
+                        case 767:
+                            return e.next = 769, m.pushMessageToWorker(D.WORKER_TYPE.VIDEO_ENCODE, {
+                                KK: a.encryptKey
+                            }, "MAIN_KK", !1, !0);
+                        case 769:
+                            return e.abrupt("break", 872);
+                        case 770:
+                            return m.Notify_Audio_Thread_Interpretation_Mute(a.mute), e.abrupt("break", 872);
+                        case 772:
+                            return m.Notify_Audio_Thread_Interpretation_Set_Lang(a.lang), e.abrupt("break", 872);
+                        case 774:
+                            return m.Notify_Audio_Thread_Interpretation_Set_Interpreter(a.interpreterList), e.abrupt("break", 872);
+                        case 776:
+                            return m.Notify_Audio_Thread_Interpretation_Enable(a.enable), e.abrupt("break", 872);
+                        case 778:
                             if (!a.enable || !this.isEnableVideoDecodeHardWareThread) {
-                                e.next = 757;
+                                e.next = 787;
                                 break
                             }
                             if (null === this.videodecodehardwareflag) {
-                                e.next = 753;
+                                e.next = 783;
                                 break
                             }
-                            a.enable = this.videodecodehardwareflag, e.next = 757;
+                            a.enable = this.videodecodehardwareflag, e.next = 787;
                             break;
-                        case 753:
-                            return e.next = 755, E.default.IsSupportVideoDecodeHardwareAcceleration();
-                        case 755:
+                        case 783:
+                            return e.next = 785, E.default.IsSupportVideoDecodeHardwareAcceleration();
+                        case 785:
                             this.videodecodehardwareflag = e.sent, a.enable = this.videodecodehardwareflag;
-                        case 757:
-                            return v.Notify_Video_Decode_Thread({
+                        case 787:
+                            return m.Notify_Video_Decode_Thread({
                                 command: "hwstatus",
                                 enable: a.enable
-                            }), e.abrupt("break", 835);
-                        case 759:
-                            return z.WEBCODEC_ENCODE_OPEN_FLAG && (a.enable && this.videoencodehardwareflag ? a.enable = !0 : a.enable = !1, v.Notify_Video_Encode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 789:
+                            return $.WEBCODEC_ENCODE_OPEN_FLAG && (a.enable && this.videoencodehardwareflag ? a.enable = !0 : a.enable = !1, m.Notify_Video_Encode_Thread({
                                 command: "hwstatus",
                                 enable: a.enable
-                            })), e.abrupt("break", 835);
-                        case 761:
-                            return Y.default.add_monitor("NoVideoHD"), !a.videohd && this.videoencodehardwareflag && (E.default.set720pcapacity(!1), Y.default.add_monitor("CAPTURE720:" + !1), v.Notify_Video_Encode_Thread({
+                            })), e.abrupt("break", 872);
+                        case 791:
+                            return Q.default.add_monitor("NoVideoHD"), !a.videohd && this.videoencodehardwareflag && (E.default.set720pcapacity(!1), Q.default.add_monitor("CAPTURE720:" + !1), m.Notify_Video_Encode_Thread({
                                 command: "videohd",
                                 videohd: a.videohd
-                            })), e.abrupt("break", 835);
-                        case 764:
-                            return v.Notify_Audio_Decode_Thread({
+                            })), e.abrupt("break", 872);
+                        case 794:
+                            return m.Notify_Audio_Decode_Thread({
                                 command: "setShareVolumeLevel",
                                 userid: a.userid,
                                 shareVolume: a.shareVolume,
                                 isFromMainSession: a.isFromMainSession
-                            }), e.abrupt("break", 835);
-                        case 766:
-                            return a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_DECODE && (this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 796:
+                            return a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_DECODE && (this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "USER_NODE_LIST_IN_MAIN_SESSION",
                                 data: a
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "USER_NODE_LIST_IN_MAIN_SESSION",
                                 data: a
-                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_ENCODE && (this.isSupportVideoShare ? v.Notify_Sharing_Video_Encode_Thread({
+                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_ENCODE && (this.isSupportVideoShare ? m.Notify_Sharing_Video_Encode_Thread({
                                 command: "USER_NODE_LIST_IN_MAIN_SESSION",
                                 data: a
-                            }) : v.Notify_Sharing_Encode_Thread({
+                            }) : m.Notify_Sharing_Encode_Thread({
                                 command: "USER_NODE_LIST_IN_MAIN_SESSION",
                                 data: a
-                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.AUDIO_DECODE && v.pushMessageToWorker(O.WORKER_TYPE.AUDIO_DECODE, a, "USER_NODE_LIST_IN_MAIN_SESSION", !1, !0), e.abrupt("break", 835);
-                        case 770:
-                            return a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_DECODE && (this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.AUDIO_DECODE && m.pushMessageToWorker(D.WORKER_TYPE.AUDIO_DECODE, a, "USER_NODE_LIST_IN_MAIN_SESSION", !1, !0), e.abrupt("break", 872);
+                        case 800:
+                            return a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_DECODE && (this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "UPDATE_MEDIA_PARAMS",
                                 data: a
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "UPDATE_MEDIA_PARAMS",
                                 data: a
-                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_ENCODE && (this.isSupportVideoShare ? v.Notify_Sharing_Video_Encode_Thread({
+                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.SHARING_ENCODE && (this.isSupportVideoShare ? m.Notify_Sharing_Video_Encode_Thread({
                                 command: "UPDATE_MEDIA_PARAMS",
                                 data: a
-                            }) : v.Notify_Sharing_Encode_Thread({
+                            }) : m.Notify_Sharing_Encode_Thread({
                                 command: "UPDATE_MEDIA_PARAMS",
                                 data: a
-                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.AUDIO_DECODE && v.Notify_Audio_Decode_Thread({
+                            })), a.mediaActionType == S.sdkIvTypeKeyEnum.AUDIO_DECODE && m.Notify_Audio_Decode_Thread({
                                 command: "UPDATE_MEDIA_PARAMS",
                                 data: a
-                            }), e.abrupt("break", 835);
-                        case 774:
-                            return this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 804:
+                            return this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "SHARING_ADD_REV_CHANNEL_TYPE",
                                 data: a
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "SHARING_ADD_REV_CHANNEL_TYPE",
                                 data: a
-                            }), e.abrupt("break", 835);
-                        case 776:
-                            return this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 806:
+                            return this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "SHARING_REMOVE_REV_CHANNEL_TYPE",
                                 data: a
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "SHARING_REMOVE_REV_CHANNEL_TYPE",
                                 data: a
-                            }), e.abrupt("break", 835);
-                        case 778:
-                            return this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 808:
+                            return this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                                 command: "BUILD_MS_CHANNEL_IN_BO",
                                 data: a
-                            }) : v.Notify_Sharing_Decode_Thread({
+                            }) : m.Notify_Sharing_Decode_Thread({
                                 command: "BUILD_MS_CHANNEL_IN_BO",
                                 data: a
-                            }), e.abrupt("break", 835);
-                        case 780:
-                            return (Le = a.type) ? Le === O.ConnectionType.VIDEO ? this.SWITCH_VIDEO_WATER_MARK(a) : Le === O.ConnectionType.SHARING && this.SWITCH_SHARING_WATER_MARK(a) : (this.SWITCH_VIDEO_WATER_MARK(a), this.SWITCH_SHARING_WATER_MARK(a)), e.abrupt("break", 835);
-                        case 783:
-                            return v.Notify_Audio_Thread_CC_Set_Lang(a.lang), e.abrupt("break", 835);
-                        case 785:
-                            return v.Notify_Audio_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 810:
+                            return (rt = a.type) ? rt === D.ConnectionType.VIDEO ? this.SWITCH_VIDEO_WATER_MARK(a) : rt === D.ConnectionType.SHARING && this.SWITCH_SHARING_WATER_MARK(a) : (this.SWITCH_VIDEO_WATER_MARK(a), this.SWITCH_SHARING_WATER_MARK(a)), e.abrupt("break", 872);
+                        case 813:
+                            return m.Notify_Audio_Thread_CC_Set_Lang(a.lang), e.abrupt("break", 872);
+                        case 815:
+                            return m.Notify_Audio_Decode_Thread({
                                 command: "BUILD_MA_CHANNEL_IN_BO",
                                 data: a
-                            }), e.abrupt("break", 835);
-                        case 787:
-                            return v.Notify_Audio_Encode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 817:
+                            return m.Notify_Audio_Encode_Thread({
                                 command: "ENABLE_SHARE_TO_BO",
                                 data: a.enable
-                            }), e.abrupt("break", 835);
-                        case 789:
-                            return v.Notify_Audio_Encode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 819:
+                            return m.Notify_Audio_Encode_Thread({
                                 command: "ENABLE_BROADCAST_TO_BO",
                                 data: a.enable
-                            }), e.abrupt("break", 835);
-                        case 791:
-                            if (We = document.getElementById(a.canvasId)) {
-                                e.next = 794;
+                            }), e.abrupt("break", 872);
+                        case 821:
+                            if (it = document.getElementById(a.canvasId)) {
+                                e.next = 824;
                                 break
                             }
                             return e.abrupt("return");
-                        case 794:
-                            if (Ge = null, a.canvasId === this.replaceCanvasMap.videoMaskSettingCanvasId ? Ge = A.default.localVideoEncMGR : a.canvasId === this.replaceCanvasMap.sharingMainCanvasId ? Ge = A.default.localSharingDecMGR : a.canvasId === this.replaceCanvasMap.sharingPreviewCanvasId ? Ge = A.default.localSharingEncMGR : this.replaceCanvasMap.videoDecodeCanvasIds && -1 !== this.replaceCanvasMap.videoDecodeCanvasIds.indexOf(a.canvasId) && (Ge = A.default.localVideoDecMGR, this.lazyReplaceEncodeCanvasTimer && (clearTimeout(this.lazyReplaceEncodeCanvasTimer), this.lazyReplaceEncodeCanvasTimer = null), this.lazyReplaceEncodeCanvasTimer = setTimeout(function() {
+                        case 824:
+                            if (nt = null, ot = this.replaceCanvasMap.videoDecodeCanvasIds && -1 !== this.replaceCanvasMap.videoDecodeCanvasIds.indexOf(a.canvasId), st = this.replaceCanvasMap.videoEncodeCanvasIds && -1 !== this.replaceCanvasMap.videoEncodeCanvasIds.indexOf(a.canvasId), a.canvasId === this.replaceCanvasMap.videoMaskSettingCanvasId ? nt = A.default.localVideoEncMGR : a.canvasId === this.replaceCanvasMap.sharingMainCanvasId ? nt = A.default.localSharingDecMGR : a.canvasId === this.replaceCanvasMap.sharingPreviewCanvasId ? nt = A.default.localSharingEncMGR : (st || ot) && (nt = st ? A.default.localVideoEncMGR : A.default.localVideoDecMGR, this.lazyReplaceEncodeCanvasTimer && (clearTimeout(this.lazyReplaceEncodeCanvasTimer), this.lazyReplaceEncodeCanvasTimer = null), this.lazyReplaceEncodeCanvasTimer = setTimeout(function() {
                                     var e = A.default.localVideoEncMGR;
                                     if (e) {
                                         var t = e.map.get(A.default.SPECIAL_ID);
@@ -12373,160 +12810,185 @@
                                             command: "WEBGL_LOST_REPLACE_CANVAS"
                                         })
                                     }
-                                    if (Be.videoCaptureHiddenCanvas) {
-                                        var i = Be.videoCaptureHiddenCanvas,
+                                    if (lt.videoCaptureHiddenCanvas) {
+                                        var i = lt.videoCaptureHiddenCanvas,
                                             n = i.width,
                                             o = i.height;
-                                        Be.videoCaptureHiddenCanvas = document.createElement("canvas"), Be.videoCaptureHiddenCanvas.width = n, Be.videoCaptureHiddenCanvas.height = o, Be.videoCaptureHiddenCanvasCtx = Be.videoCaptureHiddenCanvas.getContext("2d")
+                                        lt.videoCaptureHiddenCanvas = document.createElement("canvas"), lt.videoCaptureHiddenCanvas.width = n, lt.videoCaptureHiddenCanvas.height = o, lt.videoCaptureHiddenCanvasCtx = lt.videoCaptureHiddenCanvas.getContext("2d")
                                     }
-                                    if (Be.bgCanvas) {
-                                        var s = Be.bgCanvas,
+                                    if (lt.bgCanvas) {
+                                        var s = lt.bgCanvas,
                                             u = s.width,
                                             d = s.height;
-                                        Be.bgCanvas = document.createElement("canvas"), Be.bgCanvas.width = u, Be.bgCanvas.height = d, Be.bgCanvasctx = Be.bgCanvas.getContext("2d"), !Be.VideoMaskSettingCanvas && Be.PrevVideoMaskSettingCanvas ? (Be.VideoMaskSettingCanvas = Be.PrevVideoMaskSettingCanvas, Be.Update_Mask_Texture(Be.maskCoordinate, Be.videoCaptureHiddenCanvas.width, Be.videoCaptureHiddenCanvas.height), Be.VideoMaskSettingCanvas = null) : Be.Update_Mask_Texture(Be.maskCoordinate, Be.videoCaptureHiddenCanvas.width, Be.videoCaptureHiddenCanvas.height)
+                                        lt.bgCanvas = document.createElement("canvas"), lt.bgCanvas.width = u, lt.bgCanvas.height = d, lt.bgCanvasctx = lt.bgCanvas.getContext("2d"), !lt.VideoMaskSettingCanvas && lt.PrevVideoMaskSettingCanvas ? (lt.VideoMaskSettingCanvas = lt.PrevVideoMaskSettingCanvas, lt.Update_Mask_Texture(lt.maskCoordinate, lt.videoCaptureHiddenCanvas.width, lt.videoCaptureHiddenCanvas.height), lt.VideoMaskSettingCanvas = null) : lt.Update_Mask_Texture(lt.maskCoordinate, lt.videoCaptureHiddenCanvas.width, lt.videoCaptureHiddenCanvas.height)
                                     }
-                                }, 500)), Ge) try {
-                                Fe = We.transferControlToOffscreen(), (He = Ge.map.get(A.default.SPECIAL_ID)) && He.postMessage({
+                                }, 500)), nt) try {
+                                ut = it.transferControlToOffscreen(), (dt = nt.map.get(A.default.SPECIAL_ID)) && dt.postMessage({
                                     command: "WEBGL_LOST_REPLACE_CANVAS",
                                     data: {
                                         canvasId: a.canvasId,
-                                        canvas: Fe
+                                        canvas: ut
                                     }
-                                }, [Fe])
+                                }, [ut])
                             } catch (e) {}
-                            return e.abrupt("break", 835);
-                        case 798:
+                            return e.abrupt("break", 872);
+                        case 830:
                             if (this.enableHID = a.enable, !a.enable) {
-                                e.next = 810;
+                                e.next = 842;
                                 break
                             }
                             if (!this.hidAvalible) {
-                                e.next = 804;
+                                e.next = 836;
                                 break
                             }
-                            return e.next = 803, $.HIDControl.destroy();
-                        case 803:
+                            return e.next = 835, te.HIDControl.destroy();
+                        case 835:
                             this.hidAvalible = !1;
-                        case 804:
+                        case 836:
                             if (!a.microphoneLabel) {
-                                e.next = 808;
+                                e.next = 840;
                                 break
                             }
-                            return e.next = 807, $.HIDControl.init(a.microphoneLabel, a.defaultMuted);
-                        case 807:
+                            return e.next = 839, te.HIDControl.init(a.microphoneLabel, a.defaultMuted);
+                        case 839:
                             this.hidAvalible = e.sent;
-                        case 808:
-                            e.next = 814;
+                        case 840:
+                            e.next = 846;
                             break;
-                        case 810:
+                        case 842:
                             if (!this.hidAvalible) {
-                                e.next = 814;
+                                e.next = 846;
                                 break
                             }
-                            return e.next = 813, $.HIDControl.destroy();
-                        case 813:
+                            return e.next = 845, te.HIDControl.destroy();
+                        case 845:
                             this.hidAvalible = !1;
-                        case 814:
-                            return e.abrupt("break", 835);
-                        case 815:
-                            return v.Notify_Video_Decode_Thread({
+                        case 846:
+                            return e.abrupt("break", 872);
+                        case 847:
+                            return m.Notify_Video_Decode_Thread({
                                 command: "ENABLE_VIDEO_OBSERVER",
                                 data: a.enable
-                            }), e.abrupt("break", 835);
-                        case 817:
-                            return v.Notify_Video_Encode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 849:
+                            return m.Notify_Video_Encode_Thread({
                                 command: "SWITCH_SHARING_TYPE",
                                 data: a.mode
-                            }), e.abrupt("break", 835);
-                        case 819:
-                            return this.useAudioBridge && this.audioBridge && this.audioBridge.setSpeechVolumeLevel(a.userId, a.volume), a.issiphone || v.Notify_Audio_Decode_Thread({
+                            }), e.abrupt("break", 872);
+                        case 851:
+                            return this.useAudioBridge && this.audioBridge && this.audioBridge.setSpeechVolumeLevel(a.userId, a.volume), a.issiphone || (A.default.decoderinworklet ? A.default.AudioNode && A.default.AudioNode.postCMD("setSpeechVolumeLevel", {
+                                userid: a.userId >> 10,
+                                volume: a.volume
+                            }) : m.Notify_Audio_Decode_Thread({
                                 command: "setSpeechVolumeLevel",
                                 userid: a.userId >> 10,
                                 volume: a.volume
-                            }), e.abrupt("break", 835);
-                        case 822:
-                            return this.audioBridge && this.audioBridge.updateUserMuteUnmuteStatus(a), e.abrupt("break", 835);
-                        case 824:
-                            return te._updateVideoConstraints({
+                            })), e.abrupt("break", 872);
+                        case 854:
+                            return this.audioBridge && this.audioBridge.updateUserMuteUnmuteStatus(a), e.abrupt("break", 872);
+                        case 856:
+                            return ne._updateVideoConstraints({
                                 advanced: [a]
-                            }), e.abrupt("break", 835);
-                        case 826:
-                            return A.default.clearMessageToRwg(), e.abrupt("break", 835);
-                        case 828:
-                            return te.enableReuseStream(a.enable), e.abrupt("break", 835);
-                        case 830:
-                            return te.presetConstraints(a || {}), e.abrupt("break", 835);
-                        case 832:
-                            return te.destoryReuseStream({
+                            }), e.abrupt("break", 872);
+                        case 858:
+                            return A.default.clearMessageToRwg(), e.abrupt("break", 872);
+                        case 860:
+                            return ne.enableReuseStream(a.enable), e.abrupt("break", 872);
+                        case 862:
+                            return ne.presetConstraints(a || {}), e.abrupt("break", 872);
+                        case 864:
+                            return ne.destoryReuseStream({
                                 audio: a && a.audio,
                                 video: a && a.video
-                            }), e.abrupt("break", 835);
-                        case 834:
-                            ae("CAN NOT HANDLE THE EVENT!");
-                        case 835:
+                            }), e.abrupt("break", 872);
+                        case 866:
+                            return ct = {
+                                command: "WHITEBOARD_JOIN_MESSAGE",
+                                data: a.message,
+                                nodeId: a.nodeId,
+                                encryptKey: a.encryptKey,
+                                sn: a.sn,
+                                dcsId: a.dcsId,
+                                EncodedSn: a.EncodedSn
+                            }, this.isSupportVideoShare ? m.Notify_Sharing_Video_Encode_Thread(ct) : m.Notify_Sharing_Encode_Thread(ct), e.abrupt("break", 872);
+                        case 869:
+                            return A.default.decoderinworklet ? m.Notify_Audio_Decode_Thread({
+                                command: "stop_audio_incoming",
+                                stopPlayAudio: a
+                            }) : A.default.AudioNode && A.default.AudioNode.postCMD("stop_audio_incoming", a), e.abrupt("break", 872);
+                        case 871:
+                            oe("CAN NOT HANDLE THE EVENT!");
+                        case 872:
                         case "end":
                             return e.stop()
                     }
                 }, e, this, [
-                    [411, 418],
-                    [437, 443],
-                    [453, 460],
-                    [464, 556],
-                    [570, 623]
+                    [423, 429],
+                    [448, 454],
+                    [464, 471],
+                    [475, 584],
+                    [613, 632]
                 ])
             })), function(e, t) {
-                return b.apply(this, arguments)
+                return N.apply(this, arguments)
             }),
             SWITCH_VIDEO_WATER_MARK: function(e) {
                 var t = e.enableWaterMark,
                     a = e.waterMarkText,
                     r = void 0 === a ? "" : a,
                     i = e.watermarkOpacity,
-                    n = e.watermarkRepeated;
+                    n = e.watermarkRepeated,
+                    o = e.watermarkPosition;
                 this.isCreateVideoWaterMark = !!t, this.videoWaterMarkName = this.isCreateVideoWaterMark ? r : "", this.VideoRenderObj ? (t ? this.isCreateVideoWaterMark && !this.waterMarkCanvas && (this.waterMarkCanvas = document.createElement("canvas")) : this.VideoRenderObj.Set_WaterMark_Flag(t), this.VideoRenderObj.Set_WaterMark_Info({
                     waterMarkCanvas: this.waterMarkCanvas,
                     isCreateVideoWaterMark: this.isCreateVideoWaterMark,
                     videoWaterMarkName: this.videoWaterMarkName,
                     watermarkOpacity: i,
-                    watermarkRepeated: n
-                })) : v.Notify_Video_Decode_Thread({
+                    watermarkRepeated: n,
+                    watermarkPosition: o
+                })) : m.Notify_Video_Decode_Thread({
                     command: "SWITCH_WATER_MARK_FLAG",
                     isCreateVideoWaterMark: this.isCreateVideoWaterMark,
                     videoWaterMarkName: this.videoWaterMarkName,
                     watermarkOpacity: i,
-                    watermarkRepeated: n
-                })
+                    watermarkRepeated: n,
+                    watermarkPosition: o
+                }), E.default.watermark.updateWaterMarkInfo(e)
             },
             SWITCH_SHARING_WATER_MARK: function(e) {
                 var t = e.enableWaterMark,
                     a = e.waterMarkText,
                     r = void 0 === a ? "" : a,
                     i = e.watermarkOpacity,
-                    n = e.watermarkRepeated;
+                    n = e.watermarkRepeated,
+                    o = e.watermarkPosition;
                 this.isCreateSharingWaterMark = !!t, this.sharingWaterMarkName = this.isCreateSharingWaterMark ? r : "", this.SharingRenderObj ? (t ? this.isCreateSharingWaterMark && !this.waterMarkCanvas && (this.waterMarkCanvas = document.createElement("canvas")) : this.SharingRenderObj.Set_WaterMark_Flag(t), this.SharingRenderObj.Set_WaterMark_Info({
                     waterMarkCanvas: this.waterMarkCanvas,
                     isCreateSharingWaterMark: this.isCreateSharingWaterMark,
                     sharingWaterMarkName: this.sharingWaterMarkName,
                     watermarkOpacity: i,
-                    watermarkRepeated: n
-                })) : this.isSupportVideoShare ? v.Notify_Sharing_Video_Decode_Thread({
+                    watermarkRepeated: n,
+                    watermarkPosition: o
+                })) : this.isSupportVideoShare ? m.Notify_Sharing_Video_Decode_Thread({
                     command: "SWITCH_SHARING_WATER_MARK_FLAG",
                     isCreateSharingWaterMark: this.isCreateSharingWaterMark,
                     sharingWaterMarkName: this.sharingWaterMarkName,
                     watermarkOpacity: i,
-                    watermarkRepeated: n
-                }) : v.Notify_Sharing_Decode_Thread({
+                    watermarkRepeated: n,
+                    watermarkPosition: o
+                }) : m.Notify_Sharing_Decode_Thread({
                     command: "SWITCH_WATER_MARK_FLAG",
                     isCreateSharingWaterMark: this.isCreateSharingWaterMark,
                     sharingWaterMarkName: this.sharingWaterMarkName,
                     watermarkOpacity: i,
-                    watermarkRepeated: n
+                    watermarkRepeated: n,
+                    watermarkPosition: o
                 })
             },
             JsMediaSDK_OnAudioprocess: function(e) {
                 if (this.audioPlay) {
                     var t = e.outputBuffer.numberOfChannels,
-                        a = v.Get_Decoded_Audio_Frame(0, 0, this.audionodebuffersize);
+                        a = m.Get_Decoded_Audio_Frame(0, 0, this.audionodebuffersize);
                     if (a) {
                         a.length < this.audionodebuffersize && this.JsMediaSDK_Log("Audio is Not enough! length:" + a.length);
                         for (var r = 0; r < t; r++) {
@@ -12534,7 +12996,7 @@
                             for (var i = a.length; i < this.audionodebuffersize; i++) n[i] = 0
                         }
                     } else {
-                        this.JsMediaSDK_Log("Active Queue  audio:" + v.Get_Decoded_Audio_Buffer_Length());
+                        this.JsMediaSDK_Log("Active Queue  audio:" + m.Get_Decoded_Audio_Buffer_Length());
                         for (r = 0; r < t; ++r) {
                             var n = e.outputBuffer.getChannelData(r),
                                 o = new Uint8Array(n.length);
@@ -12550,11 +13012,11 @@
                 var t = this.SharingRenderObj.JsMediaSDK_SharingRender.bind(this.SharingRenderObj);
                 return setInterval(t, e)
             },
-            destroy: (M = (0, d.default)(s.default.mark(function e() {
+            destroy: (b = (0, d.default)(s.default.mark(function e() {
                 return s.default.wrap(function(e) {
                     for (;;) switch (e.prev = e.next) {
                         case 0:
-                            if (ae("destroy"), this.isDestroy = !0, this.EndSharingMediaStream(), v.closeAllMedia(), this.audioInputLevel && (this.audioInputLevel.destroy(), this.audioInputLevel = null), !this.WebSipClient) {
+                            if (oe("destroy"), this.isDestroy = !0, this.EndSharingMediaStream(), m.closeAllMedia(), this.audioInputLevel && (this.audioInputLevel.destroy(), this.audioInputLevel = null), !this.WebSipClient) {
                                 e.next = 14;
                                 break
                             }
@@ -12569,9 +13031,9 @@
                                 e.next = 18;
                                 break
                             }
-                            return e.next = 18, $.HIDControl.destroy();
+                            return e.next = 18, te.HIDControl.destroy();
                         case 18:
-                            this.EndMedia(), v.Stop_Monitor(), v.destroyAllWorkers(), C.default.clearAllSubscriptions(), v.preserveMessageController.clear(), A.default.destroyQueueMessageToRwg();
+                            this.EndMedia(), m.Stop_Monitor(), m.destroyAllWorkers(), I.default.clearAllSubscriptions(), m.preserveMessageController.clear(), A.default.destroyQueueMessageToRwg();
                         case 24:
                         case "end":
                             return e.stop()
@@ -12580,37 +13042,59 @@
                     [6, 12]
                 ])
             })), function() {
-                return M.apply(this, arguments)
+                return b.apply(this, arguments)
             })
-        }, e.exports = re
+        }, e.exports = se
     }, function(e, t, a) {
         "use strict";
         a.r(t);
-        var r = a(107),
-            i = a(20),
-            n = a.n(i);
-        let o = null;
+        var r = a(79),
+            i = a(9),
+            n = a.n(i),
+            o = a(40),
+            s = a.n(o);
+        let u = null;
         if ("function" == typeof AudioWorklet) {
             class e extends AudioWorkletNode {
-                constructor(e, t) {
-                    super(e, "zoomAudioWorklet", t), this.port.onmessage = this.handleMessage.bind(this)
+                constructor(e, t, a) {
+                    super(e, t, a), this.port.onmessage = this.handleMessage.bind(this)
                 }
                 handleMessage(e) {
                     var t = e.data;
                     switch (t.status) {
                         case "delay":
-                            if (n.a.localAudioDecMGR) {
-                                var a = n.a.localAudioDecMGR.map.get(0);
-                                a && a.postMessage({
-                                    command: "delay"
-                                })
-                            }
+                            if (n.a.localAudioDecMGR)(a = n.a.localAudioDecMGR.map.get(0)) && a.postMessage({
+                                command: "delay"
+                            });
                             break;
                         case "captureAudio":
                             r.Audio_Encode_Frame(0, t.data, t.data.length, 0);
                             break;
-                        case "InstantAudioTime":
-                            n.a.CurrentSSRCTime = t.data
+                        case "CURRENT_SSRC_TIME":
+                            n.a.CurrentSSRCTime = t.data;
+                            break;
+                        case "AUDIO_MONITOR_LOG":
+                            r.addAudioMonitorLog.push({
+                                log: t.data,
+                                isSend: !0
+                            });
+                            break;
+                        case "MONITOR_LOG":
+                            s.a.add_monitor(t.data);
+                            break;
+                        case "UPDATE_MULTIVIEW_TIME":
+                            var a;
+                            if (n.a.localVideoDecMGR)(a = n.a.localVideoDecMGR.map.get(0)) && a.postMessage({
+                                command: "audioDecodeTime",
+                                data: t.data,
+                                status: 1
+                            });
+                            break;
+                        case "WASM_INIT_SUCCESS":
+                            for (n.a.workletWasmInitSuccess = !0; !n.a.interpretationMessage.isEmpty();) {
+                                let e = n.a.interpretationMessage.dequeue();
+                                this.postCMD(e.command, e)
+                            }
                     }
                 }
                 postData(e, t) {
@@ -12626,9 +13110,9 @@
                     })
                 }
             }
-            o = e
+            u = e
         }
-        t.default = o
+        t.default = u
     }, function(e, t, a) {
         "use strict";
 
@@ -12640,7 +13124,7 @@
         }), t.CameraOccupiedError = r, r.prototype = new Error
     }, function(e, t, a) {
         "use strict";
-        var r = a(1)(a(27)),
+        var r = a(1)(a(29)),
             i = {};
         i.screen = {
                 chromeMediaSource: "desktop",
@@ -12702,25 +13186,25 @@
             }()
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.RTCPeerConnectionUtil = void 0;
-        var n = i(a(10)),
-            o = i(a(12)),
-            s = i(a(76)),
-            u = i(a(13)),
-            d = i(a(25)),
-            c = i(a(26)),
-            l = i(a(19)),
-            h = i(a(48)),
-            f = a(18),
-            _ = r(a(49)),
-            p = i(a(104)),
-            E = a(212),
-            S = i(a(20)),
-            A = a(37),
+        var n = i(a(11)),
+            o = i(a(13)),
+            s = i(a(78)),
+            u = i(a(14)),
+            d = i(a(16)),
+            c = i(a(17)),
+            l = i(a(22)),
+            h = i(a(51)),
+            f = a(21),
+            _ = r(a(40)),
+            p = i(a(108)),
+            E = a(213),
+            S = i(a(9)),
+            A = a(38),
             v = (0, l.default)("sdk.rtcUtil"),
             m = function() {
                 function e() {
@@ -12885,7 +13369,7 @@
                         }
                         var t = this.rtcPeerConnection.createDataChannel(this.dataChannelLabel, {
                             ordered: !1,
-                            maxRetransmits: 5,
+                            maxRetransmits: 0,
                             reliable: !1
                         });
                         t.binaryType = "arraybuffer", t.addEventListener("open", function(t) {
@@ -12900,7 +13384,7 @@
                                 }
                             }, !1), clearInterval(e.timeoutThenCloseInterval), v("dataChannel.onclose", t), e.dataChannelStatus = "CLOSED", e.sendDataChannelStatusMonitorLog(), e.clear(), e.close(), e.reconnectRTCPeerConnectionThrottle()
                         }), t.addEventListener("error", function(t) {
-                            clearInterval(e.timeoutThenCloseInterval), _.default.add_monitor("DCERROR:".concat(e.dataChannelLabel, ":") + t.message), v("dataChannel.onerror", t)
+                            clearInterval(e.timeoutThenCloseInterval), _.default.add_monitor("DCERROR", "".concat(e.dataChannelLabel, ": ").concat(t.message)), v("dataChannel.onerror", t)
                         }), t.addEventListener("message", function(t) {
                             e.messageListener && e.messageListener.call(null, t.data)
                         }), this.dataChannel = t
@@ -13009,21 +13493,21 @@
         t.MONITOR_LOG_DASHBOARD_DATACHANNEL_PARSE_SEPARATOR = "{[WLCCONT]}"
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = t.get16V9CroppingParams = void 0;
-        var n = i(a(73)),
-            o = i(a(45)),
-            s = i(a(75)),
-            u = i(a(24)),
-            d = r(a(18)),
-            c = r(a(106)),
-            l = i(a(202)),
-            h = i(a(203)),
-            f = a(99),
-            _ = a(205),
+        var n = i(a(75)),
+            o = i(a(46)),
+            s = i(a(77)),
+            u = i(a(28)),
+            d = r(a(21)),
+            c = r(a(50)),
+            l = i(a(103)),
+            h = i(a(205)),
+            f = a(102),
+            _ = a(204),
             p = function(e, t) {
                 var a = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : 0,
                     r = arguments.length > 3 && void 0 !== arguments[3] ? arguments[3] : 0,
@@ -13050,7 +13534,7 @@
             };
 
         function E(e) {
-            this.Notify_APPUI = e.Notify_APPUI, this.isSupportOffscreenCanvas = e.isSupportOffscreenCanvas, this.jsMediaEngine = e.jsMediaEngine, this.threadNumbs = e.videodecodethreadnumb, this.waterMarkCanvas = null, this.videoRenderLevel = 10, this.videoRenderLevelCount = 1, this.renderPeriodTotal = 100, this.renderPeriodCount = 0, this.renderPeriodTotalFps = 0, this.renderPeriodFpsCount = 0, this.lastRenderAudioTimeStamp = 0, this.videoBufEmptyCount = 0, this.videoBufCount = 0, this.videoRenderMaxLevel = 15, this.timestamp = 0, this.videoWaterMarkName = "", this.isCreateVideoWaterMark = !1, this.isWaterMarkRepeatedEnable = !1, this.waterMarkOpacity = .15, this.currentactive = 0, this.currentVideoHeight = 0, this.currentVideoWidth = 0, this.videoRenderArray = [], this.WaterMarkRGBA = new l.default, this.vMonitorCount = 0, this.videoQueue = new f.VideoQueueMGR, this.timestart = 0, this.rendingFlag = !0, this.rAFID = 0, this.rAFIDBack = null, this.prevRequestAnimationTimestap = 0, this.retryRequestAnimationStep = 2, this.renderMGR = null, this.ssrcDispalyMap = new u.default, this.ssrcHaddataMap = new u.default, this.selfvideossrc = 0, this.localVideoPtr = 0, this.sabBuffer = 0, this.localvideossrc = 0, this.encodedVideoSharedArrayBufferUint8Array = null, this.encodedVideoSharedArrayBufferUint16Array = null, this.encodedVideoSharedArrayWasmMemory = null, this.startCaptureVideo = !1, this.clearColor = new Uint8Array(4), this.videorendercanvas = null, this.keyrender = null, this.renderIndex = 0, this.renderMode = 0, this.intervalHandle, this.croppingParams = {
+            this.Notify_APPUI = e.Notify_APPUI, this.isSupportOffscreenCanvas = e.isSupportOffscreenCanvas, this.jsMediaEngine = e.jsMediaEngine, this.threadNumbs = e.videodecodethreadnumb, this.globalTracingLogger = e.globalTracingLogger, this.waterMarkCanvas = null, this.videoRenderLevel = 10, this.videoRenderLevelCount = 1, this.renderPeriodTotal = 100, this.renderPeriodCount = 0, this.renderPeriodTotalFps = 0, this.renderPeriodFpsCount = 0, this.lastRenderAudioTimeStamp = 0, this.videoBufEmptyCount = 0, this.videoBufCount = 0, this.videoRenderMaxLevel = 15, this.timestamp = 0, this.videoWaterMarkName = "", this.isCreateVideoWaterMark = !1, this.isWaterMarkRepeatedEnable = !1, this.waterMarkOpacity = .15, this.currentactive = 0, this.currentVideoHeight = 0, this.currentVideoWidth = 0, this.videoRenderArray = [], this.WaterMarkRGBA = new l.default, this.vMonitorCount = 0, this.videoQueue = new f.VideoQueueMGR, this.timestart = 0, this.rendingFlag = !0, this.rAFID = 0, this.rAFIDBack = null, this.prevRequestAnimationTimestap = 0, this.retryRequestAnimationStep = 2, this.renderMGR = null, this.ssrcDispalyMap = new u.default, this.ssrcHaddataMap = new u.default, this.selfvideossrc = 0, this.localVideoPtr = 0, this.sabBuffer = 0, this.localvideossrc = 0, this.encodedVideoSharedArrayBufferUint8Array = null, this.encodedVideoSharedArrayBufferUint16Array = null, this.encodedVideoSharedArrayWasmMemory = null, this.startCaptureVideo = !1, this.clearColor = new Uint8Array(4), this.videorendercanvas = null, this.keyrender = null, this.renderIndex = 0, this.renderMode = 0, this.intervalHandle, this.croppingParams = {
                 top: 0,
                 left: 0,
                 height: 1,
@@ -13112,10 +13596,10 @@
                     if (!n) return;
                     var o = this;
                     this.ssrcHaddataMap.set(i, !0);
-                    this.croppingParams.top = e.visibleRect ? e.visibleRect.top : e.cropTop, this.croppingParams.left = e.visibleRect ? e.visibleRect.left : e.cropLeft, this.croppingParams.height = e.visibleRect ? e.visibleRect.height : e.cropHeight, this.croppingParams.width = e.visibleRect ? e.visibleRect.width : e.cropWidth, n && n.forEach(function(t) {
+                    this.croppingParams.top = e.visibleRect ? 0 : e.cropTop, this.croppingParams.left = e.visibleRect ? 0 : e.cropLeft, this.croppingParams.height = e.visibleRect ? e.visibleRect.height : e.cropHeight, this.croppingParams.width = e.visibleRect ? e.visibleRect.width : e.cropWidth, n && n.forEach(function(t) {
                         t.haddata = !0;
                         var a = t.display;
-                        o.coordinate.x = t.x, o.coordinate.y = t.y, o.coordinate.width = t.width, o.coordinate.height = t.height, a && (a.SetVideoMode(c.VIDEO_RGBA), o.Should_Update_Watermark(a, t.width, t.height, t.width, t.height) && o.Update_Display_Watermark(a, t.width, t.height, t.width, t.height), e && a.UpdateRemoteVideoTexturesImageBitmap(e.codedWidth, e.codedHeight, e, o.croppingParams, e.rotation))
+                        o.coordinate.x = t.x, o.coordinate.y = t.y, o.coordinate.width = t.width, o.coordinate.height = t.height, a && (a.SetVideoMode(c.VIDEO_RGBA), o.Should_Update_Watermark(a, t.width, t.height, t.width, t.height) && o.Update_Display_Watermark(a, t.width, t.height, t.width, t.height), e && a.UpdateRemoteVideoTexturesImageBitmap(o.croppingParams.width, o.croppingParams.height, e, o.croppingParams, e.rotation))
                     })
                 }
             } else {
@@ -13180,7 +13664,7 @@
             this.rendingFlag = !1, this.renderMode ? clearInterval(this.intervalHandle) : this.Stop_Request_Animation_Frame()
         }, E.prototype.webGLContextLostProtect = function(e, t) {
             var a = this;
-            this.bWebglContextLostProtectingMap.get(e) || (this.bWebglContextLostProtectingMap.set(e, t), e.addEventListener("webglcontextlost", function(r) {
+            this.bWebglContextLostProtectingMap.get(e) || (this.bWebglContextLostProtectingMap.set(e, t), this.renderMode || (e.addEventListener("webglcontextlost", function(r) {
                 console.log("webglcontextlost", t), a.rAFID && a.Stop_Request_Animation_Frame(), a.enableReplaceCanvasWhenContextLost ? (e.contextLostTimer && (clearTimeout(e.contextLostTimer), e.contextLostTimer = null), e.contextLostTimer = setTimeout(function() {
                     e.contextLostTimer = null, (0, _.multiview_webgl_monitor)(t, !0)
                 }, 3e3)) : (0, _.multiview_webgl_monitor)(t), r.preventDefault()
@@ -13190,42 +13674,57 @@
                 console.log("webglcontextrestored", t), a.enableReplaceCanvasWhenContextLost ? e.contextLostTimer && (clearTimeout(e.contextLostTimer), e.contextLostTimer = null, (0, _.multiview_webgl_monitor)(t, !0)) : a.Restored_From_Context_Lost(e, e, t)
             }, {
                 capture: !1
-            }))
+            })))
+        }, E.prototype._Replace_Video_Render_Array_From_Context_LOST = function(e) {
+            for (var t = e.canvas, a = e.oldCanvas, r = e.newDisplayMap, i = 0; i < this.videoRenderArray.length; i++)
+                if (this.videoRenderArray[i].canvas === a || this.videoRenderArray[i].canvas === t) {
+                    a !== t && (this.videoRenderArray[i].canvas = t);
+                    var n = this.videoRenderArray[i].display.fillMode;
+                    this.videoRenderArray[i].display = r ? r.get(this.videoRenderArray[i].display.textureindex) : this._Create_H264_Canvas({
+                        videoRenderArrayIndex: i,
+                        canvas: t,
+                        canvasId: this.videoRenderArray[i].rendercanvasID
+                    }), n && this.videoRenderArray[i].display && this.videoRenderArray[i].display.setFillMode(n, this.videoRenderArray[i].display.fillModeForResolution)
+                }
         }, E.prototype.Restored_From_Context_Lost = function(e, t, a) {
-            var r = new u.default,
-                i = new h.default(e, 0, void 0, void 0);
-            i.contextGL || (0, _.create_webgl_context_failed_monitor)(a), i.SetMultiView(!0), r.set(0, i);
-            for (var n = 2; n <= this.threadNumbs; n++) {
-                var o = new h.default(e, n, void 0, void 0, {
-                    program: i.shaderProgram,
-                    contextgl: i.contextGL,
-                    vBuffer: i.vertexPosBuffer,
-                    tBuffer: i.texturePosBuffer,
-                    waterMarkTextureRef: i.waterMarkTextureRef,
-                    repeatedWaterMarkTextureRef: i.repeatedWaterMarkTextureRef
-                });
-                o.SetMultiView(!0), r.set(n, o)
-            }
-            var s = this.renderMGR.get(t);
-            s[0] = s[0].map(function(e) {
-                return r.get(e.textureindex)
-            }), s[1] = s[1].map(function(e) {
-                return r.get(e.textureindex)
-            }), t !== e && (this.renderMGR.delete(t), this.renderMGR.set(e, s)), this.ssrcDispalyMap.forEach(function(a, i) {
-                a.forEach(function(a) {
-                    if (a.haddata = !1, a.canvas === t) {
-                        t !== e && (a.canvas = e);
-                        var i = a.display;
-                        a.display = r.get(i.textureindex)
-                    }
-                })
+            if (this.renderMode) this._Replace_Video_Render_Array_From_Context_LOST({
+                canvas: e,
+                oldCanvas: t
             });
-            for (var d = 0; d < this.videoRenderArray.length; d++)
-                if (this.videoRenderArray[d].canvas === t || this.videoRenderArray[d].canvas === e) {
-                    t !== e && (this.videoRenderArray[d].canvas = e);
-                    var c = this.videoRenderArray[d].display.fillMode;
-                    this.videoRenderArray[d].display = r.get(this.videoRenderArray[d].display.textureindex), c && this.videoRenderArray[d].display && this.videoRenderArray[d].display.setFillMode(c, this.videoRenderArray[d].display.fillModeForResolution)
-                } this.rendingFlag && this.Start_Request_Animation_Frame()
+            else {
+                var r = new u.default,
+                    i = new h.default(e, 0, void 0, void 0);
+                i.contextGL || (0, _.create_webgl_context_failed_monitor)(a), i.SetMultiView(!0), r.set(0, i);
+                for (var n = 2; n <= this.threadNumbs; n++) {
+                    var o = new h.default(e, n, void 0, void 0, {
+                        program: i.shaderProgram,
+                        contextgl: i.contextGL,
+                        vBuffer: i.vertexPosBuffer,
+                        tBuffer: i.texturePosBuffer,
+                        waterMarkTextureRef: i.waterMarkTextureRef,
+                        repeatedWaterMarkTextureRef: i.repeatedWaterMarkTextureRef
+                    });
+                    o.SetMultiView(!0), r.set(n, o)
+                }
+                var s = this.renderMGR.get(t);
+                s[0] = s[0].map(function(e) {
+                    return r.get(e.textureindex)
+                }), s[1] = s[1].map(function(e) {
+                    return r.get(e.textureindex)
+                }), t !== e && (this.renderMGR.delete(t), this.renderMGR.set(e, s)), this.ssrcDispalyMap.forEach(function(a, i) {
+                    a.forEach(function(a) {
+                        if (a.haddata = !1, a.canvas === t) {
+                            t !== e && (a.canvas = e);
+                            var i = a.display;
+                            a.display = r.get(i.textureindex)
+                        }
+                    })
+                }), this._Replace_Video_Render_Array_From_Context_LOST({
+                    canvas: e,
+                    oldCanvas: t,
+                    newDisplayMap: r
+                }), this.rendingFlag && this.Start_Request_Animation_Frame()
+            }
         }, E.prototype.Replace_Canvas = function(e, t) {
             var a = this,
                 r = null;
@@ -13256,7 +13755,7 @@
             var d = this.renderMGR.get(e),
                 c = d[0],
                 l = d[1];
-            return d && (c[0] && (a = c.shift()), l.push(a)), a || console.error("no display"), a
+            return d && (c[0] && (a = c.shift()), l.push(a)), a || this.Log_Error("No Display obtained from VideoRender.Get_Display"), a
         }, E.prototype.GiveBack_Display = function(e) {
             if (this.renderMGR) {
                 var t = e[0];
@@ -13347,7 +13846,7 @@
                             }), this.currentVideoHeight = this.croppingParams.height, this.currentVideoWidth = this.croppingParams.width), u.length == s.width * s.height * 3 / 2 && s.r_x >= 0 && s.r_y >= 0 && s.r_x + s.r_w <= s.width && s.r_y + s.r_h <= s.height ? (8400 == this.vMonitorCount && (this.jsMediaEngine ? this.jsMediaEngine.Send_Render_Monitor_Log("VDGLM") : postMessage({
                                 status: c.VIDEO_RENDER_MONITOR_LOG,
                                 data: "VDGLW"
-                            }), this.vMonitorCount = 0), this.vMonitorCount++, i ? a && (a.SetVideoMode(c.VIDEO_I420), a.UpdateRemoteVideoTextures(s.width, s.height, this.croppingParams, u, s.rotation, s.yuv_limited), t.firstFrame = !0) : (t.display.SetVideoMode(c.VIDEO_I420), t.display.drawNextOuptutPictureGL(s.width, s.height, this.croppingParams, u, s.rotation, s.yuv_limited))) : console.error("invalid yuv data" + s.r_x + " " + s.r_y + " " + s.r_w + " " + s.r_h + " " + s.width + " " + s.height), s.yuvdata instanceof _.YuvWrap && s.yuvdata.recycle()
+                            }), this.vMonitorCount = 0), this.vMonitorCount++, i ? a && (a.SetVideoMode(c.VIDEO_I420), a.UpdateRemoteVideoTextures(s.width, s.height, this.croppingParams, u, s.rotation, s.yuv_limited), t.firstFrame = !0) : (t.display.SetVideoMode(c.VIDEO_I420), t.display.drawNextOuptutPictureGL(s.width, s.height, this.croppingParams, u, s.rotation, s.yuv_limited))) : this.Log_Error("Invalid YUV data: ".concat(s.r_x, " ").concat(s.r_y, " ").concat(s.r_w, " ").concat(s.r_h, " ").concat(s.width, " ").concat(s.height)), s.yuvdata instanceof _.YuvWrap && s.yuvdata.recycle()
                         } else this.videoBufEmptyCount++, this.videoRenderLevel += 1, this.videoBufEmptyCount = 0;
                         if (this.videoBufCount * this.videoRenderLevel * 10 > 150 && (this.videoRenderLevel -= 1), this.videoRenderLevel < 1 ? this.videoRenderLevel = 1 : this.videoRenderLevel > this.videoRenderMaxLevel && (this.videoRenderLevel = this.videoRenderMaxLevel), i && t.firstFrame) {
                             var g = {
@@ -13381,24 +13880,39 @@
             if (this.videoRenderArray = e, this.renderMode && this.videoRenderArray.length > 0)
                 for (var a = 0; a < this.videoRenderArray.length; a++) {
                     var r = this.videoRenderArray[a];
-                    t ? r.display || (r.enableMultiDecodeVideoWithoutSAB = t, r.display = this.Get_Display(r.canvas, r.canvas.id), r.display && r.display.setFillMode(r.fillMode, r.fillModeForResolution)) : r.display = new h.default(r.canvas, 0, void 0, {
-                        webglcontextlostCallback: this.webglcontextlostCallback.bind(this),
-                        webglcontextrestoredCallback: this.webglcontextrestoredCallback.bind(this),
-                        params: {
-                            videoRenderArrayIndex: a
-                        }
-                    })
+                    t ? r.display || (r.enableMultiDecodeVideoWithoutSAB = t, r.display = this.Get_Display(r.canvas, r.canvas.id), r.display && r.display.setFillMode(r.fillMode, r.fillModeForResolution)) : (r.display = this._Create_H264_Canvas({
+                        videoRenderArrayIndex: a,
+                        canvas: r.canvas,
+                        canvasId: r.rendercanvasID
+                    }), this.webGLContextLostProtect(r.canvas, r.rendercanvasID))
                 }
-        }, E.prototype.webglcontextlostCallback = function(e, t) {
-            t.videoRenderArrayIndex
-        }, E.prototype.webglcontextrestoredCallback = function(e, t) {
-            var a = t.videoRenderArrayIndex;
-            this.renderMode && (this.videoRenderArray[a].display = new h.default(this.videoRenderArray[a].canvas, void 0, {
+        }, E.prototype._Create_H264_Canvas = function(e) {
+            var t = e.videoRenderArrayIndex,
+                a = e.canvas,
+                r = e.canvasId;
+            return new h.default(a, 0, void 0, {
                 webglcontextlostCallback: this.webglcontextlostCallback.bind(this),
                 webglcontextrestoredCallback: this.webglcontextrestoredCallback.bind(this),
                 params: {
-                    videoRenderArrayIndex: a
+                    videoRenderArrayIndex: t,
+                    canvas: a,
+                    canvasId: r
                 }
+            })
+        }, E.prototype.webglcontextlostCallback = function(e, t) {
+            var a = t.canvas,
+                r = t.canvasId;
+            this.renderMode && this.enableReplaceCanvasWhenContextLost && a && r && (a.contextLostTimer && (clearTimeout(a.contextLostTimer), a.contextLostTimer = null), a.contextLostTimer = setTimeout(function() {
+                a.contextLostTimer = null, (0, _.multiview_webgl_monitor)(r, !0)
+            }, 3e3))
+        }, E.prototype.webglcontextrestoredCallback = function(e, t) {
+            var a = t.videoRenderArrayIndex,
+                r = t.canvas,
+                i = t.canvasId;
+            this.renderMode && (this.enableReplaceCanvasWhenContextLost && r && i ? r.contextLostTimer && (clearTimeout(r.contextLostTimer), r.contextLostTimer = null, (0, _.multiview_webgl_monitor)(i, !0)) : this.videoRenderArray[a].display = this._Create_H264_Canvas({
+                videoRenderArrayIndex: a,
+                canvas: r,
+                canvasId: i
             }))
         }, E.prototype.ClearQueue = function() {
             try {
@@ -13422,7 +13936,7 @@
                     }
                 }
             } catch (e) {
-                console.error(e)
+                this.Log_Error("Exception during VideoRender.ClearQueue: ".concat(e))
             }
             this.videoQueue && this.videoQueue.ClearQueue(), this.currentVideoHeight = 0, this.currentVideoWidth = 0
         }, E.prototype.Set_WaterMark_Info = function(e) {
@@ -13430,8 +13944,9 @@
                 a = e.isCreateVideoWaterMark,
                 r = e.videoWaterMarkName,
                 i = e.watermarkOpacity,
-                n = e.watermarkRepeated;
-            this.waterMarkCanvas = t || this.videorendercanvas, this.isCreateVideoWaterMark = a, this.videoWaterMarkName = r, void 0 !== n && (this.isWaterMarkRepeatedEnable = !!n), void 0 !== i && (this.waterMarkOpacity = i)
+                n = e.watermarkRepeated,
+                o = e.watermarkPosition;
+            this.waterMarkCanvas = t || this.videorendercanvas, this.isCreateVideoWaterMark = a, this.videoWaterMarkName = r, void 0 !== n && (this.isWaterMarkRepeatedEnable = !!n), void 0 !== i && (this.waterMarkOpacity = i), void 0 !== o && (this.watermarkPosition = o)
         }, E.prototype.Set_WaterMark_Flag = function(e) {
             if (this.videoRenderArray.length > 0)
                 for (var t = 0; t < this.videoRenderArray.length; t++) {
@@ -13453,12 +13968,27 @@
         E.prototype.Update_Display_Watermark = function(e, t, a, r, i) {
             var n = this.Should_Watermark_Repeated(r, i);
             this.waterMarkCanvas || this.videorendercanvas || (this.videorendercanvas = this.isSupportOffscreenCanvas ? new OffscreenCanvas(640, 360) : null);
-            var o = this.waterMarkCanvas || this.videorendercanvas;
-            if (!("function" == typeof OffscreenCanvas && o instanceof OffscreenCanvas && OffscreenCanvasRenderingContext2D) || OffscreenCanvasRenderingContext2D.prototype.measureText) {
-                var s = S(t, a);
-                t = s.width, a = s.height;
-                var u = n ? this.WaterMarkRGBA.Get_Repeated_WaterMarkRGBA(o, this.videoWaterMarkName, t, a, this.waterMarkOpacity) : this.WaterMarkRGBA.Get_WaterMarkRGBA(o, this.videoWaterMarkName, t, a, this.waterMarkOpacity);
-                e.updateWatherMark(t, a, u)
+            var o = r < 512 || i < 288 ? 16 : this.watermarkPosition,
+                s = this.waterMarkCanvas || this.videorendercanvas;
+            if (!("function" == typeof OffscreenCanvas && s instanceof OffscreenCanvas && OffscreenCanvasRenderingContext2D) || OffscreenCanvasRenderingContext2D.prototype.measureText) {
+                var u = S(t, a);
+                t = u.width, a = u.height;
+                var d = n ? this.WaterMarkRGBA.Get_Repeated_WaterMarkRGBA({
+                    canvas: s,
+                    name: this.videoWaterMarkName,
+                    width: t,
+                    height: a,
+                    opacity: this.waterMarkOpacity,
+                    position: o
+                }) : this.WaterMarkRGBA.Get_WaterMarkRGBA({
+                    canvas: s,
+                    name: this.videoWaterMarkName,
+                    width: t,
+                    height: a,
+                    opacity: this.waterMarkOpacity,
+                    position: o
+                });
+                e.updateWatherMark(t, a, d)
             }
         }, E.prototype.Should_Update_Watermark = function(e, t, a, r, i) {
             if (!this.isCreateVideoWaterMark) return !1;
@@ -13466,7 +13996,9 @@
                 o = S(t, a);
             o.width === e.watermarkWidth && o.height === e.watermarkHeight || (n = !0);
             var s = this.Should_Watermark_Repeated(r, i);
-            return e.IsSetWaterMark() || (n = !0), s !== e.IsWatermarkRepeated() && (n = !0, e.SetWatermarkRepeated(s)), this.waterMarkOpacity && this.waterMarkOpacity !== e.GetWatermarkOpacity() && (n = !0, e.SetWatermarkOpacity(this.waterMarkOpacity)), n
+            e.IsSetWaterMark() || (n = !0), s !== e.IsWatermarkRepeated() && (n = !0, e.SetWatermarkRepeated(s)), this.waterMarkOpacity && this.waterMarkOpacity !== e.GetWatermarkOpacity() && (n = !0, e.SetWatermarkOpacity(this.waterMarkOpacity));
+            var u = t < 512 || a < 288 ? 16 : this.watermarkPosition;
+            return u !== e.GetWatermarkPosition() && (n = !0, e.SetWatermarkPosition(u)), n
         }, E.prototype.Put_Video_Data_Queue = function(e) {
             var t = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : 30;
             if (this.videoQueue) {
@@ -13519,7 +14051,7 @@
                             })
                         })
                     } catch (e) {
-                        console.error("error: ", e)
+                        this.Log_Error("Exception while rendering video ".concat(e))
                     }
                     a.Start_Request_Animation_Frame(e)
                 }
@@ -13528,7 +14060,10 @@
         E.prototype.Check_Request_Animation = function() {
             if (v && this.rendingFlag && this.rAFID && this.prevRequestAnimationTimestap) {
                 var e = performance.now() - this.prevRequestAnimationTimestap;
-                e > 1e3 && !this.rAFIDBack && (console.log("Request_Animation_stop"), this.rAFIDBack = setInterval(m.bind(null, !0), 30)), this.rAFIDBack && e >= 1e3 * this.retryRequestAnimationStep && (this.retryRequestAnimationStep <= 32 ? this.retryRequestAnimationStep *= 2 : this.retryRequestAnimationStep += 30, this.Start_Request_Animation_Frame(!1, !0))
+                e > 1e3 && !this.rAFIDBack && (postMessage({
+                    status: MONITOR_MESSAGE,
+                    data: "WCL_M,RCIF"
+                }), console.log("Request_Animation_stop"), this.rAFIDBack = setInterval(m.bind(null, !0), 30)), this.rAFIDBack && e >= 1e3 * this.retryRequestAnimationStep && (this.retryRequestAnimationStep <= 32 ? this.retryRequestAnimationStep *= 2 : this.retryRequestAnimationStep += 30, this.Start_Request_Animation_Frame(!1, !0))
             }
         }, E.prototype.Start_Request_Animation_Frame = function(e, t) {
             if (!e && this.rAFIDBack && (console.log("Request_Animation_start"), this.Stop_Request_Animation_Frame_Backup()), !this.rAFIDBack) return t || (this.retryRequestAnimationStep = 2), this.prevRequestAnimationTimestap = performance.now(), this.rAFID = requestAnimationFrame(m), this.rAFID
@@ -13536,11 +14071,13 @@
             this.rAFIDBack && (clearInterval(this.rAFIDBack), this.rAFIDBack = null)
         }, E.prototype.Stop_Request_Animation_Frame = function() {
             cancelAnimationFrame(this.rAFID), this.rAFID = 0, this.prevRequestAnimationTimestap = 0, this.retryRequestAnimationStep = 2, this.Stop_Request_Animation_Frame_Backup()
+        }, E.prototype.Log_Error = function(e) {
+            this.globalTracingLogger ? this.globalTracingLogger.error(e) : (0, _.globaltracing_error)(e)
         };
         var g = E;
         t.default = g
     }, function(e, t, a) {
-        a(215), e.exports = a(0).Number.isNaN
+        a(216), e.exports = a(0).Number.isNaN
     }, function(e, t, a) {
         var r = a(2);
         r(r.S, "Number", {
@@ -13550,43 +14087,50 @@
         })
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var n = i(a(73)),
-            o = i(a(45)),
-            s = r(a(18)),
-            u = r(a(106)),
-            d = i(a(202)),
-            c = a(99),
-            l = a(205);
+        var n = i(a(75)),
+            o = i(a(46)),
+            s = r(a(21)),
+            u = r(a(50)),
+            d = i(a(103)),
+            c = a(102),
+            l = a(204);
 
         function h(e) {
-            this.Notify_APPUI = e.Notify_APPUI, this.PubSub = e.PubSub, this.jsMediaEngine = e.jsMediaEngine, this.currentshareactive = 0, this.isFromMainSession = 0, this.sharingWidthAndHeightInfo = {
+            this.Notify_APPUI = e.Notify_APPUI, this.PubSub = e.PubSub, this.jsMediaEngine = e.jsMediaEngine, this.globalTracingLogger = e.globalTracingLogger, this.currentshareactive = 0, this.isFromMainSession = 0, this.sharingWidthAndHeightInfo = {
                 logicHeight: 0,
                 logicWidth: 0
-            }, this.currentSharingHeight = 0, this.currentSharingWidth = 0, this.currentSharingLogicHeight = 0, this.currentSharingLogicWidth = 0, this.isCreateSharingWaterMark = !1, this.sharingWaterMarkName = "", this.isWaterMarkRepeatedEnable = !1, this.waterMarkOpacity = .15, this.SharingCanvasSizeInfo = null, this.Cursorx = null, this.Cursory = null, this.CursorWidth = null, this.CursorHeight = null, this.xratio = 1, this.yratio = 1, this.sharingDisplay = null, this.mouseQueue = new c.SharingQueueMGR, this.sharingQueue = new c.SharingQueueMGR, this.WaterMarkRGBA = new d.default, this.sMonitorCount = 0, this.mMonitorCount = 0, this.firstFrameForIOS = !1, this.prevRequestAnimationTimestap = 0, this.timestart = 0, this.rAFID = 0, this.requestAnimation = !1, this.requestF = this.No_Bindthis_RAF.bind(this)
+            }, this.currentSharingHeight = 0, this.currentSharingWidth = 0, this.currentSharingLogicHeight = 0, this.currentSharingLogicWidth = 0, this.isCreateSharingWaterMark = !1, this.sharingWaterMarkName = "", this.isWaterMarkRepeatedEnable = !1, this.waterMarkOpacity = .15, this.SharingCanvasSizeInfo = null, this.Cursorx = null, this.Cursory = null, this.CursorWidth = null, this.CursorHeight = null, this.xratio = 1, this.yratio = 1, this.sharingDisplay = null, this.mouseQueue = new c.SharingQueueMGR, this.sharingQueue = new c.SharingQueueMGR, this.WaterMarkRGBA = new d.default, this.sMonitorCount = 0, this.mMonitorCount = 0, this.firstFrameForIOS = !1, this.prevRequestAnimationTimestap = 0, this.timestart = 0, this.asTime = 0, this.rAFID = 0, this.requestAnimation = !1, this.requestF = this.No_Bindthis_RAF.bind(this), this.cATimeStamp = 0, this.lRTimeStamp = 0, this.pacingtime = 1, this.sharingFps = 0, this.lfTimeStamp = 0, this.maxQueueLength = 0, this.vaTimeDelta = 0
         }
         h.prototype.Start_Draw = function() {
             return this.requestAnimation = !0, this.Start_Request_Animation_Frame()
         }, h.prototype.Stop_Draw = function() {
-            return this.requestAnimation = !1, this.Stop_Request_Animation_Frame()
+            return this.requestAnimation = !1, this.lRTimeStamp = 0, this.cATimeStamp = 0, this.Stop_Request_Animation_Frame()
         }, h.prototype.Start_Request_Animation_Frame = function() {
             return this.prevRequestAnimationTimestap = performance.now(), this.rAFID = requestAnimationFrame(this.requestF), this.rAFID
         }, h.prototype.Stop_Request_Animation_Frame = function() {
             this.rAFID && (cancelAnimationFrame(this.rAFID), this.rAFID = 0)
         }, h.prototype.No_Bindthis_RAF = function() {
             var e = performance.now();
-            this.requestAnimation ? e - this.timestart < 50 ? this.Start_Request_Animation_Frame() : (this.timestart = e, this.JsMediaSDK_SharingRender(), this.Start_Request_Animation_Frame()) : this.Stop_Request_Animation_Frame()
+            this.requestAnimation ? (this.calPacingTime(e), e - this.timestart > this.pacingtime && (this.timestart = e, this.JsMediaSDK_SharingRender()), this.Start_Request_Animation_Frame()) : this.Stop_Request_Animation_Frame()
+        }, h.prototype.calPacingTime = function(e) {
+            if (this.pacingtime = 30, this.sharingFps && this.sharingFps > 0 && this.sharingFps < 100 && (this.pacingtime = 1e3 / this.sharingFps), this.cATimeStamp && this.lRTimeStamp) {
+                var t = this.cATimeStamp + e - this.asTime;
+                this.vaTimeDelta = this.lRTimeStamp + this.pacingtime - t;
+                var a = this.Get_Current_QueueLength();
+                this.vaTimeDelta > 65 && this.vaTimeDelta < 1e4 && a > 1 && (this.pacingtime = 1.5 * this.pacingtime), this.vaTimeDelta < -65 && (this.pacingtime = 1 * this.pacingtime / 2)
+            }
         }, h.prototype.JsMediaSDK_SharingRender = function() {
             if (this.sharingDisplay) {
                 var e = this.Get_Decoded_Sharing_Frame(this.currentshareactive),
                     t = this.Get_Decoded_Mouse_Frame(this.currentshareactive);
                 if (e) {
                     var a, r;
-                    e.yuvdata instanceof l.YuvWrap ? (a = e.yuvdata.yuvdata, r = e.yuvdata) : (a = e.yuvdata, r = null), this.sharingWidthAndHeightInfo.logicWidth == e.logic_w && this.sharingWidthAndHeightInfo.logicHeight == e.logic_h || (this.PubSub ? PubSub.publish(s.SHARING_PARAM_INFO_FROM_SOCKET, {
+                    this.lRTimeStamp = e.ntptime, e.yuvdata instanceof l.YuvWrap ? (a = e.yuvdata.yuvdata, r = e.yuvdata) : (a = e.yuvdata, r = null), this.sharingWidthAndHeightInfo.logicWidth == e.logic_w && this.sharingWidthAndHeightInfo.logicHeight == e.logic_h || (this.PubSub ? PubSub.publish(s.SHARING_PARAM_INFO_FROM_SOCKET, {
                         body: {
                             width: e.logic_w,
                             height: e.logic_h,
@@ -13642,7 +14186,7 @@
                 var r = this.sharingDisplay.canvasElement;
                 r && r instanceof OffscreenCanvas && (r.width = e, r.height = t)
             } catch (e) {
-                console.error("updateOffscreenCanvasSize", e)
+                this.Log_Error("Error updating OffscreenCanvas size: ".concat(e))
             }
         }, h.prototype.Set_Render_WebGL = function(e) {
             this.sharingDisplay = e
@@ -13653,8 +14197,9 @@
                 a = e.isCreateSharingWaterMark,
                 r = e.sharingWaterMarkName,
                 i = e.watermarkOpacity,
-                n = e.watermarkRepeated;
-            a || (this.SharingCanvasSizeInfo = null), this.Replace_WaterMark_Canvas(t), this.isCreateSharingWaterMark = a, this.sharingWaterMarkName = r, void 0 !== n && (this.isWaterMarkRepeatedEnable = !!n), void 0 !== i && (this.waterMarkOpacity = i)
+                n = e.watermarkRepeated,
+                o = e.watermarkPosition;
+            a || (this.SharingCanvasSizeInfo = null), this.Replace_WaterMark_Canvas(t), this.isCreateSharingWaterMark = a, this.sharingWaterMarkName = r, void 0 !== n && (this.isWaterMarkRepeatedEnable = !!n), void 0 !== i && (this.waterMarkOpacity = i), void 0 !== o && (this.watermarkPosition = o)
         }, h.prototype.Replace_WaterMark_Canvas = function(e) {
             this.waterMarkCanvas = e
         }, h.prototype.Set_WaterMark_Flag = function(e) {
@@ -13674,11 +14219,26 @@
         };
         h.prototype.Update_Display_Watermark = function(e, t, a) {
             if (!("function" == typeof OffscreenCanvas && this.waterMarkCanvas instanceof OffscreenCanvas && OffscreenCanvasRenderingContext2D) || OffscreenCanvasRenderingContext2D.prototype.measureText) {
-                var r = this.Should_Watermark_Repeated(t, a),
-                    i = f(t, a);
-                t = i.width, a = i.height;
-                var n = r ? this.WaterMarkRGBA.Get_Repeated_WaterMarkRGBA(this.waterMarkCanvas, this.sharingWaterMarkName, t, a, this.waterMarkOpacity) : this.WaterMarkRGBA.Get_WaterMarkRGBA(this.waterMarkCanvas, this.sharingWaterMarkName, t, a, this.waterMarkOpacity);
-                e.updateWatherMark(t, a, n)
+                var r = t < 512 || a < 288 ? 16 : this.watermarkPosition,
+                    i = this.Should_Watermark_Repeated(t, a),
+                    n = f(t, a);
+                t = n.width, a = n.height;
+                var o = i ? this.WaterMarkRGBA.Get_Repeated_WaterMarkRGBA({
+                    canvas: this.waterMarkCanvas,
+                    name: this.sharingWaterMarkName,
+                    width: t,
+                    height: a,
+                    opacity: this.waterMarkOpacity,
+                    position: r
+                }) : this.WaterMarkRGBA.Get_WaterMarkRGBA({
+                    canvas: this.waterMarkCanvas,
+                    name: this.sharingWaterMarkName,
+                    width: t,
+                    height: a,
+                    opacity: this.waterMarkOpacity,
+                    position: r
+                });
+                e.updateWatherMark(t, a, o)
             }
         }, h.prototype.Should_Update_Watermark = function(e, t, a) {
             if (!this.isCreateSharingWaterMark) return !1;
@@ -13686,7 +14246,9 @@
                 i = f(t, a);
             i.width === e.watermarkWidth && i.height === e.watermarkHeight || (r = !0);
             var n = this.Should_Watermark_Repeated(t, a);
-            return e.IsSetWaterMark() || (r = !0), n !== e.IsWatermarkRepeated() && (r = !0, e.SetWatermarkRepeated(n)), this.waterMarkOpacity && this.waterMarkOpacity !== e.GetWatermarkOpacity() && (r = !0, e.SetWatermarkOpacity(this.waterMarkOpacity)), r
+            e.IsSetWaterMark() || (r = !0), n !== e.IsWatermarkRepeated() && (r = !0, e.SetWatermarkRepeated(n)), this.waterMarkOpacity && this.waterMarkOpacity !== e.GetWatermarkOpacity() && (r = !0, e.SetWatermarkOpacity(this.waterMarkOpacity));
+            var o = t < 512 || a < 288 ? 16 : this.watermarkPosition;
+            return o !== e.GetWatermarkPosition() && (r = !0, e.SetWatermarkPosition(o)), r
         }, h.prototype.Update_Sharing_Canvas_Size = function(e) {
             var t = e.width,
                 a = e.height;
@@ -13716,7 +14278,7 @@
                     }
                 }
             } catch (e) {
-                console.error(e)
+                this.Log_Error("Exception from SharingRender.ClearQueue: ".concat(e))
             }
             this.sharingQueue && this.sharingQueue.ClearQueue(), this.mouseQueue && this.mouseQueue.ClearQueue(), this.currentSharingHeight = 0, this.currentSharingWidth = 0, this.currentSharingLogicHeight = 0, this.currentSharingLogicWidth = 0
         }, h.prototype.Get_Decoded_Sharing_Frame = function(e) {
@@ -13740,13 +14302,20 @@
                     ssrc: this.currentshareactive
                 }));
                 var r = this.sharingQueue.GetQueue(a);
-                r || (r = this.sharingQueue.AddQueue(a)), r.enqueue(e);
-                for (var i = this.sharingQueue.GetQueueLength(a) - t; i >= 0;) {
+                r || (r = this.sharingQueue.AddQueue(a)), r.enqueue(e), this.lfTimeStamp && (this.sharingFps = 500 / (e.ntptime - this.lfTimeStamp) + this.sharingFps / 2), this.lfTimeStamp = e.ntptime;
+                var i = this.sharingQueue.GetQueueLength(a) - t;
+                for (this.maxQueueLength = t; i >= 0;) {
                     var n = this.Get_Decoded_Sharing_Frame(e.ssrc);
                     n.yuvdata instanceof l.YuvWrap && n.yuvdata.recycle(), n.dataptr && Module._free(n.dataptr), i--
                 }
             }
-        }, h.prototype.Get_Mouse_Data_From_Queue = function(e) {
+        }, h.prototype.Get_Current_QueueLength = function() {
+            if (this.sharingQueue) {
+                var e = this.currentshareactive,
+                    t = this.GetLogicalSSRCPart(e, this.isFromMainSession);
+                return this.sharingQueue.GetQueueLength(t)
+            }
+        }, h.prototype.Put_Mouse_Data_Into_Queue = function(e) {
             if (this.mouseQueue) {
                 var t = this.GetLogicalSSRCPart(e.ssrc, e.isFromMainSession),
                     a = this.mouseQueue.GetQueue(t);
@@ -13756,6 +14325,10 @@
         }, h.prototype.GetLogicalSSRCPart = function(e, t) {
             var a = e >> 10;
             return t && (a |= 1 << 23), a
+        }, h.prototype.SetcATimeStamp = function(e) {
+            this.cATimeStamp = e, this.asTime = performance.now()
+        }, h.prototype.Log_Error = function(e) {
+            this.globalTracingLogger ? this.globalTracingLogger.error(e) : (0, l.globaltracing_error)(e)
         };
         var _ = h;
         t.default = _
@@ -13765,25 +14338,26 @@
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.VideoDecodeOBJXBuffer = t.ConsumeRB = t.RingBuffer = void 0;
-        var i = r(a(25)),
-            n = r(a(26)),
-            o = r(a(74)),
-            s = 1500,
-            u = function() {
+        var i = r(a(16)),
+            n = r(a(17)),
+            o = r(a(76)),
+            s = r(a(47)),
+            u = 1500,
+            d = function() {
                 function e(t) {
-                    var a = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : s,
+                    var a = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : u,
                         r = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : "",
                         n = arguments.length > 3 && void 0 !== arguments[3] && arguments[3],
                         o = arguments.length > 4 && void 0 !== arguments[4] ? arguments[4] : 0,
-                        u = arguments.length > 5 && void 0 !== arguments[5] ? arguments[5] : t.byteLength,
+                        s = arguments.length > 5 && void 0 !== arguments[5] ? arguments[5] : t.byteLength,
                         d = arguments.length > 6 ? arguments[6] : void 0;
-                    (0, i.default)(this, e), this.offset = o, this._BYTES_PER_ELEMENT = a, this.capacity = (u - 8) / a, this.usableCapacity = this.capacity - 1, this.buf = t, this.write_ptr = new Uint32Array(this.buf, o, 1), this.read_ptr = new Uint32Array(this.buf, o + 4, 1), this.storageUint8sByteOffset = o + 8, this.storageUint8s = new Uint8Array(this.buf, this.storageUint8sByteOffset, u - 8), this.byteLength = u, this.label = r, this.usingOneElementBuffer = n, d && (this.wasmMemory = d), n && (this.oneElementBuffer = new ArrayBuffer(a)), this.repushhander = 0, this.repushlogcount = 0
+                    (0, i.default)(this, e), this.offset = o, this._BYTES_PER_ELEMENT = a, this.capacity = (s - 8) / a, this.usableCapacity = this.capacity - 1, this.buf = t, this.write_ptr = new Uint32Array(this.buf, o, 1), this.read_ptr = new Uint32Array(this.buf, o + 4, 1), this.storageUint8sByteOffset = o + 8, this.storageUint8s = new Uint8Array(this.buf, this.storageUint8sByteOffset, s - 8), this.byteLength = s, this.label = r, this.usingOneElementBuffer = n, d && (this.wasmMemory = d), n && (this.oneElementBuffer = new ArrayBuffer(a)), this.repushhander = 0, this.repushlogcount = 0, this.monitorpace = 0
                 }
                 return (0, n.default)(e, null, [{
                     key: "getStorageForCapacity",
                     value: function() {
                         var e = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : 30,
-                            t = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : s;
+                            t = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : u;
                         return new SharedArrayBuffer(8 + (e + 1) * t)
                     }
                 }]), (0, n.default)(e, [{
@@ -13799,16 +14373,26 @@
                 }, {
                     key: "enqueueSafe",
                     value: function(e) {
-                        var t = this;
+                        var t = this,
+                            a = !(arguments.length > 1 && void 0 !== arguments[1]) || arguments[1],
+                            r = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : void 0;
                         for (this.dataBuffer || (this.dataBuffer = new o.default); this.dataBuffer.getLength() > 0 && this.available_write() > 0;) {
-                            var a = this.dataBuffer.dequeue();
-                            a && this.enqueue(a)
+                            var i = this.dataBuffer.dequeue();
+                            i && this.enqueue(i)
                         }
-                        e && (this.dataBuffer.getLength() > 0 ? this.dataBuffer.enqueue(e) : this.available_write() > 0 ? this.enqueue(e) : this.dataBuffer.enqueue(e));
-                        var r = this.dataBuffer.getLength();
-                        r > 0 && !this.repushhander && (this.repushhander = setTimeout(function() {
-                            t.repushlogcount % 10 == 0 && console.warn("<<< retry consume cache data"), t.repushlogcount++, t.repushhander = 0, t.enqueueSafe(null)
-                        }, 10)), r >= 1e3 && (console.error("<<< cache data reached critical value will clear"), this.dataBuffer.clear())
+                        var n = this.dataBuffer.getLength();
+                        if (e) {
+                            if (this.available_write() > 0 && 0 == n) return this.enqueue(e), !0;
+                            if (!a) return !1;
+                            this.dataBuffer.enqueue(e), ++n
+                        }
+                        if (n > 0 && !this.repushhander && (this.repushhander = setTimeout(function() {
+                                t.repushlogcount % 10 == 0 && console.warn("<<< retry consume cache data"), t.repushlogcount++, t.repushhander = 0, t.enqueueSafe(null)
+                            }, 10)), n >= 1e3 && (s.default.error("Cached data in SAB reached critical value, will be cleared"), this.dataBuffer.clear()), n > 0 && r) {
+                            var u = performance.now();
+                            (!this.monitorpace || u - this.monitorpace > 2e4) && (this.monitorpace = u, r("vqsl" + n))
+                        }
+                        return !0
                     }
                 }, {
                     key: "push",
@@ -13916,11 +14500,11 @@
                     }
                 }]), e
             }();
-        t.RingBuffer = u;
-        var d = function() {
-            function e(t, a) {
-                if ((0, i.default)(this, e), !(t instanceof u)) throw new Error("RingBuffer required");
-                this.rb = t, this.dataCallback = a, this.interval = null, this.requestID = null
+        t.RingBuffer = d;
+        var c = function() {
+            function e(t, a, r, n) {
+                if ((0, i.default)(this, e), !(t instanceof d)) throw new Error("RingBuffer required");
+                this.rb = t, this.dataCallback = a, this.interval = null, this.requestID = null, this.timeout_call = r, this.tick_lasted_time = 0, this.timeoutMS = n > 20 ? n : 50
             }
             return (0, n.default)(e, [{
                 key: "consume",
@@ -13941,9 +14525,17 @@
             }, {
                 key: "_dequeue",
                 value: function() {
+                    if (this.timeout_call) {
+                        var e = performance.now();
+                        if (0 != this.tick_lasted_time) {
+                            var t = e - this.tick_lasted_time;
+                            t >= this.timeoutMS && this.timeout_call(t, e)
+                        }
+                        this.tick_lasted_time = e
+                    }
                     for (; this.rb.available_read() > 0;) {
-                        var e = this.rb.dequeue(this.bCopyData);
-                        this.dataCallback(e), this.bCopyData || this.rb.addReadPtr()
+                        var a = this.rb.dequeue(this.bCopyData);
+                        this.dataCallback(a), this.bCopyData || this.rb.addReadPtr()
                     }
                 }
             }, {
@@ -13960,12 +14552,12 @@
             }, {
                 key: "cancelConsume",
                 value: function() {
-                    console.log("cancelConsume interval ".concat(this.interval, " requestID ").concat(this.requestID)), clearInterval(this.interval), this.requestID && cancelAnimationFrame(this.requestID), this.interval = null, this.requestID = null
+                    console.log("cancelConsume interval ".concat(this.interval, " requestID ").concat(this.requestID)), this.tick_lasted_time = 0, clearInterval(this.interval), this.requestID && cancelAnimationFrame(this.requestID), this.interval = null, this.requestID = null
                 }
             }]), e
         }();
-        t.ConsumeRB = d;
-        var c = function() {
+        t.ConsumeRB = c;
+        var l = function() {
             function e() {
                 (0, i.default)(this, e), this.timeStampKey = "video_timestamp", this.keysList = ["video_ssrc", "video_width", "video_height", "rendering_x", "rendering_y", "rendering_w", "rendering_h", "rotation", "yuv_limited"], this.bCopyData = null, this.begin = null, this.end = null
             }
@@ -14006,33 +14598,33 @@
                 }
             }]), e
         }();
-        t.VideoDecodeOBJXBuffer = c
+        t.VideoDecodeOBJXBuffer = l
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.default = void 0;
-        var n, o, s = i(a(76)),
-            u = i(a(38)),
-            d = i(a(204)),
-            c = i(a(73)),
-            l = i(a(45)),
-            h = i(a(10)),
-            f = i(a(12)),
-            _ = i(a(13)),
-            p = i(a(24)),
-            E = i(a(25)),
-            S = i(a(26)),
-            A = i(a(36)),
-            v = i(a(27)),
-            m = i(a(20)),
-            g = r(a(18)),
-            C = i(a(48)),
-            I = i(a(49)),
-            R = function(e) {
-                return I.default.add_monitor("AB" + e)
+        var n, o, s = i(a(78)),
+            u = i(a(26)),
+            d = i(a(206)),
+            c = i(a(75)),
+            l = i(a(46)),
+            h = i(a(11)),
+            f = i(a(13)),
+            _ = i(a(14)),
+            p = i(a(28)),
+            E = i(a(16)),
+            S = i(a(17)),
+            A = i(a(27)),
+            v = i(a(29)),
+            m = i(a(9)),
+            g = r(a(21)),
+            C = i(a(51)),
+            I = i(a(40)),
+            R = function(e, t) {
+                return I.default.add_monitor("AB" + e, t)
             },
             O = (n = [], o = Date.now(), function(e) {
                 if (n.push(e), Date.now() - o > 14e3) {
@@ -14765,7 +15357,7 @@
                 this.socket = window.audioBridgeSignal = new WebSocket(e), this._notifyhandlers = {}, this.socket.addEventListener("open", function() {
                     R("WSO"), t._onopen && t._onopen()
                 }), this.socket.addEventListener("error", function(e) {
-                    R("WSE"), t._onerror && t._onerror(t.isDestroyed || t.isRtcConnected ? null : e || !0), t.isDestroyed || t.isRtcConnected && m.default.Notify_APPUI && m.default.Notify_APPUI(g.NOTIFY_UI_FAILOVER)
+                    R("WSE", e), t._onerror && t._onerror(t.isDestroyed || t.isRtcConnected ? null : e || !0), t.isDestroyed || t.isRtcConnected && m.default.Notify_APPUI && m.default.Notify_APPUI(g.NOTIFY_UI_FAILOVER)
                 }), this.socket.addEventListener("close", function(e) {
                     R("WSC"), t._onclose && t._onclose(t.isDestroyed || t.isRtcConnected ? null : e || !0), t.isDestroyed || t.isRtcConnected && m.default.Notify_APPUI && m.default.Notify_APPUI(g.NOTIFY_UI_FAILOVER)
                 }), this.socket.addEventListener("message", function() {
@@ -14839,23 +15431,23 @@
         t.default = y
     }, function(e, t, a) {
         "use strict";
-        var r = a(14),
+        var r = a(15),
             i = a(1);
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.HIDControl = void 0;
-        var n = i(a(220)),
-            o = i(a(73)),
-            s = i(a(45)),
-            u = i(a(76)),
-            d = i(a(36)),
-            c = i(a(24)),
-            l = i(a(12)),
-            h = i(a(13)),
-            f = i(a(25)),
-            _ = i(a(26)),
-            p = r(a(18)),
-            E = i(a(20)),
+        var n = i(a(221)),
+            o = i(a(75)),
+            s = i(a(46)),
+            u = i(a(78)),
+            d = i(a(27)),
+            c = i(a(28)),
+            l = i(a(13)),
+            h = i(a(14)),
+            f = i(a(16)),
+            _ = i(a(17)),
+            p = r(a(21)),
+            E = i(a(9)),
             S = 11,
             A = function() {
                 function e() {
@@ -15216,7 +15808,7 @@
             }, {
                 key: "sendDeviceReport",
                 value: (a = (0, h.default)(l.default.mark(function e(t) {
-                    var a, r, i, n, u, d, c, h, f, _, p, E, S, A, v, m, g, C, I, R, O, D, T, y, M, b, N, P, k, w, V, U, x;
+                    var a, r, i, n, u, d, c, h, f, _, p, E, S, A, v, m, g, C, I, R, O, D, T, y, M, b, N, k, P, w, V, U, x;
                     return l.default.wrap(function(e) {
                         for (;;) switch (e.prev = e.next) {
                             case 0:
@@ -15381,19 +15973,19 @@
                                 p = new Uint8Array(_), e.next = 131;
                                 break;
                             case 112:
-                                for (N = !0, P = !1, k = void 0, e.prev = 115, w = (0, s.default)(_.entries()); !(N = (V = w.next()).done); N = !0) U = (0, o.default)(V.value, 2), C = U[0], x = U[1], p[C] |= x;
+                                for (N = !0, k = !1, P = void 0, e.prev = 115, w = (0, s.default)(_.entries()); !(N = (V = w.next()).done); N = !0) U = (0, o.default)(V.value, 2), C = U[0], x = U[1], p[C] |= x;
                                 e.next = 123;
                                 break;
                             case 119:
-                                e.prev = 119, e.t4 = e.catch(115), P = !0, k = e.t4;
+                                e.prev = 119, e.t4 = e.catch(115), k = !0, P = e.t4;
                             case 123:
                                 e.prev = 123, e.prev = 124, N || null == w.return || w.return();
                             case 126:
-                                if (e.prev = 126, !P) {
+                                if (e.prev = 126, !k) {
                                     e.next = 129;
                                     break
                                 }
-                                throw k;
+                                throw P;
                             case 129:
                                 return e.finish(126);
                             case 130:
@@ -15539,9 +16131,9 @@
             }]), e
         }()
     }, function(e, t, a) {
-        e.exports = a(221)
+        e.exports = a(222)
     }, function(e, t, a) {
-        a(222), e.exports = a(0).Math.trunc
+        a(223), e.exports = a(0).Math.trunc
     }, function(e, t, a) {
         var r = a(2);
         r(r.S, "Math", {
@@ -15555,11 +16147,11 @@
         Object.defineProperty(t, "__esModule", {
             value: !0
         }), t.AudioInputLevel = void 0;
-        var i = r(a(45)),
-            n = r(a(10)),
-            o = r(a(75)),
-            s = r(a(25)),
-            u = r(a(26)),
+        var i = r(a(46)),
+            n = r(a(11)),
+            o = r(a(77)),
+            s = r(a(16)),
+            u = r(a(17)),
             d = function() {
                 function e(t) {
                     (0, s.default)(this, e), this.options = (0, o.default)({
@@ -15666,5 +16258,55 @@
                 }]), e
             }();
         t.AudioInputLevel = d
+    }, function(e, t, a) {
+        "use strict";
+        var r = a(1);
+        Object.defineProperty(t, "__esModule", {
+            value: !0
+        }), t.default = void 0;
+        var i = r(a(27)),
+            n = ["headset", "pods", "buds", "opencomm", "arctis", "mpow", "hyperx cloud", "zone wired", "aeropex by aftershokz", "plt focus", "xiberia", "pxc 550", "tk-hs001", "lifechat lx", "cisco 56"],
+            o = [
+                ["wh-", "wf-", "wi-"],
+                ["1000x", "ch", "xb", "sp", "h9", "c2", "c5", "c6", "c1", "h8", "c4", "c3"]
+            ],
+            s = {
+                jabra: ["evolve", "pro 900", "pro 920", "pro 93", "pro 94", "talk", "biz", "engage", "elite", "uc voice", "link 180", "link 2", "link 860", "link 850", "link 400", "blueparrott"],
+                plantronics: ["savi", "blackwire", "c5", "c3", "c4", "c6", "c7", "bt", "audio", "da", "encorepro", "hw111n", "gamecom", "apu", "voyager"],
+                logitech: ["h570", "h820", "h650", "pro x"],
+                sennheiser: ["sc", "mb", "pc", "sd", "dect", "g4me1", "audio"],
+                sony: ["wh", "wf", "mdr"],
+                bose: ["qc", "quiet", "soundlink", "soundsport", "on-ear", "nc"],
+                beats: ["fit", "flex", "power", "solo", "studio", "mivi"],
+                razer: ["kraken", "blackshark", "barracuda", "nari", "hammerhead", "opus"],
+                yealink: ["uh", "wh", "yh", "cp"],
+                soundcore: ["life", "liberty", "spirit", "strike"],
+                addasound: ["sr", "epic"],
+                jbl: ["tune", "quantum", "live", "wave", "t450bt", "c200", "everest", "c310"],
+                epos: ["impact", "pc 8 usb", "h3", "adapt"],
+                jlab: ["go", "bt", "epic", "studio"]
+            };
+        var u = function(e) {
+            if ("string" != typeof e) return console.error("should be string"), !1;
+            for (var t = e.toLowerCase(), a = 0; a < n.length; a++) {
+                var r = n[a];
+                if (t.includes(r)) return !0
+            }
+            for (var u = (0, i.default)(s), d = 0; d < u.length; d++) {
+                var c = u[d];
+                if (t.includes(c))
+                    for (var l = s[c], h = 0; h < l.length; h++)
+                        if (t.includes(l[h])) return !0
+            }
+            for (var f = o[0], _ = o[1], p = !1, E = 0; E < f.length; E++)
+                if (t.includes(f[E])) {
+                    p = !0;
+                    break
+                } if (p)
+                for (var S = 0; S < _.length; S++)
+                    if (t.includes(_[S])) return !0;
+            return !1
+        };
+        t.default = u
     }])
 });
