@@ -73,20 +73,30 @@
     font-size: 0.9rem;
 }
 
-.custom_accordion_card_header button:not(.collapsed) {
+.subject_lecture_title {
+    font-family: poppins;
+    margin-bottom: 0.8rem;
+    font-weight: 600;
+}
+
+.accordion_container {
+    display: flex;
+    flex-direction: column;
+    word-wrap: break-word;
+    background-color: #fff;
+}
+
+.accordion_button_container {
+    margin-bottom: 0;
+    background-color: rgba(0,0,0,.03);
+}
+
+.accordion_button_container button:not(.collapsed) {
     color: black !important;
     background: white !important;
     box-shadow: none !important;
 }
 
-.custom_accordion_card_header button {
+.accordion_button_container button {
     padding: 0.6rem 1.25rem !important;
-}
-
-.live_class_icons {
-    margin-top: -2px;
-}
-
-.live_class_icons_text {
-    font-size: 0.9rem;
 }
