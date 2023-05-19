@@ -9172,7 +9172,7 @@ class GenericHandler(BaseHandler):
                         '''
                     db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
                 if db_val_zoom_force_update is not None:
-                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
+                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.10.1.html')
                 else:
                     return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.6.0.html')
 
