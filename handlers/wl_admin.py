@@ -12836,7 +12836,7 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_recorded_video_id, SLC.dropbox_video_thumbnail_path, SLC.dropbox_video_thumbnail_file_id, SLC.dropbox_video_thumbnail_preview_url
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_recorded_video_id, SLC.dropbox_video_thumbnail_path, SLC.dropbox_video_thumbnail_file_id, SLC.dropbox_video_thumbnail_preview_url, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
@@ -12847,11 +12847,11 @@ class VideoCoursePackages(BaseHandler):
 
                     video_duration = extractLiveClassVideoDurationFromFilePath(db_row_live_class_data['dropbox_recorded_video_path'])
                     q = '''
-                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id, multi_quality_data)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                         RETURNING ID;
                         '''
-                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id)
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id, db_row_live_class_data['multi_quality_data'])
             response_ds = {
                 "video_id": uploaded_video_id,
                 "video_duration": video_duration,
