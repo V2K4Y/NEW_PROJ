@@ -1,18 +1,18 @@
 let VIDEO_PLAYER_INSTANCE = null;
 
 function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_name='', called_from_android_web_view=false) {
+    let src_html = '';
+    if ('multi_temp_links_ds' in api_response_data) {
+        api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
+            // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
+            // 540p video will be the source for the player when 480p is selected by the user
+            src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0] === 540 ? 480 : link_ds[0]}"/>`;
+        });
+    } else {
+        src_html = `<source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />`;
+    }
     if (called_from_android_web_view) {
         let default_video_quality = 240;
-        let src_html = '';
-        if ('multi_temp_links_ds' in api_response_data) {
-            api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
-                // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
-                // 540p video will be the source for the player when 480p is selected by the user
-                src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0] === 540 ? 480 : link_ds[0]}"/>`;
-            });
-        } else {
-            src_html = `<source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />`;
-        }
         let html;
         if (cookie_for_iPhone !== null) {
             if ('multi_temp_links_ds' in api_response_data) {
@@ -133,16 +133,6 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         });
     } else {    
         let lecture_name = decodeStringToObject(encoded_video_or_lecture_name);
-        let src_html = '';
-        if ('multi_temp_links_ds' in api_response_data) {
-            api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
-                // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
-                // 540p video will be the source for the player when 480p is selected by the user
-                src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0] === 540 ? 480 : link_ds[0]}"/>`;
-            });
-        } else {
-            src_html = `<source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />`;
-        }
         let html = `<video>${src_html}</video>`;
         if (showBackdropOnEgVideoPlayer()) {
             setTimeout(function(){
