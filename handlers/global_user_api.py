@@ -543,6 +543,15 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                currency_id = await connection.fetchval(q, int(client_id), 'ft_allow_international_currency')
+                additional_query = ''
+                if currency_id and currency_id != 1:
+                    additional_query = 'WHERE PT.amount_received_in_inr IS NOT NULL'
+                q = '''
                     SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, EBD.book_title as book_title, L2.exam_name as pi_package_name, PT.extra_order_data
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
@@ -553,8 +562,9 @@ class Clients(GlobalUser_BaseHandler):
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
                     LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
                     LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    %s
                     ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
-                    ''' % (client_id, client_id)
+                    ''' % (client_id, client_id, additional_query)
                 db_result_array = await connection.fetch(q, max_rows_per_page, offset)
             page_count = math.ceil(db_result_array[0]['total_row_count']/max_rows_per_page) if db_result_array else 0
             paged_results = [

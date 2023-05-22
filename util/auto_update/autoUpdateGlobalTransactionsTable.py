@@ -77,16 +77,24 @@ async def updateRevenueEarning(pool):
             revenue_relationship_model_code = wlc['revenue_relationship_model_code']
             revenue_relationship_breakdown = json.loads(wlc['revenue_relationship_breakdown'])
             curr_client_all_rows_ds = []
-
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            currency_id = await connection.fetchval(q, wlc['id'], 'ft_allow_international_currency')
+            additional_query = ''
+            if currency_id and currency_id != 1:
+                additional_query = 'AND PT.amount_received_in_inr IS NOT NULL'
             # Get only those rows for which the client earning is not calculated
             q = '''
                 SELECT WCPT.ID, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
                 FROM eg_%s_payment_transactions AS PT
                 LEFT JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                 INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID
-                WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL
+                WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL %s
                 ORDER BY PT.date_created
-                ''' % wlc['id']
+                ''' % (wlc['id'], additional_query)
             all_transactions = await connection.fetch(q, wlc['id'])
             if len(all_transactions) == 0:
                 continue
