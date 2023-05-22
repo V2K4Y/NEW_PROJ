@@ -1555,6 +1555,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # genicsnursing.com
+        2063 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # lawexammentor.com
         2142 : {
             'allow_only_owned_packs': False,
