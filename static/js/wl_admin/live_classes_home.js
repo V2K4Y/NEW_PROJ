@@ -350,9 +350,12 @@ function showFormattedDate(date, include_time = false) {
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
-function getTimeDifference(date) {
+function getTimeDifference(date, time_difference_only=false) {
     date = getStandardDate(date);
     let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    
+    if (time_difference_only) return difference_ms;
+    
     let unit_val = 0;
     if (difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
@@ -764,7 +767,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1, true, ${getTimeDifference(row[12], true) < 0})" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
                             <span>Details</span>
                         </button>
                         <br>
@@ -1282,7 +1285,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
     });
 }
 
-function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true) {
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
@@ -1297,7 +1300,12 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     }
     $.post(url, request_ds, function (response) {
         if (response.status) {
-            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}')`);
+            if (allow_scheduling) {
+                $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}', true)`);
+                $('#card_live_classes').show();
+            } else {
+                $('#card_live_classes').hide();
+            }
             let subject_node = $('select[name=subject_id]');
             let json_data = response.result.data;
             let course_start_date = json_data.course_start_date.split(" ")[0];
@@ -1332,7 +1340,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
-                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false}, ${allow_scheduling});" class="page-item ${(page_id == data) ? 'active' : ''}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                             $('#card_scheduled_classes .card-footer').show();
@@ -1362,7 +1370,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
             window.onfocus = function () {
                 if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
-                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false);
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling);
                 }
             };
         } else {
