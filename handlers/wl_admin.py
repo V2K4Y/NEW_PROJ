@@ -8848,16 +8848,17 @@ class PaymentOffline(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Fetch details using payment_id
                 q = '''
-                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code
+                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code, SF.fees_name
                     FROM eg_%s_offline_payment_session AS EOPS
                     INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                    LEFT JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                    LEFT JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
                     LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
+                    LEFT JOIN eg_school_fees AS SF ON SF.id = EOPS.erpsf_id
                     WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, payment_id)
-            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code'], res['fees_name']]
         self.write_api_response(data)
 
     @userAccessByRole
