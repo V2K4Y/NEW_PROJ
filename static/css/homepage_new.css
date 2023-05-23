@@ -89,6 +89,9 @@ html {
   background-size: cover;
   background-blend-mode: overlay;
 }
+.h-85 {
+  height: 85%;
+}
 .countIcon {
   display: block;
   background: url(../images/new_desktop_homepage/top-Icons.png) no-repeat;

@@ -336,9 +336,28 @@
 						</div>
 					</div>
 					<div class="cards-list-cnt" ng-if="!client_configurations.demo_multitutor">
+						{% if r_data.get('whitelabel_priviledge_client') %}
+						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt">
+							<a class="Nw_sec-card ts-card" style="display: block; padding:6px 15px;" href="https://publication.edugorilla.com/?src=testseries">
+								<div class="row" style="display: flex; align-items: center;">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="/static/images/mobile_homepage/book-publication-eg.svg" alt="Books">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][3]'></p>
+											<p class="sec-card-txt" ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][3]'></p>
+										</span>
+									</div>
+								</div>
+							</a>
+						</div>
+						{% else %}
 						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-if="showTestseriesCard()" ng-click="exploreYourExamMoengageEvent($event);">
-							<a class="Nw_sec-card text-center ts-card" href="">
-								<div class="row">
+							<a class="Nw_sec-card ts-card" style="display: block; padding:6px 15px;" href="">
+								<div class="row" style="display: flex; align-items: center;">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
 											<img src="/static/images/mobile_homepage/test-gradient-eg.svg" alt="Test">
@@ -353,26 +372,10 @@
 								</div>
 							</a>
 						</div>
-						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-click='dailyNewsMoengageEvent($event);'>
-							<a target="_self" class="Nw_sec-card text-center dn-card">
-								<div class="row">
-									<div class="col-xs-2">
-										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/news-gradient-eg.svg" alt="News">
-										</span>
-									</div>
-									<div class="col-xs-10">
-										<span class="sec-card-text-cnt">
-											<p class="sec-card-title" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></p>
-											<p class="sec-card-txt" ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
-										</span>
-									</div>
-								</div>
-							</a>
-						</div>
+						{% end %}
 						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-click='currentAffairsMoengageEvent($event);'>
-							<a target="_self" class="Nw_sec-card text-center ca-card">
-								<div class="row">
+							<a target="_self" class="Nw_sec-card ca-card" style="display: block; padding:6px 15px;">
+								<div class="row" style="display: flex; align-items: center;">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
 											<img src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg" alt="Current Affairs">
@@ -386,6 +389,23 @@
 									</div>
 								</div>
 
+							</a>
+						</div>
+						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-click='dailyNewsMoengageEvent($event);'>
+							<a target="_self" class="Nw_sec-card dn-card" style="display: block; padding:6px 15px;">
+								<div class="row" style="display: flex; align-items: center;">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="/static/images/mobile_homepage/news-gradient-eg.svg" alt="News">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></p>
+											<p class="sec-card-txt" ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
+										</span>
+									</div>
+								</div>
 							</a>
 						</div>
 					</div>
