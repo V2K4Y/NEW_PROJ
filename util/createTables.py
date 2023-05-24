@@ -1092,11 +1092,16 @@ Currently listed configurations:
         ]
     
     • supported_currency_mapping
+        Run the script -> util\generate\add_new_currency_in_currency_json.py to add a new currency into this key.
+        To get all the supported currencies check the value inserted into this key.
+        Exchange rate will be updated by the cron script on daily basis -> util\auto_update\autoUpdateCurrencyExchangeRates.py
+        Before adding a new currency check whether the currency is supported by fixer.io to get its exchange rate, see full documentation here - https://fixer.io/documentation.
         Used to save the json of currency with their code:
         'currency_id' : {
             'name' : <string>,
             'code' : <string>,
             'symbol' : <string>
+            'exchange_rate' : <float>
         }
 
     • global_user_dynamic_cards
@@ -1127,15 +1132,17 @@ Currently listed configurations:
 
     • edugorilla_stripe_credentials
         The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
-        Values:
-            {
-                'stripe_secret_key': <string>,
-                'stripe_publishable_key': <string>
-            }
+        {
+            'stripe_secret_key': <string>,
+            'stripe_publishable_key': <string>
+        }
 
     • zoom_sdk_web_update_timestamp
         This meta key tracks the last time the Zoom SDK for web was updated. It is used as a reference point to determine compatibility with the Zoom SDK for Android. 
         By comparing the last update timestamp of the web SDK to the app update timestamp of the client, we can determine if the client's app version is up to date and compatible with the new web SDK version or not.
+
+    • fixer_api_key
+        The idea of this key is to store the api key of fixer.io which provides the daily exchange rates of currency.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -4996,22 +5003,26 @@ async def addMainTables(pool):
                 '1' : {
                     'name' : 'Indian Rupee',
                     'code' : 'INR',
-                    'symbol' : '₹'
+                    'symbol' : '₹',
+                    'exchange_rate' : 1
                 },
                 '2' : {
                     'name' : 'United States Dollar',
                     'code' : 'USD',
-                    'symbol' : '$'
+                    'symbol' : '$',
+                    'exchange_rate' : 82.78
                 },
                 '3' : {
                     'name' : 'European Euro',
                     'code' : 'EUR',
-                    'symbol' : '€'
+                    'symbol' : '€',
+                    'exchange_rate' : 89.35
                 },
                 '4' : {
                     'name' : 'United Arab Emirates Dirham',
                     'code' : 'AED',
-                    'symbol' : 'د.إ'
+                    'symbol' : 'د.إ',
+                    'exchange_rate' : 22.5
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"

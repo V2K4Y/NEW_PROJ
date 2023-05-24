@@ -16,7 +16,7 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -2429,6 +2429,31 @@ class ajaxToggleFeature(BaseHandler):
                             # Removing paytm and razorpay at the time of enabling intenational currency.
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                            currency_exchange_rate = currency_detail['exchange_rate']
+                            q = '''
+                                UPDATE eg_%s_exam_package_wl_client
+                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                ''' % wc_id
+                            await connection.execute(q, currency_exchange_rate)
+                            q = '''
+                                UPDATE eg_video_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_live_class_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_ebook_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
                         elif feature_name == 'ft_stripe_enabled':
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
