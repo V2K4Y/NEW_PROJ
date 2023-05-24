@@ -6684,9 +6684,20 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
 
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     allowed_origin_wl_ids = [whitelabel_priviledge_client_id, eg_hosttable_prefix]
+    currency_exchange_rate = 1
 
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            currency_id = await connection.fetchval(q, eg_hosttable_prefix, 'ft_allow_international_currency')
+            if currency_id:
+                currency_detail = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+                currency_exchange_rate = currency_detail['exchange_rate']
+
             if start_level == -1:
                 # All subscription
                 q = '''
@@ -6712,7 +6723,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, pack_name, '__', orig_price, price, 0
+                        SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
                             SELECT ID
@@ -6720,7 +6731,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         )
                         AND level_applicable = ANY(array[0, 2, 3]) AND visibility=9;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.execute(q)
+                await connection.execute(q, currency_exchange_rate)
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
@@ -6911,15 +6922,15 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, pack_name, '__', orig_price, price, 0
+                        SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                         FROM eg_exam_packages
                         WHERE level_applicable = ANY(array[0, 2, 3])
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
-                        ) AND ID = ANY($1::int[]) AND visibility=9
+                        ) AND ID = ANY($2::int[]) AND visibility=9
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, packages_required_joint)
+                res = await connection.fetch(q, currency_exchange_rate, packages_required_joint)
                 if res:
                     print('>> Inherited following packages')
                     for r in res:
