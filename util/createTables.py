@@ -4788,7 +4788,10 @@ Columns:
     • user_id : Represents ID of user who perform any activity
     • event_code : Represent code of activity
         >> 1: For deleting tests.
+        >> 2: For importing packages from database.
+        >> 3: For unsubscribing packages.
     • event_id : Represents ID of perticular test or exam
+        >> In the case of bulk import event_id will be 0 if we import all exams.
     • event_meta : It is a dictionary that will store additional information related to the event.
     • date_created : The time at which the user perform any activity at the test
 '''

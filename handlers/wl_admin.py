@@ -7028,6 +7028,14 @@ class ImportFromEduGorilla(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+                    event_id = data['check_stat'][1] if data['check_stat'][1] != None else 0            # In the case of importing all packages event id will be 0.
+                    data['event_type'] =  'Importing packages' 
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta)
+                        VALUES ($1, $2, $3, $4, $5)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 2, event_id, escape.json_encode(data))
             return self.write("1")
 
 
@@ -7253,6 +7261,12 @@ class ContentUnsubscribe(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id)
+                        VALUES ($1, $2, $3, $4)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 3, data[1])
             await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             if parent_recursive_delete_happened:
                 # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
