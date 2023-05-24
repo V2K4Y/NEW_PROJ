@@ -22,12 +22,6 @@
                     </td>
                 </tr>
                 <tr>
-                    <td>Version Name</td>
-                    <td>
-                        <input name="version_name" type="text" maxlength="15" required>
-                    </td>
-                </tr>
-                <tr>
                     <td>Version Feature (One per line)</td>
                     <td>
                         <textarea name="version_feature" cols="50" rows="10" required></textarea>
@@ -55,6 +49,10 @@
         let form_data_object = Object.fromEntries(form_data);
         form_data_object['version_feature'] = form_data_object['version_feature'].split('\n');
         form_data_object['package_name'] = form_data_object['package_name'].trim();
+
+        // Create version_name from version_code
+        let version_name_prefix = '01.01.';
+        form_data_object['version_name'] = `${version_name_prefix}${form_data_object['version_code']}`;
         let form_data_json = {
             'data': JSON.stringify(form_data_object)
         }
