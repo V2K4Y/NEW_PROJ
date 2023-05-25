@@ -20,7 +20,7 @@
     }]);
 
     // Homepage controller
-    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
+    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', '$interval', function ($scope, $rootScope, $http, $timeout, $q,  $interval) {
 
         // Initialized variables inside '$scope'
         $scope.offerData = {};
@@ -42,6 +42,7 @@
         $scope.ft_show_news_and_current_affairs = false;
         $scope.ft_homepage_exam_vertical_data = false;
         $scope.currency_symbol = '₹';
+        $scope.product_data = [];
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -58,6 +59,9 @@
         //Checking if the user is from the sales team of edugorilla and accessing the demo site
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
         $scope.kavala_app = location.host === 'kavala.app';
+        $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
+        $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
+        $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
         $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com',  'purpleframes.net'].includes(location.host);
         // Get url parameters
@@ -72,18 +76,19 @@
         CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
 
         $('body').on('client_features_status_created', function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-                if ('currency_symbol' in features_cookie_data){
-                    $scope.currency_symbol = features_cookie_data['currency_symbol'];
-                }
-            }
+            $scope.getCurencySymbol();
         });
         //############################ EXTERNAL FUNCTIONS ############################
-        
+        $scope.getCurencySymbol = function() {
+			let features_cookie = $.cookie('client_features_status');
+			if(features_cookie != null) {
+				let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+				$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+			}
+		}
         // Auto invoked after page load
         $scope.initialLoading = function() {
+            $scope.getCurencySymbol();
             if ($scope.is_priveledged_client) {
                 // If user logged in then trigger the event
                 if(getCookie('eg_user')) {
@@ -127,7 +132,27 @@
                 //partner slide
                 $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, pauseOnHover:true});
                 //comment slide
-                $("#NwH_partner_slider").lightSlider({ loop:true, keyPress:true, item:3, auto:true, speed:500, pauseOnHover:true, responsive:[{ breakpoint:480, settings: { item:1, slideMove:1}}]});
+                $("#NwH_partner_slider").lightSlider({
+                    loop: true,
+                    keyPress: true,
+                    item: 3,
+                    auto: true,
+                    speed: 500,
+                    pauseOnHover: true,
+                    responsive: [{ breakpoint: 480, settings: { item: 1, slideMove: 1 } }],
+                    onSliderLoad: function (el) {
+                        let testimonial_max_height = 0;
+                        let item_div = document.getElementsByClassName('NwH_studentComnt');
+                        angular.forEach(item_div, function (node) {
+                            if (node.offsetHeight > testimonial_max_height) {
+                                testimonial_max_height = node.offsetHeight;
+                            }
+                        });
+                        angular.forEach(item_div, function (node) {
+                            $('.NwH_studentComnt').css('height', testimonial_max_height + 'px');
+                        });
+                    }
+                });
                 
                 let ref = new URLSearchParams(window.location.search).get('ref');
                 if (ref == 'popular_exams') {
@@ -437,9 +462,53 @@
                             $scope.analyticsData = {
                                 'exams': convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
                                 'questions_attempted': convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
-                                'tests': convertToNumberSystem(data.tests_available, ft_allow_international_currency),
                                 'users': convertToNumberSystem(data.users_month, ft_allow_international_currency)
                             };
+                            $scope.current_product = [];
+                            $scope.product_index = 0;
+                            if (data.tests_available > 0) {
+                                let tests_count = convertToNumberSystem(data.tests_available, ft_allow_international_currency);
+                                let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent["analytics_data_text"][3] ? 'Tests' : $scope.vernacularStaticTextContent["analytics_data_text"][3];
+                                $scope.product_data.push(["nobs_icon-4", tests_count, title]);
+                                $scope.current_product  = $scope.product_data[$scope.product_index];
+                            }
+                            
+                            if ('products' in data) {
+                                if ('total_video_courses' in data.products) {
+                                    let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5];
+                                    $scope.product_data.push(["nobs_icon-5", video_courses_count, title]);     
+                                }
+                                if ('total_live_classes_courses' in data.products) {
+                                    let total_live_classes_courses = convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][6] ? 'Live Class Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][6];
+                                    $scope.product_data.push(["nobs_icon-6", total_live_classes_courses, title]);     
+                                }
+                                if ('total_e_book_courses' in data.products) {
+                                    let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
+                                    $scope.product_data.push(["nobs_icon-7", total_e_book_courses, title]);
+                                }
+                                if ('total_pi_count' in data.products) {
+                                    let total_pi_count = convertToNumberSystem(data.products.total_pi_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][8] ? 'Mock Interviews' : $scope.vernacularStaticTextContent['analytics_data_text'][8];
+                                    $scope.product_data.push(["nobs_icon-8", total_pi_count, title]);
+                                }
+                                if ('total_books_count' in data.products) {
+                                    let total_books_count = convertToNumberSystem(data.products.total_books_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][9] ? 'Books' : $scope.vernacularStaticTextContent['analytics_data_text'][9];
+                                    $scope.product_data.push(["nobs_icon-9", total_books_count, title]);
+                                }
+                                $scope.current_product = $scope.product_data[$scope.product_index];
+                                if ($scope.product_data.length > 1) {
+                                    setTimeout(() => {
+                                        $('#products').fadeOut(2000);
+                                    }, 1000)    
+                                    $interval(displayProducts, 3000);
+                                } else {
+                                    $scope.current_product  = $scope.product_data[$scope.product_index];
+                                }
+                            }
                             $scope.allExamsData = data.L0;
                             $scope.fetchSingleL0ExamData(0);
                             $scope.fetchL1L2ExamDataWithSelectedL0(0);
@@ -451,6 +520,19 @@
                     }
                 );
             });
+        }
+        
+        function displayProducts() {
+            if ($scope.product_index < $scope.product_data.length-1 ) {
+                $scope.product_index += 1;
+            } else {
+                $scope.product_index = 0;
+            }
+            $scope.current_product =  $scope.product_data[$scope.product_index];
+            $('#products').fadeIn();
+             setTimeout(() => {
+                $('#products').fadeOut(1000);
+             }, 2000)
         }
 
         function convertToNumberSystem(number, ft_allow_international_currency) {
@@ -555,6 +637,14 @@
                 'package_name': null,
             }
         }
-
+       
+        if (window.location.host === "testportal.geoias.com") {
+            $scope.exam_tab_style = {
+                'cursor' : 'pointer',
+                'border': 'none',
+                'color': '#fff',
+                'background':'#00AFEF'
+            }
+        }
     }]);
 })(angular);

@@ -2,6 +2,37 @@
 
 {% block resources_header %}
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
+<style>
+    .custom-form-file {
+        display: block;
+    }
+    .currency_box {
+        width: 30px;
+        text-align: center;
+        margin-right: -4px;
+        z-index: 1;
+        border-radius: 0.25rem 0 0 0.25rem;
+        padding: 7px;
+        background-color: #f4f4f4;
+        color: #00000;
+    }
+    /* For removing up-down arrow from input box which has type number */
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+    .form-control {
+    -webkit-box-shadow: none!important;
+    outline: -webkit-focus-ring-color auto 0px!important;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -22,14 +53,16 @@
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Original Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" name="original_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 26px);" type="number" min="1" step="0.01" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Current Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 26px);" type="number" min="1" step="0.01" name="current_price" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
@@ -39,7 +72,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_mobile" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/jpg, image/jpeg, image/png" onchange="showImagePreview(this, event)" required>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
                             </div>
@@ -238,5 +271,4 @@
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/packages/e_library_packages.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
 {% end %}

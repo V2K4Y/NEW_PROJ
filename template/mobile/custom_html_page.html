@@ -1,0 +1,11 @@
+{% extends base.template %}
+
+{% block head %}
+    <title>{{title}} - {{r_data['name_brand'] }}</title>
+{% end %}
+
+{% block body %}
+<div style="margin-top:50px">
+    <iframe src="{{file_path}}" style="width:100%; min-height:55vh; border:0;"></iframe>
+</div>
+{% end %}

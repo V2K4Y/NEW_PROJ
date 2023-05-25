@@ -278,7 +278,7 @@ ul.report_breadcrumb li a:hover {
 
 .score_camparison_tabs li {
     display: inline-block;
-    float: unset;
+    /* float: unset; */
 }
 
 .score_camparison_tabs>li>a {
@@ -874,6 +874,7 @@ ul.TS_breadcrumb_div {
     padding: 16px 16px;
     list-style: none;
     margin: 0 0 0 0;
+    margin-bottom: 45px !important ;
 }
 
 ul.TS_breadcrumb_div li {
@@ -1217,10 +1218,18 @@ span.select2-container.select2-container--default.select2-container--open {
 
 .tsTop-image {
     position: absolute;
-    top: -22px;
-    left: 45%;
+    top: -35px;
+    left: 36%;
     border-radius: 50%;
     background: #fff;
+    height: 130px;
+    width: 130px;
+    text-align: center;
+}
+.tsTop-image img{
+    margin-top: 12px !important;
+    height: 45px !important;
+    padding: 8px 23px 12px 23px !important;
 }
 
 .ques_rateM .modal-header img {
@@ -1268,7 +1277,7 @@ span.select2-container.select2-container--default.select2-container--open {
 }
 
 .ts_stars input.star:checked~label.star:before {
-    content: '\f005';
+    content: '\2605';
     color: #FD4;
     transition: all .25s;
 }
@@ -1287,7 +1296,7 @@ span.select2-container.select2-container--default.select2-container--open {
 }
 
 .ts_stars label.star:before {
-    content: '\f005';
+    content: '\2605';
     font-family: 'Inter';
 }
 
@@ -1713,4 +1722,23 @@ span.select2-container.select2-container--default.select2-container--open {
     border-radius: 8px;
     margin-left: 16px;
     margin-right: 16px;
+  }
+
+
+  .performance{
+    display: flex;
+    align-items: center;
+    margin-top: 12px;
+    /* margin-bottom: 60px; */
+  }
+  .TS_breadcrumb_div{
+    margin-bottom: 45px;
+  }
+  .top_btn{
+    position: absolute;
+    top: 24%;
+    right: 0;
+  }
+  .TS_breadcrumb_div{
+    margin-top: 10px !important;
   }

@@ -7,6 +7,7 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 // #########################################
 // Below 2 global variables are from coming from separate API calls hence not kept into same variable.
@@ -19,7 +20,9 @@ var LINE_CHART_DATASETS = {                                     // Dataset to st
 };
 var LINE_CHART_INSTANCE = null;                                 // Holds the chart.js refernce for line chart
 
-window.onload = init();
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     initializePurchasableCouponGroupsDetails();                 // Initialize the data in global variable
@@ -31,6 +34,13 @@ function init() {
     var tst = getUrlArgument("tst");
     if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
         generateAlert(true, "Coupons purchased successfully !");
+    }
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL = features_cookie_data['currency_symbol'];
+        }
     }
 }
 
@@ -356,9 +366,9 @@ function couponQuantityOrGroupChange() {
                     <i class="fa fa-info-circle fa-lg"></i>
                 </button>
             </td>
-            <td>${price_per_coupon}</td>
+            <td>${CURRENCY_SYMBOL} ${price_per_coupon}</td>
             <td>${quantity}</td>
-            <td>${total_amount}</td>
+            <td>${CURRENCY_SYMBOL} ${total_amount}</td>
         </tr>`;
     $('#final_price tbody').html(html);
     $('#final_price').fadeIn();

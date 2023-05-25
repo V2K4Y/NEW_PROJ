@@ -678,11 +678,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
-        # test.aptienigma.com	
+        # testseries.learnatenigma.com
         456: {
             'allow_only_owned_packs': False,
-            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
-            'package_owned_ranges': None
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         },
         # ts.sindhuinternational.com	
         459: {
@@ -850,9 +852,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.gameacademy.in
         680 : {
             'allow_only_owned_packs': True,
-            'exclude_packages': [],
+            'exclude_packages': [10552, 10553, 10554, 10555, 10556],
             'package_owned_ranges': [
-                *all_l2_packages_with_180_days_vlidity
+                *all_l2_packages_with_180_days_vlidity,
+                [3304, 3306],
+                [3491, 3491],
+                [3520, 3520]
             ]
         },
         # no1academy.in
@@ -1100,7 +1105,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *all_l2_packages
+                *all_l2_packages,
+                *premium_packages
             ]
         },
         # manubrain.in
@@ -1237,6 +1243,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # successmitra.com
+        1333 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # teachingwizard.in
         1340 : {
             'allow_only_owned_packs': False,
@@ -1279,6 +1293,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # testseries.agradestudy.com
         1437 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # karmasyaeducation.com
+        1455 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -1364,6 +1386,24 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [949, 998, 1500],    # Exclude management L0 package with validity 30, 90 and 180 days
             'package_owned_ranges': []
         },
+        # vertexvidya.com
+        1714 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *mega_packages,
+                *all_l2_packages
+            ]
+        
+        },
+        # scoreka.com
+        1787 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # toppergenix.com
         1816 : {
             'allow_only_owned_packs': False,
@@ -1378,6 +1418,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # testportal.geoias.com
+        1822 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                 *premium_packages
             ]
         },
         # preparetest.com
@@ -1404,6 +1452,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # examsce.lastexperts.com
+        1897 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # geniuslearning.co.in  
         1908 : {
             'allow_only_owned_packs': False,
@@ -1420,6 +1476,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # portal.araqsa.com
+        1958 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': []
+        },
         # examinstitute.in
         1984 : {
             'allow_only_owned_packs': True,
@@ -1434,6 +1496,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages,
+                *premium_packages
+            ]
+        },
+        # tayyariadda.com
+        2003 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
                 *premium_packages
             ]
         },
@@ -1475,6 +1545,247 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *premium_packages
+            ]
+        },
+        # sarvagyaclasses.com
+        2048 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # genicsnursing.com
+        2063 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # lawexammentor.com
+        2142 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # edu4all.co.in
+        2145 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # toppersden.com
+        2185 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # exambooster.in
+        2235 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        #inspiringland.com
+        2249 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        #test.physicsgurukul.com
+        2250 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # winnerseries.quizway.in
+        2257 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # paperkeeda.com
+        2262 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # padhakupaathshala.com
+        2271 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages_with_365_days_vlidity
+            ]
+        },
+        # education.shankalp.in
+        2286 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # bombayinstitutetestseries.com
+        2298 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # abeducation.co.in
+        2308 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # exams.medblog18.in
+        2328 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
+        # bhaskaracharyasuccessacademy.com
+        2378 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # dwivediclasses.org
+        2420 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # exams.careerandskillz.com
+        2426 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
+        # jrstudycentre.com
+        2427 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # innovativeschool.store
+        2437 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1907, 1946],
+                [2356, 2362],
+                [2500, 2503],
+                [2505, 2505],
+                [2658, 2659],
+                [2702, 2702],
+                [1006, 1017],
+                [2727, 2731],
+                [2736, 2738],
+                [2743, 2744],
+                [2769, 2771],
+                [2775, 2775],
+                [2787, 2788],
+                [2889, 2897],
+                [2913, 2913],
+                [3082, 3088],
+                [3226, 3227],
+                [3229, 3229],
+                [3378, 3379],
+                [3446, 3450],
+                [3454, 3456],
+                [3461, 3462],
+                [3487, 3489],
+                [3503, 3504],
+                [3605, 3605],
+                [3621, 3621],
+                [8406, 8406],
+                [8408, 8408],
+                [8433, 8441],
+                [8447, 8448],
+                [8450, 8451],
+                [8457, 8465],
+                [8467, 8468],
+                [8470, 8470],
+                [8479, 8479],
+                [8646, 8646],
+                [8741, 8741],
+                [8786, 8786],
+                [8864, 8864],
+                [8884, 8884],
+                [9212, 9219],
+                [9307, 9307],
+                [9397, 9397],
+                [9417, 9417],
+                [9946, 9946],
+                [10134, 10135],
+                [10357, 10358],
+                [10598, 10620],
+                [10623, 10625],
+                [10629, 10630],
+                [10647, 10649],
+                [10658, 10659],
+                [10697, 10700],
+                [10904, 10906],
+                [11010, 11010],
+                [11330, 11330],
+                [11354, 11354],
+                [11547, 11548],
+                [11608, 11608],
+                [11632, 11632],
+                [11820, 11821],
+                *premium_packages
+            ]
+        },
+        # namoics.com
+        2534 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # r1vst.com
+        2597 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # onlinetests.aspirationsinstitute.com
+        2674 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
             ]
         }
     }
@@ -1535,18 +1846,34 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     if resp:
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
                     if 0:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = $2;
+                            '''
+                        currency_id = await connection.fetchval(q, wlc['id'], 'ft_allow_international_currency')
+                        if currency_id:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1;
+                                '''
+                            supported_currency = await connection.fetchval(q, 'supported_currency_mapping')
+                            currency_exchange_rate = escape.json_decode(supported_currency)[currency_id]['exchange_rate']
+                        else:
+                            currency_exchange_rate = 1
                         # This should be run optionally when needed. Because many times packages are created much after we have onboarded the clients
                         q = '''
                             INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                                SELECT ID, pack_name, '__', orig_price, price, 0
+                                SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                                 FROM eg_exam_packages
                                 WHERE level_applicable = ANY(array[0, 2, 3])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_exam_package_wl_client
-                                ) AND ID = ANY($1::int[])
+                                ) AND ID = ANY($2::int[])
                             RETURNING ID;''' % (wlc['id'], wlc['id'])
-                        res = await connection.fetch(q, allowed_packages)
+                        res = await connection.fetch(q, currency_exchange_rate, allowed_packages)
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(res)))
                 else:
                     q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wlc['id']

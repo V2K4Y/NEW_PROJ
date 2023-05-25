@@ -98,7 +98,7 @@ class MobileFormClassV2 extends Component {
 
     render() {
         return (
-            <div className="row">
+            <div className="row" style={window.location.pathname === '/ppc' ? { paddingLeft: '1.4rem', paddingRight: '1.4rem',paddingBottom: '3rem' } : {}}>
                 <Form onSubmit={this.handleSubmit} className="col-12">
                     <Form.Group className="mb-3">
                         <Form.Label className="form_label_v2">Name<span className="text-red_v2">*</span></Form.Label>
@@ -139,7 +139,7 @@ class MobileFormClassV2 extends Component {
                         <Form.Label className="form_label_v2" >City<span className="text-red_v2">*</span></Form.Label>
                         <Form.Control className="select_menu_v2" name="mx_City" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? false : true} />
                     </Form.Group>
-                    <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
+                    <Form.Group style={{ display: path_name === '/ppc' ? 'none' : 'block' }}>
                         <Form.Group className="mb-3">
                             <Form.Label className="form_label_v2" > Do You Have a Coaching Centre?<span className="text-red_v2">*</span></Form.Label><br />
                             <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" >
@@ -156,7 +156,7 @@ class MobileFormClassV2 extends Component {
                             <Form.Control className="select_menu_v2" name="mx_Number_of_students" onChange={this.handleInputChange} required={this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? true : false} type="number" />
                         </Form.Group>
                     </Form.Group>
-                    <Form.Group className="mb-3" style={{ display: path_name === '/school' ? 'none' : 'block' }}>
+                    <Form.Group className="mb-3" style={{ display: path_name === '/ppc' ? 'none' : 'block' }}>
                         <Form.Label className="form_label_v2" >Remarks</Form.Label><br />
                         <Form.Control className="select_menu_v2" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
                     </Form.Group>

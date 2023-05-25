@@ -111,6 +111,15 @@ jQuery(document).ready(function($) {
     $("#import_from_doc_form").on('submit', function(event) {
         // Send a ajax request to upload a doc file to import
         event.preventDefault();
+        let total_file_size = 0;
+        $(".sec_details_card").each(function() {
+            file_size = $(this).find("input[type='file']")[0].files[0].size / 1024;
+            total_file_size += file_size;
+        });
+        if (total_file_size > MAX_FILE_SIZE) {
+            generateAlert(false, `The combined size of all files must not exceed ${MAX_FILE_SIZE} KB! Please contact to customer support to upload larger files.`);
+            return;
+        }
         $("#base_api_url").val(`${location.origin}/`);
         let formData = new FormData($(this)[0]);
         let duration = formData.get('duration');
@@ -164,7 +173,6 @@ function addSectionInput() {
                     <select class="form-control question_marks" type="text" name="negative_marks_${SECTION_COUNT}" required></select>
                 </div>
             </div>
-           
         </div>`;
     
     if(source_file_type == 'Docx'){
@@ -185,9 +193,6 @@ function addSectionInput() {
                         </div>
                     </div>`;
     }
-
-    
-   
     $('.test_input_card').append(html);
     $('.sec_details_card:last').append(upload_option_html);
     $("#source_file_type").prop("disabled", true);

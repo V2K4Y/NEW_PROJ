@@ -925,3 +925,11 @@ width: 19px;
   color: rgb(146, 145, 145);
   line-height: 47px;
 }
+
+.form-group .iti {
+  width: 100%;
+}
+
+.iti__country-list {
+  width: 250px;
+}

@@ -19,9 +19,7 @@ function init() {
     updateFieldsByUrlArguments();
     drawPaymentGraph();
     updatePaymentTable();
-    if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $("select[name=purchased_product]").parent().show();
-    }
+    showProductFilter();
     let features_cookie = getCookie('website_features_status');
     if(features_cookie != null) {
         let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
@@ -33,6 +31,18 @@ function init() {
 }
 
 // ######################################### Transactions Table #########################################
+
+function showProductFilter() {
+    let features_cookie_value = JSON.parse(getCookie("website_features_status"));
+    let html = `<option value="all" selected >All</option>
+                <option value="testseries">Test Series</option>
+                ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="books">Books</option><option value="personal_interview">Personal Interview</option>' : ''}
+                ${features_cookie_value['ft_allow_video_course'] ? '<option value="video_course">Video Course</option>' : ''}
+                ${features_cookie_value['ft_allow_live_classes'] ? '<option value="live_class_course">Live Class Course</option>' : ''}
+                ${features_cookie_value['ft_allow_e_library'] ? '<option value="ebook_course">E-Library</option>' : ''}`;
+    $("select[name=purchased_product]").html(html);
+    $("select[name=purchased_product]").parent().show();
+}
 
 function updatePaymentTable(page_id=1) {
     var url = "/wl_admin/analytics/payment?action=get_table_data";
@@ -186,7 +196,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             if (da[16]) {
                 client_earning = da[16];
                 let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
-                amount_transferred = client_earning - gateway_routing_charge;
+                amount_transferred = da[5] === 'stripe' ? client_earning : client_earning - gateway_routing_charge;
             }
             client_earning_html = `
                 <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`
@@ -539,15 +549,6 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
 }
 
 function localDatetimeString(date) {

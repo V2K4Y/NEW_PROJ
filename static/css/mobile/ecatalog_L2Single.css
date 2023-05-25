@@ -1800,8 +1800,7 @@ padding: 0 0 0 27px;
  .catg_open .m_catgName {
   width: 89%;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: scroll;
  }
  .catg_open .m_catgArrow {
   width: 7%;
@@ -1824,11 +1823,13 @@ padding: 0 0 0 27px;
  }
  .M_catg_modal-content {
   background-color: #fefefe;
-  margin: 45px auto 0px;
+  margin: 0px auto 0px;
   border: 1px solid #888;
   width: 90%;
   padding: 32px 15px 15px;
   position: relative;
+  top: 50%;
+  transform: translateY(-50%);
   border-radius: 7px;
  }
  .M_catg_close {
@@ -1842,8 +1843,9 @@ padding: 0 0 0 27px;
   font-weight: 700;
  }
  .M_catg_modalExam_list {
-  height: 375px;
-  overflow: auto;
+  height: auto;
+  max-height: 375px;
+  overflow-y: scroll;
   margin: 10px 0 0 0;
   list-style: none;
   padding: 0 5px 0 5px;
@@ -2440,6 +2442,13 @@ footer {
   display: flex;
   justify-content: center;
 }
+
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (min-width: 768px) and (max-width: 1500px) {
   .bundle-package-header {
     font-size:15px;

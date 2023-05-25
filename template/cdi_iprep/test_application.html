@@ -1,999 +1,1303 @@
-
 <!DOCTYPE html>
 <html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load();">
-<head>
-<title ng-bind="test_name + ' - Test Paper &#8211; {{ r_data['name_brand'] }}'"></title>
-<base href="/">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="" />
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.1/css/all.css">
-<link rel="stylesheet" href="/static/cdi_iprep/css/test_application.css?v=33be2b57eb6dd23249ded3df787c44ca">
-<link rel="stylesheet" href="/static/cdi_iprep/css/calculator.css?v=7f725a3e50cd44d571ec27c8aaa3b3d4">
-<link rel="stylesheet" href="/static/cdi_iprep/css/select2.min.css?v=d44571114a90b9226cd654d3c7d9442c"/>
-<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
-<script src="/static/cdi_iprep/js/shuffle.js?v=c60f3293d27255cef510b0188d259f52"></script>
-<script src="/static/cdi_iprep/js/test_application.js?v=ed235b408d8f3cd8de6132e27a6f0270"></script>
-<script src="/static/cdi_iprep/js/calculator.js?v=b095204e92180705f20973e358899b4a"></script>
+	<head>
+		<title ng-bind="test_name + ' - Test Paper &#8211; UniAway'"></title>
+		<base href="/">
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="icon" href="/static/cdi_iprep/media/wl_client_images/dd62a1d561f9441daa7bba44b5fb9ef9.JPG" />
+		<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.1/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+		<link rel="stylesheet" href="/static/cdi_iprep/css/test_application.css?v=4a2efbde6ab6a7ca55e71621bbbde36a">
+		<link rel="stylesheet" href="/static/cdi_iprep/css/calculator.css?v=7f725a3e50cd44d571ec27c8aaa3b3d4">
+		<link rel="stylesheet" href="/static/cdi_iprep/css/select2.min.css?v=d44571114a90b9226cd654d3c7d9442c" />
+		<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+		<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+		<script src="/static/cdi_iprep/js/shuffle.js?v=296214b9c07e5688396bd00cec2a5290"></script>
+		<script src="/static/cdi_iprep/js/test_application.js?v=5234be32387fd5bacfa864cdbc475745"></script>
+		<script src="/static/cdi_iprep/js/calculator.js?v=b095204e92180705f20973e358899b4a"></script>
+		
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+		<script>
+			MathJax = {};
+		</script>
+		<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+		<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
-<script>MathJax = {};</script>
-<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'UA-77283231-2');
-</script>
-<script type="text/javascript">
-(function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag('js', new Date());
+			gtag('config', 'UA-77283231-2');
+		</script>
+		<script type="text/javascript">
+			(function(i, s, o, g, r, a, m, n) {
+				i.moengage_object = r;
+				t = {};
+				q = function(f) {
+					return function() {
+						(i.moengage_q = i.moengage_q || []).push({
+							f: f,
+							a: arguments
+						})
+					}
+				};
+				f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = {
+					onsite: ["getData", "registerCallback"]
+				};
+				for (k in f) {
+					t[f[k]] = q(f[k])
+				}
+				for (k in h)
+					for (l in h[k]) {
+						null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l])
+					}
+				a = s.createElement(o);
+				m = s.getElementsByTagName(o)[0];
+				a.async = 1;
+				a.src = g;
+				m.parentNode.insertBefore(a, m);
+				i.moe = i.moe || function() {
+					n = arguments[0];
+					return t
+				};
+				a.onload = function() {
+					if (n) {
+						i[r] = moe(n)
+					}
+				}
+			})(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
+			Moengage = moe({
+				app_id: "MRH25VI2T3WBD4AMTWFA95EA",
+				debug_logs: 0
+			});
+			Moengage.add_user_attribute("last_viewed_url", window.location.href)
+			Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
+			Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
+		</script>
+		<style>
+			.left_space_margin {
+				margin-left: 0.5rem;
+			}
 
-Moengage = moe({
-app_id:"MRH25VI2T3WBD4AMTWFA95EA",
-debug_logs: 0
-});
-
-Moengage.add_user_attribute("last_viewed_url", window.location.href)
-Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
-Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
-</script>
-</head>
-<body>
-<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
-<div class="modal-dialog">
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" ng-click="close_error()">&times;</button>
-</div>
-<div class="modal-body">
-<p class="text-danger" ng-show="test_submit_error" ng-bind="test_submit_error"></p>
-</div>
-</div>
-</div>
-</div>
-<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-show="optional_sec_error" id="optional_sec_error_id">
-<div class="modal-dialog">
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
-</div>
-<div class="modal-body">
-<p class="text-danger text-center" ng-bind="vernacularStaticTextContent['para_text_1']"></p>
-</div>
-</div>
-</div>
-</div>
-<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer" style="border-bottom: 1px solid #E6E6E6; z-index: 999999;">
-<div class="NwQs_ExamNameTab" style="width:42%;padding-top: 11px;">
-<a class="NwQs_logo_image" href="#"> <img src="/static/cdi_iprep/images/logo.svg" class="img-responsive" alt="logo"></a>
-<span class="NwQs_QuesPaperName NwQs_marking" style="font-weight: bold;" ng-bind="test_name"></span>
-<img ng-if="insideInstruction" src="/static/cdi_iprep/images/notification.svg" style="float: right;
-position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
-</div>
-<div style="position: relative; left: 38%; top: 3px;" ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time">
-    <img style="position: relative; top: -4px;" src="/static/cdi_iprep/images/timer.svg" alt="timer"></a>
-    <span ng-if="!isShowRed" style="color: #C9C9C9; display: inline-block; font-size: 18px;">
-        {{!display_time}} 
-    </span>
-    <span ng-if="isShowRed" style="color: #FF6F6F; display: inline-block; font-size: 18px;">
-      {{!display_time}} 
-  </span>
-
-    
-</div>
-<p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][1]"></span><span ng-bind="display_time"></span></p>
-<div class="NwQs_langS" style="float: right; position: relative; top: 10px;" ng-show="test_status != 0">
-<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
-<a ng-click="toggleFullScreen(document.documentElement)" style="margin: 0; padding-left: 0; padding-right: 0;" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" style="font-size: 16px;color: #212121;font-weight: 500;" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
-</div>
-</div>
-<div class="SectionFirst" ng-show="test_status != 0">  
-  <div id="mySidenav" class="sidenav">
-  
-
-  <div class="quest_profile_ans">
-<div class="row user_detail">
-<div class="ques_user_image">
-<img ng-src="{{!user_data.profile_image}}" class="img-responsive" alt="userimage">
-<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
-</div>
-
-</div>
-<div class="section_name_class">
-<p ng-bind="vernacularStaticTextContent['feature_text'][5]" style="font-size: 18px; display: inline; font-family: inter;"></p>
- <span ng-bind="show_questions.sec_name[defaultLangINT]" style="font-size: 18px; font-weight: bold; font-family: inter;"></span>
-</div>
-<div class="quest_nobs_details">
-<ul class="question_nob_list" style="width: 107%; position: relative; border-bottom: 1px solid #C9C9C9; height: 168px;">
-<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
-</ul>
-<ul class="ques_ans_details" style="margin-bottom: 22%;">
-    <li><span class="green" ng-bind="user_input_arr[currentSecIndex].counterN.counterAT"></span>
-      <p style="position: relative; top: -22px;font-size: 16px;left: 11px; color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][0]}}</p>
-    </li>
-    <li><span class="yellow" ng-bind="user_input_arr[currentSecIndex].counterN.counterSL"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][1]}}</p></li></span></li>
-    <li><span class="red" ng-bind="user_input_arr[currentSecIndex].counterN.counterNA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][3]}}</p></span></li>
-    <li><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterNV"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][2]}}</p></span></li>
-    <li style="width:100%;"><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterSLA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][4]}}</p></span></li>
-    </ul>
-<div class="NwQs_report_submit">
-<div class="question_NextBtn">
-<button ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
-</div>
-<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></button>
-</div>
-</div>
-</div>
-</div>
-<img ng-show="!CloseNav" src="/static/cdi_iprep/images/openNav.png" ng-click="openSideNavBar()" style="position: relative;top: 259px;">
-<div id="main" style="position: relative; left: 300px;">
-<div class="NwQs_ExamTopic">
-<div class="NwQs_ExamNameTab">
-<span class="NwQs_sectionText" style="font-size: 18px;color: #212121;font-family: 'Inter' !important;" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
-<div class="NwQs_ExamName_scroll">
-<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
-<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
-<span ng-bind="sec['sec_name'][viewLangInt]" style="font-weight: bold; font: size 18px;"></span>
-</button>
-</div>
-<div class="NwQs_paddles">
-<div class="btn_NwQs_paddle_box left-NwQs_paddle">
-<button class="NwQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
-</div>
-<div class="btn_NwQs_paddle_box right-NwQs_paddle">
-<button class="NwQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
-</div>
-</div>
-</div>
-<div class="NwQs_langS NwQs_langSelectOption" ng-if="totalLang.length > 1">
-<div class="form-group NwQsSelect_Lang">
-<label for="sel1" ng-bind="vernacularStaticTextContent['feature_text'][8]"></label>
-<select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width:35%;">
-<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
-</select>
-</div>
-</div>
-
-</div>
-<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px; background: #F3F3F3 !important" ng-show="!insideInstruction">
-<div class="NwQs_ExamNameTab">
-<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
-<li><h4><b style="font-size: 18px;font-family: Inter !important;color: #212121;"><span ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
-
-</ul>
-</div>
-<div class="NwQs_langS">
-<p class="NwQs_marking" style="font-size: 16px;font-weight: 500;"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:Inter;" ng-bind="questionTimer"></span></p>
-<p class="NwQs_marking" style="font-size: 16px; font-weight: 500;"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
-<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true">
-    <span style="font-size: 16px; font-weight: 500;" class="NwQs_marking" ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
-</div>
-</div>
-<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
-<h4><b ng-bind="vernacularStaticTextContent['feature_text'][6]"></b></h4>
-</div>
-<div class="container-fluid" ng-show="!insideInstruction">
-<div class="row">
-<div class="col-sm-12 col-md-12 NwQs_show_Ques">
-<div id="General_Physics" class="NwQs_Content_Open">
-  <img ng-show="CloseNav" src="/static/cdi_iprep/images/closeNav.png" ng-click="closeSideNavBar()" style="position: fixed;top: 300px;left: 300px;">
-  <div class="NwQs_QuesFormatFirst" style="position: relative; left: 162px; max-width: 80%;" ng-if="!show_single_question['que'][viewLangInt]['fname'] && !show_single_question['pid']">
-<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
-<li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-  <label style="padding-top: 10px; padding-bottom: 9px;" id="{{!show_single_question['qid']}}">
-    <input type="radio"
-     style="position: relative;top: 29px; left: -6px;"
-    name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
-    <span style="position: relative;top: 22px; left: -25px; ">
-      {{!$index == 0 ? 'a' : $index == 1 ? 'b' : $index == 2 ? 'c' : $index == 3 ? 'd' : 'e'}}
-      </span>
-    <label style="padding-left: 5%;" for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
-  </label></li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
-<li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-<label style="padding-top: 10px; padding-bottom: 9px;">
-  <input type="radio" style="position: relative;top: 29px; left: -6px;" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
-  <span style="position: relative;top: 22px; left: -25px; ">
-    {{!$index == 0 ? 'a' : $index == 1 ? 'b' : $index == 2 ? 'c' : $index == 3 ? 'd' : 'e'}}
-    </span>
-  <label style="padding-left: 5%;" for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
-</li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
-<li style="border-bottom:unset!important">
-<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(\..*)\./g, '$1').replace(/(\--*)\-/g, '$1');" >
-</li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
-<li style="border-bottom:unset!important">
-<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
-</li>
-</ul>
-<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
-<center>
-<table>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
-</tr>
-<tr>
-<td></td>
-<td><button class="btn" ng-click="numeric_keypad_add('-')">-</button></td>
-<td></td>
-</tr>
-</table>
-</center>
-</div>
-</div>
-<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname'] || show_single_question['pid']" >
-<div class="NwQs_FormatLeftPart" ng-if="show_single_question['que'][viewLangInt]['fname']">
-<h5><b><u ng-bind="vernacularStaticTextContent['comprehension']"></u></b></h5>
-<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="50%">
-<p ng-bind="vernacularStaticTextContent['browser_not_support_1']"></p>
-</iframe>
-</div>
-<div class="NwQs_FormatLeftPart" ng-if="show_single_question['pid']">
-<h5><b><u ng-bind="vernacularStaticTextContent['comprehension']"></u></b></h5>
-<p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
-</div>
-<div class="NwQs_FormatLeftRight">
-<h5 class=""><b><u ng-bind="vernacularStaticTextContent['question']"></u></b></h5>
-<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
-<li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-  <label style="padding-top: 10px; padding-bottom: 9px;">
-    <input type="radio" style="position: relative;top: 29px; left: -6px;" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
-    <span style="position: relative;top: 22px; left: -25px; ">
-      {{!$index == 0 ? 'a' : $index == 1 ? 'b' : $index == 2 ? 'c' : $index == 3 ? 'd' : 'e'}}
-      </span>
-    <label style="padding-left: 5%;" for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
-  </label>
-</li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-<label style="padding-top: 10px; padding-bottom: 9px;">
-  <input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
-  <label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
-</li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
-<li style="border-bottom:unset!important">
-<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
-</li>
-</ul>
-<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
-<li style="border-bottom:unset!important">
-<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
-</li>
-</ul>
-<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
-<center>
-<table>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
-</tr>
-<tr>
-<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
-<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
-</tr>
-<tr>
-<td></td>
-<td><button class="btn" ng-click="numeric_keypad_add('-')">-</button></td>
-<td></td>
-</tr>
-</table>
-</center>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-
-<div class="container-fluid" ng-show="insideInstruction">
-<div class="row">
-<div class="col-sm-12 col-md-12 NwQs_show_Ques">
-<div class="NwQs_Content_Open">
-<div class="scrollIns_Section_first" ng-show="instructionPage == 1">
-<div>
-  <ol class="ts_inst_list">
-    <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
-    </ol>
-    <ul class="ts_inst_quest_instrcn">
-    <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]">
-        
-        <span 
-        ng-style="$index==0 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} : 
-                $index==1 ? {'background-color':'#f7ecee','border': '1px solid #FF7575','border-radius': '4px'} :
-                $index==2 ? {'background-color':'#FFF8DF','border': '1px solid #FDC500','border-radius': '4px'} : 
-                $index==3 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} :
-                {'background-color':'#F3F3F3','border': '1px solid #C9C9C9','border-radius': '4px'}" class="iid"></span>
-    
-        <span ng-bind="list2"></span>
-    
-    </li>
-    </ul>
-
-</div>
-</div>  
-<div class="scrollIns_Section_Second" ng-show="instructionPage == 2">
-<div class="Second_pgInstruction">
-<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLang]"></p>
-<table class="table table-bordered ts_inst_marks_table">
-<thead>
-<tr>
-<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLang]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
-</tr>
-</thead>
-<tbody>
-<tr ng-repeat="sec in sections">
-<td ng-bind="$index+1"></td>
-<td ng-bind="sec['sec_name'][viewLangInt]"></td>
-<td ng-bind="sec['sec_questions'].length"></td>
-<td ng-bind="sec.sec_set.max_marks"></td>
-<td>
-<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
-<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
-<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
-</li>
-</td>
-<td>
-<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
-<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
-<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
-</li>
-</td>
-<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
-<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
-</tr>
-</tbody>
-</table>
-<ol class="ts_inst_list">
-<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-<li class="default_lang_text" ng-if="specialHost">
-{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
-<ul>
-<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
-</ul>
-</li>
-</ol>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="NwQs_stickyDiv" id="NwQs_footer" ng-show="!insideInstruction" style="left: 300px;">
-<div class="row">
-<div class="stickyDiv_left" style="position: relative; left: 2%;">
-<button type="button" style="width: 286px; font-size: 20px;font-weight: 500;" class="btn markButtons" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Mark for Review and Next</button>
-<button type="button" style="width: 190px; font-size: 20px;font-weight: 500; border: 1px solid #9E9E9E;color: #9E9E9E;" class="btn markButtons" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
-</div>
-<div class="stickyDiv_right" style="padding-right: 3%;">
-<button type="button" style="font-family: inter; font-size: 20px;font-weight: 500;" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Save and Next</button>
-</div>
-</div>
-</div>
-<div class="NwQs_stickyDiv" style="left: 300px;" ng-show="insideInstruction">
-<div class="row">
-<div class="stickyDiv_left">
-<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
-<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>
-</div>
-<div class="stickyDiv_right">
-<button type="button" class="btn NwQs_ResponseBtn" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['change_inst_page'][5]"></button>
-</div>
-</div>
-</div>
-
-<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
-<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
-<div class="modal-dialog marginConf">
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" ng-click="showReport=false;commentBox='';reportOn=false;">&times;</button>
-</div>
-<div class="modal-body">
-<div class="Ts_report_blog">
-<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
-<div class="ts_select_reprt">
-<select class="Select_report" ng-model="reportType" required="required">
-<option></option>
-<option value="1" ng-bind="vernacularStaticTextContent['report_blog'][0]"></option>
-<option value="2" ng-bind="vernacularStaticTextContent['report_blog'][1]"></option>
-<option value="3" ng-bind="vernacularStaticTextContent['report_blog'][2]"></option>
-<option value="4" ng-bind="vernacularStaticTextContent['report_blog'][3]"></option>
-<option value="5" ng-bind="vernacularStaticTextContent['report_blog'][4]"></option>
-<option value="6" ng-bind="vernacularStaticTextContent['report_blog'][5]"></option>
-<option value="7" ng-bind="vernacularStaticTextContent['report_blog'][6]"></option>
-</select>
-</div>
-<div class="form-group Ts_report_input">
-<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
-</div>
-<div class="report_submit">
-<b ng-if="reportOn">
-<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i><span ng-bind="vernacularStaticTextContent['report_status']"></span></span>
-<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle"></i> <span ng-bind="errorMSG"></span></span>
-</b>
-<button type="submit" ng-disabled="onGoingReport" ng-bind="vernacularStaticTextContent['submit_report']"></button>
-</div>
-</form>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-
-<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="onSubmitTestConf" style="display: block;">
-<div class="modal-dialog marginConf">
-<div class="modal-content" style="width: 381px;height: 131px;">
-<div class="modal-body" style="padding: 0 !important;">
-<div class="Ts_report_blog">
-<form method="post" ng-submit="checkOnSubmitTestConf(1)">
-<div class="form-group Ts_report_input">
-<center>
-<h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1"><span ng-bind="vernacularStaticTextContent['section_text'][0]"></span> <span ng-bind="sections.length - currentSecIndex - 1"></span> <span ng-bind="vernacularStaticTextContent['section_text'][1]"></span><span ng-if="sections.length - currentSecIndex - 1 > 1">s</span> <span ng-bind="vernacularStaticTextContent['section_text'][2]"></span></h4>
-<h3 style="font-size: 20px; color: #212121;" ng-bind="vernacularStaticTextContent['section_text'][3]"></h3>
-</center>
-</div>
-<div class="report_submit testConf">
-
-<button class="no_conf" style="width: 70px;border-radius: 8px;background-color: #FFDCDC;color: #FF0000;border: none; font-size: 20px; font-weight: 500;" type="button" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
-<button class="yes_conf yes" style="width: 70px;border-radius: 8px;background-color: #F3F9FF;color: #0070FF;border: none; font-size: 20px; font-weight: 500;" type="submit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
-
-</div>
-</form>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
-<div class="ques_reviewModal" ng-if="testSubmitted">
-<div class="ques_review_modal-content" style="width: 651px;height: 453px;">
-<div class="ques_review_modal-header">
-<h3 style="font-size: 18px; font-weight: 500;" ng-bind="vernacularStaticTextContent['section_text'][6]"></h3>
-<p style="font-size: 16px; color: #666666; width: 522px;" ng-bind="vernacularStaticTextContent['section_text'][7]">
-</p>
-</div>
-<div class="ques_review_modal-body">
-<table class="table ques_review_tabel">
-<tbody>
-<tr>
-<th style="font-size: 16px; color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][0]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.total"></span></td>
-</tr>
-<tr>
-<th style="font-size: 16px; color: #212121; float: right;width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][1]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.attempted"></span></td>
-</tr>
-<tr>
-<th style="font-size: 16px;color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][2]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.not_attempted"></span></td>
-</tr>
-<tr>
-<th style="font-size: 16px;color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][3]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.solve_later"></span></td>
-</tr>
-<tr>
-<th style="font-size: 16px; color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][4]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.solve_later_answered"></span></td>
-</tr>
-<tr>
-<th style="font-size: 16px; color: #212121;float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][5]"></th>
-<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.not_visited"></span></td>
-</tr>
-</tbody>
-</table>
-<button class="btn center-block review_proceed" ng-click="proceedToMyTest()" ng-bind="vernacularStaticTextContent['ques_review'][6]"></button>
-</div>
-</div>
-</div>
-</div>
-<div class="modal warning_div_content" ng-show="cheatingAlertStatus && s == 0">
-<div class="modal-dialog">
-<div class="modal-content">
-<div class="modal-body">
-<h1 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i><span ng-bind="vernacularStaticTextContent['cheating_alert'][0]"></span></h1>
-<center>
-<svg ng-if="showWarningTimer && warning_timer != 0"><circle r="18" cx="20" cy="20"></circle></svg>
-<span ng-if="showWarningTimer && warning_timer != 0" ng-bind="warning_timer"></span>
-<h3 ng-if="consoleOpenStatus" ng-bind="vernacularStaticTextContent['cheating_alert'][1]"></h3>
-<h3 ng-if="exitFullScreen" ng-bind="vernacularStaticTextContent['cheating_alert'][2]"></h3>
-<h3 ng-if="hideFocus" ng-bind="vernacularStaticTextContent['cheating_alert'][3]">.</h3>
-<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)" ng-bind="vernacularStaticTextContent['cheating_alert'][4]"></button>
-</center>
-</div>
-</div>
-</div>
-</div>
-</div>
-
-<div class="SectionSecond" ng-if="test_status == 0">
-<div class="NwIns_div">
-<div class="NwIns_leftPart" style="position: relative;left: 300px;">
-<div class="NwQs_ExamTopic NwQs_instHeading" style="height: 55px;">
-<div class="NwQs_ExamNameTab">
-<h4 ng-bind="vernacularStaticTextContent['instruction']" style="font-size: 20px;"></h4>
-</div>
-</div>
-<div class="NwIns_scroll_Section">
-<div class="NwQs_ExamTopic NwIns_genIns">
-<div class="NwQs_ExamNameTab">
-<p><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]" style="font-size: 20px; text-decoration: none;"></ins></p>
-</div>
-<div class="NwQs_langS NwQs_langSelectOption">
-<div class="form-group NwQsSelect_Lang">
-<label for="sel1" style="color: #9E9E9E;">Language</label>
-<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
-<option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
-<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
-</select>
-</div>
-</div>
-</div>
-<div class="scrollIns_Section_first" ng-if="ins_step == 0">
-<div>
-<ol class="ts_inst_list">
-<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
-</ol>
-<ul class="ts_inst_quest_instrcn">
-<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]">
-    
-    <span 
-    ng-style="$index==0 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} : 
-            $index==1 ? {'background-color':'#f7ecee','border': '1px solid #FF7575','border-radius': '4px'} :
-            $index==2 ? {'background-color':'#FFF8DF','border': '1px solid #FDC500','border-radius': '4px'} : 
-            $index==3 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} :
-            {'background-color':'#F3F3F3','border': '1px solid #C9C9C9','border-radius': '4px'}" class="iid"></span>
-
-    <span ng-bind="list2"></span>
-
-</li>
-</ul>
-</div>
-</div>
-<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
-<div class="Second_pgInstruction" id="scrollTableDiv" style="width: 80%;">
-<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
-<table class="table table-bordered ts_inst_marks_table">
-<thead>
-<tr>
-<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
-</tr>
-</thead>
-<tbody>
-<tr ng-repeat="sec in sections">
-<td ng-bind="$index+1"></td>
-<td ng-bind="sec['sec_name'][viewLangInt]"></td>
-<td ng-bind="sec['sec_questions'].length"></td>
-<td ng-bind="sec.sec_set.max_marks"></td>
-<td>
-<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
-<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
-<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
-</li>
-</td>
-<td>
-<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
-<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
-<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
-</li>
-</td>
-<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
-<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
-</tr>
-</tbody>
-</table>
-<div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
-<table>
-<tr>
-<td><b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']"></span>{{!test_data['mx_non_comp']}}<span ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
-<td>
-<div class="checkbox" ng-repeat="item in optionalCats">
-<label>
-<input type="checkbox" name="mycheckbox" ng-model= "item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked'/> {{!item.name[defaultLangINT]}}
-</label>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<ol class="ts_inst_list">
-<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-<li class="default_lang_text" ng-if="specialHost">
-{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
-<ul>
-<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
-</ul>
-</li>
-<li ng-if="custom_features.show_custom_instruction">
-{{!all_lang_instructions.page_2.custom_instructions[viewLangINS]}}
-</li>
-</ol>
-</div>
-<div class="NwIns_startExam" style="position: relative; top: 7px; width: auto; ">
-<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp;
-<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
-<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
-</select>
-</div>
-<p class="default_lang_text" ng-bind="all_lang_instructions.note.note_1[viewLangINS]"></p>
-<label class="ts_inst_cnfrm_text">
-<span ng-bind="all_lang_instructions.note.note_2[viewLangINS]"></span>
-<input type="checkbox" ng-model="terms_condition">
-<span class="cnfrm_text_checkmark"></span>
-</label>
-</div>
-</div>
-</div>
-<div class="NwQs_stickyDiv NwIns_stickyDiv">
-<div class="row">
-<div class="stickyDiv_left">
-<button ng-if="ins_step == 1"
- style="background-color: #FFFFFF;color: #9E9E9E;border: 1px solid #9E9E9E;margin-left: 4%;"
- ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><span ng-bind="vernacularStaticTextContent['instructions'][0]"></span></button>
-</div>
-<div class="stickyDiv_right" style="padding-right: 24px;padding-top: 15px; padding-bottom: 15px;">
-<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')" ng-bind="vernacularStaticTextContent['instructions'][1]"></button>
-<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="/static/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" /></button>
-<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" style="opacity: 1;" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="/static/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" /></button>
-</div>
-</div>
-</div>
-</div>
-<div class="NwIns_RightPart sidenav">
-<div class="ques_user_image">
-<img ng-src="{{!user_data.profile_image}}" class="img-responsive ins_image" style="display: inline-block;" alt="userimage">
-<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name" style="display: inline-block;"></p>
-</div>
-</div>
-</div>
-</div>
-
-<div id="loadCalc" style="position: fixed; z-index: 9999999; padding-top: 1%; top: 121px; left: 747px; display: none;">
-<div id="keyPad" class="calc_container">
-<div id="helptopDiv">
-<span id="scientificText" style="display:none"><b ng-bind="vernacularStaticTextContent['scientific']"></b> <b ng-bind="vernacularStaticTextContent['calc']"></b></span>
-<span id="normalText" style="display:none"><b ng-bind="vernacularStaticTextContent['normal']"></b> <b ng-bind="vernacularStaticTextContent['calc']"></b></span>
-<div class="help_back" id="keyPad_Help" href="#nogo"></div>
-<div class="help_back" id="keyPad_Helpback" href="#nogo" style="display:none;"></div>
-</div>
-<div id="closeButton" class="calc_close"></div>
-<div id="mainContentArea">
-<input type="text" id="keyPad_UserInput1" class="keyPad_TextBox1" readonly="readonly" onfocus="this.value = this.value;" />
-<div class="text_container">
-<input type="text" id="keyPad_UserInput" class="keyPad_TextBox" maxlength="30" readonly="readonly" />
-<span id="memory" class="memoryhide" style="height:22px;"><font size="2">M</font></span>
-</div>
-<div class="clear"></div>
-<div class="left_sec">
-<div class="calc_row clear">
-<a id="keyPad_btnMod" class="keyPad_btnBinaryOp" >mod</a>
-<div class="degree_radian">
-<input type="radio" name="degree_or_radian" value="deg" checked="checked">Deg</input>
-<input type="radio" name="degree_or_radian" value="rad">Rad</input>
-</div>
-<a id="keyPad_btnPi" class="keyPad_btnConst" style="visibility:hidden;">&#960;</a>
-<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
-<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
-<a id="keyPad_MC" class="keyPad_btnMemoryOp">MC</a>
-<a id="keyPad_MR" class="keyPad_btnMemoryOp">MR</a>
-<a id="keyPad_MS" class="keyPad_btnMemoryOp">MS</a>
-<a id="keyPad_M+" class="keyPad_btnMemoryOp">M+</a>
-<a id="keyPad_M-" class="keyPad_btnMemoryOp">M-</a>
-</div>
-<div class="calc_row clear">
-<a id="keyPad_btnSinH" class="keyPad_btnUnaryOp min">sinh</a>
-<a id="keyPad_btnCosinH" class="keyPad_btnUnaryOp min">cosh</a>
-<a id="keyPad_btnTgH" class="keyPad_btnUnaryOp min">tanh</a>
-<a id="keyPad_EXP" class="keyPad_btnBinaryOp">Exp</a>
-<a id="keyPad_btnOpen" class="keyPad_btnBinaryOp ">(</a>
-<a id="keyPad_btnClose" class="keyPad_btnBinaryOp ">)</a>
-<span>
-<a id="keyPad_btnBack" class="keyPad_btnCommand calc_arrows">
-<div style="position: relative; top: -3px">&#8592;</div>
-</a>
-<a id="keyPad_btnAllClr" class="keyPad_btnCommand">C</a>
-<a id="keyPad_btnInverseSign" class="keyPad_btnUnaryOp">+/-</a>
-<a id="keyPad_btnSquareRoot" class="keyPad_btnUnaryOp">
-<div style="position: relative; top: 1px">&#8730;</div>
-</a>
-</span>
-</div>
-<div class="calc_row clear" style="margin-top: 5px;">
-<a id="keyPad_btnAsinH" class="keyPad_btnUnaryOp min "><span class='baseele'>sinh</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnAcosH" class="keyPad_btnUnaryOp min "><span class='baseele'>cosh</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnAtanH" class="keyPad_btnUnaryOp min "><span class='baseele'>tanh</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnLogBase2" class="keyPad_btnUnaryOp"><span class='baseele'>log</span><span class='subscript'>2</span><span class='baseele'>x</span></a>
-<a id="keyPad_btnLn" class="keyPad_btnUnaryOp">ln</a>
-<a id="keyPad_btnLg" class="keyPad_btnUnaryOp">log</a>
-<a id="keyPad_btn7" class="keyPad_btnNumeric">7</a>
-<a id="keyPad_btn8" class="keyPad_btnNumeric">8</a>
-<a id="keyPad_btn9" class="keyPad_btnNumeric ">9</a>
-<a id="keyPad_btnDiv" class="keyPad_btnBinaryOp">/</a>
-<a id="keyPad_%" class="keyPad_btnBinaryOp">%</a>
-</div>
-<div class="calc_row clear">
-<a id="keyPad_btnPi" class="keyPad_btnConst">&#960;</a>
-<a id="keyPad_btnE" class="keyPad_btnConst">e</a>
-<a id="keyPad_btnFact" class="keyPad_btnUnaryOp">n!</a>
-<a id="keyPad_btnYlogX" class="keyPad_btnBinaryOp "><span class='baseele'>log</span><span class='subscript'>y</span><span class='baseele'>x</span></a>
-<a id="keyPad_btnExp" class="keyPad_btnUnaryOp"><span class='baseele'>e</span><span class='superscript'>x</span></a>
-<a id="keyPad_btn10X" class="keyPad_btnUnaryOp"><span class='baseele'>10</span><span class='superscript'>x</span></a>
-<a id="keyPad_btn4" class="keyPad_btnNumeric">4</a>
-<a id="keyPad_btn5" class="keyPad_btnNumeric">5</a>
-<a id="keyPad_btn6" class="keyPad_btnNumeric ">6</a>
-<a id="keyPad_btnMult" class="keyPad_btnBinaryOp"><div style="position: relative; top: 3px; font-size: 20px">*</div></a>
-<a id="keyPad_btnInverse" class="keyPad_btnUnaryOp"><span class='baseele'>1/x</span></a>
-</div>
-<div class="calc_row clear">
-<a id="keyPad_btnSin" class="keyPad_btnUnaryOp min ">sin</a>
-<a id="keyPad_btnCosin" class="keyPad_btnUnaryOp min">cos</a>
-<a id="keyPad_btnTg" class="keyPad_btnUnaryOp min">tan</a>
-<a id="keyPad_btnYpowX" class="keyPad_btnBinaryOp"><span class='baseele'>x</span><span class='superscript'>y</span></a>
-<a id="keyPad_btnCube" class="keyPad_btnUnaryOp"><span class='baseele'>x</span><span class='superscript'>3</span></a>
-<a id="keyPad_btnSquare" class="keyPad_btnUnaryOp"><span class='baseele'>x</span><span class='superscript'>2</span></a>
-<a id="keyPad_btn1" class="keyPad_btnNumeric">1</a>
-<a id="keyPad_btn2" class="keyPad_btnNumeric">2</a>
-<a id="keyPad_btn3" class="keyPad_btnNumeric">3</a>
-<a id="keyPad_btnMinus" class="keyPad_btnBinaryOp"><div style="position: relative; top: -1px; font-size: 20px">-</div></a>
-</div>
-<div class="calc_row clear">
-<a id="keyPad_btnAsin" class="keyPad_btnUnaryOp min"><span class='baseele'>sin</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnAcos" class="keyPad_btnUnaryOp min"><span class='baseele'>cos</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnAtan" class="keyPad_btnUnaryOp min"><span class='baseele'>tan</span><span class='superscript'>-1</span></a>
-<a id="keyPad_btnYrootX" class="keyPad_btnBinaryOp"><span class='superscript' style='top: -8px;'>y</span><span class='baseele' style='font-size: 1.2em; margin: -6px 0 0 -9px;'>&#8730;x</span></a>
-<a id="keyPad_btnCubeRoot" class="keyPad_btnUnaryOp"><font size="3">&#8731; </font></a>
-<a id="keyPad_btnAbs" class="keyPad_btnUnaryOp"><span class='baseele'>|x|</span></a>
-<a id="keyPad_btn0" class="keyPad_btnNumeric">0</a>
-<a id="keyPad_btnDot" class="keyPad_btnNumeric ">.</a>
-<a id="keyPad_btnPlus" class="keyPad_btnBinaryOp">+</a>
-<a id="keyPad_btnEnter" class="keyPad_btnCommand "><div style="margin-bottom: 2px;">=</div></a>
-</div>
-</div>
-<div id="helpContent" style="display:none;">
-<span id="English" style="display: none;">
-<h3 style="text-align: center;">
-<strong ng-bind="vernacularStaticTextContent['calc_instruction'][0]"></strong>
-</h3>
-<span ng-bind="vernacularStaticTextContent['calc_instruction'][1]"></span><br>
-<span ng-bind="vernacularStaticTextContent['calc_instruction'][2]"></span><br> <br>
-<h3 style="text-decoration: underline; color: green" ng-bind="vernacularStaticTextContent['calc_instruction'][3]"></h3>
-<ul>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][4]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][5]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][6]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][7]"></li>
-<strong><span ng-bind="vernacularStaticTextContent['calc_instruction'][8]"></span><br>
-<span ng-bind="vernacularStaticTextContent['calc_instruction'][9]"></span><br>
-<span ng-bind="vernacularStaticTextContent['calc_instruction'][10]"></span>
-</strong>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][11]"></li>
-<strong ng-bind="vernacularStaticTextContent['calc_instruction'][12]"></strong>
-</ul>
-<h3>
-<span style="text-decoration: underline; color: red" ng-bind="vernacularStaticTextContent['calc_instruction'][13]"></span>
-</h3>
-<ul>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][14]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][15]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_instruction'][16]"></li>
-</ul>
-<h3>
-<span style="text-decoration: underline;" ng-bind="vernacularStaticTextContent['calc_limitations'][0]"></span>
-</h3>
-<ul>
-<li ng-bind="vernacularStaticTextContent['calc_limitations'][1]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_limitations'][2]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_limitations'][3]"></li>
-<li ng-bind="vernacularStaticTextContent['calc_limitations'][4]"></li>
-<br>
-<strong ng-bind="vernacularStaticTextContent['calc_limitations'][5]"></strong>
-<br>
-<li ng-bind="vernacularStaticTextContent['calc_limitations'][6]"></li>
-</ul>
-<br> <br>
-</span>
-</div>
-<div class="clear"></div>
-</div>
-</div>
-</div>
-
-
-<div class="modal fade" id="submitTestProgressModal" role="dialog" data-backdrop="static">
-<div class="modal-dialog modal-sm">
-<div class="modal-content">
-<div class="modal-body text-center">
-<div class="progress">
-<div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%"></div>
-</div>
-<p ng-bind="vernacularStaticTextContent['submit_test']"></p>
-</div>
-</div>
-</div>
-</div>
-
-
-<style>input[type="radio"] {
-    width: 22px;
-    height: 22px;
-    border-radius: 15px;
-    /* border: 1px solid ; */
-    background-color: #F3F3F3;
-    -webkit-appearance: none; /*to disable the default appearance of radio button*/
-    -moz-appearance: none;
-  }
-  
-  input[type="radio"]:focus { /*no need, if you don't disable default appearance*/
-    outline: none; /*to remove the square border on focus*/
-  }
-  
-  input[type="radio"]:checked { /*no need, if you don't disable default appearance*/
-    background-color: #d2e6fa;
-  }
-  
-  input[type="radio"]:checked ~ span:first-of-type {
-    color: #0077FF;
-
-  }
-  
-  label span:first-of-type {
-    position: relative;
-    left: 0px;
-    top: -7px;
-    font-size: 15px;
-  }
-  
-  label span {
-    position: relative;
-    top: -12px;
-  }</style>
-
-
-<div id="wl_client_name" hidden>{{ r_data['name_brand'] }}</div>
-<script src="/static/cdi_iprep/js/select2.full.min.js?v=cd78b47f8f1999fb4d258515099231d0"></script>
-<script type="text/javascript">
-function closeNav() {
-if (document.getElementById("mySidenav").style.width != '0px') {
-$("#main").animate({'margin-right':'0px'}, {queue: false });
-document.getElementById("mySidenav").style.width = "0";
-document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/cdi_iprep/images/closeNav.svg')";
-document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
-document.getElementsByClassName("quest_profile_ans")[0].style.display="none";
-document.getElementsByClassName("ques_sumbit_input")[0].style.display="none";
-$(".NwQs_stickyDiv").animate({width:'100%'});
-}
-else {
-$("#main").animate({'margin-right':'300px'}, {queue: false });
-document.getElementById("mySidenav").style.width = "300px";
-document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/cdi_iprep/images/openNav.svg')";
-document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
-document.getElementsByClassName("quest_profile_ans")[0].style.display="block";
-document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
-$(".NwQs_stickyDiv").animate({width:'-=300px'}, {queue: false });
-}
-}
-jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
-jQuery(document).ready(function($){
-$("#optional_sec_error_id").show();
-$(".left-NwQs_paddle").click (function(){
-var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
-$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
-});
-$(".right-NwQs_paddle").click (function(){
-var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
-$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
-});
-$(".NwQs_ExamName_scroll").scroll(function(){
-var element = $(".NwQs_ExamName_scroll");
-if(element.scrollLeft() > 0) {
-$(".left-NwQs_paddle").show();
-}
-else {
-$(".left-NwQs_paddle").hide();
-}
-if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
-$(".right-NwQs_paddle").show();
-}
-else {
-$(".right-NwQs_paddle").hide();
-}
-});
-// Calculator
-$(".calculator-icon").click(function() {
-$('#loadCalc').toggle();
-});
-$('#closeButton').click(function(){
-$('#loadCalc').hide();
-$('#keyPad_UserInput').val(0);
-$('#keyPad_UserInput1').val('');
-});
-$("#loadCalc").draggable({
-handle: "#helptopDiv"
-});
-$('#scientificText').show();
-$('#closeButton').click(function(){
-$('#loadCalc').hide();
-});
-$('#keyPad_Help').on('click',function(){
-$(this).hide();
-$('#keyPad_Helpback').show();
-$('.text_container').hide();
-$('.left_sec').hide();
-$('#keyPad_UserInput1').hide();
-$('#helpContent').show();
-$('#English').show();
-});
-$('#keyPad_Helpback').on('click',function(){
-$(this).hide();
-$('#keyPad_Help').show();
-$('.text_container').show();
-$('.left_sec').show();
-$('#keyPad_UserInput1').show();
-$('#helpContent').hide();
-$('#English').hide();
-$('#Japanese').hide();
-});
-});
-setInterval(function() {
-if (Object.keys(MathJax).length > 0) {
-MathJax.typesetPromise();
-}
-}, 500);
-</script>
-</body>
-
-<script>
-if(location.host === 'cevtest.com') {
-$('.SectionFirst').css('background-color', 'lightblue');
-}
-</script>
-
+			.right_space_margin {
+				margin-right: 0.5rem;
+			}
+		</style>
+	</head>
+	<body>
+		<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" ng-click="close_error()">&times;</button>
+					</div>
+					<div class="modal-body">
+						<p class="text-danger" ng-show="test_submit_error" ng-bind="test_submit_error"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-show="optional_sec_error" id="optional_sec_error_id">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
+					</div>
+					<div class="modal-body">
+						<p class="text-danger text-center" ng-bind="vernacularStaticTextContent['para_text_1']"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer">
+			<div class="NwQs_ExamNameTab" style="width:40%;">
+				<a class="NwQs_logo_image" href="#">
+					<img src="/static/cdi_iprep/images/logo.svg" class="img-responsive" alt="logo">
+				</a>
+				<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
+			</div>
+			<p ng-if="(test_status != 0 && display_time)" class="NwQs_marking_time">
+				<span ng-if="(!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode)" ng-bind="vernacularStaticTextContent['feature_text'][0]"></span>
+				<span ng-if="(!test_data.sec_parent_details.length && test_data.sec_timing && !test_mode)" ng-bind="vernacularStaticTextContent['feature_text'][1]"></span>
+				<span ng-if="(test_data.sec_parent_details.length)" ng-bind="vernacularStaticTextContent['feature_text'][14]"></span>
+				<span ng-bind="display_time"></span>
+			</p>
+			<div class="NwQs_langS" ng-show="test_status != 0">
+				<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
+				<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn">
+					<span ng-if="!isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span>
+					<span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span>
+				</a>
+			</div>
+		</div>
+		<div class="SectionFirst" ng-show="test_status != 0">
+			<div id="mySidenav" class="sidenav">
+				<a href="javascript:void(0)" class="mobQS_closebtn" onclick="closeNav()"></a>
+				<div class="quest_profile_ans">
+					<div class="row user_detail">
+						<div class="ques_user_image">
+							<img ng-src="{{!user_data.profile_image}}" class="img-responsive" alt="userimage">
+							<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
+						</div>
+						<ul class="ques_ans_details">
+							<li>
+								<span class="green" ng-bind="user_input_arr[currentSecIndex].counterN.counterAT"></span>{{!vernacularStaticTextContent['ques_ans_details'][0]}}
+								</span>
+							</li>
+							<li>
+								<span class="yellow" ng-bind="user_input_arr[currentSecIndex].counterN.counterSL"></span>{{!vernacularStaticTextContent['ques_ans_details'][1]}}
+								</span>
+							</li>
+							<li>
+								<span class="" ng-bind="user_input_arr[currentSecIndex].counterN.counterNV"></span>{{!vernacularStaticTextContent['ques_ans_details'][2]}}
+								</span>
+							</li>
+							<li>
+								<span class="red" ng-bind="user_input_arr[currentSecIndex].counterN.counterNA"></span>{{!vernacularStaticTextContent['ques_ans_details'][3]}}
+								</span>
+							</li>
+							<li style="width:100%;">
+								<span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterSLA"></span>{{!vernacularStaticTextContent['ques_ans_details'][4]}}
+								</span>
+							</li>
+						</ul>
+					</div>
+					<div class="section_name_class">
+						<b class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][5]"></b>
+						<span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
+					</div>
+					<div class="quest_nobs_details">
+						<ul class="question_nob_list">
+							<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
+						</ul>
+						
+						<div class="NwQs_report_submit">
+							<div class="question_NextBtn">
+								
+								<button ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
+							</div>
+							<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="main">
+				<div class="NwQs_ExamTopic" ng-if="sec_parent_details.length">
+					<div class="NwQs_ExamNameTab">
+						<span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][13]"></span>
+						<div class="NwQs_ExamName_scroll">
+							<button class="NwQs_Exname" title="{{!parent['sec_name'][viewLangInt]}}" ng-init="parent_count=0" ng-repeat="parent in sec_parent_details track by $index" ng-click="show_subsection(parent_count + $index)" ng-class="(show_current_parent_index === (parent_count + $index)) ? 'active':''" ng-disabled="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)">
+								<i ng-if="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)" class="fa fa-lock"></i>
+								<span ng-bind="parent['sec_name'][viewLangInt]"></span>
+							</button>
+						</div>
+						<div class="NwQs_paddles">
+							<div class="btn_NwQs_paddle_box left-NwQs_paddle">
+								<button class="NwQs_paddle">
+									<i class="fa fa-angle-left" aria-hidden="true"></i>
+								</button>
+							</div>
+							<div class="btn_NwQs_paddle_box right-NwQs_paddle">
+								<button class="NwQs_paddle">
+									<i class="fa fa-angle-right" aria-hidden="true"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="NwQs_ExamTopic">
+					<div class="NwQs_ExamNameTab">
+						<span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
+						<div class="NwQs_ExamName_scroll">
+							<div ng-repeat="sec in sections track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
+								<button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
+									<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id || test_data.sec_timing" class="fa fa-lock"></i>
+									<span ng-bind="sec['sec_name'][viewLangInt]"></span>
+								</button>
+							</div>
+						</div>
+						<div class="NwQs_paddles">
+							<div class="btn_NwQs_paddle_box left-NwQs_paddle">
+								<button class="NwQs_paddle">
+									<i class="fa fa-angle-left" aria-hidden="true"></i>
+								</button>
+							</div>
+							<div class="btn_NwQs_paddle_box right-NwQs_paddle">
+								<button class="NwQs_paddle">
+									<i class="fa fa-angle-right" aria-hidden="true"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+					<div class="NwQs_langS NwQs_langSelectOption" ng-if="totalLang.length > 1">
+						<div class="form-group NwQsSelect_Lang">
+							<label for="sel1" ng-bind="vernacularStaticTextContent['feature_text'][8]"></label>
+							<select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width:35%;">
+								<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction">
+					<div class="NwQs_ExamNameTab">
+						<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
+							<li>
+								<h4>
+									<b>
+										<span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][9]"></span>
+										<span ng-bind="q_no_count"></span>: </b>
+								</h4>
+							</li>
+							
+						</ul>
+					</div>
+					<div class="NwQs_langS">
+						<p class="NwQs_marking">
+							<span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][10]"></span>
+							<span style="font-family:sans-serif;" ng-bind="questionTimer"></span>
+						</p>
+						<p class="NwQs_marking">
+							<span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][11]"></span>
+							<span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span>
+							<span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span>
+						</p>
+						
+						<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleReport()">
+							<span class="icon_nob_cirle">
+								<i class="fa fa-exclamation" aria-hidden="true"></i>
+							</span>
+							<span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span>
+						</div>
+					</div>
+				</div>
+				<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
+					<h4>
+						<b ng-bind="vernacularStaticTextContent['feature_text'][6]"></b>
+					</h4>
+				</div>
+				<div class="container-fluid" ng-show="!insideInstruction">
+					<div class="row">
+						<div class="col-sm-12 col-md-12 NwQs_show_Ques">
+							<div id="General_Physics" class="NwQs_Content_Open">
+								<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname'] && !show_single_question['pid']">
+									<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
+										<li ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+											<label style="padding-top: 10px; padding-bottom: 9px;">
+												<input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+												<label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+											</label>
+										</li>
+									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
+										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+											<label style="padding-top: 10px; padding-bottom: 9px;">
+												<input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+												<label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+											</label>
+										</li>
+									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
+										<li style="border-bottom:unset!important">
+											<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(\..*)\./g, '$1').replace(/(\--*)\-/g, '$1');">
+										</li>
+									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
+										<li style="border-bottom:unset!important">
+											<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])"></textarea>
+										</li>
+									</ul>
+									<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+										<center>
+											<table>
+												<tr>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(1)">1</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(2)">2</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(3)">3</button>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(4)">4</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(5)">5</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(6)">6</button>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(7)">7</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(8)">8</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(9)">9</button>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add('.')">.</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add(0)">0</button>
+													</td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add('b')">
+															<i class="fas fa-backspace"></i>
+														</button>
+													</td>
+												</tr>
+												<tr>
+													<td></td>
+													<td>
+														<button class="btn" ng-click="numeric_keypad_add('-')">-</button>
+													</td>
+													<td></td>
+												</tr>
+											</table>
+										</center>
+									</div>
+								</div>
+								<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname'] || show_single_question['pid']">
+									<div class="NwQs_FormatLeftPart" ng-if="show_single_question['que'][viewLangInt]['fname']">
+										<h5>
+											<b>
+												<u ng-bind="vernacularStaticTextContent['comprehension']"></u>
+											</b>
+										</h5>
+										<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
+											<p ng-bind="vernacularStaticTextContent['browser_not_support_1']"></p>
+										</iframe>
+									</div>
+									<div class="NwQs_FormatLeftPart" ng-if="show_single_question['pid']">
+										<h5>
+											<b>
+												<u ng-bind="vernacularStaticTextContent['comprehension']"></u>
+											</b>
+										</h5>
+										<p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
+									</div>
+									<div class="NwQs_FormatLeftRight">
+										<h5 class="">
+											<b>
+												<u ng-bind="vernacularStaticTextContent['question']"></u>
+											</b>
+										</h5>
+										<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
+										<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
+											<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+												<label style="padding-top: 10px; padding-bottom: 9px;">
+													<input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+													<label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+												</label>
+											</li>
+										</ul>
+										<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
+											<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+												<label style="padding-top: 10px; padding-bottom: 9px;">
+													<input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+													<label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+												</label>
+											</li>
+										</ul>
+										<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
+											<li style="border-bottom:unset!important">
+												<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+											</li>
+										</ul>
+										<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
+											<li style="border-bottom:unset!important">
+												<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])"></textarea>
+											</li>
+										</ul>
+										<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+											<center>
+												<table>
+													<tr>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(1)">1</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(2)">2</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(3)">3</button>
+														</td>
+													</tr>
+													<tr>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(4)">4</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(5)">5</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(6)">6</button>
+														</td>
+													</tr>
+													<tr>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(7)">7</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(8)">8</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(9)">9</button>
+														</td>
+													</tr>
+													<tr>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add('.')">.</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add(0)">0</button>
+														</td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add('b')">
+																<i class="fas fa-backspace"></i>
+															</button>
+														</td>
+													</tr>
+													<tr>
+														<td></td>
+														<td>
+															<button class="btn" ng-click="numeric_keypad_add('-')">-</button>
+														</td>
+														<td></td>
+													</tr>
+												</table>
+											</center>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				
+				<div class="container-fluid" ng-show="insideInstruction">
+					<div class="row">
+						<div class="col-sm-12 col-md-12 NwQs_show_Ques">
+							<div class="NwQs_Content_Open">
+								<div class="scrollIns_Section_first" ng-show="instructionPage == 1">
+									<div>
+										<ol class="ts_inst_list">
+											<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+										</ol>
+										<ul class="ts_inst_quest_instrcn">
+											<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLang]">
+												<span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span>
+												<span ng-bind="list2"></span>
+											</li>
+										</ul>
+									</div>
+								</div>
+								<div class="scrollIns_Section_Second" ng-show="instructionPage == 2">
+									<div class="Second_pgInstruction">
+										<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLang]"></p>
+										<table class="table table-bordered ts_inst_marks_table">
+											<thead>
+												<tr>
+													<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLang]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) ">
+													</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr ng-repeat="sec in sections">
+													<td ng-bind="$index+1"></td>
+													<td ng-bind="sec['sec_name'][viewLangInt]"></td>
+													<td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
+													<td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>
+													<td ng-bind="sec.sec_set.max_marks"></td>
+													<td>
+														<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
+														<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
+															<span ng-bind="x[2]"></span>
+															<br />
+															<span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
+														</li>
+													</td>
+													<td>
+														<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
+														<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
+															<span ng-bind="y[2]"></span>
+															<br />
+															<span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
+														</li>
+													</td>
+													<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
+													<td class="text-center" ng-if="optionalCats.length > 0">
+														<span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+										<ol class="ts_inst_list">
+											<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+											<li class="default_lang_text" ng-if="show_instructions_for_special_host">
+												{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
+												<ul>
+													<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
+												</ul>
+											</li>
+										</ol>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction">
+				<div class="row">
+					<div class="stickyDiv_left">
+						<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
+						<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
+					</div>
+					<div class="stickyDiv_right">
+						<button type="button" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
+					</div>
+				</div>
+			</div>
+			<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction">
+				<div class="row">
+					<div class="stickyDiv_left">
+						<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
+						<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>
+					</div>
+					<div class="stickyDiv_right">
+						<button type="button" class="btn NwQs_ResponseBtn" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['change_inst_page'][5]"></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+				<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel visible-lg-block" ng-show="showReport">
+					<div class="modal-dialog marginConf">
+						<div class="modal-content">
+							<div class="modal-header">
+								<button type="button" class="close" ng-click="toggleReport();commentBox='';reportOn=false;">&times;</button>
+							</div>
+							<div class="modal-body">
+								<div class="Ts_report_blog">
+									<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
+										<div class="ts_select_reprt">
+											<select class="Select_report" ng-model="reportType" required="required">
+												<option></option>
+												<option value="1" ng-bind="vernacularStaticTextContent['report_blog'][0]"></option>
+												<option value="2" ng-bind="vernacularStaticTextContent['report_blog'][1]"></option>
+												<option value="3" ng-bind="vernacularStaticTextContent['report_blog'][2]"></option>
+												<option value="4" ng-bind="vernacularStaticTextContent['report_blog'][3]"></option>
+												<option value="5" ng-bind="vernacularStaticTextContent['report_blog'][4]"></option>
+												<option value="6" ng-bind="vernacularStaticTextContent['report_blog'][5]"></option>
+												<option value="7" ng-bind="vernacularStaticTextContent['report_blog'][6]"></option>
+											</select>
+										</div>
+										<div class="form-group Ts_report_input">
+											<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+										</div>
+										<div class="test_report_submit">
+											<b ng-if="reportOn">
+												<span class="text-success" ng-if="reportStatus">
+													<i class="fa fa-check-circle"></i>
+													<span ng-bind="vernacularStaticTextContent['report_status']"></span>
+												</span>
+												<span class="text-danger" ng-if="!reportStatus">
+													<i class="fa fa-times-circle"></i>
+													<span ng-bind="errorMSG"></span>
+												</span>
+											</b>
+											<button type="submit" ng-disabled="onGoingReport" ng-bind="vernacularStaticTextContent['submit_report']"></button>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="onSubmitTestConf" style="display: block;">
+				<div class="modal-dialog marginConf">
+					<div class="modal-content">
+						<div class="modal-body">
+							<div class="Ts_report_blog">
+								<form method="post" ng-submit="checkOnSubmitTestConf(1)">
+									<div class="form-group Ts_report_input">
+										<center>
+											<h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1">
+												<span ng-bind="vernacularStaticTextContent['section_text'][0]"></span>
+												<span ng-bind="sections.length - currentSecIndex - 1"></span>
+												<span ng-bind="vernacularStaticTextContent['section_text'][1]"></span>
+												<span ng-if="sections.length - currentSecIndex - 1 > 1">s</span>
+												<span ng-bind="vernacularStaticTextContent['section_text'][2]"></span>
+											</h4>
+											<h3 ng-bind="vernacularStaticTextContent['section_text'][3]"></h3>
+										</center>
+									</div>
+									<div class="report_submit testConf">
+										<center>
+											<button class="yes_conf yes" type="submit" ng-disabled="onGoingTestSubmit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
+											<button class="no_conf" type="button" ng-disabled="onGoingTestSubmit" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
+										</center>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
+				<div class="ques_reviewModal" ng-if="testSubmitted">
+					<div class="ques_review_modal-content">
+						<div class="ques_review_modal-header">
+							<h3 ng-bind="vernacularStaticTextContent['section_text'][6]"></h3>
+							<p ng-bind="vernacularStaticTextContent['section_text'][7]"></p>
+						</div>
+						<div class="ques_review_modal-body">
+							<table class="table ques_review_tabel">
+								<tbody>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][0]"></th>
+										<td>
+											<span ng-bind="total_counter.total"></span>
+										</td>
+									</tr>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][1]"></th>
+										<td>
+											<span ng-bind="total_counter.attempted"></span>
+										</td>
+									</tr>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][2]"></th>
+										<td>
+											<span ng-bind="total_counter.not_attempted"></span>
+										</td>
+									</tr>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][3]"></th>
+										<td>
+											<span ng-bind="total_counter.solve_later"></span>
+										</td>
+									</tr>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][4]"></th>
+										<td>
+											<span ng-bind="total_counter.solve_later_answered"></span>
+										</td>
+									</tr>
+									<tr>
+										<th ng-bind="vernacularStaticTextContent['ques_review'][5]"></th>
+										<td>
+											<span ng-bind="total_counter.not_visited"></span>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<button class="btn center-block review_proceed" ng-click="proceedToMyTest()" ng-bind="vernacularStaticTextContent['ques_review'][6]"></button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal warning_div_content" ng-show="cheatingAlertStatus && s == 0">
+				<div class="modal-dialog">
+					<div class="modal-content">
+						<div class="modal-body">
+							<h1 class="text-center text-danger">
+								<i class="fa fa-exclamation-triangle"></i>
+								<span ng-bind="vernacularStaticTextContent['cheating_alert'][0]"></span>
+							</h1>
+							<center>
+								<svg ng-if="showWarningTimer && warning_timer != 0">
+									<circle r="18" cx="20" cy="20"></circle>
+								</svg>
+								<span ng-if="showWarningTimer && warning_timer != 0" ng-bind="warning_timer"></span>
+								<h3 ng-if="consoleOpenStatus" ng-bind="vernacularStaticTextContent['cheating_alert'][1]"></h3>
+								<h3 ng-if="exitFullScreen" ng-bind="vernacularStaticTextContent['cheating_alert'][2]"></h3>
+								<h3 ng-if="hideFocus" ng-bind="vernacularStaticTextContent['cheating_alert'][3]">.</h3>
+								<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)" ng-bind="vernacularStaticTextContent['cheating_alert'][4]"></button>
+							</center>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="SectionSecond" ng-if="test_status == 0">
+			<div class="NwIns_div">
+				<div class="NwIns_leftPart">
+					<div class="NwQs_ExamTopic NwQs_instHeading" ng-if="ins_step==0">
+						<div class="NwQs_ExamNameTab">
+							<h4 ng-bind="vernacularStaticTextContent['instruction']"></h4>
+						</div>
+					</div>
+					<div class="NwIns_scroll_Section">
+						<div class="NwQs_ExamTopic NwIns_genIns">
+							<div class="NwQs_ExamNameTab">
+								<p>
+									<ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins>
+								</p>
+							</div>
+							<div class="NwQs_langS NwQs_langSelectOption">
+								<div class="form-group NwQsSelect_Lang">
+									<label for="sel1" ng-bind="vernacularStaticTextContent['view_in'][0]"></label>
+									<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
+										<option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
+										<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
+										<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
+									</select>
+								</div>
+							</div>
+						</div>
+						<div class="scrollIns_Section_first" ng-if="ins_step == 0">
+							<div>
+								<ol class="ts_inst_list">
+									<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
+								</ol>
+								<ul class="ts_inst_quest_instrcn">
+									<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]">
+										<span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span>
+										<span ng-bind="list2"></span>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
+							<div class="Second_pgInstruction" id="scrollTableDiv">
+								<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
+								<table class="table table-bordered ts_inst_marks_table">
+									<thead>
+										<tr>
+											<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr ng-repeat="sec in sections">
+											<td ng-bind="$index+1"></td>
+											<td ng-bind="sec_parent_details[sec_id_to_parent_index_mapping[sec.sec_id]]['sec_name'][viewLangInt]" ng-if="sec_parent_details.length"></td>
+											<td ng-bind="sec['sec_name'][viewLangInt]"></td>
+											<td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
+											<td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>
+											<td ng-bind="sec.sec_set.max_marks"></td>
+											<td>
+												<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
+												<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
+													<span ng-bind="x[2]"></span>
+													<br />
+													<span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
+												</li>
+											</td>
+											<td>
+												<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
+												<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
+													<span ng-bind="y[2]"></span>
+													<br />
+													<span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
+												</li>
+											</td>
+											<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
+											<td class="text-center" ng-if="optionalCats.length > 0">
+												<span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+								<div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
+									<table>
+										<tr>
+											<td>
+												<b class="text-danger">
+													<span ng-bind="vernacularStaticTextContent['choose_max']"></span>{{!test_data['mx_non_comp']}}
+													<span class="left_space_margin" ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp; </b>
+											</td>
+											<td>
+												<div class="checkbox" ng-repeat="item in optionalCats">
+													<label>
+														<input type="checkbox" name="mycheckbox" ng-model="item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked' /> {{!item.name[defaultLangINT]}}
+													</label>
+												</div>
+											</td>
+										</tr>
+									</table>
+								</div>
+								<ol class="ts_inst_list">
+									<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+									<li class="default_lang_text" ng-if="show_instructions_for_special_host">
+										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
+										<ul>
+											<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
+										</ul>
+									</li>
+									<li ng-if="custom_features.show_custom_instruction">
+										{{!all_lang_instructions.page_2.custom_instructions[viewLangINS]}}
+									</li>
+								</ol>
+							</div>
+							<div class="NwIns_startExam">
+								<div class="NwIns_lg">
+									<span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span>
+									<span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span>
+									<span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span>
+									<span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp; <select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
+										<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+									</select>
+								</div>
+								<p class="default_lang_text" ng-bind="all_lang_instructions.note.note_1[viewLangINS]"></p>
+								<label class="ts_inst_cnfrm_text">
+									<span ng-bind="all_lang_instructions.note.note_2[viewLangINS]"></span>
+									<input type="checkbox" ng-model="terms_condition">
+									<span class="cnfrm_text_checkmark"></span>
+								</label>
+							</div>
+						</div>
+					</div>
+					<div class="NwQs_stickyDiv NwIns_stickyDiv">
+						<div class="row">
+							<div class="stickyDiv_left">
+								<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn">
+									<i class="fa fa-long-arrow-alt-left"></i>
+									<span ng-bind="vernacularStaticTextContent['instructions'][0]"></span>
+								</button>
+							</div>
+							<div class="stickyDiv_right">
+								<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')" ng-bind="vernacularStaticTextContent['instructions'][1]"></button>
+								<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]">
+									<img ng-if="ajaxLoading" src="/static/cdi_iprep/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" />
+								</button>
+								<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]">
+									<img ng-if="ajaxLoading" src="/static/cdi_iprep/images/gif/spinner.gif?v=37b57924e091db44d3a007333e166017" />
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="NwIns_RightPart sidenav">
+					<div class="ques_user_image">
+						<img ng-src="{{!user_data.profile_image}}" class="img-responsive ins_image" alt="userimage">
+						<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div id="loadCalc" style="position: fixed; z-index: 9999999; padding-top: 1%; top: 121px; left: 747px; display: none;">
+			<div id="keyPad" class="calc_container">
+				<div id="helptopDiv">
+					<span id="scientificText" style="display:none">
+						<b ng-bind="vernacularStaticTextContent['scientific']"></b>
+						<b ng-bind="vernacularStaticTextContent['calc']"></b>
+					</span>
+					<span id="normalText" style="display:none">
+						<b ng-bind="vernacularStaticTextContent['normal']"></b>
+						<b ng-bind="vernacularStaticTextContent['calc']"></b>
+					</span>
+					<div class="help_back" id="keyPad_Help" href="#nogo"></div>
+					<div class="help_back" id="keyPad_Helpback" href="#nogo" style="display:none;"></div>
+				</div>
+				<div id="closeButton" class="calc_close"></div>
+				<div id="mainContentArea">
+					<input type="text" id="keyPad_UserInput1" class="keyPad_TextBox1" readonly="readonly" onfocus="this.value = this.value;" />
+					<div class="text_container">
+						<input type="text" id="keyPad_UserInput" class="keyPad_TextBox" maxlength="30" readonly="readonly" />
+						<span id="memory" class="memoryhide" style="height:22px;">
+							<font size="2">M</font>
+						</span>
+					</div>
+					<div class="clear"></div>
+					<div class="left_sec">
+						<div class="calc_row clear">
+							<a id="keyPad_btnMod" class="keyPad_btnBinaryOp">mod</a>
+							<div class="degree_radian">
+								<input type="radio" name="degree_or_radian" value="deg" checked="checked">Deg</input>
+								<input type="radio" name="degree_or_radian" value="rad">Rad</input>
+							</div>
+							<a id="keyPad_btnPi" class="keyPad_btnConst" style="visibility:hidden;">&#960;</a>
+							<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
+							<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
+							<a id="keyPad_MC" class="keyPad_btnMemoryOp">MC</a>
+							<a id="keyPad_MR" class="keyPad_btnMemoryOp">MR</a>
+							<a id="keyPad_MS" class="keyPad_btnMemoryOp">MS</a>
+							<a id="keyPad_M+" class="keyPad_btnMemoryOp">M+</a>
+							<a id="keyPad_M-" class="keyPad_btnMemoryOp">M-</a>
+						</div>
+						<div class="calc_row clear">
+							<a id="keyPad_btnSinH" class="keyPad_btnUnaryOp min">sinh</a>
+							<a id="keyPad_btnCosinH" class="keyPad_btnUnaryOp min">cosh</a>
+							<a id="keyPad_btnTgH" class="keyPad_btnUnaryOp min">tanh</a>
+							<a id="keyPad_EXP" class="keyPad_btnBinaryOp">Exp</a>
+							<a id="keyPad_btnOpen" class="keyPad_btnBinaryOp ">(</a>
+							<a id="keyPad_btnClose" class="keyPad_btnBinaryOp ">)</a>
+							<span>
+								<a id="keyPad_btnBack" class="keyPad_btnCommand calc_arrows">
+									<div style="position: relative; top: -3px">&#8592;</div>
+								</a>
+								<a id="keyPad_btnAllClr" class="keyPad_btnCommand">C</a>
+								<a id="keyPad_btnInverseSign" class="keyPad_btnUnaryOp">+/-</a>
+								<a id="keyPad_btnSquareRoot" class="keyPad_btnUnaryOp">
+									<div style="position: relative; top: 1px">&#8730;</div>
+								</a>
+							</span>
+						</div>
+						<div class="calc_row clear" style="margin-top: 5px;">
+							<a id="keyPad_btnAsinH" class="keyPad_btnUnaryOp min ">
+								<span class='baseele'>sinh</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnAcosH" class="keyPad_btnUnaryOp min ">
+								<span class='baseele'>cosh</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnAtanH" class="keyPad_btnUnaryOp min ">
+								<span class='baseele'>tanh</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnLogBase2" class="keyPad_btnUnaryOp">
+								<span class='baseele'>log</span>
+								<span class='subscript'>2</span>
+								<span class='baseele'>x</span>
+							</a>
+							<a id="keyPad_btnLn" class="keyPad_btnUnaryOp">ln</a>
+							<a id="keyPad_btnLg" class="keyPad_btnUnaryOp">log</a>
+							<a id="keyPad_btn7" class="keyPad_btnNumeric">7</a>
+							<a id="keyPad_btn8" class="keyPad_btnNumeric">8</a>
+							<a id="keyPad_btn9" class="keyPad_btnNumeric ">9</a>
+							<a id="keyPad_btnDiv" class="keyPad_btnBinaryOp">/</a>
+							<a id="keyPad_%" class="keyPad_btnBinaryOp">%</a>
+						</div>
+						<div class="calc_row clear">
+							<a id="keyPad_btnPi" class="keyPad_btnConst">&#960;</a>
+							<a id="keyPad_btnE" class="keyPad_btnConst">e</a>
+							<a id="keyPad_btnFact" class="keyPad_btnUnaryOp">n!</a>
+							<a id="keyPad_btnYlogX" class="keyPad_btnBinaryOp ">
+								<span class='baseele'>log</span>
+								<span class='subscript'>y</span>
+								<span class='baseele'>x</span>
+							</a>
+							<a id="keyPad_btnExp" class="keyPad_btnUnaryOp">
+								<span class='baseele'>e</span>
+								<span class='superscript'>x</span>
+							</a>
+							<a id="keyPad_btn10X" class="keyPad_btnUnaryOp">
+								<span class='baseele'>10</span>
+								<span class='superscript'>x</span>
+							</a>
+							<a id="keyPad_btn4" class="keyPad_btnNumeric">4</a>
+							<a id="keyPad_btn5" class="keyPad_btnNumeric">5</a>
+							<a id="keyPad_btn6" class="keyPad_btnNumeric ">6</a>
+							<a id="keyPad_btnMult" class="keyPad_btnBinaryOp">
+								<div style="position: relative; top: 3px; font-size: 20px">*</div>
+							</a>
+							<a id="keyPad_btnInverse" class="keyPad_btnUnaryOp">
+								<span class='baseele'>1/x</span>
+							</a>
+						</div>
+						<div class="calc_row clear">
+							<a id="keyPad_btnSin" class="keyPad_btnUnaryOp min ">sin</a>
+							<a id="keyPad_btnCosin" class="keyPad_btnUnaryOp min">cos</a>
+							<a id="keyPad_btnTg" class="keyPad_btnUnaryOp min">tan</a>
+							<a id="keyPad_btnYpowX" class="keyPad_btnBinaryOp">
+								<span class='baseele'>x</span>
+								<span class='superscript'>y</span>
+							</a>
+							<a id="keyPad_btnCube" class="keyPad_btnUnaryOp">
+								<span class='baseele'>x</span>
+								<span class='superscript'>3</span>
+							</a>
+							<a id="keyPad_btnSquare" class="keyPad_btnUnaryOp">
+								<span class='baseele'>x</span>
+								<span class='superscript'>2</span>
+							</a>
+							<a id="keyPad_btn1" class="keyPad_btnNumeric">1</a>
+							<a id="keyPad_btn2" class="keyPad_btnNumeric">2</a>
+							<a id="keyPad_btn3" class="keyPad_btnNumeric">3</a>
+							<a id="keyPad_btnMinus" class="keyPad_btnBinaryOp">
+								<div style="position: relative; top: -1px; font-size: 20px">-</div>
+							</a>
+						</div>
+						<div class="calc_row clear">
+							<a id="keyPad_btnAsin" class="keyPad_btnUnaryOp min">
+								<span class='baseele'>sin</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnAcos" class="keyPad_btnUnaryOp min">
+								<span class='baseele'>cos</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnAtan" class="keyPad_btnUnaryOp min">
+								<span class='baseele'>tan</span>
+								<span class='superscript'>-1</span>
+							</a>
+							<a id="keyPad_btnYrootX" class="keyPad_btnBinaryOp">
+								<span class='superscript' style='top: -8px;'>y</span>
+								<span class='baseele' style='font-size: 1.2em; margin: -6px 0 0 -9px;'>&#8730;x</span>
+							</a>
+							<a id="keyPad_btnCubeRoot" class="keyPad_btnUnaryOp">
+								<font size="3">&#8731; </font>
+							</a>
+							<a id="keyPad_btnAbs" class="keyPad_btnUnaryOp">
+								<span class='baseele'>|x|</span>
+							</a>
+							<a id="keyPad_btn0" class="keyPad_btnNumeric">0</a>
+							<a id="keyPad_btnDot" class="keyPad_btnNumeric ">.</a>
+							<a id="keyPad_btnPlus" class="keyPad_btnBinaryOp">+</a>
+							<a id="keyPad_btnEnter" class="keyPad_btnCommand ">
+								<div style="margin-bottom: 2px;">=</div>
+							</a>
+						</div>
+					</div>
+					<div id="helpContent" style="display:none;">
+						<span id="English" style="display: none;">
+							<h3 style="text-align: center;">
+								<strong ng-bind="vernacularStaticTextContent['calc_instruction'][0]"></strong>
+							</h3>
+							<span ng-bind="vernacularStaticTextContent['calc_instruction'][1]"></span>
+							<br>
+							<span ng-bind="vernacularStaticTextContent['calc_instruction'][2]"></span>
+							<br>
+							<br>
+							<h3 style="text-decoration: underline; color: green" ng-bind="vernacularStaticTextContent['calc_instruction'][3]"></h3>
+							<ul>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][4]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][5]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][6]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][7]"></li>
+								<strong>
+									<span ng-bind="vernacularStaticTextContent['calc_instruction'][8]"></span>
+									<br>
+									<span ng-bind="vernacularStaticTextContent['calc_instruction'][9]"></span>
+									<br>
+									<span ng-bind="vernacularStaticTextContent['calc_instruction'][10]"></span>
+								</strong>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][11]"></li>
+								<strong ng-bind="vernacularStaticTextContent['calc_instruction'][12]"></strong>
+							</ul>
+							<h3>
+								<span style="text-decoration: underline; color: red" ng-bind="vernacularStaticTextContent['calc_instruction'][13]"></span>
+							</h3>
+							<ul>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][14]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][15]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_instruction'][16]"></li>
+							</ul>
+							<h3>
+								<span style="text-decoration: underline;" ng-bind="vernacularStaticTextContent['calc_limitations'][0]"></span>
+							</h3>
+							<ul>
+								<li ng-bind="vernacularStaticTextContent['calc_limitations'][1]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_limitations'][2]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_limitations'][3]"></li>
+								<li ng-bind="vernacularStaticTextContent['calc_limitations'][4]"></li>
+								<br>
+								<strong ng-bind="vernacularStaticTextContent['calc_limitations'][5]"></strong>
+								<br>
+								<li ng-bind="vernacularStaticTextContent['calc_limitations'][6]"></li>
+							</ul>
+							<br>
+							<br>
+						</span>
+					</div>
+					<div class="clear"></div>
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="modal fade" id="submitTestProgressModal" role="dialog" data-backdrop="static">
+			<div class="modal-dialog modal-sm">
+				<div class="modal-content">
+					<div class="modal-body text-center">
+						<div class="progress">
+							<div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%"></div>
+						</div>
+						<p ng-bind="vernacularStaticTextContent['submit_test']"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="modal optional_question_attempted" ng-if="available_optional_question_section">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal_optional_question_attempted">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+					</div>
+					<div class="modal-body">
+						<h4 class="text-center text-danger">
+							<i class="fa fa-exclamation-triangle"></i>
+							<span class="right_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][0]"></span>
+							<span ng-bind="maximum_allowed_questions"></span>
+							<span class="left_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][1]"></span>
+							<span ng-bind="optional_question_section_name"></span>
+							<span class="left_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][2]"></span>
+						</h4>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		
+		<div id="wl_client_name" hidden>UniAway</div>
+		<script src="/static/cdi_iprep/js/select2.full.min.js?v=cd78b47f8f1999fb4d258515099231d0"></script>
+		<script type="text/javascript">
+			function closeNav() {
+				function isUserInsideInstruction() {
+					// This item's visibility is toggled by the AngularJS scope variable "insideInstruction"
+					return $("#sticky_div_visible_when_not_inside_instruction").is(":hidden");
+				}
+				if (document.getElementById("mySidenav").style.width != '0px') {
+					$("#main").animate({
+						'margin-right': '0px'
+					}, {
+						queue: false
+					});
+					document.getElementById("mySidenav").style.width = "0";
+					document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow1.png')";
+					document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
+					document.getElementsByClassName("quest_profile_ans")[0].style.display = "none";
+					document.getElementsByClassName("ques_sumbit_input")[0].style.display = "none";
+					/*
+					Earlier the logic was written to directly change the width of node with class "NwQs_stickyDiv". It was creating a bug because we had
+					multiple containers of "NwQs_stickyDiv", and 2 of them had a conditiotion of toggling visibility in AngularJS. And
+					when the container was invisible, then it was automatically getting invisible due to the way "animate" iwas working on class "NwQs_stickyDiv".
+					Therefore to avoid that corner case we are doing update in a targetted way to the correct "NwQs_stickyDiv" container that is visible as per the AngularJS condition.
+					*/
+					if (isUserInsideInstruction()) {
+						$("#sticky_div_visible_when_inside_instruction").animate({
+							width: '100%'
+						});
+					} else {
+						$("#sticky_div_visible_when_not_inside_instruction").animate({
+							width: '100%'
+						});
+					}
+				} else {
+					$("#main").animate({
+						'margin-right': '300px'
+					}, {
+						queue: false
+					});
+					document.getElementById("mySidenav").style.width = "300px";
+					document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow2.png')";
+					document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
+					document.getElementsByClassName("quest_profile_ans")[0].style.display = "block";
+					document.getElementsByClassName("ques_sumbit_input")[0].style.display = "block";
+					if (isUserInsideInstruction()) {
+						$("#sticky_div_visible_when_inside_instruction").animate({
+							width: '-=300px'
+						}, {
+							queue: false
+						});
+					} else {
+						$("#sticky_div_visible_when_not_inside_instruction").animate({
+							width: '-=300px'
+						}, {
+							queue: false
+						});
+					}
+				}
+			}
+			jQuery(document).ready(function(b) {
+				b(document).on("contextmenu", function(a) {
+					a.preventDefault()
+				});
+				b(window).on("keydown", function(a) {
+					if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode || a.ctrlKey && 85 == a.keyCode) return !1
+				})
+			});
+			jQuery(document).ready(function($) {
+				$("#optional_sec_error_id").show();
+				$(".left-NwQs_paddle").click(function() {
+					var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+					$(".NwQs_ExamName_scroll").animate({
+						scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"
+					});
+				});
+				$(".right-NwQs_paddle").click(function() {
+					var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+					$(".NwQs_ExamName_scroll").animate({
+						scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"
+					});
+				});
+				$(".NwQs_ExamName_scroll").scroll(function() {
+					var element = $(".NwQs_ExamName_scroll");
+					if (element.scrollLeft() > 0) {
+						$(".left-NwQs_paddle").show();
+					} else {
+						$(".left-NwQs_paddle").hide();
+					}
+					if (element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth) {
+						$(".right-NwQs_paddle").show();
+					} else {
+						$(".right-NwQs_paddle").hide();
+					}
+				});
+				// Calculator
+				$(".calculator-icon").click(function() {
+					$('#loadCalc').toggle();
+				});
+				$('#closeButton').click(function() {
+					$('#loadCalc').hide();
+					$('#keyPad_UserInput').val(0);
+					$('#keyPad_UserInput1').val('');
+				});
+				$("#loadCalc").draggable({
+					handle: "#helptopDiv"
+				});
+				$('#scientificText').show();
+				$('#closeButton').click(function() {
+					$('#loadCalc').hide();
+				});
+				$('#keyPad_Help').on('click', function() {
+					$(this).hide();
+					$('#keyPad_Helpback').show();
+					$('.text_container').hide();
+					$('.left_sec').hide();
+					$('#keyPad_UserInput1').hide();
+					$('#helpContent').show();
+					$('#English').show();
+				});
+				$('#keyPad_Helpback').on('click', function() {
+					$(this).hide();
+					$('#keyPad_Help').show();
+					$('.text_container').show();
+					$('.left_sec').show();
+					$('#keyPad_UserInput1').show();
+					$('#helpContent').hide();
+					$('#English').hide();
+					$('#Japanese').hide();
+				});
+			});
+			setInterval(function() {
+				if (Object.keys(MathJax).length > 0) {
+					MathJax.typesetPromise();
+				}
+			}, 500);
+		</script>
+	</body>
+	
+	<script>
+		if (location.host === 'cevtest.com') {
+			$('.SectionFirst').css('background-color', 'lightblue');
+		}
+	</script>
 </html>

@@ -14,6 +14,31 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    #currency_box {
+        width: 30px;
+        text-align: center;
+        margin-right: -4px;
+        z-index: 1;
+        border-radius: 0.25rem 0 0 0.25rem;
+        padding: 7px;
+        background-color: #f4f4f4;
+        color: #00000;
+    }
+    /* For removing up-down arrow from input box which has type number */
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+    .form-control {
+    -webkit-box-shadow: none!important;
+    outline: -webkit-focus-ring-color auto 0px!important;
+    }
 </style>
 {% end %}
 
@@ -45,14 +70,25 @@
                             <input class="form-control" type="number" name="percent_discount" min="1" max="80" value="5" step="1" onclick="discountPercentChange()" onkeyup="discountPercentChange()" required />
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="postal-code">Min. Product Price <span class="small text-muted">(min. product price for coupon to work)</span></label>
-                            <input class="form-control" type="number" name="min_cart_value" disabled>
+                            <label for="postal-code">Min. Product Price <span class="small text-muted">(min. product price for coupon to work)</span></label><br>
+                            <div class="form-inline">
+                                <div id="currency_box"></div>
+                                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" name="min_cart_value" disabled>
+                            </div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-md-3 offset-md-3">
                             <label>Coupon Code <span class="small text-muted">(user will apply this at payment)</span></label>
                             <input id="coupon_code" class="form-control" type="text" name="coupon_code" required />
+                        </div>
+                        <div class="form-group col-md-3" style="display:none;">
+                            <label>User Email
+                                <span class="small text-muted">
+                                    (of the User that will track the coupon)
+                                </span>
+                            </label>
+                            <input class="form-control" type="text" name="alloted_user_mail">
                         </div>
                     </div>
                     <div class="row">

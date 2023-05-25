@@ -10,11 +10,14 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
 import CartPage from './cart_page/cart_page';
+import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
+import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
+import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -36,6 +39,7 @@ export default class L2Page extends Component {
             dn_data: [],
             app_features_data: {},
             lang_data: {},
+            video_course_api_response: {},
             // Iframe URLs
             iframe_url_test_tab: null,
             iframe_url_test_app: null,
@@ -47,8 +51,9 @@ export default class L2Page extends Component {
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
-            show_loader_login: false,
+            show_loader_login: false
         }
+        this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
         this.user_email = null;
@@ -56,12 +61,14 @@ export default class L2Page extends Component {
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
             createRef(),
+            createRef(),
             createRef()
         ];
         // Refs of the other imported components whose internal functions we need to call in this component
         this.ref_bottom_navigation = createRef();
         this.ref_add_more_exam_page1 = createRef();
         this.ref_cart_page = createRef();
+        this.ref_video_courses_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
@@ -72,7 +79,7 @@ export default class L2Page extends Component {
         this.ref_login_modal = createRef();
     }
 
-    updateTestTabIframeUrl(l3_id = null) {
+    updateTestTabIframeUrl(l3_id = null, tabSwitchPostReady) {
         let url = `${BASE_URL}/tests/${this.state.l2_id}/id`;
         let q_args = { 'pextn': 1 };
         if (l3_id !== null) {
@@ -85,26 +92,86 @@ export default class L2Page extends Component {
             2. When "l3_id" is null and "iframe_url_test_tab" is already set. This case implies that we are going to tests tab from bottom navigation
                and hence the previous state can be opened directly
         */
-        if (url === this.state.iframe_url_test_tab) return;
-        if (l3_id === null && this.state.iframe_url_test_tab !== null) return;
+        if (url === this.state.iframe_url_test_tab) { 
+            tabSwitchPostReady();
+            return;
+        }
+        if (l3_id === null && this.state.iframe_url_test_tab !== null) {
+            tabSwitchPostReady();
+            return;
+        }
         // Control here implies that above 2 condtions are not true
         this.setState({
-            iframe_url_test_tab: url,
-            show_loader_l2_page_modal: true
+            iframe_url_test_tab: url
         });
     }
 
+    updateVideoCourseDataInState = (callback, ignore_cache = true) => {
+        /*
+        1. We have called the argument "callback" instead of "tabSwitchPostReady" unlike some other functions like "updateTestTabIframeUrl" or "apiCallForQuizAndTests",
+           because other components also pass callback to this function, and is not exclusively being used just for tab switching cases.
+
+        2. The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
+        */
+        if (!ignore_cache) {
+            if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
+                callback();
+                return;
+            }
+        }
+
+        let url = `/api/v2/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({
+                    video_course_api_response: resp.result.data
+                }, () => {
+                    if (callback !== null) { callback(); }
+                });
+            }
+        }, this);
+    }
+
     tabSwitch(idx_tab, l3_id = null) {
-        // Deactivcate last active tab in L2 Page
+        // Define a common callback function that should be called after tab switching is over.
+        const tabSwitchPostReady = () => {
+            this.setState({ show_loader_l2_page_modal: false });
+        };
+        // Start the loader
+        this.setState({ show_loader_l2_page_modal: true });
+        // Hide last active tab in L2 Page
         this.ref_bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
-        // Activate passed tab index in L2 Page
+        // Show the current passed tab index in L2 Page
         this.ref_bottom_navigation_tabs[idx_tab].current.style.display = "block";
         // Update bottom navigation UI
         this.ref_bottom_navigation.current.tabSwitch(idx_tab);
-        // Update last index
         this.last_active_tab = idx_tab;
-        if (idx_tab === 1) {
-            this.updateTestTabIframeUrl(l3_id);
+        // Update the UI inside the displayed tab
+        if (idx_tab === 0) {
+            // This tab has no caching architecture defined in it, unlike Tab 1 & 2. Also, as this tab calls 2 function,
+            // its not clear in which function we should implement caching. Hence we write the caching logic here itself.
+            if (this.state.l2_id === this.l3_insight_l2_id) {
+                tabSwitchPostReady();
+                return;
+            }
+            // API call to update tests and quiz data. You will notice that we have associated the function "tabSwitchPostReady" with
+            // this function instead of "getOfferBannerData", because this API will take much longer time than the other.
+            this.apiCallForQuizAndTests(this.state.l2_id, () => {
+                this.l3_insight_l2_id = this.state.l2_id;
+                tabSwitchPostReady();
+            });
+            // API call offer banner data
+            this.getOfferBannerData(this.state.l2_id);
+        } else if (idx_tab === 1) {
+            this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
+        } else if (idx_tab === 2) {
+            if (this.state.app_features_data.video_course_ids.length === 1) {
+                // Show loader
+                this.updateVideoCourseDataInState(tabSwitchPostReady, false);
+            } else {
+                // Open course screen if video course ids are more than 1
+                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids, tabSwitchPostReady);
+            }
         }
     }
 
@@ -124,7 +191,7 @@ export default class L2Page extends Component {
         this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
     }
 
-    toggleLoginModal() {
+    toggleLoginModal(called_due_to_autologout_with_event_data = false) {
         this.setState({
             show_modal_login: !this.state.show_modal_login,
         }, () => {
@@ -132,27 +199,25 @@ export default class L2Page extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader_login: true });
                 // Add event listener to iframe
-                let event_method = this.ref_login_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_login_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_login_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_login_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_login_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_login_modal, this.ref_login_iframe, ev_sign, (e) => {
                     if (['login_page_loaded', 'signup_page_loaded'].includes(e.data.if_action)) {
                         this.setState({ show_loader_login: false });
                     } else if (['goto_login_page', 'goto_signup_page'].includes(e.data.if_action)) {
                         this.setState({ show_loader_login: true });
                     } else if (e.data.if_action === 'login_success') {
                         this.setState({ show_modal_login: false });
-                        this.verifyLoginAndOpenNext();
+                        // When "toggleLoginModal" is called for cases when "called_due_to_autologout_with_event_data" is not false, it implies that the user was not on L2 page modal.
+                        // But we needed the functionality of handling login defined in this L2Page component, and therefore such cases need to be handled differently when called from other components.
+                        if (called_due_to_autologout_with_event_data !== false) {
+                            const bd_comm_channel = getInternalBroadcastChannel();
+                            bd_comm_channel.postMessage({
+                                'if_action': 'l2_page_handle_user_logged_in_after_autologout',
+                                'if_data': called_due_to_autologout_with_event_data
+                            });
+                        } else {
+                            this.verifyLoginAndOpenNext();
+                        }
                     } else if (e.data.if_action === 'ios_google_login_clicked') {
                         // Send message to iOS that google login has been clicked
                         let msg_wv = {
@@ -185,7 +250,7 @@ export default class L2Page extends Component {
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     }
-                });
+                }, false);
             }
         });
     }
@@ -218,25 +283,25 @@ export default class L2Page extends Component {
         });
     }
 
-    getCardsUIDSFromL2DetailsDS(l2_details_ds) {
-        let l3_cards_ui_ds = [];
-        for (let l3_ds of l2_details_ds["L3"]) {
-            let l5_count = 0, l5_attempted_count = 0;
-            for (let l4_ds of l3_ds["L4"]) {
-                for (let l5_ds of l4_ds["L5"]) {
-                    if (l5_ds[7]) {
-                        l5_attempted_count += 1;
+    async updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady) {
+        function getCardsUIDSFromL2DetailsDS(l2_details_ds) {
+            let l3_cards_ui_ds = [];
+            for (let l3_ds of l2_details_ds["L3"]) {
+                let l5_count = 0, l5_attempted_count = 0;
+                for (let l4_ds of l3_ds["L4"]) {
+                    for (let l5_ds of l4_ds["L5"]) {
+                        if (l5_ds[7]) {
+                            l5_attempted_count += 1;
+                        }
                     }
+                    l5_count += l4_ds["L5"].length;
                 }
-                l5_count += l4_ds["L5"].length;
+                l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count, l3_ds.id]);
             }
-            l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count, l3_ds.id]);
+            return l3_cards_ui_ds;
         }
-        return l3_cards_ui_ds;
-    }
 
-    async updateTestseriesProgressCards(l2_id, l2_details_ds) {
-        async function getL4DetailsFromL3Id(l3_id) {
+        function getL4DetailsFromL3Id(l3_id) {
             let url = `/api/v1/ecatalog/L4/${l2_id}/${l3_id}`;
             return egAPICall(url, null);
         }
@@ -246,14 +311,24 @@ export default class L2Page extends Component {
             let l3_details_ds = response_ds["result"]["data"];
             l3_ds["L4"] = l3_details_ds;
         }
-        let l3_cards_ui_ds = this.getCardsUIDSFromL2DetailsDS(l2_details_ds);
+        let l3_cards_ui_ds = getCardsUIDSFromL2DetailsDS(l2_details_ds);
         this.setState({
             l3_insight: l3_cards_ui_ds,
-            show_loader_l2_page_modal: false
+        }, () => {
+            tabSwitchPostReady();
         });
     }
 
-    async updateQuizzesCard(l2_details_ds) {
+    async getL3DetailsFromL2Id(l2_id) {
+        let url = `/api/v1/ecatalog/L3/${l2_id}`;
+        return (await egAPICall(url, null))["result"]["data"];
+    }
+
+    async updateQuizzesCard(l2_id, l2_details_ds = null) {
+        if (l2_details_ds === null) {
+            // "l2_details_ds" is not "null" for cases when control comes here from function "apiCallForQuizAndTests". Otherwise its always "null".
+            l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
+        }
         let quizzes = [];
         for (let quiz_raw_ds of l2_details_ds['quizes']) {
             quizzes.push(quiz_raw_ds);
@@ -266,14 +341,10 @@ export default class L2Page extends Component {
         this.setState({ quiz_insight: quiz_data_ds });
     }
 
-    async apiCallForQuizAndTests(l2_id) {
-        async function getL3DetailsFromL2Id(l2_id) {
-            let url = `/api/v1/ecatalog/L3/${l2_id}`;
-            return egAPICall(url, null);
-        }
-        let l2_details_ds = (await getL3DetailsFromL2Id(l2_id))["result"]["data"];
-        this.updateTestseriesProgressCards(l2_id, l2_details_ds);
-        this.updateQuizzesCard(l2_details_ds);
+    async apiCallForQuizAndTests(l2_id, tabSwitchPostReady) {
+        let l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
+        this.updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady);
+        this.updateQuizzesCard(l2_id, l2_details_ds);
     }
 
     async getOfferBannerData(l2_id) {
@@ -341,7 +412,7 @@ export default class L2Page extends Component {
     }
 
     // Responsible for hiding or showing feature when admin disables or enables feature for wl-client
-    async getAppFeatureStatus(l2_id) {
+    async getAppFeatureStatus(l2_id, callback = null) {
         let opt_req_parameters = {
             data: {
                 'l2_id': l2_id
@@ -350,7 +421,11 @@ export default class L2Page extends Component {
         let url = '/api/v1/android/app_feature_status';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         if (resp.status) {
-            this.setState({ app_features_data: resp.result.data });
+            this.setState({ 
+                app_features_data: resp.result.data
+            }, () => {
+                if (callback !== null) { callback(); }
+            });
             if (resp.result.data.ft_allow_l2_single === true) {
                 // API call for Articles
                 this.getArticlesData(this.state.l2_id);
@@ -373,20 +448,8 @@ export default class L2Page extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader_test_app_modal: true });
                 // Add the event listener to iframe
-                let event_method = this.ref_test_app_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_test_app_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_test_app_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_test_app_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_test_app_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_test_app_modal, this.ref_test_app_iframe, ev_sign, (e) => {
                     // Event based actions
                     if (e.data.if_action === 'test_start_link_page_loaded') {
                         // There is a reason why we are calling it "test_start_link_page_loaded" instead of "test_application_loaded".
@@ -403,6 +466,14 @@ export default class L2Page extends Component {
                         this.testAppToggleModal();
                     }
                 });
+            } else {
+                /*
+                Its important to set the associated state values of the modal back to original when modal is closed. Otherwise next time when modal will open, old state values can create issues.
+                Currently if you remove below line, immediate side-effect will come for cases when test is getting re-attempted, then header of report page will start to show inside test application.
+                */
+                this.setState({
+                    hide_test_report_page_header: true
+                });
             }
         });
     }
@@ -415,24 +486,22 @@ export default class L2Page extends Component {
         }, () => {
             if (this.state.show_modal_l2_page) {
                 // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name.
-                // Also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
-                document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365).toGMTString()}`;
+                setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
-                    // Enabling loader
+                    // State reset
+                    this.setState({ iframe_url_test_tab: null, video_course_api_response: {} })
+                    
+                    // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.setState({ show_loader_l2_page_modal: true });
-
-                    // Switch the tab to 0th position as user can be on other tab as well, and reset the state of second tab
-                    this.tabSwitch(0);
-                    this.setState({ iframe_url_test_tab: null });
-
-                    // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
-                    this.getAppFeatureStatus(this.state.l2_id);
-
-                    // API call Tests and Quizzes
-                    this.apiCallForQuizAndTests(this.state.l2_id);
-
-                    // API call offer banner data
-                    this.getOfferBannerData(this.state.l2_id);
+                    this.getAppFeatureStatus(this.state.l2_id, () => {
+                        this.setState({ show_loader_l2_page_modal: false });
+                        if (this.state.app_features_data.tests_available) {
+                            // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
+                            this.tabSwitch(0);
+                        } else if (this.state.app_features_data.video_course_ids.length > 0) {
+                            this.tabSwitch(2);
+                        }
+                    });
 
                     /*
                     Add the event listener to iframe when modal is being opened for the first time.
@@ -440,20 +509,8 @@ export default class L2Page extends Component {
                     It was the created to solve the problem of updating an already opened L2 modal with newly choosen L2 course of interest.
                     */
                     if (!preserve_modal_show_state) {
-                        let event_method = this.ref_test_page_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                        let eventer = this.ref_test_page_iframe.current[event_method];
-                        let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                         const ev_sign = randString(); this.ref_test_page_iframe.current.setAttribute('ev_sign', ev_sign);
-                        eventer(message_event, (e) => {
-                            // Listen to events only when its the top modal to prevent any side-effects
-                            if (!this.ref_l2_modal.current.isTopModal()) {
-                                return;
-                            }
-                            // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                            // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                            if (ev_sign !== this.ref_test_page_iframe.current.getAttribute('ev_sign')) {
-                                return;
-                            }
+                        getIframeEventHandler(this.ref_l2_modal, this.ref_test_page_iframe, ev_sign, (e) => {
                             // Event based actions
                             if (e.data.if_action === 'page_loaded') {
                                 this.setState({ show_loader_l2_page_modal: false });
@@ -475,7 +532,7 @@ export default class L2Page extends Component {
                                     this.ref_cart_page.current.cartPageToggleModal();
                                 });
                             }
-                        });
+                        }, false);
                     }
                 });
             }
@@ -483,10 +540,6 @@ export default class L2Page extends Component {
     }
 
     getCOISavedInCookie() {
-        function getCookie(key) {
-            let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return key_value ? key_value[2].replace(/"/g, '') : null;
-        }
         let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
         if (eg_coi_selection_data !== null) {
             eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
@@ -497,6 +550,14 @@ export default class L2Page extends Component {
     componentWillMount() {
         if (!this.props.preventautoload) {
             this.verifyLoginAndOpenNext();
+        }
+        // Instead of adding broadcast channel in "constructor" we have choosen to add it here, because if its added in constructor then it was getting called 2 times.
+        // Currently this channel, is being used exclusively to communicate logout cases.
+        const bd_case_channel = getInternalBroadcastChannel();
+        bd_case_channel.onmessage = e => {
+            if (e.data.if_action === 'l2_page_handle_user_logged_out') {
+                this.toggleLoginModal(e.data.if_data);
+            }
         }
     }
 
@@ -509,20 +570,33 @@ export default class L2Page extends Component {
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
-                            <Modal.Body className={styles.modal_body_padding}>
-                                <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
-                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
+                            <Modal.Body style={custom_modal_styles.modal_body}>
+                                <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
+                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
+                                    <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
+                                <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                    {
+                                        this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
+                                        ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
+                                        : ( this.state.video_course_api_response.video_course_details !== undefined
+                                            ? ( this.state.video_course_api_response.folder_details !== undefined
+                                                ? <VideoParentScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                                : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                            )
+                                            : null
+                                        )
+                                    }
+                                </div>
                             </Modal.Body>
-                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} />
+                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
                         </Modal>
                         <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
                             {this.state.show_loader_test_app_modal ? <Loader /> : null}
@@ -531,7 +605,7 @@ export default class L2Page extends Component {
                                 <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                             </Modal.Body>
                         </Modal>
-                        {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
+                        {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                     </div>
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>

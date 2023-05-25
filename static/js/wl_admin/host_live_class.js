@@ -23,8 +23,8 @@ let UPLOAD_FAILURE_COUNTER = null;
 let CHUNKS = [];
 
 async function init() {
-    // Here we check this condition because firefox is not supported the wakeLock 
-    if (!(navigator.userAgent.search("Firefox") > -1)) {
+    // Here we check this condition because firefox and safari do not support wakeLock.
+    if (!(navigator.userAgent.search("Firefox") > -1 || navigator.userAgent.search("Safari") > -1)) {
         SCREEN_AWAKE = await navigator.wakeLock.request('screen');
     }
     // Update the title of the page
@@ -84,6 +84,7 @@ async function init() {
                             egRecordingStop();
                         } else {
                             // When recording is not enabled then we directly close the window as meeting is ended
+                            removeEventListenerOnBeforeUnload();
                             window.close();
                         }
                     } else {
@@ -94,6 +95,7 @@ async function init() {
                 });
             } else if (role === "0") {
                 // For normal participant window can be closed directly
+                removeEventListenerOnBeforeUnload();
                 window.close();
             } else {
                 alert("Invalid role provided");
@@ -164,6 +166,8 @@ async function init() {
                 SYSTEM_AUDIO_NODE.disconnect();
                 MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
             }
+        } else if (e.data.if_action == 'meeting_explicitly_ended_by_user') {
+            removeEventListenerOnBeforeUnload();
         }
     }, false);
 }
@@ -323,6 +327,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                                 <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing window in 5 seconds.</h3>`;
                             $("#overall_file_upload_progress_area").html(html).show();
                             setTimeout(() => {
+                                removeEventListenerOnBeforeUnload();
                                 window.close();
                             }, 5000);
                         });
@@ -445,3 +450,20 @@ function downloadVideoLocally(blob,video_duration_seconds) {
     a.click();
     a.remove();
 } 
+
+function removeEventListenerOnBeforeUnload() {
+    if (window.onbeforeunload != null) {
+        window.onbeforeunload = null;
+    }
+}
+
+window.onbeforeunload = (event) => {
+    /* 
+    Added to prevent accidental closing of live class meeting tab from host.
+    Note- In an attempt to restrict the use of this event for the purpose of scamming users, browsers have stopped displaying the string provided by the webpage. Instead, a generic string is used.
+    This is the reason why we are not passing a custom message string in the return value here.
+    Source- https://bugs.chromium.org/p/chromium/issues/detail?id=587940 
+    */
+    event.preventDefault();
+    event.returnValue = null;
+};

@@ -1,908 +1,343 @@
 <!DOCTYPE html>
-<html lang="en-US" prefix="og: http://ogp.me/ns#">
+<html>
 
 <head>
-    <base href="/">
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="" />
-
-    <meta name="author" content="{{ r_data['name_brand'] }}" />
-    <meta name="language" content="English" />
-    
-    
-    
-
-    <link rel="manifest" href="/whitelabel-manifest.json">
-
-    
-    <link defer rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print"
-        onload="this.media='all'">
-    <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-    <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print"
-        onload="this.media='all'">
-    <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/base.min.css?v=b365b11e4f6699c9f91f3ea24a9991b8">
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script defer
-        src="/static/node_modules/jquery-cookie/jquery-cookie.min.js?v=23d834419c7ccced820e192be7081228"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
-
-    <script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-database.js"></script>
-    
-    <script type="text/javascript">
-        (function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
-
-
-        Moengage = moe({
-            app_id: "",
-            debug_logs: 0
-        });
-
-    </script>
-    
-    <script src="/static/cdi_iprep/js/mobile/menu_desktop.js?v=0efa4c8c859fa83453728d4ddf3fbc5e" defer></script>
-    <script src="/static/cdi_iprep/js/custom_moengage_events.js?v=c205115ca915e0c93a60b31e40bdde65" defer></script>
-
-
-
-
-    <title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
-
-    <meta name="description"
-        content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
-    <meta name="author" content="{{ r_data['name_brand'] }}" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="language" content="English, Hindi" />
-    <meta name="classification"
-        content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
-    <meta property="og:type" content="image" />
-    <meta property="og:url" content="http://examsarathi.in" />
-    <meta property="og:image" content="" />
-    <meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
-    <meta property="og:description"
-        content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
-    <meta property="og:site_name" content="" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:site" content="" />
-    <meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}" />
-    <meta name="twitter:description"
-        content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
-    <meta name="twitter:image:src" content="" />
-
-    <script src="/static/cdi_iprep/js/mobile/homepage_new.js?v=24ce165af9bb4ae05af014a7a029252f" defer></script>
-    <script src="/static/cdi_iprep/js/custom_moengage_events.js?v=c205115ca915e0c93a60b31e40bdde65" defer></script>
-    <link rel="stylesheet"
-        href="/static/node_modules/lightslider/css/lightslider.css?v=9bd6e6060e07c0471bf1e233ca337029" />
-    <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/homepage_new.css?v=979c05078b7ed9c648fc75af2540203a">
-    <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/offer_header.css?v=f994c6ecbb09177dff3e0582782f8fdd">
-
-
-
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'UA-77283231-2');
-    </script>
-
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'UA-77283231-6');
-    </script>
-
-
-
+    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap' rel='stylesheet'>
 
 </head>
+<script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-database.js"></script>
 
-<body ng-app="TestSeries">
-    <header ng-controller="MenuCtrl" ng-init="load()">
-        <div class="TS_mob_menu">
-            <div class="mob_app_Div">
-                <div class="mobAppDesp">
-                    <div class="AppDesp-Img">
-                        <img data-src="" class="img-responsive lozad" alt="app_logo"
-                            style="margin: 0 auto; transform: translateY(-2px);">
-                    </div>
-                    <div class="AppDesp-text">
-                        <h4 class="App_text1">Get the App and Start practicing!</h4>
-                        <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
-                        <div class="AppDesp-rating">
-                            <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad"
-                                alt="rating"><span class="AppRate-count">(4.8)</span>
-                            <a href="https://play.google.com/store/apps/details?id={{ r_data['android_main_app_url'] }}"
-                                class="get_AppLink">Get now</a>
-                        </div>
-                    </div>
-                    <div class="AppDesp-crossBtn">
-                        <span class="Mb_app_Detail app_TextClose" title="Close"> &#x2715; </span>
-                    </div>
+<body style="padding:2%">
+    
+    <div>
+
+            <div>
+                
+
+                
+
+                <div style="width:100%;background-color:white">
+                <img style="height:120px"src="https://exams.iprep.in/static/cdi_iprep/images/logo.svg"/>
                 </div>
+                <hr style="border-top:1px solid lightgrey"/>
+                <div>
+                        
+                </div>
+
+            </div>
+            <div>
+                    
             </div>
 
+            <div style="font-family:Inter; color:#262626;font-size:56px;font-weight:500;margin:10px" > Test Prep </div>
+            <div id= "testprep" style="display:flex;gap:15px;flex-wrap:wrap"></div>
+
+            <div id="Exam_names"></div>
+
+           
 
             
-            
-            <div id="menu_overlay"></div>
-            <div id="tsN_sidebar" class="tsN_sidenav lozad"
-                data-background-image="/static/images/mobile_header/bg_all_object.png?v=283754e3c27be9e4ca8db6d13a50ea97">
-                <ul class="tsN_Slide_Menu">
-                    <li>
-                        <div class="eg_user_section">
-                            <img class="img-responsive eg_user_img lozad"
-                                data-src="/static/images/user_profile.png?v=9f51801bc14935ca1592910132e11888"
-                                alt="Profileimage">
-                            <div class="eg_user_info_wrapper" style="margin-top: 8%;">
-                                <span class="tsN_username"
-                                    ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span>
-                                <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}"><span class="lang"
-                                            key="login">Login</a>
-
-                                    <span id="signup_button">
-                                        &nbsp;|&nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
-                                    </span>
-
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span><span class="lang"
-                                key="home">Home</span></a> </li>
-                    <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span class="lang"
-                                key="exammenu">Exam Menu</span></a></li>
-                    <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span
-                                class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"
-                                style="margin-left:10px;"><span>My Profile</a> </li>
-                    <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self"
-                            href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span><span class="lang"
-                                key="admin">Admin Panel</span></a></li>
-
-                    <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span
-                                class="tsN_leftIcons tsN_leftIC-4"></span><span class="lang" key="activation">Activation
-                                Key</span></a> </li>
-
-                    <li>
-
-
-                        <a id="phoneMenu" href="tel:+91-8130317499"><span
-                                class="tsN_leftIcons tsN_leftIC-5"></span><span class="lang" key="contactus">Contact
-                                Us</span></a>
-
-
-                    </li>
-                    <li ng-show="root_user_data.name"><a target="_self" href="/logout"
-                            onclick="Moengage.destroy_session();"><span class="tsN_leftIcons tsN_leftIC-7"></span><span
-                                class="lang" key="logout">Logout</span></a> </li>
-                </ul>
-            </div>
-
-            
-            <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
-            
-      
-        </div>
-        <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
-            <div class="TSMoB_PromoMmodal_content">
-                <div class="TSMoB_PromoMmodal_header">
-                    <span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-                </div>
-                <div class="TSMoB_PromoMmodal_body">
-                    <div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
-                        <b class="TSMoB_promo_heading"><span class="lang" key="diglogboxdata">Please enter your 10 digit
-                                Activation Key below</span></b>
-                        <form class="TSMoB_code_enter_form">
-                            <div class="form-group">
-                                <input type="text" class="form-control" placeholder="e.g. a65hw6eg43"
-                                    ng-model="headerCouponCode">
-                            </div>
-                            <button ng-disabled="!headerCouponCode"
-                                class="btn btn-primary center-block TSMoB_code_submit"
-                                ng-click="fetchRedeemPacks()"><span class="lang" key="submit">Submit</span></button>
-                        </form>
-                        <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
-                    </div>
-                    <div class="TSMoB_promoCode_part_2" ng-show="rmodel_sub==2">
-                        <b class="TSMoB_promo_heading">Select your test package and unlock it</b>
-                        <ul class="TSMoB_unlock_test_list style_scroll">
-                            <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-                                <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}"
-                                    ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)" />
-                                <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
-                                    <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]"
-                                        id="{{!'radioH'+x[1]}}"></h4>
-                                </label>
-                            </li>
-                        </ul>
-                        <div class="TSMoB_unlock_subtest style_scroll" ng-hide="btnStatus">
-                            <div class="unlock_subtestName" ng-repeat="y in showCouponData">
-                                <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
-                                <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
-                            </div>
-                        </div>
-                        <button ng-hide="btnStatus" ng-disabled="btnStatus"
-                            class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button"
-                            ng-click="unlockCouponCode()">Unlock now</button>
-                    </div>
-
-                    <div class="TSMoB_promoCode_part_3" ng-show="rmodel_sub==3">
-                        <p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
-                        <p class="TSMoB_attentionText">Are you sure you want to unlock <span
-                                ng-bind="selectedPack[0]"></span></p>
-
-                        <form ng-if="!isLoggedIn()" method="GET" action="/payment">
-                            <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon">
-                            <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
-
-                            <div class="TSMoB_warningBtn">
-                                <div class="TSMoB_warningBtn_left">
-                                    <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am
-                                        sure.</button>
-                                </div>
-                                <div class="TSMoB_warningBtn_right">
-                                    <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button"
-                                        ng-click="rmodel_sub=2">Think again!</button>
-                                </div>
-                            </div>
-                        </form>
-                        <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
-                            <input type="hidden" id="coupon_code_header" ng-value="successCoupon">
-                            <input type="hidden" id="pack_id_header" ng-value="packageId">
-                            <div class="TSMoB_warningBtn">
-                                <div class="TSMoB_warningBtn_left">
-                                    <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am
-                                        sure.</button>
-                                </div>
-                                <div class="TSMoB_warningBtn_right">
-                                    <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button"
-                                        ng-click="rmodel_sub=2">Think again!</button>
-                                </div>
-                            </div>
-                        </form>
-                        <div id="activation_code_form_div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="alert_container" ng-show="boughtPackageExpired">
-            <div class="alert_cell">
-                <div class="alert_ alert_red alert_add-margin">
-                    <div class="alert_content">
-                        <p class="alert_type" ng-bind="errorTitle"></p>
-                        <p class="alert_message" ng-bind="errorIMsg"></p>
-                    </div>
-                    <div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
-                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642"
-                            xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
-                            <path fill-rule="evenodd"
-                                d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
 
 
 
     </div>
-    <content>
-        <div id="ajaxLoadingSignUpBase" class="update_loading">
-            <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
-        </div>
 
-        <div class="Nw_mbHome_page" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()">
-            <div class="allExam_Head" ng-show="offerData.length > 0">
-                <div class="Nw_mbHome_page">
-                    <div class="NwBannerSlider">
-                        <div class="item">
-                            <ul id="NwBanner-Slider-Offer">
-                                <li ng-repeat="offer in offerData">
-                                    <div class="Nw_offerImage">
-                                        <a ng-if="offer[1] == 1" target="_blank"
-                                            ng-click='clickBannerMoengageEvent(offer, $event);'
-                                            ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img
-                                                data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}"
-                                                class="img-responsive lozad" alt="offer img" /></a>
-                                        <a ng-if="offer[1] == 2" target="_self"
-                                            ng-click='clickBannerMoengageEvent(offer, $event);'
-                                            ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img
-                                                data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}"
-                                                class="img-responsive lozad" alt="offer img"></a>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            
-            
-                
-            <div class="Nw_mbHomeContent" ng-if="!isShownSeeAll" style="position: relative; top: -34px;">
-                <img src="/static/cdi_iprep/images/arrow-left.svg"
-                style="width:25px; height: 25px; display: inline-block; margin-left: 16px;" alt="back">
-               
-                <div class="row">
-                    <div class="col-xs-8 col-sm-8" style="padding-left: 9%;">
-                     <span>
-                         <p style="font-size: 22px; font-weight: bold; color: #212121;">Test Prep</p>
-                         <p style="width: 213px; font-size: 13px; color: #212121;">
-                        Test your preparation for the competitive exams.</p>                     
-                    </span>
-                    </div>
-                    <div class="col-xs-4 col-sm-4">
-                        <img src="/static/cdi_iprep/images/mobile_Home.svg"
-                        style="width:75px; height: 86px; float: right;" alt="home">   
-                    </div>
-                </div>
-            </div>
-                
-                <div class="container">
-
-                    <div id="tsN_main">
-                        <div ng-controller="MenuCtrl" ng-init="load()">
-                            <div class="tsN_rgt_List " ng-if="!isShownSeeAll">
-                                <div class="tsN_IconNav" ng-init="showSearch = true;">
-                                    <span class="H_container ">
-                                    </span>
-                                    <div class="srch_open" id="Slide_Div" ng-show="showSearch" style="box-shadow: none; margin-top: 38%;">
-                                        <form class="mbH_exam_search">
-                                            <div class="add-on" style="display: flex;">
-                                                <input type="text" ng-show="!showCategoryData" class="form-control mbH_examCourseBox" style="width: 70%; margin-right: 1%; background-color: #F8F8F8; height: 42px; font-size: 12px; border-radius: 4px; margin-left: 16px;" placeholder="Search iPrep"
-                                                    ng-model="examSearchTextHead"
-                                                    ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                                
-                                                <input type="text" ng-show="showCategoryData" class="form-control mbH_examCourseBox" style="width: 100%; margin-right: 1%; background-color: #F8F8F8; border-radius: 4px;" placeholder="Search iPrep"
-                                                ng-model="examSearchTextHead"
-                                                ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-
-                                                <select ng-show="!showCategoryData" id="mySelect" ng-click="updateCategories()" class="form-control mbH_examCourseBox" style="width: 33%; background-color: #F8F8F8; color: #9E9E9E; height: 42px;font-size: 12px; border-radius: 4px; margin-right: 16px;">
-                                                    <option value="Categories">Categories</option>
-                                                    <option ng-if="index > 0" value="{{!data[0].name}}" ng-repeat="(index,data) in firebaseData">
-                                                        {{!data[0].name}}
-                                                    </option>    
-                                                </select>
-                                                <div class="testS_examSearch_list">
-                                                    <div ng-show="examSearchLoadingHead">
-                                                        <img class="searchLoaderImg lozad"
-                                                            data-src="/static/images/mobile_header/loading.gif"
-                                                            alt="loader_img">
-                                                    </div>
-                                                    <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
-                                                        <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                            <li ng-repeat='list in searchExamResultHead' class="Exam_name_li"
-                                                                data-value="{{!list.name}}"><a target="_self"
-                                                                    ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}"
-                                                                        alt="icon"
-                                                                        class="img-responsive lozad">{{!list.name}}</a></li>
-                                                        </ul>
-                                                        <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
-                                                            <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                    <span class="tsN_lang" style="display: none;">
-                                        <a href="" class="changeLang tsN_eng"></a>
-                                        <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
-                                    </span>
-                                    
-                                </div>
-                            </div>
-                        </div>
-        
-        
-                        
-                        <div class="modal fade tsN_activtModal" id="ActivationPopup" role="dialog">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                        <h4 class="modal-title">Please enter your 10 digit Activation Key below</h4>
-                                    </div>
-                                    <div class="modal-body tsN_activeForm">
-                                        <form>
-                                            <div class="form-group">
-                                                <input type="text" class="form-control" placeholder="e.g. a65hw6eg43">
-                                            </div>
-                                            <button type="button" class="btn">Submit</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-        
-                        <div class="modal fade" id="phone_no_available_time">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-body text-center">
-                                        <p style="margin: 0;">Available Time: <span id="available_time"></span></p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    
-
-                    <div class="row" ng-if="show_news_and_current_affairs">
-                        <div class="col-xs-12 col-sm-12">
-                            <h4 class="text-center Nw_mbH-heading"
-                                ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h4>
-                            <div class="NwH-bottomLine"></div>
-                        </div>
-                        <div class="cards-list-cnt">
-                            <div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
-                                <a class="Nw_sec-card text-center ts-card" href="">
-                                    <div class="row">
-                                        <div class="col-xs-2">
-                                            <span class="sec-card-icon-cnt">
-                                                <img src="../../static/images/mobile_homepage/test-gradient-eg.svg">
-                                            </span>
-                                        </div>
-                                        <div class="col-xs-10">
-                                            <span class="sec-card-text-cnt">
-                                                <p class="sec-card-title"
-                                                   ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'>
-                                                </p>
-                                                <p class="sec-card-txt"
-                                                   ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'>
-                                                </p>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-xs-12 col-sm-3 Nw_sec-card-cnt" ng-click='dailyNewsMoengageEvent($event);'>
-                                <a target="_self" class="Nw_sec-card text-center dn-card">
-                                    <div class="row">
-                                        <div class="col-xs-2">
-                                            <span class="sec-card-icon-cnt">
-                                                <img src="../../static/images/mobile_homepage/news-gradient-eg.svg">
-                                            </span>
-                                        </div>
-                                        <div class="col-xs-10">
-                                            <span class="sec-card-text-cnt">
-                                                <p class="sec-card-title"
-                                                    ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'>
-                                                </p>
-                                                <p class="sec-card-txt"
-                                                    ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'>
-                                                </p>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-xs-12 col-sm-3 Nw_sec-card-cnt"
-                                ng-click='currentAffairsMoengageEvent($event);'>
-                                <a target="_self" class="Nw_sec-card text-center ca-card">
-                                    <div class="row">
-                                        <div class="col-xs-2">
-                                            <span class="sec-card-icon-cnt">
-                                                <img
-                                                    src="../../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
-                                            </span>
-                                        </div>
-                                        <div class="col-xs-10">
-                                            <span class="sec-card-text-cnt">
-                                                <p class="sec-card-title"
-                                                    ng-bind='vernacularStaticTextContent["block_1_sub_headings"][2]'>
-                                                </p>
-                                                <p class="sec-card-txt"
-                                                    ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][2]'>
-                                                </p>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="popular_exam_tracker"></div>
-                    
-                     
-
-                    <div class="row" ng-if="videoSliderData.length > 0">
-                        <div class="col-xs-12 col-sm-12">
-                            <h4 class="text-center Nw_mbH-heading"
-                                ng-bind='vernacularStaticTextContent["android_ext_text"]'></h4>
-                            <div class="NwH-bottomLine"></div>
-                        </div>
-                        <div class="col-xs-12 col-sm-12">
-                            <div class="item NwH_vdoDiv">
-                                <ul id="NwVideos" class="NwVideos_Slider">
-                                    <li ng-repeat="videoSlider in videoSliderData">
-                                        <div class="NwH_VideosList">
-                                            <div class="NwH_video-img">
-                                                <img data-src="{{!videoSlider.image}}" class="img-responsive lozad"
-                                                    alt="video">
-                                                <div class="Nw2_overlay">
-                                                    <a href="#" class="Nw2_icon">
-                                                        <i class="fa fa-youtube-play"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <div class="NwH_videoContent">
-                                                <p class="NwH_reletedCourse" ng-bind="videoSlider.exam_name"></p>
-                                                <a href="" class="NwH_videoLink" ng-bind="videoSlider.title"></a>
-                                                <a href="" class="NwH_MoreLink">
-                                                    <span ng-repeat="videoTag in videoSlider.tags"
-                                                        ng-bind="'#'+videoTag "></span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    
-
-
-                    
-
-
-                </div>
-
-                <div class="container"  >
-                    <div style="position: relative; top: -32px;" ng-if="isShownSeeAll" >
-                        <a target="_self" href="/" style="font-size: large;display: inline; position: relative; top: 6px;">
-                            <img src="/static/cdi_iprep/images/arrow-left.svg" alt="back">
-                        </a>
-                        <div style="display: inline; position: relative; top: -19px; left: 33px; white-space: pre-line">
-                            <span style="font-size: 18px; font-weight: 500; color: #212121;"> {{!seeAllCategoryName}}</span>
-                        </div>
-                        <div style="display: inline;display: inline;position: relative;top: -48px;">
-                        
-                        </div>
-                    </div>
-
-                    <div id="tsN_main" ng-if="isShownSeeAll">
-                        
-                            <div class="tsN_rgt_List">
-                                <div class="tsN_IconNav" ng-init="showSearch = true;">
-                                    <span class="H_container ">
-                                    </span>
-                                    <div class="srch_open" id="Slide_Div" ng-show="showSearch" style="box-shadow: none; margin-top: 22%; border-bottom: 1px solid #DEDEDE;">
-                                        <form class="mbH_exam_search">
-                                            <div class="add-on" style="display: flex;">
-                                                <input type="text" ng-show="!showCategoryData" class="form-control mbH_examCourseBox" style="width: 98%; margin-right: 1%; background-color: #F8F8F8; height: 42px; font-size: 12px; border-radius: 4px; margin-left: 16px;" placeholder="Search iPrep"
-                                                    ng-model="examSearchTextHead"
-                                                    ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                                
-                                                <input type="text" ng-show="showCategoryData" class="form-control mbH_examCourseBox" style="width: 100%; margin-right: 1%; background-color: #F8F8F8; border-radius: 4px;" placeholder="Search iPrep"
-                                                ng-model="examSearchTextHead"
-                                                ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-
-                                                <div class="testS_examSearch_list">
-                                                    <div ng-show="examSearchLoadingHead">
-                                                        <img class="searchLoaderImg lozad"
-                                                            data-src="/static/images/mobile_header/loading.gif"
-                                                            alt="loader_img">
-                                                    </div>
-                                                    <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
-                                                        <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                            <li ng-repeat='list in searchExamResultHead' class="Exam_name_li"
-                                                                data-value="{{!list.name}}"><a target="_self"
-                                                                    ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}"
-                                                                        alt="icon"
-                                                                        class="img-responsive lozad">{{!list.name}}</a></li>
-                                                        </ul>
-                                                        <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
-                                                            <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                    <span class="tsN_lang" style="display: none;">
-                                        <a href="" class="changeLang tsN_eng"></a>
-                                        <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
-                                    </span>
-                                </div>
-                            </div>
-                        
-    
-                    </div> 
-
-
-
-                    <div id="popular_exam_tracker"></div>
-                    
-                     <div class="row" ng-if="firebaseData.length > 0" ng-show="!showCategoryData && !isShownSeeAll" ng-repeat="data in firebaseData">
-                        <div class="col-xs-8 col-sm-8">
-                            <p class="text-center Nw_mbH-heading" style="text-align: inherit;">{{!data[0].name}}</p>
-                        </div>
-                        <div class="col-xs-4 col-sm-3" ng-if="data[0].name == 'Popular exams'" ng-click="showAllData(data[0].name);">
-                            <p class="text-center Nw_mbH-heading" style="text-align: inherit; color: #0077FF; font-size: 10px; display: flex; justify-content: flex-end;">Explore More</p>                        
-                        </div>
-                        <div class="col-xs-4 col-sm-3" ng-if="data[0].name != 'Popular exams'" ng-click="showAllData(data[0].name);">
-                            <p class="text-center Nw_mbH-heading" style="text-align: inherit; color: #0077FF; font-size: 10px; display: flex; justify-content: flex-end;">See All </p>                        
-                        </div>
-
-                        <div class="col-xs-6 col-sm-6" style="width: 48%;" ng-repeat="categories in data[0].sub_category">
-                            <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
-                                <span class="Nw_ExmPoprIcon">
-                                    
-                                    <img class="img-responsive lozad" data-src="{categories.icon&&{categories.icon}:{}}"  >
-                                </span>
-                                <span class="Nw_ExmPopr-Name">
-                                    <p ng-bind="categories.name"></p>
-                                    <p style="font-size: 12px; color: #9E9E9E;">&nbsp; </p>
-                                    
-                                </span>                               
-                            </a>
-                        </div>
-                    </div> 
-
-                    
-                    <div class="row" style="margin-top: 5%;" ng-show="isShownSeeAll && !showCategoryData && data[0].name == seeAllCategoryName"
-                         ng-repeat="data in firebaseData">
-                        <div class="col-xs-12 col-sm-12" ng-repeat="categories in data[0].sub_category">
-                            <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
-                                <span class="Nw_ExmPoprIcon">
-                                    <img class="img-responsive lozad" data-src=`{categories.icon&&{categories.icon}}` >
-                                </span>
-                                <span class="Nw_ExmPopr-Name">
-                                    <p ng-bind="categories.name"></p>
-                                    <p style="font-size: 12px; color: #9E9E9E;">&nbsp; </p>
-                                    
-                                </span>                               
-                            </a>
-                        </div>
-                    </div> 
- 
-
-
-                    <div class="row" ng-if="videoSliderData.length > 0">
-                        <div class="col-xs-12 col-sm-12">
-                            <h4 class="text-center Nw_mbH-heading"
-                                ng-bind='vernacularStaticTextContent["android_ext_text"]'></h4>
-                            <div class="NwH-bottomLine"></div>
-                        </div>
-                        <div class="col-xs-12 col-sm-12">
-                            <div class="item NwH_vdoDiv">
-                                <ul id="NwVideos" class="NwVideos_Slider">
-                                    <li ng-repeat="videoSlider in videoSliderData">
-                                        <div class="NwH_VideosList">
-                                            <div class="NwH_video-img">
-                                                <img data-src="{{!videoSlider.image}}" class="img-responsive lozad"
-                                                    alt="video">
-                                                <div class="Nw2_overlay">
-                                                    <a href="#" class="Nw2_icon">
-                                                        <i class="fa fa-youtube-play"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <div class="NwH_videoContent">
-                                                <p class="NwH_reletedCourse" ng-bind="videoSlider.exam_name"></p>
-                                                <a href="" class="NwH_videoLink" ng-bind="videoSlider.title"></a>
-                                                <a href="" class="NwH_MoreLink">
-                                                    <span ng-repeat="videoTag in videoSlider.tags"
-                                                        ng-bind="'#'+videoTag "></span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    
-
-
-                    
-
-
-                </div>
-            </div>
-        </div>
-        <script src="/static/node_modules/lightslider/js/lightslider.js?v=6d048bed813ba18f9e6785a9abf45889"></script>
-        <script type="text/javascript">
-            //slider
-            $(document).ready(function () {
-                $('.scrollToTstSeries').on('click', function (e) {
-                    var scrollTopStoppingPoint = !$(".scrollTstSeries").hasClass("come-in") ? 100 : 0;
-                    $('html, body').animate({ scrollTop: ($('.scrollTstSeries').offset().top - scrollTopStoppingPoint) }, 'slow');
-                    return false;
-                });
-            });
-            // exam sub list
-            $(document).ready(function () {
-                $('.ts-card').on('click', function (e) {
-                    $('html, body').animate({ scrollTop: ($('.scrollTstSeries').offset().top - 50) }, 'slow');
-                    return false;
-                });
-                $(".parentmenu").show();
-                $('.parentmenu').click(function () {
-                    $(this).find(".Explore_subExam").slideToggle();
-                    $(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');
-                });
-            });
-        </script>
-
-
-    </content>
-    <script src="/static/cdi_iprep/js/mobile/multislider.min.js?v=8be3e2eac2b53e6789178fb7b9859ca7"></script>
-    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
-    <script defer type="text/javascript"
-        src="/static/node_modules/lozad/lozad.min.js?v=dc99de0e57cfb5b77a5fea9bf7c8adaa"></script>
-
-    <script>
-        jQuery(document).ready(function ($) {
-            const observer = lozad();
-            observer.observe();
-            $(".tsN_rgt_List").css('display', 'inline-block');
-            $("head").append(`<link rel="canonical" href="${location.origin + location.pathname}">`);
-            $("#admin_li").css('display', 'block');
-            $(".alert_container").css('display', 'table-cell');
-            $(window).click(function (event) {
-                if (event.target.id == "menu_overlay") {
-                    closeNav();
-                }
-            });
-        });
-    </script>
-
-    <script>
-        function openNav() {
-            document.getElementById("tsN_sidebar").style.width = "270px";
-            document.getElementById("menu_overlay").style.display = "block";
-        }
-
-        function closeNav() {
-            document.getElementById("tsN_sidebar").style.width = "0";
-            document.getElementById("menu_overlay").style.display = "none";
-        }
-        //phone nob
-        function mob_ts_mobNob() {
-            var popup = document.getElementById("tsN_nob_modal");
-            popup.classList.toggle("show");
-        }
-        //exam list	
-        $(".tsN_more_sublist").hide();
-        $(".tsN_more_exm_name").show();
-
-        $('.tsN_more_exm_name').click(function () {
-            $(this).find(".tsN_more_sublist").slideToggle();
-            $('.tsN_more_exm_list > li > a').addClass('active');
-        });
-
-        //input box dropdown
-
-        $("form[name=size-form]").submit(function (e) {
-            if ($(this).find("li.select").length == 0) {
-                alert("Please select exam");
-                e.preventDefault();
-            }
-        });
-
-    </script>
-
-    <script>
-        function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg = '') {
-            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
-            let next_link = getUrlArgument("next");
-            let url_all_params = new URLSearchParams(window.location.search);
-            if (event_success) {
-                $.get("/api/v2/mytests/profilecard", function (response) {
-                    if (response.status) {
-                        try {
-                            Moengage.add_user_name(response.result.data.name);
-                            Moengage.add_email(response.result.data.email);
-                            Moengage.add_mobile(response.result.data.phone_no);
-                            Moengage.add_user_attribute("address", response.result.data.address);
-                            Moengage.add_unique_user_id(response.result.data.user_id);
-                            Moengage.track_event(auth_type, {
-                                'type': 'success',
-                                'source': source
-                            }).then(function () {
-                                if (next_link) {
-                                    window.location.href = next_link;
-                                }
-                                else {
-                                    window.location.reload();
-                                }
-                            });
-                        } catch (err) {
-                            console.log("Moengage Error : " + err);
-                            if (next_link) {
-                                window.location.href = next_link;
-                            }
-                            else {
-                                window.location.reload();
-                            }
-                        }
-                    }
-                }).fail(function (error) {
-                    Moengage.track_event(auth_type, {
-                        'type': "failed",
-                        'custom_platform': isMobile() ? "mweb" : "web",
-                        'utm_source': url_all_params.get('utm_source'),
-                        'error_msg': `Error HTTP Status: ${error.status}`,
-                        'selected_language': $("#langSwitcher option:selected").text(),
-                        'campaign_name': url_all_params.get('campaign_name'),
-                        'login_source': source
-                    });
-                    console.log("Something went wrong! Please try again later!");
-                });
-            }
-            else {
-                Moengage.track_event(auth_type, {
-                    'type': "failed",
-                    'custom_platform': isMobile() ? "mweb" : "web",
-                    'utm_source': url_all_params.get('utm_source'),
-                    'error_msg': error_msg,
-                    'selected_language': $("#langSwitcher option:selected").text(),
-                    'campaign_name': url_all_params.get('campaign_name'),
-                    'login_source': source
-                });
-            }
-        }
-
-        //Function to check whether the user is on Mobile or not
-        function isMobile() {
-            let check = false;
-            // For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
-            (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
-            return check;
-        }
-
-        // function to decode and get query argument in url based on key, if present
-        function getUrlArgument(arg) {
-            var vars = {};
-            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
-                vars[key] = value;
-            });
-            if (arg in vars) {
-                return decodeURIComponent(vars[arg]);
-            }
-            return "";
-        }
-
-        Moengage.add_user_attribute("last_viewed_url", window.location.href)
-        Moengage.add_user_attribute("dashboard", window.location.href);
-    </script>
-    <script>
-        if (window.location.host === 'app.onlinepcmb.com') {
-            // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
-            $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
-            $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
-        } else if (["testseries.prepp.in", "examprep.vcoedutech.com"].includes(window.location.host)) {
-            $("#signup_button").hide();
-        } else if (window.location.host === 'testseries.gurbiz.com') {
-            $('#phoneMenu').attr('href', ($('#phoneMenu').attr('href')).replace('+91-', ''));
-        } else if (window.location.host === 'testseries.multitutor.in') {
-            $('#footer_article_heading_about, #footer_item_about_us').removeClass('lang');
-            $("#footer_article_heading_about").html("GET TO KNOW US");
-            $("#footer_item_about_us").html("Services");
-            $("#footer_article_heading_student").html("SCHOLARSHIP");
-            $("#footer_article_heading_business").html("PARTNER WITH US");
-        }
-    </script>
-
+<div id="check"></div>
+</div>
+   
 </body>
 
+
+<script>
+ var element=document.getElementById('check');
+ /* element.textContent="hello"; */
+var exams=document.getElementById('Exam_names');
+
+
+function call_api(category){
+
+                         var link;
+                        switch(category){
+                            case "Engineering Entrance":
+                               link = "https://exams.iprep.in/exams/engineering-entrance/528";
+                                break;
+                            case "Medical":
+                               link =  "https://exams.iprep.in/exams/medical/520";
+                                break;
+                            case "Law, Arts & Commerce":
+                               link =  "https://exams.iprep.in/exams/law-arts-commerce/530";
+                                break;
+                            case "Defence & Police":
+                                link = "https://exams.iprep.in/exams/defence-police/517";
+                                break;
+                            case "Computer & Information Technology":
+                                link = "https://exams.iprep.in/exams/computer-information-technology/524";
+                                break;
+                            case "Management":
+                                link = "https://exams.iprep.in/exams/management/519";
+                                break;
+                            case "Government Exams":
+                                link = "https://exams.iprep.in/exams/government-exams/525";
+                                break;
+                            case "SSC":
+                               link = "https://exams.iprep.in/exams/ssc/531";
+                                break;
+                            case "Skill Aptitutde & Language Testing":
+                                link = "https://exams.iprep.in/exams/skill-aptitude-and-language-test/523";
+                                break;
+                            case "Foreign Education":
+                                link = "https://exams.iprep.in/exams/foreign-education/532";
+                                break;
+                            case "Designing":
+                                link = "https://exams.iprep.in/exams/designing/522";
+                                break;
+                            case "Civil Services":
+                                link = "https://exams.iprep.in/exams/civil-services/518";
+                                break;
+                            case "Others":
+                                link = "https://exams.iprep.in/exams/others/533";
+                                break;
+                            case "School Level - All India":
+                                link = "https://exams.iprep.in/exams/school-level-all-india/529";
+                                break;
+                            default:alert(category," not found");
+                                    break;
+                        }
+                
+                      //  alert(link)
+                     // activates package link of specific category
+            
+                        activate_package(category,link);
+
+}
+
+
+
+
+                 function activate_package(package_name,link){
+   
+   var cookie_data=document.cookie;
+         
+         fetch('https://learn.iprep.in/api/testprep/activate', {
+            method:'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                "package_name": package_name,
+                "user_data":cookie_data
+            }),
+         }).then(res => res.json()
+         ).then(res => {        
+
+             console.log(res,"then result")
+              window.location.href=link;
+        }).catch(error =>{
+            
+            console.log('error: ', error);
+            window.location.href=link;
+           
+         }) 
+
+                 
+
+}
+   async function abcd(){
+
+        const firebaseConfig = {
+                apiKey: "AIzaSyC5CfgoBpjI09nel7ON4m-JfM9n_pM9MAI",
+                authDomain: "testprep-96355.firebaseapp.com",
+                databaseURL: "https://testprep-96355-default-rtdb.firebaseio.com",
+                projectId: "testprep-96355",
+                storageBucket: "testprep-96355.appspot.com",
+                messagingSenderId: "746715371704",
+                appId: "1:746715371704:web:8c2725e067901ec028bc4d",
+                measurementId: "G-P4DB4S55KQ"
+             };
+
+
+            firebase.initializeApp(firebaseConfig);
+
+            var messagesRef = firebase.database().ref('l0_exams_shortcuts');
+            var testprepRef= firebase.database().ref('cbse/1/english');
+
+             var tests=document.getElementById("testprep");
+            testprepRef.once('value').then((snapshot) => {
+
+                 const testprepJSON=snapshot.toJSON();
+
+                //console.log(testprepJSON,"result")
+                var count=0;
+                Object.keys(testprepJSON).forEach((key) => {
+
+                     // console.log(testprepJSON[key][0].href,"testprepjson")
+                    //individual category
+                    if(count<6)
+                    {
+                        count++;
+                    if(testprepJSON[key][0].name!="Popular exams"){
+                    const indivCat=document.createElement("div");
+                    indivCat.style.display="flex";
+                    indivCat.style.gap="15px";
+                    indivCat.style.alignItems="center";
+                    indivCat.style.cursor="pointer";
+                    indivCat.style.border="1px solid lightgrey";
+                    indivCat.style.paddingLeft="8px";
+                    indivCat.style.paddingRight="8px";
+                    indivCat.style.borderRadius="10px";
+                    const imgtest=document.createElement("img");
+                    imgtest.src=testprepJSON[key][0].icon;
+                    imgtest.style.height="46px";
+                    const catname=document.createElement("p");
+                    catname.textContent=testprepJSON[key][0].name;
+                    catname.style.fontFamily="Inter";
+                    catname.style.fontSize="46px";
+                    indivCat.appendChild(imgtest);
+                    indivCat.appendChild(catname);
+                    function testprepClicked(){
+                        call_api(testprepJSON[key][0].name)
+                    }
+                    indivCat.addEventListener("click", testprepClicked);
+                    tests.appendChild(indivCat);
+                    }
+
+                    }
+                })
+
+                
+                
+
+})
+
+
+            // });
+            var arr=[];
+           messagesRef.once('value').then((snapshot) => {
+                const firebaseJSON = snapshot.toJSON();
+                
+
+                const testprep=document.getElementById("testprep")
+              
+
+
+                 Object.keys(firebaseJSON).forEach((key) => {
+                 
+                 const categoryDiv=document.createElement("div");
+                 categoryDiv.style.display="flex";
+                 categoryDiv.style.justifyContent="space-between";
+                 categoryDiv.style.alignItems="center";
+                 const SeeAll = document.createElement("button");
+                 SeeAll.textContent="See All";
+                 SeeAll.style.height="60px";
+                 SeeAll.style.width="150px";
+                 SeeAll.style.backgroundColor="#0077FF0F";
+                 SeeAll.style.color="#0077FF";
+                 SeeAll.style.border="0";
+                 SeeAll.style.borderRadius="17px";
+                 SeeAll.style.cursor="pointer";
+                 SeeAll.style.fontSize="30px";
+                 function SeeAllclicked(){
+                    call_api(firebaseJSON[key][0].name);
+                 }
+                 SeeAll.addEventListener("click", SeeAllclicked);
+                 const category = document.createElement("h2");
+                 category.style.fontSize="58px";
+                 category.style.color="#282828";
+                 category.style.fontWeight="500";
+                 const examsDiv = document.createElement("div");
+                 Object.keys(firebaseJSON[key][0].sub_category).forEach((key1)=>{
+                 
+                //  console.log(firebaseJSON[key][0].sub_category[key1],"subcategory")
+                 
+                 examsDiv.style.display="flex";
+                 examsDiv.style.gap="30px";
+                 examsDiv.style.rowGap="30px";
+                 examsDiv.style.flexWrap="wrap";
+                 
+/*                  individual exam div with icon and exam name
+                  */            
+                 const iconAndName = document.createElement("div");
+                
+                //  iconAndName.style.width="150px"
+                 const iconimage = document.createElement("img");
+                 iconimage.src=firebaseJSON[key][0].sub_category[key1].icon;
+                 iconimage.style.height="60%"
+                 iconimage.style.objectFit="contain";
+                 iconimage.onerror=()=>{
+                     iconimage.src="https://i.postimg.cc/3xfZ2fwP/plh.png";
+                 }
+                 iconAndName.appendChild(iconimage);
+                 const examName = document.createElement("p");
+                 examName.textContent=firebaseJSON[key][0].sub_category[key1].name;
+                 examName.style.fontFamily="Inter";
+                 examName.style.fontSize="42px";
+                 examName.style.color="#262626"
+                //   examName.style.maxWidth="75px";
+                if(examName.textContent.length>20)
+                examName.textContent=examName.textContent.slice(0, 16) +"...";
+                // examName.style.maxLength=20;
+                //   examName.style.overflow='hidden'
+                //  examName.style.textOverflow="ellipsis";
+                 iconAndName.appendChild(examName);
+                 iconAndName.style.display="flex";
+                 iconAndName.style.gap="18px";
+                 iconAndName.style.cursor="pointer";
+                 iconAndName.style.padding="7px";
+                 iconAndName.style.paddingLeft="12px";
+                 iconAndName.style.paddingRight="12px";
+                 iconAndName.style.border="1px solid lightgrey";
+                 iconAndName.style.borderRadius="16px";
+                 iconAndName.style.alignItems="center";
+                 iconAndName.style.justifyContent="space-even"
+                 iconAndName.style.width="400px";
+                 iconAndName.style.maxWidth="100%"
+
+
+
+
+// activate_package(firebaseJSON[key][0].sub_category[key1].l0,firebaseJSON[key][0].sub_category[key1].href)
+
+// }
+                    // console.log(firebaseJSON[key][0].sub_category[key1].l0,"l0");
+                    // console.log(firebaseJSON[key][0].sub_category[key1].href,"href");
+                    // activate_package(firebaseJSON[key][0].sub_category[key1].l0,firebaseJSON[key][0].sub_category[key1].href)
+
+                    function clicked(){
+    
+    var package=firebaseJSON[key][0].sub_category[key1].l0;
+    var link=firebaseJSON[key][0].sub_category[key1].href;
+     activate_package(package,link)
+}
+                 iconAndName.addEventListener("click", clicked);
+                 examsDiv.appendChild(iconAndName);
+                 })
+                 category.textContent=firebaseJSON[key][0].name;
+                 category.style.fontFamily="Inter";
+                 category.style.fontSize="56px";
+                 categoryDiv.appendChild(category)
+                 if(firebaseJSON[key][0].name!="Popular exams")
+                 {
+                 categoryDiv.style.marginTop="40px"
+                 categoryDiv.appendChild(SeeAll);
+
+                 }
+                 exams.appendChild(categoryDiv);
+                 exams.appendChild(examsDiv);
+                 
+                 
+                 });
+                
+            });    
+
+            
+
+         
+
+    }
+    abcd();
+    
+    
+   
+</script>
 </html>

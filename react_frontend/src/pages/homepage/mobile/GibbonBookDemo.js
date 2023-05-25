@@ -2,6 +2,8 @@ import { Component } from 'react';
 import './GibbonBookDemo.css';
 import $ from 'jquery';
 import { BsArrowUp } from "react-icons/bs";
+import PPCFormModal from '../../ppc/mobile/ppc_form_modal/PPCFormModal';
+import ReviewContainer from '../../general_components/common/review_container/ReviewContainer';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 class TxtRotate {
@@ -51,7 +53,8 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|gif|svg)$/));
+
 const IMAGE_CHANGE_GROUP = [
     images['mobile_book_demo_1.png'].default,
     images['mobile_book_demo_2.png'].default,
@@ -74,7 +77,8 @@ class GibbonBookDemo extends Component {
     constructor(props) {
         super(props)
         this.state = {
-            image_counter_idx: 0
+            image_counter_idx: 0,
+            toggle_ppc_form_modal: false
         }
     }
 
@@ -97,37 +101,47 @@ class GibbonBookDemo extends Component {
         clearInterval(this.image_animate_interval);
     }
 
+    togglePPCModalForm = () => {
+        this.setState({ toggle_ppc_form_modal: !this.state.toggle_ppc_form_modal });
+    }
+
     render() {
         return (
             //id="on_top" onclick makes page jump to top of page .
             <div className="row mobile_book_demo_banner" id="on_top">
                 <div className="col-12">
                     <div className="book_demo_heading_container">
-                        <div className="book_demo_heading_static">Get Online Ready <br />
+                        <div className="book_demo_heading_static">Get Online-Ready <br />
                         <span className="book_demo_underline">Educational Platform</span> <span> for </span><br/>
                             <span className="txt-rotate book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "CREATORS", "EDUCATORS", "INSTITUTES", "SCHOOLS" ]'></span>
                         </div>
                         <div className="book_demo_heading_static">in 30 Minutes</div>
                     </div>
-                    <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more.</div>
-                    <div className="row  mobile_book_demo_img_div">
-                        <div className="col-12" >
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
-                        </div>
-                    </div>
+                    {
+                        window.location.pathname === '/' ?
+                            <div>
+                                <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more.</div>
+                                <div className="row  mobile_book_demo_img_div">
+                                    <div className="col-12" >
+                                        <img className='w-100' src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
+                                    </div>
+                                </div>
+                            </div>
+                            :
+                            <div className="book_demo_increase_revenue">Increase Revenue by <span style={{ color: '#F0512C' }}>25X</span></div>
+                    }
                     <div className="book_demo_mob_container">
-                        <a href="#get_started" className="book_demo_mob_text">Book A Free Demo</a>
+                        {
+                            window.location.pathname === '/' ? <a href="#get_started" className="book_demo_mob_text">Book A Free Demo</a>
+                            :
+                            <div onClick={() => { this.togglePPCModalForm() }} className="book_demo_mob_text">Book A Free Demo</div>
+                        }
                     </div>
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     <a href="#on_top" className="fixed_top_arrow">Top<br /><BsArrowUp className="fixed_top_arrow_icon" /></a>
-                    <div className="review_container">
-                        <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{ width: '80%' }} />
-                        <div className='homepage_review'>
-                            <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '43%'}} />
-                            <span className='review_txt' style={{ fontWeight: '700', fontSize: '3.5vw', textAlign:'center', marginLeft: '2px'}}>4.8 from 2000+ Reviews</span>
-                        </div>
-                    </div>                   
+                    <ReviewContainer />
                 </div>
+                {this.state.toggle_ppc_form_modal && <PPCFormModal formToggle = { this.togglePPCModalForm }/>}
             </div>
         )
     }

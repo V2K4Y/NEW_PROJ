@@ -63,6 +63,7 @@
 		$scope.paypal_order_id = null;
 		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
 		$scope.wl_name_brand = $('#wl_name_brand').val();
+		$scope.is_stripe = false;
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
@@ -74,12 +75,19 @@
 			landmark: "",
 			alternate_phone: ""
 		};
+		$scope.billingDetails = {
+			name: "",
+			address: "",
+			city: "",
+			state: "",
+			pincode: "",
+			country: ""
+		};
 		
 		$scope.is_shipping_details_form_required = false;
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		};
-
 		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 		function getCookie(key) {
 			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -264,9 +272,24 @@
 						} else {
 							$scope.package.vdco_package = null;
 						}
+						if ($scope.payment_gateway_data && $scope.payment_gateway_data.stripe) {
+							$scope.is_stripe = true;
+						}
 					} else {
 						$scope.package.ts_package = response.data.result.data;
 						ts_pack_price =  response.data.result.data[2];
+						if ($scope.package.ts_package && $scope.package.ts_package[6].stripe) {
+							$scope.is_stripe = true;
+						}
+					}
+					if ($scope.is_stripe) {
+						$.get('/static/json/countries.json').then(function(resp) {
+							if(resp) {
+								$scope.all_countries = resp;
+							} else {
+								console.log("Something went wrong! Please try again later!!");
+							}
+						});
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
@@ -807,7 +830,79 @@
 				console.log('Something went wrong! Please try again later!');
 			});
 		};
-	
+
+		$scope.send_stripe = function () {
+			$("#stripe_address_modal, .modal-backdrop").hide();
+			$("#signupLoadingPayment").show();
+			let payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = 'stripe';
+			payment_details['billing_details'] = $scope.billingDetails;
+			let req = {
+				method: 'POST',
+				url: '/payment',
+				data: payment_details,
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+			}
+			$http(req).then(function(response){
+				if(response.data.status){
+					let data = response.data.result.data;
+					let stripe = Stripe(data.publishable_key);
+					let elements = stripe.elements({
+						clientSecret: data.client_secret,
+					  });
+					let payment_element = elements.create('payment', {
+						fields: {
+							billingDetails: {address: {country: 'never'}}
+						}
+					});
+					payment_element.mount('#payment-element');
+					$("#signupLoadingPayment, #error_alert").hide();
+					$(`#stripe_modal`).modal({backdrop: 'static', keyboard: false});
+					$('#stripe_pay_button').click(function() {
+						stripe.confirmPayment({
+							elements,
+							redirect: 'if_required',
+							confirmParams: {
+								payment_method_data: {
+									billing_details: {address : {country: $scope.billingDetails.country}}
+								}
+							}
+						}).then(function(result) {
+							if(!result.error) {
+								$scope.stripe_post_payment(data.payment_intent_id);
+							} else {
+								$('#error_alert').show();
+								$('#error_alert').text(result.error.message);
+							}
+						});
+					});
+				} else {
+					console.log('Something went wrong! Please try again later!');
+				}
+			});
+		}
+
+		$scope.stripe_post_payment = function(payment_intent_id) {
+			$('#stripe_modal, .modal-backdrop').hide();
+			$("#signupLoadingPayment").show();
+			let req = {
+				method: 'POST',
+				url: '/payment/gateways/stripe',
+				data: {'payment_intent_id': payment_intent_id},
+				headers: {'Content-Type': 'application/json'}
+			};
+			$http(req).then(function (response) {
+				if(response.data.status) {
+					$("#signupLoadingPayment").hide();
+					window.location.href = "/payment/success";
+				} else {
+					console.log('Something went wrong! Please try again later!');
+				}
+			}, function (error) {
+				console.log('Something went wrong! Please try again later!');
+			});
+		}
+
 		$scope.razorpay_st1 = function () {
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');
@@ -1236,6 +1331,13 @@
 				languageCode = "1"
 			}
 			return languageCode
+		}
+
+		if(window.location.host === 'testportal.geoias.com') {
+			$scope.signup_button_style = {
+				"background": "#00AFEF",
+				"border": "1px solid #00AFEF !important;"
+			}
 		}
 	}]);
 })(angular);

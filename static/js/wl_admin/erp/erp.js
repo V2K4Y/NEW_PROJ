@@ -121,6 +121,7 @@ function init() {
             let message = {
                 'if_action': 'fix_header_bar_height_as_per_sidebar',
                 'if_data': top,
+                'if_sidebar_height': screen.height - navbar_rect.height
             };
             iframe[0].contentWindow.postMessage(message, "*");
         });

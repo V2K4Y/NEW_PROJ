@@ -3,7 +3,6 @@
 let PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 let PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 let XHR = null;
-let COUPON_FOR_LIVE_CLASSS_COURSE = false;
 
 window.onload = init();
 
@@ -56,6 +55,16 @@ function fillCouponDropdownAndShowCard() {
                     PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
                 });
             }
+            if (data.video_course_coupons_count) {
+                let features_cookie_value = getCookie('website_features_status');
+                if (features_cookie_value != null) {
+                    let website_features_status = JSON.parse(features_cookie_value);
+                    if (website_features_status.ft_allow_video_course){
+                        html += `<option value="video_course">Video Course</option>`;
+                    }
+                }
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count'] = data.video_course_coupons_count;
+            }
             if (data.live_class_course_coupons_count) {
                 let features_cookie_value = getCookie('website_features_status');
                 if (features_cookie_value != null) {
@@ -91,23 +100,23 @@ function fillCouponDropdownAndShowCard() {
     });
 }
 
-function couponGroupSelect(coupongroup_id) {
+function couponGroupSelect(coupongroup_id_or_type) {
     // Update and show packages in that coupon group. Its written in a separate function, because query string is present in URL,
     // for auto selection, then we need to wait until the global variable is initialized. As for maximum generalization, data was obtaibed from different API calls.
     // In such we might need to execute same instruction from 2 places
     function updatePackagesInCouponGroupDropdown() {
         // STEP 1: Update general stat about coupon group
-        var tooltip_data = tooltipDataFromCoverageWithPackageIdDS(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids']);
+        var tooltip_data = tooltipDataFromCoverageWithPackageIdDS(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids']);
         var html = `
             <tr>
-                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['validity']}</td>
-                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['level_applicable']}</td>
+                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['validity']}</td>
+                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['level_applicable']}</td>
                 <td>
                     <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
                         <i class="fa fa-info-circle fa-lg"></i>
                     </button>
                 </td>
-                <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id]}</td>
+                <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]}</td>
             </tr>`;
         $('#coupongroup_status tbody').html(html);
         $('#coupongroup_status, #testseries_coupon_status').fadeIn();
@@ -117,7 +126,7 @@ function couponGroupSelect(coupongroup_id) {
         html = "";
         // School level pack ids
         let school_level_packages_ids = [961, 962, 1000, 1506];
-        $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'], function(_, pack) {
+        $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids'], function(_, pack) {
             // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
             // Hence we show "All" instead of showing a very big name
             // There is an exception for school level packages.
@@ -143,9 +152,10 @@ function couponGroupSelect(coupongroup_id) {
         }
         $('#select_package').fadeIn();
     }
-
-    function showAllLiveClassCourses() {
-        let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_live_class_courses";
+    function showAllCourses(coupongroup_id_or_type) {
+        // This function is for showing available courses according to the "coupongroup_id_or_type".
+        // Currently this function is only support two values of "coupongroup_id_or_type" i.e. 'live_class_course' and 'video_course'
+        let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_${coupongroup_id_or_type}s`;
         $.get(url, function(response) {
             if (response.status) {
                 let course_data = response.result.data;
@@ -153,8 +163,15 @@ function couponGroupSelect(coupongroup_id) {
                 $.each(course_data, function(_, data) {
                     html += `<option value="${data[0]}">${data[1]}</option>`;
                 });
-                $('#select_live_class_course select').html(html);
-                $('#select_live_class_course').fadeIn();
+                if (coupongroup_id_or_type === 'live_class_course') {
+                    $('#select_live_class_course_id select').html(html);
+                    $('#select_live_class_course_id').fadeIn();
+                    $('#video_course_coupon_status, #select_video_course_id').fadeOut();
+                } else if (coupongroup_id_or_type === 'video_course') {
+                    $('#select_video_course_id select').html(html);
+                    $('#select_video_course_id').fadeIn();
+                    $('#live_class_course_coupon_status, #select_live_class_course_id').fadeOut();
+                }
             } else {
                 generateAlert(false, response.msg);
             }
@@ -162,20 +179,26 @@ function couponGroupSelect(coupongroup_id) {
     }
 
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
-    if (coupongroup_id == 'live_class_course') {
-        COUPON_FOR_LIVE_CLASSS_COURSE = true;
+    if (coupongroup_id_or_type === 'live_class_course') {
         let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
-        showAllLiveClassCourses();
-        $('#coupongroup_status #live_class_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package').fadeOut();
-        $('#coupongroup_status, #live_class_coupon_status').fadeIn();
-        $('#select_live_class_course select').prop('required', true);
-        $('#select_package select').prop('required', false);
+        showAllCourses(coupongroup_id_or_type);
+        $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status #select_video_course_id').fadeOut();
+        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
+        $('#select_live_class_course_id select').prop('required', true);
+        $('#select_package select, #select_video_course_id select').prop('required', false);
+    } else if (coupongroup_id_or_type === 'video_course') {
+        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
+        showAllCourses(coupongroup_id_or_type);
+        $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status #select_live_class_course_id').fadeOut();
+        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
+        $('#select_video_course_id select').prop('required', true);
+        $('#select_package select, #select_live_class_course_id select').prop('required', false);
     } else {
-        COUPON_FOR_LIVE_CLASSS_COURSE = false;
         $('#select_package select').prop('required', true);
-        $('#select_live_class_course select').prop('required', false);
-        $('#live_class_coupon_status, #select_live_class_course').fadeOut();
+        $('#select_live_class_course_id select, #select_video_course_id select').prop('required', false);
+        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
         if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
             updatePackagesInCouponGroupDropdown();
         } else {
@@ -238,12 +261,15 @@ function allotCoupon() {
 
     let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=allot_coupon`;
     let data = {
-        coupon_for_live_class: COUPON_FOR_LIVE_CLASSS_COURSE,
         user_id: $("input[name='student_id']:checked").val()
     };
-
-    if (COUPON_FOR_LIVE_CLASSS_COURSE) {
-        data['live_class_course_id'] = $('#select_live_class_course select').val();
+    let coupongroup_type = $('select[name="coupongroup_type"]').val();
+    if (coupongroup_type === 'live_class_course') {
+        data['coupon_for_live_class'] = true;
+        data['live_class_course_id'] = $('#select_live_class_course_id select').val();
+    } else if (coupongroup_type === 'video_course') {
+        data['coupon_for_video_courses'] = true;
+        data['video_course_id'] = $('#select_video_course_id select').val();
     } else {
         data['coupongroup_id']= $('#coupongroup_type select').val();
         data['pack_id']= $('#select_package select').val();
@@ -251,8 +277,8 @@ function allotCoupon() {
 
     $.post(url, data).done(function(resp) {
         if (resp.status) {
-            if (COUPON_FOR_LIVE_CLASSS_COURSE) {
-                generateAlert(true, 'Successfully alloted live class course to user.');
+            if (coupongroup_type === 'live_class_course' || coupongroup_type === 'video_course') {
+                generateAlert(true, `Successfully alloted ${coupongroup_type.replaceAll('_', ' ')} to user.`);
                 setTimeout(function(){
                     window.location.reload(1);
                 }, 2000);

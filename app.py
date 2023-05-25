@@ -19,9 +19,11 @@ class Application(tornado.web.Application):
             (r"/current_affair/\d+", handlers.common.CurrentAffairSingle),
             (r"/signup", handlers.common.Signup),
             (r"/logout", handlers.common.Logout),
-            (r"/exams/([0-9a-zA-Z-]+)/(\d+)", handlers.common.ECatalog_L0Single),
-            (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
-            (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
+            # Below 3 routes have been updated to support all characters except whitespace because its not in our control and the client can rename it with any unicode character.
+            (r"/exams/([\S]+)/(\d+)", handlers.common.ECatalog_L0Single),
+            (r"/ecatalog/(\d+)/[\S]+", handlers.common.ECatalog_L1Single),
+            (r"/tests/(\d+)/[\S]+", handlers.common.ECatalog_L2Single),
+            #############################################################
             (r"/succeed-in/[0-9a-zA-Z-]+", handlers.common.CampaignLandingPage),
             (r"/newb2c", handlers.common.CampaignNewLandingPage),
             (r"/exam-info/([0-9a-zA-Z-_]+)", handlers.common.ExamArticle),
@@ -51,7 +53,7 @@ class Application(tornado.web.Application):
             # route for agent dashboard
             (r"/agent_dashboard", handlers.common.AgentDashboard),
             (r"/book_query", handlers.common.BookQueryLandingPage),
-            (r"/my_school", handlers.common.MySchool),
+            (r"/institute", handlers.common.Institute),
 
             ##################
             # API : Ecatalog
@@ -124,6 +126,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
             (r"/payment/gateways/mobikwik", handlers.api.MobiKwikPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
+            (r"/payment/gateways/stripe", handlers.api.StripePostPayment),
             (r"/payment/gateways/edwaar", handlers.api.EdwaarPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
@@ -378,6 +381,7 @@ class Application(tornado.web.Application):
             ##########################################################################################
             (r"/api/v1/vle_operations", handlers.api.VLEOperations)
         ]
+        config['routes'] = routes
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
         http_server = self.listen(port, address='127.0.0.1')

@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+.l1_cards button::after {
+    transform: rotate(270deg);
+}
+
+.l1_cards button:not(.collapsed) {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+}
+
+.l1_cards button {
+    font-weight: 400;
+    font-family: poppins;
+    padding: 0!important;
+}
+
+.pannel_body {
+    border-radius: 0px 0px 15px 15px ;
+    box-shadow: 0px 0px 5px rgb(0 0 0 / 10%) !important;
+}
+
+.l1_cards button:focus {
+    border-color: white !important;
+    box-shadow: none !important;
+    font-weight: 600;
+    font-size: 5vw;
+    font-family: poppins;
+}
+
+.details_pannel {
+    box-shadow: 0px 0px 10px rgb(0 0 0 / 20%) !important;
+    border-radius: 15px ;
+    margin-bottom: 3.5%;
+    border-color: white !important;
+}
+
+.l1_cards{
+    padding: 18px 12px ;
+}
+
+.details_pannel:first-of-type{
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+}
+
+.details_pannel:last-of-type{
+    border-bottom-left-radius: 15px !important;
+    border-bottom-right-radius: 15px !important;
+}
+
+.l1_modal_header {
+    font-family: poppins;
+    font-weight: 600 !important;
+    font-size: 4.5vw !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2) !important;
+    border-bottom-left-radius: 28px !important;
+    display: inline !important;
+}
+
+.back_arrow_l1 {
+    margin-right: 2%;
+}
+
+.l2_data_cards {
+    margin-bottom: 3.5%;
+    padding: 2% 3%;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 10px !important;
+}
+
+.l2_data_cards_img_container {
+    padding: 2% 2% !important;
+    border-radius: 5px;
+}
+
+.l2_data_cards_img {
+    width: 100%;
+}
+
+.l2_data_cards_examname {
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.9em;
+}
+
+.l1_card_body {
+    padding: 3% !important;
+}
+
+.l1_modal_body {
+    margin-bottom: 20%;
+}
+
+.add_more_exams_button_bottom_nav {
+    background: #fff;
+    border: none;
+    position: fixed !important;
+    width: 100% !important;
+    z-index: 999;
+    padding: 2% 0%;
+    bottom: 0;
+}
+
+.add_more_examsl0_button {
+    font-family: poppins;
+    font-weight: 400;
+    background: #fff;
+    width: 90%;
+    border: solid 1px black;
+    border-radius: 15px;
+    margin: 0% 5% 2% 5%;
+    padding: 2%;
+    color: black;
+}

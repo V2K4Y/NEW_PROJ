@@ -1,5 +1,5 @@
 import sys
-
+from os import getenv
 
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
@@ -756,6 +756,22 @@ new live class comes we pick out an account from this pool which is not currentl
     • max_participants
         This holds the maximum participants allowed by the account. Normally free accounts support only 100 members, while some business accounts support 300.
 
+    • available_zoom_cloud_space_in_mb
+        This column holds the current cloud space available in the specified zoom account. It is added to select account for cloud recording when starting a live class that has maximum cloud space available.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+    
+    • total_zoom_cloud_space_in_mb
+        This column holds the total cloud space available in the specified zoom account.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+
+    • zoom_sdk_client_id
+        It is an string which holds the client ID of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+    
+    • zoom_sdk_client_secret
+        It is an string which holds the client secret of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -770,12 +786,16 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
+    zoom_sdk_client_id TEXT,
+    zoom_sdk_client_secret TEXT,
     is_account_paid BOOLEAN,
     max_participants INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     is_meeting_active BOOLEAN,
     zoom_meeting_id_before_autorenew TEXT,
     zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
+    available_zoom_cloud_space_in_mb NUMERIC(7, 2),
+    total_zoom_cloud_space_in_mb NUMERIC(7, 2),
     PRIMARY KEY (ID)
 );
 '''
@@ -862,6 +882,17 @@ Columns details:
     • is_free
         This holds the status of class. whether it is free of not. Currently only 2 classes are allowed to mark free in per course.
 
+    • multi_quality_data
+        This column is used to store video data in multiple qualities for an original uploaded video. It stores this data into an array of arrays.
+        Sample DS:-
+            [
+                [
+                    video_quality,
+                    "dropbox_file_id",
+                    "dropbox_path"
+                ],
+            ]
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -891,9 +922,30 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     host_explicitly_ended_meeting BOOLEAN,
     is_free BOOLEAN,
+    multi_quality_data TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
+);
+'''
+
+'''
+This table stores the data for the network speed data of client during the live class.
+We have deliberately not kept the column "origin_wl_id" in this table, as it will be concluded from foreign key realtion of column "zoom_schedule_id".
+
+Columns details:
+    • updated_connection_speed_in_megabits
+        This column holds the network connection speed of the client during live class. 
+        It is updated when there is a significant change in the client's connection speed when the live class is in progress.
+'''
+eg_scheduled_live_class_network_data = '''
+CREATE TABLE eg_scheduled_live_class_network_data (
+    ID SERIAL NOT NULL,
+    zoom_schedule_id INTEGER NOT NULL,
+    updated_connection_speed_in_megabits NUMERIC(5, 2),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(zoom_schedule_id) REFERENCES eg_zoom_scheduled_live_classes(ID)
 );
 '''
 
@@ -1040,11 +1092,16 @@ Currently listed configurations:
         ]
     
     • supported_currency_mapping
+        Run the script -> util\generate\add_new_currency_in_currency_json.py to add a new currency into this key.
+        To get all the supported currencies check the value inserted into this key.
+        Exchange rate will be updated by the cron script on daily basis -> util\auto_update\autoUpdateCurrencyExchangeRates.py
+        Before adding a new currency check whether the currency is supported by fixer.io to get its exchange rate, see full documentation here - https://fixer.io/documentation.
         Used to save the json of currency with their code:
         'currency_id' : {
             'name' : <string>,
             'code' : <string>,
             'symbol' : <string>
+            'exchange_rate' : <float>
         }
 
     • global_user_dynamic_cards
@@ -1064,6 +1121,28 @@ Currently listed configurations:
             'app_store_connect_api_key_data': <string>,     # Stores the base64 encoded value of the private key's bytestring.
             'issuer_id'  : <string>,                        # Identifies the issuer who created the authentication token.
         }
+
+    • multi_video_quality_helper_service_config
+        Stores JSON string having relevant configuration multi video quality helper service.
+        Its structure is as follows:
+        {
+            'access_key': <string>,
+            'url': <string>
+        }
+
+    • edugorilla_stripe_credentials
+        The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
+        {
+            'stripe_secret_key': <string>,
+            'stripe_publishable_key': <string>
+        }
+
+    • zoom_sdk_web_update_timestamp
+        This meta key tracks the last time the Zoom SDK for web was updated. It is used as a reference point to determine compatibility with the Zoom SDK for Android. 
+        By comparing the last update timestamp of the web SDK to the app update timestamp of the client, we can determine if the client's app version is up to date and compatible with the new web SDK version or not.
+
+    • fixer_api_key
+        The idea of this key is to store the api key of fixer.io which provides the daily exchange rates of currency.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1316,6 +1395,9 @@ Coupon Types:
     ## Type 7
         • It should be used for allotting free live class courses.
 
+    ## Type 8
+        • It should be used for allotting video courses.
+
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
     • coupon_price: The price paid by user to purchase coupon
@@ -1421,6 +1503,11 @@ Important columns:
       When its value is not marked "TRUE", then by defual we assume that the video needs subscription to play.
     • popularity
       It decides the position of video in the Video Course. Client can change the position of video accoriding to the course.
+    • parent_id
+      Used to reference 'eg_course_videos_classification' in order to get details of the parents of the course videos.
+      Absence of a value indicates no parent is present.
+      Parent here refers to the further classification of the videos beyond just belonging to a particular video course.
+      E.g., a Video Course named Science could have a classification as Physics, Chemistry, and Bio for a L2 ID named Class 10.
 '''
 eg_video_course_and_video_mapping = '''
 CREATE TABLE eg_video_course_and_video_mapping (
@@ -1429,10 +1516,31 @@ CREATE TABLE eg_video_course_and_video_mapping (
     video_id INTEGER NOT NULL,
     is_free BOOLEAN,
     popularity INTEGER NOT NULL DEFAULT 0,
+    parent_id INTEGER,
     PRIMARY KEY (ID),
     UNIQUE(course_id, video_id),
     FOREIGN KEY (course_id) REFERENCES eg_video_courses(ID),
-    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID)
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_course_videos_classification(ID)
+);
+'''
+
+'''
+This table ('eg_course_videos_classification') stores the parent details of the added hierarchy level in video courses:
+    • parent_name
+      Used to store the parent name of the video course video which references its primary key (ID)
+    • video_course_id
+      Used to reference the eg_video_courses (ID)
+
+    Adding the 'UNIQUE(parent_name, video_course_id)' constraint to a TEXT column will be taxing for the DB and thus, has been avoided.
+'''
+eg_course_videos_classification = '''
+CREATE TABLE eg_course_videos_classification (
+    ID SERIAL NOT NULL,
+    parent_name TEXT NOT NULL,
+    video_course_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID)
 );
 '''
 
@@ -1463,6 +1571,15 @@ Column details:
                                         ],
                                     ]
     • active                  : Stores the boolean value to show or hide the video from course. By default it is active.
+    • multi_quality_data      : This column is used to store video data in multiple qualities for an original uploaded video. It stores this data into an array of arrays.
+                                Sample DS:-
+                                    [
+                                        [
+                                            video_quality,
+                                            "dropbox_file_id",
+                                            "dropbox_path"
+                                        ],
+                                    ]
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1485,6 +1602,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     active BOOLEAN DEFAULT TRUE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     study_material TEXT,
+    multi_quality_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
@@ -2507,6 +2625,10 @@ Currently below are the defined feature keys:
         1 : Show client's content
         2 : Show both
     
+    • show_client_owned_content_quiz
+        Presence of this key will show quizes generated from client's own content in client portal.
+        If the key is not present, quizes generated from privileged client's content will be shown in the client's portal.
+        
     • ft_allow_global_ranking
         Idea:
             Presence of this key in this table would allow client to show global ranking of their users.
@@ -2543,7 +2665,12 @@ Currently below are the defined feature keys:
 
     • ft_ios_app_created
         Presence of this key will imply that client has an iOS app created.
-        Its value will be having the app id, which is also used internally.
+        The idea of this key is to show that IOS app is integrated for the client.
+        Values:
+            {
+                'app_id': 'XXXXXXXXXXX',
+                'ios_main_app_url': 'XXXXXXXXXXX',
+            }
 
     • ft_custom_paypal_json
         Idea:
@@ -2555,6 +2682,17 @@ Currently below are the defined feature keys:
                 'client_secret': 'XXXXXXXXXXX',
                 'webhook_id': 'XXXXXXXXXX'
             }
+
+    • ft_stripe_enabled
+        Presence of this key represents that stripe payment gateway is enabled for the client.
+
+    • ft_allow_multi_res_video
+        Idea:
+            Presence of this key establishes the multi resolution conversion (currently into 240p, 360p, 480p and 720p) of the videos being enabled for the client.
+    
+    • ft_allow_bulk_signup
+        Idea:
+            Presence of this key in this table represents that the bulk signup feature is enabled for the clients.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2700,23 +2838,26 @@ For capturing offline payments like COD, PayTM wallet
                     3 - Canceled
   • pay_type     : Type of offline payment like COD or PayTM wallet
   • full_address : Address of the buyer
+  • erpsf_id     : This column holds the ID of eg_school_fee table
 '''
 eg_offline_payment_session = '''
 CREATE TABLE eg_%s_offline_payment_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    package_id INTEGER NOT NULL,
+    package_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     status NUMERIC(1) NOT NULL,
     pay_type VARCHAR(5) NOT NULL,
     full_address TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    erpsf_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (erpsf_id) REFERENCES eg_school_fees(ID)
 );
 '''
 
@@ -2910,6 +3051,7 @@ CREATE TABLE eg_android_force_update_version_detail (
     version_name VARCHAR(15) NOT NULL,
     version_feature TEXT NOT NULL,
     is_single_app BOOLEAN DEFAULT FALSE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID)
 );
 '''
@@ -3544,6 +3686,7 @@ Columns description:
             2. Phone no.                    : 2
             3. Reset Password               : 3
             4. Both Email_id and Phone no.  : 4
+            5. Access Level                 : 5
     • date_created                      
         UTC time at which the user has updated the data
     • origin_wl_id
@@ -4586,8 +4729,8 @@ Currently we support 2 types of settlements:
           gets tranferred to the client
 
 Column details:
-    • razor_pay_account_id
-        The razor pay account id string obtained from razorpay dashboard after registering the client
+    • account_id
+        This column will store the account id of client either for razor pay or stripe obtained from dashboard after registering the client
 
     • revenue_relationship_model_code
         Revenue relationship model codes. Currently it can have 2 values: 1 and 2.
@@ -4604,7 +4747,7 @@ eg_affiliate_client_revenue_relationship = '''
 CREATE TABLE eg_affiliate_client_revenue_relationship (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    razor_pay_account_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
     revenue_relationship_model_code INTEGER NOT NULL,
     revenue_relationship_breakdown TEXT NOT NULL,
     currently_active BOOLEAN DEFAULT FALSE,
@@ -4643,6 +4786,33 @@ CREATE TABLE eg_whitelabel_client_user_global_ranking (
 );
 
 CREATE INDEX ON eg_whitelabel_client_user_global_ranking(test_id);
+'''
+
+'''
+This table is for storing the data of tests that are deleted for tracking the user activity.
+Columns:
+    • origin_wl_id : Represents whitelabel client id
+    • user_id : Represents ID of user who perform any activity
+    • event_code : Represent code of activity
+        >> 1: For deleting tests.
+        >> 2: For importing packages from database.
+        >> 3: For unsubscribing packages.
+    • event_id : Represents ID of perticular test or exam
+        >> In the case of bulk import event_id will be 0 if we import all exams.
+    • event_meta : It is a dictionary that will store additional information related to the event.
+    • date_created : The time at which the user perform any activity at the test
+'''
+eg_generic_event_tracking = '''
+CREATE TABLE eg_generic_event_tracking (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    event_code INTEGER NOT NULL,
+    event_id INTEGER NOT NULL,
+    event_meta TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
 '''
 ################################################################################################################
 
@@ -4791,6 +4961,7 @@ async def addMainTables(pool):
             await connection.execute(eg_dropbox_video_play_analytics)
             await connection.execute(eg_whitelabel_client_user_global_ranking)
             await connection.execute(eg_apple_inapp_purchase_products)
+            await connection.execute(eg_generic_event_tracking)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
@@ -4814,6 +4985,14 @@ async def addMainTables(pool):
                     'user_phone': '1234567896',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'iOS Demo Support',
+                    'user_email': 'iosdemosupport@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1200567899',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
@@ -4827,17 +5006,26 @@ async def addMainTables(pool):
                 '1' : {
                     'name' : 'Indian Rupee',
                     'code' : 'INR',
-                    'symbol' : '₹'
+                    'symbol' : '₹',
+                    'exchange_rate' : 1
                 },
                 '2' : {
                     'name' : 'United States Dollar',
                     'code' : 'USD',
-                    'symbol' : '$'
+                    'symbol' : '$',
+                    'exchange_rate' : 82.78
                 },
                 '3' : {
                     'name' : 'European Euro',
                     'code' : 'EUR',
-                    'symbol' : '€'
+                    'symbol' : '€',
+                    'exchange_rate' : 89.35
+                },
+                '4' : {
+                    'name' : 'United Arab Emirates Dirham',
+                    'code' : 'AED',
+                    'symbol' : 'د.إ',
+                    'exchange_rate' : 22.5
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"
@@ -5006,8 +5194,16 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
         amount = 0
         xda_device_id = 2
         package_id = 1164       # 1 year PT_6 type package
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
-
+        q = '''
+            SELECT meta_value
+            FROM eg_whitelabel_client_meta
+            WHERE client_id = $1 AND meta_key = $2;
+            '''
+        brand_name = await connection.fetchval(q, eg_hosttable_prefix, 'name_brand')
+        brand_prefix = 'EG'
+        if brand_name and eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+            brand_prefix = brand_name[0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
         q = '''
             INSERT INTO eg_%s_payment_transactions
                 (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)

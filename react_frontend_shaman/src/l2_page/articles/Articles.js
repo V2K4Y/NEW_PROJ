@@ -4,7 +4,7 @@ import ArticleImg from "../l2_assets/exam_updates.png";
 import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { Loader } from '../../general_components/loader/Loader';
-import { randString } from '../../Constant';
+import { randString, getIframeEventHandler } from '../../Constant';
 
 export default class Articles extends Component {
     constructor(props) {
@@ -25,22 +25,17 @@ export default class Articles extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader: true });
                 // Add the event listener to iframe
-                let event_method = this.ref_article_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_article_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_article_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_article_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_article_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_article_modal, this.ref_article_iframe, ev_sign, (e) => {
                     if (e.data.if_action === 'page_loaded') {
                         this.setState({ show_loader: false });
+                    }
+                    else if (e.data.if_action === 'article_link_clicked') {
+                        let msg_wv = {
+                            'wv_action': 'open_branding_offer_url',
+                            'wv_data': e.data.if_data
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     }
                 });
             }

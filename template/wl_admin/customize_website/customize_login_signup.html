@@ -41,7 +41,7 @@
                             &nbsp;&nbsp;
                             <button class="btn btn-sm btn-warning" type="button" onclick="changeLoginSignupBackgroundImage(this);">Click to change image</button>
                             <!-- For new file -->
-                            <input type="file" name="login_signup_img" id="login_signup_img" style="display: none" onchange="showAddedImage(this);" required>
+                            <input type="file" name="login_signup_img" id="login_signup_img" accept="image/jpg, image/jpeg, image/png" style="display: none" onchange="showAddedImage(this, event);" required>
                             <p class="pt-4">Prefer image dimensions of width between 990-1000 px and height between 900-920 px</p>
                         </div>
                     </div>

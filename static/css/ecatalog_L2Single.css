@@ -72,7 +72,6 @@ body {
   width: 100%;
   display: block;
   max-height: 800px;
-  white-space: nowrap;
   overflow-x: auto;
   overflow-y: auto;
   border: 1px solid #e4e4e4;
@@ -634,7 +633,7 @@ text-decoration: none;
 .exam_course_pattern_start {
 min-height: 400px;
 margin-bottom: 30px;
-margin-top:2em;
+margin-top:2.5em;
 }
 .test_exam_load_more {
 background: #fafafa;
@@ -1726,8 +1725,8 @@ cursor: pointer;
   font-size: 0.9rem;
 }
 .lighter-price{
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 .info-icon{
   font-weight: bold;
@@ -1928,4 +1927,10 @@ border-radius: 0;
 /* Hide footer to improve CLS score */
 footer {
   display: none;
+}
+
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

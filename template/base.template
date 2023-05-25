@@ -71,6 +71,17 @@
                 debug_logs: 0
             });
             {% end %}
+            window.addEventListener("MOE_LIFECYCLE",function(e){
+                if (e.detail.name === "SDK_INITIALIZED") {
+                    // Due to some reason "Moengage.track_event" is not working properly and all the functionalities are getting broken which rely on its "Promise" to get resolved.
+                    // Therefore we are over-writing the functionality of "Moengage.track_event" as a temporary hacky solution while investigation is being done.
+                    Moengage.track_event = (event_name, attributes_ds) => {
+                        return new Promise(function(resolve, reject) {
+                            resolve();
+                        });
+                    };
+                }
+            });
         </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/menu_desktop.js') }}" defer></script>
@@ -224,9 +235,9 @@
                                 </li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" id="user_name_header" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
-                                        <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/my_school"><i class="fa fa-graduation-cap"></i><span style="margin-left:10px;">Institute</span></a></li>
+                                        <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><i class="fa fa-graduation-cap"></i><span style="margin-left:10px;">Institute</span></a></li>
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i><span class="lang" key="myprofile"style="margin-left:10px;">My Profile</span></a> </li>
-                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
+                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
                                         <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
                                     </ul>
                                 </li>
@@ -417,7 +428,7 @@
     <footer>
         {% block footer %}
         <div class="school_footer" style="font-family: 'Poppins';">
-            <div id="footer_div" style="background-color: #282828;">
+            <div id="footer_div" style="background-color: #111111;">
                 <div class="container">
                     <div class="row menu_row">
                         <div class="col-xs-12 col-sm-12 col-md-3">
@@ -429,25 +440,43 @@
                                     {% else %}
                                     <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
-                                     <br><br><br><br><b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
                                 </p>
+                                <div class="info col-xs-12 col-sm-2 col-md-2" style="display: flex; justify-content: start; padding-left: 0px;">
+                                    <div class="mr-1" style="margin-right: 10px;">
+                                        <ul class="sub_menu" id="android_app_download" style="display:none;">
+                                            <li>
+                                                <a target="_blank" itemprop="url" href="#">
+                                                    <img data-src="{{ static_url('images/google_play.png') }}" style="width: 120px;" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" />
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="ml-1" style="margin-right: 10px;">
+                                        <ul class="sub_menu" id="ios_app_download" style="display:none;">
+                                            <li><a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
+                                                        style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true"></a></li>
+                                        </ul>
+                                    </div>
+                                </div>
                                 <div class="eg-footer-social" id="footer_follow_us_section">
-                                    <ul class="social_link" style="height:38px; width:38px; display: flex;">
+                                    <b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
+                                    <ul class="social_link" style="display: flex;">
                                         {% if r_data['url_facebook'] %}
-                                        &ensp;<li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_facebook'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
                                         {% end %}
                                         {% if r_data['url_twitter'] %}
-                                        <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_twitter'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
                                         {% end %}
                                         {% if r_data['url_youtube'] %}
-                                        <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_youtube'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
                                         {% end %}
                                         {% if r_data['url_linkedin'] %}
-                                        <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_linkedin'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
                                         {% end %}
                                         {% if r_data['url_instagram'] %}
-                                        <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_instagram'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
                                         {% end %}
+                                        <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                                     </ul>
                                 </div>
                                 {% if r_data.get('whitelabel_priviledge_client') %}
@@ -491,22 +520,13 @@
                                 <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                             </ul>
-                        </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
-                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="download">DOWNLOAD OUR APP</b></p>
+                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
                             <ul class="sub_menu">
-                                <li>
-                                    <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
-                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
-                            <ul class="sub_menu">
-                                <li>
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
+                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
                                         <option value="1" selected>English</option>
                                         <option value="2">हिंदी</option>
+                                        <option value="14">Español</option>
                                     </select>
                                 </li>
                             </ul>
@@ -537,33 +557,34 @@
                             </ul> 
                         </div>
                         {% end %}
-                        {% if r_data.get('url_advertise_with_us') or r_data.get('android_main_app_url') %}
-                        <div class="col-xs-12 col-sm-3 col-md-2">          
+                       
+                        <div class="col-xs-12 col-sm-3 col-md-2" id="footer_business_container" style="display:none;">          
                             <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
-                            {% if r_data.get('url_advertise_with_us') %}
+                            <ul class="sub_menu" id="advertise" style="display:none;">
+                                <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
+                            </ul>
+                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px; ">Change Language</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" id="footer_article_heading_advertise">Advertise with us</a></li>
+                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;">
+                                        <option value="1" selected>English</option>
+                                        <option value="2">हिंदी</option>
+                                        <option value="14">Español</option>
+                                    </select>
+                                </li>
                             </ul>
-                            {% end %}
-                            {% if r_data['android_main_app_url'] %}
-                            <ul class="sub_menu download_app">
-                                <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" alt="Google Play" data-was-processed="true"></a></li>
-                            </ul>
-                            {% end %}
                         </div>
-                        {% end %}
                         {% end %}
                     </div>
                 </div>
             </div>
-          
             <div class="container">
                 <div class="row copyright_row">
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px; font-family: Roboto !important;">
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <p style="color:#ffff;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                         {% else %}
-                        <p style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                         {% end %}
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">
@@ -597,7 +618,8 @@
                     </div>
                     {% if r_data['show_poweredby'] %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" alt="Edugorilla" /></a>
+                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}"
+                                alt="Edugorilla" /></a>
                     </div>
                     {% end %}
                 </div>
@@ -664,7 +686,6 @@
             }
         }
     </script>
-    {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
@@ -683,11 +704,9 @@
             $("#langSwitcher").show();
         });
     </script>
-    {% end %}
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
-        removeEmptyFooterSection();
         let url_all_params = new URLSearchParams(window.location.search);
 
         function parseJwt (token) {
@@ -783,14 +802,14 @@
             let features_cookie_value = getCookieValueByName('client_features_status');
             if(features_cookie_value != null) {
                 let api_response_data = JSON.parse(features_cookie_value);
-                updateFeatureVisibilility(api_response_data)
+                updateFeatureVisibilility(api_response_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_website_features_status";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
                         setCookie('client_features_status', JSON.stringify(api_response_data), 600);
-                        updateFeatureVisibilility(api_response_data)
+                        updateFeatureVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
                     }
@@ -806,8 +825,8 @@
                     $('body').trigger('client_features_status_created');
                 });
                 if (api_response_data['ft_disable_signup']) {
-                    $("#signup_button").hide();
-                    $("#login_page_signup_button").hide();
+                    $("#signup_button").remove();
+                    $("#login_page_signup_button").remove();
                 }
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();
@@ -821,6 +840,15 @@
                     $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
                     $('#erp_li').show();
                 }
+                if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
+                        $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
+                        $('#footer_business_container, #app_header, #ios_app_download').show();
+                }
+                if ('url_telegram' in api_response_data && api_response_data["url_telegram"]) {
+                    $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
+                    $('#url_telegram').show();
+                }
+                removeEmptyFooterSection();
             }
         }
 
@@ -853,8 +881,19 @@
                         'border-radius': '0px'
                     });
                     let logo_src_extension = $('#header_logo_img').attr('src').split('.').slice(-1)[0];
-                    if(logo_src_extension === 'png') {
+                    if(logo_src_extension === 'png' && window.location.host !== "testseries.pratiyogitaguru.in") {
                         $('#header_logo_img').css("filter","invert(50%)");
+                    }
+                }
+                if (api_response_data['android_main_app_url'] || api_response_data['url_advertise_with_us']) {
+                    $('#footer_business_container').show();
+                    if (api_response_data['android_main_app_url']) {
+                        $('#android_app_download a').attr('href', api_response_data['android_main_app_url']);
+                        $('#android_app_download, #app_header').show();
+                    }
+                    if (api_response_data['url_advertise_with_us']) {
+                        $('#advertise a').attr('href', api_response_data['url_advertise_with_us']);
+                        $('#advertise').show();
                     }
                 }
                 if (window.location.host === 'testseries.javatpoint.com') {
@@ -995,7 +1034,7 @@
             return "";
         }
 
-		Moengage.add_user_attribute("last_viewed_url", window.location.href)
+        Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
     <script>
@@ -1053,6 +1092,13 @@
         }
     } else if(window.location.host === 'sharpglobalschool.in') {
         $('#footer_article_heading_blog').html("CBSE Disclosure");
+    } else if(window.location.host === 'testportal.geoias.com') {
+        $('.TsH_signUp').attr("style", "background: #00AFEF; border: 1px solid #00AFEF !important;");
+        $(".TsH_signUp").mouseover(function() {
+            $(this).attr("style", "color: #00AFEF !important; background: transparent; border: 1px solid #00AFEF !important;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #00AFEF; color: #ffff; border: 1px solid #00AFEF !important;");
+        });
     }
     </script>
 </body>

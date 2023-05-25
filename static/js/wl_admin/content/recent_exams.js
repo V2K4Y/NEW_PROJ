@@ -87,9 +87,9 @@ function generateTableHTML(filter_data, current_page) {
                         <th>#</th>
                         <th>L0 Name</th>
                         <th>L1 Name</th>
-                        <th>L2 Name</th>
+                        <th>Exam Name</th>
                         <th>Test Count</th>
-                        <th>L2 Creation Date</th>
+                        <th>Exam Creation Date</th>
                         <th>App Package</th>
                     </tr>
                 </thead>

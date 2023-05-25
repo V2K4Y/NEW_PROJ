@@ -69,7 +69,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('body').on('client_features_status_created', function() {
 		$scope.getCurencySymbol();
 	});
-
+	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
@@ -161,6 +161,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.active_packages = '';
 	$scope.articles_data = [];
 	$scope.host_name = window.location.host;
+	$scope.start_test_button_key = null;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -169,7 +170,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		test_and_quizes: 0
 	};
 	$scope.l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
     observer.observe();
 
@@ -332,6 +332,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.toggle_div($scope.sub_data.name);
 				}
 				if($scope.all_test.L3.length > 0) {
+					if ($scope.all_test.L3[0].package_bought) {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_course' : 'start_test';
+					} else {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_free_courses' : 'start_free_test';
+					}
 					$scope.show_pk();
 					var temp = [];
 					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
@@ -454,6 +459,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook');
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
+					if ($scope.clientWithCourse) bundle_package_names.push('Courses');
 
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
@@ -623,6 +629,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 						if ($scope.selectedLiveCoursePack.id != 0) {
 							active_packages_arr.push('Live Class Course');
+						}
+						if ($scope.clientWithCourse) {
+							active_packages_arr.push('Courses');
 						}
 						$scope.active_packages = active_packages_arr.join(" + ");
 					}
@@ -821,33 +830,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
-				// Hiding iPhone loader after the page is loaded using post message
-                if($scope.cookie_for_iPhone !== null){
-                    let msg_parent = {
-                        'if_action': 'page_loaded'
-                    }
-                    parent.postMessage(msg_parent, "*");
-                }
-					$timeout(function() {
-						var all_package = $(".tsUn_ExamScroll");
-						var down_keys = $(".un_pkg_down");
-						if(all_package.length > 0) {
-							var client_height = all_package[0].client_height;
-							var scroll_height = all_package[0].scroll_height;
-						}
-						if(client_height < scroll_height) {
-							down_keys[0].style.display = 'flex';
-						}
-						$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
-					}, 1000);
+				$timeout(function() {
+					var all_package = $(".tsUn_ExamScroll");
+					var down_keys = $(".un_pkg_down");
+					if(all_package.length > 0) {
+						var client_height = all_package[0].client_height;
+						var scroll_height = all_package[0].scroll_height;
+					}
+					if(client_height < scroll_height) {
+						down_keys[0].style.display = 'flex';
+					}
+					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
+				}, 1000);
+			} else {
+				$scope.noPackMsg = data.msg;
+			}
+			// Hiding iPhone loader after the page is loaded using post message
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'page_loaded'
 				}
-				
-				else {
-					$scope.noPackMsg = data.msg;
-				}
-				$timeout(function(){
-					observer.observe();
-				}, 300);
+				parent.postMessage(msg_parent, "*");
+			}
+			$timeout(function(){
+				observer.observe();
+			}, 300);
 		},
 		function(error) {
 			console.log("Something went wrong! Please try again later!");
@@ -1305,7 +1312,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
 		$http.get(json_file_path).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
-			$scope.free_test_button_text = $scope.vernacularStaticTextContent['start_free_test'];
 		},
 		function Error(response) {
 			if (response.status == 404) {

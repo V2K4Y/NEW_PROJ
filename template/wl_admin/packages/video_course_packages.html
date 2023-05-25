@@ -14,6 +14,38 @@
     .row_hover {
         background-color:#ececf6;
     }
+    .custom-form-file {
+        display: block;
+    }
+    .currency_box {
+        width: 30px;
+        text-align: center;
+        margin-right: -4px;
+        z-index: 1;
+        border-radius: 0.25rem 0 0 0.25rem;
+        padding: 7px;
+        background-color: #f4f4f4;
+        color: #00000;
+    }
+    /* For removing up-down arrow from input box which has type number */
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+    .form-control {
+    -webkit-box-shadow: none!important;
+    outline: -webkit-focus-ring-color auto 0px!important;
+    }
+    #header_logo_img {
+        filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
+    }
 </style>
 {% end %}
 
@@ -35,14 +67,16 @@
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Original Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" max="99999" name="original_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" max="99999" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Current Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" name="current_price" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
@@ -53,7 +87,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_desktop" onchange="showImagePreview(this)">
+                                    <input class="custom-form-file" type="file" name="course_image_desktop" onchange="showImagePreview(this)">
                                     <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
                                 </div>
                             </div>
@@ -61,11 +95,17 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_mobile" accept="image/png, image/jpeg" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/png, image/jpeg" onchange="showImagePreview(this)" required>
                                     <span class="small text-muted">Image size must be less than 1 MB.</span><br>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="enable_folders">
+                        <label class="col-md-3 col-form-label" for="checkbox_filter">Enable Folders :</label>
+                        <div class="col-md-6">
+                            <input type="checkbox" class="checkbox_filter" id="checkbox_filter" name="checkbox_filter" style="vertical-align: middle;">
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
@@ -92,6 +132,7 @@
                     </div>
                     <input type="submit" hidden>
                 </form>
+                <div id="create_video_course_step_1_5"></div>
                 <div id="create_video_course_step_2" class="create_video_course_step_2_items">
                 </div>
             </div>
@@ -212,10 +253,8 @@
                 </div>
                 <div class="row">
                     <div class="col-12 text-center">
-                        <button type="button" class="btn btn-brand btn-github btn-sm"
-                            onclick="applySearchVideoFilters(1)">Apply</button>
-                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
-                            onclick="resetSearchVideoFilters()">Reset</button>
+                        <button type="button" class="btn btn-brand btn-github btn-sm" onclick="applySearchVideoFromGalleryFilters(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm" onclick="resetSearchGalleryVideoFilters(true);">Reset</button>
                     </div>
                 </div>
                 <div class="row">
@@ -225,6 +264,20 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Player Modal -->
+<div class="modal fade" id="video_player_modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <!-- Adding w-100 allows to center the title of the modal -->
+                <h5 class="modal-title w-100"></h5>
+                <button type="button" class="close" data-dismiss="modal" onclick="triggerVideoPlayerModalClose()">&times;</button>
+            </div>
+            <div class="modal-body"></div>
         </div>
     </div>
 </div>
@@ -287,9 +340,6 @@
     </div>
 </div>
 
-<div id="full_screen_video_player_container" style="display: none;">
-</div>
-
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-dismissible fade show" role="alert">
@@ -303,8 +353,8 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/packages/video_course_packages.js') }}"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 {% end %}

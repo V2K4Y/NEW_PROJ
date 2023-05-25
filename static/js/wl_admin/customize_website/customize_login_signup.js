@@ -2,6 +2,7 @@
 
 window.onload = init;
 
+let SIGNUP_BUTTON_STATUS = false;
 
 function init() {
     resetLoginSignupImage();
@@ -12,6 +13,20 @@ function init() {
     $('#customize_login_signup').addClass('active');
 }
 
+function fileValidation (element, event) {
+    let file = element.files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        let accepted_extensions = $('#login_signup_img').attr('accept').replaceAll('image/','').split(', ');
+        if(!accepted_extensions.includes(file_extension)) {
+            generateAlert(false, "Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+    }
+    return true;
+}
 
 function resetLoginSignupImage() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_image";
@@ -74,16 +89,19 @@ function changeSelectedImage(input_obj) {
     $(input_obj).parent().find('button').fadeIn(1500);
 }
 
-function showAddedImage(input) {
+function showAddedImage(input, event) {
     let file;
-    if (file = input.files[0]) {
-        let reader = new FileReader();
-        reader.onload = function(e) {
-            let img_handle = $(input).parent().find('img');
-            img_handle.attr('src', e.target.result);
-            changeSelectedImage(input);
+    let file_validation = fileValidation(input, event);
+    if (file_validation) {
+        if (file = input.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let img_handle = $(input).parent().find('img');
+                img_handle.attr('src', e.target.result);
+                changeSelectedImage(input);
+            }
+            reader.readAsDataURL(file);
         }
-        reader.readAsDataURL(file);
     }
 }
 
@@ -91,13 +109,9 @@ function resetCheckboxForEnableDisableSignup() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_disable_signup_status";
     if ($('#previous_enable_disable_status').val() === '') {
         $.get(url, function (response) {
-            if (response.status){
+            if (response.status) {
                 let signup_btn_status = response.result.data;
-                if(signup_btn_status){
-                    $('#enable_disable_signup_label').text('Enable Signup');
-                } else {
-                    $('#enable_disable_signup_label').text('Disable Signup');
-                }
+                SIGNUP_BUTTON_STATUS = signup_btn_status;
                 $('#enable_disable_signup').prop("checked", signup_btn_status);
                 $('#previous_enable_disable_status').val(`${signup_btn_status ? 'on' : 'off'}`);
             }
@@ -111,24 +125,22 @@ function resetCheckboxForEnableDisableSignup() {
 }
 
 function enableDisableSignupButton() {
-    let previous_checkbox_status = $('#previous_enable_disable_status').val() === 'on';
-    if(previous_checkbox_status === $('#enable_disable_signup').prop('checked')) {
-        generateAlert(false, "Please change the checkbox to update!");
-        return false;
-    }
     $('#enable_disable_signup_submit_btn').prop('disabled', true);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=enable_disable_signup";
+    if (SIGNUP_BUTTON_STATUS === $('#enable_disable_signup').prop('checked')) {
+        generateAlert(false, "Feature Status has not been Changed");
+        $('#enable_disable_signup_submit_btn').prop('disabled', false);
+        return;
+    }
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=disable_signup";
     let data = {
-        'enable_disable_signup': $('#enable_disable_signup').prop('checked')
+        'disable_signup': $('#enable_disable_signup').prop('checked')
     }
     $.post(url, data, function(response) {
         if(response.status) {
             generateAlert(response.status, response.msg);
             if ($('#enable_disable_signup').prop('checked')) {
-                $('#enable_disable_signup_label').text('Enable Signup');
                 $('#previous_enable_disable_status').val('on');
             } else {
-                $('#enable_disable_signup_label').text('Disable Signup');
                 $('#previous_enable_disable_status').val('off');
             }
             $('#enable_disable_signup_submit_btn').prop('disabled', false);

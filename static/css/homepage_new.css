@@ -89,6 +89,9 @@ html {
   background-size: cover;
   background-blend-mode: overlay;
 }
+.h-85 {
+  height: 85%;
+}
 .countIcon {
   display: block;
   background: url(../images/new_desktop_homepage/top-Icons.png) no-repeat;
@@ -106,10 +109,25 @@ html {
   background-position: -42px 0px;
 }
 .countIcon.nobs_icon-3 {
-  background-position: -81px 0px;
+  background-position: -85px 0px;
 }
 .countIcon.nobs_icon-4 {
-  background-position: -124px 0px;
+  background-position: -130px 0px;
+}
+.countIcon.nobs_icon-5 {
+  background-position: -180px 0px;
+}
+.countIcon.nobs_icon-6 {
+  background-position: -275px 0px;
+}
+.countIcon.nobs_icon-7 {
+  background-position: -230px 0px;
+}
+.countIcon.nobs_icon-8 {
+  background-position: -367px 0px;
+}
+.countIcon.nobs_icon-9 {
+  background-position: -322px 0px;
 }
 .Nhm_heading-1 {
     color: #000000;
@@ -557,14 +575,17 @@ html {
 }
 
 .NwH_studentComnt {
+  height: auto;
+  min-height: 280px;
   padding: 15px 15px;
   box-shadow: 0px 1px 6px 0px rgba(100, 100, 100, 0.12);
-  min-height: 250px;
   text-align: center;
   margin: 27px 22px 0 22px;
   background: #fff;
   position: relative;
+  padding-bottom: 10px;
 }
+
 .NwH_studentComnt img {
   z-index: 99;
   border-radius: 50%;

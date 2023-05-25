@@ -33,49 +33,6 @@
     text-align: center;
 }
 
-.desktop_get_started_v2_container {
-    width: 78%;
-    display: block;
-    background-color: #F0512C;
-    margin-left: auto;
-    margin-right: auto;
-    padding-top: 3.5%;
-    padding-bottom: 4%;
-    margin-top: 4%;
-    text-align: center;
-    box-shadow: 0px 4px 22px rgba(0, 0, 0, 0.25);
-    border-radius: 17px;
-}
-
-.desktop_get_started_v2_heading {
-    color: #FFFFFF;
-    font-weight: 600;
-    font-size: 2.2vw;
-    padding-bottom: 2%;
-}
-
-.desktop_get_started_v2_button_conatiner {
-    background-color: #FFFFFF;
-    border-radius: 54.5px;
-    padding: 1.5% 0.7% 1.6% 1%;
-    text-decoration: none !important;
-}
-
-.desktop_get_started_v2_text {
-    color: #F0512C;
-    font-size: 1.7vw;
-    padding-right: 2%;
-    padding-left: 2%;
-    font-weight: 500;
-}
-
-.desktop_get_started_v2_arrow_icon {
-    background-color: transparent;
-    color: #F0512C;
-    font-size: 3vw;
-    font-weight: 500;
-}
-
 .desktop_fringe_item_heading {
     width: auto;
     max-width: 75%;
@@ -87,7 +44,7 @@
 }
 
 .desktop_fringe_sub_heading_items {
-    font-size: 1.7vw;
+    font-size: 1.5vw;
     font-weight: 500;
     margin-top: 7%;
     margin-bottom: 7%;
@@ -95,13 +52,18 @@
 }
 
 .desktop_fringe_benifits_points {
-    font-size: 1.3vw;
     color: #000000;
-    font-weight: 400;
-    text-align: left;
+    display: flex;
+    align-items: center;
 }
 
-.desktop_fringe_benifits_icon {
-    font-size: 1.8vw;
+.desktop_fringe_benifits_text {
+    font-size: 1.45vw;
     padding-right: 1px !important;
+    font-weight: 400;
+}
+
+.fringe_icon_desktop {
+    font-size: 1.7vw !important;
+    padding-right: 1vw !important;
 }

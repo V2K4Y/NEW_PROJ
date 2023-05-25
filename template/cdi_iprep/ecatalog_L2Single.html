@@ -166,8 +166,11 @@
                                     <span style="font-size: 24px; font-weight: bold;"> {{!categoryName}}</span>
                                 </div>
 
-                                <div style="padding-left: 1.4%; padding-bottom: 1%;">
-                                    <span>Back Button</span>
+                                <div style="padding-left: 1.4%; padding-bottom: 1%; display: flex; align-items: center;">
+                                    <div class="history_fallback" ng-click="historyFallback()">
+                                        <img src="/static/cdi_iprep/images/arrow-left.svg" alt="">
+                                    </div>
+                                    
                                     <span style="color: #0070FF;font-size: 18px;"><a href="/" target="_self">Test Prep</a> </span>
                                     <span style="font-size: 18px;"> > &nbsp;{{!categoryName}}</span>
                                 </div>

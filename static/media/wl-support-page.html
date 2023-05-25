@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Support Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0px 50px;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        h2 {
+            color: #666;
+            font-size: 24px;
+            margin: 30px 0 10px 0;
+            text-align: center;
+        }
+
+        ol {
+            margin: 0px 30px;
+            padding: 0;
+        }
+
+        li {
+            margin: 20px 0;
+        }
+
+        .question {
+            font-weight: bold;
+            font-size: 18px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .answer {
+            display: none;
+            font-size: 18px;
+            line-height: 1.5;
+            color: #666;
+            margin: 10px 0 30px 0;
+        }
+
+        .answer.show {
+            display: block;
+        }
+    </style>
+    <script>
+        function toggleAnswer(event) {
+            var answer = event.target.nextElementSibling;
+            answer.classList.toggle('show');
+        }
+    </script>
+</head>
+
+<body>
+    <div id="contact_info_section">
+        <h1>Support Page</h1>
+        <div style="text-align: center;">
+            <p>If you need help with our product or have any questions, please don't hesitate to contact us.</p>
+            <span style="padding-right: 2.5em;">
+                <img src="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAB4klEQVR4nO2Yz0tUURTHv7ZSCl27zVWtWghChrYKhFq1atPGnYIitEg3r4XOOU8RKt4540DQwj8g6K9QtDYurI2QUhqEoKLir0bm6UTz3ryaCca5J+4H7vLB98M7995zLuDxeDyehiH0CEqbUC5mLuEvkNwDOInSxh/D/1r0FU6itYS/XE6iXqDJKJ9ZL6EftgWEV20LKL+3LvDctkB+qrem8MLjcJIguAbl9ezg9BMRjcFplDkj/CmEB+E8hekuKJ8kwh8jyj2BGZTnEzX/EaYQvpX+C2E/TKH8MtFCryEKbsAMr4J2CH9LSLyBKZQH4qOzckOPwhTKr1PHqYYPYYa3QSuElhKldIA83YcZCpOdqXlZaBdRrgdmiKbvQHkncUPvIKI+mEH4LpT3EpfcfrzZ/4bSxG/fHEF5u8paRsT3GiwR9qck4kuPhrPD80jtDwa0hoYzF3ZD6HuVhm8Os7NtlcI8mDqK1YVZ46Lp+1xF4lM8V5QoNYDxsVtHeL3KYanAHVB6l1EKH+Iutt7wetXTXrHYAuFnED78p7DabIEy+anbEFq0K1AeSYWeQnjLpkBFJ0sv6nooU5cEyszMXIeEQ1BeqDm88BacROnmpcw8hFeq3yOl0qPHzY7q8Xg8/zHnbA4nmmjKQ3kAAAAASUVORK5CYII=" style="height: 1.8em; display: inline-block; vertical-align: middle;"/>
+                <span id="contact_phone"></span>
+            </span>
+            <span>
+                <img src="data:image/png;base64, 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" style="height: 1.8em; display: inline-block; vertical-align: middle;"/>
+                <span id="contact_email"></span>
+            </span>
+        </div>
+        <br/><hr/>
+    </div>
+    <h2>FAQ</h2>
+    <p>Thank you for visiting our support page. We are here to help you with any questions or concerns you may have. Below are some faq's that may assist you:</p>
+    <ol>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">How many mocks I will get in one month package?</div>
+            <div class="answer">We provide a plethora of mock tests as per different exam categories. The quantity of
+                mock tests actually depends on the category and quantities of the exams selected by the candidates.
+                Therefore, the exact quantity of mock tests may vary as per your preferred category of the exam.
+                However, you will definitely get a minimum of 10 mocks for a month.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">Is there any Last Date of getting enrolled in Online
+                Test Series?</div>
+            <div class="answer">There is No Last Date of enrolment as such, but every Online Test Series Package has a
+                validity date. A student can enroll in an Online Test Series course up to the validity date.
+                <br>
+                <strong>Note: Test papers of Test Series are available till validity date only. Please see the course
+                    details page for more information.</strong>
+            </div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">How to buy Online Test Series via website?</div>
+            <div class="answer">
+                Open website in your browser & Login.
+                <br>
+                After Successful login, to buy Online Test Series, follow the following steps:
+                <br>
+                <ol>
+                    <li>
+                        Click on the desired course/Test-series to see its Details.
+                    </li>
+                    <li>
+                        Click on <strong>"Add to Cart" OR "Buy Now" OR "Checkout"</strong> selected Test series for
+                        Purchase.
+                    </li>
+                    <li>
+                        Then, review your order and select the desired payment option (Credit or Debit Card/Net
+                        banking/Wallet) & click on <strong>"Proceed to Pay"</strong>.
+                    </li>
+                </ol>
+            </div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">How can I make the payment?</div>
+            <div class="answer">You can pay by using a Credit/Debit card (ATM Card), Net Banking, UPI, and using online
+                wallets.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">When will I get result of my test?</div>
+            <div class="answer">You will get your result & performance analysis instantly once you submit your online
+                test.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">Will you provide me an ALL INDIA RANK?</div>
+            <div class="answer">Yes, students of All Online Test Series will get their AIR as per their performance in
+                the Minor and Major Test among all registered students on our portal.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">Are you providing Solutions of the Questions?</div>
+            <div class="answer">You are provided with the Answers and Solutions of all the questions in reports after
+                the test.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">I have forgotten my Username & Password, how to get my
+                Password?</div>
+            <div class="answer">On the website, click on log in/Sign Up Link, Enter your Registered mobile No./Email Id,
+                click on continue. Then click on <strong>“Forgot Password”</strong> enter your mobile no. to get OTP.
+                Verify OTP and Insert New Password, click <strong>"Reset Password"</strong>.<br>Congratulations!! Your
+                Password is reset.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">What are the services which your company is providing?
+            </div>
+            <div class="answer">The company now provides Test Series, Books, ebook, Live Class, Video Courses and Mock
+                Interviews.</div>
+        </li>
+        <li>
+            <div class="question" onclick="toggleAnswer(event)">How to take Online Test?</div>
+            <div class="answer"><strong>To take an Online Test, follow these steps:</strong> <br>
+                <ol>
+                    <li>After a successful login, click on <strong>"My Packages"</strong>, choose your Test Package.
+                    </li>
+                    <li>Tests associated with that test package will appear on your computer screen.</li>
+                    <li>To start a test, click on the <strong>"Attempt"</strong> option.</li>
+                    <li>Further instructions will appear in Test Window. Kindly read the instructions carefully. Click
+                        on <strong>"Start"</strong> to start the test.</li>
+                </ol>
+            </div>
+        </li>
+    </ol>
+</body>
+<script>
+    const digest = (new URLSearchParams(window.location.search)).get('digest');
+    if (digest !== null) {
+        try {
+            const data = JSON.parse(atob(digest));
+            document.getElementById('contact_phone').innerHTML = data[0];
+            document.getElementById('contact_email').innerHTML = data[1];
+        } catch (error) {
+            document.getElementsByTagName('body')[0].innerHTML = "<h1>Invalid URL</h1>"
+        }
+    } else {
+        document.getElementById('contact_info_section').remove();
+    }
+</script>
+
+</html>

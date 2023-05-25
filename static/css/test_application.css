@@ -200,7 +200,7 @@ ul.ques_paper_breadcrumb li+li::before{
   padding:5px 10px;
   margin:0 3px 0 0;
   border-radius:4px;
-  font-size:14px;
+  font-size:15px;
   font-family: roboto;
 }
 .NwQs_marking .NwQs_posMark{
@@ -464,6 +464,7 @@ ul.quest_ans_click li:hover{
   color: #fff;
   text-transform: uppercase;
   font-family: 'Roboto';
+  font-size: 16px !important;
 }
 .NwIns_genIns {
   border: none;
@@ -766,11 +767,19 @@ background-color: #6894f7;
     color: #b6b3b3;
     font-family: 'Roboto';
   }
-  .report_submit {
-    text-align: right;
-    padding: 0 16px 0 13px;
+  .test_report_submit {
+    margin-right: 3%;
   }
-  .report_submit button {
+  .ts_select_reprt select:required {
+    margin-left: 50% !important;
+    margin-top: 6% !important;
+  }
+  .test_report_submit button {
+    min-width: 50%;
+    max-width: 50%;
+    display: block;
+    margin-left: auto !important;
+    margin-right: auto !important;
     background: #bc1f18;
     border: 1px solid #bc1f18;
     border-radius: 5px;
@@ -780,12 +789,12 @@ background-color: #6894f7;
     font-family: 'Roboto';
     margin: 6px 0 4px 0;
   }
-  .report_submit button[disabled] {
+  .test_report_submit button[disabled] {
     cursor: not-allowed;
     background: #b3b3b3;
     border: 1px solid #b3b3b3;
   }
-  .report_submit .yes_conf, .report_submit .no_conf {
+  .test_report_submit .yes_conf, .test_report_submit .no_conf {
     width: unset;
   }
   .yes_conf.yes {

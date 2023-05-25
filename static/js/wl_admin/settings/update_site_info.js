@@ -165,7 +165,7 @@ function resetUrlDetails() {
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?url_details";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
-            if(value.trim()) {
+            if(value && value !== null && value.trim()) {
                 $(`#${key}`).val(value);
             }
         })
@@ -408,6 +408,11 @@ function sendSMSServiceProviderAndTemplateInfo(e){
     let formdata = new FormData();
     formdata.append("otp_verification_status", $('#enable_disable_otp_verification').is(":checked") ? '2' : '1')
     let agent_code = $("#sms_service_dropdown").val();
+    if ($('#enable_disable_otp_verification').is(":checked") && agent_code === "Select SMS Service") {
+        generateAlert(false, "Please configure SMS delivery service.");
+        $('#enable_disable_otp_verification').prop('checked', false);
+        return;
+    }
     let html_id_selected_serivce = null;
     if (agent_code == 0) {
         html_id_selected_serivce = "SMS_service_fast2sms";
@@ -468,10 +473,10 @@ function resetSmsServiceProviderAndTemplateInfo() {
             let caption_html = `<span class="small text-muted">Verify Your SMS Template <a target="_blank" href="https://smartping.live/entity/">here</a> and Paste Template ID</span>`
             TEMPLATE_BRAND_NAME = $('#name_brand').val();
             $.each(resp, function(key, val) {
-                html +=`<div class="form-group row mt-4 ml-1 msg_template">
-                            <div class="col-md-7">  
+                html +=`<div class="form-group row msg_template">
+                            <div class="col-md-7 mb-1">  
                                 <input class="temp_msg_id" name="temp_msg_id" style="display: none;" value="${key}">
-                                <textarea class="temp_msg" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
+                                <textarea class="temp_msg form-control" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
                             </div>
                             <div class="col-md-5">
                                 <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">

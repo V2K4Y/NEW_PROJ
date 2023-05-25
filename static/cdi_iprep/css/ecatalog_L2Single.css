@@ -2241,3 +2241,17 @@ height: 20px;
   box-shadow: none !important;
   background-image: none !important;
 }
+.history_fallback img{
+  border-radius: 50px;
+  padding: 6px;
+  color: #9b8787;
+  border: 1px solid #d5c1c1;
+  margin-right: 10px;
+}
+.history_fallback{
+  cursor: pointer;
+}
+.history_fallback img:hover{
+  background-color: #fafafa;
+  box-shadow: 0 0 2px 2px #00000010;
+}

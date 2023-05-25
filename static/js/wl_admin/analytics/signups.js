@@ -358,6 +358,8 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Partner Code</th><th>Promoter Code</th>`;
     } else if (special_client == '1364') {
         additional_html = `<th>City</th><th>Qualification</th><th>Aadhar/PAN</th>`;
+    } else if (special_client == '1398') {
+        additional_html = `<th>Coaching Code</th>`;
     } else if (special_client == '1521') {
         additional_html = `<th>State</th><th>District</th><th>Pincode</th>`;
     } else if (special_client == '1894') {
@@ -366,14 +368,18 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Institute Name</th>`;
     } else if (special_client == '1622') {
         additional_html = `<th>State</th><th>City</th><th>Preference</th>`;
+    } else if (special_client == '1741') {
+        additional_html = `<th>Interested Course</th>`;
     } else if (special_client == '1915') {
         additional_html = `<th>College Name</th>`;
+    } else if (special_client == '2412') {
+        additional_html = `<th>DOB</th><th>Qualification</th><th>Location</th>`;
     }
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521', '1622', '1894', '1915'];
+        let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1398', '1521', '1622', '1894', '1741', '1915', '2412'];
         if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
@@ -487,7 +493,11 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.qualification || ''}</td>
                 <td>${custom_meta.adhaar_or_pan || ''}</td>
                 `;
-            }  else if (special_client == '1521') {
+            } else if (special_client == '1398') {
+                client_td_html = `
+                <td>${custom_meta.coaching_code || ''}</td>
+                `;
+            } else if (special_client == '1521') {
                 client_td_html = `
                 <td>${custom_meta.state || ''}</td>
                 <td>${custom_meta.district || ''}</td>
@@ -505,8 +515,18 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.father_name || ''}</td>
                 <td>${custom_meta.class_name || ''}</td>
                 `;
+            } else if (special_client == '1741') {
+                client_td_html = `
+                <td>${custom_meta.class_name || ''}</td>
+                `;
             } else if (special_client == '1915') {
                 client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
+            } else if (special_client == '2412') {
+                client_td_html = `
+                 <td>${custom_meta.dob || ''}</td>
+                 <td>${custom_meta.qualification || ''}</td>
+                 <td>${custom_meta.location || ''}</td>
+                `;
             } else if (special_client == '616') {
                 client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
             }
@@ -751,20 +771,26 @@ function getSignupReport() {
                 csvColumnTitle = csvColumnTitle + ",Partner Code,Promoter Code";
             } else if (special_client == '1364') {
                 csvColumnTitle = csvColumnTitle + ",Qualification,City,Adhaar/PAN";
+            } else if (special_client == '1398') {
+                csvColumnTitle = csvColumnTitle + ",Coaching Code";
             } else if (special_client == '1521') {
                 csvColumnTitle = csvColumnTitle + ",State,District,Pincode";
             }else if (special_client == '1622') {
                 csvColumnTitle = csvColumnTitle + ",State,City,Preference"
             } else if (special_client == '1894') {
                 csvColumnTitle = csvColumnTitle + ",Father's Name,Batch";
+            } else if (special_client == '1741') {
+                csvColumnTitle = csvColumnTitle + ',Interested Course';
             } else if (special_client == '1915') {
                 csvColumnTitle = csvColumnTitle + ",College Name";
+            } else if (special_client == '2412') {
+                csvColumnTitle = csvColumnTitle + 'DOB,Qualification,Location';
             } else if (special_client == '616') {
                 csvColumnTitle = csvColumnTitle + ",Institute Name";
             }
             let csvData = csvColumnTitle + '\n';
             data.forEach(function(row) {
-                let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521','1622', '1894', '1915'];
+                let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1398', '1521','1622', '1894', '1741', '1915', '2412'];
                 csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
                 if (special_client_list.includes(special_client)) {
                     let meta = {};
@@ -814,14 +840,20 @@ function getSignupReport() {
                         csvData += `, ${meta.partner_code ? meta.partner_code: ''}, ${meta.promoter_code ? meta.promoter_code: ''}\n`;
                     } else if (special_client == '1364') {
                         csvData += `, ${meta.qualification ? meta.qualification: ''}, ${meta.city ? meta.city: ''}, ${meta.adhaar_or_pan ? meta.adhaar_or_pan: ''}\n`;
+                    } else if (special_client == '1398') {
+                        csvData += `, ${meta.coaching_code ? meta.coaching_code: ''}\n`;
                     } else if (special_client == '1521') {
                         csvData += `, ${meta.state ? meta.state: ''}, ${meta.district ? meta.district: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
                     } else if (special_client == '1622') {
                         csvData += `, ${meta.state ? meta.state: ''}, ${meta.city ? meta.city: ''}, ${meta.preference ? meta.preference: ''}\n`;
                     } else if (special_client == '1894') {
                         csvData += `, ${meta.father_name || ''}, ${meta.class_name || ''}\n`;
+                    } else if (special_client == '1741') {
+                        csvData += `, ${meta.class_name || ''}\n`;
                     } else if (special_client == '1915') {
                         csvData += `, ${meta.school_college_name ? meta.school_college_name : ''}\n`;
+                    } else if (special_client == '2412') {
+                        csvData += `, ${meta.dob ? meta.dob: ''}, ${meta.qualification ? meta.qualification: ''}, ${meta.location ? meta.location: ''}\n`;
                     } else if (special_client == '616') {
                         csvData += `, "${meta.school_college_name ? meta.school_college_name : ''}"\n`;
                     }
@@ -1056,15 +1088,6 @@ function updateFieldsByUrlArguments() {
         l2_exam_name.setAttribute('value', exam_name);
         $('body').append(l2_exam_name);
     }
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    return date;
 }
 
 function getTimeDifferenceFromCurrentTime(date) {

@@ -5,6 +5,8 @@
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/signup.css') }}">
@@ -50,12 +52,10 @@
 											<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!client_configurations.enabled_mymaxacademy ? 'Email address*' : 'Email address'}}" ng-required="client_configurations.enabled_mymaxacademy">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
-										<div class="form-group has-error" ng-if="!is_priveledged_client"> 
-											<input type="text" pattern="[0-9]{10,10}" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
-										</div>
-										<div class="form-group has-error" ng-if="is_priveledged_client"> 
-											<input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
+										<div class="form-group has-error">
+											<input type="text" ng-show="currency_symbol !== '₹'" id="intel_phone_no" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="Phone Number*" ng-keyup="phoneValidate()">
+											<input type="text" ng-show="currency_symbol === '₹'" id="indian_phone_no" pattern="[0-9]{10,10}"  oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*">
+											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
 										<div class="form-group has-error">
@@ -268,6 +268,17 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_thegenius || client_configurations.enabled_skillio">
 											<input class="form-control" type="text" pattern="[0-9]{6}" ng-model="$parent.pincode" placeholder="Enter Pincode" required />
 										</div>
+										<div class="form-group has-error">
+											<select class="form-control" ng-if="client_configurations.enabled_jeeneetcareerkick" ng-model="$parent.class_name">
+												<option value="" disabled selected > Interested Course </option>
+												<option value="JEE">JEE</option>
+												<option value="NEET">NEET</option>
+												<option value="Other">Other</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_jeeneetcareerkick && class_name === 'Other'">
+											<input type="text" class="form-control" name="custom_class_name" ng-model="$parent.$parent.custom_class_name" placeholder="Enter Course Name"/>
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
 											<select class="form-control" ng-model="$parent.class_name" required>
 												<option value="" disabled selected>Select Class</option>
@@ -462,6 +473,18 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
 											<input type="text" class="form-control" name="fee_receipt_number" ng-model="$parent.fee_receipt_number" placeholder="Fee Receipt Number*" required />
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testupacademy">
+											<input type="text" name="coaching_code" ng-model="$parent.coaching_code" class="form-control" placeholder="Enter Coaching Code" required/>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="date" name="dob" ng-model="$parent.dob" value="{{!dob}}" autocomplete="dob" class="form-control" placeholder="DOB*" required>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="text" class="form-control" name="qualification" ng-model="$parent.qualification" placeholder="Enter Qualification*" />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="text" class="form-control" name="location" ng-model="$parent.location" placeholder="Enter Location*" />
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
 											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
 										</div>
@@ -479,7 +502,7 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gyanubhav">
 											<input type="text" class="form-control" name="certificate_no" ng-model="$parent.certificate_no" placeholder="Income Certificate No./BPL Card No. (Optional)" />
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-style="signup_button_style" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group">
@@ -528,7 +551,7 @@
 										</div>
 										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"></span><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
+									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']" style="margin-right: 0.5rem"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
@@ -538,14 +561,15 @@
 									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
 										<span>
 											<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-											<span class="ts_lg_eduText"><span ng-bind="vernacularStaticTextContent['login_with']"></span>{{ r_data['name_brand'] }}</span>
+											<span class="ts_lg_eduText"><span ng-bind="vernacularStaticTextContent['login_with']" style="margin-right: 0.5rem"></span>{{ r_data['name_brand'] }}</span>
 										</span>
 									</div>
 								</div>
 								{% end %}
 								{% if r_data.get('social_login_google_cl_id') %}
 								<div class="ts_lg_eduSign">
-									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
+									<div id="g_id_onload" data-client_id="{{r_data.get('social_login_google_cl_id')}}" data-callback="onSignIn"></div>
+									<div class="eduSignBtn g_id_signin" data-type="standard" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
 								</div>
 								{% end %}
 								{% if r_data.get('social_login_fb_app_id') %}
@@ -559,7 +583,7 @@
 								<br><br><br><br><br><br><br><br>
 								{% end %}
 							</div>
-							<div class="Ts_email_verification" style="display: none; height: 750px;">
+							<div class="Ts_email_verification" style="display: none; height: 750px; margin-left: 20px; margin-right: 20px; margin-top: 55px;">
 								<form ng-submit="signupVerifyEmailOtp()">
 									<div class="ts_lgText_section">
 										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
@@ -573,7 +597,7 @@
 									<button type="submit" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['verify_email']"></span></button>
 								</form>
 							</div>
-							<div class="Ts_mobile_verification" style="display: none; height: 750px;">
+							<div class="Ts_mobile_verification" style="display: none; height: 750px; margin-left: 20px; margin-right: 20px;">
 								<form ng-submit="signupVerifyMobileOtp()">
 									<div class="ts_lgText_section">
 										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>

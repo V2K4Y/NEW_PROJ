@@ -50,6 +50,14 @@
 		Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
 		Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
     </script>
+	<style>
+		.left_space_margin {
+			margin-left: 0.5rem;
+		}
+		.right_space_margin {
+			margin-right: 0.5rem;
+		}
+	</style>
 	{% if r_data.get('id') == 369 %}
 	<style>
 		.review_proceed:hover, .ques_sumbit_input .btn:hover{
@@ -129,7 +137,7 @@
 					</ul>
 				</div>
 				<div class="section_name_class">
-    				<b ng-bind="vernacularStaticTextContent['feature_text'][5]"></b> <span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
+    				<b class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][5]"></b> <span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
 				</div>
 				<div class="quest_nobs_details">
 					<ul class="question_nob_list">
@@ -177,7 +185,7 @@
                     <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
                     <div class="NwQs_ExamName_scroll">
                         <div ng-repeat="sec in sections track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
-                            <button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="load_questions(sec_count + $index)" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
+                            <button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
                                 <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id || test_data.sec_timing" class="fa fa-lock"></i>
                                 <span ng-bind="sec['sec_name'][viewLangInt]"></span>
                             </button>
@@ -208,13 +216,13 @@
 			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction">
 				<div class="NwQs_ExamNameTab">
 					<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
-						<li><h4><b><span ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
+						<li><h4><b><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
 						<!-- <li ng-bind="show_questions['sec_name'][viewLangInt]"></li> -->
 					</ul>
 				</div>
 				<div class="NwQs_langS">
-					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
-					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
+					<p class="NwQs_marking"><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking"><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 					<!-- <p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time" style="font-family:roboto;"></span></p> -->
 					<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleReport()"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
 				</div>
@@ -462,7 +470,7 @@
 									<div class="form-group Ts_report_input">
 										<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
 									</div>
-									<div class="report_submit">
+									<div class="test_report_submit">
 										<b ng-if="reportOn">
 											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i><span ng-bind="vernacularStaticTextContent['report_status']"></span></span>
 
@@ -637,7 +645,7 @@
 							<div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
 								<table>
 									<tr>
-										<td><b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']"></span>{{!test_data['mx_non_comp']}}<span ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
+										<td><b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']"></span>{{!test_data['mx_non_comp']}}<span class="left_space_margin" ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
 										<td>
 											<div class="checkbox" ng-repeat="item in optionalCats">
 												<label>
@@ -873,7 +881,7 @@
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
 				</div>
 				<div class="modal-body">
-					<h4 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][0]"></span><span ng-bind="maximum_allowed_questions"></span><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][1]"></span><span ng-bind="optional_question_section_name"></span><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][2]"></span></h4>
+					<h4 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i><span class="right_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][0]"></span><span ng-bind="maximum_allowed_questions"></span><span class="left_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][1]"></span><span ng-bind="optional_question_section_name"></span><span class="left_space_margin" ng-bind="vernacularStaticTextContent['allowed_optional_questions'][2]"></span></h4>
 				</div>
 			</div>
 		</div>

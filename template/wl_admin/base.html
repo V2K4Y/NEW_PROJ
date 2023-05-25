@@ -33,6 +33,17 @@
         .main .container-fluid {
             padding: 0 15px;
         }
+        .nav-item {
+            display: none;
+        }
+        .sidebar .nav-dropdown.open > .nav-dropdown-items {
+            background: rgba(0, 0, 0, 0.35);
+            box-shadow: inset 2px -2px 5px rgba(0, 0, 0, 0.5);
+            max-height: 1500px; 
+        }
+        .sidebar .nav-dropdown.open > .nav-dropdown-toggle{
+            box-shadow: 0px 2px 2px rgba(0, 0, 0, .5);
+        }
     </style>
 </head>
 
@@ -142,7 +153,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/analytics/payment">
-                                    <i class="nav-icon fa fa-rupee"></i>Payment
+                                    <i class="nav-icon fa fa-money"></i>Payment
                                 </a>
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
@@ -524,7 +535,7 @@
                     </li>
                     {% end %}
                     <li class="nav-item">
-                        <a class="nav-link" id="users_test_feedback" href="wl_admin/analytics/exam_summary?mode=tests_feedback">
+                        <a class="nav-link" id="users_test_feedback" href="/wl_admin/analytics/exam_summary?mode=tests_feedback">
                             <i class="nav-icon fa fa-commenting"></i>User's Test Feedback
                         </a>
                     </li>
@@ -534,7 +545,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/logout">
+                        <a class="nav-link" href="/logout" onclick="logout(event)">
                             <i class="nav-icon cui-account-logout"></i>Logout
                         </a>
                     </li>
@@ -566,6 +577,8 @@
     </script>
     <!-- CoreUI and necessary plugins-->
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
+    <!-- Added Jquery UI for reordering in ebooks and video courses since it needs to be added before bootstrap JS -->
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/popper.js/js/popper.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>

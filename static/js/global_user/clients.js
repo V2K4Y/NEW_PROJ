@@ -224,9 +224,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         }
 
         let json_data = resp.result.data;
+        let payment_method_label = json_data.payment_method['stripe'] ? 'Stripe Account ID' : 'Razorpay Client ID';
+        let currency_symbol = json_data.payment_method.currency ? json_data.payment_method.currency : '₹';
         // show enable _t+2_button only when bank details are field 
         if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
-            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}');" style="margin-left: 20px;">Enable T+2</button>`;
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}','${payment_method_label}','${currency_symbol}');" style="margin-left: 20px;">Enable T+2</button>`;
             $('#clients_detail_modal_label').html(html_lable);
         }
         if(ft_allow_runtime_revenue_sharing) {
@@ -277,7 +279,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
 }
 
 // enable t+2 modal 
-function enableTPlus2(client_name, client_id) {                  
+function enableTPlus2(client_name, client_id, payment_method_label, currency_symbol) {
     let html = `
             <div class="modal-header">
                 <h5 class="modal-title text-center">Enable T+2 Form for ${client_name}</h5>
@@ -293,7 +295,7 @@ function enableTPlus2(client_name, client_id) {
                         </div>
                         <div class="col-md-7">
                             <select class="form-control" id="select_revenue_model">
-                                <option value="empty" style="background-color:#DCD9D9;">Choose a Revenue Model</option>
+                                <option value="empty" style="background-color:#DCD9D9;text-align: center;">Choose a Revenue Model</option>
                                 <option value="percentage_sharing" style="text-align: center;">Percentage Sharing</option>
                                 <option value="base_price" style="text-align: center;">Base Price</option>
                             </select>
@@ -301,7 +303,7 @@ function enableTPlus2(client_name, client_id) {
                     </div>
                     <div id="ask_percentage_for_base_price" class="row mb-2">
                         <div class="col-md-5" style="margin: auto 0;">
-                            <strong>Percentage Sharing of Base Price</strong>
+                            <strong>Percentage Sharing of Base Price<span class="small text-muted" > (Client's share)</span></strong>
                         </div>
                         <div class="col-md-7">
                             <input class="form-control" id="ask_percentage_value_for_base_price" type="number" min="0" max="100" step="1">
@@ -310,6 +312,7 @@ function enableTPlus2(client_name, client_id) {
                     <div id="ask_percentage" class="row mb-2">
                         <div class="col-md-5" style="margin: auto 0;">
                             <strong>Percentage Value</strong>
+                            <p class="small text-muted m-0" >(Client's share)</p>
                         </div>
                         <div class="col-md-7">
                             <input class="form-control" id="ask_percentage_value" type="number" min="0" max="100" step="1">
@@ -317,10 +320,10 @@ function enableTPlus2(client_name, client_id) {
                     </div>
                     <div class="row mb-2">
                         <div class="col-md-5" style="margin: auto 0;">
-                            <strong>Razorpay Client ID</strong>
+                            <strong>${payment_method_label}</strong>
                         </div>
                         <div class="col-md-7">
-                            <input class="form-control" id="razor_pay_account_id" maxlength="18">
+                            <input class="form-control" id="account_id" maxlength="${payment_method_label === 'Stripe Account ID'? 21 : 18}">
                         </div>
                     </div>
                     <div class="row mb-2">
@@ -338,8 +341,8 @@ function enableTPlus2(client_name, client_id) {
                             </div>
                             <div class="col-md-7">
                                 <select class="form-control required" id="select_cap_limit_type">
-                                    <option value="empty" style="background-color:#DCD9D9;" disabled="disabled">Choose a Cap Limit Type</option>
-                                    <option value="transaction_amount" style="text-align: center;">Transaction Amount</option>
+                                    <option value="empty" style="background-color:#DCD9D9; text-align:center;" disabled="disabled">Choose a Cap Limit Type</option>
+                                    <option value="transaction_amount" style="text-align: center;">Transaction Amount (${currency_symbol})</option>
                                     <option value="transaction_count" style="text-align: center;">Transaction Count</option>
                                     <option value="cap_limit_date" style="text-align: center;">Date</option>
                                 </select>
@@ -357,7 +360,7 @@ function enableTPlus2(client_name, client_id) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" onclick="enableClientTplus2(${client_id});">Submit</button>
+                <button type="button" class="btn btn-primary" onclick="enableClientTplus2(${client_id},'${payment_method_label}');">Submit</button>
                 <button type="button" id="close_tplus2_modal" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">Close</button>
             </div>`;
     $('#enableTPlus2 .modal-content').html(html);
@@ -1658,7 +1661,7 @@ function getStandardDate(date) {
     // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    date = date.split(!date.includes('.') ? '+' : '.')[0].replace(/\-/g, '/') + " UTC";
     return date;
 }
 
@@ -1718,13 +1721,13 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 } 
 
-function enableClientTplus2(id) {
-    if (!confirm("Paytm pay feature will be disabled on T+2 activation")) {
+function enableClientTplus2(id, pay_label) {
+    if (!confirm(`All other payment methods except ${pay_label.split(' ')[0].toLowerCase()} will be disabled on T+2 activation.`)) {
         return;
     }
 
     let data = {};
-    let acc_id = $('#razor_pay_account_id').val();
+    let acc_id = $('#account_id').val();
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
@@ -1752,8 +1755,8 @@ function enableClientTplus2(id) {
         return;
     }
 
-    if (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18) {
-        generateAlert(false, 'Please enter a valid Razor pay Id');
+    if ((pay_label === 'Razorpay Client ID' && (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18)) || (pay_label === 'Stripe Account ID' && (acc_id.substring(0,5) !== 'acct_' || acc_id.length !== 21))) {
+        generateAlert(false, 'Please enter a valid account Id');
         return; 
     }
 
@@ -1761,7 +1764,7 @@ function enableClientTplus2(id) {
         'client_id' : parseInt(id) ,
         'revenue_model' : select_revenue_model,
         'ask_percentage_value' : ask_percentage,
-        'razor_pay_account_id' : acc_id,
+        'account_id' : acc_id,
         'allow_cap_limit' : allow_cap_limit,
         'ask_cap_limit' : ask_cap_limit,
         'ask_percentage_for_base_price' : ask_percentage_for_base_price,

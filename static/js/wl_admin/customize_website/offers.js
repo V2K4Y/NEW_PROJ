@@ -2,11 +2,16 @@
 
 var PACKAGE_INFO = {};                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
 var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
+let currency_symbol = '₹';
+
+$('body').on('website_feature_loaded', function() {
+    getCurencySymbol();
+});
 
 window.onload = init();
 
-
 function init() {
+    getCurencySymbol();
     // Prepare "card_1" & "card_2" interface
     prepareAndShowAddOfferCard();
     prepareAndShowExistingOfferCard();
@@ -16,6 +21,29 @@ function init() {
     getL3ExamNamesForMi();
 }
 
+function getCurencySymbol() {
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+    }
+}
+
+function fileValidation (element, event) {
+    const file = $(element)[0].files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        const file_size = file.item(0).size / 1024;
+        const file_extension = file.item(0).name.split('.').pop();
+        if(file_extension != "jpg" && file_extension != "png"){
+            generateAlert(false, "Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            event.preventDefault();
+            return false;
+        }
+    }
+    return true;
+}
 
 function prepareAndShowAddOfferCard() {
     // Prepare pack_type dropdown
@@ -138,7 +166,7 @@ function getPacksUsingBundleId(bundle_id) {
     $.getJSON(url, function(resp) {
         var html_select = "";
         $.each(resp.result.data, function(bundle_id, pack) {
-            html_select += `<option value="${pack[0]}">${pack[1]} days At &#8377 ${pack[2]}</option>`;
+            html_select += `<option value="${pack[0]}">${pack[1]} days At ${currency_symbol} ${pack[2]}</option>`;
             PACKAGE_INFO[pack[0]] = pack;
         });
         $('#packages').html(html_select);
@@ -327,7 +355,7 @@ function renderCanvas() {
         gradient.addColorStop("0", "magenta");
         gradient.addColorStop("1","blue");
         ctx.fillStyle = gradient;
-        ctx.fillText(days + "₹" + final_price, width - 570, (height/2)  + 16);
+        ctx.fillText(days + currency_symbol + final_price, width - 570, (height/2)  + 16);
 
         // Middle Section 
         ctx.font = "Bolder 48px Calibri";
@@ -380,7 +408,7 @@ function renderCanvas() {
         gradient.addColorStop("0", "magenta");
         gradient.addColorStop("1","blue");
         ctx.fillStyle = gradient;
-        ctx.fillText(days + "₹" + final_price, width/2 + 33, (height/2)  + 32);
+        ctx.fillText(days + currency_symbol + final_price, width/2 + 33, (height/2)  + 32);
 
         // Middle Section
         ctx.font = "Bolder 17px Calibri"; 
@@ -574,31 +602,34 @@ function offerTypeChange() {
 }
 
 
-function showImagePreview(input_object) {
+function showImagePreview(input_object, event) {
+    let file_validation = fileValidation(input_object, event);
     // This function update the "preview_container" to show the uploaded image
-    function getPreviewImageHTML(img_src) {
-        var html = `
-            <div class="row">
-                <div class="col-md-12">
-                    <img class="img-responsive" src="${img_src}" style="width: 100%;" />
-                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                </div>
-            </div>`;
-        return html;
-    }
-
-    var file = null;
-    if (file = input_object.files[0]) {
-        var reader = new FileReader();
-        reader.onload = function(e) {
-            var html = getPreviewImageHTML(e.target.result);
-            var preview_container = getInputPreviewContainerByName(input_object.name);
-            preview_container.html(html);                           // Update preview container HTML
-            $(input_object).parent().fadeOut(400, function() {      // Fade out upolad input container
-                preview_container.fadeIn();                         // Fade in preview container
-            });
-        };
-        reader.readAsDataURL(file);
+    if (file_validation) {
+        function getPreviewImageHTML(img_src) {
+            var html = `
+                <div class="row">
+                    <div class="col-md-12">
+                        <img class="img-responsive" src="${img_src}" style="width: 100%;" />
+                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                    </div>
+                </div>`;
+            return html;
+        }
+    
+        var file = null;
+        if (file = input_object.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var html = getPreviewImageHTML(e.target.result);
+                var preview_container = getInputPreviewContainerByName(input_object.name);
+                preview_container.html(html);                           // Update preview container HTML
+                $(input_object).parent().fadeOut(400, function() {      // Fade out upolad input container
+                    preview_container.fadeIn();                         // Fade in preview container
+                });
+            };
+            reader.readAsDataURL(file);
+        }
     }
 }
 

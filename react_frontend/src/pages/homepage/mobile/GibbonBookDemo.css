@@ -5,6 +5,7 @@
 
 .book_demo_heading_container {
     padding-top: 25%;
+    padding-bottom: 6%;
     text-align: center;
     font-weight: 600;
     font-size: 6.6vw;
@@ -15,7 +16,7 @@
 }
 
 .book_demo_heading_dynamic {
-    color: #f0502E;
+    color: #F0512C;
     font-weight: 600;
     font-size: 10vw;
 }
@@ -27,24 +28,40 @@
     text-align: center;
 }
 
+.book_demo_increase_revenue {
+    width: 76%;
+    background: #E4F4FF;
+    border-radius: 5px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    margin-bottom: 9%;
+    font-weight: 510;
+    font-size: 1.1em;
+    padding: 10px 10px;
+    color: #000000;
+}
+
 .mobile_book_demo_img_div {
     text-align: center;
 }
 
 .book_demo_underline {
     position: relative;
+    z-index: 3;
 }
 
 .book_demo_underline:before {
     position: absolute;
     content: "";
     left: 0;
-    top: 62%;
-    width: 98.9%;
-    right: 0;
+    top: 62.4%;
+    width: 100%;
+    right: .5%;
+    z-index: -10;
     border-top: 1.5vw solid #FF8E74;
-    opacity: .5;
-    border-radius: 0.8px;
+    opacity: .8;
+    border-radius: 20px;
     -webkit-transform: rotate(-.1deg);
     -moz-transform: rotate(-.1deg);
     -ms-transform: rotate(-.1deg);
@@ -61,26 +78,27 @@
 }
 
 .book_demo_mob_container {
-    align-items: center;
-    margin-bottom: 5%;
-    margin-top: 5%;
-    margin-left: 17%;
-    margin-right: 15%;
+    margin-bottom: 8%;
 }
 
 .book_demo_mob_text {
+    width: 60%;
     background: #F0502E;
     font-style: normal;
     font-weight: 600;
     font-size: 5.2vw;
     color: #FFFFFF !important;
     text-align: center;
-    padding-top: 4%;
-    padding-bottom: 4%;
-    padding-left: 10%;
-    padding-right: 10%;
+    padding-top: 2%;
+    padding-bottom: 2%;
+    padding-left: 4%;
+    padding-right: 4%;
     text-decoration: none !important;
     border-radius: 6px !important;
+    box-shadow: 0px 9px 12px rgba(240, 81, 44, 0.35);
+    display: block;
+    margin-right: auto;
+    margin-left: auto;
 }
 
 .fixed_top_arrow {
@@ -104,33 +122,3 @@
     color: #FFFFFF;
     position: sticky !important;
 }
-
-.review_container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4%;
-    margin-top: 4%;
-}
-
-.homepage_review {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.shimmer_animation {
-    color: red;
-    display:inline-block;
-    -webkit-mask:linear-gradient(-60deg,#000 30%,#0005,#000 70%) right/300% 100%;
-    background-repeat: no-repeat;
-    animation: shimmer 2s infinite;
-    font-size: 8px;
-    max-width: 250px;
-  }
-  
-  @keyframes shimmer {
-    100% {-webkit-mask-position:left}
-  }

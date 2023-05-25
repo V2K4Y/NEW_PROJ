@@ -7,8 +7,11 @@ const CONST_DAY = CONST_HOUR * 24;
 
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE = false;
+let CURRENCY_SYMBOL = '₹';
 
-window.onload = init;
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     showCreateNewCourseCard();
@@ -20,6 +23,23 @@ function init() {
         $("#modal_add_ebook_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_ebook_upload .modal-dialog").css("max-width", "60%");
     }
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    $('.currency_box').text(CURRENCY_SYMBOL);
+}
+
+function fileValidation (element, event) {
+    let file = element.files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        let accepted_extensions = $('input[name="course_image_mobile"]').attr('accept').replaceAll('image/','').split(', ');
+        if(!accepted_extensions.includes(file_extension)) {
+            alert("Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+    }
+    return true;
 }
 
 function showCreateNewCourseCard() {
@@ -106,32 +126,35 @@ function nextStepAddEbook() {
     });
 }
 
-function showImagePreview(input_object) {
-    // This function update the "preview_container" to show the uploaded image
-    function getPreviewImageHTML(img_src) {
-        let html = `
-            <div class="row">
-                <div class="col-md-12">
-                    <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
-                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                </div>
-            </div>`;
-        return html;
-    }
+function showImagePreview(input_object, event) {
+    let file_validation = fileValidation(input_object, event);
+    if (file_validation) {
+        // This function update the "preview_container" to show the uploaded image
+        function getPreviewImageHTML(img_src) {
+            let html = `
+                <div class="row">
+                    <div class="col-md-12">
+                        <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                    </div>
+                </div>`;
+            return html;
+        }
 
-    let file = null;
-    if (file = input_object.files[0]) {
-        let reader = new FileReader();
-        reader.onload = function(e) {
-            let html = getPreviewImageHTML(e.target.result);
-            let preview_container = getInputPreviewContainerByName(input_object.name);
-            preview_container.html(html); // Update preview container HTML
-            $(input_object).parent().fadeOut(400, function() { // Fade out upolad input container
-                preview_container.fadeIn(); // Fade in preview container
-            });
-        };
-        reader.readAsDataURL(file);
-    }
+        let file = null;
+        if (file = input_object.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let html = getPreviewImageHTML(e.target.result);
+                let preview_container = getInputPreviewContainerByName(input_object.name);
+                preview_container.html(html); // Update preview container HTML
+                $(input_object).parent().fadeOut(400, function() { // Fade out upolad input container
+                    preview_container.fadeIn(); // Fade in preview container
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    }   
 }
 
 function previousStepEditCourseDetails() {
@@ -613,14 +636,14 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </tr>`;
         });
         html = `
-            <form>
+            <form style="width: 100%; overflow-x: scroll;">
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th>#</th>
                             <th>Name</th>
-                            <th>Original Price</th>
-                            <th>Current Price</th>
+                            <th>Original Price (${CURRENCY_SYMBOL})</th>
+                            <th>Current Price (${CURRENCY_SYMBOL})</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Target Exam</th>
@@ -934,8 +957,10 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
 function allowEbookReordering(){
     $("#modal_existing_ebook_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
     // Allow reordering of rows in table by drag and drop mechanism
-    $("#modal_existing_ebook_in_selected_course .table").tableDnD({
-        onDragClass: "row_hover",
+    $("#modal_existing_ebook_in_selected_course .table tbody").sortable({
+        items: "tr",
+        appendTo: "parent",
+        helper: "clone"
     });
     $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").hide();
     $("#btn_save_ebooks_order").show();
@@ -1129,15 +1154,6 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    return date;
 }
 
 function showFormattedDate(date, include_time = false) {

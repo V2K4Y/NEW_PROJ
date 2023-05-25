@@ -3,7 +3,7 @@ import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { Loader } from '../../general_components/loader/Loader';
-import { egAPICall, randString, BASE_URL } from '../../Constant';
+import { egAPICall, randString, BASE_URL, getIframeEventHandler } from '../../Constant';
 
 export class CartPage extends Component {
     constructor(props) {
@@ -30,20 +30,8 @@ export class CartPage extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader: true });
                 // Add the event listener to iframe
-                let event_method = this.ref_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_modal, this.ref_iframe, ev_sign, (e) => {
                     if (e.data.if_action === 'cart_page_loaded') {
                         this.setState({
                             show_loader: false,
@@ -95,6 +83,7 @@ export class CartPage extends Component {
                             1: Successfull purchase
                             2: User cancelled the transaction in between
                             3: Unknown error
+                          -10: Custom error code for case when no product is found on AppleStore as per the product id "product_iap_reporting_id"
                         */
                         const purchase_status = e.data.if_data.purchase_status;
                         if (purchase_status === 0) {
@@ -136,12 +125,21 @@ export class CartPage extends Component {
                                     msg: 'Unknown Inapp Purchase Error'
                                 }
                             });
+                        } else if (purchase_status === -10) {
+                            this.setState({
+                                show_loader: false,
+                                alert_modal: {
+                                    show: true,
+                                    // We have used here the same error message as shown in XCode
+                                    msg: 'Did not receive any products or error for products request.'
+                                }
+                            });
                         }
                     } else if (e.data.if_action === 'payment_success_page_loaded') {
                         this.setState({ show_loader: false });
                     } else if (e.data.if_action === 'show_bought_packages') {
-                        // Refresh L2 page modal
-                        this.props.refreshL2PageModal();
+                        // Called after payment is successfull
+                        this.props.paymentSuccessCallback();
                         // Close the current modal
                         this.cartPageToggleModal();
                     }

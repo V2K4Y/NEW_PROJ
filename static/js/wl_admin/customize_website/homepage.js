@@ -16,6 +16,9 @@ function init() {
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#masthead_tagline_div').remove();
+    }
 }
 
 function removeCustomizedFooterSection() {

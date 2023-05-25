@@ -220,8 +220,8 @@
 			$scope.viewLangInt = $scope.defaultLangINT;
 		}
 		function background_timer () {
-			var test_time = $scope.test_data['test_time'];
-			var background_interval_count = $interval(function() {
+			let test_time = $scope.test_data['test_time'];
+			let background_interval_count = $interval(function() {
 				if (test_time <= 0 || $scope.s == 1) {
 					$interval.cancel(background_interval_count);
 				}
@@ -237,21 +237,22 @@
 			$interval.cancel($scope.interval_count);
 			$scope.interval_count = $interval(function () {
 				let available_parent_sec_time = parent_sec_time_of_current_part - (currentTimeInSeconds() - $scope.test_start_clock_time);
-				if (available_parent_sec_time <= 0) {
-					if ($scope.sec_parent_details.length) {
-						$interval.cancel($scope.interval_count);
-						if($scope.s == 0) {
-							if ($scope.sec_parent_details.length === $scope.show_current_parent_index + 1) {
-								$scope.submit_test();
-							}
-							else if ($scope.sec_parent_details.length > $scope.show_current_parent_index + 1) {
-								$scope.section_timer_flag = true;
-								$scope.show_subsection($scope.show_current_parent_index + 1);
-								$scope.section_timer_flag = false;
-								parentSecTimeClock($scope.sec_parent_details[$scope.show_current_parent_index].sec_time);
-							}
+				if (available_parent_sec_time <= 0 || $scope.s == 1 && $scope.sec_parent_details.length) {
+					$interval.cancel($scope.interval_count);
+					if ($scope.s == 0) {
+						if ($scope.sec_parent_details.length === $scope.show_current_parent_index + 1) {
+							$scope.submit_test();
+						}
+						else if ($scope.sec_parent_details.length > $scope.show_current_parent_index + 1) {
+							$scope.section_timer_flag = true;
+							$scope.show_subsection($scope.show_current_parent_index + 1);
+							$scope.section_timer_flag = false;
+							parentSecTimeClock($scope.sec_parent_details[$scope.show_current_parent_index].sec_time);
 						}
 					}
+				}
+				else {
+					$scope.parent_status[$scope.show_current_parent_index].remaining_parent_sec_time = available_parent_sec_time;
 				}
 				updateDisplayTime(available_parent_sec_time);
 			}, 1000);
@@ -309,6 +310,9 @@
 					
 					if(!$scope.availablePausedTest) {
 						$scope.user_input_arr = [];
+						if ($scope.sec_parent_details.length) {
+							$scope.parent_status = {};
+						}
 					} else {
 						$scope.current_question_index = $scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].current_question - 1;
 					}
@@ -333,6 +337,13 @@
 					$scope.show_single_question = $scope.show_questions['sec_questions'][$scope.current_question_index];
 					
 					if(!$scope.availablePausedTest) {
+						if ($scope.sec_parent_details.length) {
+							$scope.sec_parent_details.forEach((_, i) => {
+								$scope.parent_status[i] = {
+									'remaining_parent_sec_time': $scope.sec_parent_details[$scope.show_current_parent_index].sec_time,
+								};
+							});
+						}
 						for (let i = 0; i < $scope.sections.length; i++) {
 							$scope.user_input_arr.push({
 								'sec_id': $scope.sections[i].sec_id,
@@ -371,18 +382,24 @@
 					}
 					else {
 						let test_time = 0;
-						if($scope.availablePausedTest) {
-							test_time = $scope.user_input_arr[$scope.currentSecIndex].remaining_sec_time;
-						}
-						else {
-							test_time = $scope.show_questions.sec_time;
-						}
 						if ($scope.sec_parent_details.length) {
-							test_time = $scope.sec_parent_details[$scope.show_current_parent_index].sec_time
+							if ($scope.availablePausedTest) {
+								test_time = $scope.parent_status[$scope.show_current_parent_index].remaining_parent_sec_time;
+							}
+							else {
+								test_time = $scope.sec_parent_details[$scope.show_current_parent_index].sec_time;
+							}
 							parentSecTimeClock(test_time);
 						}
 						else {
-						sec_time_clock(test_time);
+							if ($scope.availablePausedTest) {
+								test_time = $scope.user_input_arr[$scope.currentSecIndex].remaining_sec_time;
+							}
+							else {
+								test_time = $scope.show_questions.sec_time;
+							}
+							sec_time_clock(test_time);
+						}
 						background_timer();
 					}
 					if (!$scope.availablePausedTest) {
@@ -397,14 +414,13 @@
 						}
 					}
 					autoBackupDataToLocalStorage();
-				}
-        	}
-			jQuery(document).ready(function($) {
-				  $('.Select_report').select2({
-					placeholder: "Select your problem",
-					dropdownParent: $("#mobQS_ReportQuesModal")
-				});
-			  });
+        		}
+				jQuery(document).ready(function($) {
+				  	$('.Select_report').select2({
+						placeholder: "Select your problem",
+						dropdownParent: $("#mobQS_ReportQuesModal")
+					});
+			  	});
 			},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -477,6 +493,8 @@
 						$scope.test_data['test_time'] = ($scope.test_data['test_time'] - json_data[4].used_test_time);
 						let user_input = json_data[4].user_input;
 						$scope.user_input_arr = user_input.ans;
+						$scope.show_current_parent_index = user_input.current_parent_sec_index;
+						$scope.parent_status = user_input.parent_status;
 						$scope.checkedItems = json_data[4].selected_opt_sect;
 						$scope.nonEmptySectionIndexExceptFirst = user_input.current_sec_index;
 						$scope.currentSecIndex = $scope.nonEmptySectionIndexExceptFirst;
@@ -491,6 +509,7 @@
 								}
 							}
 						}
+						$scope.show_current_parent_index = 0;
 					}
 					
 					$scope.sections = $scope.test_data['sec_details'];
@@ -498,7 +517,6 @@
 					$scope.sec_id_to_parent_index_mapping = {};
 					$scope.parent_index_to_sec_id_mapping = {};
 					if ($scope.sec_parent_details.length) {
-						$scope.show_current_parent_index = 0;
 						$scope.sec_parent_details.forEach(function (parent, parent_index) {
 							for (let i = 0; i < parent.sub_sec.length; i++) {
 								$scope.sec_id_to_parent_index_mapping[parent.sub_sec[i]] = parent_index;
@@ -582,7 +600,9 @@
 						'used_test_time': ($scope.original_test_time - $scope.remaining_test_time),
 						'user_input': {
 							'current_sec_index': $scope.currentSecIndex,
-							'ans': $scope.user_input_arr
+							'ans': $scope.user_input_arr,
+							'current_parent_sec_index': $scope.show_current_parent_index,
+							'parent_status': $scope.parent_status,
 						},
 						'selected_opt_sect': $scope.checkedItems
 					};

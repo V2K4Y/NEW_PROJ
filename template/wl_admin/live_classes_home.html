@@ -3,12 +3,46 @@
 {% block resources_header %}
 <link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/live_classes_home.css') }}" />
+<style>
+    .custom-form-file {
+        display: block;
+    }
+    .currency_box {
+        width: 30px;
+        text-align: center;
+        margin-right: -4px;
+        z-index: 1;
+        border-radius: 0.25rem 0 0 0.25rem;
+        padding: 7px;
+        background-color: #f4f4f4;
+        color: #00000;
+    }
+    /* For removing up-down arrow from input box which has type number */
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+    .form-control {
+    -webkit-box-shadow: none!important;
+    outline: -webkit-focus-ring-color auto 0px!important;
+    }
+    #header_logo_img {
+        filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
+    }
+</style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-12">
-        <div class="card" id="card_create_new_live_class_course">
+        <div class="card" id="card_create_new_live_class_course" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Create Live Class Course</strong>
@@ -29,14 +63,16 @@
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Original Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" max="99999" name="original_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" max="99999" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Current Price :</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        <div class="col-md-6 form-inline">
+                            <div class="currency_box"></div>
+                            <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" name="current_price" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
@@ -47,7 +83,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_desktop"accept=".png, .jpg" onchange="showImagePreview(this)">
+                                    <input class="custom-form-file" type="file" name="course_image_desktop"accept=".png, .jpg" onchange="showImagePreview(this)">
                                     <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
                                 </div>
                             </div>
@@ -55,7 +91,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;max-width: 50%;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_mobile"accept=".png, .jpg" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile"accept=".png, .jpg" onchange="showImagePreview(this)" required>
                                     <span class="small text-muted">Image size must be less than 1 MB.</span><br>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
@@ -226,7 +262,7 @@
             <div class="modal-header">
                 <h4 class="modal-title" style="text-decoration : underline;"></h4>
                 <div style="text-align:right;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(this)">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(false)">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -237,6 +273,42 @@
         </div>
     </div>
 </div>
+
+<!-- Upload recorded live class modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="upload_live_class_video_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-primary" role="document">
+            <div class="modal-content" style="margin-top: 70px;">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload recorded live class</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close" onclick="$('#modal_existing_classes_in_selected_course').modal('show');">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="margin-bottom: -2%;">
+                    <form id="form_upload_live_class_recording">
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" id="class_name"></label>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <input class="form-control-file" type="file" id="live_class_upload_video_file" accept="video/mp4, video/webm" required>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="submit" hidden>
+                    </form>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button class="btn btn-primary" id="live_class_upload_submit_btn" type="button">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp;&nbsp;
+                        <span>Submit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <!-- Modal (Add and Show live classes available in existing course) -->
 <div class="modal fade" id="modal_existing_classes_in_selected_course" tabindex="-1">
@@ -274,7 +346,7 @@
                                         <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                                     </label>
                                     <div class="pl-3" id="select_recording_type" style="display: none;">
-                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="1">&nbsp; Screen Recording</label><br>
+                                        <label class="form-check-inline"><input type="radio" id="screen_recording_input" name="recording_type" value="1">&nbsp; Screen Recording</label><br>
                                         <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp; Camera Recording</label>
                                     </div>
                                 </div>
@@ -308,7 +380,7 @@
                     <div class="card-body row"  style="padding: 0 !important;">
                         <div class="col-12">
                             <div id="scheduled_classes_in_course"></div>
-                            <div id="table_scheduled_classes">
+                            <div id="table_scheduled_classes" style="width: 100%; overflow-x: auto;">
                             </div>
                         </div>
                     </div>
@@ -388,6 +460,7 @@
 
 {% block resources_footer %}
 <script>const IS_ANDROID_WEBVIEW = {{'true' if rdata.get('android_webview') else 'false'}};</script>
+<script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>

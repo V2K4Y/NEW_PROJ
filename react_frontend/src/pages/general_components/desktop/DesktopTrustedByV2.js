@@ -1,3 +1,4 @@
+import DesktopLine from '../../homepage/desktop/DesktopLine';
 import './DesktopTrustedByV2.css'
 
 function importAll(r) {
@@ -39,10 +40,18 @@ const DesktopTrustedByV2 = (props) => {
         },
     ]
     return (
-        <div className="row" style={{ paddingBottom:'.8%' }}>
+        <div className="row" style={ window.location.pathname === '/' ? { paddingBottom: '.8%' } : {padding:'1.5em 0 3em 0'} } >
             <div className="col-12">
-                <div className="desktop_trusted_by_v2_heading">Trusted By</div>
-                <div className='row desktop_trusted_by_v2_content_container'>
+                <div className="desktop_trusted_by_v2_heading" style={ window.location.pathname === '/ppc' ? { fontSize: '2.5vw', fontWeight:'600' } : {} }>Trusted By
+                {
+                    window.location.pathname === '/ppc' ?
+                    <div className='pb-2 pt-2'>
+                        <DesktopLine />
+                    </div>
+                    : ''
+                }
+                </div>
+                <div className='row desktop_trusted_by_v2_content_container' style={ window.location.pathname === '/ppc' ? { boxShadow: '2px 11px 15px rgba(171, 50, 50, 0.17)',borderRadius: '14px' } : {}}>
                     {/* below design can not have more than four columns in a row */}
                     {DESKTOP_TRUSTED_BY_V2_IMAGES.map((trusted_by_v2, i) => {
                         return (

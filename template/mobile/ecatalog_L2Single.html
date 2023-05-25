@@ -77,17 +77,17 @@
 			<div class="container">
 				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
 				<div ng-if="!cookie_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='free_test_button_text'></button>
+					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent[start_test_button_key]'></button>
 				</div>
 				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details">
 					<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
 						<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-						<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
+						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][0] : vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
 						<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator" ng-if="!client_features_configurations.hide_test_taken_students_count">
 						<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
-						<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
+						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][1] : vernacularStaticTextContent["block_1_text"][1]'></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob" ng-if="!client_features_configurations.hide_test_taken_students_count">
 						<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
@@ -108,8 +108,8 @@
 						<div class="getTs_mobile_section" id="ts_contentNav">
 							<div class="getTsLink_bg">
 								<div  id="navigation_bar" class="quest_paper_tab">
-									<a style="text-decoration: none;" style="text-decoration: none;" id="quizzes_scroll" ng-class="scrollClickName=='quizzes_scroll'?'active':''" style="text-decoration: none;" ng-click="scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll')" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
-									<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
+									<a style="text-decoration: none;" id="quizzes_scroll" ng-class="scrollClickName=='quizzes_scroll'?'active':''" ng-click="goToUnlock('quizzes_scroll');scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll')" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
+									<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></a>
 									<span class="dropdown">
 										<span class="dropdown-toggle quest_topictablinks" ng-class="scrollClickName==article_mapping_with_nav_bar_ids[current_article_id][0]?'active':''" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 											<a style="text-decoration: none;" class= "navbar_about quest_topictablinks" ng-show="leftSideBar.length>0"><span  ng-bind="article_mapping_with_nav_bar_ids[current_article_id][0]"></span> <span class="caret"></span></a>
@@ -152,7 +152,7 @@
 														<p class="lang_style">
 															<span class="new_abc" ng-repeat="x in parseYourJSON(quiz.lang) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 														</p>
-														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_test"]' ng-show="quiz.report_id==null" ng-click="quizStartMoengageEvent(quiz, $event)"></a>
+														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_quiz"]' ng-show="quiz.report_id==null" ng-click="quizStartMoengageEvent(quiz, $event)"></a>
 														<a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">Report</a>
 													</div>
 												</div>
@@ -166,7 +166,7 @@
 							<div class="exam_course_test_section">
 								<div class="getTs_About_div" id="TS_exam_testSeries">
 									<div class="tests_div" ng-show="ajaxLoading"></div>
-									<h3 class="getTs_AbtHeading" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></h3>
+									<h3 class="getTs_AbtHeading" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></h3>
 									<!-- examlist popup start-->
 									<div class="mbTS_examlistt" style="margin-top: -50px;">
 										<div class="MbExam_catg">
@@ -263,7 +263,7 @@
 										</div>
 									</div>
 									<div class="getTs_moreChapter" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
-										<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span ng-bind="sub_data.L4.length - 10"></span> <span ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
+										<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
 									</div>
 								</div>
 							</div>
@@ -317,8 +317,8 @@
 												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][0]'></h3>
 												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][1]'></h3>
 												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
-												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
-												<p ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></p>
+												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
+												<p style="margin-right: 0.5rem" ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></p>
 												<div class="un_pkg_up center-elements" style="display: none;"><i class="fa fa-chevron-up"></i></div>
 												<div ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 												<div class="un_pkg_down center-elements" style="display: none;"><i class="fa fa-chevron-down"></i></div>
@@ -341,15 +341,8 @@
 																		</label>
 																	</div>
 																	<a class="thumbnail mob-thumbnail">
-																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
+																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack"  data-toggle="modal" data-target="#test_series_modal_product_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Test Series Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
-																			<span class="more-info-validity">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''" style="margin: 0;">Test Series</h5>
@@ -396,20 +389,13 @@
 																		</label>
 																	</div>
 																	<a class="thumbnail mob-thumbnail">
-																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
+																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack" data-toggle="modal" data-target="#modal_book_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Books Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
-																			<span class="more-info-validity" ng-click="loadBookImages()">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''">Books <span style="font-size: 10px;">(Hardcopy)</span></h5>
 																	<div class="text-information">
-																		<div style="font-size: 14px;">
+																		<div style="font-size: 14px;" class="ellipsis-text">
 																			{{!selectedBookPack.pack[1]}}
 																		</div>
 																		<div data-toggle="tooltip" title="Books Details" style="font-size: 10px;">
@@ -422,7 +408,7 @@
 																		</div>
 																	</div>
 																	<label for="test_package" class="menu-label">
-																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3 ellipsis-text" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
 																			<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books"><strong>{{!bookPackage[1]}}</strong></option>
 																		</select>
 																	</label>
@@ -614,7 +600,7 @@
 														<strong>{{!currency_symbol}}{{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6]) || '0'}}</strong>
 													</p>
 													<p style="width: 30%; text-align: center; color: #57bd69; padding-right: 3%;">
-														<strong>Save {{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]) || '0'}}</strong>
+														<strong>Save {{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]).toFixed(2) || '0'}}</strong>
 													</p>
 												</div>
 												<div class="price-info" style="font-size: 16px;">
@@ -687,7 +673,7 @@
 															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" ng-change="setTestNo(packPrice)">
 															<label for="normal_{{!($index+1)}}">
 																{% if r_data['id'] != 72 %}
-																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
+																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
 																{% end %}
 																{% if r_data.get('whitelabel_priviledge_client') %}
 																<p class="tsP_paper_price">
@@ -700,7 +686,7 @@
 																{% end %}
 															</label>
 														</div>
-														<img ng-show="data[2]==365" data-src="{{ static_url('images/badge.png') }}" class="img-responsive lozad" alt="badge">
+														<img ng-show="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive lozad" alt="badge" style="float:right;">
 														<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
 															<div class="tsUn_pkg_populr_div">
 																<p class="tsUn_pkg_populrText" ng-bind='vernacularStaticTextContent["block_3_para_text"][4]'></p>
@@ -777,14 +763,14 @@
 								<div class="tsUn_KeyInfo">
 									<ul>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][3]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][4]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][5]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][0] : vernacularStaticTextContent["block_4_text"][4]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][1] : vernacularStaticTextContent["block_4_text"][5]'></span></li>
 									</ul>
 								</div>
 								<div class="tsUn_KeyInfo">
 									<ul>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][6]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][7]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][2] : vernacularStaticTextContent["block_4_text"][7]'></span></li>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][8]'></span></li>
 									</ul>
 								</div>

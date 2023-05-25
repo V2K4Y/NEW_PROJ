@@ -104,6 +104,43 @@
     </div>
 </div>
 
+<div class="row">
+    <div class="modal fade order-modal-lg" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-info modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Edit Fee Structure</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body justify-content-center">
+                    <form id="edit_form">
+                        <input type="hidden" name="product_id" id="product_id">
+                        <div class="row form-group justify-content-center">
+                            <label class="col-md-3 col-form-label">Fee Name:</label>
+                            <div class="col-md-6"> 
+                                <input class="form-control" type="text" id="e_fee_name" name="e_fee_name" minlength="4" required>
+                            </div>
+                        </div>
+                        <div class="row form-group justify-content-center">
+                            <label class="col-md-3 col-form-label">Amount:</label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="number" id="e_curr_price" name="e_curr_price" step="0.01" required>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-success" type="button" onclick="updateFeeStructure(this)">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp;&nbsp;<span>Update</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}

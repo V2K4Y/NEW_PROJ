@@ -96,7 +96,7 @@
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_Mpackages" onclick="openActivity(event, 'package_info')"
+					<li class="Ts_bottomTab TSfbLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info')"
 						ng-click="getUserTransactions(); showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
@@ -107,6 +107,13 @@
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
+					</li>
+					<li ng-if="live_class_course_purchased" class="Ts_bottomTab TSfbLink_live_class" onclick="openActivity(event, 'live_class_card')" 
+						ng-click="showLiveClassCalendar();">
+						<span class="TSfb_icon"></span>
+						<span class="TSfb_text">
+							<span ng-bind="'Live Class'"></span>
+						</span>
 					</li>
 					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn')"
 						ng-click="showFilter = false; hideShowChange();">
@@ -718,8 +725,10 @@
 								<div class="tsMt_exam_details tsMT_profileEdit">
 									<form>
 										<div class="tsMt_examRight_p">
-											<img id="TS_student_img" ng-src="{{!updated_image}}" class="img-responsive"
-												alt="profileImage">
+											<div style="width: 80%; aspect-ratio: 1/1; position: relative; margin-left: 3px;">
+												<img id="TS_student_img" ng-src="{{!updated_image}}"
+													class="img-responsive" alt="profileImage">
+											</div>
 										</div>
 										<div class="tsMt_examLeft_p">
 											<h3 class="ts_MT_textH"
@@ -824,6 +833,10 @@
 								</div>
 							</div>
 						</div>
+					</div>
+					<div id="live_class_card" class="usrTS_tab_open">
+						<div id="live_class_calendar" style="margin-top: 20px"></div>
+						<div id="live_class_status"></div>
 					</div>
 					<div ng-if="show_refer_and_earn" id="refer_and_earn" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
@@ -983,7 +996,7 @@
 								<label for="St_banking" class="usrMT_examNameS" ng-repeat="l0 in allL0">
 									<span class="chk_exams" ng-click="getL1(l0[0]);">
 										<span class="chk_examsImg">
-											<img ng-src="static/images/my_test_page/{{!l0[1]}}.svg"
+											<img ng-src="{{!l0[3] ? l0[3] : 'static/images/my_test_page/'+l0[0]+'.svg'}}"
 												class="img-responsive" alt="examLogo">
 										</span>
 										<span class="chk_examsNameDesp">
@@ -1116,8 +1129,31 @@
 
 	</div>
 </div>
+{% if other_user_name %}
+<div class="modal show" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
+	<div class="modal-dialog">
+		<div class="modal-content" style="font-family:'Open Sans', sans-serif; padding-bottom: 20px;">
+			<div class="modal-body text-center container">
+				<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning" height="150px"></div>
+				<div class="h2" style="margin:5px 0px;">Hi, {{other_user_name}}!</div>
+				<div class="text-danger h4" style="font-weight: bold; margin:15px 0px;">You are currently logged in with a different account.</div>
+				<p class="text-muted">Please proceed with your account and start practicing.</p>
+				<div class="row container" style="margin-top:15px;">
+					<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);"><button class="btn btn-block" style="color: rgb(255, 255, 255); background-color: #212121; margin:10px 0px">Stay in this account</button></a>
+					<button class="btn btn-success btn-block" onclick="loginWithAnotherAccount()">Continue with my account</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% end %}
 <!-- <script src="js/select2.full.min.js"></script>	 -->
 <script type="text/javascript">
+	function loginWithAnotherAccount() {
+		$.get('/logout', function(response){
+			window.location.href = `/login?next=/my_profile&${window.location.href.split('?')[1]}`;
+		});
+	}
 	function openActivity(evt, cityName) {
 		var i, tabcontent, tablinks;
 		tabcontent = document.getElementsByClassName("usrTS_tab_open");
@@ -1131,8 +1167,13 @@
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
 	}
-	// Get the element with id="defaultOpen" and click on it
-	document.getElementById("defaultOpen").click();
+	if (window.location.search.slice(1) === 'type=bought') {
+		// Open ordeer history after buying a package.
+		$("#open_package_info")[0].click();
+	} else {
+		// Get the element with id="defaultOpen" and click on it
+		$("#defaultOpen")[0].click();
+	}
 
 	//modal
 	var modal = document.getElementById('exam_preP_Modal');
@@ -1161,6 +1202,94 @@
 		/* Get the text field */
 		let copied_referral_code = $(user_referral_code).text().replace(/\s+/g, '');
 		navigator.clipboard.writeText(copied_referral_code);
+	}
+
+	function showClass(year, month, selected_date, this_obj) {
+		$('#live_class_calendar .card__body--dates li').removeClass('active');
+		$(this_obj).addClass('active');
+		let url = "/api/v1/generic_handler?action=get_scheduled_live_classes_for_user";
+		let schedule_date = `${year}-${month}-${selected_date}`;
+		$.post(url, {'date': schedule_date}).done(function(resp) {
+			if (resp.status) {
+				let live_class_data = resp.result.data;
+				let card_html = '';
+				$.each(live_class_data, function (idx, data) {
+					let class_schedule_date = new Date(Date.parse(data[3]))
+					let is_class_scheduled = data[6] === true;
+					let join_class_btn_html = '';
+					let attendee_count_html = '';
+					let status_html_str = '';
+
+					if (!is_class_scheduled) {
+						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Started at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						attendee_count_html = `Attendee ${data[8]} | `;
+					} else if (data[1] && data[2] && is_class_scheduled) {
+						status_html_str = `<p class="ng-binding" color="red"> <span style="background-color: red; color: white; padding: 5px;">Live Now</span> | ${data[4] ? data[4] : 0} Min</p>`;
+						join_class_btn_html = `
+							<div class="tsMt_examRight_p">
+								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinClass(${data[5]})">JOIN CLASS</button>
+							</div>
+						`;
+					} else if (is_class_scheduled && !(data[1] || data[2])) {
+						if (class_schedule_date.getDate() == selected_date) {
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						} else {
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts on</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						}
+					}
+
+					card_html += `
+					<div class="tsMt_exam_details">
+					<div class="tsMt_examLeft_p">
+					<h3 title="${data[0]}" class="ng-binding">${data[0]}</h3>
+					${status_html_str}
+					<p class="tsM_dateT ng-binding">${attendee_count_html}${data[7]}</p>
+					</div>
+					${join_class_btn_html}
+					</div>
+					`;
+				})
+				if (card_html == '') {
+					card_html += `
+					<div class="tsMt_exam_details" style="text-align: center;">
+					<h3 class="ng-binding">We will notify you for any upcoming classes</h3>
+					</div>
+					`;
+				}
+				$('#live_class_status').html(card_html);
+			} else {
+				alert(resp.mgs);
+			}
+		}).fail(function() {
+			alert("Server side error!");
+		})
+	}
+
+	function joinClass(schedule_id) {
+		let url = '/api/v1/android/generic_handler';
+		let reg_body = {
+			"action": "get_renewed_zoom_meeting_credentials",
+			"live_class_schedule_id": schedule_id
+		}
+		$.post(url, reg_body).done(function(resp) {
+			if (resp.status) {
+				let url_data = resp.result.data;
+				window.open(url_data, '_blank');
+			} else {
+				alert(resp.msg);
+			}
+		}).fail(function() {
+			alert("Server side error!");
+		})
+	}
+
+	function showLiveClassCalendarChange() {
+		let current_date_live_class = $('#current_date_live_class').val();
+		let current_date = new Date(current_date_live_class);
+		showClass(current_date.getFullYear(), current_date.getMonth() + 1, current_date.getDate());
+		// Create $scope to access angular properties
+		let $scope = angular.element($('.Mytest_View')).scope();
+		$scope.showLiveClassCalendar();
 	}
 
 	//select 2

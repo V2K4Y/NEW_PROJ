@@ -32,6 +32,12 @@ function initializeRankingPreference() {
     });
 }
 
+// This function is for making safe data for csv.
+function dataForCSV(data) {
+    data = data.toString().replaceAll(/"/g,'""');
+    return `"${data}"`;
+}
+
 function createTestReport() {
     let form_handle = $('#support_form') 
     if (!form_handle[0].checkValidity()) {
@@ -58,7 +64,7 @@ function createTestReport() {
     $.post(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
-        let column_name = [], section_ids_order_array = [], all_attempted_test_ids = [], meta_keys = [], meta_values = [], csvData= "", csvColumnNames = "", meta_key_string = "";   
+        let column_name = [], section_ids_order_array = [], all_attempted_test_ids = [], meta_keys = [], meta_values = [], csvData= "", csvColumnNames = "", meta_key_string = "", meta_value_string = "";   
         let origin = window.location.origin;
         let count = 0;
         let students_with_attemped_test_ds = {};
@@ -73,14 +79,14 @@ function createTestReport() {
                             meta_key_string += key + ",";
                         }                            
                     }
-                }
-                if (location.hostname === 'skillio.online' || location.hostname === 'exam.campuscredentials.com') {
-                    meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
-                }
-                if (location.hostname === 'dishaayodhyaonline.com') {
-                    meta_key_string = meta_key_string.replace("father_name", "Father name").replace("class_name", "Batch");                    
                 } 
             }
+        }
+        if (location.hostname === 'skillio.online' || location.hostname === 'exam.campuscredentials.com') {
+            meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
+        }
+        else if (location.hostname === 'dishaayodhyaonline.com') {
+            meta_key_string = meta_key_string.replace("father_name", "Father name").replace("class_name", "Batch");                    
         }
         for (let values of page_data) {
             let link = new URL(`${origin}/my_report/${values[5]}/${values[6]}?user=${values[0]}`);
@@ -106,17 +112,20 @@ function createTestReport() {
                 if (values[10]) {
                     let custom_fields_data = JSON.parse(values[10]);
                     meta_values = [];
+                    meta_value_string = "";
+                    for (let key of meta_keys) {
+                        meta_values[key] = "NA";
+                    }
                     if (custom_fields_data[0]) {
                         for (let meta_data_pair of custom_fields_data) {
-                            meta_values += Object.values(JSON.parse(meta_data_pair)) + ",";
-                        }
-                    } else {
-                        for (let key of meta_keys) {
-                            meta_values += "NA ,";
+                            meta_values[Object.keys(JSON.parse(meta_data_pair))] = Object.values(JSON.parse(meta_data_pair))[0];
                         }
                     } 
                 } 
-                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${meta_values} ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
+                for (let key of meta_keys) {
+                    meta_value_string += dataForCSV(meta_values[key]) + ",";
+                }
+                csvData += `${dataForCSV(values[0])},${dataForCSV(values[1])}, ${values[2]}, ${meta_value_string} ${section_data} ${marks_scored},${dataForCSV(values[4])}, ${count}, ${dataForCSV(link.href)}\n`;
             } else {
                 /*Creating a structured DS to filter the students attempted the multiple exams
                 Sample DS:
@@ -166,9 +175,9 @@ function createTestReport() {
                 //  Creating rows for csv data
                 all_attempted_test_ids.forEach(function(test_id, idx) {
                     if (idx === 0){
-                        temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
+                        temp_list = [dataForCSV(students_with_attemped_test_ds[student_email][idx][0]), dataForCSV(student_email), students_with_attemped_test_ds[student_email][idx][1]];
                         if (students_with_attemped_test_ds[student_email][0][4]) {
-                            Object.values(meta_values).forEach(val => temp_list.push(val));
+                            Object.values(meta_values).forEach(val => temp_list.push(dataForCSV(val)));
                         }
                     }
                     let test_attempted_by_user = false;

@@ -4,9 +4,12 @@
 }
 
 .book_demo_container {
-    padding-right: 11%;
-    padding-left: 11%;
-    padding-bottom: 2% !important;
+    padding-bottom: 3% !important;
+}
+
+.img_container {
+    padding-right: 12.5%;
+    padding-left: 12.5%;
 }
 
 .desktop_book_demo_heading_container {
@@ -33,7 +36,22 @@
     padding-top: .5%;
 }
 
+.book_demo_increase_revenue_desktop {
+    width: 60%;
+    background: #E4F4FF;
+    border-radius: 5px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    margin-top: 3%;
+    font-weight: 500;
+    font-size: 1em;
+    padding: 2px 2px;
+    color: #000000;
+}
+
 .desktop_book_demo_heading_dynamic {
+    padding-top: .5%;
     color: #F0502E;
     font-size: 2.2vw;
     font-weight: 500 !important;
@@ -50,6 +68,7 @@
     position: relative;
     margin-left: 10px;
     margin-bottom: 10% !important;
+    z-index: 3;
 }
 
 .desktop_book_demo_underline:before {
@@ -59,7 +78,8 @@
     top: 70%;
     width: 100.9%;
     right: 0;
-    opacity: .7;
+    opacity: .8;
+    z-index: -10;
     border-top: 0.4vw solid #FF8E74;
     border-radius: 30px;
     -webkit-transform: rotate(-1.2deg);
@@ -106,7 +126,7 @@
 
 .book_demo_desktop_container {
     align-items: center;
-    margin-bottom: 5%;
+    margin-bottom: 12%;
     margin-top: 5%;
 }
 
@@ -149,33 +169,3 @@
     color: #FFFFFF;
     position: sticky !important;
 }
-
-.desktop_review_container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4%;
-    margin-top: 4%;
-}
-
-.desktop_book_demo_review {
-    width:100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.shimmer_animation {
-    color: red;
-    display:inline-block;
-    -webkit-mask:linear-gradient(-60deg,#000 30%,#0005,#000 70%) right/300% 100%;
-    background-repeat: no-repeat;
-    animation: shimmer 2s infinite;
-    font-size: 8px;
-    max-width:250px;
-  }
-  
-  @keyframes shimmer_animation {
-    100% {-webkit-mask-position:left}
-  }

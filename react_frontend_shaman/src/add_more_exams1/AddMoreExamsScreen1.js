@@ -31,9 +31,21 @@ export class AddMoreExamsScreen1 extends Component {
                 this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/live_stats?p=homepage_popular_exams";
                 let callback = (eg_this, resp) => {
-                    eg_this.setState({
-                        popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
-                    })
+                    if (resp.status) {
+                        eg_this.setState({
+                            popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
+                        });
+                    } else {
+                        /*
+                        When the response status is false, it implies that the popular exam could have been disabled. Hence we trigger opening "All Exams" tab.
+                        Also we are explicitly setting "popular_exams_data" to empty array knowing that the original default was empty array, because when the toggling of feature from server happens
+                        after the the componenet has been loaded, then it will not become empty array automatically as React will continue to carry last updated value.
+                        */
+                        eg_this.setState({
+                            popular_exams_data: [],
+                        });
+                        this.togglePopularAllExamTab(false);
+                    }
                 }
                 egAPICall(url, callback, this)
                 url = "/api/v1/ecatalog/L0";
@@ -80,11 +92,11 @@ export class AddMoreExamsScreen1 extends Component {
         // Update current card
         $(`#card_${card_idx}`).css('transform', 'scale(1.05)');
         $(`#card_tick_${card_idx}`).css('opacity', '1');
-        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
+        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).prepend("Start preparing ").css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
         // Update variable state
         this.last_selected_popular_card_index = card_idx;
     };
-
+   
     openL2PageCommonScreen1Screen2(l2_id, l2_name) {
         // Update user's COI by sending the selection data to server
         let opt_req_parameters = {
@@ -123,7 +135,7 @@ export class AddMoreExamsScreen1 extends Component {
                         }
                         <Modal.Body>
                             <div className="text-center">
-                                <div className="row">
+                                <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
                                     <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular exams</div>
                                     <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All Exam category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>

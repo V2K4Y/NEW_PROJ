@@ -36,7 +36,7 @@
                     // Using an API with minimum payload size to get the user's current access level in quickest possible way.
                     let req = {
                         method: 'GET',
-                        url: '/my_school?action=quick_access_level_check',
+                        url: '/institute?action=quick_access_level_check',
                         headers: { 'Content-Type': 'application/json' }
                     };
                     $http(req).then(function (response) {

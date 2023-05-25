@@ -136,7 +136,7 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
                         <span>L1 Name</span>
                     </th>
                     <th style="vertical-align: middle;">
-                        <span>L2 Name</span>
+                        <span>Exam Name</span>
                     </th>
                     <th style="vertical-align: middle;">
                         <div>Total Available Tests</div>

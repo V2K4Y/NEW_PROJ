@@ -63,7 +63,7 @@
                                 news_item.push(item[4]);
 
                                 //Encode the title and content of news after applying (WhatsApp) formatting.
-                                whatsapp_link = encodeURI('https://wa.me/?text='+`*${item[1]}*`+'\n'+'_'+item[2]+'_'+'\n\n*Read more on:*' + location.hostname + '');
+                                whatsapp_link = encodeURI('https://wa.me/?text='+`*${item[1]}*`+'\n'+'_'+item[2]+'_'+'\n\n*Read more on:*' + location.hostname + '/daily_news');
                                 news_item.push(whatsapp_link);
                                 news_array.push(news_item);
                             })

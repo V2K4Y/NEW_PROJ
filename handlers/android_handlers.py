@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -316,6 +316,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'live_classes_allotted': True,    # TODO: To be removed once all the client's android app gets force updates.
             'ft_allow_video_course': False,
             'ft_allow_e_library': None,
+            'ft_exam_calendar': False,
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
             'video_course_ids': [],
@@ -380,7 +381,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -413,9 +414,13 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     SELECT COUNT(1)
                     FROM eg_quizes AS EQ
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                    WHERE EQM.visibility = 9 AND EQ.l2_id = $1;
+                    WHERE EQM.visibility = 9 AND EQ.l2_id = $1 AND EQM.origin_wl_id = $2;
                     '''
-                response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id) > 0
+                if response_ds.get('show_client_owned_content_quiz') is not None:
+                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
+                else:
+                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.settings['whitelabel_priviledge_client_id']) > 0
+
                 
             if response_ds['ft_allow_video_course'] and app_active_l2_id:
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
@@ -594,7 +599,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
@@ -602,6 +607,17 @@ class GenericHandler(BaseHandler):
                     WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
+
+                q = '''
+                    SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
+                    INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
+                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
+                    WHERE EWC.ID = $1 AND EAVD.date_created >= (
+                        SELECT date_created FROM eg_general_configurations_data 
+                        WHERE meta_key = 'zoom_sdk_web_update_timestamp');
+                    '''
+                db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
+
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -623,23 +639,39 @@ class GenericHandler(BaseHandler):
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
-                            ts = int(round(time.time() * 1000)) - 30000
-                            msg = api_key + str(meeting_id) + str(ts) + str(role)
-                            message = base64.b64encode(bytes(msg, 'utf-8'))
-                            secret = bytes(api_secret, 'utf-8')
-                            hash = hmac.new(secret, message, hashlib.sha256)
-                            hash =  base64.b64encode(hash.digest())
-                            hash = hash.decode("utf-8")
-                            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                            signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                            signature = signature.decode("utf-8")
-                            return signature.rstrip("=")
+                            if db_val_zoom_force_update is not None:
+                                payload = {
+                                    'sdkKey': api_key,
+                                    'appKey': api_key,
+                                    'mn': meeting_id,
+                                    'role': role,
+                                    "iat": round(datetime.utcnow().timestamp()),
+                                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                                }
+                                return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
+                            else:
+                                ts = int(round(time.time() * 1000)) - 30000
+                                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                                message = base64.b64encode(bytes(msg, 'utf-8'))
+                                secret = bytes(api_secret, 'utf-8')
+                                hash = hmac.new(secret, message, hashlib.sha256)
+                                hash =  base64.b64encode(hash.digest())
+                                hash = hash.decode("utf-8")
+                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                                signature = signature.decode("utf-8")
+                                return signature.rstrip("=")
 
                         role = "0"                      # 0 stands for "Participiant"
-                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
+                        if db_val_zoom_force_update is not None:
+                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
+                        else:
+                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
 
                         url_info = {
                             'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
+                            'zoom_sdk_client_id': db_result_data['zoom_sdk_client_id'],
+                            'zoom_sdk_client_secret': db_result_data['zoom_sdk_client_secret'],
                             'signature': signature,
                             'zoom_meeting_id': db_result_data['zoom_meeting_id'],
                             'user_name': self.current_user_name,
@@ -723,13 +755,13 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path
+                        SELECT SLC.dropbox_recorded_video_path, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -745,23 +777,27 @@ class GenericHandler(BaseHandler):
                 file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", db_row_dropbox_data['dropbox_recorded_video_path'])
                 video_duration_seconds = float(file_name_properties.group(1))
                 video_container_format = file_name_properties.group(2)
+                dropbox_videos_ds = dict()
+                if db_row_dropbox_data['multi_quality_data'] is not None:
+                    # Get multi quality links for the video
+                    dropbox_videos_ds['multi_temp_links_ds'] = []
+                    multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                    for video_data in multi_quality_data:
+                        dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                        if not dropbox_temp_link:
+                            return self.write_api_response('', False, 'Something Went Wrong')
+                        dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 # Get temporary share link for the video
-                async with aiohttp.ClientSession() as session:
-                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                    req_headers = {
-                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                    }
-                    data = {
-                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
-                    }
-                    async with session.post(url, json=data, headers=req_headers) as resp:
-                        resp_json = await resp.json()
+                dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
+                if not dropbox_temp_link:
+                    return self.write_api_response('', False, 'Something Went Wrong')
+                dropbox_videos_ds['temp_link'] = dropbox_temp_link
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
-                    'temp_link': resp_json['link'],
                     'start_time': start_time,
-                    'logo_url': self.eg_hosttable_meta['logo_header'] 
+                    'logo_url': self.eg_hosttable_meta['logo_header'],
+                    **dropbox_videos_ds
                 }
                 encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
                 url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
@@ -777,13 +813,13 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT CVM.is_free IS TRUE AS is_free, CDV.dropbox_video_path, CDV.duration
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.dropbox_video_path, CDV.duration, CDV.multi_quality_data
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -804,17 +840,21 @@ class GenericHandler(BaseHandler):
                         user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
+            dropbox_videos_ds = dict()
+            if db_row_dropbox_data['multi_quality_data'] is not None:
+                # Get multi quality links for the video
+                dropbox_videos_ds['multi_temp_links_ds'] = []
+                multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                for video_data in multi_quality_data:
+                    dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                    if not dropbox_temp_link:
+                        return self.write_api_response('', False, 'Something Went Wrong')
+                    dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_video_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            dropbox_videos_ds['temp_link'] = dropbox_temp_link
             # Update database with video play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for video play URL only when its getting played.
             async with self.settings['pool'].acquire() as connection:
@@ -836,9 +876,9 @@ class GenericHandler(BaseHandler):
             url_info = {
                 'duration_seconds': db_row_dropbox_data["duration"],
                 'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
-                'temp_link': resp_json['link'],
                 'start_time': start_time,
-                'logo_url': self.eg_hosttable_meta['logo_header'] 
+                'logo_url': self.eg_hosttable_meta['logo_header'],
+                **dropbox_videos_ds
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
@@ -906,18 +946,10 @@ class GenericHandler(BaseHandler):
                         dropbox_study_material_file_path = file_data[2]
 
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": dropbox_study_material_file_path
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
-                    url = resp_json['link']
-            return self.write_api_response(url)
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
@@ -956,18 +988,10 @@ class GenericHandler(BaseHandler):
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Ebook is not free and you don't have the subscription to open.")
             # Get temporary share link for the ebook
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_ebook_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    if resp.status != 200:
-                        return self.write_api_response("", False, "Error in fetching ebook URL!")
-                    resp_json = await resp.json()
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            
             # Update database with ebook play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for ebook opening URL only when its getting opened.
             async with self.settings['pool'].acquire() as connection:
@@ -978,8 +1002,7 @@ class GenericHandler(BaseHandler):
                         WHERE dropbox_ebook_file_id = $1;
                         '''
                     await connection.execute(q, dropbox_ebook_file_id)
-            url = resp_json['link']
-            return self.write_api_response(url)
+            return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_courses_with_l2_id':
             if not self.current_user:
@@ -1109,22 +1132,15 @@ class GenericHandler(BaseHandler):
 
             demo_video_file_ds = escape.json_decode(db_row_dropbox_data['demo_video_file_ds'])
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_demo_video_file_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
 
             # Encode information in URL and send back the response
             url_info = {
                 'duration_seconds': demo_video_file_ds[1],
                 'container_format': db_row_dropbox_data['dropbox_demo_video_file_path'].rsplit(".", 1)[1],
-                'temp_link': resp_json['link'],
+                'temp_link': dropbox_temp_link,
                 'start_time': start_time,
                 'logo_url': self.eg_hosttable_meta['logo_header']
             }
@@ -1255,6 +1271,12 @@ class MyTestsList(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             # Get a general list
+            '''
+            The "ORDER BY" clause of this query should exactly match the "ORDER BY" clause of query in "api.py > EC_L3".
+            There is an assumption in Android code for the same ordering and hence we need to honor that until its made more robust.
+
+            Apart from just "popularity" we are also using "ID" because for cases when all values of "popularity" are same then same ordeing cannot be guaranteed.
+            '''
             q = '''
                 SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, COALESCE(SS.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L1
@@ -1269,7 +1291,7 @@ class MyTestsList(BaseHandler):
                     WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
                 WHERE L2.ID=$2 AND L3.level=3
-                ORDER BY SS.popularity;
+                ORDER BY SS.popularity, SS.ID;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             L3s = await connection.fetch(q, self.current_user, L2_id)
             # Getting stats data for tests_available & tests_taken

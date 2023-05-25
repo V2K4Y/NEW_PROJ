@@ -150,7 +150,7 @@ function generateTableHTML(filter_data, page_id) {
                 <td ${!extra_order_data.shipping_info ? `style="background-color:#ed5249; color:#FFF;"` : ''}>
                     <div style="display: inline-table">${data[5]}</div>
                     <div style="display: inline-table">
-                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(extra_order_data)}', '${data[14]}', '${page_id}');">
+                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${encodeDataToString(data[5])}', '${data[11]}', '${encodeDataToString(extra_order_data)}', '${data[14]}', '${page_id}');">
                             <i class="icon-notebook"${!extra_order_data.shipping_info ? `style="color:#FFF;"` : ''}></i>
                         </button>
                     </div>
@@ -206,6 +206,7 @@ function clearDateFilter() {
 }
 
 function showShippingDetails(book_name, book_id, shipping_data, gateway_txnid, PAGE_ID) {
+    book_name = decodeStringToObject(book_name);
     shipping_data = decodeStringToObject(shipping_data);
     let form_elements_html = ``;
     let details = {
@@ -352,15 +353,6 @@ function updateDatedaterangepickerValue(days=null) {
     let end_date = moment();
     $("#date_filter").data('daterangepicker').setStartDate(start_date);
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    return date;
 }
 
 function localDatetimeString(date) {

@@ -60,7 +60,7 @@
         <div>
             <div ng-if="!cookie_for_iPhone" class=" card header align-items-center justify-content-between mb-4 mt-4">
                 <h1 class="h4 mb-0 text-gray-800 text-center"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span> <br> </span>
-                    <span ng-show="!show_one"><span ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
+                    <span ng-show="!show_one"><span ng-bind="vernacularStaticTextContent['content'][1]"></span> </span><span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" style="margin-left: 0.5rem" ng-bind="report_data.test_details.L5"></span></h1>
             </div>
 
             <!-- Content Row -->
@@ -494,7 +494,7 @@
                 filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=" #376fe6 ",endColorstr=" #2046c3 ",GradientType=1);">
                     <div class="col-sm-8">
                         <div class="text-white">
-                            <img class="" src="https://testseries.edugorilla.com/static/media/wl_client_images/3dccabc15acb4412a9a40dd8826b0670.png" alt="">
+                            <img class="" src="/static/images/edugorilla.png" alt="">
                         </div>
                         <h1 class="font-weight-bolder text-white" style="font-size: 3rem;" ng-bind="vernacularStaticTextContent['footer_section'][0]">
                         </h1>
@@ -503,7 +503,10 @@
                     </div>
                     <div class="col-sm-4">
                         <h2 class="text-white font-weight-light" style="font-size: 2rem;" ng-bind="vernacularStaticTextContent['footer_section'][2]"></h2>
-                        <a target='blank' href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 100%; height: auto;" alt='Get it on Google Play' src="{{ static_url('images/gplay_banner.png') }}" /></a>
+                        <div class="row">
+                            <a class="col-6" target='blank' href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img class="img-responsive h-100" alt='Get it on Google Play' src="{{ static_url('images/google_play.png') }}" /></a>
+                            <a class="col-6" target='blank' href='https://apps.apple.com/in/app/edugorilla-exam-prep-app/id1659823054'><img class="img-responsive" alt='Get it on App Store' src="{{ static_url('images/ios_icon_image.png') }}" /></a>
+                        </div>
                     </div>
                 </div>
                 {% end %}
@@ -615,25 +618,25 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <!-- report popup end -->
+                                                <!-- report popup end -->    
+                                        </div>
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
+                                            <h4 ng-if="show_single_data[11]" class="TS_timerWatch">
+                                                <span ng-if="show_single_data[1] != null">
+                                                    <i class="fas fa-hourglass-half"></i> 
+                                                    <span ng-bind="convert_to_timer(show_single_data[11])"></span>
+                                                </span>
+                                            </h4>
+                                            <div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null">
+                                                <span class="icon_nob_cirle">
+                                                    <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
+                                                </span>
                                             </div>
-                                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
-                                                <h4 ng-if="show_single_data[11]" class="TS_timerWatch">
-                                                    <span ng-if="show_single_data[1] != null">
-                                                        <i class="fas fa-hourglass-half"></i>
-                                                        <span ng-bind="convert_to_timer(show_single_data[11])"></span>
-                                                    </span>
-                                                </h4>
-                                                <div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true">
-                                                    <span class="icon_nob_cirle">
-                                                        <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
-                                                    </span>
-                                                </div>
-                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
-                                                </div>
+                                            <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
                                             </div>
                                         </div>
+                                      </div>
                                     </div>
                                     <div ng-if="show_single_data[8]">
                                         <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
@@ -710,7 +713,7 @@
                                             </span>
                                         </li>
                                     </ul>
-                                    <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
+                                    <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6] || show_single_data[15]">
                                         <h3 ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
                                         <div ng-if="show_single_data[15]">
                                             <p ng-bind-html="toTrustedHTML(show_data_sol_passage[show_single_data[15]][show_single_data[13]])"></p>

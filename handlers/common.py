@@ -610,17 +610,25 @@ class QuizReport(BaseHandler):
 
 class MyProfile(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        user_email = self.get_argument('email', None)
+        other_user_name = None
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT user_email FROM eg_%s_users WHERE ID = $1;" % self.eg_hosttable_prefix
+            current_user_email = await connection.fetchval(q, self.current_user)
+            if user_email and user_email != current_user_email:
+                q = "SELECT user_name FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
+                other_user_name = await connection.fetchval(q, user_email)
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/mobile/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta)
+                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("user_profile.html", r_data=self.eg_hosttable_meta)
+                self.render("user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
 
 class EditProfile(BaseHandler):
     @authenticated
@@ -853,9 +861,7 @@ class AboutUs(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/about_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "About Us")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -866,9 +872,7 @@ class ContactUs(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/contact_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Contact Us")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -879,9 +883,7 @@ class PrivacyPolicyPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/privacy_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Privacy Policy")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -892,9 +894,7 @@ class TermsAndConditionsPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/terms_and_conditions.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Terms And Conditions")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -905,9 +905,7 @@ class DisclaimerPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/disclaimer.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Disclaimer")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -915,10 +913,15 @@ class DisclaimerPage(BaseHandler):
 class ExamCalendar(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
+        pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
 
         if action is None:
             if self.isMobile():
-                self.render("mobile/exam_calendar.html", r_data=self.eg_hosttable_meta)
+                r_data = self.eg_hosttable_meta
+                if pextn:
+                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                    
+                self.render("mobile/exam_calendar.html", r_data=r_data)
             else:
                 self.render("exam_calendar.html", r_data=self.eg_hosttable_meta)
 
@@ -1141,7 +1144,7 @@ class AgentDashboard(BaseHandler):
                 self.write_api_response(1)
 
 
-class MySchool(BaseHandler):
+class Institute(BaseHandler):
     @authenticated
     async def get(self):
         action = self.get_argument("action", None)

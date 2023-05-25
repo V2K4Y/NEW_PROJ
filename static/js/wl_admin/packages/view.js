@@ -53,12 +53,12 @@ function getPackagesData(page_id = 1, text=null) {
                 $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
         }
-        updatePaginationFooter(page_id, json_data['total_no_of_packages']);
+        updatePaginationFooter(page_id, json_data['total_no_of_packages'], text);
         $('#search_card').fadeIn(500);
     });
 }
 
-function updatePaginationFooter(page_id, data_count) {
+function updatePaginationFooter(page_id, data_count, text) {
     if(data_count == 0) {
         var html = `
             <div class = "text-center" style="width:100%;">
@@ -83,7 +83,7 @@ function updatePaginationFooter(page_id, data_count) {
             html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
         } else {
             html_footer += `
-                <li onclick="getPackagesData(${data});" class="page-item ${page_id == data ? 'active' : ''}">
+                <li onclick="getPackagesData(${data},'${text}');" class="page-item ${page_id == data ? 'active' : ''}">
                     <a class="page-link">${data}</a>
                 </li>`;
         }

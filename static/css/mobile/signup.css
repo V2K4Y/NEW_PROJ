@@ -276,6 +276,14 @@ padding: 48px;
 .select_box .select2-container--default .select2-selection--single .select2-selection__arrow b {
     border-width: 8px 6px 0 6px;
 }
+/*  We define iti(international tel input) css for input box to obtain 100% width. */
+.form-group .iti {
+    width: 100%;
+}
+/* We set the z-index for the iti container because its top part is hided by header z-index.  */
+.iti-mobile .iti--container {
+    z-index: 11000 !important;
+}
 .sign_up_checkbx input {
     position: absolute;
     opacity: 0;

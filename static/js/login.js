@@ -9,12 +9,28 @@
         $scope.fb_go_otp_verified = false;
         $scope.forgot_pwd_error_msg = "";
         $scope.msg = '';
+        $scope.padding_bottom = '';
+        $scope.international_no = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.autofill = null;
+        $('body').on('client_features_status_created', function() {
+            $scope.getCurencySymbol();
+        });
         $scope.load = function () {
-            getBackgroundImage();
             $scope.loadder();
+            if (window.location.href.includes('email')) {
+                $scope.autofill = window.location.href.split('&')[1].replace('email=', '');
+            }
         }
-        $scope.login_signup_image_style = {}
+        $scope.getCurencySymbol = function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+            }
+        }
+        $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
+        $scope.login_signup_image_style = {"width": "100%"}
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -22,6 +38,7 @@
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
+            $scope.getCurencySymbol();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -33,8 +50,97 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
-            setTaglineTextOnBackgroundImage();
+            getBackgroundImage();
         }
+        
+        if ($scope.remove_login_portion_for_client) {
+            $scope.padding_bottom = {
+                'padding-bottom' : '15%'
+            }
+            $scope.set_margin = {
+                'margin-top' : '20%'
+            }
+        }
+
+        $scope.enableLoginButton = function () {
+            let enable_login = true;
+            if ($scope.currency_symbol === '₹') {
+                if (!$('#user_name').val()) {
+                    enable_login = false;
+                    return false;
+                }
+            } else {
+                if (!$('#phone_no').val()) {
+                    enable_login = false;
+                    return false;
+                }
+            }
+            return enable_login;
+        }
+
+        $scope.showCountryCodeDropdownForgotPassword = function() {
+            $scope.fp = 1
+            const node_forgot_phone_no = $("#forgot_phone_no")[0];
+            initialiseCountryCodeDropdown(node_forgot_phone_no);
+        }
+        if ($scope.currency_symbol !== '₹') {
+            const phone_no_input = $("#phone_no")[0];
+            initialiseCountryCodeDropdown(phone_no_input);
+            phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
+            
+            phone_no_input.addEventListener("countrychange", function() {
+                if ($scope.currency_symbol !== '₹') {
+                    $scope.checkIntCharInput(phone_no_input.value);
+                }
+            });
+
+            $scope.checkIntCharInput = function (username) {
+                const username_is_numeric = !isNaN(username);
+                if (username_is_numeric && !$scope.autofill) {
+                    $("#phone_no").show().val(username).prop('required', true);
+                    $(".iti").show();
+                    $("#email_id").hide().prop('required', false);
+                    checkUsernameForNumericCases(username);
+                    $("#phone_no").focus();
+                } else {
+                    $scope.username = $scope.autofill ? $scope.autofill : username;
+                    $("#email_id").show().val($scope.username);
+                    $("input[name='password']").val('');
+                    $("#phone_no").hide().prop('required', false);
+                    $(".iti").hide();
+                    $("#email_id").focus();
+                }
+            }
+        }
+
+        function checkUsernameForNumericCases(username) {
+            // Here we hide the '+' symbol because we want save phone no. without '+' symbol.
+            username = $scope.intl_tel_input.getNumber().toString().substring(1);
+            if (username.toString().substring(0, 2) === '91') { 
+                // If selected country is India then we only save mobile number without country code.
+                $scope.username = username.toString().substring(2);
+                $scope.international_no = false;
+            } else {
+                // If selected country is not India then we save mobile number with country code.
+                $scope.username = username;
+                $scope.international_no = true;
+            }
+        }
+
+        function initialiseCountryCodeDropdown(phone_no_input) {
+            // Initialise plugin
+            $scope.intl_tel_input = $window.intlTelInput(phone_no_input, {
+                initialCountry: "auto",
+                geoIpLookup: function (callback) {
+                    $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+                        let countryCode = (resp && resp.country) ? resp.country : "IN";
+                        callback(countryCode);
+                    });
+                },
+                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+            });
+        }
+
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
             let vars = {};
@@ -75,7 +181,7 @@
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
-                        $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${response_data['total_exams']} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
                     }
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
@@ -88,7 +194,7 @@
                         $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
                     }
 				} else {
-                    $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
 				}
@@ -106,11 +212,17 @@
                     let auth_type = "login";
                     data = response.data;
 			        if (data.status) {
-                        if (data.result.data == 1) {
+                        if (data.result.data === 1) {
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
                             $scope.logedin = 1;
                         }
+                        else if (data.result.data === 2) {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['not_registered_msg'];
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
                         else {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['text_danger'];
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
                             $scope.logedin = 2;
                         }
@@ -139,7 +251,14 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data;
+                if ($scope.currency_symbol !== '₹') {
+                    checkUsernameForNumericCases($scope.intl_tel_input);
+                    data['phone'] = $scope.username;
+                    data['international_no'] = $scope.international_no;
+                } else {
+                    data['phone'] = $scope.verification_data;
+                    data['international_no'] = false;
+                }
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -202,7 +321,9 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data;
+                checkUsernameForNumericCases($scope.intl_tel_input);
+                data['phone'] = $scope.username;
+                data['international_no'] = $scope.international_no;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -265,6 +386,7 @@
             let json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
+                setTaglineTextOnBackgroundImage();
             },
             function Error(response) {
                 if (response.status == 404) {

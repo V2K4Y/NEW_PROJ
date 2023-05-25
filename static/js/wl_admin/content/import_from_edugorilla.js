@@ -474,9 +474,11 @@ function formSuccessAction() {
 
     // Update progress status and redirect user
     $("#importStatusMsg h5").html('Successfully imported the exams');
-    setTimeout(() => location.href = '/wl_admin', 2000);
+    $("#progressModal").delay(1000).fadeOut();
+    $(".egAlertTop strong").html("imported successfully");
+    $(".egAlertTop").fadeIn(2000).delay(4000).fadeOut();
+    setTimeout(() => location.reload(), 2000);
 }
-
 
 function sessionStorageDumpData(msg) {
     var sess_json = JSON.stringify({

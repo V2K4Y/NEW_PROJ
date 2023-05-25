@@ -177,6 +177,14 @@ button.sign_in_btn[disabled] {
     margin-top: 5px;
     margin-left: 5px;
 }
+/*  We define iti(international tel input) css for input box to obtain 100% width*/
+.form-group .iti {
+    width: 100%;
+}
+/* We set the z-index for the iti container because its top part is hided by header z-index  */
+.iti-mobile .iti--container {
+    z-index: 100000 !important; 
+}
 .new_member {
     padding-bottom: 14px;
     padding-top: 34px;

@@ -191,6 +191,14 @@ button.sign_in_btn[disabled] {
     margin-left: 33%;
     margin-right: 7px;
 }
+/*  We define iti(international tel input) css for input box to obtain 100% width. */
+.form-group .iti {
+    width: 100%;
+}
+/* .iti__country-list class of library dropdown conatainer width is more than our phone field. */
+.iti__country-list {
+    width: 20vw !important;
+}
 .sign_up_btn {
   float: left;
   background-color: #f2f2f2;

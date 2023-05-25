@@ -5,13 +5,15 @@
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="stylesheet" href="{{ static_url('css/mobile/login.css') }}">
 	<script type="text/javascript" src="{{ static_url('js/mobile/login.js') }}" defer></script>
 {% end %}
 
 {% block body %}
-<div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
+<div class="content" id="login_main_content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
 	<div ng-class="!cookie_for_iPhone ? TestSeriesLoginPage : ''">
 		<div class="container-fluid">
 			<div ng-if="!cookie_for_iPhone" id="ajaxLoadingSignUp" class="update_loading">
@@ -37,27 +39,27 @@
 										<span id="heading_1" class="ts_lg_heading"></span>
 										<span id="heading_2" class="ts_lg_text"></span>
 									</div>
-									<form class="ts_lgForm" id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin(sign_in_user)">
-										<h4 class="text-danger" ng-show="logedin==2" ng-bind="vernacularStaticTextContent['text_danger']"></h4>
-										{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
-										<p class="text-danger" ng-show="logedin==2">(Or try to login using "Login with {{r_data['name_brand']}}" if you have registered via {{r_data['name_brand']}})</p>
-										{% end %}
+									<form class="ts_lgForm" id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin(sign_in_user)" ng-hide="remove_login_portion_for_client">
+										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group">
-											<input type="text" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" required>
+											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username"  ng-model="username" placeholder="Email address*" autocomplete="username" style="display: none;" ng-value="username">
+											<!-- Phone input field write in a different way from email input field because we bind it in js file ,if we use like email field then not working as our expectation.-->
+											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" placeholder="Phone No*" autocomplete="username">
+											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" ng-value="autofill">
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="Password*" required>
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
-										<a ng-click="fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
-										<button type="submit" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<a ng-click="currency_symbol !== '₹' ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
+										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span ng-if="!cookie_for_iPhone" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
+									<span ng-if="!cookie_for_iPhone" ng-hide="remove_login_portion_for_client" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 									<span ng-if="cookie_for_iPhone" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-click="signupIphone()"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div ng-if="!cookie_for_iPhone" class="ts_lgSepratorText logPage_seprator">
-									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
+									<span class="ts_lgConnect" ng-hide="remove_login_portion_for_client" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
@@ -108,14 +110,14 @@
 						</center>
 						<form>
 							<div class="form-group">
-								<input ng-if="enabled_mobile_otp" type="text" name="phone" pattern="[0-9]{10}" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered mobile number">
+								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered mobile number">
 								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered email">
 							</div>
-							<button ng-disabled="((!verification_data || rot==1) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && currency_symbol !== '₹' && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && currency_symbol === '₹' && verification_data.length !== 10)) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==1">
-						<p ng-if="enabled_mobile_otp" ng-bind="vernacularStaticTextContent['verify_otp_phone']"></p>
+						<p ng-if="enabled_mobile_otp" ng-bind="enabled_mobile_otp && international_no ? vernacularStaticTextContent['verify_otp_email'] : vernacularStaticTextContent['verify_otp_phone']"></p>
 						<p ng-if="!enabled_mobile_otp" ng-bind="vernacularStaticTextContent['verify_otp_email']"></p>
 						<form>
 							<div class="form-group">
