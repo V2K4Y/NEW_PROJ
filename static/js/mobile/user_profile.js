@@ -76,6 +76,7 @@
         $scope.toLoad = true; 
         $scope.disallowReattempt = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.other_user_email = '';
         // $scope.upcomingTestsStruct = [[]];
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
@@ -306,6 +307,10 @@
                     $scope.referral_code = $scope.userData.referral_code;
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
+                    }
+                    if (window.location.href.includes('email') && window.location.href.split('=')[1] !== $scope.userData.email) {
+                        $scope.other_user_email = window.location.href.split('=')[1];
+                        $('#login_modal').modal('show');
                     }
                     $scope.getCitiesStates();
                     // $scope.getCitiesStates();

@@ -103,6 +103,7 @@
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
         $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
+        $scope.other_user_email = '';
         
         $('body').on('client_features_status_created', function() {
             $scope.updateProfileProperty();
@@ -520,6 +521,10 @@
                         // console.log($scope.selectedTags);
                     }
                     let hide_coi_popup_for_clients = ['examprep.vcoedutech.com', 'edwaar.edugorilla.com', 'testseries.gameacademy.in'];
+                    if (window.location.href.includes('email') && window.location.href.split('=')[1] !== $scope.userData.email) {
+                        $scope.other_user_email = window.location.href.split('=')[1];
+                        $('#login_modal').modal('show');
+                    }
                     if(!hide_coi_popup_for_clients.includes($scope.hostName)) {
                         if($scope.userData.coi.length == 0) {
                             $scope.getL0();
