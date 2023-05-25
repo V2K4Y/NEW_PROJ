@@ -10702,21 +10702,29 @@ class LiveClasses(BaseHandler):
                     active_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_meeting_active IS TRUE AND is_account_paid IS TRUE;")
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, active_zoom_accounts, total_zoom_accounts)
-                    max_paid_zoom_pool_usage_limit_for_notification_in_percentage = 60
-                    paid_zoom_pool_usage_in_percentage = active_zoom_accounts / total_zoom_accounts * 100
+
+                    # Get the zoom_pool_usage_mail_push_threshold value from DB
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
+                        '''
+                    zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
+
                     '''
-                    Send a mail notification to below mentioned team members when paid pool usage reaches "max_paid_zoom_pool_usage_limit_for_notification_in_percentage".
-                    1         - Shashwat Vikram
-                    901       - Kshitij Srivastava
-                    4370791    - Shivam Singh
+                    Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
+                    1           - Shashwat Vikram
+                    901         - Kshitij Srivastava
+                    4370791     - Shivam Singh
                     '''
-                    if paid_zoom_pool_usage_in_percentage >= max_paid_zoom_pool_usage_limit_for_notification_in_percentage:
+                    available_zoom_accounts = total_zoom_accounts - active_zoom_accounts
+                    if available_zoom_accounts <= zoom_pool_usage_mail_push_threshold:
+                        ds_userdetails = {
+                            'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in Pool" % available_zoom_accounts,
+                            'generic_mail_body': "Only %s Paid Zoom Accounts Available in Pool. Please do the needful." % available_zoom_accounts,
+                        }
                         for team_member_id in [1, 901, 4370791]:
-                            ds_userdetails = {
-                                'generic_mail_subject': "Alert: Zoom Pool Usage Reached %s%%" % paid_zoom_pool_usage_in_percentage,
-                                'generic_mail_body': "Paid pool usage has reached %s%%. Please do the needful." % paid_zoom_pool_usage_in_percentage,
-                                'user_id': team_member_id
-                            }
+                            ds_userdetails['user_id'] = team_member_id
                             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {

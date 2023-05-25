@@ -1143,6 +1143,9 @@ Currently listed configurations:
 
     • fixer_api_key
         The idea of this key is to store the api key of fixer.io which provides the daily exchange rates of currency.
+
+    • zoom_pool_usage_mail_push_threshold
+        Presence of this key marks the minimum threshold of available paid Zoom accounts in pool at or below which a mail is sent to the concerned individuals about the currently available Zoom paid accounts in the pool.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
