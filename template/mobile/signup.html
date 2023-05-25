@@ -14,7 +14,7 @@
 {% end %}
 
 {% block body %}
-<div class="content" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
+<div class="content" id="login_main_content" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
 	<div ng-class="!cookie_for_iPhone ? TestSeriesLoginPage : ''">
 		<div class="container-fluid">
 			<div id="ajaxLoadingSignUp" class="update_loading">
