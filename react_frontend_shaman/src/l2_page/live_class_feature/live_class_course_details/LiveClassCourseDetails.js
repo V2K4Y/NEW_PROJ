@@ -7,6 +7,7 @@ import { Loader } from '../../../general_components/loader/Loader';
 import styles from './LiveClassCourseDetails.module.css';
 import LiveClassUnpurchasedCourseScreen from './unpurchased_courses/LiveClassUnpurchasedCourseScreen';
 import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchasedCourseScreen';
+import CartPage from '../../cart_page/cart_page';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {
@@ -18,12 +19,14 @@ export default class LiveClassCourseDetails extends Component {
             show_expand_collapse_arrow: false,
             live_class_unpurchased_course_details: [],
             live_class_purchased_course_details: null,
-            live_class_selected_course_data: []
+            live_class_selected_course_data: [],
+            iframe_url_cart_page: null
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
         this.course_id = null;
         this.ref_course_description = createRef();
+        this.ref_cart_page = createRef();
     }
 
     postLoadCallback(course_data_not_cached = false) {
@@ -108,6 +111,19 @@ export default class LiveClassCourseDetails extends Component {
         });
     }
 
+    buyCourse = () => {
+        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_id}` }, () => {
+            this.ref_cart_page.current.cartPageToggleModal();
+        });
+    }
+
+    buyCourseSuccessCallback = () => {
+        // We are doing the check, because when control comes to this page from a purchased course, then in that case this prop is not defined.
+        if (this.props.refreshCoursesScreen) {
+            this.props.refreshCoursesScreen();
+        }
+    }
+
     render() {
         return (
             <>
@@ -173,12 +189,13 @@ export default class LiveClassCourseDetails extends Component {
                                         }
                                     </div>
                                 </div>
-                                <div className={`col-6 ${styles.buy_now_button_section}`}>BUY NOW</div>
+                                <div className={`col-6 ${styles.buy_now_button_section}`} onClick={this.buyCourse} >BUY NOW</div>
                             </div>
                         </Modal.Footer>
                         : null
                     }
                 </Modal>
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
             </>
         )
     }
