@@ -9,12 +9,18 @@ export default class LiveClassPurchasedCourseScreen extends Component {
     constructor(props) {
         super(props);
 
-        const [active_live_class_data, inactive_live_class_data] = this.preparePurchasedCourseSubjectsData();
-        this.active_live_class_data = active_live_class_data;
-        this.inactive_live_class_data = inactive_live_class_data;
         this.state = {
-            active_tab: this.active_live_class_data.length !== 0 ? 0 : 1
+            active_live_class_data: [],
+            inactive_live_class_data: [],
+            active_tab: null
         };
+    }
+
+    toggleLiveClassScreen(is_active_live_class_screen) {
+        // Set the active tab
+        this.setState({
+            active_tab: is_active_live_class_screen ? 0 : 1
+        });
     }
 
     preparePurchasedCourseSubjectsData() {
@@ -29,15 +35,51 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                 }
             }
         }
-        // Return the array of active and inactive live class data
-        return [live_class_data.filter(data => data[9] === true), live_class_data.filter(data => data[9] === false)];
+        this.setState({
+            active_live_class_data: live_class_data.filter(data => data[9] === true),
+            inactive_live_class_data: live_class_data.filter(data => data[9] === false)
+        }, () => {
+            // If active live class is available then 'Upcoming Classes' will show first
+            if (this.state.active_live_class_data.length !== 0) {
+                this.toggleLiveClassScreen(true);
+            } else {
+                this.toggleLiveClassScreen(false);
+            }
+        });
     }
 
-    toggleLiveClassScreen(is_active_live_class_screen) {
-        // Set the active tab
-        this.setState({
-            active_tab: is_active_live_class_screen ? 0 : 1
-        });
+    getSnapshotBeforeUpdate(prev_props) {
+        function getDataHash(data) {
+            let object_hash = "";
+            for (let i = 0; i < data.length; ++i) {
+                for (let j = 0; j < data[i].length; ++j) {
+                    object_hash += String(data[i][j]);
+                }
+            }
+            return object_hash;
+        }
+        // Comparing props value to detect whether it gets changed or not
+        if (getDataHash(prev_props.live_class_purchased_course_details.scheduled_classes_in_course) !== getDataHash(this.props.live_class_purchased_course_details.scheduled_classes_in_course)) {
+            return true;
+        }
+        return null;
+    }
+
+    componentDidUpdate(_, __, props_changed) {
+        /* 
+        Will take the value returned by 'getSnapshotBeforeUpdate' and call the function accordingly.
+        As we need to call 'preparePurchasedCourseSubjectsData()' function in two cases - 
+        1. When component renders which is taken care by 'componentDidMount'
+        2. When we refresh the api call, we also need to update the state here. To do this, we are comparing props change
+           through 'getSnapshotBeforeUpdate' and call this function whenever props get changed.
+        */
+        if (props_changed) {
+            this.preparePurchasedCourseSubjectsData();
+        }
+    }
+
+    componentDidMount() {
+        this.preparePurchasedCourseSubjectsData();
     }
 
     render() {
@@ -49,18 +91,18 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                 </div>
                 <div>
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
-                        {this.active_live_class_data.length !== 0 && this.active_live_class_data.map((data) => {
+                        {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data) => {
                             return <LiveClassScheduleData live_class_data={data} key={data[0]} />
                         })}
                     </div>
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
-                        {this.inactive_live_class_data.length !== 0 && this.inactive_live_class_data.map((data) => {
+                        {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data) => {
                             return <LiveClassScheduleData live_class_data={data} key={data[0]} />
                         })}
                     </div>
                 </div>
-                {(this.active_live_class_data.length === 0 && this.state.active_tab === 0) || (this.inactive_live_class_data.length === 0 && this.state.active_tab === 1)
-                    ? <div className={styles.live_class_not_available}>
+                {(this.state.active_live_class_data.length === 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length === 0 && this.state.active_tab === 1)
+                   ? <div className={styles.live_class_not_available}>
                         <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
                         <div className={styles.live_class_not_available_msg}>
                             {this.state.active_tab === 0 ? 'No Upcoming Classes!' : 'No Past Classes!'}
