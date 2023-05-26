@@ -56,7 +56,7 @@
 	
 {% block body %}
 	<div id="ng_cotroller_div" ng-class="cookie_for_iPhone ? '' : 'mob_landing_page' " ng-controller="TestDetailsCtrl" ng-init="load()">
-		<div ng-if="ajaxLoading" class="update_loading">
+		<div ng-if="ajaxLoading" class="update_mobile_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" /></center>
 		</div>
 		<div class="mobEx_Series_Breadcrumb" ng-if="!cookie_for_iPhone">
@@ -289,6 +289,9 @@
 		</div>
 		<div ng-if="noPackMsg">
 			<h2 class="text-center" ng-bind="noPackMsg"></h2>
+		</div>
+		<div ng-if="package_loader_animation" class="update_mobile_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" /></center>
 		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
 				<div class="container">

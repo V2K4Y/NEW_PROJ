@@ -119,7 +119,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
-	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
+	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	var current_subdata_id = 0;
@@ -416,6 +416,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load_packages = function (arg) {
 		$scope.noPackMsg = "";
 		$scope.ajaxLoadingPk = true;
+		$scope.package_loader_animation = true;
 		let url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
@@ -841,8 +842,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						down_keys[0].style.display = 'flex';
 					}
 					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
+					$scope.package_loader_animation = false;
 				}, 1000);
 			} else {
+				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
 			}
 			// Hiding iPhone loader after the page is loaded using post message
