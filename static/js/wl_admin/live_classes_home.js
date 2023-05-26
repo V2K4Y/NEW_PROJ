@@ -12,10 +12,6 @@ let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let CURRENCY_SYMBOL = '₹';
 
-// Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
-// Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
-const ALLOW_COURSE_SHARE_URLS = location.host === 'thevyasa.com';
-
 $('body').on('website_feature_loaded', function() {
     init();
 });
@@ -711,10 +707,11 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
                 html_img = `<img src="${getDropboxDownloadURL(row[9])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
-            let live_class_course_share_url = ALLOW_COURSE_SHARE_URLS ? `
-                    <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
-                        <i class="fa fa-share-alt"></i>
-                    </button>` : '';
+            // Using the link copied from this button, we can directly open the live class course in the Android app.
+            let live_class_course_share_url = `
+                <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                    <i class="fa fa-share-alt"></i>
+                </button>`;
             let delete_live_class_button_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
@@ -1423,13 +1420,11 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${row[1]}', ${row[6]}, ${row[11]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
-                // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
-                if(ALLOW_COURSE_SHARE_URLS) {
-                    html_btn_share_url = `
+                // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
+                html_btn_share_url = `
                     <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
-                }
             } else {
                 html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
