@@ -1417,7 +1417,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
             if (row[7]) {
                 // Control here implies that class isn't over
                 html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${row[1]}', ${row[6]}, ${row[11]})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[11]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                 // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
