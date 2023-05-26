@@ -438,7 +438,7 @@
 												<span class="NwH_arrow"><i class="fa" ng-class="lShowl2 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
 											</a>
 											<div class="Explore_subExam" ng-show="l1AjaxOngoing && lShowl2 && currentL1OngoingIndex==$index">
-												<img class="searchLoaderImg exams_data_loader lozad" alt="Loading" data-src="{{ static_url('images/mobile_header/loading.gif') }}">
+												<img class="searchLoaderImg exams_data_loader lozad" alt="Loading" src="{{ static_url('images/mobile_header/loading.gif') }}">
 											</div>
 											<ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
 												<li ng-repeat="l2Data in currentL1Data[$index].L2" ng-if="l2Data[2]"><a target="_self" ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
