@@ -88,7 +88,7 @@
         $scope.show_l2 = false;
         $scope.show_l2_div = false;
         $scope.users_test_report_download = false;
-        $scope.live_class_course_purchased = false;
+        $scope.live_class_courses_enabled = false;
         $scope.show_prep = false;
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
@@ -505,7 +505,7 @@
                     $scope.referral_code = $scope.userData.referral_code;
                     $scope.updated_image = $scope.userData.profile_image;
                     $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
-                    $scope.live_class_course_purchased = $scope.userData.live_class_course_purchased;
+                    $scope.live_class_courses_enabled = $scope.userData.live_class_courses_enabled;
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
                     }

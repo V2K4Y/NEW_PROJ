@@ -3458,12 +3458,10 @@ class UserProfileHandler(BaseHandler):
 
                 q = '''
                     SELECT COUNT(1)
-                    FROM eg_live_class_courses AS LCC
-                    INNER JOIN eg_whitelabel_client_features AS WCF ON WCF.client_id = LCC.origin_wl_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
-                    WHERE LCC.origin_wl_id = $1 AND PT.user_id = $2 AND WCF.meta_key = $3;
-                    ''' % self.eg_hosttable_prefix
-                live_class_course_purchased = bool(await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, 'ft_allow_live_classes'))
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                live_class_courses_enabled = bool(await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes'))
 
             city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
             # Make sure that the order of 'coi_exam_name_enriched' is same as that of 'coi_raw' because the sequence of 'coi_raw' is same as that of user's latest made selecttions and hence needs to be preserved.
@@ -3482,7 +3480,7 @@ class UserProfileHandler(BaseHandler):
                 'user_test_report_download_option': user_test_report_download_option,
                 'allow_user_to_update_phone_no' : allow_user_to_update_phone_no,
                 'alloted_coupon_data': alloted_coupon_data,
-                'live_class_course_purchased': live_class_course_purchased
+                'live_class_courses_enabled': live_class_courses_enabled
             }
             self.write_api_response(response_ds)
 
@@ -9440,9 +9438,9 @@ class GenericHandler(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -9473,9 +9471,9 @@ class GenericHandler(BaseHandler):
                     SELECT SLC.meeting_scheduled_date::TEXT, ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
