@@ -100,7 +100,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         function getDataHash(data) {
             let object_hash = "";
             for (let i = 0; i < data.length; ++i) {
-                if (i == 11) {
+                if (i === 11) {
                     for (let j = 0; j < data[i].length; ++j) {
                         object_hash += String(data[i][j]);
                     }
@@ -113,7 +113,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         if (getDataHash(prev_props.live_class_unpurchased_course_details) !== getDataHash(this.props.live_class_unpurchased_course_details)) {
             return true;
         }
-        return null
+        return null;
     }
 
     componentDidUpdate(_, __, props_changed) {
