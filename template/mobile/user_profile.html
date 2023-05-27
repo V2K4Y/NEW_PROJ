@@ -1151,25 +1151,23 @@
 		<!-- password popup end -->
 
 	</div>
-</div>
-{% if other_user_name %}
-<div class="modal show" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
-	<div class="modal-dialog">
-		<div class="modal-content" style="font-family:'Open Sans', sans-serif; padding-bottom: 20px;">
-			<div class="modal-body text-center container">
-				<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning" height="150px"></div>
-				<div class="h2" style="margin:5px 0px;">Hi, {{other_user_name}}!</div>
-				<div class="text-danger h4" style="font-weight: bold; margin:15px 0px;">You are currently logged in with a different account.</div>
-				<p class="text-muted">Please proceed with your account and start practicing.</p>
-				<div class="row container" style="margin-top:15px;">
-					<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);"><button class="btn btn-block" style="color: rgb(255, 255, 255); background-color: #212121; margin:10px 0px">Stay in this account</button></a>
-					<button class="btn btn-success btn-block" onclick="loginWithAnotherAccount()">Continue with my account</button>
+	<div class="modal fade" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
+		<div class="modal-dialog">
+			<div class="modal-content" style="font-family:'Open Sans', sans-serif; padding-bottom: 20px;">
+				<div class="modal-body text-center container">
+					<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning" height="150px"></div>
+					<div class="h2" style="margin:5px 0px;">Hi, there!</div>
+					<div class="text-danger h4" style="font-weight: bold; margin:15px 0px;">You are currently logged in with a different account with email : {{!userData.email}}</div>
+					<p class="text-muted">Please proceed with your account({{!other_user_email}}) and start practicing.</p>
+					<div class="row container" style="margin-top:15px;">
+						<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);"><button class="btn btn-block" style="color: rgb(255, 255, 255); background-color: #212121; margin:10px 0px">Stay in this account</button></a>
+						<button class="btn btn-success btn-block" onclick="loginWithAnotherAccount()">Continue with my account</button>
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
-{% end %}
 <!-- <script src="js/select2.full.min.js"></script>	 -->
 <script type="text/javascript">
 	function loginWithAnotherAccount() {
