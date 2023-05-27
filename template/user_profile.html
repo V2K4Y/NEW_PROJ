@@ -694,6 +694,31 @@
 									</div>
 								</div>
 							</div>
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.erp_data != null">ERP</div>
+							<div ng-if="packages.erp_data != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.erp_data.pack_name"></h3>
+								</div>
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.erp_data.price" ng-bind="currency_symbol + packages.erp_data.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div class="flex-container">
+									<div class="flex-item-right">
+										<table class="ts_MTpkg_table">
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+												<td ng-bind="packages.erp_data.purchased_date"></td>
+											</tr>
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+												<td ng-bind="packages.erp_data.txnid"></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>	
 					<!--my account-->

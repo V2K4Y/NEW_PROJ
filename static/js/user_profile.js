@@ -729,6 +729,7 @@
                         liveclass_data = {},
                         videocourse_data = {},
                         mi_data = {};
+                        erp_data = {};
                     if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id && !package_data[i].ebook_course_id && !package_data[i].live_class_course_id && !package_data[i].video_course_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
@@ -815,7 +816,17 @@
                                 'purchased_date': purchase_date
                             };
                         }
+                        if ('erpsf' in packages_price && packages_price.erpsf) {
+                            let purchase_date = packagedate(package_data[i].purchased_date);
+                            erp_data = {
+                                'pack_name': packages_price.erp_pack_name || "School Fee",
+                                'price': package_data[i].price,
+                                'txnid': package_data[i].txnid,
+                                'purchased_date': purchase_date
+                            };
+                        }
                     }
+
                     $scope.purchasedPackages.push({
                         'ts': ts_data,
                         'book': book_data,
@@ -828,7 +839,8 @@
                         'mi_id': package_data[i].mi_id,
                         'video_course_id': package_data[i].video_course_id,
                         'live_class_course_id': package_data[i].live_class_course_id,
-                        'ebook_course_id': package_data[i].ebook_course_id
+                        'ebook_course_id': package_data[i].ebook_course_id,
+                        'erp_data': erp_data
                     });
                 } 
                 $scope.ajaxLoading = false;

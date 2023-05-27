@@ -5796,6 +5796,7 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['lcco'] = amount_lcco
             if amount_erpsf is not None:
                 extra_order_data['packages_price']['erpsf'] = amount_erpsf
+                extra_order_data['packages_price']['erp_pack_name'] = db_result_school_fees['fees_name']
 
         ###########################################################################################################
         '''
