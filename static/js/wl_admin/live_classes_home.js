@@ -156,7 +156,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     if (isMobile() && recording_type === 1) {
-        alert("You can't start a class with screen recording enabled from a mobile device.\nPlease use a computer or laptop to start this class instead.");
+        alert("Screen sharing and screen recording are not supported on this device.\nPlease use a computer or laptop to start this class instead.");
         return;
     }
     let request_ds = {
