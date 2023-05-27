@@ -126,9 +126,6 @@ function init() {
             iframe[0].contentWindow.postMessage(message, "*");
         });
 
-        // Add some margin to top so that UI experience is not bad
-        iframe.css("margin-top", "1px");
-
         // Set the defaukt URL for the user
         iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-dashboard`);
     }

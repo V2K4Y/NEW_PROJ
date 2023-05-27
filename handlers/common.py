@@ -1159,7 +1159,10 @@ class Institute(BaseHandler):
             if self.access_level != 9:
                 return self.redirect("/")
             else:
-                return self.render('erp.html', r_data=self.eg_hosttable_meta)
+                if self.isMobile():
+                    self.render('mobile/erp.html', r_data=self.eg_hosttable_meta)
+                else:
+                    self.render('erp.html', r_data=self.eg_hosttable_meta)
 
         elif action == 'quick_access_level_check':
             return self.write_api_response(1)

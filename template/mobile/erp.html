@@ -1,0 +1,59 @@
+{% extends base.template %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/erp_loader.css') }}" />
+{% end %}
+
+{% block body %}
+<div ng-controller="SingleCtrl" ng-init="load()">
+    <iframe id="erp_iframe" frameBorder="0" style="width: 100%; height: 100%; display: none; margin-top: 48px;"></iframe>
+    <div class="wpsp-preLoading mb-2" style="display: none; position: fixed;">
+        <div class="wpsp-bookshelf_wrapper">
+            <ul class="wpsp-books_list">
+                <li class="wpsp-book_item wpsp-first"></li>
+                <li class="wpsp-book_item wpsp-second"></li>
+                <li class="wpsp-book_item wpsp-third"></li>
+                <li class="wpsp-book_item wpsp-fourth"></li>
+                <li class="wpsp-book_item wpsp-fifth"></li>
+                <li class="wpsp-book_item wpsp-sixth"></li>
+            </ul>
+            <div class="wpsp-shelf"></div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    $(document).ready(function () {
+        (function () {
+            TestSeries.controller('SingleCtrl', ['$scope', '$rootScope', '$http', function ($scope, $rootScope, $http, $timeout, $q) {
+                $scope.load = function () {
+                    // Update user's data variable defined in "$rootScope" as per "base.template" architecture.
+                    $scope.updateUserData();
+                }
+                $scope.updateUserData = function () {
+                    // Using an API with minimum payload size to get the user's current access level in quickest possible way.
+                    let req = {
+                        method: 'GET',
+                        url: '/institute?action=quick_access_level_check',
+                        headers: { 'Content-Type': 'application/json' }
+                    };
+                    $http(req).then(function (response) {
+                        let data = response.data;
+                        if (data.status) {
+                            $rootScope.root_user_data = data.result.user;
+                            // Remove the class, that is reponsible for adding a background as it makes the UI look bad.
+                            // Also we had to set a timeout because ones, the root variable "root_user_data" gets updated in previous line, it take few milli-seconds, for DOM to reflect the change.
+                            setTimeout(() => { $("#erp_li").removeClass("open"); }, 500);
+                        }
+                    }, function (error) {
+                        console.log("Something went wrong! Please try again later!");
+                    });
+                }
+            }]);
+        })(angular);
+    });
+</script>
+<script src="{{ static_url('js/wl_admin/erp/erp.js') }}"></script>
+{% end %}
