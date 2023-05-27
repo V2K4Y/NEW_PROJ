@@ -9285,6 +9285,28 @@ class GenericHandler(BaseHandler):
                 with open('multiple_video_quality_service_error.log', 'a', encoding="utf-8") as f:
                     f.write(error_msg)
 
+            elif sub_action == 'update_webm_to_mp4_video_data':
+                uploaded_file_id = self.get_argument('uploaded_file_id')
+                target_path_relative = self.get_argument('target_path_relative')
+                video_id = int(self.get_argument('video_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        if from_live_class is True:
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                                WHERE ID = $3;
+                                '''
+                        else: 
+                            q = '''
+                                UPDATE eg_video_courses_dropbox_videos
+                                SET dropbox_video_path = $1, dropbox_video_file_id = $2
+                                WHERE ID = $3;
+                                '''
+                        await connection.execute(q, target_path_relative, uploaded_file_id, video_id)
+                return self.write_api_response(1)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
