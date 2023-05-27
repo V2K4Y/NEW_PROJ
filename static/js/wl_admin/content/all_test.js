@@ -246,7 +246,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                     <!-- Attribute data-container="body" will perfectly show dropdown even on the small height -->
                     <select class="selectpicker" multiple data-done-button="true" data-width="11em" data-container="body">
                         <optgroup label="Status" data-max-options="1">
-                            <option value="published" ${(da[12] == 9)? 'selected': ''} ${((parseInt(TEST_DATA['minimun_qc_review_pass_percentage']) >= da[20]) && whitelist_clients_for_qc.includes(CLIENT_ID)) ? 'disabled' : ''}>Published</option>
+                            <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
                             <option value="question_drafting" ${(da[12] == 6)? 'selected': ''}>Question Drafting</option>
                             <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
