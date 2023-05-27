@@ -3859,6 +3859,9 @@ CREATE TABLE eg_global_question_tag_mapping (
     FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
     UNIQUE (l5_id, sec_id, q_id, lang_id)
 );
+
+CREATE INDEX ON eg_global_question_tag_mapping(l5_id);
+CREATE INDEX ON eg_global_question_tag_mapping(que_topic_id);
 '''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
