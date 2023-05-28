@@ -511,10 +511,8 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                         INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L4.parent_id
                         LEFT JOIN eg_l3_tags AS ELT ON ELT.ID = ELTNM.l3_tag_id
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
                         WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                         GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                         HAVING COUNT(distinct EGQTM.lang_id) = $3
