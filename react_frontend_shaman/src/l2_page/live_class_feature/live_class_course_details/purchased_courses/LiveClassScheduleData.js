@@ -7,6 +7,11 @@ import { AiOutlineClockCircle, AiOutlineHourglass, AiFillPlayCircle } from "reac
 
 export default class LiveClassScheduleData extends Component {
 
+    async playRecordedVideo(live_class_schedule_id) {
+        //  To play the recorded Video
+        await this.props.playVideo(live_class_schedule_id);
+    }
+
     render() {
         return (
             <Card className={styles.live_class_card}>
@@ -32,7 +37,7 @@ export default class LiveClassScheduleData extends Component {
                                 }
                             </span>
                             {!this.props.live_class_data[9] && this.props.live_class_data[7]
-                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
+                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }} onClick={() => { this.playRecordedVideo(this.props.live_class_data[0]) }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
                                 : null
                             }
                         </div>
