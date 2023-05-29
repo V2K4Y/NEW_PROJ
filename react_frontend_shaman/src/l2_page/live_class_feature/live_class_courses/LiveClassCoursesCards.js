@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL } from '../../../Constant';
+import { BASE_URL, overflow_multiline_text_style } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCoursesCards.module.css';
 import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
@@ -27,19 +27,17 @@ export default class LiveClassCoursesCards extends Component {
         return (
             <>
                 <Card className={styles.live_class_course_cards} onClick={() => { this.liveClassCoursesHandler(this.props.data) }}>
-                    <Card.Body style={{ padding: '0.7em', height: '16vh' }}>
+                    <Card.Body className='d-flex align-items-center' style={{ padding: '0rem 1rem' }}>
                         {!this.props.data[10] && this.props.data[11]
                             ? <span className={styles.free_demo_tag}>Free Demo</span>
                             : null
                         }
-                        <div className="row" style={{ height: '100%' }}>
-                            <div className={`col-3 ${styles.live_class_course_cards_img_container}`}>
-                                <div style={{ height: '100%' }}>
-                                    <img className={styles.live_class_course_cards_img} loading='lazy' src={`${BASE_URL}${this.props.data[5]}`} alt='course-img'></img>
-                                </div>
+                        <div className="row align-items-center" style={{ height: '100%' }}>
+                            <div className={`col-3 d-flex align-items-center p-0 ${styles.live_class_course_cards_img_container}`}>
+                                <img className={styles.live_class_course_cards_img} loading='lazy' src={`${BASE_URL}${this.props.data[5]}`} alt='course-img'></img>
                             </div>
-                            <div className="col-9 d-flex flex-column justify-content-center" style={{ height: '100%', fontFamily: 'poppins', padding: '0 0.5rem' }}>
-                                <span className={styles.live_class_course_name}>{this.props.data[1]}</span>
+                            <div className="col-9 d-flex flex-column justify-content-center" style={{ height: '100%', fontFamily: 'poppins', padding: '0 0.6rem' }}>
+                                <span className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.props.data[1].toUpperCase()}</span>
                                 <span className={styles.live_class_course_cards_section}>Available in: {this.props.language_json[parseInt(this.props.data[3])].fullname}</span>
                                 <span className={styles.live_class_course_cards_section}>Batch: {new Date(this.props.data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} to {new Date(this.props.data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                                 {!this.props.data[10]

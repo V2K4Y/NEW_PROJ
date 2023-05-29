@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, randString, getIframeEventHandler } from '../../../Constant';
+import { BASE_URL, egAPICall, randString, getIframeEventHandler, overflow_multiline_text_style } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -243,11 +243,11 @@ export default class LiveClassCourseDetails extends Component {
                             <div className='col-1' style={{ paddingLeft: '0.5rem' }}>
                                 <MdArrowBackIosNew onClick={() => { this.setState({ show_modal_course_details_screen: false }); }} />
                             </div>
-                            <div className='col-2' style={{ height: '9vh', border: '1px solid grey', borderRadius: '5px', padding: '0' }}>
-                                <img style={{ width: '100%', height: '100% ' }} src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} alt='live_class_img'></img>
+                            <div className={`col-2 ${styles.live_class_course_img_container}`}>
+                                <img className={styles.live_class_course_img} src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} alt='live_class_img'></img>
                             </div>
                             <div className='col-9' style={{ lineHeight: '1.2' }}>
-                                <div style={{ fontSize: '1.2em', fontWeight: '700' }}>{this.state.live_class_selected_course_data[1]}</div>
+                                <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>
                                 {this.state.live_class_selected_course_data.length !== 0
                                     ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
                                     : null

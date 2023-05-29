@@ -7,7 +7,7 @@
 
 .lecture_details {
     padding-right: 0 !important;
-    padding-left: 4px !important;
+    padding-left: 2px !important;
 }
 
 .lecture_title {
@@ -15,6 +15,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    padding-right: 0.5rem;
 }
 
 .live_class_lecture_icons_text {

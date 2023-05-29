@@ -120,3 +120,15 @@
     display: inline-block;
     vertical-align: middle;
 }
+
+.overflow_text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.free_live_class_lecture_name {
+    margin-top: 6px;
+    font-weight: 600;
+    line-height: 1.2;
+}

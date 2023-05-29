@@ -96,6 +96,15 @@ export const banner_styles = {
     maxWidth: '100%'
 }
 
+export const overflow_multiline_text_style = {
+    // CSS to add ellipsis if text overlfow from  2nd line
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis'
+}
+
 export function setCookie(cookie_name, cookie_data) {
     // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
     let date = new Date();

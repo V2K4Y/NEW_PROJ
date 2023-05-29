@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { Card } from 'react-bootstrap';
+import { overflow_multiline_text_style } from '../../../../Constant';
 import styles from './LiveClassScheduleData.module.css';
 import live_class_started from '../../../../assests/video_arrow.svg';
 import { IoIosPeople } from "react-icons/io";
@@ -39,11 +40,11 @@ export default class LiveClassScheduleData extends Component {
                                 </span>
                                 : null
                             }
-                            {(this.props.live_class_data[10] !== undefined) ? <span style={{ fontSize: '0.84rem', color: 'rgb(117, 113, 113)' }}>{(this.props.live_class_data[10][1][0]).toUpperCase()}</span> : null}
-                            <span style={{ fontWeight: '600' }}>{this.props.live_class_data[2]}</span>
-                            {(this.props.live_class_data[10] !== undefined) ? <span style={{ fontSize: '0.8rem' }}>By {this.props.live_class_data[10][1][1]}</span> : null}
+                            {(this.props.live_class_data[10] !== undefined) ? <span className={styles.subject_name}>{(this.props.live_class_data[10][1][0]).toUpperCase()}</span> : null}
+                            <span className={styles.lecture_name} style={overflow_multiline_text_style}>{this.props.live_class_data[2]}</span>
+                            {(this.props.live_class_data[10] !== undefined) ? <span className={styles.teacher_name}>By {this.props.live_class_data[10][1][1]}</span> : null}
                         </div>
-                        <div className='col d-flex flex-column justify-content-center align-items-end' style={{ padding: '0px 12px 0px 0px' }}>
+                        <div className='col-6 d-flex flex-column justify-content-center align-items-end' style={{ padding: '0px 12px 0px 0px' }}>
                             <span className={styles.live_class_scheduled_date}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
                             <span style={{ marginTop: '5px' }}>
                                 {!this.props.live_class_data[9]
