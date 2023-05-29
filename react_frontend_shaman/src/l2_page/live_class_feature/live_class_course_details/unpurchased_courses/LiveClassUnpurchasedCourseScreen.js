@@ -1,5 +1,5 @@
 import { Component, useContext } from 'react';
-import { importAllImages } from '../../../../Constant';
+import { importAllImages, overflow_multiline_text_style } from '../../../../Constant';
 import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-bootstrap';
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
@@ -21,11 +21,11 @@ function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey }) {
     return (
         <button type="button" style={{ width: '100%', border: '0' }} onClick={decoratedOnClick}>
             <div className='row' style={{ lineHeight: '1.4' }}>
-                <div className='col-9 d-flex flex-column'>
-                    <span style={{ fontWeight: '600', textAlign: 'left' }}>{subject_name}</span>
-                    <span style={{ fontSize: '0.9em', textAlign: 'left' }}>By {teacher_name}</span>
+                <div className='col-10 d-flex flex-column' style={{ paddingRight: '0' }}>
+                    <span className={styles.overflow_text} style={{ fontWeight: '600', textAlign: 'left' }}>{subject_name}</span>
+                    <span className={styles.overflow_text} style={{ fontSize: '0.9em', textAlign: 'left' }}>By {teacher_name}</span>
                 </div>
-                <div className='col-3 d-flex justify-content-end'>
+                <div className='col-2 d-flex justify-content-end'>
                     {!is_current_event_key
                         ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
                         : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
@@ -162,7 +162,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                     <img className={styles.demo_video_img} loading='lazy' src={this.props.live_class_unpurchased_course_details[10].replace("www.dropbox.com", "dl.dropbox.com")} alt='demo-img' onLoad={() => { this.setState({ show_loader_img: false }) }}></img>
                                 </div>
                                 <div className="col-7 d-flex flex-column" style={{ margin: 'auto 0' }}>
-                                    <span className={`${styles.demo_video_title}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{JSON.parse(this.props.live_class_unpurchased_course_details[9])[0]}</span>
+                                    <span className={`${styles.demo_video_title} ${styles.overflow_text}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{JSON.parse(this.props.live_class_unpurchased_course_details[9])[0]}</span>
                                     <span className={`${styles.free_demo_text}`}>Free Demo</span>
                                 </div>
                                 <div className="col-2 m-auto">
@@ -191,11 +191,11 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                                             </span>
                                                             : <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(lecture_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(lecture_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(lecture_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
                                                         }
-                                                        {data[1] !== null && data[1][0] !== null ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
-                                                        <div style={{ marginTop: '6px', fontWeight: '600' }}>{lecture_data[0]}</div>
+                                                        {data[1] !== null && data[1][0] !== null ? <div className={`${styles.free_live_class_subject} ${styles.overflow_text}`}>{data[1][0]}</div> : null}
+                                                        <div className={styles.free_live_class_lecture_name} style={overflow_multiline_text_style}>{lecture_data[0]}</div>
                                                         <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>
                                                             <div className='col-9'>
-                                                                {data[1] !== null && data[1][1] !== null ? <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
+                                                                {data[1] !== null && data[1][1] !== null ? <div className={styles.overflow_text} style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
                                                                 <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {lecture_data[3]} mins</span></div>
                                                             </div>
                                                             {lecture_data[7]
