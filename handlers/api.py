@@ -6467,8 +6467,11 @@ async def appleInAppPrePayment(self, txnid, final_price):
         if portal_active_currency_code not in currency_code_country_mapping:
             return None, 'International currency support is coming soon. Meanwhile please purchase through coupons.'
 
-        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
-        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
+        # In the below query we are using the "price" directly in string because some issue is happening during comparisin of values having decimal.
+        # E.g. If in DB there is a "price" saved as "6.09" it will not fetch a row when passed through "fetchval".
+        # Also not to worry about SQL Injecion attack, becase when "final_price" is passed to this function, its always internally calculated and not coming from HTTP request.
+        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = %s;" % final_price
+        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix)
 
     # In case there is no product with the given price point, we need to create a new product
     if product_iap_reporting_id is None:
