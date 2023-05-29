@@ -92,7 +92,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                 <div>
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
                         {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data) => {
-                            return <LiveClassScheduleData live_class_data={data} key={data[0]} />
+                            return <LiveClassScheduleData live_class_data={data} key={data[0]} getZoomSDKCredentials={this.props.getZoomSDKCredentials}/>
                         })}
                     </div>
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>

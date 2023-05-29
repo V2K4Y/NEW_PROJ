@@ -100,3 +100,23 @@
 .accordion_button_container button {
     padding: 0.6rem 1.25rem !important;
 }
+
+.live_class_started {
+    background-color: rgb(184, 30, 30);
+    color: white;
+    font-weight: 800;
+    font-size: 0.8rem;
+    border-radius: 3px;
+    padding: 1px 5px;
+    width: 13vw
+}
+
+.live_class_text {
+    width: 6px;
+    height: 6px;
+    border: 1px solid white;
+    border-radius: 100%;
+    background: white;
+    display: inline-block;
+    vertical-align: middle;
+}

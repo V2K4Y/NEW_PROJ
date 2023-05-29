@@ -55,7 +55,7 @@ export default class LiveClassCoursesCards extends Component {
                     </Card.Body>
                 </Card>
                 {this.state.show_modal_course_details_screen
-                    ? <LiveClassCourseDetails ref={this.ref_live_class_course_details_screen} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen}/>
+                    ? <LiveClassCourseDetails ref={this.ref_live_class_course_details_screen} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.props.refreshCoursesScreen} username={this.props.username} />
                     : null
                 }
             </>
