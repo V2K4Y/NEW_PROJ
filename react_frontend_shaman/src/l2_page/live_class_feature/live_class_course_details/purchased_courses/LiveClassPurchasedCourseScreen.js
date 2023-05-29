@@ -97,7 +97,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                     </div>
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
                         {this.state.inactive_live_class_data.length !== 0 && this.state.inactive_live_class_data.map((data) => {
-                            return <LiveClassScheduleData live_class_data={data} key={data[0]} />
+                            return <LiveClassScheduleData live_class_data={data} key={data[0]} playVideo={this.props.playVideo} />
                         })}
                     </div>
                 </div>

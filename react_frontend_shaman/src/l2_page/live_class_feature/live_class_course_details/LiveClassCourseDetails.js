@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall } from '../../../Constant';
+import { BASE_URL, egAPICall, randString, getIframeEventHandler } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -20,13 +20,19 @@ export default class LiveClassCourseDetails extends Component {
             live_class_unpurchased_course_details: [],
             live_class_purchased_course_details: null,
             live_class_selected_course_data: [],
-            iframe_url_cart_page: null
+            iframe_url_cart_page: null,
+            show_loader_video_player: false,
+            show_modal_video_player: false,
+            show_video_player_error_dialog: false,
+            video_player_url: null
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
         this.course_id = null;
         this.ref_course_description = createRef();
         this.ref_cart_page = createRef();
+        this.ref_iframe_video_player = createRef();
+        this.ref_modal_video_player = createRef();
     }
 
     postLoadCallback(course_data_not_cached = false) {
@@ -128,6 +134,77 @@ export default class LiveClassCourseDetails extends Component {
         }
     }
 
+    playVideo = async (live_class_schedule_id = null) => {
+        // Function which will get called to play demo or recorded video
+        // Change the screen orientation to landscape when clicked on video
+        let msg_wv = {
+            'wv_action': 'change_screen_orientation',
+            'wv_data': 'landscape'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        // To show the video player loader and modal
+        this.setState({
+            show_loader_video_player: true,
+            show_modal_video_player: true
+        });
+        let opt_req_parameters;
+        if (live_class_schedule_id !== null) {
+            // For recorded video
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_dropbox_recorded_video_play_url',
+                    'live_class_schedule_id': live_class_schedule_id
+                },
+                method: 'POST'
+            };
+        } else {
+            // For demo video
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_live_class_course_dropbox_demo_video_play_url',
+                    'course_id': this.course_id
+                },
+                method: 'POST'
+            };
+        }
+        // Get url of video
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Set video URL so that modal will show
+        this.setState({
+            video_player_url: resp.result.data
+        }, () => {
+            // Set iframe event listener
+            const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
+            getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, (e) => {
+                if (e.data.if_action === 'close_video_player') {
+                    // Change the screen orientation back to portrait when video closed
+                    let msg_wv = {
+                        'wv_action': 'change_screen_orientation',
+                        'wv_data': 'portrait'
+                    }
+                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    this.setState({
+                        video_player_url: null,
+                        show_modal_video_player: false,
+                        show_loader_video_player: false
+                    });
+                } else if (e.data.if_action === 'video_playing') {
+                    // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                    // So delay of 2 seconds will hide the 'JS Player' behind loader
+                    setTimeout(() => {
+                        this.setState({
+                            show_loader_video_player: false
+                        });
+                    }, 2000)
+                } else if (e.data.if_action === 'webm_video_format') {
+                    // To open the 'webm' alert modal while video getting converted to 'mp4' format
+                    this.setState({ show_video_player_error_dialog: true });
+                }
+            });
+        });
+    }
+
     render() {
         return (
             <>
@@ -170,8 +247,8 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} />
-                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} />
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} />
+                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} />
                             : null
                         }
                     </Modal.Body>
@@ -198,6 +275,21 @@ export default class LiveClassCourseDetails extends Component {
                         </Modal.Footer>
                         : null
                     }
+                </Modal>
+                <Modal ref={this.ref_modal_video_player} show={this.state.show_modal_video_player} fullscreen={true}>
+                    <Modal.Body style={{ padding: "0" }}>
+                        {this.state.show_loader_video_player
+                            ? <Loader />
+                            : null
+                        }
+                        <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} allow="fullscreen" title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                    </Modal.Body>
+                </Modal>
+                <Modal show={this.state.show_video_player_error_dialog} centered={true}>
+                    <Modal.Body style={{ textAlign: 'center' }}><>{'We are processing your video.'}<br />{'Please try again after sometime.'}</></Modal.Body>
+                    <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
+                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: false }) }}>OK</button>
+                    </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
             </>
