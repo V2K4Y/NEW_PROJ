@@ -10719,12 +10719,12 @@ class LiveClasses(BaseHandler):
                     '''
                     available_zoom_accounts = total_zoom_accounts - active_zoom_accounts
                     if available_zoom_accounts <= zoom_pool_usage_mail_push_threshold:
-                        ds_userdetails = {
+                        for team_member_id in [1, 901, 4370791]:
+                            ds_userdetails = {
                             'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in Pool" % available_zoom_accounts,
                             'generic_mail_body': "Only %s Paid Zoom Accounts Available in Pool. Please do the needful." % available_zoom_accounts,
-                        }
-                        for team_member_id in [1, 901, 4370791]:
-                            ds_userdetails['user_id'] = team_member_id
+                            'user_id': team_member_id
+                            }
                             await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
