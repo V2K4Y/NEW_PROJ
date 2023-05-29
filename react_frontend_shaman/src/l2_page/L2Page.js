@@ -59,6 +59,7 @@ export default class L2Page extends Component {
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
         this.user_email = null;
+        this.user_name = null;
 
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
@@ -279,10 +280,12 @@ export default class L2Page extends Component {
             // If user is not logged, then open the login modal
             if (logged_in === false) {
                 this.user_email = null;
+                this.user_name = null;
                 this.toggleLoginModal();
             } else {
-                // Save user's email, if login is successfull, as we will be using it later
+                // Save user's email and name, if login is successfull, as we will be using it later
                 this.user_email = xhr.responseJSON.result.data.email;
+                this.user_name = xhr.responseJSON.result.data.name;
                 // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
                 let eg_coi_selection_data = this.getCOISavedInCookie();
                 if (eg_coi_selection_data !== null) {
@@ -619,7 +622,7 @@ export default class L2Page extends Component {
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_live_classes
-                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} />
+                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.user_name} />
                                         : null
                                     }
                                 </div>

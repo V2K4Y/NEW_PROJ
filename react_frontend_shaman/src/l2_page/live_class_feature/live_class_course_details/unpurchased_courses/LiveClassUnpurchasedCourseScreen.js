@@ -110,6 +110,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
             }
             return object_hash;
         }
+        // Comparing props value to detect whether it gets changed or not
         if (getDataHash(prev_props.live_class_unpurchased_course_details) !== getDataHash(this.props.live_class_unpurchased_course_details)) {
             return true;
         }
@@ -117,6 +118,13 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
     }
 
     componentDidUpdate(_, __, props_changed) {
+        /* 
+        Will take the value returned by 'getSnapshotBeforeUpdate' and call the function accordingly.
+        As we need to call 'prepareUnpurchasedCourseData()' function in two cases - 
+        1. When component renders which is taken care by 'componentDidMount'
+        2. When we refresh the api call, we also need to update the state here. To do this, we are comparing props change
+           through 'getSnapshotBeforeUpdate' and call this function whenever props get changed.
+        */
         if (props_changed) {
             this.prepareUnpurchasedCourseData();
         }
@@ -124,6 +132,13 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
 
     componentDidMount() {
         this.prepareUnpurchasedCourseData();
+    }
+
+    async joinLiveClass(zoom_meeting_id, zoom_meeting_password, is_live_class_active) {
+        // To join the class if started
+        if (zoom_meeting_id !== null && zoom_meeting_password !== null && is_live_class_active) {
+            await this.props.getZoomSDKCredentials(zoom_meeting_id, zoom_meeting_password);
+        }
     }
 
     async playDemoOrRecordedVideo(live_class_schedule_id = null) {
@@ -139,7 +154,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         return (
             <>
                 {this.props.live_class_unpurchased_course_details[10] !== null
-                    ? <Card className={styles.demo_video_card} onClick={() => { this.playDemoOrRecordedVideo() } }>
+                    ? <Card className={styles.demo_video_card} onClick={() => { this.playDemoOrRecordedVideo() }}>
                         <Card.Body style={{ padding: '0rem' }}>
                             <div className="row">
                                 <div className={`col-3 ${styles.demo_video_img_container}`}>
@@ -166,10 +181,16 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                 return (
                                     data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                         return (
-                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`}>
+                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => this.joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9])}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
-                                                        <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(lecture_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(lecture_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(lecture_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
+                                                        {lecture_data[5] !== null && lecture_data[6] !== null && lecture_data[9]
+                                                            ? <span className={styles.live_class_started}>
+                                                                <span className={styles.live_class_text}></span>
+                                                                <span> LIVE</span>
+                                                            </span>
+                                                            : <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(lecture_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(lecture_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(lecture_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
+                                                        }
                                                         {data[1] !== null && data[1][0] !== null ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
                                                         <div style={{ marginTop: '6px', fontWeight: '600' }}>{lecture_data[0]}</div>
                                                         <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>

@@ -72,9 +72,9 @@ export default class LiveClassCourseDetails extends Component {
             });
             this.course_id = course_data[0];
             if (course_data[10]) {
-               await this.updatePurchasedData();
+                await this.updatePurchasedData();
             } else {
-               await this.updateUnPurchasedData();
+                await this.updateUnPurchasedData();
             }
         })
     }
@@ -91,8 +91,8 @@ export default class LiveClassCourseDetails extends Component {
     }
 
     updatePurchasedData = async () => {
-         // API call for the purchased course
-         let opt_req_parameters = {
+        // API call for the purchased course
+        let opt_req_parameters = {
             data: {
                 'action': 'get_scheduled_classes_in_course',
                 'course_id': this.course_id
@@ -119,6 +119,31 @@ export default class LiveClassCourseDetails extends Component {
                 $(this.ref_course_description.current).animate({ height: this.description_collapsed_height }, 500);
             }
         });
+    }
+
+    getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password) => {
+        this.setState({ api_call_data_loading: true });
+        // API call for zoom sdk credentials
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_zoom_sdk_initialization_credentials'
+            },
+            method: 'POST'
+        };
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Sending event to Swift with zoom credentials
+        let msg_wv = {
+            'wv_action': 'join_zoom_meeting',
+            'wv_data': JSON.stringify({
+                "username": this.props.username,
+                "meeting_id": zoom_meeting_id,
+                "meeting_password": zoom_meeting_password,
+                "jwt_token": resp.result.data.jwt_token
+            })
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        this.setState({ api_call_data_loading: false });
     }
 
     buyCourse = () => {
@@ -247,8 +272,8 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} />
-                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} />
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
+                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
                             : null
                         }
                     </Modal.Body>

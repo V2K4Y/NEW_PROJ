@@ -77,7 +77,7 @@ export default class LiveClassCoursesScreen extends Component {
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
                         {this.state.live_class_unpurchased_courses_data.length !== 0
                             ? this.state.live_class_unpurchased_courses_data.map((data) => {
-                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.refreshData} />
+                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} refreshCoursesScreen={this.refreshData} username={this.props.username} />
                             })
                             : <div className={styles.courses_not_availabe}>
                                 <div className={styles.courses_not_available_msg}>COURSES ARE <br /> NOT AVAILABLE</div>
@@ -89,7 +89,7 @@ export default class LiveClassCoursesScreen extends Component {
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
                         {this.state.live_class_purchased_courses_data.length !== 0
                             ? this.state.live_class_purchased_courses_data.map((data) => {
-                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} />
+                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} username={this.props.username} />
                             })
                             : <div className={styles.courses_not_availabe}>
                                 <div className={styles.courses_not_available_msg}>YOU HAVE NO <br /> LIVE CLASSES</div>
