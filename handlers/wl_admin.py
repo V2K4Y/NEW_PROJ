@@ -11220,6 +11220,12 @@ class LiveClasses(BaseHandler):
                     response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
                     async with aiohttp.ClientSession() as session:
                         for video_data in multi_quality_data:
+                            # 480p was not working for live class recorded videos on mobile devices
+                            if video_data[0] == 480:
+                                continue
+                            # 540p video will be the source for the player when 480p is selected by the user
+                            if video_data[0] == 540:
+                                video_data[0] = 480
                             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not dropbox_temp_link:
                                 return self.write_api_response('', False, 'Something Went Wrong')
@@ -12661,6 +12667,12 @@ class VideoCoursePackages(BaseHandler):
                 response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
                 async with aiohttp.ClientSession() as session:
                     for video_data in multi_quality_data:
+                        # 480p was not working for live class recorded videos on mobile devices
+                        if video_data[0] == 480:
+                            continue
+                        # 540p video will be the source for the player when 480p is selected by the user
+                        if video_data[0] == 540:
+                            video_data[0] = 480
                         dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
                             return self.write_api_response('', False, 'Something Went Wrong')

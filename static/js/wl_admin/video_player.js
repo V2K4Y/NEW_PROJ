@@ -5,8 +5,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
     if ('multi_temp_links_ds' in api_response_data) {
         api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
             // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
-            // 540p video will be the source for the player when 480p is selected by the user
-            src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0] === 540 ? 480 : link_ds[0]}"/>`;
+            src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0]}"/>`;
         });
     } else {
         src_html = `<source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />`;
