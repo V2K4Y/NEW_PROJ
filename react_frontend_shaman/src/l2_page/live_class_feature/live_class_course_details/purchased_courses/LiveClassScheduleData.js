@@ -22,9 +22,9 @@ export default class LiveClassScheduleData extends Component {
         }
     }
 
-    async playRecordedVideo(live_class_schedule_id) {
+    async playRecordedVideo(live_class_schedule_id, video_duration) {
         //  To play the recorded Video
-        await this.props.playVideo(live_class_schedule_id);
+        await this.props.playVideo(live_class_schedule_id, video_duration);
     }
 
     render() {
@@ -63,7 +63,7 @@ export default class LiveClassScheduleData extends Component {
                                 }
                             </span>
                             {!this.props.live_class_data[9] && this.props.live_class_data[7]
-                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }} onClick={() => { this.playRecordedVideo(this.props.live_class_data[0]) }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
+                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }} onClick={() => { this.playRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[6]) }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
                                 : null
                             }
                         </div>
