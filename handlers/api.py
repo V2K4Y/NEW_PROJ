@@ -28,6 +28,8 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
 from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
+from handlers.services.notifications.main import Mail_Notification
+
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id, is_android_or_ios):
@@ -9233,20 +9235,44 @@ class GenericHandler(BaseHandler):
                 video_qualities_ds = self.get_argument("video_qualities_ds")
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        if from_live_class is True:
+                        if from_live_class is True: # Update relevant tables depending on the value of the variable 'from_live_class'
                             q = '''
                                 UPDATE eg_zoom_scheduled_live_classes
                                 SET multi_quality_data = $1
-                                WHERE ID = $2;
+                                WHERE ID = $2
+                                RETURNING lecture_name, scheduler_user_id;
                                 '''
-                            await connection.execute(q, video_qualities_ds, video_id)
                         else: 
                             q = '''
                                 UPDATE eg_video_courses_dropbox_videos
                                 SET multi_quality_data = $1
-                                WHERE ID = $2;
+                                WHERE ID = $2
+                                RETURNING video_name, user_id;
                                 '''
-                            await connection.execute(q, video_qualities_ds, video_id)
+                        db_result_data = await connection.fetchrow(q, video_qualities_ds, video_id)
+                        video_course_or_live_class_name, user_id = (db_result_data['lecture_name'], db_result_data['scheduler_user_id']) if from_live_class is True else (db_result_data['video_name'], db_result_data['user_id'])
+
+                    # Get Email of the user to whom the email notification is to be sent
+                    q = '''
+                        SELECT user_name
+                        FROM eg_%s_users
+                        WHERE ID = $1;
+                        ''' % self.eg_hosttable_prefix
+                    target_user_name = await connection.fetchval(q, user_id)
+                # Send conversion completion notification via mail to the end user
+                email_body = '''
+                    Dear %s,<br/><br/>
+                    This is to inform you that your %s named %s has been successfully converted to multiple resolutions for easy streaming by users.<br/><br/>
+                    Thank you for your continued support of EduGorilla.<br/><br/>
+                    Sincerely,<br/>
+                    The EduGorilla Team
+                ''' % (target_user_name, 'Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name)
+                email = {
+                        'user_id': user_id,
+                        'generic_mail_subject': "Conversion of %s named %s to Multiple Resolutions is complete." % ('Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name),
+                        'generic_mail_body': email_body
+                    }
+                await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
