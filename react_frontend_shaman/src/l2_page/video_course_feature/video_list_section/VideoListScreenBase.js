@@ -118,7 +118,7 @@ export default class VideosListScreenBase extends Component {
                             let conversion_waiting_time = Math.ceil(video_duration / 60) > 1 ? Math.ceil(video_duration / 60) + ' mins' : Math.ceil(video_duration / 60) + ' min';
                             // Open the 'webm' alert modal while video getting converted to 'mp4' format
                             this.setState({ 
-                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}`}</>
+                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
                             });
                         } else {
                             this.setState({ show_video_player_error_dialog: resp.msg });

@@ -141,10 +141,10 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         }
     }
 
-    async playDemoOrRecordedVideo(live_class_schedule_id = null) {
+    async playDemoOrRecordedVideo(live_class_schedule_id = null, video_duration = null) {
         // If live_class_schedule_id is not null then it's a recorded video else it's a demo video
         if (live_class_schedule_id !== null) {
-            await this.props.playVideo(live_class_schedule_id);
+            await this.props.playVideo(live_class_schedule_id, video_duration);
         } else {
             await this.props.playVideo();
         }
@@ -199,7 +199,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                                                 <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {lecture_data[3]} mins</span></div>
                                                             </div>
                                                             {lecture_data[7]
-                                                                ? <div className='col-3 d-flex justify-content-end' onClick={() => { this.playDemoOrRecordedVideo(lecture_data[4]) }}>
+                                                                ? <div className='col-3 d-flex justify-content-end' onClick={() => { this.playDemoOrRecordedVideo(lecture_data[4], lecture_data[3]) }}>
                                                                     <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} />
                                                                 </div>
                                                                 : null
