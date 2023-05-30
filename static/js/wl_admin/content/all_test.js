@@ -164,7 +164,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
         let qa_pass_history_button = "";
         let l5_test_qc_pass_button = "";
         let delete_test_buttton = `<button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>`;
-
+        $('[data-toggle="tooltip"]').tooltip();
         if(prev_exam_names != curr_exam_names) {
             html += `
                 <tr>
@@ -173,7 +173,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                 <tr class="heading-row">
                     <td colspan="3">${da.slice(6, 9).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                     <td>Test Details</td>
-                    <td>Test Status</td>
+                    <td>Test Status<a data-toggle='tooltip' title='Test without question can not be published'><i class='fa fa-info-circle' style='margin-left: 20px;' aria-hidden='true'></i></a></td>
                     <td>Action</td>
                 </tr>`;
         }
@@ -246,7 +246,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                     <!-- Attribute data-container="body" will perfectly show dropdown even on the small height -->
                     <select class="selectpicker" multiple data-done-button="true" data-width="11em" data-container="body">
                         <optgroup label="Status" data-max-options="1">
-                            <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
+                            <option value="published" ${(da[12] == 9)? 'selected': ''} ${(da[21] < 1)? 'disabled': '' }>Published</option>
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
                             <option value="question_drafting" ${(da[12] == 6)? 'selected': ''}>Question Drafting</option>
                             <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
