@@ -19,6 +19,7 @@ python autoUpdateCheckCapLimit.py >> /home/ubuntu/public_html/wl_shaman/cron_log
 python autoUpdateBookSaleStatus.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateTotalCountOfPackagesAndCourses.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateDuplicateVideoCourse.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python autoUpdateCurrencyExchangeRates.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

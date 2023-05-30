@@ -1,7 +1,7 @@
-import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
+import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib, sys
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getAppleTierClosestValue
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -1177,6 +1177,62 @@ class GenericHandler(BaseHandler):
                 if client_fqdn is None:
                     return self.write_api_response("", False, "Invalid client id")
                 return self.write_api_response(client_fqdn)
+
+        elif action == 'convert_webm_to_mp4':
+            # Converting webm to mp4 as iOS is incapable of playing webm
+            video_id_or_linked_live_class_schedule_id = int(self.get_body_argument('video_id_or_linked_live_class_schedule_id'))
+            from_live_class = self.get_body_argument('from_live_class', False) == 'True'
+
+            async with self.settings['pool'].acquire() as connection:
+                if from_live_class is True:
+                    q = '''
+                        SELECT dropbox_recorded_video_path, dropbox_recorded_video_id
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    db_result_dropbox_video_path_and_id = await connection.fetchrow(q, video_id_or_linked_live_class_schedule_id)
+                    if not db_result_dropbox_video_path_and_id:
+                        return self.write_api_response('', False, 'Invalid Live Class ID')
+                    dropbox_recorded_video_path, dropbox_recorded_video_id = db_result_dropbox_video_path_and_id['dropbox_recorded_video_path'], db_result_dropbox_video_path_and_id['dropbox_recorded_video_id']
+                else: 
+                    q = '''
+                        SELECT dropbox_video_path, dropbox_video_file_id
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE ID = $1;
+                        '''
+                    db_result_dropbox_video_path_and_id = await connection.fetchrow(q, video_id_or_linked_live_class_schedule_id)
+                    if not db_result_dropbox_video_path_and_id:
+                        return self.write_api_response('', False, 'Invalid Video ID')
+                    dropbox_recorded_video_path, dropbox_recorded_video_id = db_result_dropbox_video_path_and_id['dropbox_video_path'], db_result_dropbox_video_path_and_id['dropbox_video_file_id']
+
+            if (os.path.splitext(dropbox_recorded_video_path)[1]).lower() == '.mp4':
+                return self.write_api_response('', False, 'Video file already has mp4 extension')
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = ANY($1::TEXT[]);
+                    '''
+                db_row_dropbox_data = await connection.fetch(q, ['dropbox_live_class_video_upload_access_token', 'multi_video_quality_helper_service_config'])
+            dropbox_data_dict = {_['meta_key']:_['meta_value'] for _ in db_row_dropbox_data}
+
+            multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+            async with aiohttp.ClientSession() as session:
+                url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
+                payload = {
+                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'video_id': video_id_or_linked_live_class_schedule_id,
+                    'access_key': multi_video_config['access_key'],
+                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                    'dropbox_video_file_id': dropbox_recorded_video_id,
+                    'dropbox_video_path': dropbox_recorded_video_path,
+                    'from_live_class': from_live_class
+                }
+                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                    payload['is_stg'] = True
+                await session.post(url, data=payload)
+            return self.write_api_response(1)
 
         else:
             # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.

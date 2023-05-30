@@ -71,6 +71,17 @@
                 debug_logs: 0
             });
             {% end %}
+            window.addEventListener("MOE_LIFECYCLE",function(e){
+                if (e.detail.name === "SDK_INITIALIZED") {
+                    // Due to some reason "Moengage.track_event" is not working properly and all the functionalities are getting broken which rely on its "Promise" to get resolved.
+                    // Therefore we are over-writing the functionality of "Moengage.track_event" as a temporary hacky solution while investigation is being done.
+                    Moengage.track_event = (event_name, attributes_ds) => {
+                        return new Promise(function(resolve, reject) {
+                            resolve();
+                        });
+                    };
+                }
+            });
         </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/menu_desktop.js') }}" defer></script>

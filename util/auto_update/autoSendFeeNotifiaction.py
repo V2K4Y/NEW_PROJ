@@ -26,7 +26,7 @@ async def sendMailNotification(Mail_Notification, pool, eg_hosttable_prefix, eve
    
 
 
-async def sendMailMaster(pool, eg_hosttable_prefix, user_id, fee_for, pending_fee, name):
+async def sendMailMaster(pool, eg_hosttable_prefix, user_id, fee_for, pending_fee, name, class_name):
     #############################################################################
     # Make dirctory changes for importing Mail_Notification
     chdir('../..')
@@ -38,11 +38,11 @@ async def sendMailMaster(pool, eg_hosttable_prefix, user_id, fee_for, pending_fe
     body = '''
            Hello %s,<br/><br/>
            I hope everything is going great with the classes.<br/>
-           This is a reminder for the payment of fees.<br/>
+           This is a reminder for the payment of class %s fees.<br/>
            The total fee due is %s.<br/>
            Please arrange to clear the outstanding fees.<br/><br/>
            Thank you!
-           ''' % (name, pending_fee)
+           ''' % (name, class_name, pending_fee)
     ds_userdetails = {
         'generic_mail_subject': "Alert! pending fee notification for %s." % fee_for,
         'generic_mail_body': body,
@@ -73,7 +73,7 @@ async def main():
                         q = "SELECT ID, user_name FROM eg_%s_users WHERE user_email = $1;" % origin_wl_id
                         user_deatils = await connection.fetch(q, stu_detail[0])
                     
-                    await sendMailMaster(pool, origin_wl_id, user_deatils[0]['id'], stu_detail[1], stu_detail[2], user_deatils[0]['user_name'])
+                    await sendMailMaster(pool, origin_wl_id, user_deatils[0]['id'], stu_detail[1], stu_detail[2], user_deatils[0]['user_name'], stu_detail[3])
 
 
 if __name__ == '__main__':

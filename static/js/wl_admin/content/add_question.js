@@ -335,7 +335,7 @@ function add_template_4() {
             <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
         </label>
         <div class="">
-            <input class="form-control" id="min_ans" type="text" name="min_ans" required>
+            <input class="form-control" id="min_ans" type="number" step='any' name="min_ans" required>
         </div>
     </div>
     <div class="max_ans row justify-content-center" style="display: none">
@@ -343,7 +343,7 @@ function add_template_4() {
             <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
         </label>
         <div>
-            <input class="form-control" id="max_ans" type="text" name="max_ans" required>
+            <input class="form-control" id="max_ans" type="number" step='any' name="max_ans" required>
         </div>
     </div>`;
     $('#add_options').html("");

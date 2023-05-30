@@ -9,13 +9,13 @@
 	QuestionPaper.run(['$rootScope', '$sce', function($rootScope, $sce) {
 		$rootScope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
-		};
+		}
 	
 		$rootScope.min_converter = function(sec_) {
 			var min = Math.floor(sec_/60);
 			var sec = Math.floor(sec_ - (min*60));
 			return min + " Min " + ((sec>0) ? sec + " Sec": "");
-		};
+		}
 	}]);
 	
 	QuestionPaper.filter("ucwords", function () {
@@ -30,28 +30,28 @@
 		}    
 	});
 	QuestionPaper.filter('trustAsResourceUrl', ['$sce', function($sce) {
-		return function(val) {
-			return $sce.trustAsResourceUrl(val);
-		};
+	    return function(val) {
+	        return $sce.trustAsResourceUrl(val);
+	    };
 	}]);
 	QuestionPaper.filter('ceil', function() {
-		return function(input) {
-			return Math.ceil(input);
-		};
+	    return function(input) {
+	        return Math.ceil(input);
+	    };
 	});
 	QuestionPaper.directive('iframeSetDimensionsOnload', [function(){
 		return {
-			restrict: 'A',
-			link: function(scope, element, attrs){
-				element.on('load', function(){
+		    restrict: 'A',
+		    link: function(scope, element, attrs){
+		        element.on('load', function(){
 					setTimeout(function() {
 					   var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
-					   iFrameHeight = '400px';
-					   var iFrameWidth = '100%';
-					   element.css('width', iFrameWidth);
+					   iFrameHeight = '330px';
+		               var iFrameWidth = '100%';
+		               element.css('width', iFrameWidth);
 					   element.css('height', iFrameHeight);
-
-						var documents = element[0].contentWindow.document;
+					
+					   var documents = element[0].contentWindow.document;
 						var head = documents.head;
 						var style = documents.createElement('style');
 						style.type = 'text/css';
@@ -72,10 +72,11 @@
 						body.appendChild(scriptObj);
 					}, 500);
 				});
-			}
-		}}]);
+		    }
+		}
+	}]);
 	
-	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$document', '$location', function($scope, $interval, $http, $timeout, $window, $document, $location){
+	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$location', function($scope, $interval, $http, $timeout, $window, $location){
 	
 		$scope.test_data = [];
 		$scope.user_input_arr = [];
@@ -98,7 +99,7 @@
 		$scope.defaultLang = "ENG";
 		$scope.defaultLangINT = "1";
 		$scope.onSubmitTestConf = false;
-		$scope.onGoingReport = false;
+		$scope.openSide = false;
 		$scope.section_timer_flag = false;
 		$scope.test_mode = false;
 		$scope.security = false;
@@ -113,6 +114,7 @@
 		$scope.onGoingTestSubmit = false;
 		$scope.show_instructions_for_special_host = false;
 		$scope.currentSecIndex = 0;
+		$scope.showReport = false;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
 		$scope.allSectionsID = [];
@@ -125,8 +127,9 @@
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
 		$scope.hasOptionalSection = false;
+		$scope.all_lang_instructions = {};
 		$scope.test_time_default = 0;
-		$scope.all_lang_instructions = {}; //Instructions in all Language
+		$scope.onGoingReport = false;
 		$scope.custom_features = {};
 		$scope.nonEmptySectionIndexExceptFirst = 0;
 		$scope.vernacularStaticTextContent = null;
@@ -135,14 +138,12 @@
 		$scope.availablePausedTest = false;
 		$scope.remaining_test_time = 0;
 		$scope.original_test_time = 0;
-		$scope.showReport = false;
 		$scope.test_start_clock_time = 0;
 		$scope.que_clock_time_update = 0;
 		$scope.test_submit_auto = false;
 		let localstorage_key = 'test_backup';
 		$scope.optional_questions_data = {};    // added to store section with optional questions in it with max allowed questions
 		$scope.maximum_allowed_questions = 0;
-		$scope.optional_question_section_name = "";
 		$scope.available_optional_question_section = false;
 
 		angular.forEach($scope.items, function(item) {
@@ -151,17 +152,23 @@
 				$scope.checkedItems.push(item.id);
 			}
 		});
-		
-		// Hiding report button for clients 
+
+		// Hiding report button for clients
 		let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		$scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
-
 
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
 				$scope.allLang = Object.values(response.data);
 			});
 		}
+
+		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+		function getCookie(key) {
+			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+			return keyValue ? keyValue[2].replace(/"/g, '') : null;
+		}
+		$scope.cookie_for_iPhone = getCookie("pextn");
 
 		$scope.confAlang = function (arg) {
 			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
@@ -198,7 +205,8 @@
 			}
 			fetchLang();
 			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-
+			
+			// Fetch all Languages
 			fetchLangData();
 		}
 		
@@ -223,7 +231,7 @@
 				$scope.t_con = consume_time < 0 ? 0 : consume_time;
 			}, 1000);
 		}
-
+		
 		function parentSecTimeClock(parent_sec_time_of_current_part) {
 			$scope.test_start_clock_time = currentTimeInSeconds();
 			$interval.cancel($scope.interval_count);
@@ -278,7 +286,7 @@
 				updateDisplayTime(test_time);
 			}, 1000);
 		}
-
+		
 		$scope.checkedFun = function(item) {
 			if (item.checked) {
 				$scope.checkedCount++;
@@ -291,15 +299,15 @@
 				$scope.checkedItems.splice(findId, 1);
 			}
 		};
-		$scope.start_test = function () {
-			$scope.ajaxLoading = true;
+        $scope.start_test = function () {
+        	$scope.ajaxLoading = true;
 			$scope.moengageEvent("start_test");
-			$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
-				if (response.data.status) {
+        	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
+        		if (response.data.status) {
 					$scope.test_status = 1;
 					$scope.watchCheater();
 					$scope.ajaxLoading = false;
-
+					
 					if(!$scope.availablePausedTest) {
 						$scope.user_input_arr = [];
 						if ($scope.sec_parent_details.length) {
@@ -324,7 +332,7 @@
 							$scope.sections.splice(p_sec_index, 1);
 						}
 					}
-
+					
 					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][$scope.current_question_index];
 					
@@ -353,8 +361,7 @@
 						}
 						$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
 					}
-
-					if ($scope.test_mode) {
+        			if ($scope.test_mode) {
 						$scope.section_timer_flag = true;
 					}
 					$scope.test_start_clock_time = currentTimeInSeconds();
@@ -395,7 +402,6 @@
 						}
 						background_timer();
 					}
-					ckeckRightButton();
 					if (!$scope.availablePausedTest) {
 						$scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].sec_data[0].ques_timer = 0;
 					}
@@ -408,43 +414,44 @@
 						}
 					}
 					autoBackupDataToLocalStorage();
-				}
+        		}
 				jQuery(document).ready(function($) {
-			  		$('.Select_report').select2({
-						placeholder: "Type of Error",
-						dropdownParent: $("#ReportQuesModal")
+				  	$('.Select_report').select2({
+						placeholder: "Select your problem",
+						dropdownParent: $("#mobQS_ReportQuesModal")
 					});
 			  	});
 			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
-		}
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
 
-		$scope.get_user_details = function (req_method, req_url) {
-			var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
+        $scope.get_user_details = function (req_method, req_url) {
+            var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
-			$http(req).then(function (response) {
-				if (response.data.status) {
-					$scope.user_data = response.data.result.data;
-					$scope.get_test();
-				}
-			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
-		}
+            $http(req).then(function (response) {
+                if (response.data.status) {
+                    $scope.user_data = response.data.result.data;
+                    $scope.get_test();
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
 
 		$window.onbeforeunload = function (event) {
 			if ($scope.s == 0 && $scope.test_status == 1) {
 				return "Don't reload this page!!";
 			}
-		}
+		};
+
 		var enLangChange = function (arg, arr) {
 			var a = $scope.allLang[arg - 1].lang_code;
 			var	b = $scope.allLang[arg - 1].fullname;
 			return arr ? [a, b] : a;
-		}
+		};
 
 		$scope.get_test = function () {
 			let json_data = [];
@@ -468,8 +475,8 @@
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.custom_features = json_data[3] ? json_data[3] : {};
-					
-					// Check pause (stored in browser) data
+
+					// Check pause data
 					let paused_data = localStorage.getItem(localstorage_key);
 					if (paused_data) {
 						let backup_data = JSON.parse(paused_data);
@@ -480,7 +487,7 @@
 							localStorage.removeItem(localstorage_key);
 						}
 					}
-
+					
 					if (json_data[4]) {
 						$scope.availablePausedTest = true;
 						$scope.test_data['test_time'] = ($scope.test_data['test_time'] - json_data[4].used_test_time);
@@ -504,7 +511,7 @@
 						}
 						$scope.show_current_parent_index = 0;
 					}
-
+					
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.sec_parent_details = $scope.test_data['sec_parent_details'];
 					$scope.sec_id_to_parent_index_mapping = {};
@@ -523,6 +530,9 @@
 					}
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
+					if($scope.viewLang != 'BIL') {
+						$scope.viewLangINS = $scope.viewLang;
+					}
 					$scope.defaultLangINT = json_data[2][0];
 					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
@@ -536,14 +546,14 @@
 								findIMGfromHTML(que_obj[k].q_string, i);
 							}
 						}
-						if ('mx_que_attempt' in $scope.sections[i]){
-							$scope.optional_questions_data[$scope.sections[i]['sec_id']] = $scope.sections[i]['mx_que_attempt'];
-							$scope.available_optional_question_section = true;
-						}
 						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
 						$scope.sections[i].lastCounter = 1;
 						if(json_data[0]['optional_sec'] && $scope.sections[i].non_comp) {
 							$scope.optionalCats.push({'id':$scope.sections[i].sec_id, 'name':$scope.sections[i].sec_name, 'checked':false});
+						}
+						if ('mx_que_attempt' in $scope.sections[i]){
+							$scope.optional_questions_data[$scope.sections[i]['sec_id']] = $scope.sections[i]['mx_que_attempt'];
+							$scope.available_optional_question_section = true;
 						}
 					}
 					if ($scope.availablePausedTest) {
@@ -560,17 +570,24 @@
 						}
 						$scope.allImagesData[i] = $scope.allImagesData[i].slice(6, $scope.allImagesData[i].length);
 					}
-					Moengage.add_user_attribute("last_viewed_test_name", $scope.test_name)
+					Moengage.add_user_attribute("last_attempted_test_name", $scope.test_name)
 					if($scope.availablePausedTest) {
 						$scope.start_test();
 					}
+
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'test_start_link_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
 		}
-
+		
 		function autoBackupDataToLocalStorage() {
 			let interval_time = 30 * 1000;        // 30 seconds time interval
 			let interval_tag = $interval(function() {
@@ -628,7 +645,7 @@
 				}
 			});
 		}
-		
+
 		//loading questions
 		$scope.load_questions = function (arg) {
 			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time) || ($scope.section_timer_flag && !$scope.show_questions.sec_time)) {
@@ -664,11 +681,9 @@
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 				$scope.user_input_arr[$scope.currentSecIndex].current_question = q_index;
+				closeNav(true);
 				$scope.fix_ng_repeat(sec_id, qid);
 				$scope.showHideInstruction(true);
-				$timeout(function() {
-					$scope.autoResizeTextArea();
-				}, 200);
 			}
 		}
 	
@@ -744,9 +759,6 @@
 				}
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
-				$timeout(function() {
-					$scope.autoResizeTextArea();
-				}, 200);
 			}
 		}
 	
@@ -815,8 +827,8 @@
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].q_state = save_data.q_state;
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].lang_code = save_data.lang_code;
 				if ($scope.user_input_arr[sec_index_id].counterN.counterAT >= $scope.optional_questions_data[sec_id] && answer_key != 'ch_none'){
-					$scope.optional_question_section_name = $scope.sections[sec_index_id]['sec_name'][$scope.defaultLangINT];
 					$scope.optional_question_attempted = false;
+					$scope.optional_question_section_name = $scope.sections[sec_index_id]['sec_name'][$scope.defaultLangINT];
 					$(".optional_question_attempted").modal('toggle');
 					$scope.clear_response($scope.show_single_question.qtmpl);
 					return;
@@ -853,8 +865,13 @@
 								}
 							}
 						}
+						else {
+							return false;
+						}
 					}
-					return false;
+					else {
+						return false;
+					}
 				}
 				else if ($scope.show_single_question.qtmpl == 4 || $scope.show_single_question.qtmpl == 5) {
 					if (index_id > -1) {
@@ -863,14 +880,21 @@
 							if (answer_keys[0]) {
 								return answer_keys[0];
 							}
+							else {
+								return "";
+							}
+						}
+						else {
+							return "";
 						}
 					}
-					return "";
+					else {
+						return "";
+					}
 				}
 			} catch (e) {}
 		}
-	
-		
+			
 		$scope.get_stat_of_question = function(sec_id, qid) {
 			try {
 				var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
@@ -909,13 +933,6 @@
 					return_style = {
 						"background" : state,
 					};
-				}
-				if(state == 'white') {
-					return_style['border'] = '1px solid #00000082';
-					return_style['color'] = 'black';
-				}
-				if($scope.show_single_question.qid == qid) {
-					return_style['border-radius'] = '15px';
 				}
 				return return_style;
 			} catch (e) {}
@@ -969,12 +986,13 @@
 			}
 		}
 		$scope.btn_submit_test = function () {
-			var r = $window.confirm("Are you sure to submit?");
+			var r = $window.confirm("Are you sure?");
 			if (r == true) {
-				$scope.submit_test();
+            	$scope.submit_test();
 			}
 		}
 		$scope.checkOnSubmitTestConf = function(arg) {
+			$scope.openSide = false;
 			if (arg == 1) {
 				$scope.submit_test();
 				$scope.onSubmitTestConf = false;
@@ -1011,7 +1029,7 @@
 				headers: {
 					'Content-Type': 'application/json'
 				}
-			}
+			};
 			$http(req).then(function(response) {
 				let data = response.data;
 				if (response.data.status) {
@@ -1038,13 +1056,29 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'test_submitted_proceed_to_report'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			var test_mode_switch = 'render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
 			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
 		}
+		// Created exit button for test Application and Unhiding header and footer for iframe in iPhone using postMessages
+		if($scope.cookie_for_iPhone !== null){
+			$scope.exitTestIphone = function () {
+				let msg_parent = {
+					'if_action': 'test_exit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
 				$scope.ins_step = 1;
+				set_ins_table_arrow_position();
 			}
 			else {
 				$scope.ins_step = 0;
@@ -1059,7 +1093,6 @@
 		}
 		$scope.close_error = function () {
 			$scope.test_submit_error = "";
-			
 		}
 		$scope.q_counter = function (ptype) {
 			if (ptype=='NA') {
@@ -1092,9 +1125,9 @@
 			}
 		}
 		$scope.reportQuestion = function (reportType, commentBox) {
-			$scope.onGoingReport = true;
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
+			$scope.onGoingReport = true;
 			let modifiedComment = `
 				<b>Brand Name:</b> ${$('#wl_client_name').text()}
 				<br />
@@ -1136,25 +1169,28 @@
 					$scope.reportOn=false;
 					jQuery(document).ready(function($) {
 						$('.Select_report').select2({
-						  placeholder: "Type of Error",
-						  dropdownParent: $("#ReportQuesModal")
+						  placeholder: "Select your problem",
+						  dropdownParent: $("#mobQS_ReportQuesModal")
 					  });
 					});
 				},1000);
 			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
 		}
 		$scope.nbspToSpace = function(html) {
-			return html ? html.replace(/&nbsp;/g, '&nbsp; ') : '';
+			return html ? html.replace(/&nbsp;/g, '&nbsp; ') : html;
 		}
-
+		$scope.openSlidePopUp = function () {
+			$scope.openSide = !$scope.openSide;
+		}
+		
 		// Toogle browser screeen
 		$scope.isFullScreen = function () {
 			return (document.fullScreenElement && document.fullScreenElement !== null)
 				|| document.mozFullScreen
-				|| document.webkitIsFullScreen;
+				|| document.webkitIsFullScreen || navigator.userAgent.includes('iPhone');
 		}
 		var requestFullScreen = function (element) {
 			if (element.requestFullscreen)
@@ -1183,11 +1219,12 @@
 			else
 				requestFullScreen(element || document.documentElement);
 		}
-
+		
 		// Security Feature
 		$scope.findConsoleStatus = function () {
 			if($window.outerWidth - $window.innerWidth > 160 || $window.outerHeight - $window.innerHeight > 160) {
-				$scope.consoleOpenStatus = true;
+				// Skip this for iphone users
+				$scope.consoleOpenStatus = !navigator.userAgent.includes('iPhone');
 			}
 			else {
 				$scope.consoleOpenStatus = false;
@@ -1236,7 +1273,7 @@
 		}
 
 		$scope.cheatingAlert = function () {
-			if($scope.s == 0 && !$scope.onGoingTestSubmit) {
+			if($scope.s == 0) {
 				if ($scope.consoleOpenStatus || $scope.hideFocus || $scope.exitFullScreen) {
 					$scope.cheatingAlertStatus = true;
 					
@@ -1248,7 +1285,6 @@
 						if($scope.warning_timer == 0) {
 							$scope.test_submit_auto = true;
 							$scope.submit_test();
-							// console.log(1);
 						}
 					}
 				}
@@ -1279,13 +1315,20 @@
 				}
 			}, 1000);
 		}
-
-		var ckeckRightButton = function () {
-			$timeout(function(){
-				if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
-					$(".right-NwQs_paddle").css('display', 'block');
+		var set_ins_table_arrow_position = function () {
+			$timeout(function () {
+				// var tableClientHeight = $(".MobQsIns_marks_table")[0].clientHeight;
+				// const top_from = 120;
+				// if(tableClientHeight > 0) {
+				// 	$(".table-arrow").css('top', top_from + (tableClientHeight/2))
+				// }
+				if($(".MobQsIns_marks_table")[0].clientWidth < $(".MobQsIns_marks_table")[0].scrollWidth) {
+					$(".right-MobQs_paddle").css('display', 'block');
 				}
 			}, 500);
+		}
+		$scope.toggleReport = function () {
+			$scope.showReport = !$scope.showReport;
 		}
 
 		$scope.numeric_keypad_add = function (arg) {
@@ -1306,7 +1349,7 @@
 				} else if (!isNaN(parseFloat(next_value))){
 					document.getElementsByName('numAnswers')[0].value = parseFloat(next_value);
 				} else {
-					document.getElementsByName('numAnswers')[0].value = arg;
+					document.getElementsByName('numAnswers')[0].value = '';
 				}
 			}
 		}
@@ -1340,12 +1383,13 @@
 			$scope.insideInstruction = arg != null ? false : !$scope.insideInstruction;
 			$timeout(function(){
 				$scope.instructionPage = 1;
-			}, 500);
+			}, 100);
+			closeNav(true);
 		}
 		$scope.checkOptionalSectionChecked = function () {
 			if($scope.optionalCats.length > 0) {
 				if($scope.checkedCount < $scope.test_data.mn_non_comp) {
-					document.getElementById('scrollTableDiv').scrollTop = document.getElementById("optionalSectionDiv").offsetTop - 150;
+					document.getElementById('scrollTableDiv').scrollTop = document.getElementById("optionalSectionDiv").offsetTop - 100;
 					$scope.optional_sec_error = true;
 				}
 			}
@@ -1354,34 +1398,24 @@
 			$scope.optional_sec_error = false;
 		}
 
-
-		// Function to fetch Language Data JSON file
+		// Fetch all languages
 		var fetchLangData = function () {
 			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 				$scope.all_lang_instructions = response.data;
 			});
 		}
 
-		$scope.autoResizeTextArea = function () {
-			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
-			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
-		}
-
 		// Enable test secuirity mechanism
 		function checkAndSettingUpTestSecurityMechanism() {
-			let req = {method:"GET", url:"/api/v1/generic_handler?action=get_website_features_status", headers:{'Content-Type':'application/json'}};
+            let req = {method:"GET", url:"/api/v1/generic_handler?action=get_website_features_status", headers:{'Content-Type':'application/json'}};
 
-			$http(req).then(function (response) {
-				if (response.data.result.data.ft_test_security_mechanisms) {
+            $http(req).then(function (response) {
+                if (response.data.result.data.ft_test_security_mechanisms) {
 					$scope.security = true;
 				}
 			});
 		}
-
-		$scope.toggleReport = function() {
-			$scope.showReport = !$scope.showReport	
-		}
-
+		
 		// Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/test_app_'+lang_code+'.json'
