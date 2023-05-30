@@ -15,7 +15,7 @@ export default class VideosListScreenBase extends Component {
             show_loader_video_list_screen_modal: false,
             show_loader_video_player: false,
             show_modal_video_player: false,
-            show_video_player_error_dialog: false,
+            show_video_player_error_dialog: null,
             video_player_url: null,
             iframe_url_cart_page: null,
             video_thumbnail_loader: {},
@@ -64,7 +64,7 @@ export default class VideosListScreenBase extends Component {
             }, () => {
                 // Set iframe event listener
                 const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
-                getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, (e) => {
+                getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, async (e) => {
                     if (e.data.if_action === 'close_video_player') {
                         // Change the screen orientation back to portrait when video closed
                         let msg_wv = {
@@ -89,7 +89,7 @@ export default class VideosListScreenBase extends Component {
                                 vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
                             });
                         }
-                        this.setState({ 
+                        this.setState({
                             video_player_url: null,
                             show_modal_video_player: false,
                             show_loader_video_player: false
@@ -103,8 +103,25 @@ export default class VideosListScreenBase extends Component {
                             });
                         }, 2000)
                     } else if (e.data.if_action === 'webm_video_format') {
-                        // To open the 'webm' alert modal while video getting converted to 'mp4' format
-                        this.setState({ show_video_player_error_dialog: true });
+                        // Parameters for webm video conversion
+                        opt_req_parameters = {
+                            data: {
+                                'action': 'convert_webm_to_mp4',
+                                'video_id_or_linked_live_class_schedule_id': video_id
+                            },
+                            method: 'POST'
+                        };
+                        let url = '/api/v1/android/generic_handler';
+                        // API call to convert webm to mp4
+                        let resp = await egAPICall(url, null, null, opt_req_parameters);
+                        if (resp.status) {
+                            // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                            this.setState({ 
+                                show_video_player_error_dialog: <>{'We are processing your video.'}<br />{'Please try again after sometime.'}</>
+                            });
+                        } else {
+                            this.setState({ show_video_player_error_dialog: resp.msg });
+                        }
                     }
                 });
             });
@@ -236,10 +253,10 @@ export default class VideosListScreenBase extends Component {
                         <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                     </Modal.Body>
                 </Modal>
-                <Modal show={this.state.show_video_player_error_dialog} centered={true}> 
-                    <Modal.Body style={{ textAlign: 'center' }}><>{'We are processing your video.'}<br />{'Please try again after sometime.'}</></Modal.Body>
+                <Modal show={this.state.show_video_player_error_dialog !== null} centered={true}>
+                    <Modal.Body style={{ textAlign: 'center' }}>{this.state.show_video_player_error_dialog}</Modal.Body>
                     <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
-                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: false }) }}>OK</button>
+                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}
