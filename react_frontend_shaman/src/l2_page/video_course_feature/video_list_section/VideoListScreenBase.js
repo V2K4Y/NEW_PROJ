@@ -26,7 +26,7 @@ export default class VideosListScreenBase extends Component {
         this.ref_cart_page = createRef();
     }
 
-    async handleVideoClick(video_id, is_video_free) {
+    async handleVideoClick(video_id, is_video_free, video_duration) {
         // Show video if it is free to play or user purchase the video course package
         if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
             // Change the screen orientation to landscape when clicked on video
@@ -115,9 +115,10 @@ export default class VideosListScreenBase extends Component {
                         // API call to convert webm to mp4
                         let resp = await egAPICall(url, null, null, opt_req_parameters);
                         if (resp.status) {
+                            let conversion_waiting_time = Math.ceil(video_duration / 60) > 1 ? Math.ceil(video_duration / 60) + ' mins' : Math.ceil(video_duration / 60) + ' min';
                             // Open the 'webm' alert modal while video getting converted to 'mp4' format
                             this.setState({ 
-                                show_video_player_error_dialog: <>{'We are processing your video.'}<br />{'Please try again after sometime.'}</>
+                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}`}</>
                             });
                         } else {
                             this.setState({ show_video_player_error_dialog: resp.msg });
@@ -198,7 +199,7 @@ export default class VideosListScreenBase extends Component {
                     <div style={{ margin: '3.5% 3%' }}>
                         {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data) => {
                             return (
-                                <Card className={styles.video_list_card} key={data[0]} onClick={() => this.handleVideoClick(data[0], data[4])}>
+                                <Card className={styles.video_list_card} key={data[0]} onClick={() => this.handleVideoClick(data[0], data[4], data[2])}>
                                     <Card.Body style={{ padding: '0rem' }}>
                                         <div className="row">
                                             <div className={`col-3  ${styles.video_list_card_img_container}`}>
