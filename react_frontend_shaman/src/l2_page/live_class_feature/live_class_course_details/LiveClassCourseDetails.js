@@ -60,11 +60,6 @@ export default class LiveClassCourseDetails extends Component {
         this.setState({
             show_modal_course_details_screen: true
         }, async () => {
-            // If data is available for this course then this will avoid api call
-            if (this.course_id === course_data[0]) {
-                this.postLoadCallback();
-                return;
-            }
             // Show the loader and set selected course data
             this.setState({
                 api_call_data_loading: true,
