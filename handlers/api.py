@@ -30,8 +30,8 @@ from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 
 
-async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+async def L1Details(pool, eg_hosttable_prefix, L0_id, is_android_or_ios):
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
@@ -54,7 +54,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, x_device_auth_mech=False):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, is_android_or_ios=False):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     allowed_visiblity = [9]
@@ -64,7 +64,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -511,10 +511,8 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                         INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L4.parent_id
                         LEFT JOIN eg_l3_tags AS ELT ON ELT.ID = ELTNM.l3_tag_id
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
                         WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                         GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                         HAVING COUNT(distinct EGQTM.lang_id) = $3
@@ -566,7 +564,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
+        q_args = "" if self.isAndroidOrIos() else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
@@ -665,7 +663,7 @@ class EC_L0(BaseHandler):
             })
 
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.x_device_auth_mech)
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -674,13 +672,13 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.x_device_auth_mech)
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.isAndroidOrIos())
         self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), x_device_auth_mech=self.x_device_auth_mech)
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), is_android_or_ios=self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -2794,7 +2792,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, x_device_auth_mech=self.x_device_auth_mech)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, is_android_or_ios=self.isAndroidOrIos())
         else:
             L2_details = []
 
@@ -3458,12 +3456,10 @@ class UserProfileHandler(BaseHandler):
 
                 q = '''
                     SELECT COUNT(1)
-                    FROM eg_live_class_courses AS LCC
-                    INNER JOIN eg_whitelabel_client_features AS WCF ON WCF.client_id = LCC.origin_wl_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
-                    WHERE LCC.origin_wl_id = $1 AND PT.user_id = $2 AND WCF.meta_key = $3;
-                    ''' % self.eg_hosttable_prefix
-                live_class_course_purchased = bool(await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, 'ft_allow_live_classes'))
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                live_class_courses_enabled = bool(await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes'))
 
             city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
             # Make sure that the order of 'coi_exam_name_enriched' is same as that of 'coi_raw' because the sequence of 'coi_raw' is same as that of user's latest made selecttions and hence needs to be preserved.
@@ -3482,7 +3478,7 @@ class UserProfileHandler(BaseHandler):
                 'user_test_report_download_option': user_test_report_download_option,
                 'allow_user_to_update_phone_no' : allow_user_to_update_phone_no,
                 'alloted_coupon_data': alloted_coupon_data,
-                'live_class_course_purchased': live_class_course_purchased
+                'live_class_courses_enabled': live_class_courses_enabled
             }
             self.write_api_response(response_ds)
 
@@ -5794,8 +5790,9 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['ebco'] = amount_ebco
             if lcco_id is not None:
                 extra_order_data['packages_price']['lcco'] = amount_lcco
-            if amount_erpsf is not None:
+            if erpsf_id is not None:
                 extra_order_data['packages_price']['erpsf'] = amount_erpsf
+                extra_order_data['packages_price']['erp_pack_name'] = db_result_school_fees['fees_name']
 
         ###########################################################################################################
         '''
@@ -6470,8 +6467,11 @@ async def appleInAppPrePayment(self, txnid, final_price):
         if portal_active_currency_code not in currency_code_country_mapping:
             return None, 'International currency support is coming soon. Meanwhile please purchase through coupons.'
 
-        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
-        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
+        # In the below query we are using the "price" directly in string because some issue is happening during comparisin of values having decimal.
+        # E.g. If in DB there is a "price" saved as "6.09" it will not fetch a row when passed through "fetchval".
+        # Also not to worry about SQL Injecion attack, becase when "final_price" is passed to this function, its always internally calculated and not coming from HTTP request.
+        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = %s;" % final_price
+        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix)
 
     # In case there is no product with the given price point, we need to create a new product
     if product_iap_reporting_id is None:
@@ -7621,7 +7621,7 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
-            q_args = "" if self.x_device_auth_mech == 'header_based' else "AND EES.not_show_exam_on_web IS NULL"
+            q_args = "" if self.isAndroidOrIos() else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
@@ -9172,7 +9172,7 @@ class GenericHandler(BaseHandler):
                         '''
                     db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
                 if db_val_zoom_force_update is not None:
-                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.10.1.html')
+                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
                 else:
                     return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.6.0.html')
 
@@ -9284,6 +9284,28 @@ class GenericHandler(BaseHandler):
                 error_msg = "%s\n%s\n\n" % (error_msg, utc_timestamp)
                 with open('multiple_video_quality_service_error.log', 'a', encoding="utf-8") as f:
                     f.write(error_msg)
+
+            elif sub_action == 'update_webm_to_mp4_video_data':
+                uploaded_file_id = self.get_argument('uploaded_file_id')
+                target_path_relative = self.get_argument('target_path_relative')
+                video_id = int(self.get_argument('video_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        if from_live_class is True:
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                                WHERE ID = $3;
+                                '''
+                        else: 
+                            q = '''
+                                UPDATE eg_video_courses_dropbox_videos
+                                SET dropbox_video_path = $1, dropbox_video_file_id = $2
+                                WHERE ID = $3;
+                                '''
+                        await connection.execute(q, target_path_relative, uploaded_file_id, video_id)
+                return self.write_api_response(1)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
@@ -9440,9 +9462,9 @@ class GenericHandler(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -9473,9 +9495,9 @@ class GenericHandler(BaseHandler):
                     SELECT SLC.meeting_scheduled_date::TEXT, ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)

@@ -67,6 +67,17 @@
                 debug_logs: 0
             });
             {% end %}
+            window.addEventListener("MOE_LIFECYCLE",function(e){
+                if (e.detail.name === "SDK_INITIALIZED") {
+                    // Due to some reason "Moengage.track_event" is not working properly and all the functionalities are getting broken which rely on its "Promise" to get resolved.
+                    // Therefore we are over-writing the functionality of "Moengage.track_event" as a temporary hacky solution while investigation is being done.
+                    Moengage.track_event = (event_name, attributes_ds) => {
+                        return new Promise(function(resolve, reject) {
+                            resolve();
+                        });
+                    };
+                }
+            });
         </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}" defer></script>
@@ -146,7 +157,7 @@
     <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
         {% if not r_data.get('hide_header_menu_and_popup')  %}
-        <div class="TS_mob_menu">
+        <div class="TS_mob_menu" id="mob_nav_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
             <div class="mob_app_Div">
                 <div class="mobAppDesp">
@@ -494,6 +505,12 @@
     <script>
         // This constant variable is used to check that current client is priviledged client or not.
         const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
+
+        // This constant variable is used to find out dynamic height of mobile nav menu.
+        const mob_nav_menu_offset_height = document.getElementById('mob_nav_menu').offsetHeight;
+
+        // This is used to set margin top dynamically according to nav menu height in the login page.
+        document.getElementById("login_main_content").style.marginTop = mob_nav_menu_offset_height + 11 + 'px';
     </script>
     {% if not r_data.get('hide_footer') %}
     <footer>

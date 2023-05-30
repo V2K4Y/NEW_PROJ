@@ -43,6 +43,9 @@
     -webkit-box-shadow: none!important;
     outline: -webkit-focus-ring-color auto 0px!important;
     }
+    #header_logo_img {
+        filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
+    }
 </style>
 {% end %}
 
@@ -265,6 +268,20 @@
     </div>
 </div>
 
+<!-- Video Player Modal -->
+<div class="modal fade" id="video_player_modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <!-- Adding w-100 allows to center the title of the modal -->
+                <h5 class="modal-title w-100"></h5>
+                <button type="button" class="close" data-dismiss="modal" onclick="triggerVideoPlayerModalClose()">&times;</button>
+            </div>
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal (Upload Video from Live Class Recordings) -->
 <div class="modal fade" id="modal_add_video_from_live_class_recordings" tabindex="-1">
     <div class="modal-dialog modal-lg modal-info">
@@ -323,9 +340,6 @@
     </div>
 </div>
 
-<div id="full_screen_video_player_container" style="display: none;">
-</div>
-
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-dismissible fade show" role="alert">
@@ -339,6 +353,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/packages/video_course_packages.js') }}"></script>

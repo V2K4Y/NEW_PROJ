@@ -6,10 +6,20 @@ var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 window.onload = init();
 
 function init() {
+    $('body').on('website_feature_loaded', function() {
+        let features_cookie = getCookie('website_features_status');
+        if(features_cookie != null) {
+            let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+            if ('currency_symbol' in features_cookie_data) {
+                CURRENCY_SYMBOL = features_cookie_data['currency_symbol'];
+            }
+        }
+    });
     getOfflinePaymentDetails();
 }
 
@@ -23,7 +33,7 @@ function getOfflinePaymentDetails(){
                 <tr>
                     <td class="align-middle">${index + 1}</td>
                     <td class="align-middle">${data[1]}</td>
-                    <td class="align-middle">${data[2]}</td>
+                    <td class="align-middle">${CURRENCY_SYMBOL}${data[2]}</td>
                     <td class="align-middle">
                         <div>${nonDevReadableDateTime(data[4])}</div>
                         <div class="small text-muted">${getTimeDifference(data[4])}</div>
@@ -78,6 +88,69 @@ function getFullDetails(payment_id, status) {
             var html = '';
             var json_data = response.result.data;
             var cod_data = JSON.parse(json_data[6]);
+            let address = "";
+            let package_detail = "";
+
+            if (cod_data != null) {
+                address = `
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <small class="text-info">COD Details</small><br>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Name:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.name}</b></label>
+                            <label class="col-md-2 col-form-label">Email:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.email}</b></label>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Mobile:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.phone}</b></label>
+                            <label class="col-md-2 col-form-label">Address:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.address}</b></label>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">City:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.city}</b></label>
+                            <label class="col-md-2 col-form-label">State:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.state}</b></label>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Pincode:</label>
+                            <label class="col-md-4 col-form-label"><b>${cod_data.pincode}</b></label>
+                        </div>
+                    </div>`;
+            }
+
+            if(json_data[8] == null){
+                package_detail = `
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <small class="text-info">Package Details</small><br>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Package Name:</label>
+                            <label class="col-md-4 col-form-label"><b>${json_data[3]}</b></label>
+                            <label class="col-md-2 col-form-label">Package Price:</label>
+                            <label class="col-md-4 col-form-label"><b>${CURRENCY_SYMBOL}${json_data[4]}</b></label>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Package Validity:</label>
+                            <label class="col-md-4 col-form-label"><b>${json_data[5]} Days</b></label>
+                            <label class="col-md-2 col-form-label">Coupon Code:</label>
+                            <label class="col-md-4 col-form-label"><b>${json_data[7] || '-'}</b></label>
+                        </div>
+                    </div>`;
+
+            } else {
+                package_detail = `
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <small class="text-info">Fee Details</small><br>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label">Fee Name:</label>
+                            <label class="col-md-4 col-form-label"><b>${json_data[8]}</b></label>
+                            <label class="col-md-2 col-form-label">Fee Price:</label>
+                            <label class="col-md-4 col-form-label"><b>${CURRENCY_SYMBOL}${json_data[4]}</b></label>
+                        </div>
+                    </div>`;
+            }
+
             html += `
                 <div class="row">
                     <div class="col-md-12">
@@ -96,46 +169,8 @@ function getFullDetails(payment_id, status) {
                                 <label class="col-md-10 col-form-label"><b>${json_data[2]}</b></label>
                             </div>
                         </div>
-                        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                            <small class="text-info">Package Details</small><br>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">Package Name:</label>
-                                <label class="col-md-4 col-form-label"><b>${json_data[3]}</b></label>
-                                <label class="col-md-2 col-form-label">Package Price:</label>
-                                <label class="col-md-4 col-form-label"><b>₹${json_data[4]}</b></label>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">Package Validity:</label>
-                                <label class="col-md-4 col-form-label"><b>${json_data[5]} Days</b></label>
-                                <label class="col-md-2 col-form-label">Coupon Code:</label>
-                                <label class="col-md-4 col-form-label"><b>${json_data[7] || '-'}</b></label>
-                            </div>
-                        </div>
-                        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                            <small class="text-info">COD Details</small><br>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">Name:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.name}</b></label>
-                                <label class="col-md-2 col-form-label">Email:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.email}</b></label>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">Mobile:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.phone}</b></label>
-                                <label class="col-md-2 col-form-label">Address:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.address}</b></label>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">City:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.city}</b></label>
-                                <label class="col-md-2 col-form-label">State:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.state}</b></label>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-2 col-form-label">Pincode:</label>
-                                <label class="col-md-4 col-form-label"><b>${cod_data.pincode}</b></label>
-                            </div>
-                        </div>
+                        ${package_detail}
+                        ${address}
                     </div>
                 </div>`;
             var footer_html = '';

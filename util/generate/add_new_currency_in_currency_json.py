@@ -21,23 +21,30 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    '''
+    Add currency in the following format.
+    Provide all the keys mentioned below as shown in the example below.
+    Also provide the current exchange rate for first time after that it will be updated everyday with the help of cron -> util\auto_update\autoUpdateCurrencyExchangeRates.py
+    Example :-
+    new_currency_json = {
+        "4" : {
+            "symbol" : "د.إ",
+            "code" : "AED",
+            "name" : "United Arab Emirates Dirham",
+            "exchange_rate" : 22.5
+        }
+    }
+    '''
+    new_currency_json = None
+    if not new_currency_json:
+        print("Please provide new currency to update")
+        return
 
     async with pool.acquire() as connection:
         q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
         db_result_supported_currency = await connection.fetchval(q, 'supported_currency_mapping')
         supported_currency_json = escape.json_decode(db_result_supported_currency)
-        supported_currency_json.update({
-            "4" : {
-                "symbol" : "د.إ",
-                "code" : "AED",
-                "name" : "United Arab Emirates Dirham"
-            },
-            "5" : {
-                "symbol" : "د.ك",
-                "code" : "KWD",
-                "name" : "Kuwaiti Dinar"
-            }
-        })
+        supported_currency_json.update(new_currency_json)
         
         async with connection.transaction():
             q = '''

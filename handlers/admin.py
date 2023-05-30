@@ -16,7 +16,7 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -1691,6 +1691,8 @@ class GenericHandler(BaseHandler):
                     l3s = await connection.fetch(q, l2_id, 1)
                 data = [[_['id'], _['section_name'], _['more_tests_coming']] for _ in l3s]
                 self.write_api_response(data)
+        elif action == 'force_update_app' and call_type == 'render':
+            self.render("admin/force_update_app.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1711,6 +1713,41 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, disabled_l3_ids)
             self.redirect(self.request.uri)
 
+        elif action == 'force_update_app':
+            form_data_json = escape.json_decode(self.get_body_argument('data'))
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch ID to check if the package already exists
+                q = '''
+                    SELECT ID
+                    FROM eg_android_app_packages
+                    WHERE package_name = $1;
+                    '''
+                app_package_id = await connection.fetchval(q, form_data_json['package_name'])
+
+                if not app_package_id:
+                    # Return error if the package doesn't exist
+                    return self.write_api_response('', False, 'Invalid Android Package Name')
+                
+                # Insert form data into 'eg_android_force_update_version_detail'
+                async with connection.transaction():
+                    # Update version details
+                    q = '''
+                        INSERT INTO eg_android_force_update_version_detail (version_code, version_name, version_feature)
+                        VALUES ($1, $2, $3)
+                        RETURNING ID;
+                        '''
+                    force_update_version_id = await connection.fetchval(q, form_data_json['version_code'], form_data_json['version_name'], escape.json_encode(form_data_json['version_feature']))
+
+                    # Update 'force_update_version_id' in 'eg_android_app_packages'
+                    q = '''
+                        UPDATE eg_android_app_packages 
+                        SET force_update_version_id = $1
+                        WHERE package_name = $2;
+                        '''
+                    await connection.execute(q, force_update_version_id, form_data_json['package_name'])
+                    
+            return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
 #################################################
 #################################################
@@ -2392,6 +2429,31 @@ class ajaxToggleFeature(BaseHandler):
                             # Removing paytm and razorpay at the time of enabling intenational currency.
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                            currency_exchange_rate = currency_detail['exchange_rate']
+                            q = '''
+                                UPDATE eg_%s_exam_package_wl_client
+                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                ''' % wc_id
+                            await connection.execute(q, currency_exchange_rate)
+                            q = '''
+                                UPDATE eg_video_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_live_class_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_ebook_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
                         elif feature_name == 'ft_stripe_enabled':
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)

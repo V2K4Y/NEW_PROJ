@@ -1092,11 +1092,16 @@ Currently listed configurations:
         ]
     
     • supported_currency_mapping
+        Run the script -> util\generate\add_new_currency_in_currency_json.py to add a new currency into this key.
+        To get all the supported currencies check the value inserted into this key.
+        Exchange rate will be updated by the cron script on daily basis -> util\auto_update\autoUpdateCurrencyExchangeRates.py
+        Before adding a new currency check whether the currency is supported by fixer.io to get its exchange rate, see full documentation here - https://fixer.io/documentation.
         Used to save the json of currency with their code:
         'currency_id' : {
             'name' : <string>,
             'code' : <string>,
             'symbol' : <string>
+            'exchange_rate' : <float>
         }
 
     • global_user_dynamic_cards
@@ -1127,15 +1132,20 @@ Currently listed configurations:
 
     • edugorilla_stripe_credentials
         The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
-        Values:
-            {
-                'stripe_secret_key': <string>,
-                'stripe_publishable_key': <string>
-            }
+        {
+            'stripe_secret_key': <string>,
+            'stripe_publishable_key': <string>
+        }
 
     • zoom_sdk_web_update_timestamp
         This meta key tracks the last time the Zoom SDK for web was updated. It is used as a reference point to determine compatibility with the Zoom SDK for Android. 
         By comparing the last update timestamp of the web SDK to the app update timestamp of the client, we can determine if the client's app version is up to date and compatible with the new web SDK version or not.
+
+    • fixer_api_key
+        The idea of this key is to store the api key of fixer.io which provides the daily exchange rates of currency.
+
+    • zoom_pool_usage_mail_push_threshold
+        Presence of this key marks the minimum threshold of available paid Zoom accounts in pool at or below which a mail is sent to the concerned individuals about the currently available Zoom paid accounts in the pool.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2831,23 +2841,26 @@ For capturing offline payments like COD, PayTM wallet
                     3 - Canceled
   • pay_type     : Type of offline payment like COD or PayTM wallet
   • full_address : Address of the buyer
+  • erpsf_id     : This column holds the ID of eg_school_fee table
 '''
 eg_offline_payment_session = '''
 CREATE TABLE eg_%s_offline_payment_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    package_id INTEGER NOT NULL,
+    package_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     status NUMERIC(1) NOT NULL,
     pay_type VARCHAR(5) NOT NULL,
     full_address TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    erpsf_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (erpsf_id) REFERENCES eg_school_fees(ID)
 );
 '''
 
@@ -3846,6 +3859,9 @@ CREATE TABLE eg_global_question_tag_mapping (
     FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
     UNIQUE (l5_id, sec_id, q_id, lang_id)
 );
+
+CREATE INDEX ON eg_global_question_tag_mapping(l5_id);
+CREATE INDEX ON eg_global_question_tag_mapping(que_topic_id);
 '''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
@@ -4785,7 +4801,10 @@ Columns:
     • user_id : Represents ID of user who perform any activity
     • event_code : Represent code of activity
         >> 1: For deleting tests.
+        >> 2: For importing packages from database.
+        >> 3: For unsubscribing packages.
     • event_id : Represents ID of perticular test or exam
+        >> In the case of bulk import event_id will be 0 if we import all exams.
     • event_meta : It is a dictionary that will store additional information related to the event.
     • date_created : The time at which the user perform any activity at the test
 '''
@@ -4993,22 +5012,26 @@ async def addMainTables(pool):
                 '1' : {
                     'name' : 'Indian Rupee',
                     'code' : 'INR',
-                    'symbol' : '₹'
+                    'symbol' : '₹',
+                    'exchange_rate' : 1
                 },
                 '2' : {
                     'name' : 'United States Dollar',
                     'code' : 'USD',
-                    'symbol' : '$'
+                    'symbol' : '$',
+                    'exchange_rate' : 82.78
                 },
                 '3' : {
                     'name' : 'European Euro',
                     'code' : 'EUR',
-                    'symbol' : '€'
+                    'symbol' : '€',
+                    'exchange_rate' : 89.35
                 },
                 '4' : {
                     'name' : 'United Arab Emirates Dirham',
                     'code' : 'AED',
-                    'symbol' : 'د.إ'
+                    'symbol' : 'د.إ',
+                    'exchange_rate' : 22.5
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"

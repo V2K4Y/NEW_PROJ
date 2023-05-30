@@ -6684,9 +6684,20 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
 
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     allowed_origin_wl_ids = [whitelabel_priviledge_client_id, eg_hosttable_prefix]
+    currency_exchange_rate = 1
 
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            currency_id = await connection.fetchval(q, eg_hosttable_prefix, 'ft_allow_international_currency')
+            if currency_id:
+                currency_detail = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+                currency_exchange_rate = currency_detail['exchange_rate']
+
             if start_level == -1:
                 # All subscription
                 q = '''
@@ -6712,7 +6723,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, pack_name, '__', orig_price, price, 0
+                        SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
                             SELECT ID
@@ -6720,7 +6731,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         )
                         AND level_applicable = ANY(array[0, 2, 3]) AND visibility=9;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.execute(q)
+                await connection.execute(q, currency_exchange_rate)
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
@@ -6911,15 +6922,15 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, pack_name, '__', orig_price, price, 0
+                        SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                         FROM eg_exam_packages
                         WHERE level_applicable = ANY(array[0, 2, 3])
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
-                        ) AND ID = ANY($1::int[]) AND visibility=9
+                        ) AND ID = ANY($2::int[]) AND visibility=9
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, packages_required_joint)
+                res = await connection.fetch(q, currency_exchange_rate, packages_required_joint)
                 if res:
                     print('>> Inherited following packages')
                     for r in res:
@@ -7028,6 +7039,14 @@ class ImportFromEduGorilla(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+                    event_id = data['check_stat'][1] if data['check_stat'][1] != None else 0            # In the case of importing all packages event id will be 0.
+                    data['event_type'] =  'Importing packages' 
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta)
+                        VALUES ($1, $2, $3, $4, $5)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 2, event_id, escape.json_encode(data))
             return self.write("1")
 
 
@@ -7253,6 +7272,12 @@ class ContentUnsubscribe(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+                    q = '''
+                        INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id)
+                        VALUES ($1, $2, $3, $4)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 3, data[1])
             await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             if parent_recursive_delete_happened:
                 # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
@@ -8848,16 +8873,17 @@ class PaymentOffline(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Fetch details using payment_id
                 q = '''
-                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code
+                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code, SF.fees_name
                     FROM eg_%s_offline_payment_session AS EOPS
                     INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                    LEFT JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                    LEFT JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
                     LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
+                    LEFT JOIN eg_school_fees AS SF ON SF.id = EOPS.erpsf_id
                     WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, payment_id)
-            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code'], res['fees_name']]
         self.write_api_response(data)
 
     @userAccessByRole
@@ -10676,22 +10702,30 @@ class LiveClasses(BaseHandler):
                     active_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_meeting_active IS TRUE AND is_account_paid IS TRUE;")
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, active_zoom_accounts, total_zoom_accounts)
-                    max_paid_zoom_pool_usage_limit_for_notification_in_percentage = 80
-                    paid_zoom_pool_usage_in_percentage = active_zoom_accounts / total_zoom_accounts * 100
+
+                    # Get the zoom_pool_usage_mail_push_threshold value from DB
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
+                        '''
+                    zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
+
                     '''
-                    Send a mail notification to below mentioned team members when paid pool usage reaches "max_paid_zoom_pool_usage_limit_for_notification_in_percentage".
-                    1         - Shashwat Vikram
-                    901       - Kshitij Srivastava
-                    4370791    - Shivam Singh
+                    Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
+                    1           - Shashwat Vikram
+                    901         - Kshitij Srivastava
+                    4370791     - Shivam Singh
                     '''
-                    if paid_zoom_pool_usage_in_percentage >= max_paid_zoom_pool_usage_limit_for_notification_in_percentage:
+                    available_zoom_accounts = total_zoom_accounts - active_zoom_accounts
+                    if available_zoom_accounts <= zoom_pool_usage_mail_push_threshold:
                         for team_member_id in [1, 901, 4370791]:
                             ds_userdetails = {
-                                'generic_mail_subject': "Alert: Zoom Pool Usage Reached %s%%" % paid_zoom_pool_usage_in_percentage,
-                                'generic_mail_body': "Paid pool usage has reached %s%%. Please do the needful." % paid_zoom_pool_usage_in_percentage,
-                                'user_id': team_member_id
+                            'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in Pool" % available_zoom_accounts,
+                            'generic_mail_body': "Only %s Paid Zoom Accounts Available in Pool. Please do the needful." % available_zoom_accounts,
+                            'user_id': team_member_id
                             }
-                            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+                            await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
                 'Content-Type': 'application/json',
@@ -11146,13 +11180,13 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_preview_url
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_preview_url, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -11180,6 +11214,16 @@ class LiveClasses(BaseHandler):
                     'container_format': video_container_format,
                     'temp_link': dropbox_temp_link
                 }
+
+                if db_row_dropbox_data['multi_quality_data'] is not None:
+                    # Get multi quality links for the video
+                    response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
+                    async with aiohttp.ClientSession() as session:
+                        for video_data in multi_quality_data:
+                            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                            if not dropbox_temp_link:
+                                return self.write_api_response('', False, 'Something Went Wrong')
+                            response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
@@ -11261,6 +11305,17 @@ class LiveClasses(BaseHandler):
                     return self.write_api_response('', False, "Invalid Schedule!")
                 if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
                    return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+
+                # Deny deletion of live class if recorded video from it is being used in video course
+                q = '''
+                    SELECT COUNT(1) 
+                    FROM eg_video_courses_dropbox_videos 
+                    WHERE linked_live_class_schedule_id = $1;
+                    '''
+                video_course_linked_with_live_class_schedule = await connection.fetchval(q, live_class_schedule_id)
+                if video_course_linked_with_live_class_schedule:
+                    return self.write_api_response('', False, "This class can't be deleted as the recording of this live class is being used in a video course.")
+
                 async with connection.transaction():
                     # Deleting reference of scheduled live class if exists in attendee table.
                     q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
@@ -11653,10 +11708,11 @@ class LiveClasses(BaseHandler):
                     '''
                 class_is_active = await connection.fetchval(q, live_class_schedule_id, course_id, minimum_allowed_scheduled_time_without_host)
                 if not class_is_active:
-                    return self.write_api_response("", False, "You are not allowed to update the status of class whiich is already ended or currently in progress")
+                    return self.write_api_response("", False, "You are not allowed to update the status of class which is already ended or currently in progress")
 
                 max_allowed_classes = 2    # Number classes allowed to mark free in per course.
-                if updated_live_class_status:
+                if self.eg_hosttable_prefix not in [2469] and updated_live_class_status:
+                    # Maximum free classes in single course limit removed as per request from client socialwelfare.teachpro.live (2469)
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_zoom_scheduled_live_classes
@@ -12566,13 +12622,13 @@ class VideoCoursePackages(BaseHandler):
             '''
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT dropbox_video_path, duration::FLOAT
+                        SELECT dropbox_video_path, duration::FLOAT, multi_quality_data
                         FROM eg_video_courses_dropbox_videos
                         WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
                     ) AS x2;
@@ -12599,6 +12655,16 @@ class VideoCoursePackages(BaseHandler):
                 'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
                 'temp_link': dropbox_temp_link
             }
+
+            if db_row_dropbox_data['multi_quality_data'] is not None:
+                # Get multi quality links for the video
+                response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
+                async with aiohttp.ClientSession() as session:
+                    for video_data in multi_quality_data:
+                        dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                        if not dropbox_temp_link:
+                            return self.write_api_response('', False, 'Something Went Wrong')
+                        response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':
@@ -12804,7 +12870,7 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_recorded_video_id, SLC.dropbox_video_thumbnail_path, SLC.dropbox_video_thumbnail_file_id, SLC.dropbox_video_thumbnail_preview_url
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_recorded_video_id, SLC.dropbox_video_thumbnail_path, SLC.dropbox_video_thumbnail_file_id, SLC.dropbox_video_thumbnail_preview_url, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
@@ -12815,11 +12881,11 @@ class VideoCoursePackages(BaseHandler):
 
                     video_duration = extractLiveClassVideoDurationFromFilePath(db_row_live_class_data['dropbox_recorded_video_path'])
                     q = '''
-                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id, multi_quality_data)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                         RETURNING ID;
                         '''
-                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id)
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id, db_row_live_class_data['multi_quality_data'])
             response_ds = {
                 "video_id": uploaded_video_id,
                 "video_duration": video_duration,
@@ -13775,6 +13841,61 @@ class ERP(BaseHandler):
                                 return self.write_api_response("", False, data["msg"])
                         except:
                             return self.write_api_response("", False, "Invalid response from ERP server")
+                        
+        elif action == 'erp_offline_payment':
+            product_id = int(self.get_body_argument('product_id'))
+            txnid = self.get_body_argument('txnid')
+            class_name = self.get_body_argument('class_name')
+            user_email = self.get_body_argument('user_email')
+            pay_type = "COD"
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, fees_name, orig_price FROM eg_school_fees WHERE wp_product_id = $1 AND origin_wl_id = $2;"
+                fee_detail = await connection.fetchrow(q, product_id, self.eg_hosttable_prefix)
+                if fee_detail is None:
+                    return self.write_api_response("", False, "Invalid Fee Structure")
+
+                q = "SELECT ID, user_name FROM eg_%s_users WHERE user_email = $1;"% self.eg_hosttable_prefix
+                user_detail = await connection.fetchrow(q, user_email)
+                if user_detail is None:
+                    return self.write_api_response("", False, "Invalid User")
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                currency_id = await connection.fetchval(q, "ft_allow_international_currency", self.eg_hosttable_prefix)
+                if currency_id is None:
+                    currency_symbol = "₹"
+                else:
+                    supported_currency = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+                    currency_symbol = supported_currency['symbol']
+                
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_%s_offline_payment_session(user_id, txnid, amount, pay_type, erpsf_id, status)
+                        VALUES($1, $2, $3, $4, $5, $6);
+                        '''% self.eg_hosttable_prefix
+                    await connection.execute(q, user_detail['id'], txnid, fee_detail['orig_price'], pay_type, fee_detail['id'], 2)
+                
+                body = '''
+                    Dear %s,<br><br>
+                    I hope this email finds you well. I am writing to inform you that your class %s payment for %s has been successfully processed. We are delighted to confirm that your transaction has been completed, and the payment has been recorded in our system.<br><br>
+                    The details of your payment are as follows:<br><br>
+                    Amount: <b>%s%s</b><br>
+                    Transaction ID: <b>%s</b><br><br>
+                    If you have any questions or require further assistance, please feel free to reach out to our support team. We are here to help you every step of the way.<br><br>
+                    Once again, thank you for your payment and for choosing %s. We are committed to your success and are dedicated to providing you with the best educational resources and support.<br><br>
+                    Best regards,<br>
+                    %s<br>
+                    <a href="tel:%s" target="_blank">%s</a>
+                    ''' % (user_detail['user_name'], class_name, fee_detail['fees_name'], currency_symbol, fee_detail['orig_price'], txnid, self.eg_hosttable_meta['name_brand'], self.eg_hosttable_meta['name_brand'], self.eg_hosttable_meta['contact_no'], self.eg_hosttable_meta['contact_no'])
+                    
+                ds_userdetails = {
+                    'generic_mail_subject': "Payment Confirmation for %s." % fee_detail['fees_name'],
+                    'generic_mail_body': body,
+                    'user_id': user_detail['id']
+                }
+                await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+                
+            return self.write_api_response(1)
 
 
 class ELibraryPackages(BaseHandler):

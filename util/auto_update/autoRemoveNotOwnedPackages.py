@@ -1396,6 +1396,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         
         },
+        # scoreka.com
+        1787 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # toppergenix.com
         1816 : {
             'allow_only_owned_packs': False,
@@ -1547,8 +1555,24 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # genicsnursing.com
+        2063 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # lawexammentor.com
         2142 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # edu4all.co.in
+        2145 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -1748,6 +1772,38 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # r1vst.com
+        2597 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # onlinetests.aspirationsinstitute.com
+        2674 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # mockeeda.in.net
+        2716 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # taiyaaree.com
+        2723 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        }
     }
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
@@ -1806,18 +1862,34 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     if resp:
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
                     if 0:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = $2;
+                            '''
+                        currency_id = await connection.fetchval(q, wlc['id'], 'ft_allow_international_currency')
+                        if currency_id:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1;
+                                '''
+                            supported_currency = await connection.fetchval(q, 'supported_currency_mapping')
+                            currency_exchange_rate = escape.json_decode(supported_currency)[currency_id]['exchange_rate']
+                        else:
+                            currency_exchange_rate = 1
                         # This should be run optionally when needed. Because many times packages are created much after we have onboarded the clients
                         q = '''
                             INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                                SELECT ID, pack_name, '__', orig_price, price, 0
+                                SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                                 FROM eg_exam_packages
                                 WHERE level_applicable = ANY(array[0, 2, 3])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_exam_package_wl_client
-                                ) AND ID = ANY($1::int[])
+                                ) AND ID = ANY($2::int[])
                             RETURNING ID;''' % (wlc['id'], wlc['id'])
-                        res = await connection.fetch(q, allowed_packages)
+                        res = await connection.fetch(q, currency_exchange_rate, allowed_packages)
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(res)))
                 else:
                     q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wlc['id']

@@ -1273,7 +1273,7 @@ function tabClientRevenueRelationship() {
                     table_html += `
                         <tr>
                             <th>${validity}</th>
-                            <th>${base_price}</th>
+                            <th>${base_price.toFixed(2)}</th>
                         </tr>
                         `;
                 });
