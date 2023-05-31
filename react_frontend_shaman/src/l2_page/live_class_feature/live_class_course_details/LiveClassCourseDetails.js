@@ -1,0 +1,344 @@
+import { Component, createRef } from 'react';
+import { BASE_URL, egAPICall, randString, getIframeEventHandler, overflow_multiline_text_style } from '../../../Constant';
+import { Modal } from 'react-bootstrap';
+import $ from 'jquery';
+import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
+import { Loader } from '../../../general_components/loader/Loader';
+import styles from './LiveClassCourseDetails.module.css';
+import LiveClassUnpurchasedCourseScreen from './unpurchased_courses/LiveClassUnpurchasedCourseScreen';
+import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchasedCourseScreen';
+import CartPage from '../../cart_page/cart_page';
+
+export default class LiveClassCourseDetails extends Component {
+    constructor(props) {
+        super(props);
+
+        this.state = {
+            show_modal_course_details_screen: false,
+            api_call_data_loading: false,
+            show_expand_collapse_arrow: false,
+            live_class_unpurchased_course_details: [],
+            live_class_purchased_course_details: null,
+            live_class_selected_course_data: [],
+            iframe_url_cart_page: null,
+            show_loader_video_player: false,
+            show_modal_video_player: false,
+            show_video_player_error_dialog: null,
+            video_player_url: null
+        };
+        this.description_collapsed_height = "3rem";
+        this.description_max_height = this.description_collapsed_height;
+        this.course_id = null;
+        this.ref_course_description = createRef();
+        this.ref_cart_page = createRef();
+        this.ref_iframe_video_player = createRef();
+        this.ref_modal_video_player = createRef();
+    }
+
+    postLoadCallback(course_data_not_cached = false) {
+        // When cousre data is not coming from cache, we need to reset the existing states of the component and do fresh calculations.
+        if (course_data_not_cached) {
+            this.description_max_height = $(this.ref_course_description.current).height();
+            this.setState({ show_expand_collapse_arrow: false });
+        }
+        // To set the height of description and show expand/collapse button accordingly
+        if (this.description_max_height > 48) {
+            $(this.ref_course_description.current).css("height", this.description_collapsed_height);
+            this.setState({
+                is_text_expanded: false,
+                show_expand_collapse_arrow: true
+            });
+        }
+        // When course data comes from cache, we don't do API call and hence no loader is shown, and hence no need to hide as well.
+        // Also its not clubbed with the logic of "course_data_not_cached" few lines above, becasue some DOM calculations needs to be performed before we hide the loader.
+        if (course_data_not_cached) {
+            this.setState({ api_call_data_loading: false });
+        }
+    }
+
+    load(course_data) {
+        this.setState({
+            show_modal_course_details_screen: true
+        }, async () => {
+            // Show the loader and set selected course data
+            this.setState({
+                api_call_data_loading: true,
+                live_class_selected_course_data: course_data
+            });
+            this.course_id = course_data[0];
+            if (course_data[10]) {
+                await this.updatePurchasedData();
+            } else {
+                await this.updateUnPurchasedData();
+            }
+        })
+    }
+
+    updateUnPurchasedData = async () => {
+        // API call for unpurchased course
+        let url = `/api/v2/cart/exam_package/0?lcco_id=${this.course_id}`;
+        let resp = await egAPICall(url, null, null);
+        this.setState({
+            live_class_unpurchased_course_details: resp.result.data.live_class_course_details
+        }, () => {
+            this.postLoadCallback(true);
+        });
+    }
+
+    updatePurchasedData = async () => {
+        // API call for the purchased course
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_scheduled_classes_in_course',
+                'course_id': this.course_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        this.setState({
+            live_class_purchased_course_details: resp.result.data
+        }, () => {
+            this.postLoadCallback(true);
+        });
+    }
+
+    expandCollapseDescriptionText() {
+        // To expand and collapse the description text and adding animation to it
+        this.setState({
+            is_text_expanded: !this.state.is_text_expanded
+        }, () => {
+            if (this.state.is_text_expanded) {
+                $(this.ref_course_description.current).animate({ height: this.description_max_height }, 500);
+            } else {
+                $(this.ref_course_description.current).animate({ height: this.description_collapsed_height }, 500);
+            }
+        });
+    }
+
+    getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password) => {
+        this.setState({ api_call_data_loading: true });
+        // API call for zoom sdk credentials
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_zoom_sdk_initialization_credentials'
+            },
+            method: 'POST'
+        };
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Sending event to Swift with zoom credentials
+        let msg_wv = {
+            'wv_action': 'join_zoom_meeting',
+            'wv_data': JSON.stringify({
+                "username": this.props.username,
+                "meeting_id": zoom_meeting_id,
+                "meeting_password": zoom_meeting_password,
+                "jwt_token": resp.result.data.jwt_token
+            })
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        this.setState({ api_call_data_loading: false });
+    }
+
+    buyCourse = () => {
+        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_id}` }, () => {
+            this.ref_cart_page.current.cartPageToggleModal();
+        });
+    }
+
+    buyCourseSuccessCallback = () => {
+        // We are doing the check, because when control comes to this page from a purchased course, then in that case this prop is not defined.
+        if (this.props.refreshCoursesScreen) {
+            this.props.refreshCoursesScreen();
+        }
+    }
+
+    playVideo = async (live_class_schedule_id = null, video_duration = null) => {
+        // Function which will get called to play demo or recorded video
+        // Change the screen orientation to landscape when clicked on video
+        let msg_wv = {
+            'wv_action': 'change_screen_orientation',
+            'wv_data': 'landscape'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        // To show the video player loader and modal
+        this.setState({
+            show_loader_video_player: true,
+            show_modal_video_player: true
+        });
+        let opt_req_parameters;
+        if (live_class_schedule_id !== null) {
+            // For recorded video
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_dropbox_recorded_video_play_url',
+                    'live_class_schedule_id': live_class_schedule_id
+                },
+                method: 'POST'
+            };
+        } else {
+            // For demo video
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_live_class_course_dropbox_demo_video_play_url',
+                    'course_id': this.course_id
+                },
+                method: 'POST'
+            };
+        }
+        // Get url of video
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Set video URL so that modal will show
+        this.setState({
+            video_player_url: resp.result.data
+        }, () => {
+            // Set iframe event listener
+            const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
+            getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, async (e) => {
+                if (e.data.if_action === 'close_video_player') {
+                    // Change the screen orientation back to portrait when video closed
+                    let msg_wv = {
+                        'wv_action': 'change_screen_orientation',
+                        'wv_data': 'portrait'
+                    }
+                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    this.setState({
+                        video_player_url: null,
+                        show_modal_video_player: false,
+                        show_loader_video_player: false
+                    });
+                } else if (e.data.if_action === 'video_playing') {
+                    // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                    // So delay of 2 seconds will hide the 'JS Player' behind loader
+                    setTimeout(() => {
+                        this.setState({
+                            show_loader_video_player: false
+                        });
+                    }, 2000)
+                } else if (e.data.if_action === 'webm_video_format') {
+                    // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
+                    if (video_duration === null) {
+                        this.setState({ 
+                            show_video_player_error_dialog: "Support for WebM demo video is coming soon."
+                        });
+                        return;
+                    }
+                    // Parameters for webm video conversion
+                    opt_req_parameters = {
+                        data: {
+                            'action': 'convert_webm_to_mp4',
+                            'video_id_or_linked_live_class_schedule_id': live_class_schedule_id,
+                            'from_live_class': 'True'
+                        },
+                        method: 'POST'
+                    };
+                    let url = '/api/v1/android/generic_handler';
+                    // API call to convert webm to mp4
+                    let resp = await egAPICall(url, null, null, opt_req_parameters);
+                    if (resp.status) {
+                        let conversion_waiting_time = Math.ceil(video_duration / 60) > 1 ? Math.ceil(video_duration / 60) + ' mins' : Math.ceil(video_duration / 60) + ' min';
+                        // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                        this.setState({ 
+                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
+                        });
+                    } else {
+                        this.setState({ show_video_player_error_dialog: resp.msg });
+                    }
+                }
+            });
+        });
+    }
+
+    render() {
+        return (
+            <>
+                <Modal show={this.state.show_modal_course_details_screen} fullscreen={true}>
+                    <Modal.Header style={{ padding: '0.8rem 0 0 0', flexDirection: 'column', alignItems: 'flex-start', border: '0' }}>
+                        {this.state.api_call_data_loading
+                            ? <Loader />
+                            : null
+                        }
+                        <div className='row' style={{ width: '100%', margin: '0px', alignItems: 'center' }}>
+                            <div className='col-1' style={{ paddingLeft: '0.5rem' }}>
+                                <MdArrowBackIosNew onClick={() => { this.setState({ show_modal_course_details_screen: false }); }} />
+                            </div>
+                            <div className={`col-2 ${styles.live_class_course_img_container}`}>
+                                <img className={styles.live_class_course_img} src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} alt='live_class_img'></img>
+                            </div>
+                            <div className='col-9' style={{ lineHeight: '1.2' }}>
+                                <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>
+                                {this.state.live_class_selected_course_data.length !== 0
+                                    ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
+                                    : null
+                                }
+                            </div>
+                        </div>
+                        {this.state.live_class_selected_course_data.length !== 0
+                            ? <div className='row' style={{ margin: '5px 0 0 5px' }}>
+                                <div style={{ padding: '0 10px' }}>
+                                    <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>Description: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
+                                    {this.state.show_expand_collapse_arrow
+                                        ? <div className='d-flex justify-content-center' onClick={() => { this.expandCollapseDescriptionText() }}>
+                                            {this.state.is_text_expanded ? <MdOutlineExpandLess /> : <MdOutlineExpandMore />}
+                                        </div>
+                                        : null
+                                    }
+                                </div>
+                            </div>
+                            : null
+                        }
+                    </Modal.Header>
+                    <Modal.Body>
+                        {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
+                            ? this.state.live_class_selected_course_data[10]
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
+                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
+                            : null
+                        }
+                    </Modal.Body>
+                    {!this.state.live_class_selected_course_data[10]
+                        ? <Modal.Footer style={{ padding: '0rem', border: '0px' }}>
+                            <div className={`row ${styles.unpurchased_course_footer}`}>
+                                <div className={`col-6 ${styles.course_price_section}`}>
+                                    <div style={{ margin: 'auto' }}>
+                                        <div style={{ paddingTop: this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6] ? '6px' : '0px' }}>
+                                            <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[5])}</span>
+                                            {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
+                                                ? <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
+                                                : null
+                                            }
+                                        </div>
+                                        {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
+                                            ? <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[6])}</del></div>
+                                            : null
+                                        }
+                                    </div>
+                                </div>
+                                <div className={`col-6 ${styles.buy_now_button_section}`} onClick={this.buyCourse} >BUY NOW</div>
+                            </div>
+                        </Modal.Footer>
+                        : null
+                    }
+                </Modal>
+                <Modal ref={this.ref_modal_video_player} show={this.state.show_modal_video_player} fullscreen={true}>
+                    <Modal.Body style={{ padding: "0" }}>
+                        {this.state.show_loader_video_player
+                            ? <Loader />
+                            : null
+                        }
+                        <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} allow="fullscreen" title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                    </Modal.Body>
+                </Modal>
+                <Modal show={this.state.show_video_player_error_dialog !== null} centered={true}>
+                    <Modal.Body style={{ textAlign: 'center' }}>{this.state.show_video_player_error_dialog}</Modal.Body>
+                    <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
+                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
+                    </Modal.Footer>
+                </Modal>
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
+            </>
+        )
+    }
+}

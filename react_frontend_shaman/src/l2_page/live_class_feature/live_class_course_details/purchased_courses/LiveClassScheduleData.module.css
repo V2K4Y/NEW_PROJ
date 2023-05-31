@@ -1,0 +1,48 @@
+.live_class_card {
+    border-radius: 8px !important;
+    border: 0px !important;
+    box-shadow: 1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.2);
+    margin: 12px 3px;
+    font-family: poppins;
+}
+
+.live_class_scheduled_date, .live_class_started {
+    background-color: rgb(184, 30, 30);
+    color: white;
+    font-weight: 800;
+    font-size: 0.8rem;
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.subject_name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    color: rgb(117, 113, 113); 
+}
+
+.lecture_name {
+    font-weight: 600;
+    max-width: 100%;
+}
+
+.teacher_name {
+    font-size: 0.8rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live_class_text {
+    width: 6px;
+    height: 6px;
+    border: 1px solid white;
+    border-radius: 100%;
+    background: white;
+    display: inline-block;
+    vertical-align: middle;
+}

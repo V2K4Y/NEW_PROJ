@@ -1,5 +1,4 @@
 import './Header.css';
-import { NavLink } from 'react-router-dom';
 
 function importAll(r) {
     let images = {};
@@ -7,15 +6,11 @@ function importAll(r) {
     return images
 }
 
+const path_name = window.location.pathname;
+
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 function Header(props) {
-    const color_onactive = {
-        color: '#EF4129'
-    };
-    const color_defined = {
-        color: '#8a8787'
-    };
     let openWhatsapp = () => {
         window.open("https://wa.me/+918303174768");
     }
@@ -26,7 +21,7 @@ function Header(props) {
                     <div className="col-7">
                         <img src={images[props.logo].default} width="50%" loading="lazy" height="auto" alt="logo" />
                     </div>
-                    <div className="col-5" onClick={openWhatsapp}>
+                    <div className="col-5" onClick={openWhatsapp} style={{ display: path_name !== '/ppc' ? 'block' : 'none' }}>
                         <div className="connect_2 row">
                             <div className="col-3">
                                 <img src={images['icons8-whatsapp.svg'].default} loading="lazy" width="85%" height="auto" alt="Connect" />
@@ -38,19 +33,9 @@ function Header(props) {
                         </div>
                     </div>
                 </div>
-                <div className="btn-group toggle_button">
+                <div className="btn-group toggle_button" style={{ display: path_name !== '/ppc' ? 'block' : 'none' }}>
                     <button className="btn btn-sm dropdown-toggle header_dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
                     <ul className="dropdown-menu">
-                        <li className="toggle_option" style={window.location.pathname === '/' ? { display: 'none' } : {}}>
-                            <NavLink to="/coaching" style={({ isActive }) =>
-                                isActive ? color_onactive : color_defined
-                            }>Institute</NavLink>
-                        </li>
-                        <li className="toggle_option" style={window.location.pathname === '/' ? { display: 'none' } : {}}>
-                            <NavLink to="/school" style={({ isActive }) =>
-                                isActive ? color_onactive : color_defined
-                            }>School</NavLink>
-                        </li>
                         <li className="toggle_option">
                             <a href='https://gibbon.edugorilla.com/blog' style={{ color: '#8a8787' }}>Blog</a>
                         </li>

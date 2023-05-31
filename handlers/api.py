@@ -19,18 +19,21 @@ import aiohttp, asyncio, asyncpg
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
+from urllib.parse import urlparse
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons)
 
-from .base import BaseHandler
+from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
+from handlers.services.notifications.main import Mail_Notification
 
 
-async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+
+async def L1Details(pool, eg_hosttable_prefix, L0_id, is_android_or_ios):
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
@@ -53,7 +56,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, x_device_auth_mech=False):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, is_android_or_ios=False):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     allowed_visiblity = [9]
@@ -63,7 +66,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -510,10 +513,8 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                         INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+                        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L4.parent_id
                         LEFT JOIN eg_l3_tags AS ELT ON ELT.ID = ELTNM.l3_tag_id
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
                         WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                         GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                         HAVING COUNT(distinct EGQTM.lang_id) = $3
@@ -565,7 +566,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
+        q_args = "" if self.isAndroidOrIos() else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
@@ -587,6 +588,17 @@ class EC_L0(BaseHandler):
             enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
 
             optional_q, optional_course_count_key, products = "", [], dict()
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT total_books.total_books_count, total_pi.total_pi_count
+                        FROM (SELECT COUNT(1) AS total_books_count FROM eg_book_details WHERE flipkart_pod_status = TRUE) AS total_books,
+                             (SELECT COUNT(1) AS total_pi_count FROM eg_personal_interview_packages WHERE active = TRUE) AS total_pi;
+                        '''
+                    db_result_pi_and_books_count = await connection.fetchrow(q)
+                    if db_result_pi_and_books_count['total_books_count'] > 0:
+                        products['total_books_count'] = db_result_pi_and_books_count['total_books_count']
+                    if db_result_pi_and_books_count['total_pi_count'] > 0:
+                        products['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
             if 'ft_allow_video_course' in enabled_features:
                 optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
                 optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
@@ -636,7 +648,7 @@ class EC_L0(BaseHandler):
             data['questions_attempted'] = (2*stats['total_users'] + 21*stats['total_users'])
         elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
             count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
-            data['users_month'] = count
+            data['users_month'] = count + stats['total_users']
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
@@ -653,7 +665,7 @@ class EC_L0(BaseHandler):
             })
 
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.x_device_auth_mech)
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -662,13 +674,13 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.x_device_auth_mech)
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.isAndroidOrIos())
         self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), x_device_auth_mech=self.x_device_auth_mech)
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), is_android_or_ios=self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -2782,7 +2794,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, x_device_auth_mech=self.x_device_auth_mech)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, is_android_or_ios=self.isAndroidOrIos())
         else:
             L2_details = []
 
@@ -2919,13 +2931,19 @@ class MyTestsProfileCard(BaseHandler):
         elif version == '2':
             phone_no = res[0]['user_phone']
         city_or_district_name = meta['district'] if meta.get('district') else meta['city']
+        profile_image_url = "/static/images/user_profile.png"
+        if meta.get('profile_pic'):
+            if ('http' in meta['profile_pic'] or 'www' in meta['profile_pic']) and urlparse(meta['profile_pic']).scheme:
+                profile_image_url = meta['profile_pic']
+            else:
+                profile_image_url = "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic'])
         DS = {
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
             'qualification' : meta['qualification'],
             'address'       : "%s, %s" % (city_or_district_name, meta['state']),
             'coi'           : [x['exam_name'] for x in coi],
-            "profile_image" : "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
+            "profile_image" : profile_image_url,
             'email'         : res[0]['user_email'],
             'phone_no'      : phone_no,
             'phone_verified': res[0]['phone_verified']
@@ -3440,12 +3458,10 @@ class UserProfileHandler(BaseHandler):
 
                 q = '''
                     SELECT COUNT(1)
-                    FROM eg_live_class_courses AS LCC
-                    INNER JOIN eg_whitelabel_client_features AS WCF ON WCF.client_id = LCC.origin_wl_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
-                    WHERE LCC.origin_wl_id = $1 AND PT.user_id = $2 AND WCF.meta_key = $3;
-                    ''' % self.eg_hosttable_prefix
-                live_class_course_purchased = bool(await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, 'ft_allow_live_classes'))
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                live_class_courses_enabled = bool(await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes'))
 
             city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
             # Make sure that the order of 'coi_exam_name_enriched' is same as that of 'coi_raw' because the sequence of 'coi_raw' is same as that of user's latest made selecttions and hence needs to be preserved.
@@ -3464,7 +3480,7 @@ class UserProfileHandler(BaseHandler):
                 'user_test_report_download_option': user_test_report_download_option,
                 'allow_user_to_update_phone_no' : allow_user_to_update_phone_no,
                 'alloted_coupon_data': alloted_coupon_data,
-                'live_class_course_purchased': live_class_course_purchased
+                'live_class_courses_enabled': live_class_courses_enabled
             }
             self.write_api_response(response_ds)
 
@@ -4656,6 +4672,10 @@ async def getPackageDetails(self, version, L3_id):
     # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
     # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
     if self.isMobile() == 'ios':
+        # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+            portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
         # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
         db_result_ts_packages = list(map(lambda row: dict(row), db_result_ts_packages))
         db_result_pi_packages = list(map(lambda row: dict(row), db_result_pi_packages))
@@ -4665,12 +4685,12 @@ async def getPackageDetails(self, version, L3_id):
         db_result_live_class_courses = list(map(lambda row: dict(row), db_result_live_class_courses))
         # Update as per the Apple's pricing slabs
         for row in db_result_ts_packages:
-            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'])
-            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'])
+            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'], portal_active_currency_code)
+            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'], portal_active_currency_code)
         for db_results_curr_product in [db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses]:
             for row in db_results_curr_product:
-                row['orig_price'] = getAppleTierClosestValue(row['orig_price'])
-                row['curr_price'] = getAppleTierClosestValue(row['curr_price'])
+                row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
 
     # Below is a quick fix to make sure that for a given client no packages are shown.
     # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
@@ -4947,18 +4967,22 @@ class PackageDetailsAjax(BaseHandler):
         # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
         ios_final_amount_delta = None
         if self.isMobile() == 'ios':
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
             final_amount = 0
             # Converting data into 'dict' type, as 'asyncpg.Record' is immutable and update as per the Apple's pricing slabs.
             # The logic to compare "ts_pack_id" with "[None, 0]" is kept to match with the convention done in this function some lines above.
             if ts_pack_id not in [None, 0]:
                 db_result_package_ts = dict(db_result_package_ts)
-                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'])
-                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'])
+                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'], portal_active_currency_code)
+                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'], portal_active_currency_code)
                 final_amount += db_result_package_ts['pack_curr_price']
             if version == '2':
                 if pi_pack_id:
                     db_result_package_pi = dict(db_result_package_pi)
-                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
+                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'], portal_active_currency_code)
                     final_amount += db_result_package_pi['curr_price']
                 # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
                 db_result_curr_available_product_arrays = []
@@ -4978,11 +5002,11 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_erpsf_details = dict(db_result_erpsf_details)
                     db_result_curr_available_product_arrays.append(db_result_erpsf_details)
                 for db_result_curr_product in db_result_curr_available_product_arrays:
-                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
-                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
+                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'], portal_active_currency_code)
+                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'], portal_active_currency_code)
                     final_amount += db_result_curr_product['curr_price']
             # Send extra value of apple roundoff
-            ios_final_amount_delta = getAppleTierClosestValue(final_amount) - final_amount
+            ios_final_amount_delta = getAppleTierClosestValue(final_amount, portal_active_currency_code) - final_amount
 
             # Disable all payment gateways for iOS as currently we are only allowing in-app purchase
             payment_gateway_status = {
@@ -5165,6 +5189,10 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+            portal_active_currency_code = await connection.fetchval(q, eg_hosttable_prefix)
+
             # Here we are including a check for coupon_type = 5 after above basic checks, So that if this is the case
             # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
             # In below code block we are calculating total cart value of the transaction for which this fuction has been called.
@@ -5175,19 +5203,19 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
                     if is_mobile == 'ios':
-                        ts_price = getAppleTierClosestValue(ts_price)
+                        ts_price = getAppleTierClosestValue(ts_price, portal_active_currency_code)
                     cart_value += ts_price
                 if book_id:
                     book_price_q = "SELECT curr_price::FLOAT FROM eg_book_details WHERE ID = $1;"
                     book_price = await connection.fetchval(book_price_q, book_id)
                     if is_mobile == 'ios':
-                        book_price = getAppleTierClosestValue(book_price)
+                        book_price = getAppleTierClosestValue(book_price, portal_active_currency_code)
                     cart_value += book_price
                 if pi_package_id:
                     pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
                     if is_mobile == 'ios':
-                        pi_price = getAppleTierClosestValue(pi_price)
+                        pi_price = getAppleTierClosestValue(pi_price, portal_active_currency_code)
                     cart_value += pi_price
 
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
@@ -5198,7 +5226,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
                     live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
                     if is_mobile == 'ios':
-                        live_class_course_price = getAppleTierClosestValue(live_class_course_price)
+                        live_class_course_price = getAppleTierClosestValue(live_class_course_price, portal_active_currency_code)
                     cart_value += live_class_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5210,7 +5238,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     video_course_price_q = "SELECT curr_price::FLOAT FROM eg_video_courses WHERE ID = $1;"
                     video_course_price = await connection.fetchval(video_course_price_q, vdco_id)
                     if is_mobile == 'ios':
-                        video_course_price = getAppleTierClosestValue(video_course_price)
+                        video_course_price = getAppleTierClosestValue(video_course_price, portal_active_currency_code)
                     cart_value += video_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5271,7 +5299,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
         # If its the iOS device then we would need to round-off further as per Apple's tier.
         # Hence this delta amount would need to be sent so that the user can be informed for the same in UI.
         final_amount = cart_value - DS['discount']
-        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount) - final_amount
+        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount, portal_active_currency_code) - final_amount
 
     return DS
 
@@ -5720,17 +5748,22 @@ class PaymentHandler(BaseHandler):
                         '''
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            if self.isMobile() == 'ios':
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
         # If the device is iOS, we need to change the package price to one of the available iOS price tiers
         if self.isMobile() == 'ios':
             # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
             # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
-            amount_ts_package = getAppleTierClosestValue(amount_ts_package)
-            amount_pi_package = getAppleTierClosestValue(amount_pi_package)
-            amount_book       = getAppleTierClosestValue(amount_book)
-            amount_vdco       = getAppleTierClosestValue(amount_vdco)
-            amount_ebco       = getAppleTierClosestValue(amount_ebco)
-            amount_lcco       = getAppleTierClosestValue(amount_lcco)
-            amount_erpsf      = getAppleTierClosestValue(amount_erpsf)
+            amount_ts_package = getAppleTierClosestValue(amount_ts_package, portal_active_currency_code)
+            amount_pi_package = getAppleTierClosestValue(amount_pi_package, portal_active_currency_code)
+            amount_book       = getAppleTierClosestValue(amount_book, portal_active_currency_code)
+            amount_vdco       = getAppleTierClosestValue(amount_vdco, portal_active_currency_code)
+            amount_ebco       = getAppleTierClosestValue(amount_ebco, portal_active_currency_code)
+            amount_lcco       = getAppleTierClosestValue(amount_lcco, portal_active_currency_code)
+            amount_erpsf      = getAppleTierClosestValue(amount_erpsf, portal_active_currency_code)
 
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco + amount_erpsf)
@@ -5740,7 +5773,7 @@ class PaymentHandler(BaseHandler):
         # Final amount also need Apple's price slab matching for iOS devices.
         # This case will be relevant when user choose multiple products in cart or when discount gets applied.
         if self.isMobile() == 'ios':
-            final_amount = getAppleTierClosestValue(final_amount)
+            final_amount = getAppleTierClosestValue(final_amount, portal_active_currency_code)
 
         # Update 'extra_order_data' with current pricing information of the packages when necessary
         if extra_order_data is not None:
@@ -5759,8 +5792,9 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['ebco'] = amount_ebco
             if lcco_id is not None:
                 extra_order_data['packages_price']['lcco'] = amount_lcco
-            if amount_erpsf is not None:
+            if erpsf_id is not None:
                 extra_order_data['packages_price']['erpsf'] = amount_erpsf
+                extra_order_data['packages_price']['erp_pack_name'] = db_result_school_fees['fees_name']
 
         ###########################################################################################################
         '''
@@ -5828,8 +5862,10 @@ class PaymentHandler(BaseHandler):
         ###########################################################################################################
 
         # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
-
+        brand_prefix = 'EG'
+        if self.eg_hosttable_meta['name_brand'] and self.eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+            brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
         gateway_txnid = None
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
@@ -6176,7 +6212,8 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # 2         - testseries.careerbreeder.com
     # 1732      - vrcommercesolution.com
     # 1952      - demo-site-052f8a.edugorilla.com
-    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
+    # 2470      - tatbeki.ccc-edu.org
+    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
         return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
@@ -6381,12 +6418,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
             jwt_token = jwt_token.decode('utf-8')
         return jwt_token
 
-    async def getPricePointIdUsingPrice(jwt_token, inapp_product_id, inapp_product_price):
+    async def getPricePointIdUsingPrice(jwt_token, country_code, inapp_product_id, inapp_product_price):
         price_point_id = None
         req_headers = {
             'Authorization': 'Bearer %s' % jwt_token
         }
-        url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&limit=200" % inapp_product_id
+        url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=%s&limit=200" % (inapp_product_id, country_code)
         async with aiohttp.ClientSession() as session:
             # There are many price points available for the created product and there wasn't any filter available in apple API based on price.
             # Hence we need to keep iterating on all pages until we find the correct price point.
@@ -6411,10 +6448,32 @@ async def appleInAppPrePayment(self, txnid, final_price):
                             break
         return price_point_id
 
+    '''
+    As per this mapping we decide whether current currency is supported in iOS app.
+    This mapping's key holds the id that is saved in key "ft_allow_international_currency", and its value holds the territory code that we send to Apple.
+    Whenever a new currency support needs to be added in iOS we update the mapping here and mentioned the currency price points inside the function "getAppleTierClosestValue".
+    '''
+    currency_code_country_mapping = {
+        '1': 'IND',
+        '2': 'USA'
+    }
+
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
-        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
-        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
+        # Check whether the portal's currency is supported by us in Apple.
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+        portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if portal_active_currency_code is None:
+            # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+            portal_active_currency_code = '1'
+        if portal_active_currency_code not in currency_code_country_mapping:
+            return None, 'International currency support is coming soon. Meanwhile please purchase through coupons.'
+
+        # In the below query we are using the "price" directly in string because some issue is happening during comparisin of values having decimal.
+        # E.g. If in DB there is a "price" saved as "6.09" it will not fetch a row when passed through "fetchval".
+        # Also not to worry about SQL Injecion attack, becase when "final_price" is passed to this function, its always internally calculated and not coming from HTTP request.
+        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = %s;" % final_price
+        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix)
 
     # In case there is no product with the given price point, we need to create a new product
     if product_iap_reporting_id is None:
@@ -6464,7 +6523,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                 async with session.post(url, headers=req_headers, json=payload) as _:
                     resp_inapp_data = (await _.json())['data']
                 # Get the price point id using the price
-                price_point_id = await getPricePointIdUsingPrice(jwt_token, resp_inapp_data['id'], final_price)
+                price_point_id = await getPricePointIdUsingPrice(jwt_token, currency_code_country_mapping[portal_active_currency_code], resp_inapp_data['id'], final_price)
                 if price_point_id is None:
                     return None, 'No price point id could be retrieved.'
                 # Update the price of the created product using the "price_point_id"
@@ -6473,6 +6532,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
                     "data": {
                         "type": "inAppPurchasePriceSchedules",
                         "relationships": {
+                            "baseTerritory": {
+                                "data": {
+                                    "id": currency_code_country_mapping[portal_active_currency_code],
+                                    "type": "territories"
+                                }
+                            },
                             "inAppPurchase": {
                                 "data": {
                                     "type": "inAppPurchases",
@@ -6483,7 +6548,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                                 "data": [
                                     {
                                         "type": "inAppPurchasePrices",
-                                        "id": str(final_price)
+                                        "id": "${price1}"
                                     }
                                 ]
                             }
@@ -6492,7 +6557,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                     "included": [
                         {
                             "type": "inAppPurchasePrices",
-                            "id": str(final_price),
+                            "id": "${price1}",
                             "relationships": {
                                 "inAppPurchasePricePoint": {
                                     "data": {
@@ -6881,7 +6946,8 @@ class PaypalPostPayment(BaseHandler):
                     # 2         - testseries.careerbreeder.com
                     # 1732      - vrcommercesolution.com
                     # 1952      - demo-site-052f8a.edugorilla.com
-                    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
+                    # 2470      - tatbeki.ccc-edu.org
+                    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
@@ -7557,7 +7623,7 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
-            q_args = "" if self.x_device_auth_mech == 'header_based' else "AND EES.not_show_exam_on_web IS NULL"
+            q_args = "" if self.isAndroidOrIos() else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
@@ -8684,7 +8750,8 @@ class GenericHandler(BaseHandler):
     '''
     async def get(self):
         action = self.get_argument('action', None)
-
+        sub_action = self.get_argument('sub_action', None)
+        
         if action == 'get_exam_menu_json_url':
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
@@ -8742,6 +8809,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_live_classes': False,
                 'ft_allow_live_class_recording': False,
                 'ft_allow_video_course': False,
+                'ft_duplicate_video_course': False,
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
                 'ft_exam_calendar': False,
@@ -8749,7 +8817,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram']
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -8777,8 +8845,17 @@ class GenericHandler(BaseHandler):
                         ft_ios_app_json_data = escape.json_decode(row['meta_value'])
                         if 'ios_main_app_url' in ft_ios_app_json_data:
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
+                    elif row['meta_key'] == 'url_telegram':
+                        response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
+                
+                if sub_action == 'get_allowed_urls':
+                    urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
+                    urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
+                    if self.access_level == 7:
+                        urls_list.remove("/wl_admin/customize_website/customize_web_pages")
+                    response_ds['allowed_urls'] = urls_list
                         
             return self.write_api_response(response_ds)
 
@@ -9086,7 +9163,20 @@ class GenericHandler(BaseHandler):
                 self.set_header("Cross-Origin-Resource-Policy", "*")
                 self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-                return self.render('wl_admin/zoom_live_session_iframe.html')
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
+                        INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
+                        INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
+                        WHERE EWC.ID = $1 AND EAVD.date_created >= (
+                            SELECT date_created FROM eg_general_configurations_data 
+                            WHERE meta_key = 'zoom_sdk_web_update_timestamp');
+                        '''
+                    db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if db_val_zoom_force_update is not None:
+                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
+                else:
+                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.6.0.html')
 
             elif sub_action == "zoom_close_page_iframe":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
@@ -9145,20 +9235,44 @@ class GenericHandler(BaseHandler):
                 video_qualities_ds = self.get_argument("video_qualities_ds")
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        if from_live_class is True:
+                        if from_live_class is True: # Update relevant tables depending on the value of the variable 'from_live_class'
                             q = '''
                                 UPDATE eg_zoom_scheduled_live_classes
                                 SET multi_quality_data = $1
-                                WHERE ID = $2;
+                                WHERE ID = $2
+                                RETURNING lecture_name, scheduler_user_id;
                                 '''
-                            await connection.execute(q, video_qualities_ds, video_id)
                         else: 
                             q = '''
                                 UPDATE eg_video_courses_dropbox_videos
                                 SET multi_quality_data = $1
-                                WHERE ID = $2;
+                                WHERE ID = $2
+                                RETURNING video_name, user_id;
                                 '''
-                            await connection.execute(q, video_qualities_ds, video_id)
+                        db_result_data = await connection.fetchrow(q, video_qualities_ds, video_id)
+                        video_course_or_live_class_name, user_id = (db_result_data['lecture_name'], db_result_data['scheduler_user_id']) if from_live_class is True else (db_result_data['video_name'], db_result_data['user_id'])
+
+                    # Get Email of the user to whom the email notification is to be sent
+                    q = '''
+                        SELECT user_name
+                        FROM eg_%s_users
+                        WHERE ID = $1;
+                        ''' % self.eg_hosttable_prefix
+                    target_user_name = await connection.fetchval(q, user_id)
+                # Send conversion completion notification via mail to the end user
+                email_body = '''
+                    Dear %s,<br/><br/>
+                    This is to inform you that your %s named %s has been successfully converted to multiple resolutions for easy streaming by users.<br/><br/>
+                    Thank you for your continued support of EduGorilla.<br/><br/>
+                    Sincerely,<br/>
+                    The EduGorilla Team
+                ''' % (target_user_name, 'Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name)
+                email = {
+                        'user_id': user_id,
+                        'generic_mail_subject': "Conversion of %s named %s to Multiple Resolutions is complete." % ('Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name),
+                        'generic_mail_body': email_body
+                    }
+                await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
@@ -9196,6 +9310,28 @@ class GenericHandler(BaseHandler):
                 error_msg = "%s\n%s\n\n" % (error_msg, utc_timestamp)
                 with open('multiple_video_quality_service_error.log', 'a', encoding="utf-8") as f:
                     f.write(error_msg)
+
+            elif sub_action == 'update_webm_to_mp4_video_data':
+                uploaded_file_id = self.get_argument('uploaded_file_id')
+                target_path_relative = self.get_argument('target_path_relative')
+                video_id = int(self.get_argument('video_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        if from_live_class is True:
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                                WHERE ID = $3;
+                                '''
+                        else: 
+                            q = '''
+                                UPDATE eg_video_courses_dropbox_videos
+                                SET dropbox_video_path = $1, dropbox_video_file_id = $2
+                                WHERE ID = $3;
+                                '''
+                        await connection.execute(q, target_path_relative, uploaded_file_id, video_id)
+                return self.write_api_response(1)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
@@ -9352,9 +9488,9 @@ class GenericHandler(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -9385,9 +9521,9 @@ class GenericHandler(BaseHandler):
                     SELECT SLC.meeting_scheduled_date::TEXT, ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)

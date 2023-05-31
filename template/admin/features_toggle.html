@@ -78,11 +78,13 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
                 <th>Allow Video Course</th>
+                <th>Duplicate Video Course</th>
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
                 <th>Enable Multi-Resolution Conversion</th>
-                <!--<th>Enable International Currency</th>-->
+                <th>Enable International Currency</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
+                <th>Enable Bulk Signup</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -108,6 +110,8 @@ function getWCtable(page_id=1, text=null) {
                             <label for="pg_no_razorpay">Razorpay</label>
                             <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
                             <label for="pg_no_paytm">PayTM</label>
+                            <input type="checkbox" id="ft_stripe_enabled" name="ft_stripe_enabled" onchange="submitForm(this, true, true)" ${'ft_stripe_enabled' in dt[10] ? 'checked':''}>
+                            <label for="ft_stripe_enabled">Stripe</label>
                         </td>
                         <td><input type="checkbox" name="ft_allow_customize_extra_pages" onclick="submitForm(this, true, true)" ${'ft_allow_customize_extra_pages' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_online_tests" onclick="submitForm(this, true, true)" ${'ft_allow_online_tests' in dt[10] ? 'checked':''}></td>
@@ -125,11 +129,13 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
-                        <!--<td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>-->
+                        <td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
+                        <td><input type="checkbox" name="ft_allow_bulk_signup" onclick="submitForm(this, true, true);" ${'ft_allow_bulk_signup' in dt[10] ? 'checked':''}></td>
                     </tr>`;
             });
             html = `
@@ -183,19 +189,25 @@ function pagination(current, last) {
     return paginationData;
 }
 
-function submitAllowedLiveClassesCount(obj){
+function submitAllowedLiveClassesCount(obj) {
     let live_classes_count = 0;
-    if (obj.checked){
-        live_classes_count = prompt("Enter the parallel live classes count: ");
+    if (obj.checked) {
+        live_classes_count = prompt("Enter the parallel live classes count:");
         // Checking if anyone press the cancel button of prompt box.
         if (live_classes_count === null) {
             obj.checked = false;
             return;
         }
+        live_classes_count = parseInt(live_classes_count.trim());
     }
-    if (!isNaN(live_classes_count) && live_classes_count !== '') {
-        obj.value = live_classes_count;
-        submitForm(obj, true, true);
+    if (!isNaN(live_classes_count)) {
+        if (live_classes_count <= 2) {
+            obj.value = live_classes_count;
+            submitForm(obj, true, true);
+        } else {
+            alert("To enable more than two parallel live classes, please contact the tech team!");
+            submitAllowedLiveClassesCount(obj);
+        }
     } else {
         alert("Enter numbers only!");
         submitAllowedLiveClassesCount(obj);
@@ -204,12 +216,16 @@ function submitAllowedLiveClassesCount(obj){
 
 function submitAllowInternationalCurrency(checkbox_object) {
     if (checkbox_object.checked) {
-        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED\n5 : KWD');
+        if(!confirm('All existing payment gateways except stripe/paypal will be disabled.')) {
+            $(obj).prop("checked", !$(obj).prop("checked"));
+            return;
+        }
+        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED');
         if (currency_code === null) {
             checkbox_object.checked = false;
             return;
         }
-        if (!['2', '3', '4', '5'].includes(currency_code)) {
+        if (!['2', '3', '4'].includes(currency_code)) {
             // Check for valid country code
             alert('Please Enter a Valid Currency Code');
             submitAllowInternationalCurrency(checkbox_object);
@@ -219,17 +235,38 @@ function submitAllowInternationalCurrency(checkbox_object) {
             submitForm(checkbox_object, true, true);
         }
     } else {
-        alert("Enable International Currency Can't be Disabled");
+        alert("Enabled international currency can't be disabled");
         checkbox_object.checked = true;
     }
 }
 
-function submitForm(obj, new_feature=false, allow_opposite=false) {
-    if(confirm("Confirm ?")) {
+function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='confirm ?') {
+    let feature = $(obj).attr('name');
+    if (feature === 'ft_duplicate_video_course') {
+        confirm_msg = "It takes 24 hours to duplicate the videos on the client's portal.";
+    }
+    if(confirm(confirm_msg)) {
         let wc_id = $(obj).parent().parent().find('td:eq(0)').html();
-        let feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
+        if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return
+            }
+        }
+        if (feature === 'pg_no_paytm' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway except Razorpay will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return;
+            }
+        }
+        if (feature === 'pg_no_razorpay' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway except Paytm will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return;
+            }
+        }
         if (new_feature) {
             if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_international_currency') {
                 data.feature_value = `${obj.value}`;
@@ -248,6 +285,9 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
                 $(obj).prop("checked", !$(obj).prop("checked"));
             } else {
                 // Request success
+                if (feature === 'ft_allow_video_course' && $(obj).parent().next().find('input')[0].checked) {
+                    $(obj).parent().next().find('input')[0].checked = false;
+                }
                 alert("Successfully Updated ");
             }
         }).fail(function() {
@@ -260,7 +300,11 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
     }
 }
 
-function submitVideoCourseCode(obj) {
+function submitVideoCourseCode(obj) { 
+    let confirm_msg = "";
+    if($(obj).parent().next().find('input')[0].checked) {
+        confirm_msg = "Confirm ? If you disable 'Allow Video Course' then 'Duplicate Video Course' will automatically disable";
+    }
     let video_course_code = 0;
     if (obj.checked) {
         video_course_code = prompt("Please enter \n1: Gibbon for coaching \n2: Gibbon For School");
@@ -277,7 +321,7 @@ function submitVideoCourseCode(obj) {
             obj.checked = false;
         }
     }  else {
-        submitForm(obj, true, true);
+        submitForm(obj, true, true,  confirm_msg);
     } 
 }
 

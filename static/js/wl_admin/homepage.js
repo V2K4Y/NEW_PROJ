@@ -71,6 +71,7 @@ function updateHomepageElements(days) {
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
         directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
+        consumedCouponProgressBarData();                                                  // Progress Bar
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
         $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
         $('#total_earnings').html(`${currency_symbol} ${resp_data.total_earnings.toLocaleString("en-IN")}`);      // Single-card
@@ -1460,4 +1461,30 @@ function updateLastUpdateDate(card_id, last_update_date) {
     last_updated_date = convertToTimestamp(last_update_date);
     let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
     $(`#${card_id} .data_last_fetch`).html(message);
+}
+
+function consumedCouponProgressBarData() {
+    let url = "/wl_admin/coupons/status?action=get_coupon_status_data";
+    let total_consumed_coupons = 0;
+    let total_issued_coupons = 0;
+    $.get(url, function(resp) {
+        let data = resp.result.data.testseries_coupon;
+        if (data.length) {
+            $.each(data, function(_, row) {
+                total_issued_coupons += row[2];
+                total_consumed_coupons +=  row[2] - row[3];  
+            });
+        }
+        let consumed_coupons_percentage = Math.round((total_consumed_coupons/total_issued_coupons)*100);
+        $('#coupon_status_bar').css('width',`${consumed_coupons_percentage}%`);
+        $('#coupon_status_percentage').html(`${consumed_coupons_percentage}%`);
+        $('#consumed_coupons_count').html(`${total_consumed_coupons} coupons out of ${total_issued_coupons}`);
+        if (consumed_coupons_percentage >= 90) {
+            $('#consumed_coupons_progress_bar .card-body .canvasWrapper').append(`<div class="text-center mt-3" id="coupon_purchase_button">
+                                                                                       <a href="/wl_admin/coupons/status" class="btn btn-sm btn-primary">
+                                                                                          <i class="fa fa-dot-circle-o"></i> <span>Purchase Coupons</span>
+                                                                                       </a>
+                                                                                  </div>`);
+        }
+    });
 }

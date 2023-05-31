@@ -23,12 +23,18 @@ export default class VideoCoursesScreen extends Component {
         this.l2_id = null; this.video_course_id = null;
     }
 
-    async load(l2_id, video_course_ids_array) {
-        // If data is already available for the L2, then API call can be avoided
-        if (this.l2_id === l2_id && this.state.video_courses_data.length > 0) { return; }
+    async load(l2_id, video_course_ids_array, tabSwitchPostReady) {
+        /* 
+        1. We have kept the name of argument "tabSwitchPostReady" like that, instead of "callback" because its exclusively getting used for callback, after tab switching.
+           Same convention has also been followed for other functions defined in L2Page.js like "updateTestTabIframeUrl" or "apiCallForQuizAndTests".
+        2. Also if data is already available for the L2, then this function avoids doing API call.
+        */
+       if (this.l2_id === l2_id && this.state.video_courses_data.length > 0) { 
+            tabSwitchPostReady();
+            return;
+        }
         // Show loader
         this.l2_id = l2_id;
-        this.setState({ api_call_data_loading: true });
         // Get data of video courses and update state "video_courses_data"
         let opt_req_parameters = {
             data: {
@@ -40,21 +46,27 @@ export default class VideoCoursesScreen extends Component {
         let url = '/api/v1/android/generic_handler';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         this.setState({
-            video_courses_data: resp.result.data,
-            api_call_data_loading: false
+            video_courses_data: resp.result.data
+        }, () => {
+            tabSwitchPostReady();
         });
     }
 
-    updateVideoCourseDataInState = async () => {
+    updateVideoCourseDataInState = (callback) => {
         // Get data of video courses
         let url = `/api/v2/cart/exam_package/0?vdco_id=${this.video_course_id}`;
-        let resp = await egAPICall(url, null, null);
-        this.setState({
-            video_course_api_response: resp.result.data
-        });
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({
+                    video_course_api_response: resp.result.data
+                }, () => {
+                    if (callback !== null) { callback(); }
+                });
+            }
+        }, this);
     }
 
-    toggleNextModal = async (video_course_id) => {
+    toggleNextModal = (video_course_id) => {
         // Close the modal and return if "show_next_modal" was called when modal was already open
         if (this.state.show_next_modal) {
             this.setState({
@@ -71,9 +83,10 @@ export default class VideoCoursesScreen extends Component {
         }
         this.video_course_id = video_course_id;
         this.setState({ api_call_data_loading: true });
-        await this.updateVideoCourseDataInState();
-        this.setState({
-            show_next_modal: true
+        this.updateVideoCourseDataInState(() => {
+            this.setState({
+                show_next_modal: true
+            });
         });
     }
 

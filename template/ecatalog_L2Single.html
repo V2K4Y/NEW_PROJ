@@ -108,7 +108,8 @@
 			</div>
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-					<button class="btn btn-primary center-block test_series_signup_btn ng-binding" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind="clientWithCourse  ? vernacularStaticTextContent['start_free_courses'] : vernacularStaticTextContent['start_free_test']">Start free test</button>				</div>
+					<button class="btn btn-primary center-block test_series_signup_btn ng-binding" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind="vernacularStaticTextContent[start_test_button_key]">Start free test</button>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -397,7 +398,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;" ng-class="selectedTsPack.id === 0 ? 'unselected-text' : ''" class="ng-binding" >-{{!currency_symbol}}{{!selectedTsPack.pack[1]-selectedTsPack.pack[0]}}</span>
+														<span style="color: #57bd69;" ng-class="selectedTsPack.id === 0 ? 'unselected-text' : ''" class="ng-binding" >-{{!currency_symbol}}{{!(selectedTsPack.pack[1]-selectedTsPack.pack[0]).toFixed(2)}}</span>
 													</div>		
 												</div>
 											</div>
@@ -498,7 +499,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;"  ng-class="selectedBookPack.id === 0 ? 'unselected-text' : ''" class="ng-binding">- {{!currency_symbol}}{{!selectedBookPack.pack[4]-selectedBookPack.pack[2]}}</span>
+														<span style="color: #57bd69;"  ng-class="selectedBookPack.id === 0 ? 'unselected-text' : ''" class="ng-binding">- {{!currency_symbol}}{{!(selectedBookPack.pack[4]-selectedBookPack.pack[2]).toFixed(2)}}</span>
 													</div>
 												</div>
 											</div>
@@ -538,7 +539,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;"  ng-class="selectedPiPack.id === 0 ? 'unselected-text' : ''" class="ng-binding">- {{!currency_symbol}}{{!selectedPiPack.pack[3]-selectedPiPack.pack[2]}}</span>
+														<span style="color: #57bd69;"  ng-class="selectedPiPack.id === 0 ? 'unselected-text' : ''" class="ng-binding">- {{!currency_symbol}}{{!(selectedPiPack.pack[3]-selectedPiPack.pack[2]).toFixed(2)}}</span>
 													</div>
 												</div>
 											</div>
@@ -570,7 +571,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedVideoCoursePack.pack[4]-selectedVideoCoursePack.pack[5]}}</span>
+														<span style="color: #57bd69;" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!(selectedVideoCoursePack.pack[4]-selectedVideoCoursePack.pack[5]).toFixed(2)}}</span>
 													</div>
 												</div>
 											</div>
@@ -603,7 +604,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedLiveCoursePack.pack[5]-selectedLiveCoursePack.pack[6]}}</span>
+														<span style="color: #57bd69;" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!(selectedLiveCoursePack.pack[5]-selectedLiveCoursePack.pack[6]).toFixed(2)}}</span>
 													</div>
 												</div>
 											</div>
@@ -637,7 +638,7 @@
 														</div>
 													</div>
 													<div class="saving-container">
-														<span style="color: #57bd69;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedebookCoursePack.pack[4]-selectedebookCoursePack.pack[5]}}</span>
+														<span style="color: #57bd69;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!(selectedebookCoursePack.pack[4]-selectedebookCoursePack.pack[5]).toFixed(2)}}</span>
 													</div>
 												</div>
 											</div>
@@ -657,7 +658,7 @@
 													<div style="display: flex; font-weight: 900; border-bottom: 2px dashed darkgrey; margin: 3% 0 3% 0; padding-bottom: 3%;">
 														<h5 style="width: 39.5%; text-align: left; font-size: 1.2rem;">Sub Total</h5>
 														<h5 style="width: 29%; text-align: left; font-size: 1.2rem;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6] || '0'}}</h5>
-														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-{{!currency_symbol}}{{!selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedPiPack.pack[3] - selectedPiPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6] || '0'}}</h5>
+														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-{{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedPiPack.pack[3] - selectedPiPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]).toFixed(2) || '0'}}</h5>
 													</div>
 													<div style="display: flex; font-size: 1.5rem; font-weight: 700; margin: 0 0 1% 0;">
 														<h5 style="width: 39.5%; text-align: left;font-size: 1.6rem; font-weight: 900;">TOTAL AMOUNT</h5>

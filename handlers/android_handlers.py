@@ -1,7 +1,7 @@
-import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
+import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib, sys
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -316,6 +316,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'live_classes_allotted': True,    # TODO: To be removed once all the client's android app gets force updates.
             'ft_allow_video_course': False,
             'ft_allow_e_library': None,
+            'ft_exam_calendar': False,
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
             'video_course_ids': [],
@@ -380,7 +381,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -598,7 +599,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
@@ -606,6 +607,17 @@ class GenericHandler(BaseHandler):
                     WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
+
+                q = '''
+                    SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
+                    INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
+                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
+                    WHERE EWC.ID = $1 AND EAVD.date_created >= (
+                        SELECT date_created FROM eg_general_configurations_data 
+                        WHERE meta_key = 'zoom_sdk_web_update_timestamp');
+                    '''
+                db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
+
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -627,23 +639,39 @@ class GenericHandler(BaseHandler):
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
-                            ts = int(round(time.time() * 1000)) - 30000
-                            msg = api_key + str(meeting_id) + str(ts) + str(role)
-                            message = base64.b64encode(bytes(msg, 'utf-8'))
-                            secret = bytes(api_secret, 'utf-8')
-                            hash = hmac.new(secret, message, hashlib.sha256)
-                            hash =  base64.b64encode(hash.digest())
-                            hash = hash.decode("utf-8")
-                            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                            signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                            signature = signature.decode("utf-8")
-                            return signature.rstrip("=")
+                            if db_val_zoom_force_update is not None:
+                                payload = {
+                                    'sdkKey': api_key,
+                                    'appKey': api_key,
+                                    'mn': meeting_id,
+                                    'role': role,
+                                    "iat": round(datetime.utcnow().timestamp()),
+                                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                                }
+                                return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
+                            else:
+                                ts = int(round(time.time() * 1000)) - 30000
+                                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                                message = base64.b64encode(bytes(msg, 'utf-8'))
+                                secret = bytes(api_secret, 'utf-8')
+                                hash = hmac.new(secret, message, hashlib.sha256)
+                                hash =  base64.b64encode(hash.digest())
+                                hash = hash.decode("utf-8")
+                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                                signature = signature.decode("utf-8")
+                                return signature.rstrip("=")
 
                         role = "0"                      # 0 stands for "Participiant"
-                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
+                        if db_val_zoom_force_update is not None:
+                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
+                        else:
+                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
 
                         url_info = {
                             'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
+                            'zoom_sdk_client_id': db_result_data['zoom_sdk_client_id'],
+                            'zoom_sdk_client_secret': db_result_data['zoom_sdk_client_secret'],
                             'signature': signature,
                             'zoom_meeting_id': db_result_data['zoom_meeting_id'],
                             'user_name': self.current_user_name,
@@ -755,6 +783,12 @@ class GenericHandler(BaseHandler):
                     dropbox_videos_ds['multi_temp_links_ds'] = []
                     multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
                     for video_data in multi_quality_data:
+                        # 480p was not working for live class recorded videos on mobile devices
+                        if video_data[0] == 480:
+                            continue
+                        # 540p video will be the source for the player when 480p is selected by the user
+                        if video_data[0] == 540:
+                            video_data[0] = 480
                         dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not dropbox_temp_link:
                             return self.write_api_response('', False, 'Something Went Wrong')
@@ -818,6 +852,12 @@ class GenericHandler(BaseHandler):
                 dropbox_videos_ds['multi_temp_links_ds'] = []
                 multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
                 for video_data in multi_quality_data:
+                    # 480p was not working for live class recorded videos on mobile devices
+                    if video_data[0] == 480:
+                        continue
+                    # 540p video will be the source for the player when 480p is selected by the user
+                    if video_data[0] == 540:
+                        video_data[0] = 480
                     dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                     if not dropbox_temp_link:
                         return self.write_api_response('', False, 'Something Went Wrong')
@@ -1032,6 +1072,20 @@ class GenericHandler(BaseHandler):
                     ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                 db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
 
+                if self.isMobile() == 'ios':
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                    portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            if self.isMobile() == 'ios':
+                # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                db_result_live_class_course_details = list(map(lambda row: dict(row), db_result_live_class_course_details))
+                for row in db_result_live_class_course_details:
+                    row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                    row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
+
             if version == "1":
                 upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
             else:
@@ -1135,6 +1189,62 @@ class GenericHandler(BaseHandler):
                 if client_fqdn is None:
                     return self.write_api_response("", False, "Invalid client id")
                 return self.write_api_response(client_fqdn)
+
+        elif action == 'convert_webm_to_mp4':
+            # Converting webm to mp4 as iOS is incapable of playing webm
+            video_id_or_linked_live_class_schedule_id = int(self.get_body_argument('video_id_or_linked_live_class_schedule_id'))
+            from_live_class = self.get_body_argument('from_live_class', False) == 'True'
+
+            async with self.settings['pool'].acquire() as connection:
+                if from_live_class is True:
+                    q = '''
+                        SELECT dropbox_recorded_video_path, dropbox_recorded_video_id
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    db_result_dropbox_video_path_and_id = await connection.fetchrow(q, video_id_or_linked_live_class_schedule_id)
+                    if not db_result_dropbox_video_path_and_id:
+                        return self.write_api_response('', False, 'Invalid Live Class ID')
+                    dropbox_recorded_video_path, dropbox_recorded_video_id = db_result_dropbox_video_path_and_id['dropbox_recorded_video_path'], db_result_dropbox_video_path_and_id['dropbox_recorded_video_id']
+                else: 
+                    q = '''
+                        SELECT dropbox_video_path, dropbox_video_file_id
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE ID = $1;
+                        '''
+                    db_result_dropbox_video_path_and_id = await connection.fetchrow(q, video_id_or_linked_live_class_schedule_id)
+                    if not db_result_dropbox_video_path_and_id:
+                        return self.write_api_response('', False, 'Invalid Video ID')
+                    dropbox_recorded_video_path, dropbox_recorded_video_id = db_result_dropbox_video_path_and_id['dropbox_video_path'], db_result_dropbox_video_path_and_id['dropbox_video_file_id']
+
+            if (os.path.splitext(dropbox_recorded_video_path)[1]).lower() == '.mp4':
+                return self.write_api_response('', False, 'Video file already has mp4 extension')
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = ANY($1::TEXT[]);
+                    '''
+                db_row_dropbox_data = await connection.fetch(q, ['dropbox_live_class_video_upload_access_token', 'multi_video_quality_helper_service_config'])
+            dropbox_data_dict = {_['meta_key']:_['meta_value'] for _ in db_row_dropbox_data}
+
+            multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+            async with aiohttp.ClientSession() as session:
+                url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
+                payload = {
+                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'video_id': video_id_or_linked_live_class_schedule_id,
+                    'access_key': multi_video_config['access_key'],
+                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                    'dropbox_video_file_id': dropbox_recorded_video_id,
+                    'dropbox_video_path': dropbox_recorded_video_path,
+                    'from_live_class': from_live_class
+                }
+                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                    payload['is_stg'] = True
+                await session.post(url, data=payload)
+            return self.write_api_response(1)
 
         else:
             # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.

@@ -119,7 +119,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
-	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
+	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	var current_subdata_id = 0;
@@ -161,6 +161,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.active_packages = '';
 	$scope.articles_data = [];
 	$scope.host_name = window.location.host;
+	$scope.start_test_button_key = null;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -169,7 +170,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		test_and_quizes: 0
 	};
 	$scope.l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
     observer.observe();
 
@@ -332,6 +332,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.toggle_div($scope.sub_data.name);
 				}
 				if($scope.all_test.L3.length > 0) {
+					if ($scope.all_test.L3[0].package_bought) {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_course' : 'start_test';
+					} else {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_free_courses' : 'start_free_test';
+					}
 					$scope.show_pk();
 					var temp = [];
 					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
@@ -411,6 +416,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load_packages = function (arg) {
 		$scope.noPackMsg = "";
 		$scope.ajaxLoadingPk = true;
+		$scope.package_loader_animation = true;
 		let url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
@@ -836,8 +842,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						down_keys[0].style.display = 'flex';
 					}
 					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
+					$scope.package_loader_animation = false;
 				}, 1000);
 			} else {
+				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
 			}
 			// Hiding iPhone loader after the page is loaded using post message
@@ -1307,7 +1315,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
 		$http.get(json_file_path).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
-			$scope.free_test_button_text = $scope.vernacularStaticTextContent['start_free_test'];
 		},
 		function Error(response) {
 			if (response.status == 404) {

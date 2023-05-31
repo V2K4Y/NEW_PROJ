@@ -47,7 +47,12 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             $('body').trigger('website_feature_loaded');
         });
     }
-
+    // Show this error if user try to access the unauthorized page and being auto redirected to the page for which access is given
+    if (window.location.href.split('=')[1] === 'auto_redirect') {
+        generateAlert(false, 'You are being redirected to this page because you do not have access to the requested page.\nPlease reload the page to see the authorized options.')
+        document.cookie = "website_features_status=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        window.history.replaceState('', '', window.location.href.split('?')[0]);        // Update the URL
+    }
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
     const features_cookie_name = "website_features_status";
     const features_cookie_validity = 600;
@@ -55,11 +60,18 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     if(features_cookie_value != null) {
         let website_features_status = JSON.parse(features_cookie_value);
         updateVisibilility(website_features_status);
+        if (localStorage.getItem('allowed_urls')) {
+            showHideSidebarTabs(localStorage.getItem('allowed_urls'));
+        }
     } else {
-        let url = "/api/v1/generic_handler?action=get_website_features_status";
+        let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_allowed_urls";
         $.get(url, function(resp) {
             if(resp.status) {
                 website_features_status = resp.result.data;
+                let allowed_urls = website_features_status.allowed_urls;
+                allowed_urls.push('/logout');
+                localStorage.setItem('allowed_urls', allowed_urls);
+                delete website_features_status['allowed_urls'];
                 updateVisibilility(website_features_status);
                 setCookie(features_cookie_name, JSON.stringify(website_features_status), features_cookie_validity);
             } else {
@@ -67,8 +79,29 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             }
         }).fail(function() {
             console.log("Server side error");
+        }).done(function() {
+            showHideSidebarTabs(localStorage.getItem('allowed_urls'));
         });
     }
+}
+
+function showHideSidebarTabs(urls_list) {
+    $('.nav-item').hide();
+    $('.nav-item a').each(function() {
+       let element_url = $(this).attr('href').split('?')[0];
+       if(urls_list.split(',').includes(element_url)) {
+            let parent_element = $(this).parent();
+            parent_element.parent().parent().parent().parent().show();
+            parent_element.parent().parent().show();
+            parent_element.show();
+       }
+    });
+}
+
+function logout(event) {
+    event.preventDefault();
+    document.cookie = "website_features_status=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.location.href="/logout";
 }
 
 function getCookie(cookie_name) {
@@ -85,6 +118,13 @@ function getCookie(cookie_name) {
     }
     // Return null if not found
     return null;
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success').removeClass('alert-danger');
+    $('.egAlertTop div').addClass(status ? 'alert-success' : 'alert-danger');
+    $('.egAlertTop div strong').html(msg);
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 function getCurrencySymbol() {

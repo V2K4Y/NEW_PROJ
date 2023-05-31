@@ -61,6 +61,7 @@
         $scope.kavala_app = location.host === 'kavala.app';
         $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
+        $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
         $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com',  'purpleframes.net'].includes(location.host);
         // Get url parameters
@@ -487,6 +488,16 @@
                                     let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
                                     $scope.product_data.push(["nobs_icon-7", total_e_book_courses, title]);
+                                }
+                                if ('total_pi_count' in data.products) {
+                                    let total_pi_count = convertToNumberSystem(data.products.total_pi_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][8] ? 'Mock Interviews' : $scope.vernacularStaticTextContent['analytics_data_text'][8];
+                                    $scope.product_data.push(["nobs_icon-8", total_pi_count, title]);
+                                }
+                                if ('total_books_count' in data.products) {
+                                    let total_books_count = convertToNumberSystem(data.products.total_books_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][9] ? 'Books' : $scope.vernacularStaticTextContent['analytics_data_text'][9];
+                                    $scope.product_data.push(["nobs_icon-9", total_books_count, title]);
                                 }
                                 $scope.current_product = $scope.product_data[$scope.product_index];
                                 if ($scope.product_data.length > 1) {

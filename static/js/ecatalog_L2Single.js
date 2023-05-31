@@ -154,6 +154,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.show_article_individually = false;
 	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
+	$scope.start_test_button_key = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
@@ -290,6 +291,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.updateCord(1);
 				}
 				if($scope.all_test.L3.length > 0) {
+					if ($scope.all_test.L3[0].package_bought) {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_course' : 'start_test';
+					} else {
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_free_courses' : 'start_free_test';
+					}
 					$scope.show_pk();
 					let temp = [];
 					for (let i = 0; i < $scope.sub_data.L4.length; i++) {

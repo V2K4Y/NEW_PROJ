@@ -76,6 +76,7 @@
         $scope.toLoad = true; 
         $scope.disallowReattempt = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.other_user_email = '';
         // $scope.upcomingTestsStruct = [[]];
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
@@ -307,6 +308,10 @@
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
                     }
+                    if (window.location.href.includes('email') && window.location.href.split('=')[1] !== $scope.userData.email) {
+                        $scope.other_user_email = window.location.href.split('=')[1];
+                        $('#login_modal').modal('show');
+                    }
                     $scope.getCitiesStates();
                     // $scope.getCitiesStates();
                 }
@@ -413,7 +418,8 @@
                 for (let i=0; i<package_data.length; i++) {
                     let ts_data = {},
                         book_data = {},
-                        mi_data = {};
+                        mi_data = {},
+                        erp_data = {};
                     if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
@@ -471,13 +477,23 @@
                             };
                         }
                     }
+                    if ('erpsf' in packages_price && packages_price.erpsf) {
+                        let purchase_date = calculatePackageExpiryNremainingTime(package_data[i].purchased_date);
+                        erp_data = {
+                            'pack_name': packages_price.erp_pack_name || "School Fee",
+                            'price': package_data[i].price,
+                            'txnid': package_data[i].txnid,
+                            'purchased_date': purchase_date
+                        };
+                    }
                     $scope.purchasedPackages.push({
                         'ts': ts_data,
                         'book': book_data,
                         'mi': mi_data,
                         'ts_pack_id': package_data[i].ts_pack_id,
                         'book_id': package_data[i].book_id,
-                        'mi_id': package_data[i].mi_id
+                        'mi_id': package_data[i].mi_id,
+                        'erp_data': erp_data
                     });
                 }
                 

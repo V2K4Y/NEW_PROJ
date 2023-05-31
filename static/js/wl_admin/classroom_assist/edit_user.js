@@ -2,40 +2,69 @@
 
 let XHR = null;
 let SEARCH_TEXT = null;
-
-function studentSearch(text) {
-    if(text.length >= 3) {
-        fillSearchTable(text);
-    }
+let CURRENT_USER_ACCESS_LEVEL = null;
+let USER_OLD_VALUE = {};
+let VALUE_UPDATE_STATE = {
+    'user_email': 0,
+    'user_phone': 0,
+    'access_level': 0
 }
 
-function fillSearchTable(text) {
-    SEARCH_TEXT = text;
+function searchOnEnterKey(event) {
+   event.keyCode === 13 ? fillSearchTable() : '';
+}
+
+function checkDataState(element) {
+    let current_data = {
+        'user_email': USER_OLD_VALUE['current_email'],
+        'user_phone': USER_OLD_VALUE['current_phone'],
+        'access_level': USER_OLD_VALUE['current_access_role']
+    };
+    VALUE_UPDATE_STATE[`${$(element).attr('id')}`] = current_data[`${$(element).attr('id')}`] !== $(element).val() ?  1 : 0;
+    $('#updateEmailPhone').prop('disabled', Object.values(VALUE_UPDATE_STATE).includes(1) ? false : true);
+}
+
+function fillSearchTable() {
+    let email_or_phone_no = $('#search_txt').val();
+    SEARCH_TEXT = email_or_phone_no;
     if (XHR) {
         //kill the previous request
         XHR.abort();
     }
     $('#student_suggestions').html("<b>Loading......</b>").fadeIn();
-    let url = `/wl_admin/classroom_assist/edit_user?action=student_ajax_search&search_text=${text}`;
+    let url = `/wl_admin/classroom_assist/edit_user?action=student_ajax_search&search_text=${email_or_phone_no}`;
     XHR = $.getJSON(url, function(resp) {
         let html = "";
+        // Object to map access levels of users to respective Roles 
+        let roles = {
+            10: 'Live Class Instructor',
+            9: 'User',
+            7: 'Teacher',
+            4: 'Admin'
+        };
         if(resp.result.data.length > 0) {
+            CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
             $.each(resp.result.data, function(idx, student) {
                 html += `
                     <tr>
-                        <td >${(student[1])}</td>
-                        <td>${(student[2])}</td>
-                        <td >${(student[3]==null ? 'N/A':student[3])}</td>
-                        <td ><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
+                        <td class="text-center">${(student[1])}</td>
+                        <td class="text-center">${(student[2])}</td>
+                        <td class="text-center">${(student[3]==null ? 'N/A':student[3])}</td>
+                        <td class="text-center">${roles[student[4]] == undefined ? '-' : roles[student[4]]}</td>
+                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
             });
             html = `
                 <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
                     <thead>
-                        <th>Name</th>
-                        <th>Email-id</th>
-                        <th>Phone No.</th>
-                        <th>Action</th>
+                        <th class="text-center">Name</th>
+                        <th class="text-center">Email-id</th>
+                        <th class="text-center">Phone No.</th>
+                        <th class="text-center">Role  
+                        <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-3">
+                        <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
+                        </a></th>
+                        <th class="text-center">Action</th>
                     </thead>
                     <tbody >${html}</tbody>
                 </table>`;
@@ -44,42 +73,69 @@ function fillSearchTable(text) {
             html = '<b>No user Found</b>';
         }
         $('#student_suggestions').html(html).fadeIn();
+        $('[data-toggle="tooltip"]').tooltip();
     });
 
 }
 
-function fillDetails(user_id, user_name, user_email, user_phone){
+function fillDetails(user_id, user_name, user_email, user_phone, access_level){
+    USER_OLD_VALUE = {
+        'current_email' : user_email,
+        'current_phone' : user_phone,
+        'current_access_role': access_level
+    }
     user_phone = user_phone == null ? '' : user_phone;
     let html = `
         <form class="col-md-12">
-            <table class="table table-bordered table-responsive-sm animated fadeIn">
+            <table class="table table-bordered table-responsive-sm animated fadeIn user_detail">
                 <tr>
-                    <td class="align-middle" style="text-align: center;"><b>Name</b></td>
-                    <td class=><input class="form-control" type="text" value="${user_name}" readonly></td>
+                    <th><span style="margin-left:40%">Name</span></th>
+                    <td><input class="form-control" type="text" value="${user_name}" readonly></td>
                 </tr>
                 <tr>
-                    <td class="align-middle" style="text-align: center;"><b>Email</b></td>
-                    <td><input class="form-control"  type="text" id="user_email" value="${user_email}" required></td>
+                    <th><span style="margin-left:40%">Email</b></th>
+                    <td><input class="form-control"  type="text" id="user_email" value="${user_email}" onkeyup='checkDataState(this)' required></td>
                 </tr>
                 <tr>
-                    <td class="align-middle" style="text-align: center;"><b>Phone</b></td>
-                    <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" required></td>
+                    <th><span style="margin-left:40%">Phone</b></th>
+                    <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" onkeyup='checkDataState(this)' required></td>
+                </tr>
+                <tr class="d-none">
+                    <th>
+                        <span style="margin-left:40%"> Role
+                            <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
+                            <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
+                            </a>
+                        </span>
+                    </th>
+                    <td>
+                        <select class="form-control"  type="text" id="access_level" value="${access_level}" onchange='checkDataState(this)'>
+                            <option value="4">Admin</option>
+                            <option value="7">Teacher</option>
+                            <option value="10">Live Class Instructor</option>
+                            <option value="9">User ( Signed up user without any access )</option>
+                            <option value="" selected="true" disabled style="display:none;"> </option>
+                        </select>
+                    </td>
                 </tr>
                 <tr>
-                    <td class="align-middle" style="text-align: center;"><b>Password</b></td>
+                    <th><span style="margin-left:40%">Password</th></td>
                     <td class="align-middle"><button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button></td>
                 </tr>
             </table>
             <div class="text-center pt-1">
-                <button type="button" class="btn btn-sm btn-primary mr-4" id="updateEmailPhone" onclick="submitAction('${user_id}')"><i class="fa fa-dot-circle-o"></i>&nbsp;Submit</button>
+                <button type="button" class="btn btn-sm btn-primary mr-4" id="updateEmailPhone" onclick="submitAction('${user_id}')" disabled><i class="fa fa-dot-circle-o"></i>&nbsp;Submit</button>
                 <button type="button" class="btn btn-sm btn-warning" onclick="backAction()"><i class="fa fa-arrow-left"></i>&nbsp;Back</button>
                 <input type="submit" hidden>
             </div>
         </form>
     `;
+    $('#documentation_link').remove();
     $('#search_table, #student_suggestions').hide();
     $('#user_details').show();
     $('#details').html(html).fadeIn();
+    $(`#access_level option[value=${access_level}]`).prop('selected', true);
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 function submitAction(user_id) {
@@ -91,20 +147,25 @@ function submitAction(user_id) {
     let url = '/wl_admin/classroom_assist/edit_user?action=update_email_phone';
     let user_email = $("#user_email").val();
     let user_phone = $("#user_phone").val();
+    let access_level = $("#access_level").val();
     $("#updateEmailPhone").prop('disabled', true);
     let data = {
         'user_id': user_id,
         'user_email': user_email,
-        'user_phone': user_phone
+        'user_phone': user_phone,
+        'access_level': access_level
     };
     $.post(url, data, function(response) {
         if (response.status) {
+            USER_OLD_VALUE['current_email'] = user_email;
+            USER_OLD_VALUE['current_phone'] = user_phone;
+            USER_OLD_VALUE['current_access_role']   = access_level;
+            $('#updateEmailPhone').prop('disabled', true);
             generateAlert(response.status, "Success!");
         }
         else {
             generateAlert(false, response.msg);
         }
-        $("#updateEmailPhone").prop('disabled', false);
     });
 }
 
@@ -134,7 +195,6 @@ function backAction() {
     $('#search_table').fadeIn();
     fillSearchTable(SEARCH_TEXT);
 }
-
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success').removeClass('alert-danger');

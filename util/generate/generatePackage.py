@@ -14,7 +14,7 @@ from os import getenv
 from os.path import dirname, join, exists, basename
 import asyncpg, asyncio, json
 from collections import OrderedDict
-
+from tornado.web import escape
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
@@ -316,18 +316,34 @@ async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, pack
         else:
             raise Exception("Inavlid level provided")
 
+        q = '''
+            SELECT meta_value
+            FROM eg_whitelabel_client_features
+            WHERE client_id = $1 AND meta_key = $2;
+            '''
+        currency_id = await connection.fetchval(q, wlc['id'], 'ft_allow_international_currency')
+        if currency_id:
+            q = '''
+                SELECT meta_value
+                FROM eg_general_configurations_data
+                WHERE meta_key = $1;
+                '''
+            supported_currency = await connection.fetchval(q, 'supported_currency_mapping')
+            currency_exchange_rate = escape.json_decode(supported_currency)[currency_id]['exchange_rate']
+        else:
+            currency_exchange_rate = 1
         # Insert references into WL clients table from above chosen packages if, they don't exist already
         q = '''
             INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                SELECT ID, pack_name, '__', orig_price, price, 0
+                SELECT ID, pack_name, '__', orig_price/$1, price/$1, 0
                 FROM eg_exam_packages
                 WHERE level_applicable = ANY(array[0, 2, 3])
                 AND ID NOT IN (
                     SELECT ID
                     FROM eg_%s_exam_package_wl_client
-                ) AND ID = ANY($1::int[]) AND visibility=9
+                ) AND ID = ANY($2::int[]) AND visibility=9
             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-        res = await connection.fetch(q, packages_created)
+        res = await connection.fetch(q, currency_exchange_rate, packages_created)
         if res:
             await updatePackInfo(connection, eg_hosttable_prefix)
             print('>> Inherited following packages')

@@ -9,7 +9,7 @@ from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -212,13 +212,13 @@ class Clients(GlobalUser_BaseHandler):
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
                 # Get payment gateway info
-                payment_gateways = ['ft_stripe_enabled', 'pg_no_razorpay']
+                clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_payment_credentials = await connection.fetch(q, payment_gateways, client_id)
+                db_result_payment_credentials = await connection.fetch(q, clients_feature_keys, client_id)
                 payment_method = {
                     'razorpay': True, 
                     'stripe': False
@@ -228,6 +228,8 @@ class Clients(GlobalUser_BaseHandler):
                         payment_method['stripe'] = True
                     if row['meta_key'] == 'pg_no_razorpay':
                         payment_method['razorpay'] = False
+                    if row['meta_key'] == 'ft_allow_international_currency':
+                        payment_method['currency'] = (await getCurrencyDetailsByCurrencyId(connection, row['meta_value']))['symbol']
                 # Get assigned sales representative details
                 q = '''
                     SELECT GU.ID
@@ -541,6 +543,15 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                currency_id = await connection.fetchval(q, int(client_id), 'ft_allow_international_currency')
+                additional_query = ''
+                if currency_id and currency_id != 1:
+                    additional_query = 'WHERE PT.amount_received_in_inr IS NOT NULL'
+                q = '''
                     SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, EBD.book_title as book_title, L2.exam_name as pi_package_name, PT.extra_order_data
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
@@ -551,8 +562,9 @@ class Clients(GlobalUser_BaseHandler):
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
                     LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
                     LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    %s
                     ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
-                    ''' % (client_id, client_id)
+                    ''' % (client_id, client_id, additional_query)
                 db_result_array = await connection.fetch(q, max_rows_per_page, offset)
             page_count = math.ceil(db_result_array[0]['total_row_count']/max_rows_per_page) if db_result_array else 0
             paged_results = [
@@ -708,6 +720,15 @@ class Clients(GlobalUser_BaseHandler):
             # This variable is for base price modal
             ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100 if json_data.get('ask_percentage_for_base_price') else 1
 
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                currency_id = await connection.fetchval(q, 'ft_allow_international_currency', origin_wl_id)
+                if currency_id:
+                    ask_percentage_for_base_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
             '''
             We are supporting 2 types of model
                 1. Base Price
