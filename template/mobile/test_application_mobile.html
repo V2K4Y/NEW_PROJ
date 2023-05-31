@@ -348,7 +348,7 @@
                             <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu" style="width: 95vw;">
-						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="load_questions(sec_count + $index)" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
+						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
                                 <a style="white-space: normal;">
                                     <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id" class="fa fa-lock"></i>
                                     <span ng-bind="sec['sec_name'][viewLangInt]"></span>

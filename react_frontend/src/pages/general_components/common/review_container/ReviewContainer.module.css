@@ -1,0 +1,44 @@
+.desktop_review_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4%;
+    margin-top: 4%;
+}
+
+.desktop_book_demo_review {
+    width:100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 3%;
+}
+.ppc_desktop_book_demo_review {
+    text-align: center;
+}
+
+.review_container_mob {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4%;
+    margin-top: 4%;
+}
+
+.homepage_review_mob {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2%;
+    padding-bottom: 7%;
+}
+
+.review_txt {
+    font-weight: 700;
+    font-size: 3.5vw;
+    text-align: center;
+    margin-left: 2px
+}

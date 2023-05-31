@@ -476,6 +476,15 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_testupacademy">
 											<input type="text" name="coaching_code" ng-model="$parent.coaching_code" class="form-control" placeholder="Enter Coaching Code" required/>
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="date" name="dob" ng-model="$parent.dob" value="{{!dob}}" autocomplete="dob" class="form-control" placeholder="DOB*" required>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="text" class="form-control" name="qualification" ng-model="$parent.qualification" placeholder="Enter Qualification*" />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_cellularacademy">
+											<input type="text" class="form-control" name="location" ng-model="$parent.location" placeholder="Enter Location*" />
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
 											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
 										</div>

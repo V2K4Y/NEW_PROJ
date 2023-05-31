@@ -56,7 +56,8 @@
 			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
 			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com",
 			"enabled_testupacademy": $scope.hostName === "testupacademy.com",
-			"enabled_jeeneetcareerkick": $scope.hostName === "jeeneetcareerkick.in"
+			"enabled_jeeneetcareerkick": $scope.hostName === "jeeneetcareerkick.in",
+			"enabled_cellularacademy": $scope.hostName === "cellularacademy.com"
 		}	
 		$('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -505,6 +506,14 @@
 			if ($scope.client_configurations.enabled_jeeneetcareerkick) {
 				custom_fields_data = {
 					class_name: ($scope.class_name === 'Other') ? $scope.custom_class_name : $scope.class_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_cellularacademy) {
+				custom_fields_data = {
+					dob: $scope.dob.toISOString().split('T')[0],
+					qualification: $scope.qualification,
+					location: $scope.location
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}

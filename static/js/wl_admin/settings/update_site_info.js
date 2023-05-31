@@ -408,6 +408,11 @@ function sendSMSServiceProviderAndTemplateInfo(e){
     let formdata = new FormData();
     formdata.append("otp_verification_status", $('#enable_disable_otp_verification').is(":checked") ? '2' : '1')
     let agent_code = $("#sms_service_dropdown").val();
+    if ($('#enable_disable_otp_verification').is(":checked") && agent_code === "Select SMS Service") {
+        generateAlert(false, "Please configure SMS delivery service.");
+        $('#enable_disable_otp_verification').prop('checked', false);
+        return;
+    }
     let html_id_selected_serivce = null;
     if (agent_code == 0) {
         html_id_selected_serivce = "SMS_service_fast2sms";

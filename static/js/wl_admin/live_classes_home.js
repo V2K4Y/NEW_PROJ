@@ -6,16 +6,11 @@ const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
 const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
-let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let CURRENCY_SYMBOL = '₹';
-
-// Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
-// Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
-const ALLOW_COURSE_SHARE_URLS = location.host === 'thevyasa.com';
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -139,7 +134,7 @@ function deleteRecordedVideo(element, schedule_id){
             }
         }).fail(function () {
             alert("Server side error");
-        })
+        });
     }
 }
 
@@ -161,7 +156,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     if (isMobile() && recording_type === 1) {
-        alert("You can't start a class with screen recording enabled from a mobile device.\nPlease use a computer or laptop to start this class instead.");
+        alert("Screen sharing and screen recording are not supported on this device.\nPlease use a computer or laptop to start this class instead.");
         return;
     }
     let request_ds = {
@@ -284,44 +279,13 @@ function scheduleForLaterCheckboxHandler(event) {
 }
 
 function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_id, encoded_lecture_name) {
-    function updatePlayerHTML(api_response_data) {
-        let lecture_name = decodeStringToObject(encoded_lecture_name);
-        let html = `
-            <video>
-                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
-            </video>`;
-        $("#video_player_modal .modal-title").html(lecture_name);
-        $("#video_player_modal .modal-body").html(html);
-        VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal video")[0], {
-            'title': lecture_name,
-            'duration': api_response_data.duration_seconds
-        });
-        // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
-        // Also it makes more sense to open video in full screen mobile view compared to desktop view
-        if(SCREEN_WIDTH <= 768) {
-            // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
-            $("#video_player_modal .modal-dialog").css("max-width", "100%");
-            // Trigger full-screen by default
-            VIDEO_PLAYER_INSTANCE.fullscreen.enter();
-            // Add event listener on "VIDEO_PLAYER_INSTANCE" to also hide the modal when exiting full screen
-            VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function() {
-                $('#video_player_modal').modal("hide");
-            });
-        } else {
-            // For desktop view, we open the video first in modal and then user can choose to go full screen, which is an optimal experience given the large screen size.
-            // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
-            $("#video_player_modal .modal-dialog").css("max-width", "60%");
-        }
-        $('#video_player_modal').modal("show");
-        $('#modal_existing_classes_in_selected_course').modal('hide');
-    }
     // Start load animation
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
 
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
-        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_lecture_name);
         toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
     } else {
         // Make API call and get data
@@ -336,7 +300,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
                 // Add API response to the HTML node so that it can be cached response can be used to reduce API call
                 $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
                 // Update video player in HTML
-                updatePlayerHTML(data);
+                updateEgVideoPlayerHTML(data, encoded_lecture_name);
             } else {
                 alert(resp.msg);
             }
@@ -344,8 +308,9 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
             alert("Server side error");
         }).always(function () {
             toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
-        });;
+        });
     }
+    $('#video_player_modal .modal-header button.close').attr('onclick', 'triggerVideoPlayerModalClose(true);');
 }
 
 //################################### UTILITY FUNCTIONS ###############################################
@@ -381,9 +346,12 @@ function showFormattedDate(date, include_time = false) {
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
-function getTimeDifference(date) {
+function getTimeDifference(date, time_difference_only=false) {
     date = getStandardDate(date);
     let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    
+    if (time_difference_only) return difference_ms;
+    
     let unit_val = 0;
     if (difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
@@ -739,6 +707,11 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
                 html_img = `<img src="${getDropboxDownloadURL(row[9])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
+            // Using the link copied from this button, we can directly open the live class course in the Android app.
+            let live_class_course_share_url = `
+                <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                    <i class="fa fa-share-alt"></i>
+                </button>`;
             let delete_live_class_button_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
@@ -791,7 +764,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1, true, ${getTimeDifference(row[12], true) < 0})" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
                             <span>Details</span>
                         </button>
                         <br>
@@ -802,6 +775,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <i class="fa fa-save"></i>
                         </button>
                         ${delete_live_class_button_html}
+                        ${live_class_course_share_url}
                     </td>
                 </tr>`;
         });
@@ -1123,31 +1097,13 @@ function finalizeTempUploadedDemoVideo(btn_node, course_id) {
 }
 
 function playRecordedVideo(html_play_button_node, course_id, encoded_video_name) {
-    function updatePlayerHTML(api_response_data) {
-        let lecture_name = decodeStringToObject(encoded_video_name);
-        let html = `
-            <video>
-                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
-            </video>`;
-        $("#full_screen_video_player_container").html(html);
-        VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
-            'title': lecture_name,
-            'duration': api_response_data.duration_seconds
-        });
-        VIDEO_PLAYER_INSTANCE.fullscreen.enter();
-        VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
-            VIDEO_PLAYER_INSTANCE.destroy();
-            $('#full_screen_video_player_container').html("").hide();
-        });
-        $('#full_screen_video_player_container').show();
-    }
     // Start load animation
     toggleLoadAnimation(html_play_button_node, "on");
 
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
-        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_video_name);
         toggleLoadAnimation(html_play_button_node, "off");
     } else {
         // Make API call and get data
@@ -1162,7 +1118,7 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
                 // Add API response to the HTML node so that it can be cached response can be used to reduce API call
                 $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
                 // Update video player in HTML
-                updatePlayerHTML(data);
+                updateEgVideoPlayerHTML(data, encoded_video_name);
             } else {
                 alert(resp.msg);
             }
@@ -1170,11 +1126,163 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
             alert("Server side error");
         }).always(function () {
             toggleLoadAnimation(html_play_button_node, "off");
-        });;
+        });
     }
+    $('#video_player_modal .modal-header button.close').attr('onclick', 'triggerVideoPlayerModalClose(false);');
 }
 
-function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true) {
+function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name, upload_btn_node=null) {
+    $('#live_class_upload_video_file').val('');
+    $("#upload_live_class_video_modal").modal('show');
+    $("#class_name").html(decodeStringToObject(scheduled_class_name));
+    $('#modal_existing_classes_in_selected_course').modal('hide');
+    $('#live_class_upload_submit_btn').click(function() {
+        let form_node = $('#live_class_upload_video_file');
+        if ($(form_node).val() === '') {
+            alert("Please select a file to continue!");
+            return false;
+        }
+        let video_file_object = $(form_node)[0].files[0];
+        let file_extention = (video_file_object.name).split('.').pop();
+        if (file_extention !== 'mp4' && file_extention !== 'webm') {
+            alert("Please select a valid file!");
+            $(form_node).val('');
+            return false;
+        }
+        let temp_video_element = document.createElement('video');
+        temp_video_element.src = URL.createObjectURL(video_file_object);
+        temp_video_element.onloadedmetadata = (function() {
+            let video_duration_seconds = temp_video_element.duration;
+            $("#upload_live_class_video_modal").modal('hide');
+            // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+            if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+                updateTempDropBoxConfigVariable(function () {
+                    uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
+                });
+            } else {
+                uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
+            }
+        });
+    });
+}
+
+function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name=null, upload_btn_node=null) {
+    // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
+    if (file_extention === 'webm' && video_duration_seconds === Infinity) {
+        try {
+            let file_name_properties = (video_file_object.name).match(/- ([0-9.]+)\.([a-zA-Z0-9]+)/);
+            video_duration_seconds = parseFloat(file_name_properties[1]);
+        } catch (error) {
+            alert("This file is not supported.");
+            return false;
+        }
+    }
+    let html = `
+        <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+        <div class="mt-4 mb-4" id="progress_bar_area">
+            <div id="progress_bar"></div>
+        </div>`;
+    $("#overall_file_upload_progress_area").html(html);
+    $("#modal_new_video_upload").modal("show");
+
+    // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
+    let dropbox_video_file_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${live_class_schedule_id}/${Date.now()} - ${video_duration_seconds}.${file_extention}`;
+    let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+
+    // Initialize video file upload
+    const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
+    if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
+        // File is smaller than 10 Mb - use filesUpload API
+        updateProgressBarWidth(50);
+        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
+            updateProgressBarWidth(100);
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
+    } else {
+        // File is bigger than 10 Mb - use filesUploadSession API
+        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        let work_items = [], offset = 0;
+        while (offset < video_file_object.size) {
+            let chunk_size = Math.min(max_blob, video_file_object.size - offset);
+            work_items.push(video_file_object.slice(offset, offset + chunk_size));
+            offset += chunk_size;
+        }
+
+        const task = work_items.reduce((acc, blob, idx, items) => {
+            if (idx == 0) {
+                // Starting multipart upload of file
+                return acc.then(function () {
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob }).then(response => response.result.session_id);
+                });
+            } else if (idx < items.length - 1) {
+                // Append part to the upload session
+                return acc.then(function (session_id) {
+                    let progress_width_percent = Math.round(idx * 100 / work_items.length);
+                    updateProgressBarWidth(progress_width_percent);
+                    let cursor = { session_id: session_id, offset: idx * max_blob };
+                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                });
+            } else {
+                // Last chunk of data, close session
+                return acc.then(function (session_id) {
+                    updateProgressBarWidth(100);
+                    let cursor = { session_id: session_id, offset: video_file_object.size - blob.size };
+                    let commit = { path: dropbox_video_file_path, mode: 'add', autorename: true, mute: false };
+                    return dbx.filesUploadSessionFinish({ cursor: cursor, commit: commit, contents: blob });
+                });
+            }
+        }, Promise.resolve());
+
+        task.then(function (response) {
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
+    }
+    return false;
+}
+
+function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_class_schedule_id, scheduled_class_name=null, upload_btn_node=null) {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'update_dropbox_file_upload_data',
+        live_class_schedule_id: live_class_schedule_id,
+        dropbox_file_id: dropbox_file_id,
+        dropbox_file_path: dropbox_file_path
+    };
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            // In this case we are showing update ~2 second, because the progress transition gets completed to 100% after 2 second.
+            setTimeout(() => {
+                $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                    // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                    let html = `
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                            <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                        </svg>
+                        <br/><br/>
+                        <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing popup in 5 seconds.</h3>`;
+                    $("#overall_file_upload_progress_area").html(html).show();
+                    setTimeout(() => {
+                        // Replacing upload video button with play recorded video button.
+                        $(upload_btn_node).parent().html(`&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${live_class_schedule_id}, '${scheduled_class_name}')"></i>&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${live_class_schedule_id})"></i>`);
+                        $("#modal_new_video_upload").modal('hide');
+                        $('#modal_existing_classes_in_selected_course').modal('show');
+                    }, 5000);
+                });
+            }, 1850);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
@@ -1189,7 +1297,12 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     }
     $.post(url, request_ds, function (response) {
         if (response.status) {
-            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}')`);
+            if (allow_scheduling) {
+                $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}', true)`);
+                $('#card_live_classes').show();
+            } else {
+                $('#card_live_classes').hide();
+            }
             let subject_node = $('select[name=subject_id]');
             let json_data = response.result.data;
             let course_start_date = json_data.course_start_date.split(" ")[0];
@@ -1224,7 +1337,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
-                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false}, ${allow_scheduling});" class="page-item ${(page_id == data) ? 'active' : ''}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                             $('#card_scheduled_classes .card-footer').show();
@@ -1254,7 +1367,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
             window.onfocus = function () {
                 if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
-                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false);
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling);
                 }
             };
         } else {
@@ -1289,39 +1402,38 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 11: recording_type
             `
             let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
-            if (row[6]) {
+            if (row[5]) {
+                // Control here implies that there is already a recording available for this class
+                let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
+                html_btn_recording_and_delete = `
+                    &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                    ${delete_button_html}`;
+            }
+            if (row[6] && row[7]) {
                 // Control here implies that this schedule had recording option enabled
-                if (row[5]) {
-                    // Control here implies that there is already a recording available for this class
-                    let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
-                    html_btn_recording_and_delete = `
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
-                        ${delete_button_html}`;
-                } else {
-                    // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                    if (row[7]) {
-                        html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
-                    }
-                }
+                // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
+                html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
             }
             if (row[7]) {
                 // Control here implies that class isn't over
                 html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${row[1]}', ${row[6]}, ${row[11]})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[11]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
-                // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
-                if(ALLOW_COURSE_SHARE_URLS) {
-                    html_btn_share_url = `
+                // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
+                html_btn_share_url = `
                     <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
-                }
             } else {
                 html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`;
+                if (!row[5]) {
+                    // Neither 'dropbox_video_available' nor 'is_schedule_active' exist, implying that meeting ended but no recorded video is available
+                    html_btn_recording_and_delete += `&nbsp;&nbsp;<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
+                }
             }
             let delete_scheduled_class_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
@@ -1606,8 +1718,9 @@ function enableDisableSubjectsInCourse(element) {
     }
 }
 
-function showHideScheduleClassModal(element) {
-    $('#modal_existing_classes_in_selected_course').modal('show');
+function showHideScheduleClassModal(show) {
+    if (show)   $('#modal_existing_classes_in_selected_course').modal('show');
+    else        $('#modal_existing_classes_in_selected_course').modal('hide');
 }
 
 function updateLanguage(lang_map) {
@@ -1641,14 +1754,11 @@ function isMobile() {
     return check;
 }
 
+function triggerVideoPlayerModalClose(show_previous_modal=true) {
+    $('#video_player_modal .modal-body').html('');
+    showHideScheduleClassModal(show_previous_modal);
+}
 //############################## EVENT LISTENER FUNCTIONS #############################################
-
-// Attach event listener to destroy video player instance when modal is getting closed
-$('#video_player_modal').on('hide.bs.modal', function (e) {
-    VIDEO_PLAYER_INSTANCE.destroy();
-    $("#video_player_modal .modal-body").html("");
-    $('#modal_existing_classes_in_selected_course').modal('show');
-})
 
 // Clearing form data after closing of "live classes schedule" modal
 $("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){

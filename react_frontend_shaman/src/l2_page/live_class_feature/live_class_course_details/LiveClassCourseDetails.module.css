@@ -1,0 +1,81 @@
+.live_class_original_price {
+    font-family: poppins;
+    color: #747FA5;
+    font-weight: 500;
+}
+
+.live_class_discount {
+    color: white;
+    font-weight: 700;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin-left: 8px;
+    background-color: rgba(81, 187, 37, 0.95);
+    box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.35);
+}
+
+.live_class_discount_price {
+    font-weight: 600;
+    font-size: 1.15em;
+}
+
+.course_price_section {
+    display: flex;
+    justify-content: center;
+    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
+    font-family: poppins;
+}
+
+.buy_now_button_section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(196, 13, 13, 0.96);
+    color: white;
+    font-weight: 750;
+    font-size: 1.2em;
+}
+
+.live_class_course_name {
+    font-size: 1.2em;
+    font-weight: 700;
+    max-width: 100%;
+}
+
+.langauge_batch_info {
+    font-size: 0.67em;
+    background-color: rgba(244, 191, 191, 0.56);
+    padding: 4px;
+    margin-top: 5px;
+    border-radius: 2px;
+    text-align: center;
+    display: inline-block;
+}
+
+.unpurchased_course_footer {
+    width: 100%;
+    margin: 0px !important;
+    min-height: 3.45rem;
+    max-height: 3.45rem; 
+}
+
+.video_player_error_dialog_button {
+    border: none;
+    border-radius: 5px;
+    background-color: rgb(192, 192, 192);
+    color: black;
+}
+
+.live_class_course_img_container {
+    height: 9vh; 
+    border: 1px solid rgb(180, 184, 180); 
+    border-radius: 5px; 
+    padding: 0 !important;
+    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
+}
+
+.live_class_course_img {
+    width: 100% !important;
+    height: 100%; 
+    object-fit: contain;
+}

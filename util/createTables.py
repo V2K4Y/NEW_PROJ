@@ -1,5 +1,5 @@
 import sys
-
+from os import getenv
 
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
@@ -764,6 +764,14 @@ new live class comes we pick out an account from this pool which is not currentl
         This column holds the total cloud space available in the specified zoom account.
         We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
 
+    • zoom_sdk_client_id
+        It is an string which holds the client ID of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+    
+    • zoom_sdk_client_secret
+        It is an string which holds the client secret of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -778,6 +786,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
+    zoom_sdk_client_id TEXT,
+    zoom_sdk_client_secret TEXT,
     is_account_paid BOOLEAN,
     max_participants INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
@@ -1082,11 +1092,16 @@ Currently listed configurations:
         ]
     
     • supported_currency_mapping
+        Run the script -> util\generate\add_new_currency_in_currency_json.py to add a new currency into this key.
+        To get all the supported currencies check the value inserted into this key.
+        Exchange rate will be updated by the cron script on daily basis -> util\auto_update\autoUpdateCurrencyExchangeRates.py
+        Before adding a new currency check whether the currency is supported by fixer.io to get its exchange rate, see full documentation here - https://fixer.io/documentation.
         Used to save the json of currency with their code:
         'currency_id' : {
             'name' : <string>,
             'code' : <string>,
             'symbol' : <string>
+            'exchange_rate' : <float>
         }
 
     • global_user_dynamic_cards
@@ -1117,11 +1132,20 @@ Currently listed configurations:
 
     • edugorilla_stripe_credentials
         The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
-        Values:
-            {
-                'stripe_secret_key': <string>,
-                'stripe_publishable_key': <string>
-            }
+        {
+            'stripe_secret_key': <string>,
+            'stripe_publishable_key': <string>
+        }
+
+    • zoom_sdk_web_update_timestamp
+        This meta key tracks the last time the Zoom SDK for web was updated. It is used as a reference point to determine compatibility with the Zoom SDK for Android. 
+        By comparing the last update timestamp of the web SDK to the app update timestamp of the client, we can determine if the client's app version is up to date and compatible with the new web SDK version or not.
+
+    • fixer_api_key
+        The idea of this key is to store the api key of fixer.io which provides the daily exchange rates of currency.
+
+    • zoom_pool_usage_mail_push_threshold
+        Presence of this key marks the minimum threshold of available paid Zoom accounts in pool at or below which a mail is sent to the concerned individuals about the currently available Zoom paid accounts in the pool.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2668,6 +2692,10 @@ Currently below are the defined feature keys:
     • ft_allow_multi_res_video
         Idea:
             Presence of this key establishes the multi resolution conversion (currently into 240p, 360p, 480p and 720p) of the videos being enabled for the client.
+    
+    • ft_allow_bulk_signup
+        Idea:
+            Presence of this key in this table represents that the bulk signup feature is enabled for the clients.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2813,23 +2841,26 @@ For capturing offline payments like COD, PayTM wallet
                     3 - Canceled
   • pay_type     : Type of offline payment like COD or PayTM wallet
   • full_address : Address of the buyer
+  • erpsf_id     : This column holds the ID of eg_school_fee table
 '''
 eg_offline_payment_session = '''
 CREATE TABLE eg_%s_offline_payment_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    package_id INTEGER NOT NULL,
+    package_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     status NUMERIC(1) NOT NULL,
     pay_type VARCHAR(5) NOT NULL,
     full_address TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    erpsf_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (erpsf_id) REFERENCES eg_school_fees(ID)
 );
 '''
 
@@ -3658,6 +3689,7 @@ Columns description:
             2. Phone no.                    : 2
             3. Reset Password               : 3
             4. Both Email_id and Phone no.  : 4
+            5. Access Level                 : 5
     • date_created                      
         UTC time at which the user has updated the data
     • origin_wl_id
@@ -3827,6 +3859,9 @@ CREATE TABLE eg_global_question_tag_mapping (
     FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
     UNIQUE (l5_id, sec_id, q_id, lang_id)
 );
+
+CREATE INDEX ON eg_global_question_tag_mapping(l5_id);
+CREATE INDEX ON eg_global_question_tag_mapping(que_topic_id);
 '''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
@@ -4766,7 +4801,10 @@ Columns:
     • user_id : Represents ID of user who perform any activity
     • event_code : Represent code of activity
         >> 1: For deleting tests.
+        >> 2: For importing packages from database.
+        >> 3: For unsubscribing packages.
     • event_id : Represents ID of perticular test or exam
+        >> In the case of bulk import event_id will be 0 if we import all exams.
     • event_meta : It is a dictionary that will store additional information related to the event.
     • date_created : The time at which the user perform any activity at the test
 '''
@@ -4953,6 +4991,14 @@ async def addMainTables(pool):
                     'user_phone': '1234567896',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'iOS Demo Support',
+                    'user_email': 'iosdemosupport@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1200567899',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
@@ -4966,17 +5012,26 @@ async def addMainTables(pool):
                 '1' : {
                     'name' : 'Indian Rupee',
                     'code' : 'INR',
-                    'symbol' : '₹'
+                    'symbol' : '₹',
+                    'exchange_rate' : 1
                 },
                 '2' : {
                     'name' : 'United States Dollar',
                     'code' : 'USD',
-                    'symbol' : '$'
+                    'symbol' : '$',
+                    'exchange_rate' : 82.78
                 },
                 '3' : {
                     'name' : 'European Euro',
                     'code' : 'EUR',
-                    'symbol' : '€'
+                    'symbol' : '€',
+                    'exchange_rate' : 89.35
+                },
+                '4' : {
+                    'name' : 'United Arab Emirates Dirham',
+                    'code' : 'AED',
+                    'symbol' : 'د.إ',
+                    'exchange_rate' : 22.5
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"
@@ -5145,8 +5200,16 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
         amount = 0
         xda_device_id = 2
         package_id = 1164       # 1 year PT_6 type package
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
-
+        q = '''
+            SELECT meta_value
+            FROM eg_whitelabel_client_meta
+            WHERE client_id = $1 AND meta_key = $2;
+            '''
+        brand_name = await connection.fetchval(q, eg_hosttable_prefix, 'name_brand')
+        brand_prefix = 'EG'
+        if brand_name and eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+            brand_prefix = brand_name[0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
         q = '''
             INSERT INTO eg_%s_payment_transactions
                 (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)

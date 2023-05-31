@@ -1,0 +1,51 @@
+.journey_title {
+    font-family: poppins;
+    margin: 8px 9px !important;
+    font-weight: 420;
+}
+
+.live_class_header_tab {
+    font-family: poppins;
+    border-radius: 8px;
+    margin: 14px 10px 0px 10px !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
+}
+
+.active_tab_list {
+    color: rgb(167, 18, 18);
+    padding: 10px !important;
+    margin: 4px !important;
+    border-radius: 5px;
+    background-color: white;
+    text-align: center;
+}
+
+.inactive_tab_list {
+    padding: 10px;
+    margin: 4px !important;
+}
+
+.courses_not_availabe {
+    font-family: poppins;
+    text-align: center;
+    margin-top: 17%;
+}
+
+.courses_not_available_msg {
+    font-weight: 600;
+    font-size: 1.7em;
+    color: rgb(82, 80, 80);
+    line-height: 1.2;
+}
+
+.courses_not_available_img {
+    width: 65vw;
+    height: 28vh;
+}
+
+.courses_update_msg {
+    font-weight: 400;
+    font-size: 1.1em;
+}

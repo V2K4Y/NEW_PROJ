@@ -67,6 +67,17 @@
                 debug_logs: 0
             });
             {% end %}
+            window.addEventListener("MOE_LIFECYCLE",function(e){
+                if (e.detail.name === "SDK_INITIALIZED") {
+                    // Due to some reason "Moengage.track_event" is not working properly and all the functionalities are getting broken which rely on its "Promise" to get resolved.
+                    // Therefore we are over-writing the functionality of "Moengage.track_event" as a temporary hacky solution while investigation is being done.
+                    Moengage.track_event = (event_name, attributes_ds) => {
+                        return new Promise(function(resolve, reject) {
+                            resolve();
+                        });
+                    };
+                }
+            });
         </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}" defer></script>
@@ -146,7 +157,7 @@
     <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
         {% if not r_data.get('hide_header_menu_and_popup')  %}
-        <div class="TS_mob_menu">
+        <div class="TS_mob_menu" id="mob_nav_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
             <div class="mob_app_Div">
                 <div class="mobAppDesp">
@@ -218,8 +229,8 @@
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
                     <li id="ex_courses"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="coursemenu">Course Menu</span></a></li>
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"style="margin-left:10px;"><span>My Profile</a> </li>
-                    <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9"><a target="_self" href="/institute"><span class="tsN_leftIcons tsN_leftIC-9"></span><span class="lang" style="margin-left:10px;"><span>Institute</a> </li>
-                    <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
+                    <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><span class="tsN_leftIcons tsN_leftIC-9"></span><span class="lang" style="margin-left:10px;"><span>Institute</a> </li>
+                    <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
                     {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                     <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span><span  class="lang" key="activation">Activation Key</span></a> </li>
                     {% end %}
@@ -494,6 +505,12 @@
     <script>
         // This constant variable is used to check that current client is priviledged client or not.
         const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
+
+        // This constant variable is used to find out dynamic height of mobile nav menu.
+        const mob_nav_menu_offset_height = document.getElementById('mob_nav_menu').offsetHeight;
+
+        // This is used to set margin top dynamically according to nav menu height in the login page.
+        document.getElementById("login_main_content").style.marginTop = mob_nav_menu_offset_height + 11 + 'px';
     </script>
     {% if not r_data.get('hide_footer') %}
     <footer>
@@ -630,6 +647,8 @@
                             <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img
                                         src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
                             {% end %}
+                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                         </ul>
                     </div>
                 </div>
@@ -915,6 +934,14 @@
                 if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
                     $('#app_header, #ios_app_download').show();
                     $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
+                }
+                if ('url_telegram' in api_response_data && api_response_data["url_telegram"]) {
+                    $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
+                    $('#url_telegram').show();
+                }
+                if ('ft_allow_erp' in api_response_data && api_response_data['ft_allow_erp']) {
+                    $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
+                    $('#erp_li').show();
                 }
                 removeEmptyFooterSection();
             }

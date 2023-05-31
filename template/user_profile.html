@@ -69,7 +69,7 @@
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span>
 						</button>
-						<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false">
+						<button class="usrTS_Tab_links tabLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false">
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span>
 						</button>
@@ -77,7 +77,7 @@
 							<span class="tabLink_icon"> </span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span>
 						</button>
-						<button ng-if="live_class_course_purchased" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
+						<button ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
 							<span class="tabLink_icon_live_class"> </span>
 							<span ng-bind="'Live Class'"></span>
 						</button>
@@ -694,6 +694,31 @@
 									</div>
 								</div>
 							</div>
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.erp_data != null">ERP</div>
+							<div ng-if="packages.erp_data != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.erp_data.pack_name"></h3>
+								</div>
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.erp_data.price" ng-bind="currency_symbol + packages.erp_data.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div class="flex-container">
+									<div class="flex-item-right">
+										<table class="ts_MTpkg_table">
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+												<td ng-bind="packages.erp_data.purchased_date"></td>
+											</tr>
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+												<td ng-bind="packages.erp_data.txnid"></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>	
 					<!--my account-->
@@ -1151,26 +1176,24 @@
 		<!--scroll top -->
 		<a href="#" id="back-to-top" title="Back to top"><i class="fa fa-angle-up"></i></a>
 	</div>
-</div>
-{% if other_user_name %}
-<!-- The Modal -->
-<div class="modal show" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
-	<div class="modal-dialog">
-		<div class="modal-content" style="font-family:'Open Sans', sans-serif; padding-bottom: 20px;">
-			<div class="modal-body text-center" style="padding:15px 0px;">
-				<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning" height="150"></div>
-				<div class="h2" style="margin:5px 0px;">Hi, {{other_user_name}}!</div>
-				<div class="text-danger h4" style="font-weight:bold; margin:15px 0px;">You are currently logged in with a different account.</div>
-				<p class="text-muted">Please proceed with your account and start practicing.</p>
-				<div style="margin:20px 0px">
-					<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);"><button class="btn btn-light" style="color: rgb(255, 255, 255); background-color: #212121; padding: 10px 12px; margin:10px">Stay in this account</button></a>
-					<button class="btn btn-success" onclick="loginWithAnotherAccount()" style="padding: 10px 12px; margin:10px;">Continue with my account</button>
+	<!-- The Modal -->
+	<div class="modal fade" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
+		<div class="modal-dialog">
+			<div class="modal-content" style="font-family:'Open Sans', sans-serif; padding-bottom: 20px;">
+				<div class="modal-body text-center" style="padding:15px 0px;">
+					<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning" height="150"></div>
+					<div class="h2" style="margin:5px 0px;">Hi, there!</div>
+					<div class="text-danger h4" style="font-weight:bold; margin:15px 0px;">You are currently logged in with a different account with email: {{!userData.email}}</div>
+					<p class="text-muted">Please proceed with your account({{!other_user_email}}) and start practicing.</p>
+					<div style="margin:20px 0px">
+						<a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);"><button class="btn btn-light" style="color: rgb(255, 255, 255); background-color: #212121; padding: 10px 12px; margin:10px">Stay in this account</button></a>
+						<button class="btn btn-success" onclick="loginWithAnotherAccount()" style="padding: 10px 12px; margin:10px;">Continue with my account</button>
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
-{% end %}
 <script type="text/javascript">
 	function loginWithAnotherAccount() {
 		$.get('/logout', function(response){
@@ -1190,9 +1213,13 @@
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
 	}
-	// Get the element with id="defaultOpen" and click on it
-	document.getElementById("defaultOpen").click();
-
+	if (window.location.search.slice(1) === 'type=bought') {
+		// Open ordeer history after buying a package.
+		$("#open_package_info")[0].click();
+	} else {
+		// Get the element with id="defaultOpen" and click on it
+		$("#defaultOpen")[0].click();
+	}
 	//modal
 	/* var modal = document.getElementById('exam_preP_Modal'); 
   

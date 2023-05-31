@@ -12,12 +12,11 @@ import aiohttp
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
-import subprocess
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -1692,6 +1691,8 @@ class GenericHandler(BaseHandler):
                     l3s = await connection.fetch(q, l2_id, 1)
                 data = [[_['id'], _['section_name'], _['more_tests_coming']] for _ in l3s]
                 self.write_api_response(data)
+        elif action == 'force_update_app' and call_type == 'render':
+            self.render("admin/force_update_app.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1712,6 +1713,41 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, disabled_l3_ids)
             self.redirect(self.request.uri)
 
+        elif action == 'force_update_app':
+            form_data_json = escape.json_decode(self.get_body_argument('data'))
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch ID to check if the package already exists
+                q = '''
+                    SELECT ID
+                    FROM eg_android_app_packages
+                    WHERE package_name = $1;
+                    '''
+                app_package_id = await connection.fetchval(q, form_data_json['package_name'])
+
+                if not app_package_id:
+                    # Return error if the package doesn't exist
+                    return self.write_api_response('', False, 'Invalid Android Package Name')
+                
+                # Insert form data into 'eg_android_force_update_version_detail'
+                async with connection.transaction():
+                    # Update version details
+                    q = '''
+                        INSERT INTO eg_android_force_update_version_detail (version_code, version_name, version_feature)
+                        VALUES ($1, $2, $3)
+                        RETURNING ID;
+                        '''
+                    force_update_version_id = await connection.fetchval(q, form_data_json['version_code'], form_data_json['version_name'], escape.json_encode(form_data_json['version_feature']))
+
+                    # Update 'force_update_version_id' in 'eg_android_app_packages'
+                    q = '''
+                        UPDATE eg_android_app_packages 
+                        SET force_update_version_id = $1
+                        WHERE package_name = $2;
+                        '''
+                    await connection.execute(q, force_update_version_id, form_data_json['package_name'])
+                    
+            return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
 #################################################
 #################################################
@@ -2261,7 +2297,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_allow_sms_provider', 'ft_disable_portal', 'ft_allow_international_currency', 'ft_allow_multi_res_video'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_disable_portal', 'ft_allow_international_currency', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2345,7 +2381,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -2353,9 +2389,9 @@ class ajaxToggleFeature(BaseHandler):
             if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course' or feature_name == 'ft_allow_international_currency':
                 feature_value = self.get_body_argument("feature_value")
             
-            if feature_name == 'ft_disable_portal' and wc_id == self.settings['whitelabel_priviledge_client_id']:
-                # Do not allow disabling portal for priviledge client
-                return self.write_api_response("", False, "Portal can't be Disabled for Priviledged Client")
+            if feature_name in ['ft_disable_portal', 'ft_duplicate_video_course'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
+                # Do not allow enabling/disabling feature for priviledge client
+                return self.write_api_response("", False, "This feature can't be enabled/disabled for priviledged client")
             
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
@@ -2364,41 +2400,84 @@ class ajaxToggleFeature(BaseHandler):
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
                         demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
                         # Checking for demo portal to prevent it from using paid pool accounts.
+                        if feature_name == 'ft_duplicate_video_course':
+                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                            allow_video_course_enabled = await connection.fetchval(q, wc_id, "ft_allow_video_course")
+                            if allow_video_course_enabled == 0:
+                                return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
                         if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         elif feature_name == 'ft_allow_international_currency':
+                            q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
+                            total_amount = await connection.fetchval(q)
+                            if total_amount > 0:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
                             client_features, q = [], '''
                                 SELECT meta_key
                                 FROM eg_whitelabel_client_features
                                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                            '''
+                                '''
                             db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
                             for row in db_result_client_feature:
                                 client_features.append(row['meta_key'])
-                            if 'pg_no_paytm' not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPaytm payment is enabled for the client.")
-                            elif 'pg_no_razorpay' not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nRazorpay payment is enabled for the client.")
-                            elif "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
+                            if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
                             elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3']:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
                             elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
                                 return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
+                            # Removing paytm and razorpay at the time of enabling intenational currency.
+                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                            currency_exchange_rate = currency_detail['exchange_rate']
+                            q = '''
+                                UPDATE eg_%s_exam_package_wl_client
+                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                ''' % wc_id
+                            await connection.execute(q, currency_exchange_rate)
+                            q = '''
+                                UPDATE eg_video_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_live_class_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_ebook_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                        elif feature_name == 'ft_stripe_enabled':
+                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
-                        if feature_name == 'pg_no_paytm':
+                        if feature_name in  ['pg_no_paytm', 'pg_no_razorpay']:
                             q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
                             db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
                             for row in db_result_client_feature:
-                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing' and feature_name == 'pg_no_paytm':
                                     return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                                 if row['meta_key'] == 'ft_allow_international_currency':
-                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
+                                    return self.write_api_response("", False, "%s payment gateway can't be enabled.\nInternational currency is enabled for the client" % feature_name.replace('pg_no_', '').capitalize())
+                            payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         elif feature_name == 'ft_allow_live_classes':
                             remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
+                        
+                        if feature_name == 'ft_allow_video_course':
+                            q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                            await connection.execute(q, wc_id, 'ft_duplicate_video_course')
+                           
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                         await connection.executemany(q, remove_client_feature_values)
 
@@ -3162,7 +3241,7 @@ class ajaxToggleCurrentAffairs(BaseHandler):
     This handler enable/disable current affairs in app
     '''
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3200,7 +3279,7 @@ class ajaxToggleCurrentAffairs(BaseHandler):
             return self.write_api_response('', False, 'Invalid request')
 
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def post(self):
         app_id = int(self.get_body_argument('app_id'))
 
@@ -4517,12 +4596,21 @@ class ActivateAllTests(BaseHandler):
         if package_id is None:
             return self.write_api_response("", False, "Choose a valid exam package validity!")
 
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
         gateway_type = '-'
         amount = 0
         xda_device_id = 2
 
         async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_meta
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            brand_name = await connection.fetchval(q, wl_client_id, 'name_brand')
+            brand_prefix = 'EG'
+            if brand_name and wl_client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                brand_prefix = brand_name[0:2].upper()
+            txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
             # Get user ID from user_email and whitelabel client id provided from front-end.
             q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % wl_client_id
             user_id = await connection.fetchval(q, user_email)

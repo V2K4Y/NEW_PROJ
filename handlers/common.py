@@ -611,24 +611,16 @@ class QuizReport(BaseHandler):
 class MyProfile(BaseHandler):
     @authenticated
     async def get(self):
-        user_email = self.get_argument('email', None)
-        other_user_name = None
-        async with self.settings['pool'].acquire() as connection:
-            q = "SELECT user_email FROM eg_%s_users WHERE ID = $1;" % self.eg_hosttable_prefix
-            current_user_email = await connection.fetchval(q, self.current_user)
-            if user_email and user_email != current_user_email:
-                q = "SELECT user_name FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
-                other_user_name = await connection.fetchval(q, user_email)
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/mobile/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
+                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
+                self.render("user_profile.html", r_data=self.eg_hosttable_meta)
 
 class EditProfile(BaseHandler):
     @authenticated
@@ -913,10 +905,15 @@ class DisclaimerPage(BaseHandler):
 class ExamCalendar(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
+        pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
 
         if action is None:
             if self.isMobile():
-                self.render("mobile/exam_calendar.html", r_data=self.eg_hosttable_meta)
+                r_data = self.eg_hosttable_meta
+                if pextn:
+                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                    
+                self.render("mobile/exam_calendar.html", r_data=r_data)
             else:
                 self.render("exam_calendar.html", r_data=self.eg_hosttable_meta)
 
@@ -1154,7 +1151,10 @@ class Institute(BaseHandler):
             if self.access_level != 9:
                 return self.redirect("/")
             else:
-                return self.render('erp.html', r_data=self.eg_hosttable_meta)
+                if self.isMobile():
+                    self.render('mobile/erp.html', r_data=self.eg_hosttable_meta)
+                else:
+                    self.render('erp.html', r_data=self.eg_hosttable_meta)
 
         elif action == 'quick_access_level_check':
             return self.write_api_response(1)

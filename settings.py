@@ -1177,8 +1177,8 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             coi.append(l2_id)    
     coi = json.dumps(coi)   
     user_meta_key_value_pair_default_dict = {
-        'city': 'Lucknow',
-        'state': 'Uttar Pradesh',
+        'city': '',
+        'state': '',
         'qualification': '_ _ _',
         'coi': coi,
         'profile_pic': ''
@@ -1274,7 +1274,7 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 
 
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code', 'location']
     return supported_custom_fields
 
 
@@ -1349,12 +1349,22 @@ async def trackL0L1L2AddUpdateOperation(connection, exam_id, user_id, activity_t
     await connection.execute(q, exam_id, user_id, activity_type, curr_name, updated_name)
 
 
-def getAppleTierClosestValue(curr_value):
+def getAppleTierClosestValue(curr_value, currency_code):
     if curr_value == 0:
         # This check is important because if a product price is zero, then it will change its nearest value to be non-zero, which is not correct
         return 0
-    # Get closest value in "log(n)" time complexity for the various apple pricing slabs
-    apple_price_tiers = [9, 29, 89, 89, 179, 179, 269, 269, 349, 349, 449, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900]
+    '''
+    Get closest value in "log(n)" time complexity for the various apple pricing slabs.
+    Note: We have intentionally written currency code check such that when a currency code is not supported it will by default have "INR" price tiers.
+          This is because, from all the places which call "getAppleTierClosestValue", they don't necessarily have internal error handling, and raising error from here will worsen the user experience.
+          But rest assured that we have implemented currency check in last step before user makes payment, so that we don't take payment for currencies which are not supported.
+    '''
+    if currency_code == '2':
+        # USD currency
+        apple_price_tiers = [0.29, 0.39, 0.49, 0.59, 0.69, 0.79, 0.89, 0.9, 0.95, 0.99, 1, 1.09, 1.19, 1.29, 1.39, 1.49, 1.59, 1.69, 1.79, 1.89, 1.9, 1.95, 1.99, 2, 2.09, 2.19, 2.29, 2.39, 2.49, 2.59, 2.69, 2.79, 2.89, 2.9, 2.95, 2.99, 3, 3.09, 3.19, 3.29, 3.39, 3.49, 3.59, 3.69, 3.79, 3.89, 3.9, 3.95, 3.99, 4, 4.09, 4.19, 4.29, 4.39, 4.49, 4.59, 4.69, 4.79, 4.89, 4.9, 4.95, 4.99, 5, 5.09, 5.19, 5.29, 5.39, 5.49, 5.59, 5.69, 5.79, 5.89, 5.9, 5.95, 5.99, 6, 6.09, 6.19, 6.29, 6.39, 6.49, 6.59, 6.69, 6.79, 6.89, 6.9, 6.95, 6.99, 7, 7.09, 7.19, 7.29, 7.39, 7.49, 7.59, 7.69, 7.79, 7.89, 7.9, 7.95, 7.99, 8, 8.09, 8.19, 8.29, 8.39, 8.49, 8.59, 8.69, 8.79, 8.89, 8.9, 8.95, 8.99, 9, 9.09, 9.19, 9.29, 9.39, 9.49, 9.59, 9.69, 9.79, 9.89, 9.9, 9.95, 9.99, 10, 10.49, 10.9, 10.95, 10.99, 11, 11.49, 11.9, 11.95, 11.99, 12, 12.49, 12.9, 12.95, 12.99, 13, 13.49, 13.9, 13.95, 13.99, 14, 14.49, 14.9, 14.95, 14.99, 15, 15.49, 15.9, 15.95, 15.99, 16, 16.49, 16.9, 16.95, 16.99, 17, 17.49, 17.9, 17.95, 17.99, 18, 18.49, 18.9, 18.95, 18.99, 19, 19.49, 19.9, 19.95, 19.99, 20, 20.49, 20.9, 20.95, 20.99, 21, 21.49, 21.9, 21.95, 21.99, 22, 22.49, 22.9, 22.95, 22.99, 23, 23.49, 23.9, 23.95, 23.99, 24, 24.49, 24.9, 24.95, 24.99, 25, 25.49, 25.9, 25.95, 25.99, 26, 26.49, 26.9, 26.95, 26.99, 27, 27.49, 27.9, 27.95, 27.99, 28, 28.49, 28.9, 28.95, 28.99, 29, 29.49, 29.9, 29.95, 29.99, 30, 30.49, 30.9, 30.95, 30.99, 31, 31.49, 31.9, 31.95, 31.99, 32, 32.49, 32.9, 32.95, 32.99, 33, 33.49, 33.9, 33.95, 33.99, 34, 34.49, 34.9, 34.95, 34.99, 35, 35.49, 35.9, 35.95, 35.99, 36, 36.49, 36.9, 36.95, 36.99, 37, 37.49, 37.9, 37.95, 37.99, 38, 38.49, 38.9, 38.95, 38.99, 39, 39.49, 39.9, 39.95, 39.99, 40, 40.49, 40.9, 40.95, 40.99, 41, 41.49, 41.9, 41.95, 41.99, 42, 42.49, 42.9, 42.95, 42.99, 43, 43.49, 43.9, 43.95, 43.99, 44, 44.49, 44.9, 44.95, 44.99, 45, 45.49, 45.9, 45.95, 45.99, 46, 46.49, 46.9, 46.95, 46.99, 47, 47.49, 47.9, 47.95, 47.99, 48, 48.49, 48.9, 48.95, 48.99, 49, 49.49, 49.9, 49.95, 49.99, 50, 50.9, 50.99, 51, 51.9, 51.99, 52, 52.9, 52.99, 53, 53.9, 53.99, 54, 54.9, 54.99, 55, 55.9, 55.99, 56, 56.9, 56.99, 57, 57.9, 57.99, 58, 58.9, 58.99, 59, 59.9, 59.99, 60, 60.9, 60.99, 61, 61.9, 61.99, 62, 62.9, 62.99, 63, 63.9, 63.99, 64, 64.9, 64.99, 65, 65.9, 65.99, 66, 66.9, 66.99, 67, 67.9, 67.99, 68, 68.9, 68.99, 69, 69.9, 69.99, 70, 70.9, 70.99, 71, 71.9, 71.99, 72, 72.9, 72.99, 73, 73.9, 73.99, 74, 74.9, 74.99, 75, 75.9, 75.99, 76, 76.9, 76.99, 77, 77.9, 77.99, 78, 78.9, 78.99, 79, 79.9, 79.99, 80, 80.9, 80.99, 81, 81.9, 81.99, 82, 82.9, 82.99, 83, 83.9, 83.99, 84, 84.9, 84.99, 85, 85.9, 85.99, 86, 86.9, 86.99, 87, 87.9, 87.99, 88, 88.9, 88.99, 89, 89.9, 89.99, 90, 90.9, 90.99, 91, 91.9, 91.99, 92, 92.9, 92.99, 93, 93.9, 93.99, 94, 94.9, 94.99, 95, 95.9, 95.99, 96, 96.9, 96.99, 97, 97.9, 97.99, 98, 98.9, 98.99, 99, 99.9, 99.99, 100, 100.99, 101.99, 102.99, 103.99, 104.99, 105.99, 106.99, 107.99, 108.99, 109, 109.99, 110.99, 111.99, 112.99, 113.99, 114.99, 115.99, 116.99, 117.99, 118.99, 119, 119.99, 120.99, 121.99, 122.99, 123.99, 124.99, 125.99, 126.99, 127.99, 128.99, 129, 129.99, 130.99, 131.99, 132.99, 133.99, 134.99, 135.99, 136.99, 137.99, 138.99, 139, 139.99, 140.99, 141.99, 142.99, 143.99, 144.99, 145.99, 146.99, 147.99, 148.99, 149, 149.99, 150, 150.99, 151.99, 152.99, 153.99, 154.99, 155.99, 156.99, 157.99, 158.99, 159, 159.99, 160.99, 161.99, 162.99, 163.99, 164.99, 165.99, 166.99, 167.99, 168.99, 169, 169.99, 170.99, 171.99, 172.99, 173.99, 174.99, 175.99, 176.99, 177.99, 178.99, 179, 179.99, 180.99, 181.99, 182.99, 183.99, 184.99, 185.99, 186.99, 187.99, 188.99, 189, 189.99, 190, 190.99, 191.99, 192.99, 193.99, 194.99, 195.99, 196.99, 197.99, 198.99, 199, 199.99, 200, 204.99, 209, 209.99, 214.99, 219, 219.99, 224.99, 229, 229.99, 234.99, 239, 239.99, 244.99, 249, 249.99, 250, 254.99, 259, 259.99, 264.99, 269, 269.99, 274.99, 279, 279.99, 284.99, 289, 289.99, 290, 294.99, 299, 299.99, 300, 304.99, 309, 309.99, 314.99, 319, 319.99, 324.99, 329, 329.99, 334.99, 339, 339.99, 344.99, 349, 349.99, 350, 354.99, 359, 359.99, 364.99, 369, 369.99, 374.99, 379, 379.99, 384.99, 389, 389.99, 390, 394.99, 399, 399.99, 400, 404.99, 409, 409.99, 414.99, 419, 419.99, 424.99, 429, 429.99, 434.99, 439, 439.99, 444.99, 449, 449.99, 450, 454.99, 459, 459.99, 464.99, 469, 469.99, 474.99, 479, 479.99, 484.99, 489, 489.99, 490, 494.99, 499, 499.99, 500, 509, 509.99, 519, 519.99, 529, 529.99, 539, 539.99, 549, 549.99, 559, 559.99, 569, 569.99, 579, 579.99, 589, 589.99, 590, 599, 599.99, 600, 609, 609.99, 619, 619.99, 629, 629.99, 639, 639.99, 649, 649.99, 659, 659.99, 669, 669.99, 679, 679.99, 689, 689.99, 690, 699, 699.99, 700, 709, 709.99, 719, 719.99, 729, 729.99, 739, 739.99, 749, 749.99, 759, 759.99, 769, 769.99, 779, 779.99, 789, 789.99, 790, 799, 799.99, 800, 809, 809.99, 819, 819.99, 829, 829.99, 839, 839.99, 849, 849.99, 859, 859.99, 869, 869.99, 879, 879.99, 889, 889.99, 890, 899, 899.99, 900, 909, 909.99, 919, 919.99, 929, 929.99, 939, 939.99, 949, 949.99, 959, 959.99, 969, 969.99, 979, 979.99, 989, 989.99, 990, 999, 999.99, 1000]
+    else:
+        # INR currency
+        apple_price_tiers = [9, 29, 89, 89, 179, 179, 269, 269, 349, 349, 449, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900]
     pos = bisect_left(apple_price_tiers, curr_value)
     if pos == len(apple_price_tiers):
         pos = -1
@@ -1806,3 +1816,22 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=
             return await conditionCheckForTest(connection)
     else:
         return await conditionCheckForTest(connection)
+
+
+async def removeOtherPaymentGateway(connection, payment_gateway_list, origin_wl_id):
+    gateway_keys_to_add, gateway_keys_to_remove = [], []
+    for key in payment_gateway_list:
+        if key in ['pg_no_razorpay', 'pg_no_paytm']:
+            gateway_keys_to_add.append([origin_wl_id, key, '1'])
+        if key in ['ft_stripe_enabled', 'ft_custom_paypal_json']:
+            gateway_keys_to_remove.append(key)
+    if gateway_keys_to_remove:
+        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+        await connection.execute(q, origin_wl_id, gateway_keys_to_remove)
+    if gateway_keys_to_add:
+        q = '''
+            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+            VALUES ($1, $2, $3)
+            ON CONFLICT DO NOTHING;
+            '''
+        await connection.executemany(q, gateway_keys_to_add)
