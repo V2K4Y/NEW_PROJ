@@ -386,7 +386,7 @@ function searchStudentWithActivationKey() {
                             <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
                             <td onclick="studentTDClick(this)">${data[1]}</td>
                             <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">Live Class Course</td>
+                            <td onclick="studentTDClick(this)">${data[7] === 7 ? 'Live Class Course' : 'Video Course'}</td>
                             <td onclick="studentTDClick(this)">${data[3]}</td>
                             <td onclick="studentTDClick(this)">---</td>
                             <td onclick="studentTDClick(this)">${data[4]}</td>
