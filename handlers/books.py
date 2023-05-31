@@ -717,6 +717,14 @@ class ManageBookOperations(BaseHandler):
                     data.append([book_id, *test_details])
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
+                        q = '''
+                            DELETE FROM eg_book_chapter_quality_check_tracking
+                            WHERE chapter_id = ANY(
+                                SELECT ID FROM eg_book_data
+                                WHERE test_id = ANY($1::INT[]) AND book_id = $2
+                            );
+                            '''
+                        await connection.execute(q, test_ids, book_id)
                         q = "DELETE FROM eg_book_data WHERE book_id = $1;"
                         await connection.execute(q, book_id)
                         q = '''
@@ -726,14 +734,6 @@ class ManageBookOperations(BaseHandler):
                             SET section_name = $2, chapter_name = $4, generate_status = $5;
                             '''
                         await connection.executemany(q, data)
-                        q = '''
-                            DELETE FROM eg_book_chapter_quality_check_tracking
-                            WHERE chapter_id = ANY(
-                                SELECT ID FROM eg_book_data 
-                                WHERE NOT test_id = ANY($1::int[]) AND book_id = $2
-                            );
-                            '''
-                        await connection.execute(q, test_ids, book_id)
                 return self.write_api_response(1)
 
         elif action == "update_all_img_links":
