@@ -5550,12 +5550,28 @@ class ClassroomAssistSchedules(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]);
+                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]) AND ETM.visibility = 9;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
             data = [(x['id'], x['test_name']) for x in res]
             return self.write_api_response(data)
         
+        elif action == 'get_l5_from_L2':
+            async with self.settings['pool'].acquire() as connection:
+                L2_id = self.get_argument('L2_id')
+                q = '''
+                    SELECT L5.id, L5.test_name 
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id= L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.id = L5.id
+                    WHERE L2.id = $1 AND ETM.visibility = 9;
+                    ''' % self.eg_hosttable_prefix
+                db_result_l5 = await connection.fetch(q, int(L2_id))
+            data = [(x['id'], x['test_name']) for x in db_result_l5]
+            return self.write_api_response(data)
+
         elif action == 'get_all_schedules':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -5688,13 +5704,14 @@ class ClassroomAssistSchedules(BaseHandler):
         action = self.get_argument('action')
         ##############################################################
         # Aggregate basic form details common to Add / Edit
-        test_name = self.get_body_argument('test_name')
-        test_descr = self.get_body_argument('test_descr')
-        start_test_time = self.get_body_argument('test_start_time')
-        end_test_time = self.get_body_argument('test_end_time')
-        user_group = self.get_body_argument('user_group', 0)
-        btn_ids = self.get_body_arguments('btn_ids')
-        open_classroom = self.get_body_arguments('open_classroom')
+        data_body = escape.json_decode(self.request.body)
+        test_name = data_body.get('test_name')
+        test_descr = data_body.get('test_descr')
+        start_test_time = data_body.get('test_start_time')
+        end_test_time = data_body.get('test_end_time')
+        user_group = data_body.get('user_group', 0)
+        btn_ids = data_body.get('btn_ids')
+        open_tests = data_body.get('open_tests')
         ##############################################################
         # Conversions
         start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
@@ -5710,28 +5727,33 @@ class ClassroomAssistSchedules(BaseHandler):
 
                 if action == 'sch_add':
                     # If classroom is open to all, Fetch group id of open classroom if it exist, Insert otherwise.
-                    if open_classroom:
+                    if open_tests:
                         q = '''
                             SELECT ID
                             FROM eg_%s_user_groups
                             WHERE name = $1 AND is_open = $2;
                             '''% self.eg_hosttable_prefix
-                        user_group = await connection.fetchval(q, "Open to All", True)
-                        if not user_group:
+                        open_user_group = await connection.fetchval(q, "Open to All", True)
+                        if not open_user_group:
                             q = '''
                                 INSERT INTO eg_%s_user_groups(name, description, is_open) 
                                 VALUES($1, $2, $3)
                                 RETURNING ID;
                                 ''' % self.eg_hosttable_prefix
-                            user_group = await connection.fetchval(q, "Open to All", "This group contains all signed up users", True)
-
+                            open_user_group = await connection.fetchval(q, "Open to All", "This group contains all signed up users", True)
+                        q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
+                        open_test_sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, open_user_group)
+                        L5_map_data = [(open_test_sch_id, int(L5_id)) for L5_id in open_tests]
                     # Insert in test schedule
                     q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
                     sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, user_group)
                     # Insert in "test-schedule : L5 maps"
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    if open_tests:
+                        data.extend(L5_map_data)
                     await connection.executemany(q, data)
+                    return self.write_api_response(1)
 
                 elif action == 'sch_edit':
                     sch_id = int(self.get_body_argument('update_sch_id'))
