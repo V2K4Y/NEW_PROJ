@@ -2533,3 +2533,9 @@ $('#modal_add_video_from_live_class_recordings').on('hide.bs.modal', function (e
 $('#modal_video_analytics').on('hide.bs.modal', function (e) {
     $('#modal_existing_video_in_selected_course').modal('show');
 });
+
+$('#modal_video_analytics').on('show.bs.modal', function () {
+    $('body').addClass('fix-scroll');
+}).on('hide.bs.modal', function () {
+    $('body').removeClass('fix-scroll')
+});
