@@ -1780,6 +1780,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # stepnext.org.in
+        2639 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # onlinetests.aspirationsinstitute.com
         2674 : {
             'allow_only_owned_packs': False,
