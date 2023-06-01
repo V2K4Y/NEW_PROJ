@@ -1772,6 +1772,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # learnocracy.in
+        2575 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # r1vst.com
         2597 : {
             'allow_only_owned_packs': False,
