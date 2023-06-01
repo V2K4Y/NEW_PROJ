@@ -807,7 +807,8 @@ def contentTeam(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 124663    - Atif Zaheer Khan
-            if self.current_user in [1, 901, 124663]:
+            # 685215    - Sanjeev Pandey
+            if self.current_user in [1, 901, 124663, 685215]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
