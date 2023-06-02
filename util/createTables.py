@@ -1401,6 +1401,9 @@ Coupon Types:
     ## Type 8
         • It should be used for allotting video courses.
 
+    ## Type 9
+        • It should be used to allot e_library courses.
+
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
     • coupon_price: The price paid by user to purchase coupon

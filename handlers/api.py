@@ -5133,7 +5133,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None, vdco_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None, vdco_id = None, ebco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -5243,6 +5243,18 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 else:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
+                
+            elif coupon['coupon_type'] == 9:
+                cart_value = 0
+                if ebco_id:
+                    ebook_course_price_q = "SELECT curr_price::FLOAT FROM eg_ebook_courses WHERE ID = $1;"
+                    ebook_course_price = await connection.fetchval(ebook_course_price_q, ebco_id)
+                    if is_mobile == 'ios':
+                        ebook_course_price = getAppleTierClosestValue(ebook_course_price, portal_active_currency_code)
+                    cart_value += ebook_course_price
+                else:
+                    DS['error'] = "Coupon is not valid for this package"
+                    return DS
 
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
@@ -5263,7 +5275,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6, 7, 8]:
+    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
@@ -5625,7 +5637,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id, ebco_id = ebco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
