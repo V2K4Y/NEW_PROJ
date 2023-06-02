@@ -119,6 +119,32 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [3808, 7812]
     ]
 
+    all_365_days_packages = [
+        [938, 938],
+        [940, 940],
+        [942, 942],
+        [944, 944],
+        [946, 946],
+        [948, 948],
+        [950, 950],
+        [952, 952],
+        [954, 954],
+        [956, 956],
+        [958, 958],
+        [960, 960],
+        [962, 962],
+        [964, 964],
+        [966, 966],
+        [968, 968],
+        [970, 970],
+        [972, 972],
+        [974, 974],
+        [979, 979],
+        [1489, 1489],
+        [2159, 2159],
+        [11888, 11888]
+    ]
+
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
     # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
@@ -1821,9 +1847,60 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         }
     }
+
+    packages = {
+        '1' : all_l0_packages,
+        '2' : mega_packages,
+        '3' : all_l2_packages,
+        '4' : premium_packages,
+        '5' : all_l2_packages_with_180_days_vlidity,
+        '6' : all_l2_packages_with_365_days_vlidity,
+        '7' : packages_with_180_and_90_days_vlidity,
+        '8' : np_6_month_package_range,
+        '9' : all_365_days_packages,
+        '10' : all_l3_packages
+    }
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT client_id, meta_value 
+            FROM eg_whitelabel_client_features 
+            WHERE meta_key = $1 
+            ORDER BY client_id;
+            '''
+        db_result_client_pacakage = await connection.fetch(q, 'ft_allow_package')
+        if db_result_client_pacakage is not None:
+            for row in db_result_client_pacakage:
+                owned_packages = []
+                meta_value = escape.json_decode(row['meta_value'])
+                allowed_package_ids = meta_value['allowed_packages']
+                custom_packages = []
+                excluded_packages = []
+                if meta_value['custom_packages']:
+                    custom_packages = list(map(int, meta_value['custom_packages']))
+                if meta_value['excluded_packages']:
+                    excluded_packages = list(map(int, meta_value['excluded_packages']))
+                for _ in allowed_package_ids:
+                    owned_packages.extend(packages[_])
+                if custom_packages:
+                    custom_packages = [[package_ids, package_ids] for package_ids in custom_packages]
+                    owned_packages.extend(custom_packages)
+                if row['client_id'] not in package_owners:
+                    package_owners[row['client_id']] = {
+                        'exclude_packages': excluded_packages,
+                        'package_owned_ranges': owned_packages,
+                    }
+                else:
+                    if package_owners[row['client_id']]['package_owned_ranges'] is not None:
+                        package_owners[row['client_id']]['package_owned_ranges'].extend(owned_packages)
+                    else:
+                        package_owners[row['client_id']]['package_owned_ranges'] = owned_packages
+                    if package_owners[row['client_id']]['exclude_packages'] is not None:
+                        package_owners[row['client_id']]['exclude_packages'].extend(excluded_packages)
+                    else:
+                        package_owners[row['client_id']]['exclude_packages'] = excluded_packages
+                package_owners[row['client_id']]['allow_only_owned_packs'] = meta_value['allow_only_owned_packs']
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
-    
     async with pool.acquire() as connection:
         async with connection.transaction():
             ##############################################################################################################################
