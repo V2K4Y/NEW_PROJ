@@ -51,6 +51,7 @@ th, td {
                         </div>
                         <div class="col-md-6" id="live_class_course_coupon_status" style="display:none;"></div>
                         <div class="col-md-6" id="video_course_coupon_status" style="display:none;"></div>
+                        <div class="col-md-6" id="ebook_course_coupon_status" style="display:none;"></div>
                     </div>
                     <div class="form-group row justify-content-center" id="select_package" style="display:none;">
                         <label class="col-md-3 col-form-label">Select Package</label>
@@ -67,6 +68,13 @@ th, td {
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="select_video_course_id" style="display:none;">
+                        <label class="col-md-3 col-form-label">Select Course</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="package" onchange="packageSelect()" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="select_ebook_course_id" style="display:none;">
                         <label class="col-md-3 col-form-label">Select Course</label>
                         <div class="col-md-6">
                             <select class="form-control" name="package" onchange="packageSelect()" required>
