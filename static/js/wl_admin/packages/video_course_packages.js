@@ -369,6 +369,8 @@ function uploadNewVideo(slide_index, trigger_file_select) {
     } else {
         // Get handle to video file
         let video_file_object = file_node[0].files[0];
+        // If a file is being uploaded then deny going back to previous step
+        if (video_file_object.name.length) $('button.create_video_course_step_2_items.go_back_button').fadeOut();
         let file_extention = (video_file_object.name).split('.').pop();
         if (file_extention !== 'mp4' && file_extention !== 'webm'){
             alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
@@ -2286,6 +2288,7 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
                             }
                             $("#modal_new_video_upload").modal("hide");
                         }, 5000);
+                        $('button.create_video_course_step_2_items.go_back_button').fadeIn();
                     });
                 }, 1850);
             } else {
