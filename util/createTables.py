@@ -2686,6 +2686,30 @@ Currently below are the defined feature keys:
                 'webhook_id': 'XXXXXXXXXX'
             }
 
+    • ft_allow_package 
+        Idea:
+            Presence of this key represents that the mentioned packages are enabled on the client's portal.
+            Absence of this key represents that the default packages(L0, Mega etc.) are enabled on the client's portal.
+        Values:
+            It stores a json with structure 
+            {
+                'allowed_packages': <List>,                         It will store the package code which are mentioned below
+                'allow_only_owned_packs': True/False,               True means only allowed packages
+                'excluded_packages': <List>,                        It will store all excluded packages ids.
+                'custom_packages': <List>                           It will store custom packages ids.
+            }
+            Package codes :
+                '1' : all_l0_packages,
+                '2' : mega_packages,
+                '3' : all_l2_packages,
+                '4' : premium_packages,
+                '5' : all_l2_packages_with_180_days_vlidity,
+                '6' : all_l2_packages_with_365_days_vlidity,
+                '7' : packages_with_180_and_90_days_vlidity,
+                '8' : np_6_month_package_range,
+                '9' : all_365_days_packages,
+                '10' : all_l3_packages
+                
     • ft_stripe_enabled
         Presence of this key represents that stripe payment gateway is enabled for the client.
 
