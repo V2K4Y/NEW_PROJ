@@ -81,7 +81,7 @@
             </select>
             <div style="display: none; margin: 5px 0px;">
                 <label for="custom_package_ids">Custom Package IDs :</label>
-                <input type="text" id="custom_package_ids" onchange="restrict(this, event)">
+                <input type="text" id="custom_package_ids" onkeypress="restrict(this, event)">
                 <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
             </div>
             <div>
@@ -91,7 +91,7 @@
             </div>
             <div id="excluded_package_ids">
                 <label>Excluded package Ids :</label>
-                <input type="text" onchange="restrict(this, event)">
+                <input type="text" onkeypress="restrict(this, event)">
                 <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
             </div>
             <input type="hidden">
