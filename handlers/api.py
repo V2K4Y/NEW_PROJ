@@ -416,13 +416,13 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     # CASE: Selective Level 2 exams
     if question_from_selected_l2_ids:
         question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
-        q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        q = "L4.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
         optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
 
     # CASE: Selective Level 3 exams
     if question_from_selected_l3_ids:
         question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
-        q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        q = "L4.parent_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
         optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
 
     # CASE: Selective Level 4 exams
