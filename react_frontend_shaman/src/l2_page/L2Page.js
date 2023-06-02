@@ -19,6 +19,7 @@ import VideoCoursesScreen from './video_course_feature/video_course_section/Vide
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
 import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
 import LiveClassCoursesScreen from './live_class_feature/live_class_courses/LiveClassCoursesScreen';
+import ELibraryCoursesScreen from './elibrary_feature/elibrary_course_section/ELibraryCoursesScreen';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -66,6 +67,7 @@ export default class L2Page extends Component {
             createRef(),
             createRef(),
             createRef(),
+            createRef(),
             createRef()
         ];
         // Refs of the other imported components whose internal functions we need to call in this component
@@ -74,6 +76,7 @@ export default class L2Page extends Component {
         this.ref_cart_page = createRef();
         this.ref_video_courses_screen = createRef();
         this.ref_live_class_courses_screen = createRef();
+        this.ref_elibrary_courses_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
@@ -176,6 +179,9 @@ export default class L2Page extends Component {
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
         } else if (idx_tab === 2) {
+            // Open E-Library courses screen
+            this.ref_elibrary_courses_screen.current.load(this.state.l2_id, tabSwitchPostReady);
+        } else if (idx_tab === 3) {
             if (this.state.app_features_data.video_course_ids.length === 1) {
                 // Show loader
                 this.updateVideoCourseDataInState(tabSwitchPostReady, false);
@@ -183,7 +189,7 @@ export default class L2Page extends Component {
                 // Open course screen if video course ids are more than 1
                 this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids, tabSwitchPostReady);
             }
-        } else if (idx_tab === 3) {
+        } else if (idx_tab === 4) {
             if (Object.keys(this.state.language_json).length === 0) {
                 // Calling language API here in case if it's not available
                 await this.updateLanguagesJSONData();
@@ -521,10 +527,12 @@ export default class L2Page extends Component {
                         if (this.state.app_features_data.tests_available) {
                             // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
                             this.tabSwitch(0);
+                        } else if (this.state.app_features_data.ft_allow_e_library > 0) {
+                            this.tabSwitch(2)
                         } else if (this.state.app_features_data.video_course_ids.length > 0) {
-                            this.tabSwitch(2);
-                        } else if (this.state.app_features_data.ft_allow_live_classes) {
                             this.tabSwitch(3);
+                        } else if (this.state.app_features_data.ft_allow_live_classes) {
+                            this.tabSwitch(4);
                         }
                     });
 
@@ -608,6 +616,12 @@ export default class L2Page extends Component {
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                    {this.state.app_features_data.ft_allow_e_library > 0
+                                        ? <ELibraryCoursesScreen ref={this.ref_elibrary_courses_screen} />
+                                        : null
+                                    }
+                                </div>
+                                <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
                                     {
                                         this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
                                         ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
@@ -620,7 +634,7 @@ export default class L2Page extends Component {
                                         )
                                     }
                                 </div>
-                                <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
+                                <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_live_classes
                                         ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.user_name} />
                                         : null
