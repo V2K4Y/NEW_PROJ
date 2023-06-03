@@ -139,6 +139,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'activation': 'Activation Key',
                 'diglogboxdata': 'Please enter your 10 digit Activation Key below',
                 'submit': 'Submit',
+                'search_exams': 'Search Exams',
             },
             '2': {
                 'mail': 'मेल:',
@@ -184,6 +185,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'activation': 'सक्रियण कुंजी',
                 'diglogboxdata': 'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
                 'submit': 'प्रस्तुत',
+                'search_exams': 'परीक्षा खोजें'
             },
             '14' : {
                 'mail': 'Correo:',
@@ -228,11 +230,13 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'timings': '(10 AM to 7 PM)',
                 'activation': 'Clave de activación',
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
-                'submit': 'Entregar'
+                'submit': 'Entregar',
+                'search_exams': 'Buscar Exámenes',
             }
         };
         let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
+            $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
@@ -730,12 +734,27 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 
         function generateHTMLforMenu() {
             let custom_header_class = '';
+            let lang = $.cookie('lang') || 1;
+            let text = {
+                '1' : {
+                    'courses': "Courses",
+                    'exams': "Exams"
+                },
+                '2' : {
+                    'courses': "पाठ्यक्रम",
+                    'exams': "परीक्षाएं"
+                },
+                '14': {
+                    'courses': "Cursos",
+                    'exams': "Exámenes"
+                }
+            }
             if ($('#Tst_Fixed_navbar').css("background-color") !== 'rgb(255, 255, 255)'){
                 custom_header_class = 'custom_header';
             }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(window.location.host) ? 'Courses' : 'Exams' }
+                    <a class="dropdown-toggle exam-head ${custom_header_class}" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>
