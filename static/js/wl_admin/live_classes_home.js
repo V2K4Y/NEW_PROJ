@@ -1582,23 +1582,29 @@ function deleteSelectedLiveClassCourse(btn_node, course_id) {
     };
     let url = "/wl_admin/live_classes";
     if (confirm("Do you really want to delete course?")) {
+        // Adding loader while deleting live class course. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+        $('#add_loader').css('display', 'flex');
         $.post(url, request_ds, function (response) {
-            if (response.status) {
-                // When pagination will not be available below line will become NaN
-                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
-                if (isNaN(current_pagination_page_number)) {
-                    current_pagination_page_number = 1;
+            $('#add_loader').hide("fade", () => {
+                if (response.status) {
+                    // When pagination will not be available below line will become NaN
+                    let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                    if (isNaN(current_pagination_page_number)) {
+                        current_pagination_page_number = 1;
+                    }
+                    updateExistingCoursesCard(current_pagination_page_number);
+                    // Show friendly neighbourhood alert.
+                    alert("Course deleted.");
+                } else {
+                    alert(response.msg);
+                    btnAfterSubmitAction();
                 }
-                updateExistingCoursesCard(current_pagination_page_number);
-                // Show friendly neighbourhood alert.
-                alert("Course deleted.");
-            } else {
-                alert(response.msg);
-                btnAfterSubmitAction();
-            }
+            });
         }).fail(function () {
-            alert("Server side error");
-            btnAfterSubmitAction();
+            $('#add_loader').hide("fade", () => {
+                alert("Server side error");
+                btnAfterSubmitAction();
+            });
         });
     } else {
         alert("Delete operation cancelled.");
@@ -1621,19 +1627,25 @@ function deleteScheduledLiveClass(btn_node, live_class_schedule_id) {
     };
     let url = "/wl_admin/live_classes";
     if (confirm("Do you really want to delete this class?")) {
+        // Adding loader while deleting live class. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+        $('#add_loader').css('display', 'flex');
         $.post(url, request_ds, function (response) {
-            alert(response.msg);
-            if (!response.status) {
-                btnAfterSubmitAction();
-            }
+            $('#add_loader').hide("fade", () => {
+                alert(response.msg);
+                if (!response.status) {
+                    btnAfterSubmitAction();
+                }
+            });
         }).fail(function () {
-            alert("Server side error");
-            btnAfterSubmitAction();
+            $('#add_loader').hide("fade", () => {
+                alert("Server side error");
+                btnAfterSubmitAction();
+            });
         });
     } else {
         alert("Delete operation cancelled.");
         btnAfterSubmitAction();
-    }
+    }  
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
