@@ -864,7 +864,22 @@ async def userTestAccessEligibility(self, test_id):
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
-        if test_free:
+        # Check if test belong to scheduled L2
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_test_schedule_l5_map AS TSLM
+            INNER JOIN eg_tests AS L5 ON L5.ID = TSLM.l5_id
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+            WHERE L2.ID IN (
+                SELECT L4.exam_id
+                FROM eg_tests AS L5
+                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                WHERE L5.ID = $1
+            );
+            ''' % self.eg_hosttable_prefix
+        l2_scheduled = await connection.fetchval(q, test_id)
+        if test_free and not l2_scheduled:
             return (True, "", "")
         else:
             q = '''
@@ -911,21 +926,6 @@ async def userTestAccessEligibility(self, test_id):
             if active_subscription:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
-                    # Check if test belong to scheduled L2
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_%s_test_schedule_l5_map AS TSLM
-                        INNER JOIN eg_tests AS L5 ON L5.ID = TSLM.l5_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                        WHERE L2.ID IN (
-                            SELECT L4.exam_id
-                            FROM eg_tests AS L5
-                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            WHERE L5.ID = $1
-                        );
-                        ''' % self.eg_hosttable_prefix
-                    l2_scheduled = await connection.fetchval(q, test_id)
                     if l2_scheduled:
                         current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                         q = '''
