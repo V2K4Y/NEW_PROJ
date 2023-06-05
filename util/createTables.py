@@ -2723,6 +2723,12 @@ Currently below are the defined feature keys:
     • ft_allow_bulk_signup
         Idea:
             Presence of this key in this table represents that the bulk signup feature is enabled for the clients.
+    
+    • ft_allow_sub_admin_access
+        Idea:
+            Presence of this key in this table represents that the client can give the sub-admin access to other users.
+        Value:
+            It stores a number which represents that how many times client can update the access level.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4844,6 +4850,26 @@ CREATE TABLE eg_generic_event_tracking (
     event_id INTEGER NOT NULL,
     event_meta TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table will be used to store multiple types of transactions including onboarding amount.
+Columns:
+    • origin_wl_id            : Whitelabel client ID.
+    • transaction_type        : Purpose of the transaction.
+        >> 1: Implies payment for sub-admin access role.
+    • transaction_amout       : Amount of the transaction.
+    • date_created            : Date of the transaction.
+'''
+eg_global_user_offline_transaction = '''
+CREATE TABLE eg_global_user_offline_transaction (
+    ID SERIAL NOT NULL, 
+    origin_wl_id INTEGER NOT NULL,
+    transaction_type INTEGER NOT NULL,
+    transaction_amount NUMERIC(10, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
