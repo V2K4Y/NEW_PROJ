@@ -50,7 +50,8 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     // Show this error if user try to access the unauthorized page and being auto redirected to the page for which access is given
     if (window.location.href.split('=')[1] === 'auto_redirect') {
         generateAlert(false, 'You are being redirected to this page because you do not have access to the requested page.\nPlease reload the page to see the authorized options.')
-        document.cookie = "website_features_status=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        let domain = (new URL(location.href));
+        document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=${domain.hostname}`;
         window.history.replaceState('', '', window.location.href.split('?')[0]);        // Update the URL
     }
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
@@ -100,7 +101,8 @@ function showHideSidebarTabs(urls_list) {
 
 function logout(event) {
     event.preventDefault();
-    document.cookie = "website_features_status=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    let domain = (new URL(location.href));
+    document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=${domain.hostname}`;
     document.location.href="/logout";
 }
 

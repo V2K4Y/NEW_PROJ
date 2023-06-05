@@ -42,16 +42,17 @@ function fillSearchTable() {
             7: 'Teacher',
             4: 'Admin'
         };
-        if(resp.result.data.length > 0) {
+        if(resp.result.data.user_details.length > 0) {
             CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
-            $.each(resp.result.data, function(idx, student) {
+            let sub_admin_remaining_count = 'sub_admin_access_role_remaining_count' in resp.result.data ? resp.result.data.sub_admin_access_role_remaining_count : 0;
+            $.each(resp.result.data.user_details, function(idx, student) {
                 html += `
                     <tr>
                         <td class="text-center">${(student[1])}</td>
                         <td class="text-center">${(student[2])}</td>
                         <td class="text-center">${(student[3]==null ? 'N/A':student[3])}</td>
                         <td class="text-center">${roles[student[4]] == undefined ? '-' : roles[student[4]]}</td>
-                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
+                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count});"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
             });
             html = `
@@ -78,13 +79,34 @@ function fillSearchTable() {
 
 }
 
-function fillDetails(user_id, user_name, user_email, user_phone, access_level){
+function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count){
     USER_OLD_VALUE = {
         'current_email' : user_email,
         'current_phone' : user_phone,
         'current_access_role': access_level
     }
     user_phone = user_phone == null ? '' : user_phone;
+    let access_role_html = `
+        <tr id="user_role">
+            <th>
+                <span style="margin-left:40%"> Role
+                    <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
+                    <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
+                    </a>
+                </span>
+            </th>
+            <td>
+                <select class="form-control"  type="text" id="access_level" value="${access_level}" onchange='checkDataState(this)'>
+                    <option value="4">Admin</option>
+                    <option value="7">Teacher</option>
+                    <option value="10">Live Class Instructor</option>
+                    <option value="9">User ( Signed up user without any access )</option>
+                    <option value="" selected="true" disabled style="display:none;"> </option>
+                </select>
+                <span class="text-muted">Remaining count of role updation: ${sub_admin_remaining_count > 0 ? sub_admin_remaining_count : '0'}</span>
+            </td>
+        </tr>`;
+
     let html = `
         <form class="col-md-12">
             <table class="table table-bordered table-responsive-sm animated fadeIn user_detail">
@@ -100,32 +122,15 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level){
                     <th><span style="margin-left:40%">Phone</b></th>
                     <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" onkeyup='checkDataState(this)' required></td>
                 </tr>
-                <tr class="d-none">
-                    <th>
-                        <span style="margin-left:40%"> Role
-                            <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
-                            <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
-                            </a>
-                        </span>
-                    </th>
-                    <td>
-                        <select class="form-control"  type="text" id="access_level" value="${access_level}" onchange='checkDataState(this)'>
-                            <option value="4">Admin</option>
-                            <option value="7">Teacher</option>
-                            <option value="10">Live Class Instructor</option>
-                            <option value="9">User ( Signed up user without any access )</option>
-                            <option value="" selected="true" disabled style="display:none;"> </option>
-                        </select>
-                    </td>
-                </tr>
+                ${(sub_admin_remaining_count > 0 || parseInt(access_level) !== 9) ? access_role_html : ''}
                 <tr>
                     <th><span style="margin-left:40%">Password</th></td>
                     <td class="align-middle"><button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button></td>
                 </tr>
             </table>
             <div class="text-center pt-1">
-                <button type="button" class="btn btn-sm btn-primary mr-4" id="updateEmailPhone" onclick="submitAction('${user_id}')" disabled><i class="fa fa-dot-circle-o"></i>&nbsp;Submit</button>
                 <button type="button" class="btn btn-sm btn-warning" onclick="backAction()"><i class="fa fa-arrow-left"></i>&nbsp;Back</button>
+                <button type="button" class="btn btn-sm btn-primary mr-4" id="updateEmailPhone" onclick="submitAction('${user_id}')" disabled><i class="fa fa-dot-circle-o"></i>&nbsp;Submit</button>
                 <input type="submit" hidden>
             </div>
         </form>
@@ -140,6 +145,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level){
 
 function submitAction(user_id) {
     let form_node = $("#user_details form");
+    let success_message = "Success!";
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
@@ -157,11 +163,15 @@ function submitAction(user_id) {
     };
     $.post(url, data, function(response) {
         if (response.status) {
+            if (USER_OLD_VALUE['current_access_role'] !== access_level) {
+                success_message = "Success! Sub admin role will be updated on user's admin panel after 10 minutes"
+            }
             USER_OLD_VALUE['current_email'] = user_email;
             USER_OLD_VALUE['current_phone'] = user_phone;
-            USER_OLD_VALUE['current_access_role']   = access_level;
+            USER_OLD_VALUE['current_access_role'] = access_level;
             $('#updateEmailPhone').prop('disabled', true);
-            generateAlert(response.status, "Success!");
+            backAction();
+            generateAlert(response.status, success_message);
         }
         else {
             generateAlert(false, response.msg);

@@ -561,8 +561,26 @@ class ClassroomAssistEditUser(BaseHandler):
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
                 db_result_user_list = await connection.fetch(q, keyword)
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_users
+                    WHERE access_level != 9 AND user_email != $1;
+                    ''' % self.eg_hosttable_prefix
+                sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
             user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
-            return self.write_api_response(user_details)
+            response_ds = {
+                'user_details' : user_details
+            }
+            if sub_admin_access_role_count:
+                # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                response_ds['sub_admin_access_role_remaining_count'] = int(sub_admin_access_role_count) + 1 - sub_admin_count
+            return self.write_api_response(response_ds)
 
     @userAccessByRole
     async def post(self):
@@ -574,7 +592,6 @@ class ClassroomAssistEditUser(BaseHandler):
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
-
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ID, user_email, user_phone, access_level
@@ -606,6 +623,22 @@ class ClassroomAssistEditUser(BaseHandler):
                         # Only  Access Level is updated
                         elif(details['access_level'] != access_level):
                             update_type = 5
+                    if details['access_level'] == 9:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features
+                            WHERE meta_key = $1 AND client_id = $2;
+                            '''
+                        sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_users
+                            WHERE access_level != 9 AND user_email != $1;
+                            ''' % self.eg_hosttable_prefix
+                        sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
+                        # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                        if int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
+                            access_level = details['access_level']
 
                 async with connection.transaction():
                     q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
