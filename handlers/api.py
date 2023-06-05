@@ -2941,7 +2941,7 @@ class MyTestsProfileCard(BaseHandler):
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
             'qualification' : meta['qualification'],
-            'address'       : "%s, %s" % (city_or_district_name, meta['state']),
+            'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta['state'] if meta['state'] else 'Uttar Pradesh'),
             'coi'           : [x['exam_name'] for x in coi],
             "profile_image" : profile_image_url,
             'email'         : res[0]['user_email'],
@@ -3470,7 +3470,7 @@ class UserProfileHandler(BaseHandler):
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
-                'address'       : "%s, %s" % (city_or_district_name, meta_dictionary['state']),
+                'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta_dictionary['state'] if meta_dictionary['state'] else 'Uttar Pradesh'),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
