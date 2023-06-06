@@ -2435,7 +2435,7 @@ class ajaxToggleFeature(BaseHandler):
                                 client_features.append(row['meta_key'])
                             if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
-                            elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3']:
+                            elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
                             elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
                                 return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")

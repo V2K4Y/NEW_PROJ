@@ -35,7 +35,14 @@ async def main():
         }
     }
     '''
-    new_currency_json = None
+    new_currency_json = {
+        "5" : {
+            "exchange_rate": 102.48, 
+            "code": "GBP", 
+            "name": "British pound sterling", 
+            "symbol": "£"
+            }
+    }
     if not new_currency_json:
         print("Please provide new currency to update")
         return
