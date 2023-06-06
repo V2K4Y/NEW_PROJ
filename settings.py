@@ -908,7 +908,7 @@ async def userTestAccessEligibility(self, test_id):
                     ''' % self.eg_hosttable_prefix
             active_subscription = await connection.fetchrow(q, self.current_user, test_id)
 
-            if active_subscription:
+            if active_subscription or test_free:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
                     # Check if test belong to scheduled L2
@@ -955,8 +955,6 @@ async def userTestAccessEligibility(self, test_id):
                 # Return positive response, if no other condition above could return "False"
                 return (True, "", "")
             else:
-                if test_free:
-                    return (True, "", "")
                 # Show which package the user must buy, in case if user has no active subscription
                 q = '''
                     SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id
