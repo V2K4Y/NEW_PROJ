@@ -14,7 +14,7 @@ export default class ELibraryCoursesScreen extends Component {
 
         this.state = {
             show_api_call_error_msg: null,
-            elibrary_course_details: [],
+            elibrary_course_api_response: [],
             show_modal_elibrary_screen: false,
             api_call_data_loading: false
         }
@@ -27,10 +27,10 @@ export default class ELibraryCoursesScreen extends Component {
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
-                    elibrary_course_details: resp.result.data.ebook_course_details
+                    elibrary_course_api_response: resp.result.data.ebook_course_details
                 });
             } else {
-                this.setState({ show_api_call_error_msg: resp.msg });
+                this.errorStateHandler(resp.msg);
             }
             if (callback !== null) { callback(); }
         }, this);
@@ -60,9 +60,11 @@ export default class ELibraryCoursesScreen extends Component {
         });
     }
 
-    errorMessage = (return_error_msg = false) => {
-        // Return the error message or reset the state based on the argument
-        if (return_error_msg) {
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (error_msg !== null) {
+            this.setState({ show_api_call_error_msg: error_msg });
+        } else if (return_error_msg) {
             return this.state.show_api_call_error_msg;
         } else {
             this.setState({ show_api_call_error_msg: null });
@@ -78,19 +80,19 @@ export default class ELibraryCoursesScreen extends Component {
                 }
                 <div className="col-12">
                     <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
-                    <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Books' courseClickHandler={this.toggleModalELibraryScreen} />
+                    <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Book' courseClickHandler={this.toggleModalELibraryScreen} />
                 </div>
                 <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
                     <Modal.Header style={{ justifyContent: 'unset' }}>
                         <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
-                        <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_details[1]}</div>
+                        <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_api_response[1]}</div>
                     </Modal.Header>
                     <Modal.Body style={custom_modal_styles.modal_body}>
-                        <ELibraryListScreenBase elibrary_course_details={this.state.elibrary_course_details} />
+                        <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} />
                     </Modal.Body>
                 </Modal>
                 {this.state.show_api_call_error_msg !== null
-                    ? <ErrorHandling errorStateHandler={this.errorMessage} />
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
                 }
             </div>

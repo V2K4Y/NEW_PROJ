@@ -10,11 +10,11 @@ export default class ELibraryListScreenBase extends Component {
     render() {
         return (
             <div className="row">
-                {this.props.elibrary_course_details.length > 0
+                {this.props.elibrary_course_api_response.length > 0
                     ? <div className="col-12">
-                        <img src={`${BASE_URL}${this.props.elibrary_course_details[3]}`} className={styles.elibrary_list_banner} alt="course banner" />
+                        <img src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} className={styles.elibrary_list_banner} alt="course banner" />
                         <div style={{ margin: '3.5% 3%' }}>
-                            {this.props.elibrary_course_details[6].map((data) => {
+                            {this.props.elibrary_course_api_response[6].map((data) => {
                                 return (
                                     <Card className={styles.elibrary_list_card} key={data[0]} >
                                         <Card.Body style={{ padding: '0rem' }}>

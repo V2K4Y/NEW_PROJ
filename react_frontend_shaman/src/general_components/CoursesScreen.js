@@ -23,7 +23,7 @@ export default class CoursesScreen extends Component {
                                                 <span className={`col-12 ${styles.course_section}`}>{data[1]}</span>
                                             </div>
                                             <div className="row">
-                                                <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.85em' }}>{data[3]} {this.props.course_feature}</span>
+                                                <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.85em' }}>{data[3]} {data[3] > 1 ? this.props.course_feature + 's': this.props.course_feature}</span>
                                             </div>
                                         </div>
                                         <div className="col-2 m-auto">
