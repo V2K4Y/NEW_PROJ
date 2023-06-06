@@ -99,7 +99,7 @@ export default class VideoCoursesScreen extends Component {
                 {this.state.video_courses_data.length > 0
                     ? <div className="col-12">
                         <CourseBanners banner_data={this.state.video_courses_data} bannerClickHandler={this.toggleNextModal} />
-                        <CoursesScreen courses_data={this.state.video_courses_data} course_feature='Videos' courseClickHandler={this.toggleNextModal} />
+                        <CoursesScreen courses_data={this.state.video_courses_data} course_feature='Video' courseClickHandler={this.toggleNextModal} />
                     </div>
                     : null
                 }

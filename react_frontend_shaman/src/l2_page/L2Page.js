@@ -46,7 +46,7 @@ export default class L2Page extends Component {
             video_course_api_response: {},
             currency: '₹',
             elibrary_courses_data: [],
-            elibrary_course_details: [],
+            elibrary_course_api_response: [],
             show_api_call_error_msg: null,
             // Iframe URLs
             iframe_url_test_tab: null,
@@ -144,24 +144,60 @@ export default class L2Page extends Component {
         }, this);
     }
 
-    updateELibraryCourseDataInState = (elibrary_course_id, callback) => {
+    async updateElibraryCourses(tabSwitchPostReady) {
+        // To avoid api call if state is already updated
+        if (this.state.elibrary_courses_data.length > 0) {
+            tabSwitchPostReady();
+            return;
+        }
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_ebook_courses_with_l2_id',
+                'l2_id': this.state.l2_id
+            },
+            method: 'POST'
+        }
+        // APi call for elibrary courses data
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({
+                elibrary_courses_data: resp.result.data
+            }, () => {
+                if (this.state.elibrary_courses_data.length > 1) {
+                    // If more than one course, then will open the Course Screen and hide the loader
+                    tabSwitchPostReady();
+                } else {
+                    // If only one course is available then will open the List Screen directly
+                    this.updateELibraryCourseDataInState(tabSwitchPostReady);
+                }
+            });
+        } else {
+            this.errorStateHandler(resp.msg);
+            tabSwitchPostReady();
+        }
+    }
+
+    updateELibraryCourseDataInState = (callback) => {
         // API call for e-library course details
-        let url = `/api/v2/cart/exam_package/0?ebco_id=${elibrary_course_id}`;
+        let url = `/api/v2/cart/exam_package/0?ebco_id=${this.state.elibrary_courses_data[0][0]}`;
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
-                    elibrary_course_details: resp.result.data.ebook_course_details
+                    elibrary_course_api_response: resp.result.data.ebook_course_details
                 });
             } else {
-                eg_this.setState({ show_api_call_error_msg: resp.msg });
+                eg_this.errorStateHandler(resp.msg);
             }
             if (callback !== null) { callback(); }
         }, this);
     }
 
-    errorMessage = (return_error_msg = false) => {
-        // Show the error message or reset the state based on the argument
-        if (return_error_msg) {
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (error_msg !== null) {
+            this.setState({ show_api_call_error_msg: error_msg });
+        } else if (return_error_msg) {
             return this.state.show_api_call_error_msg;
         } else {
             this.setState({ show_api_call_error_msg: null });
@@ -207,37 +243,8 @@ export default class L2Page extends Component {
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
         } else if (idx_tab === 2) {
-            // To avoid api call if state is already updated
-            if (this.state.elibrary_courses_data.length > 0) {
-                tabSwitchPostReady();
-                return;
-            }
-            let opt_req_parameters = {
-                data: {
-                    'action': 'get_ebook_courses_with_l2_id',
-                    'l2_id': this.state.l2_id
-                },
-                method: 'POST'
-            }
-            let url = '/api/v2/android/generic_handler';
-            let resp = await egAPICall(url, null, null, opt_req_parameters);
-            if (resp.status) {
-                this.setState({
-                    elibrary_courses_data: resp.result.data
-                }, () => {
-                    if (this.state.elibrary_courses_data.length > 1) {
-                        // If more than one course, then will open the Course Screen and hide the loader
-                        tabSwitchPostReady();
-                    } else {
-                        // If only one course is available then will open the List Screen directly
-                        this.updateELibraryCourseDataInState(this.state.elibrary_courses_data[0][0], tabSwitchPostReady);
-                    }
-                });
-            } else {
-                this.setState({ show_api_call_error_msg: resp.msg });
-                tabSwitchPostReady();
-            }
-            
+            // Calling E-Library courses API
+            await this.updateElibraryCourses(tabSwitchPostReady);
         } else if (idx_tab === 3) {
             if (this.state.app_features_data.video_course_ids.length === 1) {
                 // Show loader
@@ -673,9 +680,11 @@ export default class L2Page extends Component {
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
-                                    {this.state.app_features_data.ft_allow_e_library === 1
-                                        ? <ELibraryListScreenBase elibrary_course_details={this.state.elibrary_course_details} />
-                                        : <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} />
+                                    {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length !== 0
+                                        ? this.state.elibrary_courses_data.length === 1
+                                            ? <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} />
+                                            : <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} />
+                                        : null
                                     }
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
@@ -718,7 +727,7 @@ export default class L2Page extends Component {
                     </Modal.Body>
                 </Modal>
                 {this.state.show_api_call_error_msg !== null
-                    ? <ErrorHandling errorStateHandler={this.errorMessage} />
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
                 }
             </div>
