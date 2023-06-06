@@ -1,52 +1,68 @@
 import { Component } from 'react'
-import { egAPICall } from '../../../Constant';
+import { egAPICall, custom_modal_styles } from '../../../Constant';
+import { Modal } from 'react-bootstrap';
+import { Loader } from '../../../general_components/loader/Loader';
+import { MdArrowBackIosNew } from "react-icons/md";
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
+import ELibraryListScreenBase from '../elibrary_list_section/ELibraryListScreenBase';
 
 export default class ELibraryCoursesScreen extends Component {
     constructor(props) {
         super(props);
 
         this.state = {
-            elibrary_courses_data: [],
-            show_api_call_error_msg: null
+            show_api_call_error_msg: null,
+            elibrary_course_details: [],
+            show_modal_elibrary_screen: false,
+            api_call_data_loading: false
         }
-        this.l2_id = null;
+        this.elibrary_course_id = null;
     }
 
-    async load(l2_id, tabSwitchPostReady) {
-        /* 
-        1. We have kept the name of argument "tabSwitchPostReady" like that, instead of "callback" because its exclusively getting used for callback, after tab switching.
-           Same convention has also been followed for other functions defined in L2Page.js like "updateTestTabIframeUrl" or "apiCallForQuizAndTests".
-        2. Also if data is already available for the L2, then this function avoids doing API call.
-        */
-        if (this.l2_id === l2_id) {
-            tabSwitchPostReady();
+    updateELibraryCourseDataInState = (callback) => {
+        // API call for e-library course details
+        let url = `/api/v2/cart/exam_package/0?ebco_id=${this.elibrary_course_id}`;
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({
+                    elibrary_course_details: resp.result.data.ebook_course_details
+                });
+            } else {
+                this.setState({ show_api_call_error_msg: resp.msg });
+            }
+            if (callback !== null) { callback(); }
+        }, this);
+    }
+
+    toggleModalELibraryScreen = (elibrary_course_id) => {
+        // Close the modal and return if "toggleModalELibraryScreen" was called when modal was already open
+        if (this.state.show_modal_elibrary_screen) {
+            this.setState({
+                show_modal_elibrary_screen: false
+            });
             return;
         }
-        this.l2_id = l2_id;
-        // Get data of E-Library courses and update state "elibrary_courses_data"
-        let opt_req_parameters = {
-            data: {
-                'action': 'get_ebook_courses_with_l2_id',
-                'l2_id': this.l2_id
-            },
-            method: 'POST'
+        // Avoid api call if same elibrary course opened twice consecutively
+        if (this.elibrary_course_id === elibrary_course_id) {
+            this.setState({
+                show_modal_elibrary_screen: true
+            });
+            return;
         }
-        let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
-        if (resp.status) {
-            this.setState({ elibrary_courses_data: resp.result.data });
-        } else {
-            this.setState({ show_api_call_error_msg: resp.msg });
-        }
-        tabSwitchPostReady();
+        this.elibrary_course_id = elibrary_course_id;
+        this.setState({ api_call_data_loading: true });
+        this.updateELibraryCourseDataInState(() => {
+            this.setState({
+                show_modal_elibrary_screen: true
+            });
+        });
     }
 
-    errorMessage = (show_error_msg = false) => {
-        // Show the error message or reset the state based on the argument
-        if (show_error_msg) {
+    errorMessage = (return_error_msg = false) => {
+        // Return the error message or reset the state based on the argument
+        if (return_error_msg) {
             return this.state.show_api_call_error_msg;
         } else {
             this.setState({ show_api_call_error_msg: null });
@@ -56,12 +72,25 @@ export default class ELibraryCoursesScreen extends Component {
     render() {
         return (
             <div className="row">
+                {this.state.api_call_data_loading
+                    ? <Loader />
+                    : null
+                }
                 <div className="col-12">
-                    <CourseBanners banner_data={this.state.elibrary_courses_data} />
-                    <CoursesScreen courses_data={this.state.elibrary_courses_data} course_feature='E-Books' />
+                    <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
+                    <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Books' courseClickHandler={this.toggleModalELibraryScreen} />
                 </div>
+                <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
+                    <Modal.Header style={{ justifyContent: 'unset' }}>
+                        <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
+                        <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_details[1]}</div>
+                    </Modal.Header>
+                    <Modal.Body style={custom_modal_styles.modal_body}>
+                        <ELibraryListScreenBase elibrary_course_details={this.state.elibrary_course_details} />
+                    </Modal.Body>
+                </Modal>
                 {this.state.show_api_call_error_msg !== null
-                    ? <ErrorHandling errorMessage={this.errorMessage} />
+                    ? <ErrorHandling errorStateHandler={this.errorMessage} />
                     : null
                 }
             </div>
