@@ -10993,35 +10993,41 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "schedule_new_meeting":
-            lecture_name = self.get_body_argument("lecture_name")
-            schedule_date = self.get_body_argument("schedule_date")
-            duration_minutes = self.get_body_argument("duration_minutes")
-            recording_enabled = self.get_body_argument("recording_enabled", None)
             course_id = int(self.get_body_argument('course_id'))
-            subject_id = self.get_body_argument('subject_id', None)
-            recording_type = self.get_body_argument("recording_type", None)
+            scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
 
-            # Format procured data
-            schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
-            duration_minutes = int(duration_minutes) if duration_minutes else None
-            recording_enabled = True if recording_enabled is not None else None
-            recording_type = int(recording_type) if recording_type is not None else None
+            # Converting DS from list of objects to list of list
+            scheduled_live_classes_data_list = []
+            for cur_live_class_data in scheduled_live_classes_data:
+                scheduled_live_classes_data_list.append([
+                    self.current_user,
+                    cur_live_class_data.get('lecture_name'),
+                    datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z"),
+                    int(cur_live_class_data.get('duration_minutes')) if cur_live_class_data.get('duration_minutes') else None,
+                    True if cur_live_class_data.get('recording_enabled') else None,
+                    int(cur_live_class_data['recording_type']) if cur_live_class_data.get('recording_type') else None,
+                    course_id,
+                    cur_live_class_data.get('subject_id')
+                ])
 
-            # Update DB
+            # Update DB with scheduled classes
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
                         VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
-                    await connection.execute(q, self.current_user, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                    await connection.executemany(q, scheduled_live_classes_data_list)
 
-            # Send notification to users in background
-            async def slave():
-                notification_title = "📢 Your Class Scheduled: %s" % lecture_name
-                notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
-                await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, "1")
-            asyncio.ensure_future(slave())
+            if len(scheduled_live_classes_data) == 1:
+                # Notification is sent only when a single live class is scheduled
+                cur_live_class_data = scheduled_live_classes_data[0]
+                # Send notification to users in background
+                async def slave():
+                    notification_title = '📢 Your Class Scheduled: %s' % cur_live_class_data.get('lecture_name')
+                    notification_body = '📅 Date: %s\n⏰ Duration: %s minute%s' % (datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z").strftime("%d %b, %I:%M %p"), cur_live_class_data.get('duration_minutes'), 's' if int(cur_live_class_data.get('duration_minutes')) > 1 else '')
+                    await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, '1')
+                asyncio.ensure_future(slave())
 
             # Return API response
             return self.write_api_response(1)
@@ -11063,7 +11069,7 @@ class LiveClasses(BaseHandler):
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
-                    ORDER BY date_created DESC
+                    ORDER BY meeting_scheduled_date DESC
                     LIMIT $4 OFFSET $5;
                     ''' % self.eg_hosttable_prefix
                 db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id, max_rows_per_page, offset)
