@@ -31,6 +31,12 @@ body{
 	font-size: 21px;
 	margin: 0;
 }
+.MobN_Qs_QuesPaperName {
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+	margin-top: 5px;
+}
 #mobQS_ReportQuesModal .modal-dialog {
 	position: relative;
 	transform: translateY(-50%);
