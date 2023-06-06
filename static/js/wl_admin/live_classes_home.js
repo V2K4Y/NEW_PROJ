@@ -152,7 +152,7 @@ function directGoLive() {
     openLiveClass(false, null, null, lecture_name, recording_enabled, recording_type);
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id =null, lecture_name = null, recording_enabled = null, recording_type = null) {
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     if (isMobile() && recording_type === 1) {
@@ -207,50 +207,55 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         form_node.find(':submit').click();
         return;
     }
-    // Check to prevent user from scheduling the live class before current time.
-    let start_date = new Date($("input[name='schedule_date']").val());
-    let today_date = new Date();
-    if (start_date.getTime() < today_date.getTime()) {
-        alert("You can't schedule a live class for a time that has already passed.");
-        return;
-    }
+
+    let [scheduled_live_classes_form_data, scheduled_for_past] = [[], false];
+    $('#card_live_classes form').children().each((live_class_schedule_sub_form_index, live_class_schedule_sub_form) => {
+        if (scheduled_for_past) return;    // Even if multiple classes were scheduled for past return from function
+
+        // Prevent user from scheduling the live class before current time
+        let [start_date, today_date] = [new Date($("input[name='schedule_date']").val()), new Date()];
+        if (start_date.getTime() < today_date.getTime()) {
+            scheduled_for_past = true;
+            return alert("You can't schedule a live class for a time that has already passed.");
+        }
+
+        // Create individual form data DS
+        let current_live_classes_form_data = {
+            lecture_name: $(live_class_schedule_sub_form).find("input[name='lecture_name']").val().trim(),
+            schedule_date: getFormattedDateWithTimezoneOffset($(live_class_schedule_sub_form).find("input[name='schedule_date']").val()),
+            duration_minutes: $(live_class_schedule_sub_form).find("input[name='duration_minutes']").val()
+        };
+
+        // These are optional arguments in the back-end, and decision is made according to its presence. Thus are conditionally included
+        if ($(live_class_schedule_sub_form).find("input[name='checkbox_enable_recording']").is(':checked')) {
+            current_live_classes_form_data['recording_enabled'] = 1;
+            current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type']:checked").val();
+        }
+        if ($(live_class_schedule_sub_form).find("select[name='subject_id']").val()) {
+            current_live_classes_form_data['subject_id'] = $(live_class_schedule_sub_form).find("select[name='subject_id']").val();
+        }
+
+        // Push to the combined DS that is to be sent to backend
+        scheduled_live_classes_form_data.push(current_live_classes_form_data);
+    });
 
     // Disable the button before making API call
     $(btn_node).prop("disabled", true);
 
     let url = "/wl_admin/live_classes";
     let request_ds = {
-        action: 'schedule_new_meeting',
-        lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
-        schedule_date: getFormattedDateWithTimezoneOffset(form_node.find("input[name='schedule_date']").val()),
-        duration_minutes: form_node.find("input[name='duration_minutes']").val(),
-        course_id: course_id
-    }
-    if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
-        // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
-        request_ds['recording_enabled'] = 1;
-        request_ds['recording_type'] = form_node.find("input[name='recording_type']:checked").val();
-    }
-    if (form_node.find("select[name='subject_id']").val()) {
-        request_ds['subject_id'] = form_node.find("select[name='subject_id']").val();
+        'action': 'schedule_new_meeting',
+        'course_id': course_id,
+        'scheduled_live_classes_form_data': JSON.stringify(scheduled_live_classes_form_data)
     }
 
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
-            // showUpdateScheduledClassesCard();
-            // This is a special case in which we are enabling button only for success cases,
-            // as this API call has a very small rate-limit.
             $(btn_node).prop("disabled", false);
             // Empty the pre-filled fields
-            form_node.find("input[name='lecture_name']").val("");
-            form_node.find("input[name='schedule_date']").val("");
-            form_node.find("input[name='duration_minutes']").val("");
-            form_node.find("input[name='checkbox_schedule_for_later']").click();
-            // If recording was enabled then, click to disable it, as the default state should be off
-            if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
-                form_node.find("input[name='checkbox_enable_recording']").click();
-            }
+            form_node.html('');
             showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
+            appendLiveClassScheduleHTML();
         } else {
             alert(resp.msg);
         }
@@ -394,19 +399,19 @@ function decodeStringToObject(str) {
     return JSON.parse(json_str);
 }
 
-function selectRecordingType() {
-    let element = $("#select_recording_type");
-    if ($("input[name='checkbox_enable_recording']").is(':checked')) {
-        element.find("input").prop('required', true);
+function selectRecordingType(enable_recording_toggle_button_reference) {
+    let div_showing_options = $(enable_recording_toggle_button_reference).parent().next();
+    if ($(enable_recording_toggle_button_reference).prop('checked')) {
+        div_showing_options.find('input').prop('required', true);
         // Hiding screen recording from mobile web since screen recording for mobile web is currently not supported.
         if (isMobile()) {
             $("#screen_recording_input").parent().remove();
             $("#select_recording_type br").remove();
         }
-        element.show();
-    }  else {
-        element.find("input").prop('required', false);
-        element.hide();
+        div_showing_options.show();
+    } else {
+        div_showing_options.find('input').prop('required', false);
+        div_showing_options.hide();
     }
 }
 
@@ -1758,6 +1763,68 @@ function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id
     }
 }
 
+function appendLiveClassScheduleHTML() {
+    let form_node = $("#card_live_classes form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    let html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${$('#card_live_classes .callout.callout-info').length} p-3">
+            <div class="row form-group justify-content-center">
+                <label class="col-md-3 col-form-label">Class Name</label>
+                <div class="col-md-6">
+                    <input class="form-control" type="text" name="lecture_name" required>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center" style="display: none;">
+                <label class="col-md-3 col-form-label">Subjects</label>
+                <div class="col-md-6">
+                    <select class="form-control" name="subject_id"></select>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled">
+                <label class="col-md-3 col-form-label">Enable Recording</label>
+                <div class="col-md-6 mt-1">
+                    <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                        <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
+                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                    </label>
+                    <div class="pl-3" id="select_recording_type" style="display: none;">
+                        <label class="form-check-inline">
+                            <input type="radio" id="screen_recording_input" name="recording_type_live_class_${$('#card_live_classes .callout.callout-info').length}" value="1"> &nbsp; Screen Recording
+                        </label>
+                        <br>
+                        <label class="form-check-inline">
+                            <input type="radio" name="recording_type_live_class_${$('#card_live_classes .callout.callout-info').length}" value="2"> &nbsp; Camera Recording
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center schedule_later_items">
+                <label class="col-md-3 col-form-label">Schedule Date</label>
+                <div class="col-md-6">
+                    <input class="form-control" type="datetime-local" name="schedule_date" required>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center schedule_later_items mb-0">
+                <label class="col-md-3 col-form-label">Duration (minutes)</label>
+                <div class="col-md-6">
+                    <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                </div>
+            </div>
+            <input type="submit" hidden>
+        </div>`;
+        $(`#card_live_classes form`).append(html);
+}
+
+function clearSchedules() { 
+    // Clear and append a single live class schedule html
+    $(`#card_live_classes form`).html('');
+    appendLiveClassScheduleHTML();
+}
+
 //Function to check whether the user is on Mobile or not
 function isMobile() {
     let check = false;
@@ -1776,4 +1843,5 @@ function triggerVideoPlayerModalClose(show_previous_modal=true) {
 $("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
     $('#card_live_classes form').trigger("reset");
     $('#select_recording_type').css("display","none");
+    $("#modal_existing_classes_in_selected_course button.close").trigger("click");
 });
