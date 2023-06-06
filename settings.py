@@ -864,7 +864,7 @@ async def userTestAccessEligibility(self, test_id):
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
-        if test_free:
+        if test_free and not self.eg_hosttable_meta['ft_allow_clap']:
             return (True, "", "")
         else:
             q = '''
@@ -908,7 +908,7 @@ async def userTestAccessEligibility(self, test_id):
                     ''' % self.eg_hosttable_prefix
             active_subscription = await connection.fetchrow(q, self.current_user, test_id)
 
-            if active_subscription:
+            if active_subscription or test_free:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
                     # Check if test belong to scheduled L2
@@ -926,6 +926,8 @@ async def userTestAccessEligibility(self, test_id):
                         );
                         ''' % self.eg_hosttable_prefix
                     l2_scheduled = await connection.fetchval(q, test_id)
+                    if test_free and not l2_scheduled:
+                        return (True, "", "")
                     if l2_scheduled:
                         current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                         q = '''
