@@ -682,8 +682,8 @@ export default class L2Page extends Component {
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length !== 0
                                         ? this.state.elibrary_courses_data.length === 1
-                                            ? <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} />
-                                            : <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} />
+                                            ? <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} />
+                                            : <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} refreshParentResponseState={this.updateELibraryCourseDataInState} />
                                         : null
                                     }
                                 </div>
