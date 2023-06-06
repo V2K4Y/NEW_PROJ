@@ -839,9 +839,6 @@ Columns details:
         References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
         who had scheduled the meeting.
 
-    • user_group_id
-        References the primary key column "ID" in local table "eg_%s_user_groups"
-
     • host_join_time
         This column holds the time when the meeting was joined by host. We consider this event as the actual time when the meeting started.
         This concept also relies on the design that we don't allow the meeting to start until the host hasn't joined the meeting.
@@ -892,8 +889,6 @@ Columns details:
                     "dropbox_path"
                 ],
             ]
-
-Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -901,7 +896,6 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     subject_id VARCHAR(255),
     course_id INTEGER,
     scheduler_user_id INTEGER NOT NULL,
-    user_group_id INTEGER,
     host_join_time TIMESTAMP WITH TIME ZONE,
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
