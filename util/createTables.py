@@ -5079,6 +5079,12 @@ async def addMainTables(pool):
                     'code' : 'AED',
                     'symbol' : 'د.إ',
                     'exchange_rate' : 22.5
+                },
+                '5' : {
+                    'name': 'British pound sterling',
+                    'code': 'GBP',
+                    'symbol': '£',
+                    'exchange_rate': 102.48
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"
