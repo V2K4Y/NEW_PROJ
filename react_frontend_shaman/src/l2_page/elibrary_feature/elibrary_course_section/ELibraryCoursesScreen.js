@@ -88,7 +88,7 @@ export default class ELibraryCoursesScreen extends Component {
                         <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_api_response[1]}</div>
                     </Modal.Header>
                     <Modal.Body style={custom_modal_styles.modal_body}>
-                        <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} />
+                        <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState}/>
                     </Modal.Body>
                 </Modal>
                 {this.state.show_api_call_error_msg !== null
