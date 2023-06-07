@@ -87,8 +87,8 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
 }
 
 function showHideSidebarTabs(urls_list) {
-    $('.nav-item').hide();
-    $('.nav-item a').each(function() {
+    $('.tab-option').hide();
+    $('.tab-option a').each(function() {
        let element_url = $(this).attr('href').split('?')[0];
        if(urls_list.split(',').includes(element_url)) {
             let parent_element = $(this).parent();
