@@ -9284,7 +9284,7 @@ class GenericHandler(BaseHandler):
                         'generic_mail_subject': "Conversion of %s named %s to Multiple Resolutions is complete." % ('Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name),
                         'generic_mail_body': email_body
                     }
-                await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email)
+                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
