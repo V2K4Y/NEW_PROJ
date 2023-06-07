@@ -228,7 +228,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         let currency_symbol = json_data.payment_method.currency ? json_data.payment_method.currency : '₹';
         // show enable _t+2_button only when bank details are field 
         if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
-            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}','${payment_method_label}','${currency_symbol}');" style="margin-left: 20px;">Enable T+2</button>`;
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2(\`${client_name}\`, '${client_id}','${payment_method_label}','${currency_symbol}');" style="margin-left: 20px;">Enable T+2</button>`;
             $('#clients_detail_modal_label').html(html_lable);
         }
         if(ft_allow_runtime_revenue_sharing) {
