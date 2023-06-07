@@ -33,7 +33,7 @@
         .main .container-fluid {
             padding: 0 15px;
         }
-        .nav-item {
+        .tab-option {
             display: none;
         }
         .sidebar .nav-dropdown.open > .nav-dropdown-items {
@@ -77,99 +77,99 @@
         <div class="sidebar {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
             <nav class="sidebar-nav">
                 <ul class="nav">
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin">
                             <i class="nav-icon icon-speedometer"></i> Dashboard
                         </a>
                     </li>
-                    <li id="erp_li" class="nav-item nav-dropdown" style="display: none;">
+                    <li id="erp_li" class="nav-item tab-option nav-dropdown" style="display: none;">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">ERP</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a id="erp_dashboard" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjoxfQ==">
                                     <i class="nav-icon icon-speedometer"></i>Dashboard
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a id="erp_students" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjoyfQ==">
                                     <i class="nav-icon icon-graduation"></i>Students
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a id="erp_teachers" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjozfQ==">
                                     <i class="nav-icon fa fa-male"></i>Teachers
                                 </a>
                             </li>
-                            <li id="erp_academic_li" class="nav-item nav-dropdown">
+                            <li id="erp_academic_li" class="nav-item tab-option nav-dropdown">
                                 <a class="nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon fa fa-building-o"></i>Academic
                                 </a>
                                 <ul class="nav-dropdown-items">
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a id="erp_academic_class" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjo0fQ==">
                                             <i class="nav-icon fa fa-clone"></i>Class
                                         </a>
                                     </li>
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a id="erp_academic_subject" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjo1fQ==">
                                             <i class="nav-icon fa fa-clone"></i>Subject
                                         </a>
                                     </li>
-                                    <!-- <li class="nav-item">
+                                    <!-- <li class="nav-item tab-option">
                                         <a id="erp_academic_exam" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjo5fQ==">
                                             <i class="nav-icon fa fa-clone"></i>Exams
                                         </a>
                                     </li> -->
                                 </ul>
                             </li>
-                            <li id="erp_attendence_li" class="nav-item nav-dropdown">
+                            <li id="erp_attendence_li" class="nav-item tab-option nav-dropdown">
                                 <a class="nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon icon-calendar"></i>Attendance
                                 </a>
                                 <ul class="nav-dropdown-items">
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a id="erp_student_attendance" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjo2fQ==">
                                             <i class="nav-icon icon-graduation"></i>Student Attendance
                                         </a>
                                     </li>
                                 </ul>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a id="erp_event" class="nav-link" href="/wl_admin/erp?digest=eyJjYXNlIjo3fQ==">
                                     <i class="nav-icon icon-calendar"></i>Event
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a id="erp_fee_structure" class="nav-link" href="/wl_admin/erp?action=fee_structure">
                                     <i class="nav-icon fa fa-money"></i>Fee Structure
                                 </a>
                             </li>
                         </ul>
                     </li>
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">
                             Analytics
                         </a>
                         <ul class="nav-dropdown-items">
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/analytics/android">
                                     <i class="nav-icon fa fa-android"></i></i>Android
                                 </a>
                             </li>
                             {% end %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/analytics/signups">
                                     <i class="nav-icon cui-user"></i>Signups
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/analytics/payment">
                                     <i class="nav-icon fa fa-money"></i>Payment
                                 </a>
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/analytics/book_details">
                                     <i class="nav-icon fa fa-book"></i>Book MIS
                                 </a>
@@ -177,23 +177,23 @@
                             {% end %}
                         </ul>
                     </li>
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Content</a>
                         <ul class="nav-dropdown-items">
                             {% if rdata['id'] != 298 %}
-                            <li class="nav-item nav-dropdown">
+                            <li class="nav-item tab-option nav-dropdown">
                                 <a class="nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon icon-drop"></i>Imports
                                 </a>
                                 <ul class="nav-dropdown-items">
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
                                             <i class="nav-icon fa fa-clone"></i>Import from Database
                                         </a>
                                     </li>
                                     {% if not rdata.get('whitelabel_priviledge_client') %}
                                     <!-- This feature is not shown for priviledged client to prevent them from un-subscribing when actually the content needs to be deleted -->
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a class="nav-link" href="/wl_admin/content/unsubscribe">
                                             <i class="nav-icon cui-circle-x"></i>Unsubscribe
                                         </a>
@@ -202,45 +202,45 @@
                                 </ul>
                             </li>
                             {% end %}
-                            <li class="nav-item nav-dropdown">
+                            <li class="nav-item tab-option nav-dropdown">
                                 <a class="nav-title nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon icon-user"></i>Personal Content
                                 </a>
                                 <ul class="nav-dropdown-items">
-                                    <li class="nav-item nav-dropdown">
+                                    <li class="nav-item tab-option nav-dropdown">
                                         <a class="nav-link nav-dropdown-toggle" href="#">
                                             <i class="nav-icon icon-cloud-upload"></i>Add New
                                         </a>
                                         <ul class="nav-dropdown-items">
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" id="test" href="/wl_admin/content/add_test">
                                                     <i class="nav-icon icon-book-open"></i>Test
                                                 </a>
                                             </li>
                                             {% if rdata.get('whitelabel_priviledge_client') %}
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" id="test_by_question_topic" href="/wl_admin/content/add_test?mode=test_by_question_topic">
                                                     <i class="nav-icon icon-book-open"></i>Test by Question Topic
                                                 </a>
                                             </li>
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" id="create_blueprint" href="/wl_admin/content/add_test?mode=create_blueprint">
                                                     <i class="nav-icon icon-book-open"></i>Create Blueprint
                                                 </a>
                                             </li>
                                             {% end %}
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" href="/wl_admin/content/add_categories">
                                                     <i class="nav-icon icon-tag icons"></i>Categories
                                                 </a>
                                             </li>
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" href="/wl_admin/content/import_from_doc">
                                                     <i class="nav-icon icon-doc"></i>Import from Doc / CSV
                                                 </a>
                                             </li>
                                             {% if rdata.get('ft_dynamic_test_creation') %}
-                                            <li class="nav-item">
+                                            <li class="nav-item tab-option">
                                                 <a class="nav-link" href="/wl_admin/content/dynamic_test_creation">
                                                     <i class="nav-icon cui-lightbulb"></i>Dynamic Test
                                                 </a>
@@ -248,12 +248,12 @@
                                             {% end %}
                                         </ul>
                                     </li>
-                                    <li class="nav-item nav-dropdown">
+                                    <li class="nav-item tab-option nav-dropdown">
                                         <a class="nav-link" href="/wl_admin/content/all_test">
                                             <i class="nav-icon fa fa-files-o"></i>All Tests
                                         </a>
                                     </li>
-                                    <li class="nav-item nav-dropdown">
+                                    <li class="nav-item tab-option nav-dropdown">
                                         <a class="nav-link" href="/wl_admin/content/edit_categories">
                                             <i class="nav-icon fa fa-pencil-square-o"></i>Edit Categories
                                         </a>
@@ -262,21 +262,21 @@
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
                             <!-- This is meant for internal team mangement like know which Apps need to be released, etc. -->
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/content/recent_exams">
                                     <i class="nav-icon fa fa-history fa-flip-horizontal"></i>Recent Exams
                                 </a>
                             </li>
                             {% end %}
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/content/exams_calendar">
                                     <i class="nav-icon fa fa-calendar"></i>Exams Calendar
                                 </a>
                             </li>
                             {% end %}
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/content/duplicate_current_affairs">
                                     <i class="nav-icon fa fa-clone"></i>Copy Current Affairs
                                 </a>
@@ -286,30 +286,30 @@
                     </li>
 
                     {% if rdata['ft_allow_clap'] %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Classroom Assistance</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
                                     <i class="nav-icon icon-user-follow"></i>Add User
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/groups">
                                     <i class="nav-icon icon-people"></i>Classrooms
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/schedules">
                                     <i class="nav-icon icon-calendar"></i>Schedules
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/users">
                                     <i class="nav-icon icon-list"></i>Add User to Classroom
                                 </a>
                             </li>
-                            <li class="nav-item d-none">
+                            <li class="nav-item tab-option d-none">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/add_open_tests">
                                     <i class="nav-icon fa fa-edit"></i>Independent Tests
                                 </a>
@@ -317,10 +317,10 @@
                         </ul>
                     </li>
                     {% end %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Packages</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/packages/view">
                                     {% if rdata.get('whitelabel_priviledge_client') %}
                                     <i class="nav-icon icon-grid"></i>View TS Packages
@@ -329,7 +329,7 @@
                                     {% end %}
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/packages/edit_price">
                                     {% if rdata.get('whitelabel_priviledge_client') %}
                                     <i class="nav-icon cui-graph"></i>Edit TS Packages
@@ -339,7 +339,7 @@
                                 </a>
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/packages/pi_packages">
                                     <i class="nav-icon icon-people"></i>PI Packages
                                 </a>
@@ -347,20 +347,20 @@
                             {% end %}
                         </ul>
                     </li>
-                    <li class="nav-item nav-dropdown" id="li_courses" style="display: none;">
+                    <li class="nav-item tab-option nav-dropdown" id="li_courses" style="display: none;">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Courses</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item" id="li_recorded_classes" style="display: none;">
+                            <li class="nav-item tab-option" id="li_recorded_classes" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/packages/video_course_packages">
                                     <i class="nav-icon icon-earphones"></i>Video Courses
                                 </a>
                             </li>
-                            <li class="nav-item" id="li_elibrary" style="display: none;">
+                            <li class="nav-item tab-option" id="li_elibrary" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/packages/e_library_packages">
                                     <i class="nav-icon icon-book-open"></i>E-Library
                                 </a>
                             </li>
-                            <li class="nav-item" id="li_live_classes" style="display: none;">
+                            <li class="nav-item tab-option" id="li_live_classes" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/live_classes">
                                     <i class="nav-icon fa fa-street-view"></i>Live Class Courses
                                 </a>
@@ -368,10 +368,10 @@
                         </ul>
                     </li>
                     {% if rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Orders</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/orders">
                                     <i class="nav-icon icon-basket-loaded"></i>Orders Status
                                 </a>
@@ -379,21 +379,21 @@
                         </ul>
                     </li>
                     {% end %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Coupons</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/coupons/status">
                                     <i class="nav-icon cui-credit-card"></i>All Coupons
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/coupons/allot_activation_key">
                                     <i class="nav-icon cui-location-pin"></i>Allot / Remove
                                 </a>
                             </li>
                             {% if rdata['ft_allow_coupon_menu'] %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/coupons/discount_coupons">
                                     <i class="nav-icon fa fa-percent"></i> Discount Coupons
                                 </a>
@@ -401,62 +401,62 @@
                             {% end %}
                         </ul>
                     </li>
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Customize Website</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item nav-dropdown">
+                            <li class="nav-item tab-option nav-dropdown">
                                 <a class="nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon fa fa-edit"></i>Customize Webpages
                                 </a>
                                 <ul class="nav-dropdown-items">
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a class="nav-link" id="customize_homepage" href="/wl_admin/customize_website/customize_web_pages?action=render_customize_homepage">
                                             <i class="nav-icon icon-home"></i>Homepage
                                         </a>
                                     </li>
                                     {% if rdata['ft_allow_l2_single'] %}
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a class="nav-link" id="customize_exampage" href="/wl_admin/customize_website/customize_web_pages?action=render_customize_exampage">
                                             <i class="nav-icon icon-layers"></i>Exampage
                                         </a>
                                     </li>
                                     {% end %}
-                                    <li class="nav-item">
+                                    <li class="nav-item tab-option">
                                         <a class="nav-link" id="customize_login_signup" href="/wl_admin/customize_website/customize_web_pages?action=render_customize_login_signup_page">
                                             <i class="nav-icon fa fa-sign-in"></i> Login/Signup
                                         </a>
                                     </li>
                                 </ul>
                             </li>
-                            <li class="nav-item" id="li_current_affair" style="display: none;">
+                            <li class="nav-item tab-option" id="li_current_affair" style="display: none;">
                                 <a class="nav-link" href="/api/v1/wl_admin/ajax_current_affairs">
                                     <i class="nav-icon fa fa-newspaper-o"></i>Current Affairs
                                 </a>
                             </li>
-                            <li class="nav-item" id="li_daily_news" style="display: none;">
+                            <li class="nav-item tab-option" id="li_daily_news" style="display: none;">
                                 <a class="nav-link" href="/wl_admin/daily_news">
                                     <i class="nav-icon fa fa-newspaper-o"></i>Daily News
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/customize_website/exam_reordering">
                                     <i class="nav-icon fa fa-exchange"></i> Exam Reordering
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/customize_website/add_exam_images">
                                     <i class="nav-icon fa fa-file-image-o"></i> Add Exam Images
                                 </a>
                             </li>
                             {% if rdata['ft_allow_offers'] %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/customize_website/offers">
                                     <i class="nav-icon fa fa-gift"></i>Homepage Offer Ads
                                 </a>
                             </li>
                             {% end %}
                             {% if rdata['ft_allow_customize_extra_pages'] %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/customize_website/customize_extra_pages">
                                     <i class="nav-icon icon-layers"></i>Customize Extra Pages
                                 </a>
@@ -465,10 +465,10 @@
                         </ul>
                     </li>
                     {% if rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">SEO</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/seo/l2_page_title_examname">
                                     <i class="nav-icon fa fa-edit"></i>Singlepage Title
                                 </a>
@@ -476,15 +476,15 @@
                         </ul>
                     </li>
                     {% end %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">SETTINGS</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/settings/update_site_info">
                                     <i class="nav-icon cui-cog"></i>Update Site Info
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/settings/social_login_sso">
                                     <i class="nav-icon cui-cog"></i>Social Login {% if rdata['ft_allow_offers'] %}& SSO{% end %}
                                 </a>
@@ -492,18 +492,18 @@
                         </ul>
                     </li>
                     {% if not rdata.get('ft_allow_clap') or not rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">MANAGE USERS</a>
                         <ul class="nav-dropdown-items">
                             {% if not rdata['ft_allow_clap'] %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
                                     <i class="nav-icon icon-user-follow"></i>Add User
                                 </a>
                             </li>
                             {% end %}
                             {% if not rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/edit_user">
                                     <i class="nav-icon cui-cog"></i>Edit User
                                 </a>
@@ -513,32 +513,32 @@
                     </li>
                     {% end %}
                     {% if rdata['ft_allow_offline_pay'] %}
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin/payment_offline">
                             <i class="nav-icon fa fa-money"></i></i>Offline Payment
                         </a>
                     </li>
                     {% end %}
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin/test_series_print_kit">
                             <i class="nav-icon fa fa-download"></i>Marketing Kit
                         </a>
                     </li>
                     <!-- This feature is not shown for priviledged client -->
                     {% if not rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin/single_test_result">
                             <i class="nav-icon fa fa-arrow-circle-down"></i>Test Report
                         </a>
                     </li>
                     {% end %}
                     {% if rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item nav-dropdown">
+                    <li class="nav-item tab-option nav-dropdown">
                         <a class="nav-link nav-dropdown-toggle" href="#">
                             <i class="nav-icon icon-envelope-letter"></i>App Notifications
                         </a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
+                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/firebase_notification/manage">
                                     <i class="nav-icon icon-cursor"></i>Send
                                 </a>
@@ -546,17 +546,17 @@
                         </ul>
                     </li>
                     {% end %}
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" id="users_test_feedback" href="/wl_admin/analytics/exam_summary?mode=tests_feedback">
                             <i class="nav-icon fa fa-commenting"></i>User's Test Feedback
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin/support">
                             <i class="nav-icon icon-earphones-alt"></i>Support
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item tab-option">
                         <a class="nav-link" href="/logout" onclick="logout(event)">
                             <i class="nav-icon cui-account-logout"></i>Logout
                         </a>
