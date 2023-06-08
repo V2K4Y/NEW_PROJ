@@ -229,7 +229,8 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         // These are optional arguments in the back-end, and decision is made according to its presence. Thus are conditionally included
         if ($(live_class_schedule_sub_form).find("input[name='checkbox_enable_recording']").is(':checked')) {
             current_live_classes_form_data['recording_enabled'] = 1;
-            current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type']:checked").val();
+            current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type_" + live_class_schedule_sub_form_index + "']:checked").val();
+
         }
         if ($(live_class_schedule_sub_form).find("select[name='subject_id']").val()) {
             current_live_classes_form_data['subject_id'] = $(live_class_schedule_sub_form).find("select[name='subject_id']").val();
@@ -1793,11 +1794,11 @@ function appendLiveClassScheduleHTML() {
                     </label>
                     <div class="pl-3" id="select_recording_type" style="display: none;">
                         <label class="form-check-inline">
-                            <input type="radio" id="screen_recording_input" name="recording_type_live_class_${$('#card_live_classes .callout.callout-info').length}" value="1"> &nbsp; Screen Recording
+                            <input type="radio" id="screen_recording_input" name="recording_type_${$('#card_live_classes .callout.callout-info').length}" value="1"> &nbsp; Screen Recording
                         </label>
                         <br>
                         <label class="form-check-inline">
-                            <input type="radio" name="recording_type_live_class_${$('#card_live_classes .callout.callout-info').length}" value="2"> &nbsp; Camera Recording
+                            <input type="radio" name="recording_type_${$('#card_live_classes .callout.callout-info').length}" value="2"> &nbsp; Camera Recording
                         </label>
                     </div>
                 </div>
