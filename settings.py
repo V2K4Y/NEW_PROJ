@@ -911,10 +911,13 @@ async def userTestAccessEligibility(self, test_id):
             if active_subscription or test_free:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
+                    current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     # Check if test belong to scheduled L2
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_test_schedule_l5_map AS TSLM
+                        INNER JOIN eg_%s_test_schedules TS ON TS.ID = TSLM.sch_id
+                        INNER JOIN eg_%s_user_groups UG ON TS.user_group_id = UG.ID
                         INNER JOIN eg_tests AS L5 ON L5.ID = TSLM.l5_id
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                         INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
@@ -923,13 +926,12 @@ async def userTestAccessEligibility(self, test_id):
                             FROM eg_tests AS L5
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             WHERE L5.ID = $1
-                        );
-                        ''' % self.eg_hosttable_prefix
-                    l2_scheduled = await connection.fetchval(q, test_id)
+                        ) AND UG.is_open IS NOT TRUE AND $2 BETWEEN TS.sch_start AND TS.sch_end;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    l2_scheduled = await connection.fetchval(q, test_id, current_datetime)
                     if test_free and not l2_scheduled:
                         return (True, "", "")
                     if l2_scheduled:
-                        current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_group_user_map AS GUM
