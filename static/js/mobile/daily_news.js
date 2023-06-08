@@ -41,6 +41,7 @@
                         if (response.data.status) {
                             // display loading cards on initial load only till data is received, then set it to display-none and real news cards load swiftly.
                             $('#loading-cards').addClass("d-none");
+                            $scope.daily_news_count = response.data.result.data.total_count;
                             // news_array stores arrays which in turn stores the data of each news item
                             let news_array = [];
                             response.data.result.data.data.forEach((item) => {
