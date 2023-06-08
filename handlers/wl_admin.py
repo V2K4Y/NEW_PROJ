@@ -11238,7 +11238,7 @@ class LiveClasses(BaseHandler):
                 client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
 
             # Common config for multi-res and webm to mp4 conversion
-            if len(client_features):
+            if client_features is not None:
                 multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
                 payload = {
                     'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
@@ -12873,7 +12873,7 @@ class VideoCoursePackages(BaseHandler):
                 client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
 
             # Common config for multi-res and webm to mp4 conversion
-            if len(client_features):
+            if client_features is not None:
                 multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
                 payload = {
                     'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
