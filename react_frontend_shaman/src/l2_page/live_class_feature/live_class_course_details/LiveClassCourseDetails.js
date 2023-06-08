@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, randString, getIframeEventHandler, overflow_multiline_text_style } from '../../../Constant';
+import { BASE_URL, egAPICall, randString, getIframeEventHandler, overflow_multiline_text_style, error_dialog_button } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -334,7 +334,7 @@ export default class LiveClassCourseDetails extends Component {
                 <Modal show={this.state.show_video_player_error_dialog !== null} centered={true}>
                     <Modal.Body style={{ textAlign: 'center' }}>{this.state.show_video_player_error_dialog}</Modal.Body>
                     <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
-                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
+                        <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
