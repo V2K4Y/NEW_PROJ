@@ -5747,8 +5747,8 @@ class ClassroomAssistSchedules(BaseHandler):
         open_tests = data_body.get('open_tests')
         ##############################################################
         # Conversions
-        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
-        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        start_test_time = datetime.strptime(start_test_time, "%Y-%m-%dT%H:%M").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        end_test_time   = datetime.strptime(end_test_time, "%Y-%m-%dT%H:%M").replace(tzinfo=tz.gettz('Asia/Kolkata'))
         user_group = int(user_group)
         ##############################################################
 
