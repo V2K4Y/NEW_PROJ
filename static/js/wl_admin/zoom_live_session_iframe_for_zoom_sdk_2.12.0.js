@@ -58,11 +58,11 @@ function zoomJoinMeet() {
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
                 // Send signal to start recording, if it was enabled for the schedule
                 if (ZOOM_URL_DS.recording_enabled) {
+                    // Added to enable the zoom cloud recording feature. 
+                    ZoomMtg.record({
+                        record: true
+                    });
                     if (ZOOM_URL_DS.recording_type === 1) {
-                        // Added to enable the zoom cloud recording feature. 
-                        ZoomMtg.record({
-                            record: true
-                        });
                         egScreenRecordingHandling()
                     } else {
                         egVideoRecordingHandling();
