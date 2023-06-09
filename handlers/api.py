@@ -8862,13 +8862,16 @@ class GenericHandler(BaseHandler):
                     else:
                         response_ds[row['meta_key']] = True
                 
-                if sub_action == 'get_allowed_urls':
-                    urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
-                    urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
-                    if self.access_level == 7:
-                        urls_list.remove("/wl_admin/customize_website/customize_web_pages")
-                    response_ds['allowed_urls'] = urls_list
-                        
+            if sub_action == 'get_allowed_urls':
+                if not self.current_user:
+                    return self.write_api_response("", False, "User not authenticated")
+
+                urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
+                urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
+                if self.access_level == 7:
+                    urls_list.remove("/wl_admin/customize_website/customize_web_pages")
+                response_ds['allowed_urls'] = urls_list
+
             return self.write_api_response(response_ds)
 
         elif action == 'get_client_meta':
