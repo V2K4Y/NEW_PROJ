@@ -232,8 +232,8 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
             current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type_" + live_class_schedule_sub_form_index + "']:checked").val();
 
         }
-        if ($(live_class_schedule_sub_form).find("select[name='subject_id']").val()) {
-            current_live_classes_form_data['subject_id'] = $(live_class_schedule_sub_form).find("select[name='subject_id']").val();
+        if ($('#card_live_classes form').find("select[name='subject_id']").val()) {
+            current_live_classes_form_data['subject_id'] = $('#card_live_classes form').find("select[name='subject_id']").val();
         }
 
         // Push to the combined DS that is to be sent to backend
