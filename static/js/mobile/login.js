@@ -8,8 +8,9 @@
         });
         $scope.load = function () {
             $scope.loadder();
+            let url = new URL(window.location.href);
             if (window.location.href.includes('email')) {
-                $scope.autofill = window.location.href.split('&')[1].replace('email=', '');
+                $scope.autofill = url.searchParams.get('email');
             }
         }
         $scope.getCurencySymbol = function() {
