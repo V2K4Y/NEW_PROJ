@@ -8865,7 +8865,7 @@ class GenericHandler(BaseHandler):
                         response_ds[row['meta_key']] = True
                 
             if sub_action == 'get_allowed_urls':
-                if not self.current_user:
+                if not self.current_user or self.access_level == 9:
                     return self.write_api_response("", False, "User not authenticated")
 
                 urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
