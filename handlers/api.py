@@ -1303,11 +1303,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
 
                     else:
                         # Getting the original answer or answers of a question according to question template
@@ -1326,7 +1326,7 @@ class TestEvaluation(BaseHandler):
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
 
-                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer']]
+                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer'], user_input['q_state']]
 
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
 
@@ -1709,6 +1709,7 @@ class TestReportSubmissionData(BaseHandler):
                     user_input     = orig_user_input
                     current_question_language = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
+                    bookmark       = True if len(rep[que['qid']]) == 6 and rep[que['qid']][5] == 1 else False
                     fname          = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
@@ -1730,11 +1731,12 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = orig_ans_arr_mod
                     ques_timer = 0
                     user_input = None
+                    bookmark = False
                     fname = que['que'][current_question_language].get('fname', None)
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid')]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid'), bookmark]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
                     # Get question tag from question_tag_mapping retireved earlier from database
