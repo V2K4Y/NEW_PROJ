@@ -1032,10 +1032,10 @@ class ClassroomAssistance(BaseHandler):
                 INNER JOIN eg_test_meta AS L5M ON L5M.ID = L5.ID
                 LEFT JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.ID
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                WHERE (GUM.user_id = $1 OR UG.is_open = $2) AND (sch_start BETWEEN $3 AND $4 OR (sch_start <= $3 AND sch_end >= $3))
+                WHERE (GUM.user_id = $1 AND UG.is_open IS NOT TRUE) AND (sch_start BETWEEN $2 AND $3 OR (sch_start <= $2 AND sch_end >= $2))
                 ORDER BY ETS.sch_start DESC, sch_end ASC, sch_id ASC;
                 '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            schedules = await connection.fetch(q, self.current_user, True, date_start, date_end)
+            schedules = await connection.fetch(q, self.current_user, date_start, date_end)
 
         DS = []
         prev_sch_id = -1
