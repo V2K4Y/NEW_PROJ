@@ -212,7 +212,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'exam_calendar':'Exam Calendar',
               'home':'Home',
               'exammenu':'Exam Menu',
-              'coursemenu':'Course Menu'
+              'coursemenu':'Course Menu',
+              'search_exams': 'Search Exams',
             },
             '2': {
                 'mail': 'मेल:',
@@ -262,7 +263,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exam_calendar':'परीक्षा कैलेंडर',
                 'home':'घर',
                 'exammenu':'परीक्षा मेनू',
-                'coursemenu':'पाठ्यक्रम मेनू'
+                'coursemenu':'पाठ्यक्रम मेनू',
+                'search_exams': 'परीक्षा खोजें'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -307,13 +309,15 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'timings': '(10 AM to 7 PM)',
                 'activation': 'Clave de activación',
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
-                'submit': 'Entregar'
+                'submit': 'Entregar',
+                'search_exams': 'Buscar Exámenes',
         }
           };
           let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
             client_with_course = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
-            let menu_element =  client_with_course ? $("#ex_exams") : $("#ex_courses")
+            let menu_element =  client_with_course ? $("#ex_exams") : $("#ex_courses");
+            $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
             menu_element.remove()
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
