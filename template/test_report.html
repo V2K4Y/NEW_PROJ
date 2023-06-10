@@ -692,20 +692,23 @@
                             </div>
                             <div id="Physics1" class="exm_reporttabcontent" ng-if="show_data.length>0">
                                 <div class="ques_analysis_tab" id="qnum_button">
-                                    <button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
-                                                ng-bind="$index+1"></span>
+                                    <button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''">
+                                        <span ng-bind="$index+1"></span>
                                             <span ng-show="x[1]!=null"
                                                 ng-class="x[1]==1 ? 'ques_attempt_mark ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
+                                            <span ng-show="x[16]"
+                                            ng-class="x[16] ? 'ques_attempt_mark ques_reviewed_yellow_mark' : 'ques_attempt_mark'"></span>
                                         </button>
                                     <!-- <button class="ques_analysis_links"">2
                                                   <span class="ques_attempt_mark ques_attempt_green_mark"></span>
-                                              </button> -->
+                                         </button> -->
                                 </div>
                                 <div>
                                     <div class="Ts_ques_solution">
                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
                                             <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3" style="padding:0;">
                                                 <h3 class="mt-3"><span ng-bind="vernacularStaticTextContent['no_show'][3]"></span> <span ng-bind="current_index+1"></span>:
+                                                <i ng-show="show_data[current_index][16]" class="fas fa-bookmark mt-1" style="color:#0000FF;"></i>
                                                 </h3>
                                             </div>
                                             <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5" ng-if="is_priveledged_client" style="margin-top: 14px;">

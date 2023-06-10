@@ -562,6 +562,7 @@
                                 <button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''">
                                     <span ng-bind="$index+1"></span>
                                     <span ng-show="x[1]!=null" ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
+                                    <span ng-show="x[16]" ng-class="x[16] ? 'mob_pf_ques_attempt_mark mob_pf_ques_reviewed_yellow_mark' : 'mob_pf_ques_attempt_mark'"></span>
                                 </button>
                             </div>
                             <div class="mob_pf_ques_analysis_content">
@@ -569,8 +570,10 @@
                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
                                         <div class="row timer_section">
                                             <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
-                                                <h3 ng-bind="vernacularStaticTextContent['no_show'][3]">
+                                                <h3>
+                                                    <span ng-bind="vernacularStaticTextContent['no_show'][3]"></span>
                                                     <span ng-bind="current_index+1"></span>:
+                                                    <i ng-show="show_data[current_index][16]" class='fas fa-bookmark mt-1' style="color:#0000FF;"></i>
                                                 </h3>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">

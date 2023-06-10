@@ -494,6 +494,10 @@ label.star:before {
     background: #40d584;
 }
 
+.mob_pf_ques_reviewed_yellow_mark {
+    background: #eeff05;
+}
+
 .mob_pf_Ts_ques_solution {
     font-family: 'Roboto';
 }
