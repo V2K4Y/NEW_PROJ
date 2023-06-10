@@ -43,7 +43,7 @@ async function init() {
     eventer(message_event, function (e) {
         if (e.data.if_action == 'meeting_autorenew_reload_iframe') {
             $("body iframe").attr("src", getIframeURLFromOriginal(e.data.if_data));
-        } else if (e.data.if_action == 'start_recording') {
+        } else if (e.data.if_action == 'start_recording' && url_ds.recording_enabled) {
             // Before starting to record, we are doing extra checks that recording was not already going on.
             // Such a situation can arise, when the current live session gets renewed.
             if (EG_MEDIA_STREAMS.media_recorder == null) {
