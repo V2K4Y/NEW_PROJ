@@ -703,71 +703,83 @@ function deleteSelectedCourseOrEbook(btn_node, course_id, ebook_id, total_ebooks
         request_ds["ebook_id"] = ebook_id;
     }
     let url = "/wl_admin/packages/e_library_packages";
+    // Adding loader while deleting e-books or courses for e-library. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+    $('#add_loader').css('display', 'flex');
     $.post(url, request_ds, function(resp) {
-        if (resp.status) {
-            let course_usage_list = resp.result.data;
-            let confirm_msg, skip_deleting_ebook_if_used_in_other_course = true;
-            if (course_usage_list.length > 0) {
-                confirm_msg = `${ebook_id !== null ? "Selected ebook from this course is" : "Some ebooks from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${ebook_id !== null ? "this" : "this course's"} ebook being used in above listed courses as well ?`;
-                skip_deleting_ebook_if_used_in_other_course = !confirm(confirm_msg);
-            }
-            // Prepare "request_ds" for step 2 course deletion
-            if (skip_deleting_ebook_if_used_in_other_course) {
-                request_ds["skip_deleting_ebook_if_used_in_other_course"] = 1;
-            }
-            // Take final confirmation
-            let final_confirmation_msg;
-            if (course_usage_list.length > 0) {
+        $('#add_loader').hide('fade', () => {
+            if (resp.status) {
+                let course_usage_list = resp.result.data;
+                let confirm_msg, skip_deleting_ebook_if_used_in_other_course = true;
+                if (course_usage_list.length > 0) {
+                    confirm_msg = `${ebook_id !== null ? "Selected ebook from this course is" : "Some ebooks from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${ebook_id !== null ? "this" : "this course's"} ebook being used in above listed courses as well ?`;
+                    skip_deleting_ebook_if_used_in_other_course = !confirm(confirm_msg);
+                }
+                // Prepare "request_ds" for step 2 course deletion
                 if (skip_deleting_ebook_if_used_in_other_course) {
-                    final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "ebook" : "course"} but exclude deleting ${ebook_id !== null ? "its copies" : "the copy of its ebooks"} which are being used in other courses. Confirm ?`;
+                    request_ds["skip_deleting_ebook_if_used_in_other_course"] = 1;
+                }
+                // Take final confirmation
+                let final_confirmation_msg;
+                if (course_usage_list.length > 0) {
+                    if (skip_deleting_ebook_if_used_in_other_course) {
+                        final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "ebook" : "course"} but exclude deleting ${ebook_id !== null ? "its copies" : "the copy of its ebooks"} which are being used in other courses. Confirm ?`;
+                    } else {
+                        final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "ebook including its copies" : "course and also delete its ebooks that are"} being used in other courses. Confirm ?`;
+                    }
                 } else {
-                    final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "ebook including its copies" : "course and also delete its ebooks that are"} being used in other courses. Confirm ?`;
+                    final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "selected ebook" : (total_ebooks_in_course > 0 ? "course including all its ebooks" : "course")}. Confirm ?`;
+                }
+                if (confirm(final_confirmation_msg)) {
+                    request_ds["sub_action"] = "step_2_delete_course"
+                    // Adding loader while deleting e-books or courses for e-library. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+                    $('#add_loader').css('display', 'flex');
+                    $.post(url, request_ds, function (resp) {
+                        $('#add_loader').hide('fade', () => {
+                            if (resp.status) {
+                                // If its a case of ebook deletion then delete its entry from the ebook modal. For course deletions its not needed.
+                                if (ebook_id !== null) {
+                                    // Hide the tooltip in general as it keeps showing even after removing element from HTML
+                                    $(btn_node).tooltip("hide");
+                                    // When only 1 ebook was remaining, we can hide the modal instead of focussing on deleting the entry
+                                    if (total_ebooks_in_course === 1) {
+                                        $("#modal_existing_ebook_in_selected_course").modal("hide");
+                                    } else {
+                                        $(btn_node).parents("tr").remove();
+                                    }
+                                }
+                                // When pagination will not be available below line will become NaN
+                                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                                if (isNaN(current_pagination_page_number)) {
+                                    current_pagination_page_number = 1;
+                                }
+                                updateExistingCoursesCard(current_pagination_page_number);
+                                // Show friendly neighbourhood alert.
+                                alert(`${ebook_id !== null ? "Ebook" : "Course"} deleted.`);
+                            } else {
+                                alert(resp.msg);
+                            }
+                        });
+                    }).fail(function () {
+                        $('#add_loader').hide('fade', () => {
+                            alert("Server side error");
+                        });
+                    }).always(function () {
+                        btnAfterSubmitAction();
+                    });
+                } else {
+                    alert("Delete operation cancelled.");
+                    btnAfterSubmitAction();
                 }
             } else {
-                final_confirmation_msg = `You have chosen to delete the ${ebook_id !== null ? "selected ebook" : (total_ebooks_in_course > 0 ? "course including all its ebooks" : "course")}. Confirm ?`;
-            }
-            if (confirm(final_confirmation_msg)) {
-                request_ds["sub_action"] = "step_2_delete_course"
-                $.post(url, request_ds, function (resp) {
-                    if (resp.status) {
-                        // If its a case of ebook deletion then delete its entry from the ebook modal. For course deletions its not needed.
-                        if (ebook_id !== null) {
-                            // Hide the tooltip in general as it keeps showing even after removing element from HTML
-                            $(btn_node).tooltip("hide");
-                            // When only 1 ebook was remaining, we can hide the modal instead of focussing on deleting the entry
-                            if (total_ebooks_in_course === 1) {
-                                $("#modal_existing_ebook_in_selected_course").modal("hide");
-                            } else {
-                                $(btn_node).parents("tr").remove();
-                            }
-                        }
-                        // When pagination will not be available below line will become NaN
-                        let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
-                        if (isNaN(current_pagination_page_number)) {
-                            current_pagination_page_number = 1;
-                        }
-                        updateExistingCoursesCard(current_pagination_page_number);
-                        // Show friendly neighbourhood alert.
-                        alert(`${ebook_id !== null ? "Ebook" : "Course"} deleted.`);
-                    } else {
-                        alert(resp.msg);
-                    }
-                }).fail(function () {
-                    alert("Server side error");
-                }).always(function () {
-                    btnAfterSubmitAction();
-                });
-            } else {
-                alert("Delete operation cancelled.");
+                alert(resp.msg);
                 btnAfterSubmitAction();
             }
-        } else {
-            alert(resp.msg);
-            btnAfterSubmitAction();
-        }
+        });
     }).fail(function () {
-        alert("Server side error");
-        btnAfterSubmitAction();
+        $('#add_loader').hide('fade', () => {
+            alert("Server side error");
+            btnAfterSubmitAction();
+        });
     });
 }
 

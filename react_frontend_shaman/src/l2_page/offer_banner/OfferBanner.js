@@ -37,6 +37,10 @@ export class OfferBanner extends Component {
     };
 
     openBrandingOfferUrl(target_url) {
+        if (target_url.trim() === '') {
+            // If url is empty then will return and will not send any message to swift as empty url crashes the app.
+            return;
+        }
         if (window.webkit !== undefined) {
             let msg_wv = {
                 'wv_action': 'open_branding_offer_url',

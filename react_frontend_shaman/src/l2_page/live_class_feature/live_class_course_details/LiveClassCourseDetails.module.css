@@ -59,13 +59,6 @@
     max-height: 3.45rem; 
 }
 
-.video_player_error_dialog_button {
-    border: none;
-    border-radius: 5px;
-    background-color: rgb(192, 192, 192);
-    color: black;
-}
-
 .live_class_course_img_container {
     height: 9vh; 
     border: 1px solid rgb(180, 184, 180); 

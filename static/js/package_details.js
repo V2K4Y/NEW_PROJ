@@ -81,7 +81,7 @@
 			city: "",
 			state: "",
 			pincode: "",
-			country: ""
+			country: null
 		};
 		
 		$scope.is_shipping_details_form_required = false;

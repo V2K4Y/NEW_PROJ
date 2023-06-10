@@ -316,7 +316,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close" data-dismiss="modal" onclick="clearSchedules();">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
                 <div class="card" id="card_live_classes" style="display: none;">
@@ -326,49 +326,56 @@
                     </div>
                     <div class="card-body">
                         <form>
-                            <div class="row form-group justify-content-center">
-                                <label class="col-md-3 col-form-label">Class Name</label>
-                                <div class="col-md-6">
-                                    <input class="form-control" type="text" name="lecture_name" required>
-                                </div>
-                            </div>
-                            <div class="row form-group justify-content-center" style="display: none;">
-                                <label class="col-md-3 col-form-label">Subjects</label>
-                                <div class="col-md-6">
-                                    <select class="form-control" name="subject_id"></select>
-                                </div>
-                            </div>
-                            <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled" style="display: none;">
-                                <label class="col-md-3 col-form-label">Enable Recording</label>
-                                <div class="col-md-6 mt-1">
-                                    <label class="switch-sm switch-label switch-pill switch-primary mt-1">
-                                        <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType()">
-                                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                                    </label>
-                                    <div class="pl-3" id="select_recording_type" style="display: none;">
-                                        <label class="form-check-inline"><input type="radio" id="screen_recording_input" name="recording_type" value="1">&nbsp; Screen Recording</label><br>
-                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp; Camera Recording</label>
+                            <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_0 p-3">
+                                <div class="row form-group justify-content-center">
+                                    <label class="col-md-3 col-form-label">Class Name</label>
+                                    <div class="col-md-6">
+                                        <input class="form-control" type="text" name="lecture_name" required>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row form-group justify-content-center schedule_later_items">
-                                <label class="col-md-3 col-form-label">Schedule Date</label>
-                                <div class="col-md-6">
-                                    <input class="form-control" type="datetime-local" name="schedule_date" required>
+                                <div class="row form-group justify-content-center" style="display: none;">
+                                    <label class="col-md-3 col-form-label">Subjects</label>
+                                    <div class="col-md-6">
+                                        <select class="form-control" name="subject_id"></select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row form-group justify-content-center schedule_later_items mb-0">
-                                <label class="col-md-3 col-form-label">Duration (minutes)</label>
-                                <div class="col-md-6">
-                                    <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                                <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled" style="display: none;">
+                                    <label class="col-md-3 col-form-label">Enable Recording</label>
+                                    <div class="col-md-6 mt-1">
+                                        <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                            <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <div class="pl-3" id="select_recording_type" style="display: none;">
+                                            <label class="form-check-inline"><input type="radio" id="screen_recording_input" name="recording_type_0" value="1">&nbsp; Screen Recording</label><br>
+                                            <label class="form-check-inline"><input type="radio" name="recording_type_0" value="2">&nbsp; Camera Recording</label>
+                                        </div>
+                                    </div>
                                 </div>
+                                <div class="row form-group justify-content-center schedule_later_items">
+                                    <label class="col-md-3 col-form-label">Schedule Date</label>
+                                    <div class="col-md-6">
+                                        <input class="form-control" type="datetime-local" name="schedule_date" required>
+                                    </div>
+                                </div>
+                                <div class="row form-group justify-content-center schedule_later_items mb-0">
+                                    <label class="col-md-3 col-form-label">Duration (minutes)</label>
+                                    <div class="col-md-6">
+                                        <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                                    </div>
+                                </div>
+                                <input type="submit" hidden>
                             </div>
-                            <input type="submit" hidden>
                         </form>
+                        <div class="text-center add_more_classes_button">
+                            <button class="btn btn-sm btn-warning" type="button" onclick="appendLiveClassScheduleHTML()">
+                                <i class="fa fa-plus-circle"></i>&nbsp; Schedule Another Live Class
+                            </button>
+                        </div>
                     </div>
                     <div class="card-footer text-center">
-                        <button class="btn btn-warning schedule_later_items" type="button">
-                            <i class="fa fa-dot-circle-o"></i> <span>Schedule</span>
+                        <button class="btn btn-sm btn-success schedule_later_items" type="button">
+                            <i class="fa fa-dot-circle-o"></i>&nbsp; Schedule
                         </button>
                     </div>
                 </div>

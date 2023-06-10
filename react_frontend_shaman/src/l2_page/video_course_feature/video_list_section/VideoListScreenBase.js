@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, setCookie, getCookie, banner_styles } from '../../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, setCookie, getCookie, banner_styles, error_dialog_button } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -257,7 +257,7 @@ export default class VideosListScreenBase extends Component {
                 <Modal show={this.state.show_video_player_error_dialog !== null} centered={true}>
                     <Modal.Body style={{ textAlign: 'center' }}>{this.state.show_video_player_error_dialog}</Modal.Body>
                     <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
-                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
+                        <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}

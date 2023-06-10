@@ -703,7 +703,7 @@
 									</div>
 								</div>
 							</div>				
-							<div class="bundle_pack_bottomFixed" style="text-align: center;" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id && !cookie_for_iPhone">
+							<div class="bundle_pack_bottomFixed" style="text-align: center;display:none;" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id && !cookie_for_iPhone">
 								<div class="container">
 									<div class="row" style="background-color: #f7f7f7; font-family: sans-serif;">
 										<div class="col-sm-12 col-md-12"><div ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" class="col-md-3 col-sm-3"><strong>Total: <span style="font-size:18px;color: #57bd69;">{{!currency_symbol}}<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6]"></span></span></strong></div></div>

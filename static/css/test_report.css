@@ -644,6 +644,9 @@ label.star:before {
     background: #40d584;
 }
 
+.ques_reviewed_yellow_mark {
+    background: #eeff05;
+}
 
 /*question analysis start*/
 

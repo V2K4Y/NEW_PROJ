@@ -6,6 +6,7 @@ function init() {
     updateL0("L4");
     updateCard1();      // Card for Add / Edit Schedules
     updateCard2();      // card to show Existing Schedules
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 function updateCard1() {
@@ -32,11 +33,6 @@ function updateCard1() {
         }
         $('#card_1').fadeIn();
     });
-}
-
-function makeClassroomOpen() {
-    $('#user_group').prop('disabled', $('#open_classroom').prop("checked"));           // Disable groups if classroom is open to all
-    $('#user_group').val(""); 
 }
 
 function updateCard2() {
@@ -96,6 +92,10 @@ function updateCard2() {
 function addL5Tests(obj) {
     // this add exams button in selected exams cart
     $(obj).prop("disabled",true);
+    // To get all selected L2s
+    if (!$.map($('#ML2 option'), (option) => option.value).includes($('#L2').val())) {
+        $('#ML2').append(`<option value="${$('#L2').val()}">${$('#L2').find(':selected').text()}</option>`);
+    }
     let html = `
         <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
             <span style="vertical-align: middle;">${obj.name}</span>
@@ -383,7 +383,8 @@ function dateCheck() {
     if(start != '' && end != '' && sDate>= eDate) {
         generateAlert(false, "Please ensure that the 'End Time' is greater than 'StartTime'.");
         return false;
-    }
+    } 
+    return true;
 }
 
 function generateAlert(status, msg) {
@@ -439,4 +440,85 @@ function convertSec2time(obj) {
         total_time_taken +=`0`;
     total_time_taken +=`${tt_sec}`;
     return total_time_taken;
+}
+
+function getL5FromL2(obj) {
+    let url = `/wl_admin/classroom_assist/schedules?action=get_l5_from_L2&L2_id=${obj}`;
+    $.getJSON(url, function(resp) {
+        if (resp.status) {
+            let html="<option style='display:none;'>Select test</option>";
+            let scheduled_L2s = [];
+            $.each($('input[name="btn_ids"]'), function() {
+                scheduled_L2s.push(parseInt($(this).val()));
+            });
+            $.each(resp.result.data, function(idx, value){
+                if (!scheduled_L2s.includes(value[0])){
+                    html += `<option value="${value[0]}" >${value[1]}</option>`;
+                }
+            });
+            $('#ML5').html(html);
+        }
+    });
+}
+
+$('#ML5').change(function addL5TestsInModal() {
+    let obj = $('#ML5').find(':selected');
+    obj.prop("disabled", true);
+    let html = `
+        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.val()}">
+            <span style="vertical-align: middle;">${obj.text()}</span>
+            <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromOpenTests(this)" style="vertical-align: middle;"></i>
+        </button>
+        <input name="modal_btn_ids" type="text" class="modal_btn_ids" value="${obj.val()}" style="display:none;">
+        `;
+    $('#selected_exams_in_modal').fadeIn(500);
+    $('#selected_exams_in_modal .card-body').append(html);
+});
+
+function removeL5FromOpenTests(obj) {
+    $(`#ML5 option[value="${$(obj).parent().val()}"]`).prop("disabled", false);
+    $(obj).parent().next().remove();
+    $(obj).parent().remove();
+}
+
+function modalClose() {
+    $('#selected_exams_in_modal .card-body, #ML5').html('');
+    $('#selected_exams_in_modal').hide();
+    $('#ML2').prop("selectedIndex", 0);
+}
+
+function submitSchedule() {
+    let url = '/wl_admin/classroom_assist/schedules?action=sch_add';
+    let formData = new FormData($('#sch_add_edit_form')[0]);
+    let open_tests = [];
+    let data = Object.fromEntries(
+        Array.from(formData.keys()).map(key => [
+            key, formData.getAll(key).length > 1 || key === 'btn_ids' ? formData.getAll(key) : formData.get(key)
+        ])
+    );
+    $('input[name="modal_btn_ids"]').each(function() {
+        open_tests.push($(this).val());
+    });
+    if (open_tests.length > 0) {
+        data['open_tests'] = open_tests;
+    }
+    $.post(url, JSON.stringify(data), function(response) {
+        if(response.status) {
+            generateAlert(true, "Schedule Added Successfully");
+            setTimeout(function() {
+                location.reload();
+            }, 1000);
+        } else {
+            generateAlert(false, "Some error occured");
+        }
+    });
+}
+
+function showIndependentTestsModal() {
+    if($("#sch_add_edit_form")[0].checkValidity() && dateCheck()) {
+        $('#openTestModal').modal({backdrop: 'static', keyboard: false});
+    }
+    else {
+        $("#sch_add_edit_form")[0].reportValidity();
+    }
 }

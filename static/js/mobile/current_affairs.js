@@ -94,6 +94,7 @@
                     function(response) {
                         if (response.data.status) {
                             $('#loading-cards').addClass("d-none");
+                            $scope.current_affair_count = response.data.result.data.total_count;
                             // ca_array stores arrays which in turn stores the data of each ca_item item
                             let ca_array = [];
                              //API response data item structure- [0-ID, 1-Title, 2-date_time]

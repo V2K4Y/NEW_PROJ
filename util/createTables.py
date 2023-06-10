@@ -839,9 +839,6 @@ Columns details:
         References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
         who had scheduled the meeting.
 
-    • user_group_id
-        References the primary key column "ID" in local table "eg_%s_user_groups"
-
     • host_join_time
         This column holds the time when the meeting was joined by host. We consider this event as the actual time when the meeting started.
         This concept also relies on the design that we don't allow the meeting to start until the host hasn't joined the meeting.
@@ -892,8 +889,6 @@ Columns details:
                     "dropbox_path"
                 ],
             ]
-
-Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -901,7 +896,6 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     subject_id VARCHAR(255),
     course_id INTEGER,
     scheduler_user_id INTEGER NOT NULL,
-    user_group_id INTEGER,
     host_join_time TIMESTAMP WITH TIME ZONE,
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
@@ -1400,6 +1394,9 @@ Coupon Types:
 
     ## Type 8
         • It should be used for allotting video courses.
+
+    ## Type 9
+        • It should be used to allot e_library courses.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
@@ -2686,6 +2683,30 @@ Currently below are the defined feature keys:
                 'webhook_id': 'XXXXXXXXXX'
             }
 
+    • ft_allow_package 
+        Idea:
+            Presence of this key represents that the mentioned packages are enabled on the client's portal.
+            Absence of this key represents that the default packages(L0, Mega etc.) are enabled on the client's portal.
+        Values:
+            It stores a json with structure 
+            {
+                'allowed_packages': <List>,                         It will store the package code which are mentioned below
+                'allow_only_owned_packs': True/False,               True means only allowed packages
+                'excluded_packages': <List>,                        It will store all excluded packages ids.
+                'custom_packages': <List>                           It will store custom packages ids.
+            }
+            Package codes :
+                '1' : all_l0_packages,
+                '2' : mega_packages,
+                '3' : all_l2_packages,
+                '4' : premium_packages,
+                '5' : all_l2_packages_with_180_days_vlidity,
+                '6' : all_l2_packages_with_365_days_vlidity,
+                '7' : packages_with_180_and_90_days_vlidity,
+                '8' : np_6_month_package_range,
+                '9' : all_365_days_packages,
+                '10' : all_l3_packages
+                
     • ft_stripe_enabled
         Presence of this key represents that stripe payment gateway is enabled for the client.
 
@@ -2696,6 +2717,12 @@ Currently below are the defined feature keys:
     • ft_allow_bulk_signup
         Idea:
             Presence of this key in this table represents that the bulk signup feature is enabled for the clients.
+    
+    • ft_allow_sub_admin_access
+        Idea:
+            Presence of this key in this table represents that the client can give the sub-admin access to other users.
+        Value:
+            It stores a number which represents that how many times client can update the access level.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4820,6 +4847,26 @@ CREATE TABLE eg_generic_event_tracking (
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
+
+'''
+This table will be used to store multiple types of transactions including onboarding amount.
+Columns:
+    • origin_wl_id            : Whitelabel client ID.
+    • transaction_type        : Purpose of the transaction.
+        >> 1: Implies payment for sub-admin access role.
+    • transaction_amout       : Amount of the transaction.
+    • date_created            : Date of the transaction.
+'''
+eg_global_user_offline_transaction = '''
+CREATE TABLE eg_global_user_offline_transaction (
+    ID SERIAL NOT NULL, 
+    origin_wl_id INTEGER NOT NULL,
+    transaction_type INTEGER NOT NULL,
+    transaction_amount NUMERIC(10, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -5032,6 +5079,12 @@ async def addMainTables(pool):
                     'code' : 'AED',
                     'symbol' : 'د.إ',
                     'exchange_rate' : 22.5
+                },
+                '5' : {
+                    'name': 'British pound sterling',
+                    'code': 'GBP',
+                    'symbol': '£',
+                    'exchange_rate': 102.48
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"

@@ -15,8 +15,8 @@
 {% block body %}
 
 <div class="mob_ca_view_page" ng-app="TestReportApp" ng-controller="CurrentAffairsCtrl" ng-cloak ng-init="load()">
-
-    <div class="edith container">
+    
+    <div class="edith container" ng-show="current_affair_count" style="min-height:50vh">
         <div class="row mb-3 mt-3">
             <div class="col-xs-12">
                 <h1 class="text-danger display-5 text-center nunito" ng-bind="vernacularStaticTextContent['heading_text_1']"></h1>
@@ -61,7 +61,9 @@
             </div>
         </div>
     </div>
-
+    <div class="container" style="min-height:50vh;" ng-show="!current_affair_count">
+        <h2 class="text-center">No current affairs are available currently. Please check back later.</h2>
+    </div>
 </div>
 
 {% end %}
