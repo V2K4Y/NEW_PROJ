@@ -308,8 +308,9 @@
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
                     }
-                    if (window.location.href.includes('email') && window.location.href.split('=')[1] !== $scope.userData.email) {
-                        $scope.other_user_email = window.location.href.split('=')[1];
+                    let url_params = new URLSearchParams(window.location.search);
+                    if (url_params.get('email') && url_params.get('email') !== $scope.userData.email) {
+                        $scope.other_user_email = url_params.get('email');
                         $('#login_modal').modal('show');
                     }
                     $scope.getCitiesStates();
