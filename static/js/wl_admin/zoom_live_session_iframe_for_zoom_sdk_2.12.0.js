@@ -118,7 +118,7 @@ function egHostPingService(action) {
         }
     }).fail(function () {
         sendMeetingErrorToParentByPostMessage();
-        alert("Server side error");
+        alert("A network error occurred. Please check your internet connection.");
     });
 }
 
