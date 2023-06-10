@@ -195,13 +195,8 @@ export default class L2Page extends Component {
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
         // It will either set/reset the error message state or return the error message based on the arguments it received.
-        if (error_msg !== null) {
-            this.setState({ show_api_call_error_msg: error_msg });
-        } else if (return_error_msg) {
-            return this.state.show_api_call_error_msg;
-        } else {
-            this.setState({ show_api_call_error_msg: null });
-        }
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
     }
 
     async updateLanguagesJSONData() {
