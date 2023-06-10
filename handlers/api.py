@@ -416,13 +416,13 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     # CASE: Selective Level 2 exams
     if question_from_selected_l2_ids:
         question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
-        q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        q = "L4.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
         optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
 
     # CASE: Selective Level 3 exams
     if question_from_selected_l3_ids:
         question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
-        q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        q = "L4.parent_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
         optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
 
     # CASE: Selective Level 4 exams
@@ -1032,10 +1032,10 @@ class ClassroomAssistance(BaseHandler):
                 INNER JOIN eg_test_meta AS L5M ON L5M.ID = L5.ID
                 LEFT JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.ID
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                WHERE (GUM.user_id = $1 OR UG.is_open = $2) AND (sch_start BETWEEN $3 AND $4 OR (sch_start <= $3 AND sch_end >= $3))
+                WHERE (GUM.user_id = $1 AND UG.is_open IS NOT TRUE) AND (sch_start BETWEEN $2 AND $3 OR (sch_start <= $2 AND sch_end >= $2))
                 ORDER BY ETS.sch_start DESC, sch_end ASC, sch_id ASC;
                 '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            schedules = await connection.fetch(q, self.current_user, True, date_start, date_end)
+            schedules = await connection.fetch(q, self.current_user, date_start, date_end)
 
         DS = []
         prev_sch_id = -1
@@ -1303,11 +1303,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer'], user_input['q_state']]
 
                     else:
                         # Getting the original answer or answers of a question according to question template
@@ -1326,7 +1326,7 @@ class TestEvaluation(BaseHandler):
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
 
-                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer']]
+                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer'], user_input['q_state']]
 
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
 
@@ -1709,6 +1709,7 @@ class TestReportSubmissionData(BaseHandler):
                     user_input     = orig_user_input
                     current_question_language = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
+                    bookmark       = True if len(rep[que['qid']]) == 6 and rep[que['qid']][5] == 1 else False
                     fname          = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
@@ -1730,11 +1731,12 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = orig_ans_arr_mod
                     ques_timer = 0
                     user_input = None
+                    bookmark = False
                     fname = que['que'][current_question_language].get('fname', None)
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid')]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid'), bookmark]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
                     # Get question tag from question_tag_mapping retireved earlier from database
@@ -2941,7 +2943,7 @@ class MyTestsProfileCard(BaseHandler):
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
             'qualification' : meta['qualification'],
-            'address'       : "%s, %s" % (city_or_district_name, meta['state']),
+            'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta['state'] if meta['state'] else 'Uttar Pradesh'),
             'coi'           : [x['exam_name'] for x in coi],
             "profile_image" : profile_image_url,
             'email'         : res[0]['user_email'],
@@ -3470,7 +3472,7 @@ class UserProfileHandler(BaseHandler):
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
-                'address'       : "%s, %s" % (city_or_district_name, meta_dictionary['state']),
+                'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta_dictionary['state'] if meta_dictionary['state'] else 'Uttar Pradesh'),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
@@ -5133,7 +5135,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None, vdco_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None, vdco_id = None, ebco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -5243,6 +5245,18 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 else:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
+                
+            elif coupon['coupon_type'] == 9:
+                cart_value = 0
+                if ebco_id:
+                    ebook_course_price_q = "SELECT curr_price::FLOAT FROM eg_ebook_courses WHERE ID = $1;"
+                    ebook_course_price = await connection.fetchval(ebook_course_price_q, ebco_id)
+                    if is_mobile == 'ios':
+                        ebook_course_price = getAppleTierClosestValue(ebook_course_price, portal_active_currency_code)
+                    cart_value += ebook_course_price
+                else:
+                    DS['error'] = "Coupon is not valid for this package"
+                    return DS
 
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
@@ -5263,7 +5277,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6, 7, 8]:
+    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
@@ -5625,7 +5639,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id, ebco_id = ebco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -6213,7 +6227,8 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # 1732      - vrcommercesolution.com
     # 1952      - demo-site-052f8a.edugorilla.com
     # 2470      - tatbeki.ccc-edu.org
-    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
+    # 2669      - test.acetutorplus.com
+    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470, 2669]:
         return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
@@ -6947,7 +6962,8 @@ class PaypalPostPayment(BaseHandler):
                     # 1732      - vrcommercesolution.com
                     # 1952      - demo-site-052f8a.edugorilla.com
                     # 2470      - tatbeki.ccc-edu.org
-                    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
+                    # 2669      - test.acetutorplus.com
+                    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470, 2669]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
@@ -8850,13 +8866,16 @@ class GenericHandler(BaseHandler):
                     else:
                         response_ds[row['meta_key']] = True
                 
-                if sub_action == 'get_allowed_urls':
-                    urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
-                    urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
-                    if self.access_level == 7:
-                        urls_list.remove("/wl_admin/customize_website/customize_web_pages")
-                    response_ds['allowed_urls'] = urls_list
-                        
+            if sub_action == 'get_allowed_urls':
+                if not self.current_user or self.access_level == 9:
+                    return self.write_api_response("", False, "User not authenticated")
+
+                urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
+                urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
+                if self.access_level == 7:
+                    urls_list.remove("/wl_admin/customize_website/customize_web_pages")
+                response_ds['allowed_urls'] = urls_list
+
             return self.write_api_response(response_ds)
 
         elif action == 'get_client_meta':
@@ -9272,7 +9291,7 @@ class GenericHandler(BaseHandler):
                         'generic_mail_subject': "Conversion of %s named %s to Multiple Resolutions is complete." % ('Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name),
                         'generic_mail_body': email_body
                     }
-                await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email)
+                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':

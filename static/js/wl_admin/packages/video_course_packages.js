@@ -369,6 +369,8 @@ function uploadNewVideo(slide_index, trigger_file_select) {
     } else {
         // Get handle to video file
         let video_file_object = file_node[0].files[0];
+        // If a file is being uploaded then deny going back to previous step
+        if (video_file_object.name.length) $('button.create_video_course_step_2_items.go_back_button').fadeOut();
         let file_extention = (video_file_object.name).split('.').pop();
         if (file_extention !== 'mp4' && file_extention !== 'webm'){
             alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
@@ -1046,71 +1048,83 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
         request_ds["video_id"] = video_id;
     }
     let url = "/wl_admin/packages/video_course_packages";
+    // Adding loader while deleting videos or courses for video courses. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+    $('#add_loader').css('display', 'flex');
     $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            let course_usage_list = resp.result.data;
-            let confirm_msg, skip_deleting_video_if_used_in_other_course = true;
-            if (course_usage_list.length > 0) {
-                confirm_msg = `${video_id !== null ? "Selected video from this course is" : "Some videos from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${video_id !== null ? "this" : "this course's"} video being used in above listed courses as well ?`;
-                skip_deleting_video_if_used_in_other_course = !confirm(confirm_msg);
-            }
-            // Prepare "request_ds" for step 2 course deletion
-            if (skip_deleting_video_if_used_in_other_course) {
-                request_ds["skip_deleting_video_if_used_in_other_course"] = 1;
-            }
-            // Take final confirmation
-            let final_confirmation_msg;
-            if (course_usage_list.length > 0) {
+        $('#add_loader').hide('fade', () => {
+            if (resp.status) {
+                let course_usage_list = resp.result.data;
+                let confirm_msg, skip_deleting_video_if_used_in_other_course = true;
+                if (course_usage_list.length > 0) {
+                    confirm_msg = `${video_id !== null ? "Selected video from this course is" : "Some videos from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${video_id !== null ? "this" : "this course's"} video being used in above listed courses as well ?`;
+                    skip_deleting_video_if_used_in_other_course = !confirm(confirm_msg);
+                }
+                // Prepare "request_ds" for step 2 course deletion
                 if (skip_deleting_video_if_used_in_other_course) {
-                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video" : "course"} but exclude deleting ${video_id !== null ? "its copies" : "the copy of its videos"} which are being used in other courses. Confirm ?`;
+                    request_ds["skip_deleting_video_if_used_in_other_course"] = 1;
+                }
+                // Take final confirmation
+                let final_confirmation_msg;
+                if (course_usage_list.length > 0) {
+                    if (skip_deleting_video_if_used_in_other_course) {
+                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video" : "course"} but exclude deleting ${video_id !== null ? "its copies" : "the copy of its videos"} which are being used in other courses. Confirm ?`;
+                    } else {
+                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video including its copies" : "course and also delete its videos that are"} being used in other courses. Confirm ?`;
+                    }
                 } else {
-                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video including its copies" : "course and also delete its videos that are"} being used in other courses. Confirm ?`;
+                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "selected video" : (total_videos_in_course > 0 ? "course including all its videos" : "course")}. Confirm ?`;
+                }
+                if (confirm(final_confirmation_msg)) {
+                    request_ds["sub_action"] = "step_2_delete_course"
+                    // Adding loader while deleting videos or courses for video courses. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
+                    $('#add_loader').css('display', 'flex');
+                    $.post(url, request_ds, function (resp) {
+                        $('#add_loader').hide('fade', () => {
+                            if (resp.status) {
+                                // If its a case of video deletion then delete its entry from the video modal. For course deletions its not needed.
+                                if (video_id !== null) {
+                                    // Hide the tooltip in general as it keeps showing even after removing element from HTML
+                                    $(btn_node).tooltip("hide");
+                                    // When only 1 video was remaining, we can hide the modal instead of focussing on deleting the entry
+                                    if (total_videos_in_course === 1) {
+                                        $("#modal_existing_video_in_selected_course").modal("hide");
+                                    } else {
+                                        $(btn_node).parents("tr").remove();
+                                    }
+                                }
+                                // When pagination will not be available below line will become NaN
+                                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                                if (isNaN(current_pagination_page_number)) {
+                                    current_pagination_page_number = 1;
+                                }
+                                updateExistingCoursesCard(current_pagination_page_number);
+                                // Show friendly neighbourhood alert.
+                                alert(`${video_id !== null ? "Video" : "Course"} deleted.`);
+                            } else {
+                                alert(resp.msg);
+                            }
+                        });
+                    }).fail(function () {
+                        $('#add_loader').hide('fade', () => {
+                            alert("Server side error");
+                        });
+                    }).always(function () {
+                        btnAfterSubmitAction();
+                    });
+                } else {
+                    alert("Delete operation cancelled.");
+                    btnAfterSubmitAction();
                 }
             } else {
-                final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "selected video" : (total_videos_in_course > 0 ? "course including all its videos" : "course")}. Confirm ?`;
-            }
-            if (confirm(final_confirmation_msg)) {
-                request_ds["sub_action"] = "step_2_delete_course"
-                $.post(url, request_ds, function (resp) {
-                    if (resp.status) {
-                        // If its a case of video deletion then delete its entry from the video modal. For course deletions its not needed.
-                        if (video_id !== null) {
-                            // Hide the tooltip in general as it keeps showing even after removing element from HTML
-                            $(btn_node).tooltip("hide");
-                            // When only 1 video was remaining, we can hide the modal instead of focussing on deleting the entry
-                            if (total_videos_in_course === 1) {
-                                $("#modal_existing_video_in_selected_course").modal("hide");
-                            } else {
-                                $(btn_node).parents("tr").remove();
-                            }
-                        }
-                        // When pagination will not be available below line will become NaN
-                        let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
-                        if (isNaN(current_pagination_page_number)) {
-                            current_pagination_page_number = 1;
-                        }
-                        updateExistingCoursesCard(current_pagination_page_number);
-                        // Show friendly neighbourhood alert.
-                        alert(`${video_id !== null ? "Video" : "Course"} deleted.`);
-                    } else {
-                        alert(resp.msg);
-                    }
-                }).fail(function () {
-                    alert("Server side error");
-                }).always(function () {
-                    btnAfterSubmitAction();
-                });
-            } else {
-                alert("Delete operation cancelled.");
+                alert(resp.msg);
                 btnAfterSubmitAction();
             }
-        } else {
-            alert(resp.msg);
-            btnAfterSubmitAction();
-        }
+        });
     }).fail(function () {
-        alert("Server side error");
-        btnAfterSubmitAction();
+        $('#add_loader').hide('fade', () => {
+            alert("Server side error");
+            btnAfterSubmitAction();
+        });
     });
 }
 
@@ -2286,6 +2300,7 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
                             }
                             $("#modal_new_video_upload").modal("hide");
                         }, 5000);
+                        $('button.create_video_course_step_2_items.go_back_button').fadeIn();
                     });
                 }, 1850);
             } else {
@@ -2532,4 +2547,10 @@ $('#modal_add_video_from_live_class_recordings').on('hide.bs.modal', function (e
 
 $('#modal_video_analytics').on('hide.bs.modal', function (e) {
     $('#modal_existing_video_in_selected_course').modal('show');
+});
+
+$('#modal_video_analytics').on('show.bs.modal', function () {
+    $('body').addClass('fix-scroll');
+}).on('hide.bs.modal', function () {
+    $('body').removeClass('fix-scroll')
 });

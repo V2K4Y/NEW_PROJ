@@ -75,6 +75,16 @@ function fillCouponDropdownAndShowCard() {
                 }
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count'] = data.live_class_course_coupons_count;
             }
+            if (data.ebook_course_coupons_count) {
+                let features_cookie_value = getCookie('website_features_status');
+                if (features_cookie_value != null) {
+                    let website_features_status = JSON.parse(features_cookie_value);
+                    if (website_features_status.ft_allow_e_library){
+                        html += `<option value="ebook_course">E-Library Course</option>`;
+                    }
+                }
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'] = data.ebook_course_coupons_count;
+            }
             $('#coupongroup_type select').html(html);
             // Check if a previous activation group exists in URL. In which case select it by default.
             // This will be useful when admin is alloting same group to many students. Otherwise select -1 index for onchange property to work properly.
@@ -166,11 +176,15 @@ function couponGroupSelect(coupongroup_id_or_type) {
                 if (coupongroup_id_or_type === 'live_class_course') {
                     $('#select_live_class_course_id select').html(html);
                     $('#select_live_class_course_id').fadeIn();
-                    $('#video_course_coupon_status, #select_video_course_id').fadeOut();
+                    $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
                 } else if (coupongroup_id_or_type === 'video_course') {
                     $('#select_video_course_id select').html(html);
                     $('#select_video_course_id').fadeIn();
-                    $('#live_class_course_coupon_status, #select_live_class_course_id').fadeOut();
+                    $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+                } else if (coupongroup_id_or_type === 'ebook_course') {
+                    $('#select_ebook_course_id select').html(html);
+                    $('#select_ebook_course_id').fadeIn();
+                    $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
                 }
             } else {
                 generateAlert(false, response.msg);
@@ -183,22 +197,30 @@ function couponGroupSelect(coupongroup_id_or_type) {
         let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status #select_video_course_id').fadeOut();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
         $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
         $('#select_live_class_course_id select').prop('required', true);
-        $('#select_package select, #select_video_course_id select').prop('required', false);
+        $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'video_course') {
         let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status #select_live_class_course_id').fadeOut();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
         $('#coupongroup_status, #video_course_coupon_status').fadeIn();
         $('#select_video_course_id select').prop('required', true);
-        $('#select_package select, #select_live_class_course_id select').prop('required', false);
+        $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false);
+    } else if (coupongroup_id_or_type === 'ebook_course') {
+        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
+        showAllCourses(coupongroup_id_or_type);
+        $('#coupongroup_status #ebook_course_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id').fadeOut();
+        $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
+        $('#select_ebook_course_id select').prop('required', true);
+        $('#select_package select, #select_live_class_course_id select, #select_video_course_id select').prop('required', false);
     } else {
         $('#select_package select').prop('required', true);
-        $('#select_live_class_course_id select, #select_video_course_id select').prop('required', false);
-        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
+        $('#select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
+        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
         if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
             updatePackagesInCouponGroupDropdown();
         } else {
@@ -270,6 +292,9 @@ function allotCoupon() {
     } else if (coupongroup_type === 'video_course') {
         data['coupon_for_video_courses'] = true;
         data['video_course_id'] = $('#select_video_course_id select').val();
+    } else if (coupongroup_type === 'ebook_course') {
+        data['coupon_for_ebook_courses'] = true;
+        data['ebook_course_id'] = $('#select_ebook_course_id select').val();
     } else {
         data['coupongroup_id']= $('#coupongroup_type select').val();
         data['pack_id']= $('#select_package select').val();
@@ -277,7 +302,7 @@ function allotCoupon() {
 
     $.post(url, data).done(function(resp) {
         if (resp.status) {
-            if (coupongroup_type === 'live_class_course' || coupongroup_type === 'video_course') {
+            if (coupongroup_type === 'live_class_course' || coupongroup_type === 'video_course' || coupongroup_type === 'ebook_course') {
                 generateAlert(true, `Successfully alloted ${coupongroup_type.replaceAll('_', ' ')} to user.`);
                 setTimeout(function(){
                     window.location.reload(1);
@@ -380,13 +405,18 @@ function searchStudentWithActivationKey() {
                 }
             }
             if (response_data.product_data){
+                let coupon_type_course_mapping = {
+                    "7" : "Live Class Course",
+                    "8" : "Video Course",
+                    "9" : "E-Library Course"
+                }
                 for (let data of response_data.product_data){
                     html += `
                         <tr style="cursor: pointer;">
                             <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
                             <td onclick="studentTDClick(this)">${data[1]}</td>
                             <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">Live Class Course</td>
+                            <td onclick="studentTDClick(this)">${coupon_type_course_mapping[data[7]]}</td>
                             <td onclick="studentTDClick(this)">${data[3]}</td>
                             <td onclick="studentTDClick(this)">---</td>
                             <td onclick="studentTDClick(this)">${data[4]}</td>

@@ -36,7 +36,7 @@ async def main():
     }
     '''
     new_currency_json = None
-    if not new_currency_json:
+    if new_currency_json is None:
         print("Please provide new currency to update")
         return
 

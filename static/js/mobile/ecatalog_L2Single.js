@@ -427,8 +427,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						var rect = obj.getBoundingClientRect();
 						var elemTop = rect.top;
 						var elemBottom = rect.bottom;
-						// Only completely visible elements return true:
-						let isVisible = elemTop <= 0 && elemBottom >= 500 ;
+						// This will return true when atleast half of the package section will be in the viewport.
+						let isVisible = elemTop <= 500 && elemBottom >= 700 ;
 					if(isVisible) {
 						$(".bundle_pack_bottomFixed").show();
 					} else {

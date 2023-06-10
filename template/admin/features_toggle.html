@@ -10,7 +10,45 @@
     }
     td { text-align: center; padding: 5px 5px;}
     th { text-align: center; }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: rgba(0,0,0,0.4);
+        align-items: center;
+    }
+    #package_select option {
+        color: #000000;
+        background-color: #ffff;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 30px;
+        border: 1px solid #888;
+        width: 40%;
+        border-radius: 5px;
+    }
+    #custom_package_ids {
+        margin-left: 103px;
+    }
+    #excluded_package_ids {
+        margin: 10px 0px;
+    }
+    #excluded_package_ids > input {
+        margin-left: 97px;
+    }
+    input[name="allow_only_owned_ranges"] {
+        margin: 10px auto;
+        margin-left: 47px;
+    }
 </style>
+<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 {% end %}
 
 {% block body %}
@@ -21,11 +59,55 @@
     <p>Search Client: <input type="text" name="search_txt" id="search_txt" onkeyup="clientSearch(this.value)" placeholder="Enter Client's Domain.."></p>
     <div id="WCTable"></div>
 </div>
+
+<div class="modal" id="allowed_package_modal">
+    <div class="modal-content">
+        <button type="button" id="close_button" style="position: relative;bottom: 23px;opacity: .7; color: #FF0000; float: right;"><span aria-hidden="true">&times;</span>
+        </button>
+        <form id="modal_form">
+            <label for="package_select" style="margin-right:135px;">Select packages :</label>
+            <select name="" id="package_select" multiple style="width: 50%;">
+                <option value="1">All L0 packages</option>
+                <option value="2">Mega packages</option>
+                <option value="3">All L2 packages</option>
+                <option value="4">Premium packages</option>
+                <option value="5">All L2 packages with 180 days validity</option>
+                <option value="6">All L2 packages with 365 days validity</option>
+                <option value="7">Packages with 180 and 90 days validity</option>
+                <option value="8">6 months validity packages</option>
+                <option value="9">All 365 days packages</option>
+                <option value="10">All L3 packages</option>
+                <option value="other">Custom package IDs</option>
+            </select>
+            <div style="display: none; margin: 5px 0px;">
+                <label for="custom_package_ids">Custom Package IDs :</label>
+                <input type="text" id="custom_package_ids" onkeypress="restrict(this, event)">
+                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
+            </div>
+            <div>
+                <label>Allow only selected packages :</label>
+                <input type="checkbox" name="allow_only_owned_ranges">
+                <p style="font-size: small; margin-top: -8px; margin-left: 250px;">(Default inherited packages will be disabled)</p>
+            </div>
+            <div id="excluded_package_ids">
+                <label>Excluded package Ids :</label>
+                <input type="text" onkeypress="restrict(this, event)">
+                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
+            </div>
+            <input type="hidden">
+            <div style="text-align: center;">
+                <button type="submit" onclick="submitAllowedPackages(this)" id="btn_submit" style="position:relative; top:10px;">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% end %}
 
 {% block footer %}
+<script src="{{ static_url('js/select2.min.js') }}"></script>
 <script>
 let XHR = null;
+let WHITELABEL_PRIVILEDGE_CLIENT_ID;
 window.onload = getWCtable();
 
 function clientSearch(text){
@@ -42,8 +124,10 @@ function getWCtable(page_id=1, text=null) {
         url +=`&search=${text}`;
     }
     XHR = $.getJSON(url, function(resp) {
+        let html = '';
         if(resp.result.data.clients_data.length > 0) {
-            var html =
+            WHITELABEL_PRIVILEDGE_CLIENT_ID = resp.result.data.priviledged_client_id;
+            html =
             `
             <tr>
                 <th>ID</th>
@@ -78,13 +162,15 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
                 <th>Allow Video Course</th>
+                <th>Allow Package</th>
                 <th>Duplicate Video Course</th>
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
-                <th>Enable Multi-Resolution Conversion</th>
+                <!--<th>Enable Multi-Resolution Conversion</th>-->
                 <th>Enable International Currency</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
                 <th>Enable Bulk Signup</th>
+                <th>Enable Sub Admin Access</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -129,13 +215,24 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
+                        <td>
+                            <input type="checkbox" name="ft_allow_package" onclick="submitModal(this,${idx})" ${'ft_allow_package' in dt[10] ? 'checked':''} >
+                            <button style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package']:''} onclick="showModal(this,${idx})">Show</button>
+                        </td>
                         <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
-                        <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
+                        <!--<td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>-->
                         <td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                         <td><input type="checkbox" name="ft_allow_bulk_signup" onclick="submitForm(this, true, true);" ${'ft_allow_bulk_signup' in dt[10] ? 'checked':''}></td>
+                        <td>
+                            <input type="checkbox" name="ft_allow_sub_admin_access" onclick="submitAllowSubAdminAccess(this);" ${'ft_allow_sub_admin_access' in dt[10] ? 'checked':''}>
+                            <div style="display:${'ft_allow_sub_admin_access' in dt[10] ? 'block':'none'};">
+                                <span style="font-size:small; white-space: nowrap;">Allowed count: ${dt[10]['ft_allow_sub_admin_access']}</span>
+                                <button onclick="updateAllowSubAdminAccess(this, ${dt[10]['ft_allow_sub_admin_access']});" style="margin:2px;">Update</button>
+                            </div>
+                        </td>
                     </tr>`;
             });
             html = `
@@ -220,12 +317,12 @@ function submitAllowInternationalCurrency(checkbox_object) {
             $(obj).prop("checked", !$(obj).prop("checked"));
             return;
         }
-        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED');
+        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED\n5 : GBP');
         if (currency_code === null) {
             checkbox_object.checked = false;
             return;
         }
-        if (!['2', '3', '4'].includes(currency_code)) {
+        if (!['2', '3', '4', '5'].includes(currency_code)) {
             // Check for valid country code
             alert('Please Enter a Valid Currency Code');
             submitAllowInternationalCurrency(checkbox_object);
@@ -240,7 +337,7 @@ function submitAllowInternationalCurrency(checkbox_object) {
     }
 }
 
-function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='confirm ?') {
+function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='Confirm ?') {
     let feature = $(obj).attr('name');
     if (feature === 'ft_duplicate_video_course') {
         confirm_msg = "It takes 24 hours to duplicate the videos on the client's portal.";
@@ -268,7 +365,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='c
             }
         }
         if (new_feature) {
-            if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_international_currency') {
+            if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access') {
                 data.feature_value = `${obj.value}`;
             }
             if ($(obj).prop('checked')) {
@@ -324,6 +421,157 @@ function submitVideoCourseCode(obj) {
         submitForm(obj, true, true,  confirm_msg);
     } 
 }
+
+function submitAllowSubAdminAccess(obj, previous_count=null) {
+    if (obj.checked) {
+        if (parseInt($(obj).parent().parent().find('td:eq(0)').html()) === WHITELABEL_PRIVILEDGE_CLIENT_ID) {
+            alert("This feature can't be enabled for priviledged client.");
+            obj.checked = false;
+            return;
+        }
+        sub_admin_count = prompt("Please enter the number of roles (Exclusive of old count).");
+        if (sub_admin_count === null) {
+            if (previous_count === null) {
+                obj.checked = false;
+            }
+            return;
+        }
+        while (isNaN(sub_admin_count) || parseInt(sub_admin_count) <= 0 || !Number.isInteger(parseFloat(sub_admin_count))) {
+            alert("Please enter a valid number for roles.");
+            sub_admin_count = prompt("Please enter the number of roles (Exclusive of old count).");
+            if (sub_admin_count === null) {
+                if (previous_count === null) {
+                    obj.checked = false;
+                }
+                return;
+            }
+        }
+        amount_charged = prompt("Please enter the amount (Exclusive of GST).");
+        if (amount_charged === null) {
+            if (previous_count === null) {
+                obj.checked = false;
+            }
+            return;
+        }
+        while (isNaN(amount_charged) || !amount_charged || parseInt(amount_charged) < 0) {
+            alert("Please enter a valid number for chargeable amount.");
+            amount_charged = prompt("Please enter the amount (Exclusive of GST).");
+            if (amount_charged === null) {
+                if (previous_count === null) {
+                    obj.checked = false;
+                }
+                return;
+            }
+        }
+        if (previous_count) {
+            sub_admin_count = (parseInt(previous_count) + parseInt(sub_admin_count)).toString();
+        }
+        let data = {
+            'sub_admin_count': sub_admin_count,
+            'amount_charged': amount_charged
+        };
+        obj.value = JSON.stringify(data);
+        submitForm(obj, true, true);
+    } else {
+        submitForm(obj, true, true);
+    }
+}
+
+function updateAllowSubAdminAccess(obj, previous_count) {
+    let checkbox = $(obj).parent().prev()[0];
+    submitAllowSubAdminAccess(checkbox, previous_count);
+}
+
+
+function submitAllowedPackages() {
+    let idx = $('#allowed_package_modal input[type="hidden"]').val();
+    let obj = $('input[name="ft_allow_package"]')[idx];
+    let allowed_packages = $('#package_select').val();
+    if (allowed_packages.includes('other')) {
+        allowed_packages.pop();
+    }
+    let meta_data = {
+        'allowed_packages': allowed_packages, 
+        'allow_only_owned_packs': $('input[name="allow_only_owned_ranges"]')[0].checked, 
+        'excluded_packages': $('#excluded_package_ids input').val().split(',').filter(Boolean), 
+        'custom_packages': $('#custom_package_ids').val().split(',').filter(Boolean)
+    };
+    $('body').css({'overflow': 'scroll'});
+    $('#allowed_package_modal').hide();
+    if (meta_data) {
+        obj.value = JSON.stringify(meta_data);
+        submitForm(obj, true, true);
+        $(obj).next().show();
+    } else {
+        obj.checked = false;
+        alert("No package selected");
+        $(obj).next().hide();
+    }
+}
+
+function submitModal(obj,id) {
+    $('#btn_submit').show();
+    $('#allowed_package_modal input[type="hidden"]').val(id);
+    $('#package_select').prop("selectedIndex", -1).select2();
+    $('#modal_form')[0].reset();
+    $('#custom_package_ids').parent().hide();
+    if (obj.checked) {
+        $('body').css({'overflow': 'hidden'});
+        $('#allowed_package_modal').css('display', 'flex');
+        $('#close_button').click({param:obj},function(event) {
+            $('#allowed_package_modal').hide();
+            event.data.param.checked = false;
+            $('body').css({'overflow': 'scroll'});
+        });
+    } else {
+        $('body').css({'overflow': 'scroll'});
+        $('#allowed_package_modal').hide();
+        submitForm(obj, true, true);
+        $(obj).next().hide();
+    }
+}
+
+function showModal(obj, id) {
+    let old_data = JSON.parse($(obj).val());
+    $('body').css({'overflow': 'hidden'});
+    $('#modal_form :input').prop('disabled', true);
+    $.each($('#package_select option'), function (idx, text) {
+        old_data['allowed_packages'].indexOf(text.value) >= 0 ? $(text).show() : $(text).hide();
+    });
+    $('#btn_submit').hide();
+    $('#allowed_package_modal').css('display', 'flex');
+    $('input[name="allow_only_owned_ranges"]').prop('checked', old_data['allow_only_owned_packs']);
+    $('#package_select').val(old_data['allowed_packages']).select2();
+    $('#excluded_package_ids input').val(old_data['excluded_packages']);
+    if (old_data['custom_packages'].length > 0) {
+        $('#custom_package_ids').parent().show();
+        $('#custom_package_ids').val(old_data['custom_packages']);
+    }
+    $('#close_button').click({param:obj},function(event) {
+        $.each($('#package_select option'), function (idx, text) {
+            $(text).show();
+        });
+        $('body').css({'overflow': 'scroll'});
+        $('#allowed_package_modal').hide();
+        $('#modal_form :input').prop('disabled', false);
+        event.data.param.checked = false;
+    });
+}
+
+function restrict(obj, event) {
+    let key = event.keyCode;
+    if (!(key == 44 || (key > 47 && key < 58)) || (key == 44 && ($(obj).val().length === 0 || isNaN($(obj).val()[$(obj).val().length-1])))) {     // Allow only digits and comma(,) only.
+        event.preventDefault();
+        return false;
+    }
+}
+
+$('#package_select').on('change',  function() {
+    let values = $.map($('#package_select option:selected'), e => $(e).val())
+    values.includes('other') ? $('#custom_package_ids').parent().show() : $('#custom_package_ids').parent().hide();
+});
+
+$('#package_select').select2();
 
 </script>
 {% end %}

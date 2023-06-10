@@ -864,7 +864,7 @@ async def userTestAccessEligibility(self, test_id):
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
-        if test_free:
+        if test_free and not self.eg_hosttable_meta['ft_allow_clap']:
             return (True, "", "")
         else:
             q = '''
@@ -908,22 +908,39 @@ async def userTestAccessEligibility(self, test_id):
                     ''' % self.eg_hosttable_prefix
             active_subscription = await connection.fetchrow(q, self.current_user, test_id)
 
-            if active_subscription:
+            if active_subscription or test_free:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
                     current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+                    # Check if test belong to scheduled L2
                     q = '''
                         SELECT COUNT(1)
-                        FROM eg_%s_group_user_map AS GUM
-                        INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = GUM.user_group_id
-                        INNER JOIN eg_%s_test_schedule_l5_map AS TSLM ON TSLM.sch_id = TS.ID
-                        WHERE GUM.user_id = $1 AND TSLM.l5_id = $2 AND $3 BETWEEN sch_start AND sch_end;
+                        FROM eg_%s_test_schedule_l5_map AS TSLM
+                        INNER JOIN eg_%s_test_schedules TS ON TS.ID = TSLM.sch_id
+                        INNER JOIN eg_%s_user_groups UG ON TS.user_group_id = UG.ID
+                        INNER JOIN eg_tests AS L5 ON L5.ID = TSLM.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        WHERE L2.ID IN (
+                            SELECT L4.exam_id
+                            FROM eg_tests AS L5
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            WHERE L5.ID = $1
+                        ) AND UG.is_open IS NOT TRUE AND $2 BETWEEN TS.sch_start AND TS.sch_end;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    test_alloted = await connection.fetchval(q, self.current_user, test_id, current_datetime)
-                    if not test_alloted:
-                        q = "SELECT COUNT(1) FROM eg_%s_classroom_assistance_open_tests as CAOT WHERE CAOT.ID = $1;" % self.eg_hosttable_prefix
-                        testOpen = await connection.fetchval(q, test_id)
-                        if not testOpen:
+                    l2_scheduled = await connection.fetchval(q, test_id, current_datetime)
+                    if test_free and not l2_scheduled:
+                        return (True, "", "")
+                    if l2_scheduled:
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_group_user_map AS GUM
+                            INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = GUM.user_group_id
+                            INNER JOIN eg_%s_test_schedule_l5_map AS TSLM ON TSLM.sch_id = TS.ID
+                            WHERE GUM.user_id = $1 AND TSLM.l5_id = $2 AND $3 BETWEEN sch_start AND sch_end;
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        test_alloted = await connection.fetchval(q, self.current_user, test_id, current_datetime)
+                        if not test_alloted:
                             error_code = 412
                             if self.x_device_auth_mech == 'header_based':
                                 # For android based

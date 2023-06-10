@@ -328,6 +328,40 @@ async def main_type_8(db_commit):
     await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
 
+async def main_type_9(db_commit):
+    GEN_CONFIG = {
+        '1008': 10
+    }
+    WL_CLIENT_ID  = 1
+
+    CODES = generate_codes_by_config(GEN_CONFIG)
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print("PROCESS PASSED")
+
+    # Code verification
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print("PROCESS PASSED")
+
+    # default coupon values
+    date_created = "02/Jun/2023 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    coupon_type = 9
+    coupon_price = 0
+    min_cart_value = 0
+    total_issueable = 1
+    per_user_count = 1
+    percent_discount = 100
+    name_prefix = 'June'
+    # Insert into 'eg_coupons'
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
+
+
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main_type_8(db_commit=False))
+    loop.run_until_complete(main_type_9(db_commit=False))

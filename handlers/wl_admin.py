@@ -561,8 +561,26 @@ class ClassroomAssistEditUser(BaseHandler):
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
                 db_result_user_list = await connection.fetch(q, keyword)
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_users
+                    WHERE access_level != 9 AND user_email != $1;
+                    ''' % self.eg_hosttable_prefix
+                sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
             user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
-            return self.write_api_response(user_details)
+            response_ds = {
+                'user_details' : user_details
+            }
+            if sub_admin_access_role_count:
+                # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                response_ds['sub_admin_access_role_remaining_count'] = int(sub_admin_access_role_count) + 1 - sub_admin_count
+            return self.write_api_response(response_ds)
 
     @userAccessByRole
     async def post(self):
@@ -574,7 +592,6 @@ class ClassroomAssistEditUser(BaseHandler):
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
-
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ID, user_email, user_phone, access_level
@@ -606,6 +623,22 @@ class ClassroomAssistEditUser(BaseHandler):
                         # Only  Access Level is updated
                         elif(details['access_level'] != access_level):
                             update_type = 5
+                    if details['access_level'] == 9:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features
+                            WHERE meta_key = $1 AND client_id = $2;
+                            '''
+                        sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_users
+                            WHERE access_level != 9 AND user_email != $1;
+                            ''' % self.eg_hosttable_prefix
+                        sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
+                        # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                        if int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
+                            access_level = details['access_level']
 
                 async with connection.transaction():
                     q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
@@ -5550,12 +5583,28 @@ class ClassroomAssistSchedules(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]);
+                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]) AND ETM.visibility = 9;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
             data = [(x['id'], x['test_name']) for x in res]
             return self.write_api_response(data)
         
+        elif action == 'get_l5_from_L2':
+            async with self.settings['pool'].acquire() as connection:
+                L2_id = self.get_argument('L2_id')
+                q = '''
+                    SELECT L5.id, L5.test_name 
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id= L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.id = L5.id
+                    WHERE L2.id = $1 AND ETM.visibility = 9;
+                    ''' % self.eg_hosttable_prefix
+                db_result_l5 = await connection.fetch(q, int(L2_id))
+            data = [(x['id'], x['test_name']) for x in db_result_l5]
+            return self.write_api_response(data)
+
         elif action == 'get_all_schedules':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -5688,17 +5737,18 @@ class ClassroomAssistSchedules(BaseHandler):
         action = self.get_argument('action')
         ##############################################################
         # Aggregate basic form details common to Add / Edit
-        test_name = self.get_body_argument('test_name')
-        test_descr = self.get_body_argument('test_descr')
-        start_test_time = self.get_body_argument('test_start_time')
-        end_test_time = self.get_body_argument('test_end_time')
-        user_group = self.get_body_argument('user_group', 0)
-        btn_ids = self.get_body_arguments('btn_ids')
-        open_classroom = self.get_body_arguments('open_classroom')
+        data_body = escape.json_decode(self.request.body)
+        test_name = data_body.get('test_name')
+        test_descr = data_body.get('test_descr')
+        start_test_time = data_body.get('test_start_time')
+        end_test_time = data_body.get('test_end_time')
+        user_group = data_body.get('user_group', 0)
+        btn_ids = data_body.get('btn_ids')
+        open_tests = data_body.get('open_tests')
         ##############################################################
         # Conversions
-        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
-        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        start_test_time = datetime.strptime(start_test_time, "%Y-%m-%dT%H:%M").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        end_test_time   = datetime.strptime(end_test_time, "%Y-%m-%dT%H:%M").replace(tzinfo=tz.gettz('Asia/Kolkata'))
         user_group = int(user_group)
         ##############################################################
 
@@ -5710,28 +5760,33 @@ class ClassroomAssistSchedules(BaseHandler):
 
                 if action == 'sch_add':
                     # If classroom is open to all, Fetch group id of open classroom if it exist, Insert otherwise.
-                    if open_classroom:
+                    if open_tests:
                         q = '''
                             SELECT ID
                             FROM eg_%s_user_groups
                             WHERE name = $1 AND is_open = $2;
                             '''% self.eg_hosttable_prefix
-                        user_group = await connection.fetchval(q, "Open to All", True)
-                        if not user_group:
+                        open_user_group = await connection.fetchval(q, "Open to All", True)
+                        if not open_user_group:
                             q = '''
                                 INSERT INTO eg_%s_user_groups(name, description, is_open) 
                                 VALUES($1, $2, $3)
                                 RETURNING ID;
                                 ''' % self.eg_hosttable_prefix
-                            user_group = await connection.fetchval(q, "Open to All", "This group contains all signed up users", True)
-
+                            open_user_group = await connection.fetchval(q, "Open to All", "This group contains all signed up users", True)
+                        q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
+                        open_test_sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, open_user_group)
+                        L5_map_data = [(open_test_sch_id, int(L5_id)) for L5_id in open_tests]
                     # Insert in test schedule
                     q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
                     sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, user_group)
                     # Insert in "test-schedule : L5 maps"
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    if open_tests:
+                        data.extend(L5_map_data)
                     await connection.executemany(q, data)
+                    return self.write_api_response(1)
 
                 elif action == 'sch_edit':
                     sch_id = int(self.get_body_argument('update_sch_id'))
@@ -8263,7 +8318,7 @@ class CouponsStatus(BaseHandler):
                     WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = ANY($1::INT[])
                     GROUP BY coupon_type;
                     ''' % self.eg_hosttable_prefix
-                db_result_coupon_count = await connection.fetch(q, [7, 8])
+                db_result_coupon_count = await connection.fetch(q, [7, 8, 9])
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
                 q = '''
@@ -8284,6 +8339,8 @@ class CouponsStatus(BaseHandler):
                 response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
             if coupon_type_and_active_count_mapping.get(8) is not None:
                 response_ds['video_course_coupons_count'] = coupon_type_and_active_count_mapping[8]
+            if coupon_type_and_active_count_mapping.get(9) is not None:
+                response_ds['ebook_course_coupons_count'] = coupon_type_and_active_count_mapping[9]
             self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
@@ -8508,18 +8565,20 @@ class ajaxAllotActivationKey(BaseHandler):
                 db_result_testseries_data = await connection.fetch(q, user_credential)
 
                 q = '''
-                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, LCC.course_name, EPT.amount::TEXT
+                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, COALESCE(LCC.course_name, VCC.course_name, EBC.course_name) as course_name, EPT.amount::TEXT, EC.coupon_type::TEXT
                     FROM eg_%s_users AS EU
                     INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
                     INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
-                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
-                    WHERE EU.user_email = $1 OR EU.user_phone = $1 AND EC.coupon_type = 7;
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
+                    LEFT JOIN eg_video_courses AS VCC ON VCC.ID = EPT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
+                    WHERE (EU.user_email = $1 OR EU.user_phone = $1) AND EC.coupon_type = ANY($2::INT[]);
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_product_data = await connection.fetch(q, user_credential)
+                db_result_product_data = await connection.fetch(q, user_credential, [7, 8, 9])
             if db_result_testseries_data:
                 response_data['testseries_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['group_name'], _['pack_name'], _['validity'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_testseries_data]
             if db_result_product_data:
-                response_data['product_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['course_name'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_product_data]
+                response_data['product_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['course_name'], _['coupon_code'], _['amount'], _['coupon_id'], _['coupon_type']] for _ in db_result_product_data]
             if db_result_testseries_data or db_result_product_data:
                 return self.write_api_response(response_data)
             return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
@@ -8551,6 +8610,20 @@ class ajaxAllotActivationKey(BaseHandler):
                 response_data = [[_['id'], _['course_name']] for _ in db_result_video_courses]
                 return self.write_api_response(response_data)
             return self.write_api_response("", False, "No active course is available")
+        
+        elif action == "get_available_ebook_courses":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, course_name
+                    FROM eg_ebook_courses
+                    WHERE active AND origin_wl_id = $1
+                    ORDER BY course_name;
+                    '''
+                db_result_ebook_courses = await connection.fetch(q, self.eg_hosttable_prefix)
+            if db_result_ebook_courses is not None:
+                response_data = [[_['id'], _['course_name']] for _ in db_result_ebook_courses]
+                return self.write_api_response(response_data)
+            return self.write_api_response("", False, "No active course is available")
 
     @userAccessByRole
     async def post(self):
@@ -8562,12 +8635,16 @@ class ajaxAllotActivationKey(BaseHandler):
             user_id = int(self.get_body_argument("user_id"))
             coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
             coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
+            coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
             if coupon_for_live_class:
                 live_class_course_id = int(self.get_body_argument("live_class_course_id"))
                 status = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
             elif coupon_for_video_courses:
                 video_course_id = int(self.get_body_argument("video_course_id"))
                 status = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
+            elif coupon_for_ebook_courses:
+                ebook_course_id = int(self.get_body_argument("ebook_course_id"))
+                status = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
             else:
                 pack_id = int(self.get_body_argument("pack_id"))
                 coupongroup_id = int(self.get_body_argument("coupongroup_id"))
@@ -10546,8 +10623,8 @@ class LiveClasses(BaseHandler):
                         '''
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.user_group_id, SLC.recording_enabled, SLC.recording_type::INTEGER,
-                            ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled, SLC.recording_type::INTEGER,
+                               ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
@@ -10916,35 +10993,41 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "schedule_new_meeting":
-            lecture_name = self.get_body_argument("lecture_name")
-            schedule_date = self.get_body_argument("schedule_date")
-            duration_minutes = self.get_body_argument("duration_minutes")
-            recording_enabled = self.get_body_argument("recording_enabled", None)
             course_id = int(self.get_body_argument('course_id'))
-            subject_id = self.get_body_argument('subject_id', None)
-            recording_type = self.get_body_argument("recording_type", None)
+            scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
 
-            # Format procured data
-            schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
-            duration_minutes = int(duration_minutes) if duration_minutes else None
-            recording_enabled = True if recording_enabled is not None else None
-            recording_type = int(recording_type) if recording_type is not None else None
+            # Converting DS from list of objects to list of list
+            scheduled_live_classes_data_list = []
+            for cur_live_class_data in scheduled_live_classes_data:
+                scheduled_live_classes_data_list.append([
+                    self.current_user,
+                    cur_live_class_data.get('lecture_name'),
+                    datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z"),
+                    int(cur_live_class_data.get('duration_minutes')) if cur_live_class_data.get('duration_minutes') else None,
+                    True if cur_live_class_data.get('recording_enabled') else None,
+                    int(cur_live_class_data['recording_type']) if cur_live_class_data.get('recording_type') else None,
+                    course_id,
+                    cur_live_class_data.get('subject_id')
+                ])
 
-            # Update DB
+            # Update DB with scheduled classes
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
                         VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
-                    await connection.execute(q, self.current_user, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                    await connection.executemany(q, scheduled_live_classes_data_list)
 
-            # Send notification to users in background
-            async def slave():
-                notification_title = "📢 Your Class Scheduled: %s" % lecture_name
-                notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
-                await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, "1")
-            asyncio.ensure_future(slave())
+            if len(scheduled_live_classes_data) == 1:
+                # Notification is sent only when a single live class is scheduled
+                cur_live_class_data = scheduled_live_classes_data[0]
+                # Send notification to users in background
+                async def slave():
+                    notification_title = '📢 Your Class Scheduled: %s' % cur_live_class_data.get('lecture_name')
+                    notification_body = '📅 Date: %s\n⏰ Duration: %s minute%s' % (datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z").strftime("%d %b, %I:%M %p"), cur_live_class_data.get('duration_minutes'), 's' if int(cur_live_class_data.get('duration_minutes')) > 1 else '')
+                    await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, '1')
+                asyncio.ensure_future(slave())
 
             # Return API response
             return self.write_api_response(1)
@@ -10986,7 +11069,7 @@ class LiveClasses(BaseHandler):
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
-                    ORDER BY date_created DESC
+                    ORDER BY meeting_scheduled_date DESC
                     LIMIT $4 OFFSET $5;
                     ''' % self.eg_hosttable_prefix
                 db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id, max_rows_per_page, offset)
@@ -11148,32 +11231,42 @@ class LiveClasses(BaseHandler):
 
                 # Multi-Resolution conversion is initiated only if it's enabled for the current client
                 q = '''
-                    SELECT meta_key
+                    SELECT ARRAY_AGG(meta_key)
                     FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_multi_res_enabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multi_res_video')
+                client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
 
-            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and db_result_multi_res_enabled is not None:
-                try:    # Opportunistically convert video to multi-resolution
-                    multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+            # Common config for multi-res and webm to mp4 conversion
+            if client_features is not None:
+                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+                payload = {
+                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'video_id': live_class_schedule_id,
+                    'access_key': multi_video_config['access_key'],
+                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                    'dropbox_video_file_id': dropbox_recorded_video_id,
+                    'dropbox_video_path': dropbox_recorded_video_path,
+                    'from_live_class': True
+                }
+                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                    payload['is_stg'] = True
+
+                # For conversion of the webm files to mp4 if the client has an iOS app
+                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_ios_app_created' in client_features:
                     async with aiohttp.ClientSession() as session:
-                        url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
-                        payload = {
-                            'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
-                            'video_id': live_class_schedule_id,
-                            'access_key': multi_video_config['access_key'],
-                            'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                            'dropbox_video_file_id': dropbox_recorded_video_id,
-                            'dropbox_video_path': dropbox_recorded_video_path,
-                            'from_live_class': True
-                        }
-                        if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
-                            payload['is_stg'] = True
+                        url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
                         await session.post(url, data=payload)
-                except:
-                    # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Live Class video finalization
-                    requestHandlerErrorLogging(self, sys.exc_info())
+
+                # For multi-resolution video conversion
+                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_allow_multi_res_video' in client_features:
+                    try:    # Opportunistically convert video to multi-resolution
+                        async with aiohttp.ClientSession() as session:
+                            url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
+                            await session.post(url, data=payload)
+                    except:
+                        # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Live Class video finalization
+                        requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
@@ -12773,31 +12866,41 @@ class VideoCoursePackages(BaseHandler):
 
                 # Multi-Resolution conversion is initiated only if it's enabled for the current client
                 q = '''
-                    SELECT meta_key
+                    SELECT ARRAY_AGG(meta_key)
                     FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_multi_res_enabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multi_res_video')
+                client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
 
-            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and db_result_multi_res_enabled is not None:
-                try:    # Opportunistically convert video to multi-resolution
-                    multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+            # Common config for multi-res and webm to mp4 conversion
+            if client_features is not None:
+                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+                payload = {
+                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'video_id': uploaded_video_id,
+                    'access_key': multi_video_config['access_key'],
+                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                    'dropbox_video_file_id': dropbox_video_file_id,
+                    'dropbox_video_path': dropbox_video_file_path
+                }
+                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                    payload['is_stg'] = True
+
+                # For conversion of the webm files to mp4 if the client has an iOS app
+                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_ios_app_created' in client_features:
                     async with aiohttp.ClientSession() as session:
-                        url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
-                        payload = {
-                            'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
-                            'video_id': uploaded_video_id,
-                            'access_key': multi_video_config['access_key'],
-                            'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                            'dropbox_video_file_id': dropbox_video_file_id,
-                            'dropbox_video_path': dropbox_video_file_path
-                        }
-                        if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
-                            payload['is_stg'] = True
+                        url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
                         await session.post(url, data=payload)
-                except:
-                    # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Video Course video finalization
-                    requestHandlerErrorLogging(self, sys.exc_info())
+
+                # For multi-resolution video conversion
+                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_allow_multi_res_video' in client_features:
+                    try:    # Opportunistically convert video to multi-resolution
+                        async with aiohttp.ClientSession() as session:
+                            url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
+                            await session.post(url, data=payload)
+                    except:
+                        # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Video Course video finalization
+                        requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(response_ds)
 
         elif action == 'update_live_class_thumbnail_from_temp_location':

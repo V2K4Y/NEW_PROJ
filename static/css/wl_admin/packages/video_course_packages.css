@@ -173,4 +173,7 @@ th, td {
 .fa-folder-open:hover {
     cursor: pointer;
 }
+.fix-scroll {
+    overflow: hidden;
+}
 /******************************************/

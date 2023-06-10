@@ -105,6 +105,14 @@ export const overflow_multiline_text_style = {
     textOverflow: 'ellipsis'
 }
 
+export const error_dialog_button = {
+    // CSS for error modal dialog button
+    border: 'none',
+    borderRadius: '5px',
+    backgroundColor: 'rgb(192, 192, 192)',
+    color: 'black'
+}
+
 export function setCookie(cookie_name, cookie_data) {
     // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
     let date = new Date();
