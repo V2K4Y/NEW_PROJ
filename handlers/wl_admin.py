@@ -6166,35 +6166,51 @@ class ajaxCurrentAffairs(BaseHandler):
                     LIMIT %s OFFSET %s;
                     """ % (optional_q, max_rows, offset)
                 res = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
-                client_preference_result = None
+                current_affair_preference = None
                 if page == 1:
                     q = '''
                         SELECT meta_value 
                         FROM eg_whitelabel_client_features  
                         WHERE client_id = $1 AND meta_key = $2;
                     '''
-                    client_preference_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'current_affair_preference')
+                    current_affair_preference = await connection.fetchval(q, self.eg_hosttable_prefix, 'current_affair_preference')
             response_ds = {}
             response_ds["info"] = [[{'1': _['title_1'], '2': _['title_2']}, {'1': _['content_1'], '2': _['content_2']}, _['id'], _['target_date']] for _ in res]
             response_ds['count'] = res[0]['total_count'] if res else 0
-            response_ds['current_affair_preference'] = client_preference_result
+            response_ds['current_affair_preference'] = current_affair_preference
             return self.write_api_response(response_ds)
 
     @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
         if action == 'set_current_affair_preference':
+            preference = self.get_body_argument('preference')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE
-                        SET meta_value = $3;
-                        '''
-                    await connection.execute(q, self.eg_hosttable_prefix, "current_affair_preference", self.get_body_argument('preference'))
+                    if preference == '0':
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_features
+                            WHERE meta_key = $1 AND client_id = $2;
+                            '''
+                        await connection.execute(q, 'current_affair_preference', self.eg_hosttable_prefix)
+                    else:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE
+                            SET meta_value = $3;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, "current_affair_preference", preference)
             self.write_api_response(1)
 
+        elif action == 'delete_current_affair':
+            current_affair_id = int(self.get_body_argument('current_affair_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_current_affairs WHERE ID = $1 AND origin_wl_id = $2;"
+                    await connection.execute(q, current_affair_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        
         else:
             content = escape.json_decode(self.get_body_argument('content'))
             # Check content data

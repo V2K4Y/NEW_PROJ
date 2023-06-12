@@ -64,12 +64,12 @@
                         <form>
                             <div class="row justify-content">
                                 <div class="col-sm-12 col-md-5" >
-                                    <input type="radio" onchange="setClientPreference();" required=""  name="preference" value="0">
-                                    <label for="0">Show Database Current Affairs</label><br>
-                                    <input type="radio" onchange="setClientPreference();" required=""  name="preference" value="1">
-                                    <label for="1">Show Owned Current Affairs</label><br>
-                                    <input type="radio" onchange="setClientPreference();" required="" name="preference" value="2">
-                                    <label for="2">Show Both</label><br>
+                                    <input type="radio" onchange="setClientPreference(this);" required="" id="preference0" name="preference" value="0">
+                                    <label for="preference0">Show Database Current Affairs Only</label><br>
+                                    <input type="radio" onchange="setClientPreference(this);" required="" id="preference1" name="preference" value="1">
+                                    <label for="preference1">Show Owned Current Affairs</label><br>
+                                    <input type="radio" onchange="setClientPreference(this);" required="" id="preference2" name="preference" value="2">
+                                    <label for="preference2">Show Both</label><br>
                                 </div>
                             </div>
                         </form>
