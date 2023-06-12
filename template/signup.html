@@ -58,14 +58,15 @@
 											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
-										<div class="form-group has-error">
-											<input type="password" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="Password*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
-											<!-- <span><i class="fa fa-eye"></i></span> -->
+										<div class="form-group has-error ts_lg_seePass">
+											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="Password*" required>
+											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></div>
 										</div>
-										<div class="form-group has-error">
-											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
+										<div class="form-group has-error ts_lg_seePass">
+											<input type="{{! toggle_confirm_pass?'text':'password' }}" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
+											<span ng-click="toggleConfirmPassword()"><i ng-class="toggle_confirm_pass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></div>
 										</div>
 										<div class="form-group has-error" ng-if = "client_configurations.enabled_exam_campuscredentials">
 											<select class="form-control" ng-model="$parent.school_college_name" required>
@@ -529,11 +530,12 @@
 											<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
 										</div>
 										<div class="form-group ts_lg_seePass">
-											<input type="password" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="Password*" required>
-											<!-- <span><i class="fa fa-eye"></i></span> -->
+											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="Password*" required>
+											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
 										<div class="form-group ts_lg_seePass">
-											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
+											<input type="{{! toggle_confirm_pass?'text':'password' }}" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
+											<span ng-click="toggleConfirmPassword()"><i ng-class="toggle_confirm_pass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
 										<div class="form-group">
 											<select class="form-control" name="clg_name" ng-model="clg_name" required>
