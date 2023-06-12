@@ -185,9 +185,9 @@ function generateTableHTML(filter_data, clients_meta, page_id = null) {
                     </div>
                 </td>
                 <td>${clients_meta[da[2]]['name_brand']}</td>
-                <td>${da[0]}</td>
-                <td>${da[3] === null ? '-' : da[3]}</td>
-                <td>${da[4] === null ? '-' : da[4]}</td>
+                <td>${'₹ ' + da[0]}</td>
+                <td>${da[3] === null ? '-' : '₹ ' + da[3]}</td>
+                <td>${da[4] === null ? '-' : '₹ ' + da[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[1])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[1])}</div>
