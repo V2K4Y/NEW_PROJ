@@ -6277,6 +6277,7 @@ class ajaxDailyNews(BaseHandler):
                 news_thumbnail_url = saveImageFileUsingFileHandle('current_news', self.eg_hosttable_prefix, news_thumbnail[0])
 
             # Insert Daily news data and if editing is preformed then update the data
+            current_time = getCurrentTime().strftime("%Y/%m/%d %H:%M:%S%z")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     if news_id:
@@ -6288,10 +6289,10 @@ class ajaxDailyNews(BaseHandler):
                         await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix, news_id)
                     else:
                         q = '''
-                            INSERT INTO eg_current_news(title, content, image, origin_wl_id)
-                            VALUES($1, $2, $3, $4);
+                            INSERT INTO eg_current_news(title, content, image, origin_wl_id, date_created)
+                            VALUES($1, $2, $3, $4, $5);
                             '''
-                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix)
+                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix, datetime.strptime(current_time, "%Y/%m/%d %H:%M:%S%z"))
             return self.write_api_response(1)
             
         elif action == 'set_daily_news_preference':
