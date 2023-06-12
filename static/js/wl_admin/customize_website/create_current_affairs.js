@@ -59,11 +59,14 @@ function listAllExistingCurrentAffairs(page_id=1, show_after_update=true) {
                 }
             }
             html += `
-                <tr>
+                <tr id="current_affairs_row_${info_data[2]}">
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
                     <td class="align-middle" id="current_affairs_title_${info_data[2]}">${current_affairs_title}</td>
                     <td class="align-middle">
                         <button class="btn btn-sm btn-warning" type="button" id="edit_info_${info_data[2]}" onclick="prepareInnerEditingCard(${info_data[2]}, ${target_date}, true)">Edit</button>
+                        <button class="btn btn-sm btn-danger" type="button" style="margin-left: 10px;" onclick="deleteCurrentAffair(${info_data[2]})">
+                            <i class="fa fa-trash"></i>
+                        </button>
                     </td>
                 </tr>`;
         });
@@ -80,6 +83,23 @@ function listAllExistingCurrentAffairs(page_id=1, show_after_update=true) {
             </table>`;
         return html;    
     } 
+
+function deleteCurrentAffair(current_affair_id) {
+    if(confirm('Do you want to delete?')) {
+        let data = {"current_affair_id" : current_affair_id};
+        let url = `/api/v1/wl_admin/ajax_current_affairs?action=delete_current_affair`;    
+        $.post(url, data).done((response) => {
+            if (response.status) {
+                generateAlert(true, "Deleted Successfully");
+                $(`#current_affairs_row_${current_affair_id}`).remove();
+            } else {
+                generateAlert(false, response.msg);
+            }
+        }).fail(() => {
+            generateAlert(false, "Somethinhg Went Wrong");
+        });
+    }
+}
 
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
@@ -176,13 +196,14 @@ function prepareInnerEditingCard(current_affairs_id, target_date, getting_edited
 
 function createNewCurrentAffairs() {
     $('#card_1').hide();
+    $('#card_2').hide();
     $('#gen_current_affairs').fadeIn(1000);
     $("#target_date").datepicker({ dateFormat: 'dd-mm-yy'}).datepicker("setDate", new Date());    
 }
 
-function setClientPreference() {
+function setClientPreference(elem) {
     if(confirm("Confirm ?")) {
-        let data = {"preference": $('input[name=preference]:radio:checked').val()};
+        let data = {"preference": elem.value};
         let url = `/api/v1/wl_admin/ajax_current_affairs?action=set_current_affair_preference`;   
         $.post(url, data).done((response) => {
             if (response.status) {
@@ -198,17 +219,8 @@ function setClientPreference() {
 }
 
 function initializeClientPreference(preference) {
-    if (preference != null) {
-        if (preference === '0') {
-            $('input[name=preference]')[0].checked=true;
-        } else if (preference === '1') {
-            $('input[name=preference]')[1].checked=true;
-        } else {
-            $('input[name=preference]')[2].checked=true;
-        }
-    } else {
-        $('input[name=preference]')[0].checked=true;
-    }
+    let option = preference ? preference : 0;
+    $(`#preference${option}`)[0].checked = true;
 }
 
 function addSlide(content_data=null) {
@@ -273,11 +285,6 @@ function addLanguage() {
     $.getJSON("../../../static/json/languages_map.json", function (langs_map) {
         for (let idx in GEN_CURRENT_AFFAIR_LANGS) {
             let lang_code = GEN_CURRENT_AFFAIR_LANGS[idx];
-                if (lang_code in langs_map) {
-                    if ($("#tab_" + lang_code).length == 0) {
-                        $(".scrollmenu").append(`<button class="tab_button" type="button" onclick="showField(this.id);" id="tab_${lang_code}">${langs_map[lang_code]["fullname"]}</button>`);
-                    }
-                }
             $(".edit_topics").hide();
             if ($("#add_topic_" + lang_code).length) {
                 $("#add_topic_" + lang_code).show();
@@ -370,6 +377,7 @@ function dataSubmit() {
             // Generate Alert
             if(resp.status) {
                 generateAlert(true, "Saved successfully");
+                location.reload();
             } else {
                 generateAlert(false, resp.msg);
             }
