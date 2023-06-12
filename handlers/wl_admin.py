@@ -26,6 +26,7 @@ from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkC
 from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
 import urllib.parse
+from collections import OrderedDict
 
 ##################################################################################################################
 
@@ -5188,7 +5189,7 @@ class ClassroomAssistUsers(BaseHandler):
             # Get general info at page load
             DS = {
                 'user_count': None,
-                'data': {},
+                'data': OrderedDict(),
                 'temp': {}
             }
             optional_q = []
@@ -5218,17 +5219,17 @@ class ClassroomAssistUsers(BaseHandler):
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                     %s
-                    ORDER BY user_name LIMIT %s OFFSET %s
+                    ORDER BY u_id DESC LIMIT %s OFFSET %s
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 count = await connection.fetchval(q_count, *optional_q_args)
                 res = await connection.fetch(q_data, *optional_q_args)
             DS['user_count'] = count
             for data in res:
-                if data['u_id'] in DS['data']:
-                    DS['data'][data['u_id']][3].append(data['g_name'])
-                    DS['data'][data['u_id']][4].append(data['g_id'])
+                if '_%s' % str(data['u_id']) in DS['data']:
+                    DS['data']['_%s' % str(data['u_id'])][4].append(data['g_id'])
+                    DS['data']['_%s' % str(data['u_id'])][3].append(data['g_name'])
                 else:
-                    DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
+                    DS['data']['_%s' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
             self.write_api_response(DS)
 
     @userAccessByRole
