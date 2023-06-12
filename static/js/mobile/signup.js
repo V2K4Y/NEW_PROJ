@@ -794,6 +794,16 @@
             parent.postMessage(msg_parent, "*");
 		}
 
+		$scope.togglePass = false;
+        $scope.togglePassword = function () {
+            $scope.togglePass = !$scope.togglePass;
+        }
+
+		$scope.toggle_confirm_pass = false;
+        $scope.toggleConfirmPassword = function () {
+            $scope.toggle_confirm_pass = !$scope.toggle_confirm_pass;
+        }
+
 		// Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
