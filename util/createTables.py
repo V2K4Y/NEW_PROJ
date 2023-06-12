@@ -5028,7 +5028,7 @@ async def addMainTables(pool):
                     'user_email': 'admin2@testseries.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567897',
-                    'access_level': 5,
+                    'access_level': 4,
                     'allow_to_activate_all_tests': False
                 },
                 {
