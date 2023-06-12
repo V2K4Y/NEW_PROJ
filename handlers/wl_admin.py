@@ -10624,7 +10624,7 @@ class LiveClasses(BaseHandler):
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
                         SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled, SLC.recording_type::INTEGER,
-                            ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                               ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id

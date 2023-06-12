@@ -79,7 +79,7 @@ function fillSearchTable() {
 
 }
 
-function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count){
+function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count) {
     USER_OLD_VALUE = {
         'current_email' : user_email,
         'current_phone' : user_phone,

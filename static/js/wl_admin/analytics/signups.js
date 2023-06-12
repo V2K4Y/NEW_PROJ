@@ -865,7 +865,7 @@ function getSignupReport() {
                         csvData += `, ${meta.dob ? meta.dob: ''}, ${meta.qualification ? meta.qualification: ''}, ${meta.location ? meta.location: ''}\n`;
                     } else if (special_client == '2589') {
                         csvData += `, ${meta.city ? meta.city: ''}, ${meta.school_college_name ? meta.school_college_name: ''}\n`;
-                    }else if (special_client == '616') {
+                    } else if (special_client == '616') {
                         csvData += `, "${meta.school_college_name ? meta.school_college_name : ''}"\n`;
                     }
                 } else {

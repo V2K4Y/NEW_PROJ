@@ -1,0 +1,40 @@
+.elibrary_list_banner {
+    display: block;
+    margin: 0% auto 2%;
+    height: 25vh;
+}
+
+.elibrary_list_card {
+    margin-bottom: 3%;
+    padding: 0% 3%;
+    box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 5px !important;
+    border: 2px solid #dbd8d8 !important;
+}
+
+.ebook_pdf_img_container {
+    padding: 0% 0% !important;
+    height: 9vh;
+}
+
+.ebook_pdf_img {
+    width: 35px;
+    margin-left: 12px;
+    margin-top: 12px;
+}
+
+.ebook_name {
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ebook_view_option {
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: #a31818;
+}

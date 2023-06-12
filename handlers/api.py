@@ -6227,6 +6227,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # 1732      - vrcommercesolution.com
     # 1952      - demo-site-052f8a.edugorilla.com
     # 2470      - tatbeki.ccc-edu.org
+    # 2669      - test.acetutorplus.com
     if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470, 2669]:
         return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
@@ -6961,6 +6962,7 @@ class PaypalPostPayment(BaseHandler):
                     # 1732      - vrcommercesolution.com
                     # 1952      - demo-site-052f8a.edugorilla.com
                     # 2470      - tatbeki.ccc-edu.org
+                    # 2669      - test.acetutorplus.com
                     if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470, 2669]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))

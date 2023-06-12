@@ -1,0 +1,41 @@
+import { Component } from 'react'
+import { BASE_URL } from '../Constant';
+import { Card } from 'react-bootstrap';
+import styles from './CoursesScreen.module.css';
+import arrow from '../assests/video_arrow.svg';
+
+export default class CoursesScreen extends Component {
+
+    render() {
+        return (
+            <>
+                <div style={{ margin: '0% 3%' }} >
+                    {this.props.courses_data.map((data) => {
+                        return (
+                            <Card className={styles.course_cards} key={data[0]} onClick={() => { this.props.courseClickHandler(data[0]) }}>
+                                <Card.Body style={{ padding: '0.4rem' }}>
+                                    <div className="row">
+                                        <div className={`col-3 ${styles.course_cards_img_container}`}>
+                                            <img className={`${styles.course_cards_img}`} loading='lazy' src={`${BASE_URL}${data[2]}`} alt='course-img'></img>
+                                        </div>
+                                        <div className="col-7" style={{ margin: 'auto 0' }}>
+                                            <div className="row">
+                                                <span className={`col-12 ${styles.course_section}`}>{data[1]}</span>
+                                            </div>
+                                            <div className="row">
+                                                <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.85em' }}>{data[3]} {data[3] > 1 ? this.props.course_feature + 's': this.props.course_feature}</span>
+                                            </div>
+                                        </div>
+                                        <div className="col-2 m-auto">
+                                            <img style={{ width: '65%' }} src={arrow} alt='arrow'></img>
+                                        </div>
+                                    </div>
+                                </Card.Body>
+                            </Card>
+                        )
+                    })}
+                </div>
+            </>
+        )
+    }
+}

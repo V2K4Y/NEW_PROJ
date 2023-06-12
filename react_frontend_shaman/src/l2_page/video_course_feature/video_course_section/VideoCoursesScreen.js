@@ -1,13 +1,12 @@
 import { Component } from 'react';
-import { egAPICall, BASE_URL, custom_modal_styles } from '../../../Constant';
+import { egAPICall, custom_modal_styles } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
-import { Card, Modal } from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
-import VideoCourseBanner from './VideoCourseBanners';
-import styles from './VideoCoursesScreen.module.css';
-import video_arrow from '../../../assests/video_arrow.svg';
 import VideosListScreenBase from '../video_list_section/VideoListScreenBase';
 import VideoParentScreenBase from '../video_parent_folder/VideoParentScreenBase';
+import CoursesScreen from '../../../general_components/CoursesScreen';
+import CourseBanners from '../../../general_components/CourseBanners';
 
 export default class VideoCoursesScreen extends Component {
     constructor(props) {
@@ -99,33 +98,8 @@ export default class VideoCoursesScreen extends Component {
                 }
                 {this.state.video_courses_data.length > 0
                     ? <div className="col-12">
-                        <VideoCourseBanner video_banner_data={this.state.video_courses_data} videoBannerClickHandler={this.toggleNextModal} />
-                        <div style={{ margin: '0% 3%' }} >
-                            {this.state.video_courses_data.map((data) => {
-                                return (
-                                    <Card className={styles.video_course_cards} key={data[0]} onClick={() => { this.toggleNextModal(data[0]) }}>
-                                        <Card.Body style={{ padding: '0.4rem' }}>
-                                            <div className="row">
-                                                <div className={`col-3 ${styles.video_course_cards_img_container}`}>
-                                                    <img className={styles.video_course_cards_img} loading='lazy' src={`${BASE_URL}${data[2]}`} alt='course-img'></img>
-                                                </div>
-                                                <div className="col-7" style={{ margin: 'auto 0' }}>
-                                                    <div className="row">
-                                                        <span className={`col-12 ${styles.video_course_cards_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{data[1]}</span>
-                                                    </div>
-                                                    <div className="row">
-                                                        <span className={`col-12 ${styles.video_course_cards_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.85em' }}>{data[3]} Videos</span>
-                                                    </div>
-                                                </div>
-                                                <div className="col-2 m-auto">
-                                                    <img style={{ width: '95%' }} src={video_arrow} alt='video-arrow'></img>
-                                                </div>
-                                            </div>
-                                        </Card.Body>
-                                    </Card>
-                                )
-                            })}
-                        </div>
+                        <CourseBanners banner_data={this.state.video_courses_data} bannerClickHandler={this.toggleNextModal} />
+                        <CoursesScreen courses_data={this.state.video_courses_data} course_feature='Video' courseClickHandler={this.toggleNextModal} />
                     </div>
                     : null
                 }

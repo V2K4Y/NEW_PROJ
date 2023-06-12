@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import styles from './VideoListImages.module.css';
+import lock from '../../../assests/lock.svg';
 
 function importAll(r) {
     let images = {};
@@ -24,7 +25,7 @@ export default class VideoListImages extends Component {
                 <img className={styles.video_list_card_img} loading='lazy' src={this.props.video_thumbnail.replace("www.dropbox.com", "dl.dropbox.com")} alt='thumbnail-img' onLoad={() => { this.setState({ show_loader_video_thumbnail: false }) }}></img>
                 {(this.props.vc_cookie_value !== undefined) && (this.props.vc_cookie_value[1] === 100)
                     ? <img className={styles.reload_video_img} loading='lazy' src={images['reload.svg']} alt='reload-video' style={{ display: this.state.show_loader_video_thumbnail ? 'none' : 'block' }}></img>
-                    : <img className={styles.video_play_lock_img} loading='lazy' src={this.props.show_play_button ? images['play.svg'] : images['lock.svg']} alt='play-lock-img' style={{ display: this.state.show_loader_video_thumbnail ? 'none' : 'block' }}></img>
+                    : <img className={styles.video_play_lock_img} loading='lazy' src={this.props.show_play_button ? images['play.svg'] : lock } alt='play-lock-img' style={{ display: this.state.show_loader_video_thumbnail ? 'none' : 'block' }}></img>
                 }
             </>
         )
