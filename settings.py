@@ -926,9 +926,9 @@ async def userTestAccessEligibility(self, test_id):
                             FROM eg_tests AS L5
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             WHERE L5.ID = $1
-                        ) AND UG.is_open IS NOT TRUE AND $2 BETWEEN TS.sch_start AND TS.sch_end;
+                        ) AND UG.is_open IS NOT TRUE;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    l2_scheduled = await connection.fetchval(q, test_id, current_datetime)
+                    l2_scheduled = await connection.fetchval(q, test_id)
                     if test_free and not l2_scheduled:
                         return (True, "", "")
                     if l2_scheduled:
