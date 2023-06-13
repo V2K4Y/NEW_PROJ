@@ -5128,7 +5128,7 @@ class ajaxClassroomGroups(BaseHandler):
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NOT TRUE;" % self.eg_hosttable_prefix
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NULL;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
@@ -5758,8 +5758,21 @@ class ClassroomAssistSchedules(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-
                 if action == 'sch_add':
+                    if user_group == -1:
+                        q = '''
+                            SELECT ID
+                            FROM eg_%s_user_groups
+                            WHERE name = $1 AND is_open IS False;
+                            '''% self.eg_hosttable_prefix
+                        user_group = await connection.fetchval(q, "Schedule to all")
+                        if not user_group:
+                            q = '''
+                                INSERT INTO eg_%s_user_groups(name, description, is_open)
+                                VALUES($1, $2, $3)
+                                RETURNING ID;
+                                ''' % self.eg_hosttable_prefix
+                            user_group = await connection.fetchval(q, "Schedule to all", "This group contains all users", False)
                     # If classroom is open to all, Fetch group id of open classroom if it exist, Insert otherwise.
                     if open_tests:
                         q = '''
