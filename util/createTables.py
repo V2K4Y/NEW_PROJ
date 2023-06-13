@@ -5187,13 +5187,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_quiz_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
             # Here we are indexing the columns "user_id" and "test_id" only for the priviledged client to reduce the execution time.
             if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-                eg_question_input_analytics += '''
+                eg_question_input_analytics_indexing_q = '''
                     CREATE INDEX ON eg_%s_question_input_analytics(user_id);
                     CREATE INDEX ON eg_%s_question_input_analytics(test_id);
-                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-            await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
+                    '''
+                await connection.execute(eg_question_input_analytics_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
