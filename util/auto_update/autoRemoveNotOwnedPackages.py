@@ -48,7 +48,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
-        [1499, 1516]
+        [1499, 1516],
+        *all_l2_packages_with_180_days_vlidity
     ]
 
     # Below packages includes mega packages ids which Unlocks all Non-Prestigious L0
