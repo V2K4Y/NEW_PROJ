@@ -868,15 +868,33 @@ async def userTestAccessEligibility(self, test_id):
             return (True, "", "")
         else:
             q = '''
-                SELECT UG.ID
+                SELECT UG.ID, ETS.sch_start, ETS.sch_end, UG.is_open
                 FROM eg_%s_user_groups AS UG
                 INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = UG.ID
                 INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                WHERE UG.is_open = $1 AND ETSLM.l5_id = $2;
+                WHERE UG.is_open IS NOT NULL AND ETSLM.l5_id = $1 
+                ORDER BY ETS.date_created DESC;
                 '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            open_classroom_test = await connection.fetchval(q, True, test_id)
-            if open_classroom_test:
-                return (True, "", "")
+            db_result_classroom = await connection.fetchrow(q, test_id)
+            if db_result_classroom:
+                if db_result_classroom['is_open'] is True:
+                    return (True, "", "")
+                elif db_result_classroom['is_open'] is False:
+                    current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+                    error_code = 412
+                    if current_datetime < db_result_classroom['sch_start']:
+                        msg = "The test has not started yet"
+                    elif current_datetime > db_result_classroom['sch_end']:
+                        msg = "The test is over"
+                    else:
+                        return (True, "", "")
+                    if self.x_device_auth_mech != 'header_based':
+                        # For browser based
+                        msg = '''
+                            <p class="nfp_P_Text nfp_desktopText">%s</p>
+                            <p class="nfp_P_Text nfp_mobileText">%s</p>
+                            ''' % (msg, msg)
+                    return (False, error_code, msg)
                 
             if self.eg_hosttable_meta['ft_allow_package_l5_test_limit']:
                 '''

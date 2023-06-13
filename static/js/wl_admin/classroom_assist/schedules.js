@@ -19,7 +19,7 @@ function updateCard1() {
             $.each(resp.result.data, function(idx, dt){
                 html += `<option value="${dt[0]}">${dt[1]}</option>`;
             });
-            $('#user_group').html(html);
+            $('#user_group').append(html);
             $("#user_group").prop("selectedIndex", -1);
         } else {
             // If no group is created, there is no point of creating schedule. So notify the user for that.
