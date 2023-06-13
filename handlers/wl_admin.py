@@ -5225,11 +5225,11 @@ class ClassroomAssistUsers(BaseHandler):
                 res = await connection.fetch(q_data, *optional_q_args)
             DS['user_count'] = count
             for data in res:
-                if '_%s' % str(data['u_id']) in DS['data']:
-                    DS['data']['_%s' % str(data['u_id'])][4].append(data['g_id'])
-                    DS['data']['_%s' % str(data['u_id'])][3].append(data['g_name'])
+                if '%s ' % str(data['u_id']) in DS['data']:
+                    DS['data']['%s ' % str(data['u_id'])][4].append(data['g_id'])
+                    DS['data']['%s ' % str(data['u_id'])][3].append(data['g_name'])
                 else:
-                    DS['data']['_%s' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
+                    DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
             self.write_api_response(DS)
 
     @userAccessByRole
