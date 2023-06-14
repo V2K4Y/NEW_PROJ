@@ -9264,17 +9264,27 @@ class GenericHandler(BaseHandler):
                                 UPDATE eg_video_courses_dropbox_videos
                                 SET multi_quality_data = $1
                                 WHERE ID = $2
-                                RETURNING video_name, user_id;
+                                RETURNING video_name, user_id, origin_wl_id;
                                 '''
                         db_result_data = await connection.fetchrow(q, video_qualities_ds, video_id)
-                        video_course_or_live_class_name, user_id = (db_result_data['lecture_name'], db_result_data['scheduler_user_id']) if from_live_class is True else (db_result_data['video_name'], db_result_data['user_id'])
+                    if from_live_class is True:
+                        q = '''
+                            SELECT LCC.origin_wl_id
+                            FROM eg_zoom_scheduled_live_classes AS SLC
+                            INNER JOIN eg_live_class_courses AS LCC ON SLC.course_id = LCC.ID
+                            WHERE SLC.ID = $1;
+                            '''
+                        origin_wl_id = await connection.fetchval(q, video_id)
+                        video_course_or_live_class_name, user_id = db_result_data['lecture_name'], db_result_data['scheduler_user_id']
+                    else:
+                        video_course_or_live_class_name, user_id, origin_wl_id = db_result_data['video_name'], db_result_data['user_id'], db_result_data['origin_wl_id']
 
                     # Get Email of the user to whom the email notification is to be sent
                     q = '''
                         SELECT user_name
                         FROM eg_%s_users
                         WHERE ID = $1;
-                        ''' % self.eg_hosttable_prefix
+                        ''' % origin_wl_id
                     target_user_name = await connection.fetchval(q, user_id)
                 # Send conversion completion notification via mail to the end user
                 email_body = '''
@@ -9289,7 +9299,7 @@ class GenericHandler(BaseHandler):
                         'generic_mail_subject': "Conversion of %s named %s to Multiple Resolutions is complete." % ('Live Class' if from_live_class else 'Video Course', video_course_or_live_class_name),
                         'generic_mail_body': email_body
                     }
-                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", email)
+                await sendMailNotification(self.settings['pool'], origin_wl_id, "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
