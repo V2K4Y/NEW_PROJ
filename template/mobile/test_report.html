@@ -730,7 +730,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
+                <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0" ng-style="cookie_for_iPhone ? {'margin-bottom': '10px'} : {}">
                     <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
                         <button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)">
                             <i class="fa fa-angle-left"></i>&nbsp;
