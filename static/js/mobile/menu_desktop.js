@@ -310,6 +310,11 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'activation': 'Clave de activación',
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
                 'submit': 'Entregar',
+                'contactus':'Contáctanos',
+                'exam_calendar':'Calendario de examen',
+                'home':'Hogar',
+                'exammenu':'Menú de examen',
+                'coursemenu':'Menú del curso',
                 'search_exams': 'Buscar Exámenes',
         }
           };
