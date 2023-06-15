@@ -29,7 +29,7 @@ export default class LiveClassScheduleData extends Component {
 
     render() {
         return (
-            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data[10] !== undefined ? '7rem' : '6rem' }} onClick={() => this.joinLiveClass()}>
+            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => this.joinLiveClass()}>
                 <Card.Body className='d-flex align-items-center' style={{ padding: '1rem 0rem', maxHeight: '7rem' }}>
                     <div className='row w-100 m-0'>
                         <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0px 0px 0px 12px' }}>
@@ -40,9 +40,9 @@ export default class LiveClassScheduleData extends Component {
                                 </span>
                                 : null
                             }
-                            {(this.props.live_class_data[10] !== undefined) ? <span className={styles.subject_name}>{(this.props.live_class_data[10][1][0]).toUpperCase()}</span> : null}
+                            {this.props.live_class_data.slice(-1)[0] !== undefined ? <span className={styles.subject_name}>{this.props.live_class_data.slice(-1)[0][0].toUpperCase()}</span> : null }
                             <span className={styles.lecture_name} style={overflow_multiline_text_style}>{this.props.live_class_data[2]}</span>
-                            {(this.props.live_class_data[10] !== undefined) ? <span className={styles.teacher_name}>By {this.props.live_class_data[10][1][1]}</span> : null}
+                            {this.props.live_class_data.slice(-1)[0] !== undefined ? <span className={styles.teacher_name}>By {this.props.live_class_data.slice(-1)[0][1]}</span> : null}
                         </div>
                         <div className='col-6 d-flex flex-column justify-content-center align-items-end' style={{ padding: '0px 12px 0px 0px' }}>
                             <span className={styles.live_class_scheduled_date}>{(new Date(this.props.live_class_data[5]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>

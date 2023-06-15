@@ -24,15 +24,23 @@ export default class LiveClassPurchasedCourseScreen extends Component {
     }
 
     preparePurchasedCourseSubjectsData() {
-        // Mapping subjects data using subject id
-        // Here we are appending subject data into scheduled classes based on subject id
         let subject_details = Object.entries(JSON.parse(this.props.live_class_purchased_course_details.course_description).subjects);
         let live_class_data = this.props.live_class_purchased_course_details.scheduled_classes_in_course;
-        for (let i = 0; i < live_class_data.length; i++) {
-            for (let j = 0; j < subject_details.length; j++) {
-                if (live_class_data[i][1] === subject_details[j][0]) {
-                    live_class_data[i].push(subject_details[j]);
+        if (subject_details.length > 0) {
+            // Mapping subjects data using subject id if subject available
+            // Here we are appending subject data into scheduled classes based on subject id
+            for (let i = 0; i < live_class_data.length; i++) {
+                for (let j = 0; j < subject_details.length; j++) {
+                    if (live_class_data[i][1] === subject_details[j][0]) {
+                        live_class_data[i].push(subject_details[j][1]);
+                    }
                 }
+            }
+        } else {
+            // Appending 'undefined' if subject not available for consistency of final prepared DS. 
+            // Additionally equality check with 'undefined' will later be used to make decisions as well.
+            for (let i = 0; i < live_class_data.length; i++) {
+                live_class_data[i].push(undefined);
             }
         }
         this.setState({
@@ -92,7 +100,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                 <div>
                     <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
                         {this.state.active_live_class_data.length !== 0 && this.state.active_live_class_data.map((data) => {
-                            return <LiveClassScheduleData live_class_data={data} key={data[0]} getZoomSDKCredentials={this.props.getZoomSDKCredentials}/>
+                            return <LiveClassScheduleData live_class_data={data} key={data[0]} getZoomSDKCredentials={this.props.getZoomSDKCredentials} />
                         })}
                     </div>
                     <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
@@ -102,7 +110,7 @@ export default class LiveClassPurchasedCourseScreen extends Component {
                     </div>
                 </div>
                 {(this.state.active_live_class_data.length === 0 && this.state.active_tab === 0) || (this.state.inactive_live_class_data.length === 0 && this.state.active_tab === 1)
-                   ? <div className={styles.live_class_not_available}>
+                    ? <div className={styles.live_class_not_available}>
                         <img className={styles.live_class_not_available_img} loading='lazy' src={images['unpurchased_course.svg']} alt='course not availabe'></img>
                         <div className={styles.live_class_not_available_msg}>
                             {this.state.active_tab === 0 ? 'No Upcoming Classes!' : 'No Past Classes!'}
