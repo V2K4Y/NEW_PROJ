@@ -135,7 +135,7 @@
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <b>Footer URLs
-                    <small>absolute path</small>
+                    <small>absolute path (eg: https://www.example.com)</small>
                 </b>
             </div>
             <div class="card-body">
@@ -154,7 +154,7 @@
                                         <label class="col-md-3 col-form-label" for="url-input">About Us</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_about_us" type="text" name="url_about_us"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_about_us')">
                                         </div>
                                     </div>
                                 </div>
@@ -173,7 +173,7 @@
                                         <label class="col-md-3 col-form-label" for="url-input">Contact</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_contact_us" type="text" name="url_contact_us"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_contact_us')">
                                         </div>
                                     </div>
                                 </div>
@@ -193,7 +193,7 @@
                                         <label class="col-md-3 col-form-label" for="url-input">Blog</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_blog" type="text" name="url_blog"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_blog')">
                                         </div>
                                     </div>
                                 </div>
@@ -213,7 +213,7 @@
                                         <label class="col-md-3 col-form-label">Advertise with us</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_advertise_with_us" type="text" name="url_advertise_with_us"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_advertise_with_us')">
                                         </div>
                                     </div>
                                 </div>
@@ -238,7 +238,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_facebook" type="text" name="url_facebook"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_facebook')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -250,7 +250,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_youtube" type="text" name="url_youtube"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_youtube')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -262,7 +262,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_twitter" type="text" name="url_twitter"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_twitter')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -274,7 +274,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_linkedin" type="text" name="url_linkedin"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_linkedin')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -286,7 +286,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_instagram" type="text" name="url_instagram"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_instagram')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -298,7 +298,7 @@
                                         </label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_telegram" type="text" name="url_telegram"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_telegram')">
                                         </div>
                                     </div>
                                 </div>
@@ -318,33 +318,33 @@
                                         <label class="col-md-3 col-form-label">Disclaimer</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_disclaimer" type="text" name="url_disclaimer"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_disclaimer')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Terms and Conditions</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_terms_and_conditions" type="text" name="url_terms_and_conditions"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_terms_and_conditions')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Privacy Policy</label>
                                         <div class="col-md-9">
-                                            <input class="form-control" id="url_privacy_policy" type="text" name="url_privacy_policy" placeholder="Enter URL">
+                                            <input class="form-control" id="url_privacy_policy" type="text" name="url_privacy_policy" placeholder="Enter URL" oninput="validateUrls(this.value, 'url_privacy_policy')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Refund Policy</label>
                                         <div class="col-md-9">
-                                            <input class="form-control" id="url_refund_policy" type="text" name="url_refund_policy" placeholder="Enter URL">
+                                            <input class="form-control" id="url_refund_policy" type="text" name="url_refund_policy" placeholder="Enter URL" oninput="validateUrls(this.value, 'url_refund_policy')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Sitemap</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="url_sitemap" type="text" name="url_sitemap"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'url_sitemap')">
                                         </div>
                                     </div>
                                 </div>
@@ -364,14 +364,14 @@
                                         <label class="col-md-3 col-form-label">Android App Url</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="android_main_app_url" type="text" name="android_main_app_url"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'android_main_app_url')">
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">iPhone App Url</label>
                                         <div class="col-md-9">
                                             <input class="form-control" id="ios_main_app_url" type="text" name="ios_main_app_url"
-                                                placeholder="Enter URL">
+                                                placeholder="Enter URL" oninput="validateUrls(this.value, 'ios_main_app_url')">
                                         </div>
                                     </div>
                                 </div>
@@ -381,7 +381,7 @@
                 </form>
             </div>
             <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" onclick="sendUrlDetails();">
+                <button class="btn btn-sm btn-primary" id="submit_urls_btn" type="submit" onclick="sendUrlDetails();">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetUrlDetails();">
                     <i class="fa fa-ban"></i> Reset</button>
