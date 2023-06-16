@@ -82,7 +82,7 @@
             <div style="display: none; margin: 5px 0px;">
                 <label for="custom_package_ids">Custom Package IDs :</label>
                 <input type="text" id="custom_package_ids" onkeypress="restrict(this, event)">
-                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
+                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated numeric values(Example: 1234,4567)</p>
             </div>
             <div>
                 <label>Allow only selected packages :</label>
@@ -92,11 +92,11 @@
             <div id="excluded_package_ids">
                 <label>Excluded package Ids :</label>
                 <input type="text" onkeypress="restrict(this, event)">
-                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated values(Example: 1234,4567)</p>
+                <p style="font-size: small; margin-top: 0px; margin-left: 250px;">Insert comma separated numeric values(Example: 1234,4567)</p>
             </div>
             <input type="hidden">
             <div style="text-align: center;">
-                <button type="submit" onclick="submitAllowedPackages(this)" id="btn_submit" style="position:relative; top:10px;">Submit</button>
+                <button type="button" onclick="validateModalForm(this);" id="btn_submit" style="position:relative; top:10px;">Submit</button>
             </div>
         </form>
     </div>
@@ -217,7 +217,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
                         <td>
                             <input type="checkbox" name="ft_allow_package" onclick="submitModal(this,${idx})" ${'ft_allow_package' in dt[10] ? 'checked':''} >
-                            <button style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package']:''} onclick="showModal(this,${idx})">Show</button>
+                            <button onclick="showModal(this,${idx})" style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package']:''}>Show</button>
                         </td>
                         <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
@@ -502,6 +502,7 @@ function submitAllowedPackages() {
         obj.value = JSON.stringify(meta_data);
         submitForm(obj, true, true);
         $(obj).next().show();
+        $(obj).next().val(obj.value);
     } else {
         obj.checked = false;
         alert("No package selected");
@@ -510,6 +511,11 @@ function submitAllowedPackages() {
 }
 
 function submitModal(obj,id) {
+    if (parseInt($(obj).parent().parent().find('td:eq(0)').html()) === WHITELABEL_PRIVILEDGE_CLIENT_ID) {
+        alert("This feature can't be enabled for priviledged client.");
+        obj.checked = false;
+        return;
+    }
     $('#btn_submit').show();
     $('#allowed_package_modal input[type="hidden"]').val(id);
     $('#package_select').prop("selectedIndex", -1).select2();
@@ -555,6 +561,7 @@ function showModal(obj, id) {
         $('#allowed_package_modal').hide();
         $('#modal_form :input').prop('disabled', false);
         event.data.param.checked = false;
+        $(obj).prev().prop('checked', true);
     });
 }
 
@@ -563,6 +570,25 @@ function restrict(obj, event) {
     if (!(key == 44 || (key > 47 && key < 58)) || (key == 44 && ($(obj).val().length === 0 || isNaN($(obj).val()[$(obj).val().length-1])))) {     // Allow only digits and comma(,) only.
         event.preventDefault();
         return false;
+    }
+}
+
+function validateModalForm(obj) {
+    let regex = /^(\d+(,\d+)*)?$/;
+    if (!regex.test($('#custom_package_ids').val())) {
+        $('#custom_package_ids').next().css('color', 'red');
+        setTimeout(function(){
+            $('#custom_package_ids').next().css('color', 'black');
+        }, 2000);
+        return false;
+    } else if (!regex.test($('#excluded_package_ids input').val())) {
+        $('#excluded_package_ids p').css('color', 'red');
+        setTimeout(function(){
+            $('#excluded_package_ids p').css('color', 'black');
+        }, 2000);
+        return false;
+    } else {
+        submitAllowedPackages(obj);
     }
 }
 
