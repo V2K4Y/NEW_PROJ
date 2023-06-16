@@ -142,6 +142,30 @@ function checkAllowedSMSServiceForClient() {
     });
 }
 
+function validateUrls(url, id) {
+    if (url) {
+        try {
+            new URL(url);
+            if ($(`#${id}`).hasClass("border-danger")) {
+                $(`#${id}`).removeClass("border border-danger");
+                $(`#error_msg_${id}`).remove();
+                $('#submit_urls_btn').prop('disabled', false);
+            }
+        } catch (err) {
+            if (!$(`#${id}`).hasClass("border-danger")) {
+                $(`#${id}`).addClass("border border-danger");
+                let html =`<div id="error_msg_${id}" class='text-danger small mt-2 font-weight-bold'> **Please enter valid url</div>`;
+                $(html).insertAfter(`#${id}`);
+                $('#submit_urls_btn').prop('disabled', true);
+            }
+        }
+    } else if ($(`#${id}`).hasClass("border-danger")) {
+        $(`#${id}`).removeClass("border border-danger");
+        $(`#error_msg_${id}`).remove();
+        $('#submit_urls_btn').prop('disabled', false);
+    }
+}
+
 function sendUrlDetails() {
     let formData = new FormData($('#form_2')[0]);
     let url = "/api/v1/wl_admin/ajax_update_siteinfo";
