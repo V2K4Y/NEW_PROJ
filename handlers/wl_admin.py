@@ -5584,7 +5584,8 @@ class ClassroomAssistSchedules(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]) AND ETM.visibility = 9;
+                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]) AND ETM.visibility = 9
+                    ORDER BY ETM.popularity, L5.ID;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
             data = [(x['id'], x['test_name']) for x in res]
