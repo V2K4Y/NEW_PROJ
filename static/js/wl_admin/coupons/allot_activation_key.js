@@ -116,51 +116,60 @@ function couponGroupSelect(coupongroup_id_or_type) {
     // In such we might need to execute same instruction from 2 places
     function updatePackagesInCouponGroupDropdown() {
         // STEP 1: Update general stat about coupon group
-        var tooltip_data = tooltipDataFromCoverageWithPackageIdDS(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids']);
-        var html = `
-            <tr>
-                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['validity']}</td>
-                <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['level_applicable']}</td>
-                <td>
-                    <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
-                        <i class="fa fa-info-circle fa-lg"></i>
-                    </button>
-                </td>
-                <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]}</td>
-            </tr>`;
-        $('#coupongroup_status tbody').html(html);
-        $('#coupongroup_status, #testseries_coupon_status').fadeIn();
-        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
-
-        // STEP 2: Update dropdown data for packages
-        html = "";
-        // School level pack ids
-        let school_level_packages_ids = [961, 962, 1000, 1506];
-        $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids'], function(_, pack) {
-            // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
-            // Hence we show "All" instead of showing a very big name
-            // There is an exception for school level packages.
-            // Previouly school level was a single L0 then it was splitted into two L0s but they both come under one package.
-            // Hence the previous condition to show 'All' when "pack[1].length" is greater than 1 is not matching with this scenario.
-            // So we are adding one more condition to bypass the previous condition for school level package
-            html += `<option value=${pack[0]}>${pack[1].length > 1 ? (school_level_packages_ids.includes(pack[0]) ? pack[1] : "All") : pack[1]}</option>`;
-        });
-        $('#select_package select').html(html);
-
-        // STEP 3: Check if a previous package exists in URL. In which case select it by default.
-        // This will be useful when admin is alloting same package to many students. Otherwise select -1 index for onchange property to work properly.
-        var prev_pack = null;
-        if (prev_pack = getUrlArgument('prev_pack')) {
-            $('#select_package select').val(prev_pack);
-            if($('#select_package select')[0].selectedIndex != -1) {
-                // trigger onchange explicitly if a value got selected by query string history
-                // without this on-change the next steps designed to happen on a natural user select will break
-                $('#select_package select').trigger('onchange');
+        if (coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS) {
+            if ($('#package_error_message').length) {
+                $('#package_error_message').remove();
             }
+            let tooltip_data = tooltipDataFromCoverageWithPackageIdDS(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids']);
+            let html = `
+                <tr>
+                    <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['validity']}</td>
+                    <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['level_applicable']}</td>
+                    <td>
+                        <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
+                            <i class="fa fa-info-circle fa-lg"></i>
+                        </button>
+                    </td>
+                    <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]}</td>
+                </tr>`;
+            $('#coupongroup_status tbody').html(html);
+            $('#coupongroup_status, #testseries_coupon_status').fadeIn();
+            $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
+    
+            // STEP 2: Update dropdown data for packages
+            html = "";
+            // School level pack ids
+            let school_level_packages_ids = [961, 962, 1000, 1506];
+            $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id_or_type]['coverage_with_pack_ids'], function(_, pack) {
+                // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
+                // Hence we show "All" instead of showing a very big name
+                // There is an exception for school level packages.
+                // Previouly school level was a single L0 then it was splitted into two L0s but they both come under one package.
+                // Hence the previous condition to show 'All' when "pack[1].length" is greater than 1 is not matching with this scenario.
+                // So we are adding one more condition to bypass the previous condition for school level package
+                html += `<option value=${pack[0]}>${pack[1].length > 1 ? (school_level_packages_ids.includes(pack[0]) ? pack[1] : "All") : pack[1]}</option>`;
+            });
+            $('#select_package select').html(html);
+    
+            // STEP 3: Check if a previous package exists in URL. In which case select it by default.
+            // This will be useful when admin is alloting same package to many students. Otherwise select -1 index for onchange property to work properly.
+            var prev_pack = null;
+            if (prev_pack = getUrlArgument('prev_pack')) {
+                $('#select_package select').val(prev_pack);
+                if($('#select_package select')[0].selectedIndex != -1) {
+                    // trigger onchange explicitly if a value got selected by query string history
+                    // without this on-change the next steps designed to happen on a natural user select will break
+                    $('#select_package select').trigger('onchange');
+                }
+            } else {
+                $('#select_package select')[0].selectedIndex = -1;
+            }
+            $('#select_package').fadeIn();
         } else {
-            $('#select_package select')[0].selectedIndex = -1;
+            $('#coupongroup_type').siblings().hide();
+            let html = "<div id='package_error_message' class='text-danger small font-weight-bold mt-2'> **Package associated with the provided coupon is currently unavailable. Please import the necessary packages. </div>";
+            $(html).insertAfter("select[name='coupongroup_type']");
         }
-        $('#select_package').fadeIn();
     }
     function showAllCourses(coupongroup_id_or_type) {
         // This function is for showing available courses according to the "coupongroup_id_or_type".
