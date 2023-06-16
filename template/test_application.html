@@ -593,7 +593,7 @@
 							  	<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
 									<option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
 									<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-									<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
+									<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && confAlang(langs.lang_code)"></option>
 							  </select>
 							</div> 
 						</div>
