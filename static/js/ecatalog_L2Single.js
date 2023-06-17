@@ -145,8 +145,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.dropdown = 0;
 	$scope.show_more_quizes = 1;
 	$scope.show_quizes_section = false;
-	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
-	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
+	$scope.bookImagesOrder = ['drop_box_cover_page_minified_image_path', 'drop_box_second_front_page_image_path', 'drop_box_back_page_image_path', 'drop_box_copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.about_exam_data = []; // Test Series Data
 	$scope.exam_faq_data = []; // FAQ Data
 	$scope.host_name = window.location.host;
@@ -1206,16 +1205,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$('.book-modal-image img').each((index, item) => {
 			let key = $scope.bookImagesOrder[index];
 			//Do not show the minified image if the index is 0. Rather go to the full version.
-			if(index === 0){ key = 'cover_page_image'; }
-			let img_url = $scope.book_project_url + $scope.selectedBookPack.imageUrlsJson[key];
-			$(item).attr('src',`${img_url}`);
+			if(index === 0){ key = 'drop_box_cover_page_minified_image_path'; }
+			$(item).attr('src',`${$scope.selectedBookPack.imageUrlsJson[key]}`);
 		});
 		$('.book-modal-main-image img').each((index, item) => {
 			let key = $scope.bookImagesOrder[index];
 			//Do not show the minified image if the index is 0. Rather go to the full version.
-			if(index === 0){ key = 'cover_page_image'; }
-			let img_url = $scope.book_project_url + $scope.selectedBookPack.imageUrlsJson[key];
-			$(item).attr('src',`${img_url}`);			
+			if(index === 0){ key = 'drop_box_cover_page_minified_image_path'; }
+			$(item).attr('src',`${$scope.selectedBookPack.imageUrlsJson[key]}`);			
 		});
 	};
 
