@@ -3462,6 +3462,7 @@ CREATE TABLE eg_quizes (
     PRIMARY KEY (ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
 );
+CREATE INDEX ON eg_quizes(l2_id);
 '''
 
 '''
