@@ -1523,7 +1523,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     # To distinguish edugorilla from general whitelabel client list
                     if client['client_id'] == config['whitelabel_priviledge_client_id']:
                         data[dom]['whitelabel_priviledge_client'] = True
-                    config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
                 config['whitelabel_clientlist'] = data
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
