@@ -21,7 +21,7 @@ function renderTestSeriesPrintKitCard() {
                 </div>`;
         });
         html += `
-            <div class="col-sm-12 col-md-3 ml-1">
+            <div class="col-sm-12 col-lg-3 col-md-6">
                 <div class="card shadow">
                     <div class="card-body text-center" >
                         <div style="margin-bottom: 1em;">
