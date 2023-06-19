@@ -300,17 +300,17 @@
 							<div class="tsUn_pkg_bundle">
 								<div class="tsPkg_selectDiv">
 									<div class="tsPkg_leftArrow tsPkg_arrBtn">
-										<button id="left-button">
+										<div id="left-button">
 											<i class="fa fa-angle-left"></i>
-										</button>
+										</div>
 									</div>
 									<ul class="tsUn_pkgExamTabs" id="Nhm_content">
 										<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
 									</ul>
 									<div class="tsPkg_rgtArrow tsPkg_arrBtn">
-										<button id="right-button">
+										<div id="right-button">
 											<i class="fa fa-angle-right"></i>
-										</button>
+										</div>
 									</div>
 								</div>
 								<div class="tab-content tsUn_pkg_bundleOpen">

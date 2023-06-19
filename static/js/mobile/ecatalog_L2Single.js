@@ -768,6 +768,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 				});
 
+				isPackageDOMReady(() => {
+					// To show or hide the right arrow in the beginning
+					if ($('#Nhm_content')[0].scrollWidth === $('#Nhm_content')[0].clientWidth) {
+						$('#right-button').parent().hide();
+					} else {
+						$('#right-button').parent().show();
+					}
+				});
+
 				$scope.freshSinglePackageData = $scope.freshPackageData[0];
 				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
@@ -776,9 +785,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				// Slider related to the package information
 				$timeout(function(){
 					$('.tsP_package').show(100);
-					if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
-						$('#right-button').parent().show();
-					}
 					$('#right-button').click(function() {
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
@@ -862,6 +868,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			console.log("Something went wrong! Please try again later!");
 		});
 	};
+
+	function isPackageDOMReady(callback, current_try_count = 1) {
+		// Unoptimized check of DOM readiness with max try limit to prevent infinite callbacks
+		const [package_ready_dom_check_max_tries, package_ready_dom_check_try_interval] = [50, 500];
+		$timeout(() => {
+			// Return if max try count exceeded
+			if (current_try_count > package_ready_dom_check_max_tries) { return; }
+			// Return if DOM ready detected
+			if ($('#Nhm_content')[0].clientWidth > 0) {
+				callback();
+				return;
+			}
+			isPackageDOMReady(callback, current_try_count + 1);
+		}, package_ready_dom_check_try_interval);
+	}
+
 	// Fetch single package data from freshPackageData
 	$scope.fetchSinglePackage = function(index) {
 		if(index === 0 && $scope.is_priveledged_client) {
