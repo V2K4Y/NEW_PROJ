@@ -213,7 +213,7 @@ function getCardElement(node) {
                     ${getBundleIDInfo(node[1])}
                 </div>
                 <div id="${node[1]}">
-                    <div class="card-body">
+                    <div class="card-body" style="overflow:scroll;">
                         <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem; text-align: center;">
                             <thead>
                                 <tr>
