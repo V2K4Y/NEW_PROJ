@@ -196,7 +196,6 @@ function prepareInnerEditingCard(current_affairs_id, target_date, getting_edited
 
 function createNewCurrentAffairs() {
     $('#card_1').hide();
-    $('#card_2').hide();
     $('#gen_current_affairs').fadeIn(1000);
     $("#target_date").datepicker({ dateFormat: 'dd-mm-yy'}).datepicker("setDate", new Date());    
 }
@@ -352,6 +351,8 @@ function dataSubmit() {
 
     let added_content_keys = Object.keys(content_data)
     if (added_content_keys.length == 0) {
+        $("#back_button").prop("disabled", false);
+        $("#submit_button").prop("disabled", false);
         return generateAlert(false, "Please fill the data before submit"); 
     }
     else {
