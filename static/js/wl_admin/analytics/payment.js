@@ -323,7 +323,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    label: "Earnings",
+                    label: "Amount",
                     data: sales_graph_ds['amount'],
                     fill: false,
                     borderColor: "#ff6384",
@@ -361,7 +361,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earnings',
+                            labelString: 'Amount',
                         }
                     },
                     {
@@ -381,7 +381,17 @@ function createGraph(sales_graph_ds, date_format, unit) {
             },
             tooltips: {
                 mode: 'index',                  // Show information of all datasets on hover
-                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                // For showing currency symbol after the label in the case of earnings.
+                callbacks: {
+                    label: (item, data) => {
+                        if (item.datasetIndex === 0) {
+                            return `${data.datasets[0].label}: ${CURRENCY_SYMBOL} ${item.yLabel}`;
+                        } else {
+                            return `${data.datasets[1].label}: ${item.yLabel}`;
+                        }
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
