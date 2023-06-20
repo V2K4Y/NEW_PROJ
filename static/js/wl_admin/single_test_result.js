@@ -125,7 +125,7 @@ function createTestReport() {
                 for (let key of meta_keys) {
                     meta_value_string += dataForCSV(`"${meta_values[key]}"`) + ",";
                 }
-                csvData += `${dataForCSV(values[0])},${dataForCSV(values[1])}, ${values[2]}, ${meta_value_string} ${section_data} ${marks_scored},${dataForCSV(values[4])}, ${count}, ${dataForCSV(link.href)}\n`;
+                csvData += `${dataForCSV(values[0])},${dataForCSV(values[1])},${values[2]},${meta_value_string}${section_data}${marks_scored},${dataForCSV(values[4])},${count},${dataForCSV(link.href)}\n`;
             } else {
                 /*Creating a structured DS to filter the students attempted the multiple exams
                 Sample DS:
