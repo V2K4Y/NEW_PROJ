@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
-                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons)
+                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths)
 
 from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
@@ -9360,6 +9360,82 @@ class GenericHandler(BaseHandler):
                                 '''
                         await connection.execute(q, target_path_relative, uploaded_file_id, video_id)
                 return self.write_api_response(1)
+
+            elif sub_action == 'get_videos_for_conversion':
+                async def getLiveCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_live_class_ids=[]):
+                    # Get all live course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
+                    q = '''
+                        SELECT SLC.ID AS ID, SLC.dropbox_recorded_video_path AS dropbox_recorded_video_path, SLC.dropbox_recorded_video_id AS dropbox_recorded_video_id
+                        FROM eg_zoom_scheduled_live_classes as SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON SLC.course_id = LCC.ID 
+                        WHERE LCC.origin_wl_id = ANY($1::INT[]) AND SLC.date_created > $2 AND SLC.ID != ALL($3::INT[]) AND
+                              SLC.dropbox_recorded_video_path IS NOT NULL AND SLC.multi_quality_data IS NULL;
+                        '''
+                    return await connection.fetch(q, clent_ids, cutoff_date, ignore_live_class_ids)
+
+                async def getVideoCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_video_ids=[]):
+                    print('>> video:', clent_ids, cutoff_date, ignore_video_ids)
+                    # Get all video course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
+                    q = '''
+                        SELECT ID, dropbox_video_path, dropbox_video_file_id
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE origin_wl_id = ANY($1::INT[]) AND date_created > $2 AND ID != ALL($3::INT[]) AND multi_quality_data IS NULL;
+                        '''
+                    return await connection.fetch(q, clent_ids, cutoff_date, ignore_video_ids)
+
+                cutoff_date = datetime.strptime("20-06-2023 +0530", "%d-%m-%Y %z")
+
+                async with self.settings['pool'].acquire() as connection:
+                    # Get clients with multi-res feature enabled for them
+                    q = '''
+                        SELECT ARRAY_AGG(client_id)
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = 'ft_allow_multi_res_video';
+                        '''
+                    clients_ids_with_multi_res_enabled = await connection.fetchval(q)
+                    # Get clients with iOS apps enabled for them and ignore clients that are already covered in "clients_ids_with_multi_res_enabled"
+                    q = '''
+                        SELECT ARRAY_AGG(client_id)
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = 'ft_ios_app_created';
+                        '''
+                    clients_ids_with_ios_apps = await connection.fetchval(q)
+
+                    # Get videos for conversion for "clients_with_multi_res_enabled"
+                    db_result_video_course_multi_res = await getVideoCoursesVideosForConversion(connection, clients_ids_with_multi_res_enabled, cutoff_date)
+                    db_result_live_class_multi_res = await getLiveCoursesVideosForConversion(connection, clients_ids_with_multi_res_enabled, cutoff_date)
+
+                    # Get videos for conversion for "clients_ids_with_ios_apps"
+                    db_result_video_course_ios = await getVideoCoursesVideosForConversion(connection, clients_ids_with_ios_apps, cutoff_date, [_['id'] for _ in db_result_video_course_multi_res])
+                    db_result_live_class_ios = await getLiveCoursesVideosForConversion(connection, clients_ids_with_ios_apps, cutoff_date, [_['id'] for _ in db_result_live_class_multi_res])
+
+                # Prepare DS for key "video_list_for_multi_quality"
+                video_list_for_multi_quality = []
+                for video_detail_row in db_result_video_course_multi_res:
+                    video_list_for_multi_quality.append([video_detail_row['id'], video_detail_row['dropbox_video_path'], video_detail_row['dropbox_video_file_id'], 'False'])
+                for video_detail_row in db_result_live_class_multi_res:
+                    video_list_for_multi_quality.append([video_detail_row['id'], video_detail_row['dropbox_recorded_video_path'], video_detail_row['dropbox_recorded_video_id'], 'True'])
+
+                # Prepare DS for key "video_list_for_webm_to_mp4"
+                video_list_for_webm_to_mp4 = []
+                for video_detail_row in db_result_video_course_ios:
+                    file_extension = os.path.splitext(os.path.basename(video_detail_row['dropbox_video_path']))[1]
+                    if file_extension == '.webm':
+                        video_list_for_webm_to_mp4.append([video_detail_row['id'], video_detail_row['dropbox_video_path'], video_detail_row['dropbox_video_file_id'], 'False'])
+                for video_detail_row in db_result_live_class_ios:
+                    file_extension = os.path.splitext(os.path.basename(video_detail_row['dropbox_recorded_video_path']))[1]
+                    if file_extension == '.webm':
+                        video_list_for_webm_to_mp4.append([video_detail_row['id'], video_detail_row['dropbox_recorded_video_path'], video_detail_row['dropbox_recorded_video_id'], 'True'])
+
+                response_ds = {
+                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'video_list_for_multi_quality': video_list_for_multi_quality,
+                    'video_list_for_webm_to_mp4': video_list_for_webm_to_mp4
+                }
+                return self.write_api_response(response_ds)
+
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
