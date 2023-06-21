@@ -11232,45 +11232,6 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $1;
                         '''
                     await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
-
-                # Multi-Resolution conversion is initiated only if it's enabled for the current client
-                q = '''
-                    SELECT ARRAY_AGG(meta_key)
-                    FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                    '''
-                client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
-
-            # Common config for multi-res and webm to mp4 conversion
-            if client_features is not None:
-                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
-                payload = {
-                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
-                    'video_id': live_class_schedule_id,
-                    'access_key': multi_video_config['access_key'],
-                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                    'dropbox_video_file_id': dropbox_recorded_video_id,
-                    'dropbox_video_path': dropbox_recorded_video_path,
-                    'from_live_class': True
-                }
-                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
-                    payload['is_stg'] = True
-
-                # For conversion of the webm files to mp4 if the client has an iOS app
-                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_ios_app_created' in client_features:
-                    async with aiohttp.ClientSession() as session:
-                        url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
-                        await session.post(url, data=payload)
-
-                # For multi-resolution video conversion
-                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_allow_multi_res_video' in client_features:
-                    try:    # Opportunistically convert video to multi-resolution
-                        async with aiohttp.ClientSession() as session:
-                            url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
-                            await session.post(url, data=payload)
-                    except:
-                        # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Live Class video finalization
-                        requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
@@ -12867,44 +12828,6 @@ class VideoCoursePackages(BaseHandler):
                     "video_id": uploaded_video_id,
                     "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
                 }
-
-                # Multi-Resolution conversion is initiated only if it's enabled for the current client
-                q = '''
-                    SELECT ARRAY_AGG(meta_key)
-                    FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                    '''
-                client_features = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_allow_multi_res_video', 'ft_ios_app_created'])
-
-            # Common config for multi-res and webm to mp4 conversion
-            if client_features is not None:
-                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
-                payload = {
-                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
-                    'video_id': uploaded_video_id,
-                    'access_key': multi_video_config['access_key'],
-                    'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                    'dropbox_video_file_id': dropbox_video_file_id,
-                    'dropbox_video_path': dropbox_video_file_path
-                }
-                if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
-                    payload['is_stg'] = True
-
-                # For conversion of the webm files to mp4 if the client has an iOS app
-                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_ios_app_created' in client_features:
-                    async with aiohttp.ClientSession() as session:
-                        url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
-                        await session.post(url, data=payload)
-
-                # For multi-resolution video conversion
-                if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and 'ft_allow_multi_res_video' in client_features:
-                    try:    # Opportunistically convert video to multi-resolution
-                        async with aiohttp.ClientSession() as session:
-                            url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
-                            await session.post(url, data=payload)
-                    except:
-                        # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Video Course video finalization
-                        requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(response_ds)
 
         elif action == 'update_live_class_thumbnail_from_temp_location':
