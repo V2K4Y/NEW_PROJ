@@ -10595,7 +10595,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, recording_type=None):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -10667,10 +10667,6 @@ class LiveClasses(BaseHandler):
                         if not recording_enabled_at_website_level and db_result_zoom_assigned_schedule_details['recording_enabled']:
                             msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
                             return False, msg, None
-                        # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
-                        if db_result_zoom_assigned_schedule_details['recording_enabled'] and is_android:
-                            msg = "Class with recording feature enabled cannot be started from Android"
-                            return False, msg, None
 
                         meeting_details = {
                             'schedule_id': schedule_id,
@@ -10690,11 +10686,6 @@ class LiveClasses(BaseHandler):
                             'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret']
                         }
                         return True, None, meeting_details
-
-                # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
-                if recording_enabled and is_android:
-                    msg = "Class with recording feature enabled cannot be started from Android"
-                    return False, msg, None
 
                 async with connection.transaction():
                     # STEP 1: Check if client has quota to host live class
@@ -10938,15 +10929,6 @@ class LiveClasses(BaseHandler):
             course_id = int(course_id) if course_id else None
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
-            '''
-            There can be 2 scenarios in which the request has to be treated for Android, according to which we send different responses:
-                1. CASE 1: "is_android_webview" is present in POST body
-                    This case happens when a Zoom host on Android app, starts the meeting from the WebView of "wl_admin"
-
-                2. CASE 2: "x_device_auth_mech" value is "header_based"
-                    This case happens when Zoom host on Android app, requests for renewed meeting credentials via API
-            '''
-            is_android = self.get_body_argument("is_android_webview", None) is not None or self.x_device_auth_mech == 'header_based'
 
             # Retrieve live class URL
             if live_class_schedule_id is None:
@@ -10960,48 +10942,38 @@ class LiveClasses(BaseHandler):
                 recording_type = int(recording_type) if recording_type is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, recording_type, is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, recording_type)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, is_android=is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
-            if not is_android:
-                # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
-                role = "1"                      # 1 stands for "Host"
-                if db_val_zoom_force_update is not None:
-                    signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_sdk_client_id'], meeting_details['zoom_sdk_client_secret'], meeting_details['meeting_id'], role)
-                else:
-                    signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
-                url_info = {
-                    'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
-                    'zoom_sdk_client_id': meeting_details['zoom_sdk_client_id'],
-                    'signature': signature,
-                    'zoom_meeting_id': meeting_details['meeting_id'],
-                    'user_name': self.current_user_name,
-                    'zoom_meeting_password': meeting_details['password'],
-                    'zoom_start_url': meeting_details['start_url'],
-                    'live_class_schedule_id': meeting_details['schedule_id'],
-                    'course_id': meeting_details['course_id'],
-                    'lecture_name': meeting_details['lecture_name'],
-                    'recording_enabled': meeting_details['recording_enabled'],
-                    'recording_type': meeting_details['recording_type'],
-                    'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
-                    'role': role
-                }
-                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-                response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
+            # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
+            role = "1"                      # 1 stands for "Host"
+            if db_val_zoom_force_update is not None:
+                signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_sdk_client_id'], meeting_details['zoom_sdk_client_secret'], meeting_details['meeting_id'], role)
             else:
-                # For android WebView we will only pass the details that will be needed by the Andorid SDK to start the session
-                response_ds = {
-                    'live_class_schedule_id': meeting_details['schedule_id'],
-                    'zoom_meeting_id': meeting_details["meeting_id"],
-                    'zoom_account_email': meeting_details["zoom_account_email"],
-                    'zoom_account_password': meeting_details["zoom_account_password"],
-                    'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS'))
-                }
+                signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
+            url_info = {
+                'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
+                'zoom_sdk_client_id': meeting_details['zoom_sdk_client_id'],
+                'signature': signature,
+                'zoom_meeting_id': meeting_details['meeting_id'],
+                'user_name': self.current_user_name,
+                'zoom_meeting_password': meeting_details['password'],
+                'zoom_start_url': meeting_details['start_url'],
+                'live_class_schedule_id': meeting_details['schedule_id'],
+                'course_id': meeting_details['course_id'],
+                'lecture_name': meeting_details['lecture_name'],
+                'recording_enabled': meeting_details['recording_enabled'],
+                'recording_type': meeting_details['recording_type'],
+                'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
+                'role': role
+            }
+            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+            response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
 
             # Send notification to users that class has started
             async def slave():
