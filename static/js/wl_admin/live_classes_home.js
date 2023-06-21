@@ -153,52 +153,57 @@ function directGoLive() {
 }
 
 function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
-    // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
-    // Hence everything else apart from that case is written in "else" block of first "if"
-    if (isMobile() && recording_type === 1) {
-        alert("Screen sharing and screen recording are not supported on this device.\nPlease use a computer or laptop to start this class instead.");
-        return;
-    }
-    let request_ds = {
-        action: 'get_live_class_url',
-        course_id: course_id
-    }
-    if (opening_prescheduled) {
-        if (!live_class_schedule_id) {
-            alert("live_class_schedule_id cannot be null for scheduled meetings");
-            throw "JS Error";
-        }
-        request_ds['live_class_schedule_id'] = live_class_schedule_id;
+    if (typeof Android !== "undefined" && typeof Android.startLiveClass === "function") {
+        // Checking if the necessary function exists to start the Zoom meeting from Android.
+        Android.startLiveClass(course_id, live_class_schedule_id);
     } else {
-        // All cases coming here implies they are for direct go live scenarios
-        request_ds['lecture_name'] = lecture_name;
-        if (recording_enabled) {
-            // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
-            request_ds['recording_enabled'] = 1;
-            request_ds['recording_type'] = recording_type;
+        // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
+        // Hence everything else apart from that case is written in "else" block of first "if"
+        if (isMobile() && recording_type === 1) {
+            alert("Screen sharing and screen recording are not supported on this device.\nPlease use a computer or laptop to start this class instead.");
+            return;
         }
-    }
-
-    // Start load animation
-    let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
-    toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "on");
-
-    let url = "/wl_admin/live_classes";
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            if (!opening_prescheduled) {
-                // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
-                showUpdateScheduledClassesCard();
+        let request_ds = {
+            action: 'get_live_class_url',
+            course_id: course_id
+        }
+        if (opening_prescheduled) {
+            if (!live_class_schedule_id) {
+                alert("live_class_schedule_id cannot be null for scheduled meetings");
+                throw "JS Error";
             }
-        window.open(resp.result.data, '_blank');
+            request_ds['live_class_schedule_id'] = live_class_schedule_id;
         } else {
-            alert(resp.msg);
+            // All cases coming here implies they are for direct go live scenarios
+            request_ds['lecture_name'] = lecture_name;
+            if (recording_enabled) {
+                // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
+                request_ds['recording_enabled'] = 1;
+                request_ds['recording_type'] = recording_type;
+            }
         }
-    }).fail(function () {
-        alert("Server side error");
-    }).always(function () {
-        toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "off");
-    });
+    
+        // Start load animation
+        let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
+        toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "on");
+    
+        let url = "/wl_admin/live_classes";
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                if (!opening_prescheduled) {
+                    // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
+                    showUpdateScheduledClassesCard();
+                }
+            window.open(resp.result.data, '_blank');
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "off");
+        });
+    }
 }
 
 function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_name) {
