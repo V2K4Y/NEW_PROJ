@@ -47,7 +47,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             if (showBackdropOnEgVideoPlayer()) {
                 logo_html = `
                     <div class="col-4 col-md-3 col-lg-2 text-end ms-auto">
-                        <img src="${api_response_data.logo_url}" id="header_logo_img" class="img-fluid col-6 min-vh-10" alt="logo_img"/>
+                        <img src="${api_response_data.logo_url}" id="video_player_logo_img" class="img-fluid col-6 min-vh-10" alt="logo_img"/>
                     </div>;`
             }
             // Android team gave back arrow support only in video courses, and not in live classes. Until they fix it at their end, we are rolling out a solution ourselves so that its immediately available to all students.
@@ -70,7 +70,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             forward_button.innerHTML = `
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-width="2.5" stroke="#00b3ff" fill="none" class="duration-300 transform transition-all" style="width: 50px; height: 50px;"><path d="M23.93 41.41V23a.09.09 0 00-.16-.07s-2.58 3.69-4.17 4.78" stroke-linecap="round"></path><rect x="29.19" y="22.52" width="11.41" height="18.89" rx="5.7"></rect><path stroke-linecap="round" d="M54.43 15.41l-2.6 8.64-8.64-2.61M51.86 23.94a21.91 21.91 0 10.91 13.25"></path></svg>`;
             document.getElementsByClassName('plyr__video-wrapper')[0].appendChild(forward_button);
-            let logo_src_extension = document.getElementById('header_logo_img').src.split('.').slice(-1)[0];
+            let logo_src_extension = document.getElementById('video_player_logo_img').src.split('.').slice(-1)[0];
         }, 100);
         document.getElementById('video_container').innerHTML = html;
         player = new Plyr(document.getElementsByTagName("video")[0], {
@@ -135,13 +135,13 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         let html = `<video>${src_html}</video>`;
         if (showBackdropOnEgVideoPlayer()) {
             setTimeout(function(){
-                let header_logo_img = $('.navbar-brand-full').prop("src");
+                let video_player_logo_img = $('.navbar-brand-full').prop("src");
                 //using higher index z-index:10 to place the img on the top of plyr and video.
                 let html = `
                     <div class="container" style="position: absolute;top: 0.2%;left: 0.2%;z-index:10;">
                         <div class="row">
                             <div class="col-4 col-md-3 col-lg-2 text-right ml-auto">
-                                <img src="${header_logo_img}" id="header_logo_img" class="img-fluid" alt="logo_img"/>
+                                <img src="${video_player_logo_img}" id="video_player_logo_img" class="img-fluid" alt="logo_img"/>
                             </div>
                         </div>
                     </div>`;
