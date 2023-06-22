@@ -548,9 +548,9 @@ class GenericHandler(BaseHandler):
                     SELECT ZAP.zoom_user_id, SLC.host_join_time, ZAP.is_account_paid
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1 AND PT.user_id = $2;
+                    WHERE SLC.ID = $1;
                     ''' % self.eg_hosttable_prefix
                 db_result_meeting_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
 
