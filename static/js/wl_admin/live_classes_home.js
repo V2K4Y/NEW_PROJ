@@ -366,7 +366,7 @@ function getTimeDifference(date, time_difference_only=false) {
     let unit_val = 0;
     if (difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
-        return `${unit_val} second${unit_val > 1 ? 's' : ''} ago`;
+        return `${unit_val > 0 ? unit_val : 0} second${unit_val > 1 ? 's' : ''} ago`;
     } else if (difference_ms < CONST_HOUR) {
         unit_val = Math.round(difference_ms / CONST_MIN);
         return `${unit_val} minute${unit_val > 1 ? 's' : ''} ago`;
