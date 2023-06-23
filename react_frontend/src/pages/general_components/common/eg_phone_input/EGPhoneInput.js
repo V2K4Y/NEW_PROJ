@@ -55,7 +55,7 @@ class EGPhoneInput extends Component {
                     boxShadow: 'none'
                 }}
                 inputProps={{
-                    pattern: `[0-9-+ ]{${this.state.phone_length}}`,
+                    pattern: `[0-9+ ]{${this.state.phone_length}}`,
                     maxLength: this.state.phone_length,
                     ref: this.input_ref
                 }}
