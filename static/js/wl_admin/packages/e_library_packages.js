@@ -232,6 +232,15 @@ function sendNewEbookCourseDetailsToServer(btn_node) {
 }
 
 function uploadNewEbook(slide_index, trigger_file_select) {
+    let ebook_file_object = $('input[name="new_ebook_file"]')[0];
+    if (ebook_file_object.files.length > 0) {
+        let file_extention = (ebook_file_object.files[0].name).split('.').pop();
+        if (file_extention !== 'pdf'){
+            alert("Selected wrong file! Only '.pdf' files are allowed.");
+            $(ebook_file_object).val("");
+            return false;
+        }
+    }
     let form_node = $(`#new_course_ebook_callout_slide_${slide_index} form`);
     // Make sure if new ebook is getting uploaded, then entering title is mandatory
     form_node.find('input[name="ebook_title"]').attr("required", true).attr("minlength", 6);
