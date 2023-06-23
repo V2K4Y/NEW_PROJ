@@ -1320,7 +1320,13 @@
 					let attendee_count_html = '';
 					let status_html_str = '';
 
-					if (!is_class_scheduled) {
+					if (data[10]) {
+						status_html_str = `<p class="ng-binding" color="red"> <span style="background-color: red; color: white; padding: 5px;">Live Now</span> | ${data[4] ? data[4] : 0} Min</p>`;
+						join_class_btn_html = `
+							<div class="tsMt_examRight_p">
+								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinLiveStream('${data[10]}')">JOIN LIVE STREAM</button>
+							</div>`;
+					} else if (!is_class_scheduled) {
 						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Started at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
 						attendee_count_html = `Attendee ${data[8]} | `;
 					} else if (data[1] && data[2] && is_class_scheduled) {
@@ -1328,8 +1334,7 @@
 						join_class_btn_html = `
 							<div class="tsMt_examRight_p">
 								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinClass(${data[5]})">JOIN CLASS</button>
-							</div>
-						`;
+							</div>`;
 					} else if (is_class_scheduled && !(data[1] || data[2])) {
 						if (class_schedule_date.getDate() == selected_date) {
 							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
@@ -1390,6 +1395,10 @@
 		// Create $scope to access angular properties
 		let $scope = angular.element($('.Mytest_View')).scope();
 		$scope.showLiveClassCalendar();
+	}
+
+	function joinLiveStream(live_stream_url) {
+		window.open(live_stream_url, '_blank');
 	}
 </script>
 {% end %}
