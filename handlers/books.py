@@ -571,6 +571,12 @@ class ManageBookOperations(BaseHandler):
                 response_ds = [[chapter_details['section_name'], chapter_details['test_id'], chapter_details['supported_lang']] for chapter_details in book_chapter_list]
 
                 return self.write_api_response(response_ds)
+            
+            elif action == 'get_access_token_for_dropbox':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    dropbox_project_everest_folder_access_token = await connection.fetchval(q, 'dropbox_project_everest_folder_access_token')
+                return self.write_api_response(dropbox_project_everest_folder_access_token)
 
             return self.write_api_response('', False, 'Invalid data!')
 
