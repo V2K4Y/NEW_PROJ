@@ -1064,6 +1064,19 @@ Currently listed configurations:
             'app_secret': <string>,
             'refresh_token': <string>
         }
+    
+    • dropbox_project_everest_folder_access_token
+        Used for store images to dropbox. Its only used at the backend and never exposed to frontend.
+        It should be noted that this is a shortlived access token and needs to be constantly renewed using the refresh token config in "dropbox_project_everest_folder_refresh_token_config".
+
+    • dropbox_project_everest_folder_refresh_token_config
+        Stores the refresh token config used to renew the access token saved in "dropbox_project_everest_folder_access_token".
+        It is a JSON string having following structure:
+        {
+            'app_key': <string>,
+            'app_secret': <string>,
+            'refresh_token': <string>
+        }
 
     • gitlab_assign_pr_access_token
         Used for automating the task of assigning PR on Gitlab via admin panel

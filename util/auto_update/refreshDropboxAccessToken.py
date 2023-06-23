@@ -26,7 +26,10 @@ async def main():
 
     CRON_ID = None
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-
+    meta_keys_for_access_token_and_refresh_token_config_mapping = {
+        'dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config' : 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 
+        'dropbox_project_everest_folder_refresh_token_config' : 'dropbox_project_everest_folder_access_token'
+    }
     print("\n>> Cron started")
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'refreshDropboxAccessToken.py'"
@@ -36,40 +39,42 @@ async def main():
             # Return if the cron id is not valid
             return
 
-        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config';"
-        refresh_config = await connection.fetchval(q)
+        q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+        db_result_refresh_configs = await connection.fetch(q, meta_keys_for_access_token_and_refresh_token_config_mapping.keys())
 
-    if refresh_config is None:
+    if db_result_refresh_configs is None:
         print(">> Cannot renew access token as the refresh token is not available.")
         return
 
     # Make API call using "refresh_config" to get "access_token"
-    refresh_config = json.loads(refresh_config)
-    auth_headers = base64.b64encode(("%s:%s" % (refresh_config['app_key'], refresh_config['app_secret'])).encode("utf-8")).decode("utf-8")
-    req_headers = {
-        'Authorization': 'Basic %s' % auth_headers,
-        'Content-Type': 'application/x-www-form-urlencoded'
-    }
-    data = {
-        "refresh_token": refresh_config['refresh_token'],
-        "grant_type": "refresh_token"
-    }
-    url = "https://api.dropbox.com/oauth2/token"
-    async with aiohttp.ClientSession() as session:
-        resp = await session.post(url, data = data, headers = req_headers)
-        if resp.status == 200:
-            access_token = (await resp.json())['access_token']
-        else:
-            error_msg = await resp.text()
-            raise Exception(error_msg)
-
-    # Update "access_token" in DB and update the cron run date
+    for db_result_row in db_result_refresh_configs:
+        refresh_config = json.loads(db_result_row['meta_value'])
+        auth_headers = base64.b64encode(("%s:%s" % (refresh_config['app_key'], refresh_config['app_secret'])).encode("utf-8")).decode("utf-8")
+        req_headers = {
+            'Authorization': 'Basic %s' % auth_headers,
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+        data = {
+            "refresh_token": refresh_config['refresh_token'],
+            "grant_type": "refresh_token"
+        }
+        url = "https://api.dropbox.com/oauth2/token"
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(url, data = data, headers = req_headers)
+            if resp.status == 200:
+                access_token = (await resp.json())['access_token']
+            else:
+                error_msg = await resp.text()
+                raise Exception(error_msg)
+            
+        # Update "access_token" in DB and update the cron run date
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_general_configurations_data SET meta_value = $1 WHERE meta_key = $2;"
+                await connection.execute(q, access_token, meta_keys_for_access_token_and_refresh_token_config_mapping[db_result_row['meta_key']])   
+    # Update the cron last run date
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "UPDATE eg_general_configurations_data SET meta_value = $1 WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';"
-            await connection.execute(q, access_token)
-
-            # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)
             print(">> Updated eg_cron_services_log.")
