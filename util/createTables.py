@@ -889,6 +889,10 @@ Columns details:
                     "dropbox_path"
                 ],
             ]
+    
+    • live_stream_id
+        This column stores the unique identifier for a live stream on YouTube, which is provided by the host. 
+        If the live_stream_id is not empty, it indicates that the class is being conducted through a live stream on YouTube, and the details for a Zoom meeting are not necessary.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -917,6 +921,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     host_explicitly_ended_meeting BOOLEAN,
     is_free BOOLEAN,
     multi_quality_data TEXT,
+    live_stream_id TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)

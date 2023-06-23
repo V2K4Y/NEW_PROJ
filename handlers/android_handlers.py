@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib, sys
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -462,7 +462,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
 class GenericHandler(BaseHandler):
     async def post(self, version):
         action = self.get_body_argument('action', None)
-
+ 
         if action == 'get_about_exam_url':
             # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
@@ -1061,7 +1061,7 @@ class GenericHandler(BaseHandler):
                     additional_where_q = " AND ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL)"
 
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free
+                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free
                         %s
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
@@ -1089,8 +1089,20 @@ class GenericHandler(BaseHandler):
             if version == "1":
                 upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
             else:
-                upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_free']] for _ in db_result_upcoming_events]
-
+                upcoming_events_list = [
+                    [_["id"], 
+                     _["subject_id"], 
+                     _["course_id"], 
+                     _["lecture_name"], 
+                     _["zoom_meeting_id"], 
+                     _["zoom_meeting_password"], 
+                     _["meeting_scheduled_date"], 
+                     _["duration_minutes"], 
+                     _["live_class_course_purchased"],
+                     _['is_free'],
+                     None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0]
+                    ] for _ in db_result_upcoming_events]
+            
             response_ds = {
                 'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available']] for _ in db_result_live_class_course_details],
                 'upcoming_events': upcoming_events_list
@@ -1113,8 +1125,8 @@ class GenericHandler(BaseHandler):
                 course_description = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
 
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count,
-                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
+                    SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count, SLC.live_stream_id,
+                        ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $4
@@ -1125,7 +1137,14 @@ class GenericHandler(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 db_result_scheduled_classes_in_course = await connection.fetch(q, course_id, minimum_allowed_scheduled_time_without_host, self.eg_hosttable_prefix, self.current_user)
 
-            scheduled_classes_in_course = [[_["id"], _["subject_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _['dropbox_video_available'], _['attendee_count'], _['is_schedule_active']] for _ in db_result_scheduled_classes_in_course]
+            scheduled_classes_in_course = []
+            for course_scheduled_class in db_result_scheduled_classes_in_course:
+                if course_scheduled_class['live_stream_id']:
+                    live_stream_url, is_schedule_active = getLiveStreamURLFromId(course_scheduled_class['live_stream_id'], course_scheduled_class['meeting_scheduled_date'], self.eg_hosttable_meta['fqdn'], course_scheduled_class['duration_minutes'])
+                else:
+                    live_stream_url = None
+                    is_schedule_active = course_scheduled_class['is_schedule_active']
+                scheduled_classes_in_course.append([course_scheduled_class["id"], course_scheduled_class["subject_id"], course_scheduled_class["lecture_name"], course_scheduled_class["zoom_meeting_id"], course_scheduled_class["zoom_meeting_password"], course_scheduled_class["meeting_scheduled_date"], course_scheduled_class["duration_minutes"], course_scheduled_class['dropbox_video_available'], course_scheduled_class['attendee_count'], is_schedule_active, live_stream_url])
             response_ds = {
                 'course_description': course_description,
                 'scheduled_classes_in_course': scheduled_classes_in_course

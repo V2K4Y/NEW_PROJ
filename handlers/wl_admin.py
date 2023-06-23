@@ -11011,15 +11011,16 @@ class LiveClasses(BaseHandler):
                     True if cur_live_class_data.get('recording_enabled') else None,
                     int(cur_live_class_data['recording_type']) if cur_live_class_data.get('recording_type') else None,
                     course_id,
-                    cur_live_class_data.get('subject_id')
+                    cur_live_class_data.get('subject_id'),
+                    cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None
                 ])
 
             # Update DB with scheduled classes
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id, live_stream_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
                         '''
                     await connection.executemany(q, scheduled_live_classes_data_list)
 
@@ -11066,7 +11067,7 @@ class LiveClasses(BaseHandler):
 
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id,
                         ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -11097,7 +11098,8 @@ class LiveClasses(BaseHandler):
                         _['user_name'],
                         _['subject_id'],
                         _['is_free'],
-                        _['recording_type']
+                        _['recording_type'],
+                        _['live_stream_id']
                     ] for _ in db_result_scheduled_classes
                 ]
             }

@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from os import getenv, makedirs, mkdir, remove
 from os.path import dirname, exists, join, splitext
 from uuid import uuid4
+import base64
 
 import aiohttp
 import asyncpg
@@ -1869,3 +1870,14 @@ async def removeOtherPaymentGateway(connection, payment_gateway_list, origin_wl_
             ON CONFLICT DO NOTHING;
             '''
         await connection.executemany(q, gateway_keys_to_add)
+
+def getLiveStreamURLFromId(live_stream_id, schedule_time, fqdn, duration_minutes):
+    '''
+    Function used to create live stream url from live stream id. It also check meeting is active or not by schedule time.
+    '''
+    if datetime.now().replace(second=0, microsecond=0) < datetime.strptime(schedule_time, "%Y-%m-%d %H:%M:00+00"):
+        return None, True
+    elif (datetime.strptime(schedule_time, "%Y-%m-%d %H:%M:00+00") +  timedelta(minutes=int(duration_minutes))) >= datetime.now().replace(second=0, microsecond=0) >= datetime.strptime(schedule_time, "%Y-%m-%d %H:%M:00+00"):
+        return "%s/static/media/live_class_play_on_youtube_live_stream.html?digest=" % fqdn + base64.b64encode(escape.json_encode(live_stream_id).encode("utf-8")).decode("utf-8"), True
+    else:
+        return None, False

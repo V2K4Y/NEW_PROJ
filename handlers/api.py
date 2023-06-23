@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
-                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths)
+                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId)
 
 from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
@@ -559,6 +559,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
                 if q_count == limit:     # if we reach our limit then break 
                     break
             return q_ids_data_list 
+        
 
 ###########################################################################################
 ###########################################################################################
@@ -4934,7 +4935,8 @@ class PackageDetailsAjax(BaseHandler):
                                     SLC.zoom_meeting_password,
                                     SLC.dropbox_recorded_video_id IS NOT NULL,
                                     SLC.is_free IS NOT NULL,
-                                    ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL)
+                                    ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL),
+                                    SLC.live_stream_id
                                 ) ORDER BY SLC.meeting_scheduled_date
                             ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
@@ -4945,6 +4947,12 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
                     if db_result_live_class_course_details is None:
                         return self.write_api_response("", False, "Invalid live class course id")
+                    # The loop is to replace live_stream_id with live_stream_url
+                    for scheduled_class_data_index in range(len(db_result_live_class_course_details['scheduled_class_data'])):
+                        updated_scheduled_class_data  = list(db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ])
+                        if updated_scheduled_class_data[-1]:
+                            updated_scheduled_class_data[-1], updated_scheduled_class_data[-2] = getLiveStreamURLFromId(updated_scheduled_class_data[-1],updated_scheduled_class_data[1], self.eg_hosttable_meta['fqdn'], updated_scheduled_class_data[3])
+                        db_result_live_class_course_details['scheduled_class_data'][scheduled_class_data_index ] = updated_scheduled_class_data
                     live_class_course_purchased = False
                     if self.current_user:
                         # Check if ebook course purchased by user
@@ -9585,8 +9593,8 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, 
-                           ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id,
+                           ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                            SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            EU.user_name AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -9607,10 +9615,11 @@ class GenericHandler(BaseHandler):
                     _['meeting_scheduled_date'],
                     _['duration_minutes'],
                     _['schedule_id'],
-                    _['is_schedule_active'],
+                    _['is_schedule_active'] if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _['meeting_scheduled_date'], self.eg_hosttable_meta['fqdn'], _['duration_minutes']))[1],
                     _['scheduler_user_name'],
                     _['attendee_count'],
-                    _['dropbox_video_available']
+                    _['dropbox_video_available'],
+                    None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _['meeting_scheduled_date'], self.eg_hosttable_meta['fqdn'], _['duration_minutes']))[0]
                 ] for _ in db_result_data
             ]
             return self.write_api_response(response_ds)
