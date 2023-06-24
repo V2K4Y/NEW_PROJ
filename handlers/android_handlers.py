@@ -1035,8 +1035,7 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
-            if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+            optional_q = "AND PT.user_id = $3" if self.current_user else ""
 
             l2_id = int(self.get_body_argument('l2_id'))
             minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
@@ -1046,31 +1045,39 @@ class GenericHandler(BaseHandler):
                     SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available
                     FROM eg_live_class_courses AS LCC
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID %s
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
                     GROUP BY LCC.ID, PT.live_class_course_id;
-                    ''' % self.eg_hosttable_prefix
-                db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                if self.current_user:
+                    db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
+                else:
+                    db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
 
                 # Version 1 should be removed after pushing the force update.
                 additional_select_q = ""
+                additional_optional_q = "AND PT.user_id = $4" if self.current_user else ""
                 if version == "1":
-                    additional_select_q = ", ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active"
+                    additional_select_q = ", ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active"
                     additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
                 else:
-                    additional_where_q = " AND ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL)"
+                    additional_where_q = " AND ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL)"
 
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free
+                    SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
                         %s
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID %s
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
-                    GROUP BY SLC.ID, PT.live_class_course_id
+                    GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
                     ORDER BY SLC.meeting_scheduled_date;
-                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
-                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
+                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_optional_q, additional_where_q)
+                if self.current_user:
+                    db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user)
+                else:
+                    db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
 
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
@@ -1090,18 +1097,23 @@ class GenericHandler(BaseHandler):
                 upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
             else:
                 upcoming_events_list = [
-                    [_["id"], 
-                     _["subject_id"], 
-                     _["course_id"], 
-                     _["lecture_name"], 
-                     _["zoom_meeting_id"], 
-                     _["zoom_meeting_password"], 
-                     _["meeting_scheduled_date"], 
-                     _["duration_minutes"], 
-                     _["live_class_course_purchased"],
-                     _['is_free'],
-                     None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0]
-                    ] for _ in db_result_upcoming_events]
+                    [
+                        _["id"], 
+                        _["subject_id"],
+                        _["course_id"],
+                        _["lecture_name"],
+                        _["zoom_meeting_id"],
+                        _["zoom_meeting_password"],
+                        _["meeting_scheduled_date"],
+                        _["duration_minutes"],
+                        _["live_class_course_purchased"],
+                        _['is_free'],
+                        None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
+                        _['course_name'],
+                        _['attendee_count'],
+                        escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None
+                    ] for _ in db_result_upcoming_events
+                ]
             
             response_ds = {
                 'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available']] for _ in db_result_live_class_course_details],
