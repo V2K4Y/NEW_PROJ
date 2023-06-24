@@ -233,7 +233,7 @@
 																{% else %}
 																<div ng-if="!cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="re_attemptTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																	<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																	<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]' style="white-space:nowrap;"></a>
 																</div>
 																<div ng-if="cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" rel="nofollow" ng-click="openTestApplication(paper);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
