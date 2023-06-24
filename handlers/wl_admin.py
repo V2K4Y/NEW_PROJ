@@ -12660,8 +12660,8 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                    ORDER BY CVM.popularity = 0, CVM.popularity;
-                    '''    
+                    ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created;
+                    '''
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid Course ID")
