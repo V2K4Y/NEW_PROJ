@@ -105,10 +105,10 @@ function createTestReport() {
                 // Iterating over "section_ids_order_array" ensures that marks of different sections are not interchanged. 
                 for(let sec_id of section_ids_order_array) {
                     total_marks += report_insight[sec_id]['total_marks'];
-                    section_data += `${parseFloat(report_insight[sec_id]['marks_scored']).toFixed(2)} / ${report_insight[sec_id]['total_marks']},`;
+                    section_data += `${parseFloat(report_insight[sec_id]['marks_scored']).toFixed(2)}/${report_insight[sec_id]['total_marks']},`;
                 }
                 count += 1;
-                marks_scored = values[3] + " / " + total_marks;
+                marks_scored = parseFloat(values[3]).toFixed(2) + "/" + total_marks;
                 if (values[10]) {
                     let custom_fields_data = JSON.parse(values[10]);
                     meta_values = [];
