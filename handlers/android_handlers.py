@@ -1035,8 +1035,6 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
-            optional_q = "AND PT.user_id = $3" if self.current_user else ""
-
             l2_id = int(self.get_body_argument('l2_id'))
             minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
@@ -1045,18 +1043,14 @@ class GenericHandler(BaseHandler):
                     SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available
                     FROM eg_live_class_courses AS LCC
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID %s
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
                     GROUP BY LCC.ID, PT.live_class_course_id;
-                    ''' % (self.eg_hosttable_prefix, optional_q)
-                if self.current_user:
-                    db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
-                else:
-                    db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix)
+                db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
 
                 # Version 1 should be removed after pushing the force update.
                 additional_select_q = ""
-                additional_optional_q = "AND PT.user_id = $4" if self.current_user else ""
                 if version == "1":
                     additional_select_q = ", ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active"
                     additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
@@ -1069,15 +1063,12 @@ class GenericHandler(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID %s
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $4
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
                     GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
                     ORDER BY SLC.meeting_scheduled_date;
-                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_optional_q, additional_where_q)
-                if self.current_user:
-                    db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user)
-                else:
-                    db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
+                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
+                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user)
 
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
