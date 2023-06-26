@@ -1164,9 +1164,6 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_course_dropbox_demo_video_play_url':
-            if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
-
             course_id = int(self.get_body_argument('course_id'))
             start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
 
