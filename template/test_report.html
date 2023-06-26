@@ -985,6 +985,18 @@
                             </div>
                         </div>
                     </div>
+                    <div ng-if="is_priveledged_client && root_user_data.level < 9 && show_single_data.length > 0" class="ts_report_second" style="margin-top: 5px;">
+                        <div class="ts_ques_detail">
+                            <div class="ts_repo_heading">
+                                <div class="text-center">
+                                    <h4 class="text-primary font-weight-bold">Toggle Book View</h4>
+                                </div>
+                            </div>
+                            <div class="exm_reporttabcontent text-center">
+                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderDataInBookFormat()">Toggle Question View</button>
+                            </div>
+                        </div>
+                    </div>
                     <div ng-if="question_source_location">
                         <div class="ts_report_second" style="margin-top: 5px;" ng-show="show_single_data.length > 0">
                             <div class="ts_ques_detail">
