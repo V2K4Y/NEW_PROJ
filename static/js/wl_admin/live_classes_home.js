@@ -1335,6 +1335,11 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
         $(element).prop('disabled', true).tooltip("hide"); ;
+        if (['demo-site-dd42e8.edugorilla.com'].includes(location.hostname)) {
+            $(`#checkbox_enable_live_stream`).show();
+        } else {
+            $(`#checkbox_enable_live_stream`).remove();
+        }
     }
     let course_name = decodeStringToObject(encoded_course_name);
     let url = "/wl_admin/live_classes";
