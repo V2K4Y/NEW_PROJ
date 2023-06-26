@@ -6477,7 +6477,8 @@ async def appleInAppPrePayment(self, txnid, final_price):
     '''
     currency_code_country_mapping = {
         '1': 'IND',
-        '2': 'USA'
+        '2': 'USA',
+        '5': 'GBR'
     }
 
     # Check if an apple product exist for the given price point
