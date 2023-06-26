@@ -12,7 +12,6 @@
     #tag_name {
         text-align: center;
         text-decoration: underline;
-        margin-bottom: 40px;
     }
     #article_container {
         word-break: break-word;
@@ -20,6 +19,7 @@
         background: #fff;
         border: 1px solid #dfdfdf;
         padding: 15px;
+        margin-bottom: 10px;
     }
     .qc_screenshot {
         cursor: pointer;
@@ -53,14 +53,20 @@
         border: 1px solid lightgray;
         margin: 5px 0;
     }
+    .chapter_class {
+        word-break: initial;
+        margin-top: 0 !important;
+    }
 </style>
 {% end %}
 
 {% block body %}
-<div class="container">
+<div class="container" style="display: flex; align-items: center; flex-direction: column;">
     <h2 id="tag_name"></h2>
-    <div id="qc_btn_container" style="text-align: center; margin-bottom:20px;"></div>
-    <div id="article_container"></div>
+    <div style="margin-bottom: 20px;">
+        <div id="qc_btn_container" style="text-align: center; margin-right: 4px;"></div>
+    </div>
+    <div id="article_container" style="width: 6.8in;"></div>
     <div id="QCFailModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true"  style="display: none; opacity: unset; padding-top: 100px;">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -90,11 +96,12 @@
 
 {% block footer %}
 <script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
+<script src="{{ static_url('js/book_project/chapter_html_generation.js') }}"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const tag_id = atob(urlParams.get('tag_id'));
-    const lang_id = parseInt(atob(urlParams.get('lang_id')));
+    const tag_id = urlParams.get('tag_id') !== null ? parseInt(atob(urlParams.get('tag_id'))) : null;
+    const lang_id = urlParams.get('lang_id') !== null ? parseInt(atob(urlParams.get('lang_id'))) : null;
 
     let qc_screenshots = new FormData();
     let review_screenshots = new FormData();
@@ -103,7 +110,18 @@
     let qc_ids = {};
     let current_qc_id = "";
 
-    window.init = getArticleData();
+    window.init = init();
+
+    function init() {
+        if (tag_id !== null) {
+            getArticleData();
+            fixHTMLContentPresentation(8.5);
+        }
+        else {
+            renderTestData();
+            fixHTMLContentPresentation(8.5);
+        }
+    }
     
     function submitQcPass(status) {
         if (confirm('Confirm?')) {
@@ -177,7 +195,7 @@
                 let data = response.result.data;
                 $('#tag_name').html(data.tag_name);
                 if(data.article_data) {
-                    $('#article_container').html(data.article_data);
+                    $('#article_container').html(`<div class="chapter_class"><div id="eg_book_practic_contents"><eg_chapter_data><div class="article_data">${data.article_data}</div></eg_chapter_data></div></div>`);
                     if (Object.keys(MathJax).length > 0) {
                         MathJax.typesetPromise();
                     }
@@ -189,6 +207,81 @@
                 }
             }
         });
+    }
+
+    function renderTestData() {
+        quetion_string_data = JSON.parse(sessionStorage.getItem('single_question_string'));
+        question_lang = parseInt(quetion_string_data.question_lang);
+        let html = '';
+        let sol_passage_html = '';
+        let quetion_passage_html = '';
+        let option_html = '';
+        let sol_html = '';
+        let answare_key = [];
+        let option_number = {0:"a", 1:"b", 2:"c", 3:"d", 4:"e", 5:"f", 6:""};
+        if (quetion_string_data.passage_id != null){
+            quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.passage_id)][question_lang]}</div>`;
+        }
+        for (let opt = 0; opt<quetion_string_data.option.length; opt++){
+            option_html  += `<tr class="opt_table_row">
+                <td class="option_number"><p>(${option_number[opt]})</p></td>
+                <td class="option_string" style="width: 2.47in;"><span class="option_string_width">${quetion_string_data.option[opt]}</span></td>
+            </tr>`;
+        }
+        html += `<div id="chapter_html_content" style="margin-top: 15px;">
+                <div id="eg_book_practic_contents">
+                    <eg_chapter_data>
+                        <table cellpadding="0" cellspacing="0" style="width:3in;">
+                            <tr>
+                                <td class="eg_question_number">
+                                    <p>${quetion_string_data.q_number}.</p>
+                                </td>
+                                <td>
+                                    ${quetion_passage_html}
+                                    <div class="eg_question">
+                                        ${quetion_string_data.q_data}
+                                    </div>
+                                    <div class="eg_option">
+                                        <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:2.6in;">
+                                            ${option_html}
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </eg_chapter_data>
+                </div>
+            </div>`;
+
+        for(let ans=0; ans<=quetion_string_data.answare.length-1; ans++){
+            answare_key.push(option_number[parseInt(quetion_string_data.answare[ans])]);
+        }
+        let answare = answare_key.join(', ');
+
+        if (quetion_string_data.sol_passage_id != null){
+            sol_passage_html = `<div class="quation_passage"><b>Q.${quetion_string_data.q_number} </b>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sol_passage_id)][question_lang]}</div>`;
+        }
+        if (quetion_string_data.sol !=""){
+            sol_html = `<table cellpadding="0" cellspacing="0" style="width:3in; margin-bottom: 2.1mm !important;">
+                    <tbody>
+                        <tr>
+                            <td class="eg_sol_number">
+                                <p>${quetion_string_data.q_number}(${answare}).</p>
+                            </td>
+                            <td class="eg_solution_string">
+                                ${quetion_string_data.sol}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>`;
+        }
+        html += `<div class="eg_solution" id="eg_solution_content">${sol_passage_html} ${sol_html}</div>`
+        if (html != ''){
+            $('#article_container').html(`<div class="chapter_class">${html}</div>`);
+        }
+        else{
+            $('#article_container').html('<h1 style="color: red; text-align:center;">Question is not available!</h1>');
+        }
     }
 
     function b64ToBlob(image) {
