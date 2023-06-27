@@ -63,11 +63,39 @@ async def main():
         db_response_client_video_course_code = await connection.fetch(q,'ft_allow_video_course', 'ft_duplicate_video_course')
         duplicate_client_course_records = [
             {
-                'duplicate_course_name_keyword': '%(Client-Duplicate)%',
+                'course_ids': [
+                    157,156,4841,152,4839,4838,151,146,168,4983,3545,857,138,101,714,2219,159,3546,3547,3548,155,4386,3773,3770,3491,
+                    3769,163,716,3497,166,176,149,158,160,2477,2498,2494,698,161,169,147,150,153,154,695,1543,3292,2269,4678,4677,4607,
+                    4537,4837,4822,4823,4824,4826,4833,4843,4842,5270,582,571,566,565,564,570,568,855,856,170,171,172
+                ],                                                                                                  # (Client-Duplicate)
+                
                 'target_client_ids_to_duplicate_new_courses':[]
             },
             {
-                'duplicate_course_name_keyword': '%(School-Duplicate)%',
+                'course_ids': [
+                    148,162,164,165,167,173,174,444,446,447,449,450,451,452,453,454,455,457,458,459,460,463,464,465,467,468,469,
+                    471,473,474,478,557,558,560,575,576,580,581,711,832,835,836,837,840,841,842,843,844,845,846,847,848,849,850,
+                    853,854,1130,1131,1132,1135,1136,1137,1138,1139,1140,1141,1144,1145,1146,1147,1153,1155,1156,1157,1158,1159,
+                    1306,1307,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1363,1364,1365,1366,1367,1481,1482,
+                    1486,1487,1488,1489,1490,1491,1492,1493,1494,1495,1496,1497,1498,1499,1500,1501,1502,1503,1504,1505,1506,1509,
+                    1510,1511,1514,1515,1516,1517,1518,1519,1520,1521,1522,1523,1524,1526,1527,1528,1530,1531,1533,1534,1535,1536,
+                    1540,1548,1549,1553,1555,1556,1557,1561,1562,1565,1568,1571,1574,1575,1576,1579,1580,1583,1584,1586,1587,1589,
+                    1590,1591,1592,1593,1594,1596,1597,1598,1599,1600,1601,2186,2187,2188,2189,2190,2191,2192,2193,2195,2196,2197,
+                    2198,2199,2200,2201,2202,2203,2204,2205,2206,2207,2208,2209,2210,2211,2212,2213,2214,2215,2216,2217,2218,2223,
+                    2224,2225,2226,2227,2228,2229,2232,2233,2234,2235,2236,2237,2238,2239,2240,2241,2242,2243,2244,2245,2246,2248,
+                    2249,2250,2251,2253,2254,2255,2256,2257,2258,2259,2260,2261,2262,2264,2265,2266,2267,2268,2270,2271,2272,2463,
+                    2464,2465,2466,2467,2468,2469,2470,2471,2472,2473,2474,2475,2476,2478,2479,2480,2482,2483,2484,2485,2486,2487,
+                    2488,2489,2490,2491,2493,2495,2497,2499,2500,2501,2502,2503,2504,2505,2506,3036,3037,3040,3285,3286,3287,3288,
+                    3290,3291,3293,3295,3296,3297,3298,3299,3300,3301,3302,3303,3304,3305,3306,3307,3308,3309,3310,3311,3312,3313,
+                    3314,3315,3316,3317,3318,3319,3320,3321,3323,3324,3325,3404,3405,3406,3407,3409,3410,3411,3412,3413,3483,3484,
+                    3485,3486,3488,3489,3490,3492,3495,3496,3499,3540,3543,3544,3549,3550,3551,3552,3553,3554,3558,3559,3562,3563,
+                    3564,3565,3568,3569,3570,3573,3574,3575,3764,3765,3766,3767,3768,3771,3772,3774,3776,3777,3778,3780,3781,3890,
+                    3891,3894,3895,3896,4108,4212,4213,4214,4527,4528,5271,5354,5497,5651,5653,5862,5945,5946,5947,5950,5953,5954,
+                    5955,6032,6037,6040,6041,6043,6046,6195,6197,6199,6411,6412,6413,6414,6419,6420,6422,6423,6563,6564,6566,6568,
+                    6569,6572,5506,5505,5504,5503,5502,5501,5500,5499,555,559,562,577,579,697,578,574,479,470,466,477,475,472,700,
+                    456,701,702,1532,561,461,554,476,462
+                ],                                                                                         # (School-Duplicate)
+
                 'target_client_ids_to_duplicate_new_courses':[]
             }
         ]
@@ -97,7 +125,6 @@ async def main():
                 GROUP BY VC.ID;
                 '''
             db_result_original_priviledge_client_courses_having_duplication = await connection.fetch(q, priviledge_client_id)
-
             for db_row_original_course in db_result_original_priviledge_client_courses_having_duplication:
                 # We have intentionally done a check on "l2_id" to prevent probability of 2 different cousrses having same date
                 q = '''
@@ -155,18 +182,17 @@ async def main():
         async with connection.transaction():
             for individual_record in duplicate_client_course_records:
                 target_client_ids_to_duplicate_new_courses = individual_record['target_client_ids_to_duplicate_new_courses']
-                duplicate_course_name_keyword = individual_record['duplicate_course_name_keyword']
                 for new_origin_wl_id in target_client_ids_to_duplicate_new_courses:
                     q = '''
                         SELECT *
                         FROM eg_video_courses
-                        WHERE origin_wl_id = $1 AND course_name LIKE $2 AND date_created NOT IN (
+                        WHERE origin_wl_id = $1 AND id = ANY($2::INT[]) AND date_created NOT IN (
                             SELECT date_created
                             FROM eg_video_courses WHERE origin_wl_id = $3
                         )
                         ORDER BY ID;
                         '''
-                    db_result_new_courses = await connection.fetch(q, priviledge_client_id, duplicate_course_name_keyword, new_origin_wl_id)
+                    db_result_new_courses = await connection.fetch(q, priviledge_client_id, individual_record['course_ids'], new_origin_wl_id)
                     print('\n\n>> Processing client id:', new_origin_wl_id)
                     print('  | Total courses to duplicate:', len(db_result_new_courses))
 
@@ -195,7 +221,12 @@ async def main():
                             shutil.copyfile(reachable_path_existing_course_logo_mobile, reachable_path_new_course_logo_mobile)
 
                         # Add course in "eg_video_courses"
-                        cleaned_course_name = db_course['course_name'].replace(duplicate_course_name_keyword[1:-1], "").strip()
+                        cleaned_course_name = ""
+                        if '(Client-Duplicate)' in db_course['course_name']:    
+                            cleaned_course_name = db_course['course_name'].replace('(Client-Duplicate)', "").strip()
+                        elif '(School-Duplicate)' in db_course['course_name']:
+                            cleaned_course_name = db_course['course_name'].replace('(Client-Duplicate)', "").strip()
+
                         q = '''
                             INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active, date_created)
                             VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
