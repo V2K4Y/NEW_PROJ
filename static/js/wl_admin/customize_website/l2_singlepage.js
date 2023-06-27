@@ -1174,7 +1174,7 @@ function applytoUpdateAllSelectedCheckbox() {
         $.post(url, data, function(response) {
             if(response.status) {
                 // generate alert after successful update  
-                generateAlert(true, response.msg);
+                generateAlert(true, "Updated Successfully");
                 getArticles(l2_id, l2_name);
             } else {
                 generateAlert(false, "Server Side Error.");
