@@ -46,6 +46,14 @@
     #video_player_logo_img {
         filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -60,27 +68,27 @@
             <div class="card-body">
                 <form id="form_create_video_course_step_1" class="create_video_course_step_1_items">
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Course Name :</label>
+                        <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" type="text" name="course_name" minlength="4" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Original Price :</label>
+                        <label class="col-md-3 col-form-label">Original Price <sup class="red">*</sup></label>
                         <div class="col-md-6 form-inline">
                             <div class="currency_box"></div>
                             <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" max="99999" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Current Price :</label>
+                        <label class="col-md-3 col-form-label">Current Price <sup class="red">*</sup></label>
                         <div class="col-md-6 form-inline">
                             <div class="currency_box"></div>
                             <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" name="current_price" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
-                        <label class="col-md-3 col-form-label">Upload Course Banner Image :</label>
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <!-- Until the desktop version of the courses is not ready we are hiding desktop image container and removing its required constraint -->
                             <div class="form-group d-none">
@@ -103,13 +111,13 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="enable_folders">
-                        <label class="col-md-3 col-form-label" for="checkbox_filter">Enable Folders :</label>
+                        <label class="col-md-3 col-form-label" for="checkbox_filter">Enable Folders <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
                             <input type="checkbox" class="checkbox_filter" id="checkbox_filter" name="checkbox_filter" style="vertical-align: middle;">
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label mt-1" style="display: flex; align-items: center;">Choose target exam for this course :</label>
+                        <label class="col-md-3 col-form-label mt-1">Choose target exam for this course <sup class="red">*</sup></label>
                         <div class="col-md-6" id="create_new_course_l2_selection">
                             <div class="row">
                                 <div class="col-sm-12 col-md-4">

@@ -747,13 +747,13 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" id="new_course_video_callout_slide_${slide_index}">
             <form>
                 <div class="row form-group justify-content-center mt-3">
-                    <label class="col-md-3 col-form-label">Video Title :</label>
+                    <label class="col-md-3 col-form-label">Video Title <sup class="red">*</sup></label>
                     <div class="col-md-6">
                         <input class="form-control" type="text" name="video_title" minlength="6" id="new_video_title" required>
                     </div>
                 </div>
                 <div class="row form-group justify-content-center row_video_source">
-                    <label class="col-md-3 col-form-label">Video Source :</label>
+                    <label class="col-md-3 col-form-label">Video Source <sup class="red">*</sup></label>
                     <div class="col-md-6">
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromGallery()">
                             <i class="fa fa-folder-open"></i>&nbsp;<span>My Uploaded Videos</span>
@@ -804,7 +804,7 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
     form_node.find('button').attr("disabled", true);
     let html = `
         <div class="row form-group justify-content-center finalized_video_selection">
-            <label class="col-md-3 col-form-label">Preview :</label>
+            <label class="col-md-3 col-form-label">Preview</label>
             <div class="col-md-6">
                 <div class="img_loading_background" style="max-width: 20%";>
                     <img src="${video_thumbnail_preview_url}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
@@ -813,13 +813,13 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
             </div>
         </div>
         <div class="row form-group justify-content-center">
-            <label class="col-md-3 col-form-label">Duration :</label>
+            <label class="col-md-3 col-form-label">Duration</label>
             <div class="col-md-6">
                 <div class="form-control disabled">${new Date(video_duration * 1000).toISOString().substr(11, 8)}</div>
             </div>
         </div>
         <div class="row form-group justify-content-center">
-            <label class="col-md-3 col-form-label">Free to watch:</label>
+            <label class="col-md-3 col-form-label">Free to watch <sup class="optional">optional</sup></label>
             <div class="col-md-6">
                 <input type="checkbox" name="is_free">
                 <div class="small text-muted">If the video is not marked free, then user needs to buy the course to watch it.</div>
