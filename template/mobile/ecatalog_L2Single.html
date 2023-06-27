@@ -589,26 +589,24 @@
 											<div class="price-container" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
 												<div class="price-header">
 													<p style="text-align: center; padding-right: 3%; color: #b32726; font-size: 16px;" ng-if= "selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0  && selectedVideoCoursePack.id === 0 && selectedebookCoursePack.id === 0 && selectedLiveCoursePack.id === 0">Please select atleast one pack</p>
-													<p ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" style="font-size: 12px;">
-														Package Includes
-													</p>
+													<p ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" style="font-size: 12px;" ng-bind="vernacularStaticTextContent['checkout_text'][3]"></p>
 													<p style="color: #57bd69; font-size: 16px;" ng-bind="active_packages">
 													</p>													
 												</div>
 												<div class="price-info" style="border-bottom: 1px dashed darkgrey;">
 													<p style="width: 40%; text-align: left; padding-left: 3%;">
-														<strong>Sub-Total</strong>
+														<strong ng-bind="vernacularStaticTextContent['checkout_text'][1]"></strong>
 													</p>
 													<p style="width: 30%;">
 														<strong>{{!currency_symbol}}{{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6]) || '0'}}</strong>
 													</p>
 													<p style="width: 30%; text-align: center; color: #57bd69; padding-right: 3%;">
-														<strong>Save {{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]).toFixed(2) || '0'}}</strong>
+														<strong>{{!vernacularStaticTextContent['checkout_text'][2]}} {{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]).toFixed(2) || '0'}}</strong>
 													</p>
 												</div>
 												<div class="price-info" style="font-size: 16px;">
 													<p style="width: 40%; text-align: left; margin: auto; padding-left: 3%;">
-														<strong>TOTAL AMOUNT</strong>
+														<strong ng-bind="vernacularStaticTextContent['checkout_text'][0]"></strong>
 													</p>
 													<p style="width: 30%; text-align: center; padding-left: 1%; margin: auto;">
 														<strong>{{!currency_symbol}} {{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6]) || '0'}}</strong>
@@ -671,7 +669,7 @@
 											<div class="pkg_bundlePag_Select" ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id">
 												<div class="tsUn_pkg_block">
 													<div class="tsUn_pkgPrice" ng-repeat="data in freshSinglePackageData.varieties" ng-class="data[4]?'tsUn_MostPopular_div':''">
-														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+														<span class="tsUn_pkgDiscTag" ng-bind="vernacularStaticTextContent['checkout_text'][2] + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
 															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" ng-change="setTestNo(packPrice)">
 															<label for="normal_{{!($index+1)}}">

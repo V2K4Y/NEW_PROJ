@@ -645,7 +645,7 @@
 											<div style="text-align: center; justify-content: center; display: flex; width: 100%; margin-top: 5px; font-family: Poppins; padding: 0px 10px; position: relative; justify-content: space-between;">
 												<div style="display: flex; flex-direction: column; justify-content: flex-start; text-align: left; height: 100%; padding-top: 5%; width: 40%;">
 													<div>
-														<h5 ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" style="font-size: 1.3rem; margin: 0;">Packages Includes</h5>
+														<h5 ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" style="font-size: 1.3rem; margin: 0;" ng-bind="vernacularStaticTextContent['checkout_text'][3]"></h5>
 													</div>
 													<div style="color: #57bd69;" >
 														<h5 style="font-size: 1.6rem;" ng-bind="active_packages"></h5>
@@ -656,12 +656,12 @@
 												</div>
 												<div style="display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; width: 60%;">
 													<div style="display: flex; font-weight: 900; border-bottom: 2px dashed darkgrey; margin: 3% 0 3% 0; padding-bottom: 3%;">
-														<h5 style="width: 39.5%; text-align: left; font-size: 1.2rem;">Sub Total</h5>
+														<h5 style="width: 39.5%; text-align: left; font-size: 1.2rem;" ng-bind="vernacularStaticTextContent['checkout_text'][1]"></h5>
 														<h5 style="width: 29%; text-align: left; font-size: 1.2rem;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6] || '0'}}</h5>
 														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-{{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedPiPack.pack[3] - selectedPiPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6]).toFixed(2) || '0'}}</h5>
 													</div>
 													<div style="display: flex; font-size: 1.5rem; font-weight: 700; margin: 0 0 1% 0;">
-														<h5 style="width: 39.5%; text-align: left;font-size: 1.6rem; font-weight: 900;">TOTAL AMOUNT</h5>
+														<h5 style="width: 39.5%; text-align: left;font-size: 1.6rem; font-weight: 900;" ng-bind="vernacularStaticTextContent['checkout_text'][0]"></h5>
 														<h5 style="color: #57bd69; width: 29%; font-size: 1.6rem; font-weight: 900; text-align: left;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6] || '0'}}</h5>
 														<p style="width: 30%; text-align: right; padding-right: 5px;" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !==0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0">	<button type="button" class="btn" style="color:white; background-color: #57bd69;" ng-click="redirectBundlePack()" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'>Checkout</button>
 														</p>
@@ -676,7 +676,7 @@
 								<div class="pkg_bundlePag_Select" ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id">
 									<div class="tsUn_pkg_block">
 										<div class="tsUn_pkgPrice" ng-repeat="data in freshSinglePackageData.varieties" ng-class="data[4]?'tsUn_MostPopular_div':''">
-											<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+											<span class="tsUn_pkgDiscTag" ng-bind="vernacularStaticTextContent['checkout_text'][2] + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 											<div class="form-group tsUn_pkgForm_radio">
 												<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" ng-change="setTestNo(packPrice)">
 												<label for="normal_{{!($index+1)}}">
