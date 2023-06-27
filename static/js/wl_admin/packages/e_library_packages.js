@@ -464,13 +464,13 @@ function appendEbookUploadHTML(existing_course_getting_edited) {
                     </div>
                 </div>
                 <div class="row form-group justify-content-center">
-                    <label class="col-md-3 col-form-label">Ebook Title :</label>
+                    <label class="col-md-3 col-form-label">Ebook Title <sup class="red">*</sup></label>
                     <div class="col-md-6">
                         <input class="form-control" type="text" name="ebook_title" minlength="6" required>
                     </div>
                 </div>
                 <div class="row form-group justify-content-center row_ebook_source">
-                    <label class="col-md-3 col-form-label">Ebook Source :</label>
+                    <label class="col-md-3 col-form-label">Ebook Source <sup class="red">*</sup></label>
                     <div class="col-md-6">
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useEbookFromGallery()">
                             <i class="fa fa-folder-open"></i>&nbsp;<span>My Uploaded Ebooks</span>
@@ -518,14 +518,14 @@ function finalizeEbookSelectionInCallout(slide_index, ebook_id, ebook_title, fil
     form_node.find('button').attr("disabled", true);
     let html = `
         <div class="row form-group justify-content-center finalized_ebook_selection">
-            <label class="col-md-3 col-form-label">Ebook File :</label>
+            <label class="col-md-3 col-form-label">Ebook File</label>
             <div class="col-md-6 d-flex pt-2">
                 <i class="fa fa-file-pdf-o fa-lg mr-3 pt-1" aria-hidden="true" style="color:red;"></i>
                 <p ebook_id="${ebook_id}">${file_name}</p>
             </div>
         </div>
         <div class="row form-group justify-content-center">
-            <label class="col-md-3 col-form-label">Free to read:</label>
+            <label class="col-md-3 col-form-label">Free to read <sup class="optional">optional</sup></label>
             <div class="col-md-6">
                 <input type="checkbox" name="is_free">
                 <div class="small text-muted">If the ebook is not marked free, then user needs to buy the course to read it.</div>
