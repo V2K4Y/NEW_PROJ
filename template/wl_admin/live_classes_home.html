@@ -39,6 +39,14 @@
     #video_player_logo_img {
         filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -53,33 +61,33 @@
             <div class="card-body">
                 <form id="form_create_live_class_course">
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Course Name :</label>
+                        <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" type="text" name="course_name" minlength="4" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Language :</label>
+                        <label class="col-md-3 col-form-label">Language <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <select class="form-control" name="lang_code" required></select>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Original Price :</label>
+                        <label class="col-md-3 col-form-label">Original Price <sup class="red">*</sup></label>
                         <div class="col-md-6 form-inline">
                             <div class="currency_box"></div>
                             <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" max="99999" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Current Price :</label>
+                        <label class="col-md-3 col-form-label">Current Price <sup class="red">*</sup></label>
                         <div class="col-md-6 form-inline">
                             <div class="currency_box"></div>
                             <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="1" step="0.01" name="current_price" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
-                        <label class="col-md-3 col-form-label">Upload Course Banner Image :</label>
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <!-- Until the desktop version of the courses is not ready we are hiding desktop image container and removing its required constraint -->
                             <div class="form-group d-none">
@@ -102,7 +110,7 @@
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Course Duration :</label>
+                        <label class="col-md-3 col-form-label">Course Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="d-flex">
                                 <input class="form-control col-md-5" type="date" name="start_date" onchange="calculateDurationOfCourse();" required> 
@@ -113,13 +121,13 @@
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">About Course :</label>
+                        <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <textarea class="form-control" rows="2" name="about_course" required></textarea>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label mt-1" style="display: flex; align-items: center;">Choose target exam for this course :</label>
+                        <label class="col-md-3 col-form-label mt-1">Choose target exam for this course <sup class="red">*</sup></label>
                         <div class="col-md-6" id="create_new_course_l2_selection">
                             <div class="row">
                                 <div class="col-sm-12 col-md-4">
@@ -141,7 +149,7 @@
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Subjects :</label>
+                        <label class="col-md-3 col-form-label">Subjects <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
                             <label class="switch-sm switch-label switch-pill switch-primary">
                                 <input class="switch-input" type="checkbox" name="enable_disable_subjects" value="0" onchange="enableDisableSubjectsInCourse(this)">
@@ -339,26 +347,26 @@
                         <form>
                             <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_0 p-3">
                                 <div class="row form-group justify-content-center">
-                                    <label class="col-md-3 col-form-label">Class Name</label>
+                                    <label class="col-md-3 col-form-label">Class Name <sup class="red">*</sup></label>
                                     <div class="col-md-6">
                                         <input class="form-control" type="text" name="lecture_name" required>
                                     </div>
                                 </div>
                                 <div class="row form-group justify-content-center" id="live_stream_url" style="display: none;">
-                                    <label class="col-md-3 col-form-label">YouTube Live Stream URL</label>
+                                    <label class="col-md-3 col-form-label">YouTube Live Stream URL <sup class="red">*</sup></label>
                                     <div class="col-md-6">
                                         <input class="form-control" type="text" name="live_stream_url">
                                         <p class="small text-muted">Please provide the YouTube Live Stream URL generated by YouTube Studio&#183; <br>For Example&#58; [https://youtube.com/live/XXXXXXXXXXX?feature=share]</p>
                                     </div>
                                 </div>
                                 <div class="row form-group justify-content-center" style="display: none;">
-                                    <label class="col-md-3 col-form-label">Subjects</label>
+                                    <label class="col-md-3 col-form-label">Subject <sup class="red">*</sup></label>
                                     <div class="col-md-6">
                                         <select class="form-control" name="subject_id"></select>
                                     </div>
                                 </div>
                                 <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled" style="display: none;">
-                                    <label class="col-md-3 col-form-label">Enable Recording</label>
+                                    <label class="col-md-3 col-form-label">Enable Recording <sup class="optional">optional</sup></label>
                                     <div class="col-md-6 mt-1">
                                         <label class="switch-sm switch-label switch-pill switch-primary mt-1">
                                             <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
@@ -371,13 +379,13 @@
                                     </div>
                                 </div>
                                 <div class="row form-group justify-content-center schedule_later_items">
-                                    <label class="col-md-3 col-form-label">Schedule Date</label>
+                                    <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                                     <div class="col-md-6">
                                         <input class="form-control" type="datetime-local" name="schedule_date" required>
                                     </div>
                                 </div>
                                 <div class="row form-group justify-content-center schedule_later_items mb-0">
-                                    <label class="col-md-3 col-form-label">Duration (minutes)</label>
+                                    <label class="col-md-3 col-form-label">Duration (minutes) <sup class="red">*</sup></label>
                                     <div class="col-md-6">
                                         <input class="form-control" type="number" min="1" name="duration_minutes" required>
                                     </div>
