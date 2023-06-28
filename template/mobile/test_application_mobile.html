@@ -523,9 +523,9 @@
             </div>
 			<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="!insideInstruction">
 				<div class="stickyDiv_CenterButton text-center">
-                    <button type="button" class="btn MobN_reviewBtn" style="width:39%" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0].replace(' & Next', '')"></button>
-                    <button type="button" class="btn MobN_reviewBtn" style="width:23%" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1].replace(' Response', '')"></button>
-					<button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
+                    <button type="button" class="btn MobN_reviewBtn" style="width:39%; white-space:pre-line;" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0].replace(' & Next', '')"></button>
+                    <button type="button" class="btn MobN_reviewBtn" style="width:23%; white-space:pre-line;" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1].replace(' Response', '')"></button>
+					<button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%; white-space:pre-line;" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
 				</div>
             </div>
             <div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="insideInstruction">
