@@ -1512,9 +1512,11 @@ padding: 0 0 0 27px;
   } 
   .dropdown-menu {
     position: absolute;
-    margin-left : 13.5em;
+    margin-left : 5.5em;
     margin-top: -1.5rem;
     top:auto;
+    overflow-x: auto;
+    width: 21em;
   } 
   .quest_topictablinks {
     display: inline-block;
