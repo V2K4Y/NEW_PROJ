@@ -45,6 +45,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
 
         q = "SELECT ID FROM eg_exam_packages WHERE validity = ANY($1::INT[]) AND pack_type = ANY($2::TEXT[]);"
         packages_with_180_and_90_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, [90, 180], ['PT_1', 'PT_2', 'PT_4'])]       
+
+        q = "SELECT ID FROM eg_exam_packages WHERE validity = $1 AND visibility = $2 AND pack_type = ANY($3::TEXT[]);"
+        all_365_days_packages = [[row['id'], row['id']] for row in await connection.fetch(q, 365, 9, ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6'])]
+
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -118,32 +122,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1230, 1269],
         [1386, 1487],
         [3808, 7812]
-    ]
-
-    all_365_days_packages = [
-        [938, 938],
-        [940, 940],
-        [942, 942],
-        [944, 944],
-        [946, 946],
-        [948, 948],
-        [950, 950],
-        [952, 952],
-        [954, 954],
-        [956, 956],
-        [958, 958],
-        [960, 960],
-        [962, 962],
-        [964, 964],
-        [966, 966],
-        [968, 968],
-        [970, 970],
-        [972, 972],
-        [974, 974],
-        [979, 979],
-        [1489, 1489],
-        [2159, 2159],
-        [11888, 11888]
     ]
 
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
