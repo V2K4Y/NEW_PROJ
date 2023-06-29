@@ -2629,6 +2629,10 @@ Currently below are the defined feature keys:
             Presence of this key in this table would allow client to enable or disable video course feature.
             Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
 
+    • ft_allow_e_library
+        Idea:
+            Presence of this key in this table would allow client to enable or disable E-Library feature.
+
     • daily_news_preference
         The idea of this key is to save client preference to show daily news content.
         values are:
