@@ -231,19 +231,19 @@ function addSlide(content_data=null) {
     let html = `
         <div>
             <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">Topic Title :</label>
+                <label class="col-md-3 col-form-label">Topic Title <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control daily_news_title" type="text" name="news_title" id="news_title" required />
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label" style="display: inline;">Topic Description :</label>
+                <label class="col-md-3 col-form-label" style="display: inline;">Topic Description <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <textarea class="daily_news_desc" id="news_desc" name="news_desc" style="width: 100%; height: 100px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label" style="display: inline;">News Thumbnail Image :</label>
+                <label class="col-md-3 col-form-label" style="display: inline;">News Thumbnail Image <sup class="optional">optional</sup></label>
                 <div class="col-md-6" style="align-self: center;">
                     <div class="col-md-12">
                         <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to choose image</button>
