@@ -20,6 +20,9 @@
         transform: translateX(-50%);
     }
     label { display: inline-block; width: 100%; }
+    sup.red {
+        color: red;
+    }
 </style>
 {% end %}
 
@@ -119,7 +122,7 @@
                             <div role="tabpanel" class="tab-pane active text-center" id="tab_add_group" aria-labelledby="nav_add_group">
                                 <form class="form-horizontal">
                                     <div class="form-group row">
-                                        <div class="col-sm-12 col-md-3 mt-1" style="font-weight: bold;">Classroom</div>
+                                        <div class="col-sm-12 col-md-3 mt-1" style="font-weight: bold;">Classroom <sup class="red">*</sup></div>
                                         <div class="col-sm-12 col-md-9">
                                             <select class="form-control" id="st_group" name="st_group" required>
                                             </select>
