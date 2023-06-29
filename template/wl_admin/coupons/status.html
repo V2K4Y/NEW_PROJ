@@ -57,6 +57,9 @@
             height: unset;
         }
     }
+    sup.red {
+        color: red;
+    }
 </style>
 {% end %}
 
@@ -112,7 +115,7 @@
                     <form>
                         <!-- List coupon groups available for purchase  -->
                         <div class="form-group row justify-content-center" id="coupon_group">
-                            <label class="col-md-3 col-form-label">Select coupon group to purchase</label>
+                            <label class="col-md-3 col-form-label">Select coupon group to purchase <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" name="coupon_name" onchange="couponQuantityOrGroupChange()" required>
                                 </select>
@@ -120,7 +123,7 @@
                         </div>
                         <!-- Get quantity to purchase -->
                         <div class="form-group row justify-content-center" id="coupon_quantity">
-                            <label class="col-md-3 col-form-label">Quantity</label>
+                            <label class="col-md-3 col-form-label">Quantity <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <input class="form-control" type="number" min="1" name="coupon_quantity" value="1" onclick="couponQuantityOrGroupChange()" onkeyup="couponQuantityOrGroupChange()" required>
                             </div>
