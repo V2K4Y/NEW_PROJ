@@ -57,12 +57,19 @@ async function init() {
                 }
             } else {
                 if (RECORDING_STOP_COUNTER !== null) {
-                    // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    if (window[0].eg_media_stream.getAudioTracks()[0]) {
-                        // If sharing system audio, update system audio node.
-                        SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
+                    let updated_tracks;
+                    if (window[0].eg_media_stream && url_ds['recording_type'] === 1) {
+                        // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
+                        if (window[0].eg_media_stream.getAudioTracks()[0]) {
+                            // If sharing system audio, update system audio node.
+                            SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
+                        }
+                        updated_tracks = [...window[0].eg_media_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()];
+                    } else if (window[0].eg_video_stream && url_ds['recording_type'] === 2) {
+                        updated_tracks = [...window[0].eg_video_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()];
+                    } else {
+                        return;
                     }
-                    let updated_tracks = [...window[0].eg_media_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()]
                     let updated_stream = new MediaStream(updated_tracks);
                     EG_MEDIA_STREAMS.media_stream = updated_stream;
                     EG_MEDIA_STREAMS.media_recorder.resetVideoStreams(updated_stream);
@@ -206,13 +213,9 @@ function updatePageTitle() {
 async function egRecordingStart(recording_type) {
     async function getRecordingStream(recording_type){
         if (recording_type === 1){
-            let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch((err) => {
-                alert("This meeting is not being recorded.\nPlease allow mic permissions and then, to apply updated settings, reload this page for recording to start!");
-                return;
-            });
             // Using audio context here, since we have to handle system audio and mic audio both.
             AUDIO_CONTEXT = new AudioContext();
-            MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(voice_stream);
+            MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_audio_stream);
             AUDIO_DESTINATION_NODE = AUDIO_CONTEXT.createMediaStreamDestination();
             if (window[0].eg_media_stream.getAudioTracks()[0]) {
                 // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
@@ -225,10 +228,9 @@ async function egRecordingStart(recording_type) {
             let tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()]
             return new MediaStream(tracks);
         } else {
-            return navigator.mediaDevices.getUserMedia({ audio: true, video: true }).catch((err) => {
-                alert("This meeting is not being recorded.\nPlease allow camera and mic permissions and then, to apply updated settings, reload this page for recording to start!");
-                return;
-            });
+            let tracks = [...window[0].eg_video_stream.getVideoTracks(), ...window[0].eg_audio_stream.getAudioTracks()]
+            EG_MEDIA_STREAMS.audio_stream = window[0].eg_audio_stream;
+            return new MediaStream(tracks);
         }
     }
     let track_settings = null;
