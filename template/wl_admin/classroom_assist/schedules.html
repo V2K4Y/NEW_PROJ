@@ -23,6 +23,9 @@
     .tooltip-inner {
         max-width: 300px !important;
     }
+    sup.red {
+        color: red;
+    }
 </style>
 {% end %}
 
@@ -37,19 +40,19 @@
                 </div>
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">Name</label>
+                        <label class="col-md-2 text-left" for="text-input">Name <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" id="test_name" type="text" name="test_name" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">Description</label>
+                        <label class="col-md-2 text-left" for="text-input">Description <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" id="test_descr" type="text" name="test_descr" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">Start Time</label>
+                        <label class="col-md-2 text-left" for="text-input">Start Time <sup class="red">*</sup></label>
                         <div class="col-sm-6">
                             <div class="input-group date"> 
                                 <input class="form-control" type="datetime-local" id="test_start_time" name="test_start_time" required>
@@ -57,7 +60,7 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">End Time</label>
+                        <label class="col-md-2 text-left" for="text-input">End Time <sup class="red">*</sup></label>
                         <div class="col-sm-6">
                             <div class="input-group date"> 
                                 <input class="form-control" type="datetime-local" id="test_end_time" name="test_end_time" required>
@@ -65,7 +68,7 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">Batch</label>
+                        <label class="col-md-2 text-left" for="text-input">Batch <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <select class="form-control" id="user_group" name="user_group" required>
                                 <option value="-1">Schedule to all  ( This group contains all the users present in portal )</option>
