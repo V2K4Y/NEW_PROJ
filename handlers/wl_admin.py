@@ -11481,8 +11481,9 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count
                     FROM eg_live_class_courses AS LCC
+                    LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -11493,7 +11494,6 @@ class LiveClasses(BaseHandler):
                     LIMIT $2 OFFSET $3;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
-
             response_ds = {
                 'lcco_base_price' : float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
@@ -11512,7 +11512,8 @@ class LiveClasses(BaseHandler):
                         row['demo_video_thumbnail_preview_url'],
                         row['lang_code'],
                         row['course_start_date'],
-                        row['course_end_date']
+                        row['course_end_date'],
+                        row['live_classes_count']
                     ] for row in db_result_courses
                 ],
             }
