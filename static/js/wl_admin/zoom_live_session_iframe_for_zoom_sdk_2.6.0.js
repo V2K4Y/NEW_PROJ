@@ -60,11 +60,6 @@ function zoomJoinMeet() {
                     ZoomMtg.record({
                         record: true
                     });
-                    if (ZOOM_URL_DS.recording_type === 1) {
-                        egScreenRecordingHandling()
-                    } else {
-                        egVideoRecordingHandling();
-                    }
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
@@ -266,34 +261,6 @@ function egServiceRemoveMeetingInviteButton() {
     } else {
         alert("Invalid DOM configuration");
     }
-}
-
-function egVideoRecordingHandling() {
-    let element = $(".send-video-container__btn");
-    if (element.length == 0){
-        // If the video button is not found try agin after 150 ms
-        setTimeout(egVideoRecordingHandling, 150);
-    } else {
-        element.click(function(){
-            if (element.find('span').html() == 'Start Video') {
-                let msg_parent = {
-                    'if_action': 'start_recording'
-                }
-                parent.postMessage(msg_parent, "*");
-            } else {
-                let msg_parent = {
-                    'if_action': 'pause_recording'
-                }
-                parent.postMessage(msg_parent, "*");
-            }
-        });
-    }
-}
-
-function egScreenRecordingHandling() {
-    setTimeout(() => {
-        $(".sharing-performant-tooltip").hide();        // Added to hide "video disabled" warning popup after 5 seconds.
-    }, 5000);
 }
 
 function sendMeetingErrorToParentByPostMessage() {

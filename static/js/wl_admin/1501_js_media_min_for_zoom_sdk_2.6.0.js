@@ -11739,6 +11739,7 @@
                             "Permission denied by system" == e.message ? f.default.Notify_APPUI(h.DESKTOP_SHARING_SYSTEM_ERROR, null) : f.default.Notify_APPUI(h.DESKTOP_SHARING_ERROR, null);
                     },
                     handleAudioCapture: function (e) {
+                        window.eg_audio_stream = e;
                         if (!this.audioCtx)
                             return (
                                 (f.default.ComputerAudioStatus = v.AudioStatus.ComputerAudio_Null),
@@ -11755,6 +11756,11 @@
                     },
                     handleVideoCapture: function (e) {
                         var t = this;
+                        let msg_parent = {
+                            'if_action': 'start_recording'
+                        };
+                        parent.parent.postMessage(msg_parent, "*");
+                        window.eg_video_stream = e;
                         return new n.default(
                             (function () {
                                 var r = (0, s.default)(
@@ -12014,7 +12020,7 @@
                     Notify_MeidaSDK:
                         ((O = (0, s.default)(
                             o.default.mark(function e(t, r) {
-                                if (t === 31){
+                                if (t === 4 || t === 31){
                                     let msg_parent = {
                                         'if_action': 'stop_recording'
                                     };

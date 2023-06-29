@@ -11265,12 +11265,18 @@
             },
             handleAudioCapture: function() {
                 var e = this;
+                window.eg_audio_stream = ne.audioStream;
                 return this.audioBridge && !this.audioInputLevel ? (this.audioPubished ? this.audioBridge.setAudioStream(ne.audioStream) : (this.audioBridge.setAudioStream(ne.audioStream), this.audioBridge.publish().then(function() {
                     e.audioPubished = !0, A.default.ComputerAudioStatus === D.AudioStatus.ComputerAudio_Connecting && (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Connected, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null))
                 })), void A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null)) : this.audioCtx || this.audioInputLevel ? (A.default.Notify_APPUI(S.USER_GRANT_CAPTURE_AUDIO, null), void this.Start_Audio_Capture()) : (A.default.ComputerAudioStatus = D.AudioStatus.ComputerAudio_Null, A.default.Notify_APPUI(S.JOIN_COMPUTER_AUDIO_COMPLETE, null), void ne.destoryAudioMediaStream())
             },
             handleVideoCapture: function(e) {
                 var t = this;
+                let msg_parent = {
+                    'if_action': 'start_recording'
+                };
+                parent.parent.postMessage(msg_parent, "*");
+                window.eg_video_stream = e;
                 return new c.default(function() {
                     var a = (0, d.default)(s.default.mark(function a(r, i) {
                         var n, o;
@@ -11453,7 +11459,7 @@
                 this.currentactive != e && (this.currentactive = e, A.default.CurrentSSRC = this.currentactive, A.default.decoderinworklet ? A.default.AudioNode && A.default.AudioNode.postCMD("currentSSRC", A.default.CurrentSSRC) : m.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC))
             },
             Notify_MeidaSDK: (N = (0, d.default)(s.default.mark(function e(t, a) {
-                if (t === 31){
+                if (t === 4 || t === 31) {
                     let msg_parent = {
                         'if_action': 'stop_recording'
                     };
