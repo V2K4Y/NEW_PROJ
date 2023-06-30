@@ -103,26 +103,11 @@ export default class VideosListScreenBase extends Component {
                             });
                         }, 2000)
                     } else if (e.data.if_action === 'webm_video_format') {
-                        // Parameters for webm video conversion
-                        opt_req_parameters = {
-                            data: {
-                                'action': 'convert_webm_to_mp4',
-                                'video_id_or_linked_live_class_schedule_id': video_id
-                            },
-                            method: 'POST'
-                        };
-                        let url = '/api/v1/android/generic_handler';
-                        // API call to convert webm to mp4
-                        let resp = await egAPICall(url, null, null, opt_req_parameters);
-                        if (resp.status) {
-                            let conversion_waiting_time = Math.ceil(video_duration / 60) > 1 ? Math.ceil(video_duration / 60) + ' mins' : Math.ceil(video_duration / 60) + ' min';
-                            // Open the 'webm' alert modal while video getting converted to 'mp4' format
-                            this.setState({ 
-                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
-                            });
-                        } else {
-                            this.setState({ show_video_player_error_dialog: resp.msg });
-                        }
+                        let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2) + ' hrs';
+                        // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                        this.setState({
+                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
+                        });
                     }
                 });
             });
