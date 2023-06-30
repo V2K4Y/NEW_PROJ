@@ -9392,7 +9392,7 @@ class GenericHandler(BaseHandler):
                         '''
                     return await connection.fetch(q, clent_ids, cutoff_date, ignore_video_ids)
 
-                cutoff_date = datetime.strptime("16-06-2023 +0530", "%d-%m-%Y %z")
+                cutoff_date = datetime.strptime("19-06-2023 +0530", "%d-%m-%Y %z")
 
                 async with self.settings['pool'].acquire() as connection:
                     # Get clients with multi-res feature enabled for them
