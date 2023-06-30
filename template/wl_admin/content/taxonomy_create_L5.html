@@ -61,6 +61,14 @@
         padding-top: 10px;
         padding-bottom: 10px;
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
 {% end %}
@@ -91,21 +99,21 @@
                         </div>
                         <div class="card-body">
                             <div class="form-group row" id="test_or_blueprint_name_div">
-                                <label class="col-md-3 col-form-label">Test Name</label>
+                                <label class="col-md-3 col-form-label">Test Name <sup class="red">*</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
                                     <div class="text-muted small" style="text-align:left">Name of test displayed to user.</div>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-md-3 col-form-label">Test Duration</label>
+                                <label class="col-md-3 col-form-label">Test Duration <sup class="red">*</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
                                     <div class="text-muted small" style="text-align:left">Test duration in minutes.</div>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                                <label class="col-md-3 col-form-label">Language(s) Supported <sup class="red">*</sup></label>
                                 <div class="col-md-9">
                                     <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
                                     </select>
@@ -113,42 +121,42 @@
                                 </div>
                             </div>
                             <div class="form-group row hide_for_test_by_question_topic">
-                                <label class="col-md-3 col-form-label" for="disable_partial_marking">Disable Partial Marking</label>
+                                <label class="col-md-3 col-form-label" for="disable_partial_marking">Disable Partial Marking <sup class="optional">optional</sup></label>
                                 <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="disable_partial_marking" name="disable_partial_marking" value="1">
                                     <div class="text-muted small">Disable partial marking for the test. For multi-select question if no wrong answer is marked and its not exactly same as the original answers.</div>
                                 </div>
                             </div>
                             <div class="form-group row" id="enable_sec_timing_div">
-                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing</label>
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing <sup class="optional">optional</sup></label>
                                 <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
                                     <div class="text-muted small">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.</div>
                                 </div>
                             </div>
                             <div class="form-group row"> 
-                                <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section</label>
+                                <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section <sup class="optional">optional</sup></label>
                                 <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
                                     <div class="text-muted small">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.</div>
                                 </div>
                             </div>
                             <div class="form-group row" style="display:none;">
-                                <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt</label>
+                                <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt <sup class="optional">optional</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mn_non_comp" name="mn_non_comp" min="1" max="10" step="1">
                                     <div class="text-muted small" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
                                 </div>
                             </div>
                             <div class="form-group row" id="mncs" style="display:none;">
-                                <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable</label>
+                                <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable <sup class="optional">optional</sup></label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mx_non_comp" name="mx_non_comp" min="1" max="10" step="1">
                                     <div class="text-muted small" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="optional_que_in_sec">Enable Optional Questions In Section</label>
+                                <label class="col-md-3 col-form-label" for="optional_que_in_sec">Enable Optional Questions In Section <sup class="optional">optional</sup></label>
                                 <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1">
                                     <div class="text-muted small">Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.</div>
