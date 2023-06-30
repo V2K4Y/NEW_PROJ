@@ -46,15 +46,21 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         q = "SELECT ID FROM eg_exam_packages WHERE validity = ANY($1::INT[]) AND pack_type = ANY($2::TEXT[]);"
         packages_with_180_and_90_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, [90, 180], ['PT_1', 'PT_2', 'PT_4'])]       
 
-        q = "SELECT ID FROM eg_exam_packages WHERE validity = $1 AND visibility = $2 AND pack_type = ANY($3::TEXT[]);"
-        all_365_days_packages = [[row['id'], row['id']] for row in await connection.fetch(q, 365, 9, ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6'])]
-
+        q = "SELECT ID, validity FROM eg_exam_packages WHERE validity = ANY($1::INT[]) AND visibility = $2 AND pack_type = ANY($3::TEXT[]);"
+        all_365_and_180_days_packages = await connection.fetch(q, [180, 365], 9, ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6'])
+        all_365_days_packages, all_180_days_packages = [], []
+        for _ in all_365_and_180_days_packages:
+            if _['validity'] == 180:
+                all_180_days_packages.append([_['id'], _['id']])
+            elif _['validity'] == 365:
+                all_365_days_packages.append([_['id'], _['id']])
+       
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
-        [1499, 1516],
-        *all_l2_packages_with_180_days_vlidity
+        [1499, 1516]
     ]
+    all_180_days_packages.extend(np_6_month_package_range)
 
     # Below packages includes mega packages ids which Unlocks all Non-Prestigious L0
     mega_packages = [
@@ -238,7 +244,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         '5' : all_l2_packages_with_180_days_vlidity,
         '6' : all_l2_packages_with_365_days_vlidity,
         '7' : packages_with_180_and_90_days_vlidity,
-        '8' : np_6_month_package_range,
+        '8' : all_180_days_packages,
         '9' : all_365_days_packages,
         '10' : all_l3_packages
     }
