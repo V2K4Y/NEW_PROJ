@@ -156,19 +156,19 @@ function addSectionInput() {
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card">
             <br />
             <div class="form-group row section_name">
-                <label class="col-md-3 col-form-label">Section Name</label>
+                <label class="col-md-3 col-form-label">Section Name <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control" type="text" name="section_name" placeholder="Enter name" required>
                 </div>
             </div>
             <div class="form-group row positiveMarks">
-                <label class="col-md-3 col-form-label">Section Positive Marks</label>
+                <label class="col-md-3 col-form-label">Section Positive Marks <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <select class="form-control question_marks" type="text" name="positive_marks_${SECTION_COUNT}" style="width:100% !important; height:100% !important" required></select>
                 </div>
             </div>
             <div class="form-group row negativeMarks">
-                <label class="col-md-3 col-form-label">Section Negative Marks</label>
+                <label class="col-md-3 col-form-label">Section Negative Marks <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <select class="form-control question_marks" type="text" name="negative_marks_${SECTION_COUNT}" style="width:100% !important; height:100% !important" required></select>
                 </div>
@@ -178,7 +178,7 @@ function addSectionInput() {
     if(source_file_type == 'Docx'){
         upload_option_html = `
                     <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <label class="col-md-3 col-form-label">Upload Section Doc File <sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
                         <div class="col-md-9">
                             <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" style="width:auto; !important;" required>
                         </div>
@@ -187,7 +187,7 @@ function addSectionInput() {
     else{
         upload_option_html = `
                     <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section CSV File<br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <label class="col-md-3 col-form-label">Upload Section CSV File <sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
                         <div class="col-md-9">
                             <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);"  style="width:auto; !important;" required>
                         </div>
