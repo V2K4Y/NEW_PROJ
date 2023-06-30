@@ -21,6 +21,14 @@
         opacity: unset !important;
         cursor: unset !important;
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -111,7 +119,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="form-group row">
-                                    <label class="col-md-3 col-form-label">New <b><u><span class="label_text"></span></u></b> Name</label>
+                                    <label class="col-md-3 col-form-label">New <b><u><span class="label_text"></span></u></b> Name <sup class="red">*</sup></label>
                                     <div class="col-md-9">
                                         <input class="form-control" type="text" id="level_new_name" required>
                                     </div>
@@ -119,7 +127,7 @@
                             </div>
                             <div class="card-body" id="add_image_option" style="display:none;">
                                 <div class="form-group row">
-                                    <label class="col-md-3 col-form-label">New <b><u><span class="label_text"></span></u></b> Image</label>
+                                    <label class="col-md-3 col-form-label">New <b><u><span class="label_text"></span></u></b> Image <sup class="optional">optional</sup></label>
                                     <span id="level_thumbnail" class="col-md-1" style="display:none; position: relative; bottom: 15px; left:10px ">
                                         <img class="img-responsive" style="max-height: 6em;max-width: 6em;" src="" />
                                     </span>
