@@ -64,7 +64,7 @@ function listAllExistingCurrentAffairs(page_id=1, show_after_update=true) {
                     <td class="align-middle" id="current_affairs_title_${info_data[2]}">${current_affairs_title}</td>
                     <td class="align-middle">
                         <button class="btn btn-sm btn-warning" type="button" id="edit_info_${info_data[2]}" onclick="prepareInnerEditingCard(${info_data[2]}, ${target_date}, true)">Edit</button>
-                        <button class="btn btn-sm btn-danger" type="button" style="margin-left: 10px;" onclick="deleteCurrentAffair(${info_data[2]})">
+                        <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteCurrentAffair(${info_data[2]})">
                             <i class="fa fa-trash"></i>
                         </button>
                     </td>

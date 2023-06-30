@@ -69,7 +69,7 @@ function generateL2DescTableHTML(filter_data) {
                 <td class="align-middle" >${localDatetimeString(data[4])}</td>
                 <td class="align-middle">
                     <button class="btn btn-sm btn-warning" type="button" onclick="prepareInnerEditingCard('${index}')">Edit</button>
-                    <button class="btn btn-sm btn-danger" type="button" style="margin-left: 10px;"onclick="deleteSlide(${data[0]});"><i class="fa fa-trash"></i></button>
+                    <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteSlide(${data[0]});"><i class="fa fa-trash"></i></button>
                 </td>
             </tr>`;
         current_page = current_page + 1;
