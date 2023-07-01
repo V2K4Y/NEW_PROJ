@@ -49,7 +49,7 @@ function modeSelector() {
     } else if (MODE === "create_blueprint") {
         page_submit_btn_html = 'Create Blue Print';
         LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
-        $('#test_or_blueprint_name_div label').html('Blueprint Name');
+        $('#test_or_blueprint_name_div label').html('Blueprint Name <sup class="red">*</sup>');
         $('#submitModal h4').html('This will create a new blueprint !');
         $('#test_or_blueprint_name_div input').attr('name', 'blueprint_name');
         $('#test_or_blueprint_name_div > div > div').html('Name of blue print displayed to user.');
