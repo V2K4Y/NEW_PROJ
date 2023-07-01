@@ -5,6 +5,11 @@
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    sup.red {
+        color: red;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -52,13 +57,13 @@
                     </div>
                     <br />
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Exam Duration</label>
+                        <label class="col-md-4 col-form-label">Exam Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control hide-cursor" name="exam_date_range" autocomplete="off" onkeydown="return false" placeholder="Select Exam Duration" required>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Tentative Exam Duration</label>
+                        <label class="col-md-4 col-form-label">Tentative Exam Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="pull-left-md">
                                 <input type="radio" name="tentative_exam_date" value="1" style="vertical-align:middle;" id="create_exam_tentative_date_yes" required> <label for="create_exam_tentative_date_yes">Yes</label>
@@ -67,7 +72,7 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Official Verfication Link</label>
+                        <label class="col-md-4 col-form-label">Official Verfication Link <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="input-group">
                                 <select id='official_verfication' class="form-control reference_url_dropdown" multiple="true" name="reference_url" required>
@@ -76,7 +81,7 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Exam Events</label>
+                        <label class="col-md-4 col-form-label">Exam Events <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="input-group justify-content-center">
                             <select class="form-control" name="event_id" required>
