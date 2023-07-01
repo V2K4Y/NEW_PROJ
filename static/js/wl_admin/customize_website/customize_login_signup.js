@@ -138,6 +138,7 @@ function enableDisableSignupButton() {
     $.post(url, data, function(response) {
         if(response.status) {
             generateAlert(response.status, response.msg);
+            SIGNUP_BUTTON_STATUS = $('#enable_disable_signup').prop('checked');
             if ($('#enable_disable_signup').prop('checked')) {
                 $('#previous_enable_disable_status').val('on');
             } else {
