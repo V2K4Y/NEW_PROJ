@@ -33,6 +33,14 @@
         -webkit-appearance: none;
         appearance: none;
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -124,38 +132,38 @@
                 </div>
                 <div class="card-body text-center">
                     <div class="form-group row">
-                        <label class="col-md-5 col-form-label">Test Name</label>
+                        <label class="col-md-5 col-form-label">Test Name <sup class="red">*</sup></label>
                         <div class="col-md-5">
                             <input class="form-control" type="text" name="test_name" placeholder="Enter test name" required>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-5 col-form-label">Test Duration</label>
+                        <label class="col-md-5 col-form-label">Test Duration <sup class="red">*</sup></label>
                         <div class="col-md-5">
                             <input class="form-control" type="number" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
                             <div class="text-muted small" style="text-align:left">Test duration in minutes.</div>
                         </div>
                     </div>
                     <div class="form-group row mb-0">
-                        <label class="col-md-5 col-form-label">Disable Partial Marking</label>
+                        <label class="col-md-5 col-form-label">Disable Partial Marking <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
                             <input class="pull-left-md" type="checkbox" name="disable_partial_marking" value="1">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
-                        <label class="col-md-5 col-form-label">Enable Sectional Timing</label>
+                        <label class="col-md-5 col-form-label">Enable Sectional Timing <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
                             <input class="pull-left-md" type="checkbox" name="enable_sec_timing" value="1" onclick="toggleTestDuration(this.checked);">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
-                        <label class="col-md-5 col-form-label">Show Calculator</label>
+                        <label class="col-md-5 col-form-label">Show Calculator <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
                             <input class="pull-left-md" type="checkbox" name="show_calculator" value="1">
                         </div>
                     </div>
                     <div class="form-group row mb-0">
-                        <label class="col-md-5 col-form-label">Show Custom Instruction</label>
+                        <label class="col-md-5 col-form-label">Show Custom Instruction <sup class="optional">optional</sup></label>
                         <div class="col-md-7">
                             <input class="pull-left-md" type="checkbox" name="show_custom_instruction" value="1">
                         </div>
