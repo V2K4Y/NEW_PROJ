@@ -288,13 +288,13 @@ function editExistingExam(exam_id, l2_id) {
             <div class="card-body text-center">
                 <form>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Duration</label>
+                        <label class="col-md-4 col-form-label">Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control hide-cursor" name="exam_date_range" autocomplete="off" onkeydown="return false" placeholder="Select Exam Duration" required>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Tentative Exam Duration</label>
+                        <label class="col-md-4 col-form-label">Tentative Exam Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="pull-left-md">
                                 <input type="radio" name="tentative_exam_date" value="1" id="${card_id}_tentative_date_yes" style="vertical-align:middle;" required> <label for="${card_id}_tentative_date_yes">Yes</label>
