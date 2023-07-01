@@ -9806,9 +9806,17 @@ class DiscountCoupons(BaseHandler):
             return self.render("wl_admin/coupons/discount_coupons.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'existing_discount_coupons':
+            page_id = int(self.get_argument('page'))
+            max_rows_per_page = 10
+            offset = (page_id - 1) * 10
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT FROM eg_%s_coupons WHERE coupon_type=1 ORDER BY date_created DESC;" % self.eg_hosttable_prefix
-                results = await connection.fetch(q)
+                q = '''
+                    SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT, COUNT(1) OVER() AS total_count
+                    FROM eg_%s_coupons WHERE coupon_type=1 
+                    ORDER BY date_created DESC
+                    LIMIT $1 OFFSET $2;
+                    ''' % (self.eg_hosttable_prefix)
+                results = await connection.fetch(q, max_rows_per_page, offset)
             resposne_ds = list(map(lambda x: dict(x), results))
             return self.write_api_response(resposne_ds)
 

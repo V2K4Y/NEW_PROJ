@@ -38,9 +38,9 @@ function updateNewDiscountCouponCard() {
 }
 
 
-function updateExistingDiscountCouponCard() {
+function updateExistingDiscountCouponCard(page_id=1) {
     // Load all the created discount coupons and make the card visible
-    let url = "/wl_admin/coupons/discount_coupons?action=existing_discount_coupons";
+    let url = `/wl_admin/coupons/discount_coupons?action=existing_discount_coupons&page=${page_id}`;
     $.get(url, function (resp) {
         if (resp.status) {
             let html = "";
@@ -48,7 +48,7 @@ function updateExistingDiscountCouponCard() {
                 $.each(resp.result.data, function (idx, row) {
                     html += `
                     <tr>
-                        <td>${idx+1}</td>
+                        <td>${((page_id-1)*10)+idx+1}</td>
                         <td>${row['coupon_code']}</td>
                         <td>${row['min_cart_value']}</td>
                         <td>${row['percent_discount']}%</td>
@@ -63,6 +63,7 @@ function updateExistingDiscountCouponCard() {
                             </button>
                         </td>
                     </tr>`;
+                    updatePaginationFooter(page_id, resp.result.data[0].total_count);
                 });
                 html = `
                 <table class="table table-responsive-sm table-bordered mb-0" style="text-align: center;">
@@ -98,6 +99,47 @@ function updateExistingDiscountCouponCard() {
     }).fail(function () {
         generateAlert(false, "Server side error");
     });
+}
+
+
+function updatePaginationFooter(page_id, data_count) {
+    if(data_count === 0) {
+        let html = `
+            <div class = "text-center" style="width:100%;">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No Packages Available</div>
+            </div>`;
+        $('.data_area').html(html);
+        $('.pagination_footer').hide();             // Hide pagination footer
+        return;
+    }
+
+    let no_of_pages = Math.ceil(data_count / 10);
+    if(no_of_pages === 1) {
+        $('.pagination_footer').hide();             // If there is only one page data then don't show pagination
+        return;
+    }
+
+    let html_footer = "";
+    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+    $.each(pages_with_pagination, function(_, data) {
+        if(isNaN(data)) {
+            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+        } else {
+            html_footer += `
+                <li onclick="updateExistingDiscountCouponCard(${data});" class="page-item ${page_id == data ? 'active' : ''}">
+                    <a class="page-link">${data}</a>
+                </li>`;
+        }
+    });
+    html_footer = `
+        <nav aria-label="..." style="float:right;">
+            <ul class="pagination flex-wrap">
+                ${html_footer}
+            </ul>
+        </nav>`;
+    $('.pagination_footer').html(html_footer);
+    $('.pagination_footer').fadeIn(500);
 }
 
 
@@ -244,4 +286,20 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    let diff = 3, left = current - diff, right = current + diff + 1, pagination_data = [], prev_i;
+    for (let i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                pagination_data.push(' . . . . ');
+            }
+            pagination_data.push(i);
+            prev_i = i;
+        }
+    }
+    return pagination_data;
 }
