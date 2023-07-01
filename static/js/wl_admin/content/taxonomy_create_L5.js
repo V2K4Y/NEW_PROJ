@@ -244,23 +244,28 @@ function addSection() {
     // Geneal section add
     if (SEC_COUNT < 10) {
         function getInputBox(input_name, text_visible, text_placeholder, type = 'text', text_label = null) {
-            var elem = "";
+            let elem = "";
+            let required_test = "";
             if (type == 'text') {
                 // Required
                 elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+                required_test = ' <sup class="red">*</sup>';
             } else if(type == 'text_not_req') {
                 elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}">`;
+                required_test = ' <sup class="optional">optional</sup>';
             } else if (type == 'number') {
                 // Required
                 elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
+                required_test = ' <sup class="red">*</sup>';
             } else if (type == 'checkbox') {
                 // Optional
                 elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
+                required_test = ' <sup class="optional">optional</sup>';
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <label class="col-md-3 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible+required_test}</label>
                     <div class="col-md-9">
                         ${elem}
                         ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
@@ -280,7 +285,7 @@ function addSection() {
         if ($('#optional_que_in_sec').prop("checked")) {
             html += `
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Allow Optional Questions</label>
+                    <label class="col-md-3 col-form-label">Allow Optional Questions <sup class="optional">optional</sup></label>
                     <div class="col-md-9">
                         <div class="input-group">
                             <input type="checkbox" class="pull-left-md" id="toggle_optional_que_in_sec_${SEC_COUNT}" name="toggle_optional_que_in_sec_${SEC_COUNT}" onclick="toggleOptionalQuestionsInSection(${SEC_COUNT})" value="1">
@@ -290,7 +295,7 @@ function addSection() {
             
             html += `
             <div class="form-group row" style="display:none;">
-                <label class="col-md-3 col-form-label">Maximum Allowed Optional Questions</label>
+                <label class="col-md-3 col-form-label">Maximum Allowed Optional Questions <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <div class="input-group">
                         <input type="number" class="form-control" id="mx_que_attempt_${SEC_COUNT}" name="mx_que_attempt_${SEC_COUNT}" min="1" step="1">
@@ -302,7 +307,7 @@ function addSection() {
         // +ve marks
         html += `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Positive Marks</label>
+                <label class="col-md-3 col-form-label">Positive Marks <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <div class="input-group">
                         <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
@@ -315,7 +320,7 @@ function addSection() {
         // -ve marks
         html += `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Negative Marks</label>
+                <label class="col-md-3 col-form-label">Negative Marks <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <div class="input-group">
                         <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
@@ -328,14 +333,14 @@ function addSection() {
         if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
             html += `
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
+                    <label class="col-md-3 col-form-label">Get Questions From All Exams <sup class="optional">optional</sup></label>
                     <div class="col-md-9" style="text-align:left">
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Question Type</label>
+                    <label class="col-md-3 col-form-label">Question Type <sup class="red">*</sup></label>
                     <div class="col-md-9" style="text-align:left">
                         <select class="form-control select sec_que_templates" multiple="multiple" id="sec_que_template_${SEC_COUNT}" name="sec_que_template_${SEC_COUNT}" onchange="questionsTemplateSectionalLavel('${SEC_COUNT}');" required>
                             ${generateQueTemplateDropdownOption()}
