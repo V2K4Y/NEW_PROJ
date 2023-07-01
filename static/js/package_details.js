@@ -836,6 +836,12 @@
 		};
 
 		$scope.send_stripe = function () {
+			// As stripe does not offer built-in support for Hindi as a language option for the payment card that's why we are checking only for spanish language.
+			let language_codes = {
+				"1" : "en",
+				"14": "es"
+			}
+			let lang_code = language_codes[getLanguageCode()] ? language_codes[getLanguageCode()] : "en";
 			$("#stripe_address_modal, .modal-backdrop").hide();
 			$("#signupLoadingPayment").show();
 			let payment_details = get_payment_details_argument();
@@ -850,7 +856,7 @@
 			$http(req).then(function(response){
 				if(response.data.status){
 					let data = response.data.result.data;
-					let stripe = Stripe(data.publishable_key);
+					let stripe = Stripe(data.publishable_key, {locale: lang_code});
 					let elements = stripe.elements({
 						clientSecret: data.client_secret,
 					  });
