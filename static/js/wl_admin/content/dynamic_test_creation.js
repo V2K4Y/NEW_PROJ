@@ -164,20 +164,24 @@ function addNewL5Section() {
     if (SEC_COUNT < max_allowed_sections) {
         function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 5) {
             let elem = "";
+            let required_text = "";
             if (type == 'text') {
                 // Required
                 elem = `<input class="form-control ${class_name}" type="text" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" required />`;
+                required_text = " <sup class='red'>*</sup>";
             } else if (type == 'number') {
                 // Required
                 elem = `<input class="form-control ${class_name}" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required />`;
+                required_text = " <sup class='red'>*</sup>";
             } else if (type == 'checkbox') {
                 // Optional
                 elem = `<input class="${class_name}" type="checkbox" id="${input_name}" name="${input_name}" value="1" />`;
+                required_text = " <sup class='optional'>optional</sup>";
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
                 <div class="form-group row">
-                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible+required_text}</label>
                     <div class="col-md-7 ${type == 'checkbox' ? 'text-left' : ''}">
                         ${elem}
                     </div>
