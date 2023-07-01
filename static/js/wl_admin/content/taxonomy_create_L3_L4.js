@@ -104,7 +104,7 @@ function getTaxonomyLevels(level4=false) {
         form_html += `
         <form>
             <div class="form-group row justify-content-center">
-                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name</label>
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name <sup class="red">*</sup></label>
                 <div class="col-md-6">
                     <input class="form-control" type="text" name="level_name" required>
                     <input class="form-control" type="number" name="level_val" value=${level4 ? 4 : 3} style="display: none;" required>
@@ -118,7 +118,7 @@ function getTaxonomyLevels(level4=false) {
         form_html += `
         <form>
             <div class="form-group row justify-content-center">
-                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name</label>
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name <sup class="red">*</sup></label>
                 <div class="col-md-6">
                     <input class="form-control" type="text" name="level_name" required>
                     <input class="form-control" type="number" name="level_val" value=${level4 ? 4 : 3} style="display: none;" required>
@@ -132,7 +132,7 @@ function getTaxonomyLevels(level4=false) {
                 </div>
             </div>
             <div class="form-group row justify-content-center">
-                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">Question Tags</label>
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">Question Tags <sup class="optional">optional</sup></label>
                 <div class="col-md-6">
                     <select class="form-control question_tags" multiple="true" name="question_tags">
                     </select>
