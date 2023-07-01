@@ -46,6 +46,9 @@
     #input_url_slug:focus {
         outline: none;
     }
+    sup.red {
+        color: red;
+    }
 </style>
 {% end %}
 
@@ -152,7 +155,7 @@
                     <form>
                         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
                             <div class="form-group row mt-2">
-                                <label class="col-md-3 col-form-label">Article Link</label>
+                                <label class="col-md-3 col-form-label">Article Link <sup class="red">*</sup></label>
                                 <span class="textbox" style="border:1px #888 solid; background-color: #FFF; padding:3px; color: #888;"> 
                                     <span></span>
                                     <input id="input_url_slug" type="text" name="url_slug" style="border: 0px; background-color: #FFF; width: 650px; margin-left: -4px;" required/>
