@@ -532,8 +532,8 @@
                         </a>
                     </li>
                     {% end %}
-                    {% if rdata.get('whitelabel_priviledge_client') %}
-                    <li class="nav-item tab-option nav-dropdown">
+                    <!-- Hiding it because it is not in use. -->
+                    <li class="nav-item tab-option nav-dropdown d-none">
                         <a class="nav-link nav-dropdown-toggle" href="#">
                             <i class="nav-icon icon-envelope-letter"></i>App Notifications
                         </a>
@@ -545,7 +545,6 @@
                             </li>
                         </ul>
                     </li>
-                    {% end %}
                     <li class="nav-item tab-option">
                         <a class="nav-link" id="users_test_feedback" href="/wl_admin/analytics/exam_summary?mode=tests_feedback">
                             <i class="nav-icon fa fa-commenting"></i>User's Test Feedback
