@@ -25,6 +25,14 @@
         overflow-y: auto;
         max-height: 42rem;
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -73,48 +81,48 @@
                         </div>
                         <hr class="mb-4 mt-4" />
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label">Test Name</label>
+                            <label class="col-md-3 col-form-label">Test Name <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label">Test Duration</label>
+                            <label class="col-md-3 col-form-label">Test Duration <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="number" id="duration" name="duration" min="0" max="240" step="1" placeholder="Enter time in minutes" required>
                                 <span class="text-muted small">Time in minutes</span>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                            <label class="col-md-3 col-form-label">Language(s) Supported <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
                                 </select>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing</label>
+                            <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing <sup class="optional">optional</sup></label>
                             <div class="col-md-9" style="text-align:left">
                                 <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
                                 <div class="text-muted small">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.</div>
                             </div>
                         </div>
                         <div class="form-group row"> 
-                            <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section</label>
+                            <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section <sup class="optional">optional</sup></label>
                             <div class="col-md-9" style="text-align:left">
                                 <input type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
                                 <div class="text-muted small">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.</div>
                             </div>
                         </div>
                         <div class="form-group row mx_non_comp_container" style="display:none;">
-                            <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt</label>
+                            <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="number" id="mn_non_comp" name="mn_non_comp" min="1" max="10" step="1">
                                 <div class="text-muted small" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
                             </div>
                         </div>
                         <div class="form-group row mx_non_comp_container" style="display:none;">
-                            <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable</label>
+                            <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable <sup class="red">*</sup></label>
                             <div class="col-md-9">
                                 <input class="form-control" type="number" id="mx_non_comp" name="mx_non_comp" min="1" max="10" step="1">
                                 <div class="text-muted small" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
