@@ -2,7 +2,6 @@
 let TEMPLATE_BRAND_NAME = '';
 window.onload = init()
 
-let GA3_GOOGLE_ANALYTICS_ID_REGEX = /(UA)-\d+-\d+/i;       //regular expression to find 3rd version google analytics ID
 let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression to find 4th version google analytics ID
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
@@ -18,7 +17,7 @@ function init() {
 
 $('#seo_google_analytics_id').on('change', function(){
     let google_analytic_id = $('#seo_google_analytics_id').val();
-    let check_google_analytics_id = google_analytic_id == "" ? true : GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    let check_google_analytics_id = google_analytic_id == "" ? true : GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
     if(check_google_analytics_id) {
         $('#seo_google_analytics_id').css('border-color', 'green');
         $('#seo_google_analytics_id').val(($('#seo_google_analytics_id').val()).toUpperCase());
@@ -278,7 +277,7 @@ function sendSEOMetaInfo() {
     let facebook_pixel_id = formData.get('seo_facebook_pixel_id');
     let gtm_code = formData.get('seo_gtm_code');
     let check_gtm_code = gtm_code == "" ? true : GTM_CODE_REGEX.test(gtm_code);
-    let check_google_analytics_id = google_analytic_id == "" ? true :  GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    let check_google_analytics_id = google_analytic_id == "" ? true :  GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
     let check_facebook_pixel_id = facebook_pixel_id == "" ? true : (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
     $('#SEOMetabutton').attr("disabled", true);
     if (check_google_analytics_id && check_facebook_pixel_id && check_gtm_code){

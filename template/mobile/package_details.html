@@ -2,6 +2,13 @@
 
 {% block head %}
 	<title>Package Details &#8211; {{ r_data['name_brand'] }}</title>
+	<script>
+		{% if r_data.get('seo_google_analytics_id') != '' %}
+		const SEO_GOOGLE_ANALYTICS_ID = "{{ r_data['seo_google_analytics_id'] }}";
+		{% else %}
+		const SEO_GOOGLE_ANALYTICS_ID = null;
+		{% end %}
+	</script>
 	<script src="{{ static_url('js/package_details.js') }}" defer></script>
 	{% if not r_data.get('payu_exclusive') %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details.css') }}">

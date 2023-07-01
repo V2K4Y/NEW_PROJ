@@ -1349,30 +1349,44 @@ var vizLayer;
 var analyticsProductData = {};
 async function triggerECommerceTracking(tracking_option="view", extra_param="") { // Purpose of making this function async is that it loads ec google analytics plugin and blocks the code below it, So calling it in async with main function
 	// extra_param is used for tracking payment gateway
-	if (location.host != 'testseries.edugorilla.com' || typeof ga != "function") { // Tracking is only supposed to happen for our site, additional test to check whether ga(google analytics) is used or not
+	if (!WHITELABEL_PRIVILEDGE_CLIENT || typeof gtag != "function") { // Tracking is only supposed to happen for our site, additional test to check whether gtag(google analytics) is used or not
 		return;
 	}
+	if (SEO_GOOGLE_ANALYTICS_ID === null) {
+		return;
+	}
+	// Add to Cart
 	if (tracking_option == "view") {
-		ga('create', 'UA-77283231-2'); // This needs to added
-		ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
+		gtag('event', 'page_view', {
+			items: [
+				analyticsProductData
+			]
+		});
 
-		ga('ec:addImpression', analyticsProductData);
-		ga('ec:setAction', 'detail', {'list': 'Package Page'});
-		ga('send', 'pageview');
-		/* ***** Since Product Page View and Add to Cart are the same action hence triggering add to cart as well ******/
-		ga('ec:addProduct', analyticsProductData);
-		ga('ec:setAction', 'add', {'list': 'Package Page'});
-		ga('send', 'event', 'E-Commerce', 'Click', 'Add to Cart');
+		gtag('event', 'click', {
+			items: [
+				analyticsProductData
+			],
+			event_category: 'Button',
+			event_label: 'Add to Cart'
+		});
 	}
 	else if (tracking_option == "checkout") {
-		ga('ec:addProduct', analyticsProductData);
 		if (extra_param) {
-			ga('ec:setAction', 'checkout', {'list': 'Package Page'}, {'option': extra_param}); // using extra_param for payment gateway
+			gtag('event', 'checkout', {
+				items: [
+					analyticsProductData
+				],
+				option: extra_param // Payment Gateway
+			});
 		}
 		else {
-			ga('ec:setAction', 'checkout', {'list': 'Package Page'});
+			gtag('event', 'checkout', {
+				items: [
+					analyticsProductData
+				]
+			});
 		}
-		ga('send', 'event', 'E-Commerce', 'Click', 'Checkout');
 	}
 }
 

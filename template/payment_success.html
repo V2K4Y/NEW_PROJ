@@ -98,8 +98,6 @@
             */
             const conversion_amount = parseFloat((data[8]/1.18) + (data[11]*0.27) + (data[13]/1.18));
             /* ******* Google E-Commerce Tracking ******* */
-            ga('create', "{{ r_data['seo_google_analytics_id'] }}"); // This needs to added
-            ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
             let analyticsProductData = {
                 'id': data[3],
                 'name': decodeURIComponent(data[4]), // This is used as the name can contain + symbol and can break the predefined logic, urlencode is also used in server side to maintain consistency
@@ -108,12 +106,13 @@
                 'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
                 'quantity': 1
             };
-            ga('ec:addProduct', analyticsProductData);
-            ga('ec:setAction', 'purchase', {
-                'id': data[2],
-                'list': 'Package Page'
+            gtag('event', 'purchase', {
+                'transaction_id': data[2],
+                'value': conversion_amount,
+                'items': [
+                    analyticsProductData
+                ]
             });
-            ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
             /* ******* Google E-Commerce Tracking Ends ******* */
         }
      </script>

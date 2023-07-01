@@ -95,14 +95,6 @@
         <!-- End Google Tag Manager -->
         {% end %}
         {% block head %}{% end %}
-        <!-- Global site tag (gtag.js) - Google Analytics -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'UA-77283231-2');
-        </script>
         {% if not r_data.get('whitelabel_priviledge_client') %}
         <script>
             window.dataLayer = window.dataLayer || [];
@@ -122,7 +114,7 @@
         </script>
         <!-- End Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
         {% end %}
-        {% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
+        {% if r_data.get('seo_google_analytics_id') != '' %}
         <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
         <script>
