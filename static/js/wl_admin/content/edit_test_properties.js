@@ -62,7 +62,7 @@ function createTestSectionCards(qdata, custom_features) {
     function getInputTextBox(input_name, text_visible, text_placeholder, value) {
         return `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">${text_visible}</label>
+                <label class="col-md-3 col-form-label">${text_visible} <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" value="${value}" required>
                 </div>
@@ -85,7 +85,7 @@ function createTestSectionCards(qdata, custom_features) {
         var checked = node.shuffling ? '': 'checked';
         html += `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Disable Shuffling</label>
+                <label class="col-md-3 col-form-label">Disable Shuffling <sup class="optional">optional</sup></label>
                 <div class="col-md-9">
                     <input class="pull-left-md" type="checkbox" name="disable_shuffling_${node.sec_id}" value="1" ${checked}>
                 </div>
@@ -111,7 +111,7 @@ function createTestSectionCards(qdata, custom_features) {
         });
         html += `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Positive Marks Per Question</label>
+                <label class="col-md-3 col-form-label">Positive Marks Per Question <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <select class="form-control question_marks" type="text" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" multiple="true" required>
                         ${pos_marks_option_html}
@@ -119,7 +119,7 @@ function createTestSectionCards(qdata, custom_features) {
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Negative Marks Per Question</label>
+                <label class="col-md-3 col-form-label">Negative Marks Per Question <sup class="red">*</sup></label>
                 <div class="col-md-9">
                 <select class="form-control question_marks" type="text" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" multiple="true" required>
                     ${neg_marks_option_html}
