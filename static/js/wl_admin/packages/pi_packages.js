@@ -68,7 +68,7 @@ function getCardElement(l2_name, l2_id) {
                     <strong>${l2_name}</strong>
                 </div>
                 <div id="${l2_id}">
-                    <div class="card-body">
+                    <div class="card-body" style="overflow: scroll;">
                     <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
                         <thead>
                             <tr style="text-align:center;">
