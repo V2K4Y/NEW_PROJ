@@ -46,6 +46,9 @@
             border-right: 1px dashed #333;
         }
     }
+    sup.red {
+        color: red;
+    }
 </style>
 {% end %}
 
@@ -88,7 +91,7 @@
                 <div class="card-body">
                     <form>
                         <div class="form-group row mt-2">
-                            <label class="col-md-3 col-form-label">Target Date:</label>
+                            <label class="col-md-3 col-form-label">Target Date  <sup class="red">*</sup></label>
                             <div class="col-md-5 mt-2">
                                 <input class="form-control" type="text" id="target_date" name="target_date">
                             </div>
