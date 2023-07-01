@@ -156,8 +156,8 @@ function examDetails(l2_id, l2_extra_info, current_page) {
     let extra_data_keys = [] ;
     $.each(details, function(name, value) {
         optional_html += `<div class="row mb-2">
-                             <div class="col-4">
-                                 <strong> ${name} : </strong>
+                             <div class="col-4 pr-2">
+                                 <strong>${name} <sup class="red">*</sup></strong>
                              </div>
                              <div class="col">
                                 <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" required>
@@ -369,25 +369,25 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">Side-bar Title :</label>
+                <label class="col-md-3 col-form-label">Side-bar Title <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control exam_sidebar_title" type="text" name="exam_sidebar_title_${slide_id}" id="exam_sidebar_title_${slide_id}" value="${sidebar_title ? sidebar_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Title :</label>
+                <label class="col-md-3 col-form-label">Title <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">SEO Title :</label>
+                <label class="col-md-3 col-form-label">SEO Title <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control" type="text" name="seo_post_title_${slide_id}" id="seo_post_title_${slide_id}" value="${seo_post_title ? seo_post_title : ''}" required>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Description :</label>
+                <label class="col-md-3 col-form-label">Description <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                     <div class="small text-muted">Supports HTML tags</div>
@@ -416,13 +416,13 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">Meta Tag :</label>
+                <label class="col-md-3 col-form-label">Meta Tag <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control" type="text" name="meta_tag_${slide_id}" id="meta_tag_${slide_id}" value="${meta_tag ? meta_tag : ""}" required> </input>
                 </div>
             </div>
           <div class="form-group row mt-2">
-              <label class="col-md-3 col-form-label">Meta Data :</label>
+              <label class="col-md-3 col-form-label">Meta Data <sup class="red">*</sup></label>
               <div class="col-md-9">
                   <input class="form-control" type="text" name="meta_data_${slide_id}" id="meta_data_${slide_id}" value="${meta_data ? meta_data : ""}" required> </input>
               </div>
@@ -931,13 +931,13 @@ function addNewFaqFieldHtmlAndinitializeTinyMCE(faq_data = null) {
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 single_faq_data">
             <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">FAQ Question :</label>
+                <label class="col-md-3 col-form-label">FAQ Question  <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <input class="form-control" type="text" value="${faq_data ? faq_data[0] : ''}" required>
                 </div>
             </div>
             <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">FAQ Answer :</label>
+                <label class="col-md-3 col-form-label">FAQ Answer  <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <textarea class="form-control" id="faq_answer_${faq_slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${faq_data ? faq_data[1] : ''}</textarea>
                 </div>
