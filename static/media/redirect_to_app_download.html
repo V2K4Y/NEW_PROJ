@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="text-align: center;">
+    <div id="app_url_desc">
+        <p>If our <span id="os_name"></span> app didn't open automatically, please download it from <span id="store_name"></span> using the link below.</p>
+        <p><a id="app_url" style="color: blue;">Click to download App</a></p> 
+    </div>
+   <p id="error_message" style="color:red; display:none;"></p>
+</body>
+
+<script>
+    window.onload = function() {
+        let url = "";
+        let os = "";
+        if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            url = "/api/v1/generic_handler?action=get_ios_app_url";
+            os = "iOS";
+        } else {
+            url = "/api/v1/generic_handler?action=get_android_app_url";
+            os = "Android";
+        }
+        function displayMessage (os) {
+            document.getElementById("os_name").innerHTML = os;
+            document.getElementById("store_name").innerHTML = os == 'iOS' ? "App Store" : "Google Play Store";
+        }
+
+        fetch(url).then((raw_response) => raw_response.json())
+        .then((resp) => {
+            if(resp.status) {
+                try {
+                    new URL(resp.result.data);
+                    document.getElementById("app_url").href = resp.result.data;
+                    window.location.href = resp.result.data;
+                } catch (err) {
+                    document.getElementById("app_url").addEventListener("click", () => {
+                        document.getElementById("error_message").innerHTML = "**** URL is broken ****";
+                        document.getElementById("error_message").style.display = "block";
+                    });
+                    displayMessage(os);
+                }
+            } else {
+                document.getElementById("app_url").addEventListener("click", () => {
+                    document.getElementById("error_message").innerHTML = "**** App url not found ****";
+                    document.getElementById("error_message").style.display = "block";
+                });
+                displayMessage(os);
+            }
+        });
+    }
+</script>
+
+</html>

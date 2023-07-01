@@ -9242,6 +9242,17 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(android_main_app_url)
             else:
                 return self.write_api_response("", False, "Playstore app URL not set")
+        
+        elif action == "get_ios_app_url":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_ios_app_created';"
+                ft_ios_app_created_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if ft_ios_app_created_result:
+                ft_ios_app_created_json = escape.json_decode(ft_ios_app_created_result)
+                ios_main_app_url = ft_ios_app_created_json.get('ios_main_app_url')
+                if ios_main_app_url:
+                    return self.write_api_response(ios_main_app_url)
+            return self.write_api_response("", False, "IOS app URL not set")
 
         elif action == 'multiple_video_quality_service':
             sub_action = self.get_argument('sub_action')
