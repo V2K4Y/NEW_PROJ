@@ -232,13 +232,13 @@ function addSlide(content_data=null) {
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
                 <span class="close" id=delete_slide_${slide_id}_${lang_code} onclick="deleteSlide(this.id);" style="color:red">x</span>
                 <div class="form-group row mt-2">
-                    <label class="col-md-3 col-form-label">Topic Title :</label>
+                    <label class="col-md-3 col-form-label">Topic Title <sup class="red">*</sup></label>
                     <div class="col-md-9">
                         <input class="form-control current_affairs_title" type="text" name="topic_title_${slide_id}_${lang_code}" id="topic_title_${slide_id}_${lang_code}" required>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" style="display: inline;">Topic Description :</label>
+                    <label class="col-md-3 col-form-label" style="display: inline;">Topic Description <sup class="red">*</sup></label>
                     <div class="col-md-9">
                         <textarea class="current_affairs_desc" id="current_affairs_desc_${slide_id}_${lang_code}" name="current_affairs_desc_${slide_id}_${lang_code}" style="width: 100%; height: 100px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                     </div>
