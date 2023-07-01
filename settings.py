@@ -817,7 +817,7 @@ async def userTestAccessEligibility(self, test_id):
                 msg = "Test already submitted! The result will be announced by administrator."
             else:
                 # For browser based
-                msg = '<p class="nfp_P_Text"> Test already submitted! The result will be announced by administrator. </p>' % msg
+                msg = '''<p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>''' % msg
             return (False, error_code, msg)
         # The re-attempt test feature is true as default.
         # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
@@ -833,8 +833,8 @@ async def userTestAccessEligibility(self, test_id):
                     msg = "You can't attempt a test more than once."
                 else:
                     msg = '''
-                        <p class="nfp_P_Text">You can't attempt a test more than once. You can view the analytics of this test.</p>
-                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_report/%s/%s'">View Analytics</button>
+                        <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['disallow_test_reattempt_text']"></p>
+                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_report/%s/%s'"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
                         ''' % (self.current_user, previous_report_of_this_test)
                 return (False, error_code, msg)
         ##############################################################################
@@ -857,8 +857,8 @@ async def userTestAccessEligibility(self, test_id):
             else:
                 # For browser based
                 msg = '''
-                    <p class="nfp_P_Text">You have already given %s tests today. Come back tomorrow to give more tests. Thank You.</p>
-                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_tests'">Back to My Tests</button>
+                    <p class="nfp_P_Text"><span ng-bind="vernacularStaticTextContent['daily_test_limit_text'][0]"></span> %s <span ng-bind="vernacularStaticTextContent['daily_test_limit_text'][1]"></span></p>
+                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_tests'"><span ng-bind="vernacularStaticTextContent['back_to_my_test_btn']"></span></button>
                     ''' % permissible_tests_per_day
             return (False, error_code, msg)
         ##############################################################################
@@ -967,9 +967,9 @@ async def userTestAccessEligibility(self, test_id):
                             else:
                                 # For browser based
                                 msg = '''
-                                    <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
-                                    <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
-                                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
+                                    <p class="nfp_P_Text nfp_desktopText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
+                                    <p class="nfp_P_Text nfp_mobileText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
+                                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
                                     ''' % self.eg_hosttable_meta['contact_email']
                             return (False, error_code, msg)
 
@@ -996,8 +996,8 @@ async def userTestAccessEligibility(self, test_id):
                     # For browser based
                     url = '/tests/%s/%s' % (res['l2_id'], seo_transform(res['l2_name']))
                     msg = '''
-                          <p class="nfp_P_Text">You don't have an active subscription to view the test.</p>
-                          <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='%s#unlockTest'">Buy %s</button>
+                          <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['active_subscription_text']"></p>
+                          <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='%s#unlockTest'"><span ng-bind="vernacularStaticTextContent['buy_btn']"></span> %s</button>
                           ''' % (url, res['l2_name'])
                     return (False, error_code, msg)
 

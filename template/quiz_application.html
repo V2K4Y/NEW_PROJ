@@ -65,7 +65,7 @@
 				<ul>
 					<li class="tsQz_moreEx"><a href="javascript:void(0)" ng-click="changeLanguage()"><span class="langBg" ng-class="visiableLanguageClass"> </span> <span class="lang_word" ng-bind="visiableLanguageFullName"></span></a>
 					</li>
-					<li class="TsQ_submitBtn"> <a href="javascript:void(0);" ng-click="submitQuizConfirmation()">Submit Quiz</a> </li>
+					<li class="TsQ_submitBtn"> <a href="javascript:void(0);" ng-click="submitQuizConfirmation()"><span ng-bind="vernacularStaticTextContent['btn_text'][2]"></span></a></li>
 				</ul>
 			</div>
 		</div>
@@ -104,14 +104,14 @@
 				<div class="container">
 					<div class="row">
 						<div class="col-xs-6 col-sm-6 col-md-6">
-							<btn class="TsQ_btns" ng-click="prevQuestion()">
+							<btn class="TsQ_btns" ng-click="prevQuestion()" >
 								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>
-								Previous
+								<span ng-bind="vernacularStaticTextContent['btn_text'][0]"></span>
 							</btn>
 						</div>
 						<div class="col-xs-6 col-sm-6 col-md-6">
 							<btn  class="TsQ_btns" ng-click="nextQuestion()">
-								Next
+								<span ng-bind="vernacularStaticTextContent['btn_text'][1]"></span>
 								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M21.883 12l-7.527 6.235.644.765 9-7.521-9-7.479-.645.764 7.529 6.236h-21.884v1h21.883z"/></svg>
 							</btn>
 						</div>
@@ -125,11 +125,11 @@
 		<div class="modal-dialog modal-md">
 			<div class="modal-content">
 				<div class="modal-header" style="border: unset;">
-					<h4 class="modal-title">Want to submit the quiz?</h4>
+					<h4 ng-bind="vernacularStaticTextContent['btn_text'][3]"></h4>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-					<button type="button" class="btn btn-success" ng-click="submitQuiz()">Yes</button>
+					<button type="button" class="btn btn-default"  ng-bind="vernacularStaticTextContent['btn_text'][5]" data-dismiss="modal"></button>
+					<button type="button" class="btn btn-success"  ng-bind="vernacularStaticTextContent['btn_text'][4]" ng-click="submitQuiz()"></button>
 				</div>
 		  	</div>
 		</div>
@@ -142,7 +142,7 @@
 					<div class="progress">
 						<div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%"></div>
 					</div>
-					<p>Submitting Quiz. Please Wait.</p>
+					<p ng-bind="vernacularStaticTextContent['pls_wait_txt']"></p>
 				</div>
 		  	</div>
 		</div>

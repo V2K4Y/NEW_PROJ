@@ -11,10 +11,11 @@
     <title>Warning message &#8211; {{ r_data['name_brand'] }}</title>
     {% end %}
 	<link rel="stylesheet" href="{{ static_url('css/unauthorized_test_access.css') }}">
+	<script type="text/javascript" src="{{ static_url('js/unauthorized_test_access.js') }}" defer></script>
 {% end %}
 
 {% block body %}
-    <div class="not_found_page">
+    <div class="not_found_page" ng-controller="unauthorizedTestAccessCtrl" ng-cloak ng-init="load()">
         <div class="nfp_backg_image">
             <div class="container">
                 <div class="row">
@@ -22,31 +23,31 @@
                         {% if error_code == 411 %}
                         <div class="nfp_center_block">
                             <img src="{{ static_url('images/errr_slice3.png') }}" class="img-responsive" alt="not_foundImage">
-                            <h3 class="nfp_headingText">No active subscription</h3>
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['active_subscription_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 412 %}
                         <div class="nfp_center_block">
                             <img src="{{ static_url('images/errr_slice4.png') }}" class="img-responsive" alt="not_foundImage">
-                            <h3 class="nfp_headingText">Test not scheduled</h3>
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['test_not_scheduled_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 413 %}
                         <div class="nfp_center_block">
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
-                            <h3 class="nfp_headingText">Daily test limit reached</h3>
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['daily_test_limit_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 414 %}
                         <div class="nfp_center_block">
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
-                            <h3 class="nfp_headingText">Re-attempt not allowed</h3>
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['disallow_test_reattempt_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 415 %}
                         <div class="nfp_center_block">
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
-                            <h3 class="nfp_headingText">Previous test was not submitted!</h3>
+                            <h3 class="nfp_headingText" ng-bind="vernacularStaticTextContent['test_not_submitted_heading']"></h3>
                             {% raw error_msg %}
                         </div>
                         {% end %}

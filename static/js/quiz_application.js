@@ -33,6 +33,7 @@
         $scope.reportErrorMsg = "";
         $scope.onGoingReport = false;
         $scope.reportOn = false;
+        $scope.vernacularStaticTextContent = null;
 
         // Internal variables
         var fadeInLeft = 'slide-fadein-left',
@@ -63,6 +64,7 @@
                 angular.element('body').css({'user-select': 'none', '-webkit-user-select': 'none', '-moz-user-select': '-moz-none', '-ms-user-select': 'none'});
             }, 500);
             let quizId = $location.url().split('/')[2];
+            getVernacularTextContent(getLanguageCode());
             loadLanguages().then(e => loadTest(quizId));
         };
 
@@ -434,5 +436,28 @@
                 MathJax.typesetPromise();
             }, 50);
         }
+        
+        // Get text data for different languages from json file to use on page
+        function getVernacularTextContent(lang_code) {
+            let json_file_path= 'static/json/final_static_text_json/quiz_application_'+lang_code+'.json';
+            $http.get(json_file_path).then(function Success(response) {
+                $scope.vernacularStaticTextContent = response.data;
+            },
+            function Error(response) {
+                if (response.status == 404) {
+                    getVernacularTextContent("1");
+                }
+            });
+        }
+    
+        // initialize language code
+        function getLanguageCode() {
+            let languageCode = getCookie("lang");
+            if (!languageCode) {
+                languageCode = "1";
+            }
+            return languageCode;
+        }
     }]);
+
 })(angular);

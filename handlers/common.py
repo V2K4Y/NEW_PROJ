@@ -564,10 +564,10 @@ class TestApp(BaseHandler):
                     date_created_local = date_created_local.strftime('%d-%m-%Y %H:%M %p')
                     error_code = 415
                     error_msg = '''
-                        <p class="nfp_P_Text">You have not submitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
-                        <h4 id="test_confirm_url"><a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success">Click Here</button></a> to attempt the current test: <i>%s</i></h4>
-                        <hr class="hr-line"><h4>Previous Test Details</h4><div class="table-responsive">
-                        <table class="table table-bordered"><thead><tr><th class="text-center">Test Name</th><th class="text-center">Date Started</th></tr></thead><tbody><tr><td>%s</td><td>%s</td></tr></tbody></table></div>
+                        <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['test_not_submitted_para']"></p>
+                        <h4 id="test_confirm_url"><span ng-bind="vernacularStaticTextContent['to_attempt_text'][0]"></span> <a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success"><span ng-bind="vernacularStaticTextContent['click_here']"></span></button></a><span ng-bind="vernacularStaticTextContent['to_attempt_text'][1]"></span> :<i>%s</i></h4>
+                        <hr class="hr-line"><h4 ng-bind="vernacularStaticTextContent['prev_test']"></h4><div class="table-responsive">
+                        <table class="table table-bordered"><thead><tr><th class="text-center" ng-bind="vernacularStaticTextContent['test_name']"></th><th class="text-center" ng-bind="vernacularStaticTextContent['date_started']"></th></tr></thead><tbody><tr><td>%s</td><td>%s</td></tr></tbody></table></div>
                         ''' % (l5_id, current_test_name, previous_test['test_name'], date_created_local)
                     if self.isMobile():
                         return self.render("mobile/unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
