@@ -1360,6 +1360,8 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 <h4 class="text-danger">No classes scheduled till now</h4>
             </center>`;
         $("#table_scheduled_classes").html(schedule_class_html);
+        $("#card_scheduled_classes").fadeIn();
+        $('.card-footer').hide();
         if (show_modal) {
             $(element).prop('disabled', false);
         }
