@@ -509,7 +509,7 @@ $(window).on('scroll',function(){
         var exam_id = $(val)[0].id;
         if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
             // initialize textarea with tinymce if it is in viewport and not already initialized
-            initializeTinyMCE(exam_id, " autoresize");
+            initializeTinyMCE(exam_id);
         }
     });
 });
