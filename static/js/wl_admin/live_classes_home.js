@@ -1939,3 +1939,15 @@ $("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function()
     $('#select_recording_type').css("display","none");
     $("#modal_existing_classes_in_selected_course button.close").trigger("click");
 });
+
+$('#video_player_modal').on('hidden.bs.modal', function () {
+    $('#video_player_modal button.close').trigger('click');
+});
+
+$('#modal_student_details').on('hidden.bs.modal', function () {
+    $('#modal_student_details button.close').trigger('click');
+});
+
+$('#upload_live_class_video_modal').on('hidden.bs.modal', function () {
+    $('#upload_live_class_video_modal button.close').trigger('click');
+});
