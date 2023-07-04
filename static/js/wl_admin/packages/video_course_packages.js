@@ -2554,3 +2554,7 @@ $('#modal_video_analytics').on('show.bs.modal', function () {
 }).on('hide.bs.modal', function () {
     $('body').removeClass('fix-scroll')
 });
+
+$("#video_player_modal").on("hidden.bs.modal", function () {
+    $("#video_player_modal button.close").trigger("click");
+});
