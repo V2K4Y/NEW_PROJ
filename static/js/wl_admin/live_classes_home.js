@@ -1361,7 +1361,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             </center>`;
         $("#table_scheduled_classes").html(schedule_class_html);
         $("#card_scheduled_classes").fadeIn();
-        $('.card-footer').hide();
+        $('.page-link').hide();
         if (show_modal) {
             $(element).prop('disabled', false);
         }
