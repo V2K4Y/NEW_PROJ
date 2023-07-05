@@ -40,6 +40,13 @@
         font-size: x-small;
         color: #acb4bc;
     }
+    .egAlertTop {   /* Alert popup styling */
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 </style>
 {% end %}
 
@@ -271,6 +278,17 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
     </div>
 </div>
 
