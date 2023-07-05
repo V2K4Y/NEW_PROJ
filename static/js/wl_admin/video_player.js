@@ -164,7 +164,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // Add event listener on "VIDEO_PLAYER_INSTANCE" to also hide the modal when exiting full screen
             VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
                 VIDEO_PLAYER_INSTANCE.destroy();
-                $('#video_player_modal .modal-body').html("").hide();
+                $('#video_player_modal .modal-body, .modal-header').html("");
                 $('#video_player_modal').modal("hide");
             });
         } else {
