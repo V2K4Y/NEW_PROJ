@@ -231,7 +231,9 @@ async def main():
                         if '(Client-Duplicate)' in db_course['course_name']:    
                             cleaned_course_name = db_course['course_name'].replace('(Client-Duplicate)', "").strip()
                         elif '(School-Duplicate)' in db_course['course_name']:
-                            cleaned_course_name = db_course['course_name'].replace('(Client-Duplicate)', "").strip()
+                            cleaned_course_name = db_course['course_name'].replace('(School-Duplicate)', "").strip()
+                        else:
+                            cleaned_course_name = db_course['course_name']
 
                         q = '''
                             INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active, date_created)
