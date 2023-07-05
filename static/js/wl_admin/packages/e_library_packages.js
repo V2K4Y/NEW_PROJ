@@ -641,6 +641,9 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrEbook(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
+                        ${row[4] ? `<button class="btn btn-sm btn-success mt-1" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                                        <i class="fa fa-share-alt"></i>
+                                    </button>` : ''}
                     </td>
                 </tr>`;
         });
@@ -1409,6 +1412,26 @@ function updateTempDropBoxConfigVariable(callback) {
     }).fail(function () {
         alert("Server side error");
     });
+}
+
+function copyELibraryCourseShareURL(course_id, e_book_id=null) {
+    if (course_id !== null) {
+        let data = {
+            'act_code': 11,
+            'act_data': course_id
+        };
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, 'Course share URL copied to clipboard.');
+    } else if (e_book_id !== null) {
+        let data = {
+            'act_code': 12,
+            'act_data': e_book_id
+        };
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, 'E-Book share URL copied to clipboard.');
+    }
 }
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
