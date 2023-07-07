@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
-                  fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess)
+                  fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess, getExamsCalendarEventTypeDefinition)
 from .base import BaseHandler, privdomainauthenticated, userAccessByRole
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -3758,15 +3758,7 @@ class RecentExams(BaseHandler):
 class ExamsCalendar(BaseHandler):
     def initialize(self):
         # Below are the various events related to the exam
-        self.event_type_definition = {
-            '1': 'Application',
-            '2': 'Online Payment',
-            '3': 'Admit Card',
-            '4': 'Exam Date',
-            '5': 'Final Result',
-            '6': 'Notification Release',
-            '7': 'Challan Payment'
-        }
+        self.event_type_definition = getExamsCalendarEventTypeDefinition()
         self.events_key_ordered_by_popularity = ['6', '1', '2', '7', '3', '4', '5']
 
     @userAccessByRole

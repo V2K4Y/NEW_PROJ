@@ -216,6 +216,22 @@ async def L5Details(self, connection, L4_ids, package_bought):
     return data
 
 
+def getExamsCalendarEventTypeDefinition():
+    '''
+    This function returns a dictionary that defines the various events related to the exam calendar. Each event is represented by a numeric key and a corresponding value describing the event type.
+    '''
+    event_type_definition = {
+        '1': 'Application',
+        '2': 'Online Payment',
+        '3': 'Admit Card',
+        '4': 'Exam Date',
+        '5': 'Final Result',
+        '6': 'Notification Release',
+        '7': 'Challan Payment'
+    }
+    return event_type_definition
+
+
 async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=None):
     join_user_meta_table_q = ""
     optional_q = ""
@@ -725,7 +741,8 @@ class EC_L3(BaseHandler):
             'students': 0,
             'L3': [],
             'quizes': [],
-            'total_users_count': 0
+            'total_users_count': 0,
+            'exam_calender' : []
         }
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT reltuples::bigint FROM pg_class where relname = 'eg_%s_users';" % self.eg_hosttable_prefix
@@ -820,7 +837,26 @@ class EC_L3(BaseHandler):
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                 disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
-        
+
+                q = '''
+                    SELECT EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                    FROM eg_exams_calendar AS EEC
+                    INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
+                    WHERE L2.ID = $1 AND EEC.event_type = ANY($2::INT[]) AND EEC.date_start >= NOW() at time zone 'utc';
+                    '''
+                db_result_exam_data = await connection.fetch(q, L2_id, [1, 3, 4])
+
+        if db_result_exam_data:
+            exam_calender_data = dict()
+            for row in db_result_exam_data:
+                exam_calender_data[row['event_id']] = [
+                    row['tentative_date'],
+                    row['date_start'],
+                    row['date_end'],
+                    row['reference_url']
+                ]
+            data['exam_calender'] = [exam_calender_data, getExamsCalendarEventTypeDefinition()]
+
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
             data['faqs'] = l2_details['faq_data']
             data['show_article_individually'] = l2_details['show_article_individually']
