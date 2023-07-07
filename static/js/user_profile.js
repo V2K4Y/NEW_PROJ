@@ -103,6 +103,8 @@
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
         $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
+        $scope.city_required_msg = false;
+        $scope.username_required_msg = false;
         $scope.other_user_email = '';
         
         $('body').on('client_features_status_created', function() {
@@ -950,6 +952,20 @@
         }
         //update profile data
         $scope.update_data = function (event) {
+            if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
+                $scope.profileUPdateResult = "Failed!";
+                $scope.city_required_msg = true;
+                $timeout(() => $scope.city_required_msg = false, 1500);
+                $scope.ajaxLoading = false;
+                return;
+            }
+            if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
+                $scope.profileUPdateResult = "Failed!";
+                $scope.username_required_msg = true;
+                $timeout(() => $scope.username_required_msg = false, 1500);
+                $scope.ajaxLoading = false;
+                return;
+            }
         	$scope.ajaxLoading = true;
         	$scope.profileUPdateResult = "";
             var coi_ids = [];

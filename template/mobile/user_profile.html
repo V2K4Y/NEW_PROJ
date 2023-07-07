@@ -769,9 +769,9 @@
 										<div class="row tsMT_EditForm">
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][5]"></label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][5]"></label>
 													<input type="text" ng-model="userName" class="form-control">
+													<span class="text-danger" ng-show="username_required_msg" ng-bind="vernacularStaticTextContent['required_message']"></span>
 												</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
@@ -816,12 +816,11 @@
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][11]"></label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][11]"></label>
 													<select ng-model="cityID" class="Userform_select">
-														<option ng-repeat="city in showCity" value="{{!city.name}}"
-															ng-bind="city.name"></option>
+														<option ng-repeat="city in showCity" value="{{!city.name}}" ng-bind="city.name"></option>
 													</select>
+													<span class="text-danger" ng-show="city_required_msg" ng-bind="vernacularStaticTextContent['required_message']"></span>
 												</div>
 											</div>
 											<div ng-if="!cookie_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
