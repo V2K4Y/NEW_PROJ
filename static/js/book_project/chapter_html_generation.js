@@ -89,7 +89,7 @@ function optionInTwoColumnAccordingToWidthOfContent() {
             opt_width_list.push(option_width);
         }
         max_opt_width = Math.max.apply(null, opt_width_list);
-        if (max_opt_width < 98.9688) {
+        if (max_opt_width < 123) {
             var total_options_in_a_row = 2;
             opt_tr = option_main_content[i].getElementsByClassName('opt_table_row');
             for (index = 0; index < opt_tr.length; index += total_options_in_a_row) {
