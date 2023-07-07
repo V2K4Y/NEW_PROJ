@@ -83,6 +83,8 @@
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
+        $scope.city_required_msg = false;
+        $scope.username_required_msg = false;
 
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -620,6 +622,20 @@
            /*  for (var i=0; i<$scope.COI.length; i++) {
                 coi_ids.push($scope.COI[i][0]);
             } */
+            if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
+                $scope.profileUPdateResult = "Failed!";
+                $scope.city_required_msg = true;
+                $timeout(() => $scope.city_required_msg = false, 1500);
+                $scope.ajaxLoading = false;
+                return;
+            }
+            if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
+                $scope.profileUPdateResult = "Failed!";
+                $scope.username_required_msg = true;
+                $timeout(() => $scope.username_required_msg = false, 1500);
+                $scope.ajaxLoading = false;
+                return;
+            }
             var payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.userName);
