@@ -390,7 +390,6 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
                 <label class="col-md-3 col-form-label">Description <sup class="red">*</sup></label>
                 <div class="col-md-9">
                     <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
-                    <div class="small text-muted">Supports HTML tags</div>
                 </div>
             </div>
             <div class="form-group text-center">
@@ -815,20 +814,18 @@ function getArticles(l2_id, l2_name) {
 
             html = `
                 <div class="modal-header">
-                    <h5 class="modal-title" style="text-decoration : underline;">${l2_name} Articles List</h5>
-                    <div style="text-align:right; margin-left:350px;">
-                        <button id="add_article" class="btn btn-sm btn-success" type="button" onclick="prepareArticleEditingCard(${l2_id})">
-                            <i class="fa fa-plus"></i> Add New Article
-                        </button>
-                    </div>
+                    <h5 class="modal-title mr-2" style="text-decoration : underline;">${l2_name} Articles List</h5>
                     <div style="text-align:right;">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close px-1 py-0" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
+                        </button>
+                        <button id="add_article" class="btn btn-sm btn-success mt-1" type="button" onclick="prepareArticleEditingCard(${l2_id})">
+                            <i class="fa fa-plus"></i> Add New Article
                         </button>
                     </div>
                 </div>
                 <div class="modal-body text-center">
-                    <button class="btn btn-ghost-light active mb-2">
+                    <button class="btn btn-ghost-light active mb-2" style="white-space: inherit;">
                         <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
                         Drag and Drop articles in the below table first column to reorder
                     </button>
@@ -843,7 +840,7 @@ function getArticles(l2_id, l2_name) {
                         <i class="fa fa-dot-circle-o"></i>
                         <span style="font-weight: bold;"> Save </span>
                     </button>
-                    <div class="container" style="text-align:left;">${html}</div>
+                    <div class="container" style="text-align:left; overflow-x:auto;">${html}</div>
                 </div>
                 <div class="modal-footer justify-content-center">
                     ${html_footer}
