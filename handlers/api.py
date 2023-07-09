@@ -424,10 +424,20 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     optional_argument_start_idx = 6
     optional_q_selected_exam_levels = list()
 
-    # CASE: Query to exclude previous year paper questions
+    '''
+    CASE:
+    1. Query to exclude previous year paper questions
+    2. Join Query and Where clause to exclude the "Current Affairs" L3 for while fetching the question signature for checking the question duplicacy into the particular L2
+    '''
+    q_join_l3_tagging_to_exclude_ca_l3, optional_q_args_l3_tagging_to_exclude_ca_l3 = '', ''
     if tag_id in current_affairs_tag_ids:
         q = "ELT.tag_name_1 != 'Previous Year Paper'"
         optional_q_selected_exam_levels.append(q)
+        q_join_l3_tagging_to_exclude_ca_l3 = '''
+            LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L4.parent_id
+            LEFT JOIN eg_l3_tags AS ELT ON ELT.ID = ELTNM.l3_tag_id
+            '''
+        optional_q_args_l3_tagging_to_exclude_ca_l3 = " AND ELT.tag_name_1 != 'Current Affairs'"
 
     # CASE: Selective Level 2 exams
     if question_from_selected_l2_ids:
@@ -485,10 +495,11 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
             SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            %s
             INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-            WHERE L4.%s = $%s AND EGQTM.que_topic_id = $%s AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5
+            WHERE L4.%s = $%s AND EGQTM.que_topic_id = $%s AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5 %s
         )
-        ''' % (column_name_for_que_signature, (len(optional_q_args) + optional_argument_start_idx), (len(optional_q_args) + optional_argument_start_idx + 1))
+        ''' % (q_join_l3_tagging_to_exclude_ca_l3, column_name_for_que_signature, (len(optional_q_args) + optional_argument_start_idx), (len(optional_q_args) + optional_argument_start_idx + 1), optional_q_args_l3_tagging_to_exclude_ca_l3)
     optional_q.append(q); optional_q_args.extend([target_level_id_to_fetch_the_used_que_signature, tag_id])
 
     # CASE: passage required for current selected tag
