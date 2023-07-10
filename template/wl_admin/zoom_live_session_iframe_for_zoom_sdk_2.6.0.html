@@ -22,6 +22,10 @@
             #chat-window {
                 width: 99vw !important;
             }
+            /* Start the service that hides the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
+            div.participants-section-container__participants-footer-bottom.window-content-bottom > button:nth-child(1) {
+                display: none !important;
+            }
         </style>
     </head>
 
