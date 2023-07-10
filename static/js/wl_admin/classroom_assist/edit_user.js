@@ -88,8 +88,8 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
     user_phone = user_phone == null ? '' : user_phone;
     let access_role_html = `
         <tr id="user_role">
-            <th>
-                <span style="margin-left:40%"> Role
+            <th class="text-center">
+                <span> Role
                     <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
                     <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
                     </a>
@@ -111,20 +111,20 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
         <form class="col-md-12">
             <table class="table table-bordered table-responsive-sm animated fadeIn user_detail">
                 <tr>
-                    <th><span style="margin-left:40%">Name</span></th>
+                    <th class="text-center"><span>Name</span></th>
                     <td><input class="form-control" type="text" value="${user_name}" readonly></td>
                 </tr>
                 <tr>
-                    <th><span style="margin-left:40%">Email</b></th>
+                    <th class="text-center"><span>Email</b></th>
                     <td><input class="form-control"  type="text" id="user_email" value="${user_email}" onkeyup='checkDataState(this)' required></td>
                 </tr>
                 <tr>
-                    <th><span style="margin-left:40%">Phone</b></th>
+                    <th class="text-center"><span>Phone</b></th>
                     <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" onkeyup='checkDataState(this)' required></td>
                 </tr>
                 ${(sub_admin_remaining_count > 0 || parseInt(access_level) !== 9) ? access_role_html : ''}
                 <tr>
-                    <th><span style="margin-left:40%">Password</th></td>
+                    <th class="text-center"><span>Password</th></td>
                     <td class="align-middle"><button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button></td>
                 </tr>
             </table>
