@@ -389,7 +389,7 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 100% !important; position: absolute; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                 </div>
             </div>
             <div class="form-group text-center">
@@ -936,7 +936,7 @@ function addNewFaqFieldHtmlAndinitializeTinyMCE(faq_data = null) {
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">FAQ Answer  <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                    <textarea class="form-control" id="faq_answer_${faq_slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${faq_data ? faq_data[1] : ''}</textarea>
+                    <textarea class="form-control" id="faq_answer_${faq_slide_id}" style="width: 100%; height: 100% !important; position: absolute; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${faq_data ? faq_data[1] : ''}</textarea>
                 </div>
             </div>
             <div class="form-group text-center">
