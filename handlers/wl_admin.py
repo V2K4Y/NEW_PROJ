@@ -569,11 +569,18 @@ class ClassroomAssistEditUser(BaseHandler):
                     '''
                 sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
                 q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                additional_users_data = await connection.fetchval(q, 'additional_users')
+                additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+                q = '''
                     SELECT COUNT(1)
                     FROM eg_%s_users
-                    WHERE access_level != 9 AND user_email != $1;
+                    WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
                     ''' % self.eg_hosttable_prefix
-                sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
+                sub_admin_count = await connection.fetchval(q, additional_users)
             user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
             response_ds = {
                 'user_details' : user_details
@@ -632,11 +639,18 @@ class ClassroomAssistEditUser(BaseHandler):
                             '''
                         sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
                         q = '''
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = $1;
+                            '''
+                        additional_users_data = await connection.fetchval(q, 'additional_users')
+                        additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+                        q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_users
-                            WHERE access_level != 9 AND user_email != $1;
+                            WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
                             ''' % self.eg_hosttable_prefix
-                        sub_admin_count = await connection.fetchval(q, 'admin2@testseries.com')
+                        sub_admin_count = await connection.fetchval(q, additional_users)
                         # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
                         if int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
                             access_level = details['access_level']
@@ -6622,7 +6636,28 @@ class HomePage(BaseHandler):
                     GROUP BY L0.ID;
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
-
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 and client_id = $2;
+                    '''
+                allowed_sub_admin_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
+                if allowed_sub_admin_count:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    additional_users_data = await connection.fetchval(q, 'additional_users')
+                    additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_users
+                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        ''' % self.eg_hosttable_prefix
+                    sub_admin_count = await connection.fetchval(q, additional_users)
+                    response_ds['sub_admin_count'] = int(allowed_sub_admin_count)
+                    response_ds['remaining_sub_admin_count'] = int(allowed_sub_admin_count) + 1 - sub_admin_count
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]

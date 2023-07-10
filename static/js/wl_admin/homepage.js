@@ -110,6 +110,12 @@ function updateHomepageElements(days) {
         } else {
             $('#total_pi').remove();                                                                                             // Remove total_pi card
         }
+        if (resp_data.sub_admin_count && resp_data.sub_admin_count > 0) {
+            $('#sub_admin_count .text-value').html(`${resp_data.remaining_sub_admin_count} / ${resp_data.sub_admin_count}`);     // Single-card
+            $('#sub_admin_count').fadeTo(400,1);                                                                                 // Show sub admin count card
+        } else {
+            $('#sub_admin_count').remove();                                                                                      // Remove sub admin count card
+        }
     });
 }
 
