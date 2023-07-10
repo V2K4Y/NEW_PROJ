@@ -138,3 +138,46 @@ export function importAllImages(require_context) {
     require_context.keys().forEach((item) => { images[item.replace('./', '')] = require_context(item); });
     return images;
 }
+
+export function fetchVideoData(video_player_url, callback, start_time = 0, video_id = null, course_id = null) {
+    // Function to fetch video data and send message to Swift.
+    // Extracting query parameter data from video url.
+    const api_response_data = JSON.parse(atob(new URLSearchParams(video_player_url.split('?')[1]).get('digest')));
+    // If multi_temp_links_ds is not available and video is of webm format then run the callback function which shows the alert modal and return.
+    if (api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
+        callback();
+        return;
+    }
+    let video_url = api_response_data.temp_link;
+    // If multi quality DS available, then will play the video in 2nd highest quality and also that means video has been converted into mp4.
+    // Here we are assigning the video url of that quality.
+    if ('multi_temp_links_ds' in api_response_data) {
+        // If multi-quality is available for videos then 2nd highest quality will be used
+        if (api_response_data.multi_temp_links_ds.length > 1) {
+            video_url = api_response_data.multi_temp_links_ds[api_response_data.multi_temp_links_ds.length - 2][1];
+        } else {
+            video_url = api_response_data.multi_temp_links_ds[0][1];
+        }
+    }
+    // Sending msg to Swift to play video.
+    let msg_wv;
+    if (video_id !== null && course_id !== null) {
+        // Message to be sent in case of Video Played from Video Courses.
+        msg_wv = {
+            'wv_action': 'open_video_player',
+            'wv_data': JSON.stringify({
+                "video_url": video_url,
+                "start_time": start_time,
+                "video_id": video_id,
+                "course_id": course_id
+            })
+        }
+    } else {
+        // Message to sent in case of Demo Video or Live Class Recording.
+        msg_wv = {
+            'wv_action': 'open_video_player',
+            'wv_data': JSON.stringify({ "video_url": video_url })
+        }
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
