@@ -139,13 +139,13 @@ export function importAllImages(require_context) {
     return images;
 }
 
-export function fetchVideoData(video_player_url, callback, start_time = 0, video_id = null, course_id = null) {
+export function fetchVideoData(video_player_url, error_callback, start_time = 0, video_id = null, course_id = null) {
     // Function to fetch video data and send message to Swift.
     // Extracting query parameter data from video url.
-    const api_response_data = JSON.parse(atob(new URLSearchParams(video_player_url.split('?')[1]).get('digest')));
+    const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(video_player_url).search).get('digest')));
     // If multi_temp_links_ds is not available and video is of webm format then run the callback function which shows the alert modal and return.
     if (api_response_data.multi_temp_links_ds === undefined && api_response_data.container_format === 'webm') {
-        callback();
+        error_callback();
         return;
     }
     let video_url = api_response_data.temp_link;
@@ -160,24 +160,14 @@ export function fetchVideoData(video_player_url, callback, start_time = 0, video
         }
     }
     // Sending msg to Swift to play video.
-    let msg_wv;
-    if (video_id !== null && course_id !== null) {
-        // Message to be sent in case of Video Played from Video Courses.
-        msg_wv = {
-            'wv_action': 'open_video_player',
-            'wv_data': JSON.stringify({
-                "video_url": video_url,
-                "start_time": start_time,
-                "video_id": video_id,
-                "course_id": course_id
-            })
-        }
-    } else {
-        // Message to sent in case of Demo Video or Live Class Recording.
-        msg_wv = {
-            'wv_action': 'open_video_player',
-            'wv_data': JSON.stringify({ "video_url": video_url })
-        }
+    let msg_wv = {
+        'wv_action': 'open_video_player',
+        'wv_data': JSON.stringify({
+            "video_url": video_url,
+            "start_time": start_time,
+            "video_id": video_id,
+            "course_id": course_id
+        })
     }
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
