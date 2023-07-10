@@ -36,8 +36,6 @@ function zoomJoinMeet() {
         success: (success) => {
             // Start the service that hides the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session.
             egServiceRemoveMeetingInfoContainer();
-            // Start the service that hides the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session.
-            egServiceRemoveMeetingInviteButton();
             // Start the service that hides the meeting info container after screen sharing has been stopped. Its done for the same reason as the previous one.
             egServiceHideContainerAfterStopScreenShare();
             // Start service that enables auto-joining host's audio.
@@ -248,18 +246,6 @@ function egServiceHideContainerAfterStopScreenShare() {
     } else {
         // If the stop screen sharing element is not found try again after 150 ms.
         setTimeout(egServiceHideContainerAfterStopScreenShare, 150);
-    }
-}
-
-function egServiceRemoveMeetingInviteButton() {
-    let element = $("div.participants-section-container__participants-footer-bottom.window-content-bottom > button:nth-child(1)");
-    if (element.length === 0) {
-        // If the invite button is not found try agin after 150 ms
-        setTimeout(egServiceRemoveMeetingInviteButton, 150);
-    } else if (element.length === 1) {
-        element.hide();
-    } else {
-        alert("Invalid DOM configuration");
     }
 }
 
