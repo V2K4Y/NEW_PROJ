@@ -1109,7 +1109,6 @@ text-decoration: none !important;
 h3.tst_banner_text {
   font-family: Roboto Slab;
   font-size: 45px;
-  text-transform: uppercase;
   letter-spacing: 3px;
   font-weight: 700
 }
