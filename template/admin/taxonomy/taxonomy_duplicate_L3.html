@@ -82,6 +82,7 @@
         if (!formIsValid() || !confirm('Confirm Submisison ?')) {
             return;
         }
+        $('#btn_2').attr('disabled', true);
         var url = "/admin/taxonomy_duplicate?level=3";
         var data = {'source_l3_id': source_l3_id, 'destination_l2_id': $('#L2 option:selected').val()};
         $.ajax({
