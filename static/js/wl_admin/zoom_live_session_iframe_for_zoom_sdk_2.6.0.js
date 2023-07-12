@@ -34,10 +34,6 @@ function zoomJoinMeet() {
         userEmail: "",
         passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
-            // Start the service that hides the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session.
-            egServiceRemoveMeetingInfoContainer();
-            // Start the service that hides the meeting info container after screen sharing has been stopped. Its done for the same reason as the previous one.
-            egServiceHideContainerAfterStopScreenShare();
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
@@ -224,29 +220,6 @@ function egParticipantMeetingAutoRenewService() {
         sendMeetingErrorToParentByPostMessage();
         alert("A network error occurred. Please check your internet connection.");
     });
-}
-
-function egServiceRemoveMeetingInfoContainer() {
-    let element = $(".meeting-info-container--left-side");
-    if (element.length === 0) {
-        // If the meeting info element is not found try agin after 150 ms.
-        setTimeout(egServiceRemoveMeetingInfoContainer, 150);
-    } else if (element.length === 1) {
-        element.hide();
-    } else {
-        alert("Invalid DOM configuration");
-    }
-}
-
-function egServiceHideContainerAfterStopScreenShare() {
-    if ($("span.sharer-button--stop").length === 1) {
-        $("span.sharer-button--stop")[0].addEventListener("click", () => {
-            egServiceRemoveMeetingInfoContainer();
-        });
-    } else {
-        // If the stop screen sharing element is not found try again after 150 ms.
-        setTimeout(egServiceHideContainerAfterStopScreenShare, 150);
-    }
 }
 
 function sendMeetingErrorToParentByPostMessage() {

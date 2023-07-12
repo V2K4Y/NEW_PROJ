@@ -9,7 +9,11 @@
         <style>
             button[aria-label="Record"],
             div[aria-label="This meeting is being recorded"],
-            .footer-button-pause-stop-recording {
+            .footer-button-pause-stop-recording,
+            /* This CSS used to hide the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
+            .meeting-info-container--left-side,
+            /* This CSS used to Hide the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
+            div.participants-section-container__participants-footer-bottom.window-content-bottom > button:nth-child(1){
                 display: none !important;
             }
 
@@ -24,11 +28,6 @@
 
             #chat-window {
                 width: 99vw !important;
-            }
-
-            /* This CSS used to Hide the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
-            div.participants-section-container__participants-footer-bottom.window-content-bottom > button:nth-child(1) {
-                display: none !important;
             }
         </style>
     </head>
