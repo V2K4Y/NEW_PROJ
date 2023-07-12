@@ -4920,6 +4920,16 @@ class PackageDetailsAjax(BaseHandler):
                         WHERE ID = $1;
                         '''
                     db_result_book_details = await connection.fetchrow(q, book_id)
+
+                    book_shipping_details = ""
+                    xda = self.request.headers.get('X-Device-Accept', None)
+                    if xda and xda.lower() == 'android':
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_%s_usermeta
+                            WHERE user_id = $1 AND meta_key = $2;
+                            ''' % self.eg_hosttable_prefix
+                        book_shipping_details = await connection.fetchval(q, self.current_user, 'shipping_details')
                 if vdco_id:
                     # Get video course details
                     q = '''
@@ -5099,6 +5109,8 @@ class PackageDetailsAjax(BaseHandler):
                 final_package_name_parts.append("Mock Interview Pack")
             if book_id:
                 book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['curr_price']), db_result_book_details['all_img_links'], float(db_result_book_details['orig_price'])]
+                if book_shipping_details:
+                    book_details.append(book_shipping_details)
                 response_ds['book_details'] = book_details
                 final_package_name_parts.append(db_result_book_details['book_title'] + " Book")
             if vdco_id:
@@ -5649,6 +5661,43 @@ class PaymentHandler(BaseHandler):
             if extra_order_data is None:
                 return self.write_api_response("", False, "Shipping details passed but required package id not passed")
             extra_order_data["shipping_info"] = shipping_details
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_%s_usermeta
+                    WHERE meta_key = $1 AND user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                shipping_details = await connection.fetchval(q, 'shipping_details', self.current_user)
+                same_address = False
+                shipping_address = ''
+                if shipping_details:
+                    shipping_details_json = escape.json_decode(shipping_details)
+                    for detail in shipping_details_json:
+                        if detail['pincode'] == extra_order_data["shipping_info"]['pincode'] and detail['address'] == extra_order_data["shipping_info"]['address']:
+                            same_address = True
+                            break
+                    if not same_address:
+                        shipping_details_json.insert(0, extra_order_data["shipping_info"])
+                        shipping_address = shipping_details_json
+                else:
+                    shipping_address = [extra_order_data["shipping_info"]]
+                
+                if not same_address and shipping_address:
+                    async with connection.transaction():
+                        if shipping_details:
+                            q = '''
+                                UPDATE eg_%s_usermeta
+                                SET meta_value = $1
+                                WHERE user_id = $2 AND meta_key = $3;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, escape.json_encode(shipping_address), self.current_user, 'shipping_details')
+                        else:
+                            q = '''
+                                INSERT INTO eg_%s_usermeta(user_id, meta_key, meta_value)
+                                VALUES ($1, $2, $3)
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, self.current_user, 'shipping_details', escape.json_encode(shipping_address))
 
         # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
