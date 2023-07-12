@@ -11341,13 +11341,13 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_move_data_from_temp_to_live_video_folder_access_token, x2.dropbox_recorded_video_path, x2.scheduler_user_id, x3.video_course_linked_with_live_class_schedule
+                    SELECT x1.meta_value AS dropbox_move_data_from_temp_to_live_video_folder_access_token, x2.dropbox_recorded_video_path, x2.scheduler_user_id, x2.dropbox_video_thumbnail_path, x2.multi_quality_data, x3.video_course_linked_with_live_class_schedule
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path, SLC.scheduler_user_id
+                        SELECT SLC.dropbox_recorded_video_path, SLC.scheduler_user_id, SLC.dropbox_video_thumbnail_path, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -11366,16 +11366,34 @@ class LiveClasses(BaseHandler):
                 if db_result_dropbox_data['dropbox_recorded_video_path'] is None:
                     return self.write_api_response("", False, "Video not recorded for this class")
 
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_recorded_video_path'])
+                if db_result_dropbox_data['dropbox_video_thumbnail_path']:
+                    dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_video_thumbnail_path'])
+                if db_result_dropbox_data['multi_quality_data']:
+                    # Delete multiple quality videos from dropbox as well if available
+                    multi_quality_data = escape.json_decode(db_result_dropbox_data["multi_quality_data"])
+                    for video_data in multi_quality_data:
+                        dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
+                
+                # Delete video files and thumbnails from dropbox
                 async with aiohttp.ClientSession() as session:
-                    url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                    url = "https://api.dropboxapi.com/2/files/delete_batch"
                     req_headers = {
                         'Authorization': 'Bearer %s' % db_result_dropbox_data['dropbox_move_data_from_temp_to_live_video_folder_access_token']
                     }
                     data = {
-                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_recorded_video_path']
+                        "entries": [
+                            {
+                                "path": file_path
+                            }
+                            for file_path in dropbox_files_to_delete
+                        ]
                     }
                     resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                    if "error" in resp_json:
+                        raise Exception("Unknown delete error")
 
                 if resp.status == 200:
                     async with self.settings['pool'].acquire() as connection:
@@ -11384,7 +11402,10 @@ class LiveClasses(BaseHandler):
                             SET
                                 dropbox_recorded_video_path = NULL,
                                 dropbox_recorded_video_id = NULL,
-                                recording_enabled = NULL
+                                multi_quality_data = NULL,
+                                dropbox_video_thumbnail_path = NULL,
+                                dropbox_video_thumbnail_file_id = NULL, 
+                                dropbox_video_thumbnail_preview_url = NULL
                             WHERE ID = $1;
                             '''
                         if await connection.execute(q, live_class_schedule_id):
