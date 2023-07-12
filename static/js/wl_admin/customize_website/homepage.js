@@ -16,6 +16,9 @@ function init() {
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
+    $('[data-toggle="tooltip"]').tooltip({
+        html : true
+    });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#masthead_tagline_div').remove();
     }
@@ -165,6 +168,7 @@ function resetBannerDetails() {
         $(`#${card_id}`).html(html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
+        $('#bottom_banner').html((json_data['title'].length > 0) ? json_data['title'] : "Bottom Banner");
     });
 }
 
@@ -179,6 +183,7 @@ function sendBannerDetails() {
         contentType: false,
         cache: false,
         success: function () {
+            $('#bottom_banner').html(($('#banner_title').val().length > 0) ? $('#banner_title').val() : "Bottom Banner")
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
