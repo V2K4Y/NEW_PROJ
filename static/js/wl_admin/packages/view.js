@@ -32,7 +32,7 @@ function packageSearch(page_id){
 
 function getPackagesData(page_id = 1, text=null) {
     var url = `/api/v1/wl_admin/ajax_packages?action=view&page=${page_id}`;
-    if (text){
+    if (text && text !== 'null'){
         url +=`&search_pack_name=${text}`;
     }
     if (XHR) {
@@ -55,6 +55,7 @@ function getPackagesData(page_id = 1, text=null) {
         }
         updatePaginationFooter(page_id, json_data['total_no_of_packages'], text);
         $('#search_card').fadeIn(500);
+        window.scrollTo(0, 0);
     });
 }
 
