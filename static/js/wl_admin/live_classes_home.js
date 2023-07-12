@@ -253,8 +253,8 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
             current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type_" + live_class_schedule_sub_form_index + "']:checked").val();
 
         }
-        if ($('#card_live_classes form').find("select[name='subject_id']").val()) {
-            current_live_classes_form_data['subject_id'] = $('#card_live_classes form').find("select[name='subject_id']").val();
+        if ($(live_class_schedule_sub_form).find("select[name='subject_id']").val()) {
+            current_live_classes_form_data['subject_id'] = $(live_class_schedule_sub_form).find("select[name='subject_id']").val();
         }
 
         if ($(live_class_schedule_sub_form).find("input[name='live_stream_url']").val()) {
@@ -1828,7 +1828,8 @@ function appendLiveClassScheduleHTML() {
         form_node.find(':submit').click();
         return;
     }
-    
+    let subject_node = $('select[name=subject_id]')[0];
+    let subject_avail_in_course = subject_node && subject_node.children.length > 0;
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_cards_count} p-3">
             <div class="row form-group justify-content-center">
@@ -1837,10 +1838,12 @@ function appendLiveClassScheduleHTML() {
                     <input class="form-control" type="text" name="lecture_name" required>
                 </div>
             </div>
-            <div class="row form-group justify-content-center" style="display: none;">
+            <div class="row form-group justify-content-center" style="${subject_avail_in_course ? '': 'display: none;'}">
                 <label class="col-md-3 col-form-label">Subject <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <select class="form-control" name="subject_id"></select>
+                    <select class="form-control" name="subject_id" ${subject_avail_in_course ? 'required' : ''}>
+                    ${subject_avail_in_course ? $('select[name=subject_id]').html() : ''}
+                    </select>
                 </div>
             </div>
             <div class="row form-group justify-content-center" id="live_stream_url" style="display: none;">
