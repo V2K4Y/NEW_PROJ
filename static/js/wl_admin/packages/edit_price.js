@@ -32,7 +32,7 @@ function packageSearch(page_id){
 
 function getPackagesData(page_id = 1, text=null) {
     var url = `/api/v1/wl_admin/ajax_packages?action=view&page=${page_id}`;
-    if (text){
+    if (text && text !== 'null') {
         url +=`&search_pack_name=${text}`;
     }
     if (XHR) {
@@ -57,12 +57,13 @@ function getPackagesData(page_id = 1, text=null) {
                 $("input[name='pack_orig_price'], input[name='pack_curr_price']").attr('min', 1);
             }
         }
-        updatePaginationFooter(page_id, json_data['total_no_of_packages']);
+        updatePaginationFooter(page_id, json_data['total_no_of_packages'], text);
         $('#search_card').fadeIn(500);
+        window.scrollTo(0, 0);
     });
 }
 
-function updatePaginationFooter(page_id, data_count) {
+function updatePaginationFooter(page_id, data_count, text) {
     if(data_count == 0) {
         var html = `
             <div class="text-center" style="width:100%;">
@@ -87,7 +88,7 @@ function updatePaginationFooter(page_id, data_count) {
             html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
         } else {
             html_footer += `
-                <li onclick="getPackagesData(${data});" class="page-item ${page_id == data ? 'active' : ''}">
+                <li onclick="getPackagesData(${data},'${text}');" class="page-item ${page_id == data ? 'active' : ''}">
                     <a class="page-link">${data}</a>
                 </li>`;
         }
