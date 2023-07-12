@@ -897,9 +897,6 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(url)
 
         elif action == 'get_video_course_details_for_multi_course_dashboard_ui':
-            if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
-
             course_ids = escape.json_decode(self.get_body_argument('course_ids'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
