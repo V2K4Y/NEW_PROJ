@@ -602,7 +602,7 @@ function updateLiveClassRecodedDataInModal(page_id) {
                     3: duration
                     4: video_thumbnail_preview_url
                 `
-                let html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', true)"></i>`;
+                let html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', true, false)"></i>`;
                 html += `
                     <tr>
                         <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
@@ -1254,7 +1254,7 @@ function showVideosInFolder(folder_id) {
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', false, true)" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -1437,7 +1437,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;"  onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', false, true)" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -2382,8 +2382,17 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
     return false;
 }
 
-function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedule_id, encoded_video_name, is_video_id_live_class_schedule_id = false) {
+function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedule_id, encoded_video_name, is_video_id_live_class_schedule_id = false, is_video_open_from_exist_video_course = false) {
     // Start load animation
+    if (!is_video_open_from_exist_video_course) {
+        $('#video_player_modal .close').on('click', function() {
+            triggerVideoPlayerModalClose(false);
+        });
+    } else {
+        $('#video_player_modal .close').on('click', function() {
+            triggerVideoPlayerModalClose(true);
+        });
+    }
     toggleLoadAnimation(html_play_button_node, "on");
 
     // Make API call and get data
@@ -2553,8 +2562,4 @@ $('#modal_video_analytics').on('show.bs.modal', function () {
     $('body').addClass('fix-scroll');
 }).on('hide.bs.modal', function () {
     $('body').removeClass('fix-scroll')
-});
-
-$("#video_player_modal").on("hidden.bs.modal", function () {
-    $("#video_player_modal button.close").trigger("click");
 });
