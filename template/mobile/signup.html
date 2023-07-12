@@ -268,8 +268,11 @@
 												<option value="" disabled selected>District name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_thegenius || client_configurations.enabled_skillio">
-											<input class="form-control" type="text" pattern="[0-9]{6}" ng-model="$parent.pincode" placeholder="Enter Pincode" required />
+										<div class="form-group has-error" ng-if="client_configurations.enabled_tarkashonline">
+											<input type="text" class="form-control" name="coaching_name" ng-model="$parent.coaching_name" placeholder="School / Coaching Name"/>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_thegenius || client_configurations.enabled_skillio || client_configurations.enabled_tarkashonline">
+											<input class="form-control" type="text" pattern="[0-9]{6}" ng-model="$parent.pincode" placeholder="Pincode*" required />
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
 											<select class="form-control" ng-model="$parent.class_name" required>
