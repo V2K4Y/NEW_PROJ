@@ -38,6 +38,14 @@
     .boxed {
         border: 1px solid rgb(123, 123, 123) ;
     }
+    sup.red {
+        color: red;
+    }
+    sup.optional {
+        font-style: italic;
+        font-size: x-small;
+        color: #acb4bc;
+    }
 </style>
 {% end %}
 
@@ -52,7 +60,7 @@
             <form class="form-horizontal">
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
+                        <label class="col-md-3 col-form-label" for="offer_name">Offer Name <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" type="text" id="offer_name" name="offer_name" required>
                             <span class="small text-muted">This name will be helpful for your internal tracking</span>
@@ -60,7 +68,7 @@
                     </div>
                     <!-- Offer Type -->
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label" for="offer_type">Offer Type</label>
+                        <label class="col-md-3 col-form-label" for="offer_type">Offer Type <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <select class="form-control" id="offer_type" name="offer_type" onchange="offerTypeChange()" required>
                                 <option value="1">Branding Offers</option>
@@ -70,7 +78,7 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center offer_based" style="display: none;">
-                        <label class="col-md-3 col-form-label" for="offer_name">Offer Based On</label>
+                        <label class="col-md-3 col-form-label" for="offer_name">Offer Based On <sup class="red">*</sup></label>
                         <div class="col-md-2">
                             <label for="offer_based_on_ts">Test Series</label>&nbsp;
                             <input type="checkbox" id="offer_based_on_ts" name="offer_based_on_ts" onchange="offerBasedOn()" style="vertical-align: middle;" checked>
@@ -86,7 +94,7 @@
                     </div>
                     <!-- Offer Type 1: Image on-click URL -->
                     <div class="form-group row justify-content-center offer_type_1">
-                        <label class="col-md-3 col-form-label" for="target_url">Image On-Click Open URL</label>
+                        <label class="col-md-3 col-form-label" for="target_url">Image On-Click Open URL <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
                             <input class="form-control" type="url" id="target_url" name="target_url">
                             <span class="small text-muted">User will be redirected to this page after clicking on the offer image</span>
@@ -95,7 +103,7 @@
                     <div class="box_ts boxed" id="box_ts" style="display: none; margin-top: 20px; margin-bottom: 20px;">
                         <!-- Offer Type 2: Package Category -->
                         <div class="form-group row justify-content-center offer_type_2 offer_type_2_head" style="display: none; margin-top: 20px;">
-                            <label class="col-md-3 col-form-label" for="package_category">Select Package Category</label>
+                            <label class="col-md-3 col-form-label" for="package_category">Select Package Category <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="package_category" name="package_category" onchange="getPackBundlesUsingPackType(this.value)">
                                 </select>
@@ -104,7 +112,7 @@
                         </div>
                         <!-- Offer Type 2: Package Bundle / Sub-Category -->
                         <div class="form-group row justify-content-center offer_type_2" style="display: none;">
-                            <label class="col-md-3 col-form-label" for="package_bundles">Select Package Sub-Category</label>
+                            <label class="col-md-3 col-form-label" for="package_bundles">Select Package Sub-Category <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="package_bundles" name="package_bundles" onchange="getPacksUsingBundleId(this.value)">
                                 </select>
@@ -113,7 +121,7 @@
                         </div>
                         <!-- Offer Type 2: Packages -->
                         <div class="form-group row justify-content-center offer_type_2" style="display: none;" id="ts_package_selected">
-                            <label class="col-md-3 col-form-label" for="select_offers">Select Test Series Package</label>
+                            <label class="col-md-3 col-form-label" for="select_offers">Select Test Series Package <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" name="packages" id="packages" onchange="packageSelectionOnchange()">
                                 </select>
@@ -123,7 +131,7 @@
                     <div class="box_book boxed" id="box_book" style="display: none; margin-top: 20px; margin-bottom: 20px;">
                         <!-- Offer Type 2: Book Package L3 ID -->
                         <div class="form-group row justify-content-center offer_type_2_book" style="display: none; margin-top: 20px;" id="offer_type_2_book">
-                            <label class="col-md-3 col-form-label" for="l3_book_packages">Select Exam For Book Package</label>
+                            <label class="col-md-3 col-form-label" for="l3_book_packages">Select Exam For Book Package <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="l3_book_packages" name="l3_book_packages" onchange="getBookPackages(this.value)">
                                 </select>
@@ -132,7 +140,7 @@
                         </div>
                         <!-- Offer Type 2: Book Package list-->
                         <div class="form-group row justify-content-center offer_type_2_book " style="display: none;" id="offer_type_2_book_package">
-                            <label class="col-md-3 col-form-label" for="book_packages">Select Book Package</label>
+                            <label class="col-md-3 col-form-label" for="book_packages">Select Book Package <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="book_packages" name="book_packages" onchange="getSelectedBookPackages(this.value)">
                                 </select>
@@ -143,7 +151,7 @@
                     <div class="box_mi boxed" id="box_mi" style="display: none;  margin-top: 20px; margin-bottom: 20px;">
                         <!-- Offer Type 2: MI Package L3 ID -->
                         <div class="form-group row justify-content-center offer_type_2_mi" style="display: none; margin-top: 20px;" id="offer_type_2_mi">
-                            <label class="col-md-3 col-form-label" for="l3_mi_packages">Select Exam For Mock Interview Package</label>
+                            <label class="col-md-3 col-form-label" for="l3_mi_packages">Select Exam For Mock Interview Package <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="l3_mi_packages" name="l3_mi_packages" onchange="getMiPackages(this.value)">
                                 </select>
@@ -152,7 +160,7 @@
                         </div>
                         <!-- Offer Type 2: MI Package list-->
                         <div class="form-group row justify-content-center offer_type_2_mi" style="display: none;" id="offer_type_2_mi_package">
-                            <label class="col-md-3 col-form-label" for="mi_packages">Select Mock Interview Package</label>
+                            <label class="col-md-3 col-form-label" for="mi_packages">Select Mock Interview Package <sup class="red">*</sup></label>
                             <div class="col-md-6">
                                 <select class="form-control" id="mi_packages" name="mi_packages" onchange="getSelectedMiPackages(this.value)">
                                 </select>
@@ -170,7 +178,7 @@
                     </div>
                     <!-- Offer Type 2: Package Name -->
                     <div class="form-group row justify-content-center" style="display: none;">
-                        <label class="col-md-3 col-form-label" for="package_name">Package Name</label>
+                        <label class="col-md-3 col-form-label" for="package_name">Package Name <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <input type="text" class="form-control" id="package_name" name="package_name" onkeyup="renderCanvas()">
                             <span class="small text-muted">You can edit the package name</span>
@@ -178,14 +186,14 @@
                     </div>
                     <!-- Offer Restriction Only For Mobile -->
                     <div class="form-group row justify-content-center" id="android_only_offer" hidden>
-                        <label class="col-md-3 col-form-label" for="android_only">Android Only</label>
+                        <label class="col-md-3 col-form-label" for="android_only">Android Only <sup class="optional">optional</sup></label>
                         <div class="col-md-6" style="display: flex; margin: auto 0;">
                             <input type="checkbox" id="android_only" name="android_only" onchange="offerRestrictionCange()">
                         </div>
                     </div>
                     <!-- Offer Image (this is independant of offer type) -->
                     <div class="form-group row justify-content-center mb-0" id="offer_image_upload" style="display: none;">
-                        <label class="col-md-3 col-form-label">Upload Offer Image</label>
+                        <label class="col-md-3 col-form-label">Upload Offer Image <sup class="red">*</sup></label>
                         <div class="col-md-6">
                             <div class="form-group" id="desktop_image">
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
