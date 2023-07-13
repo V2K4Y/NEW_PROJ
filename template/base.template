@@ -551,11 +551,11 @@
                         {% end %}
                        
                         <div class="col-xs-12 col-sm-3 col-md-2" id="footer_business_container" style="display:none;">          
-                            <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
+                            <p class="footer_heading" id="footer_article_heading_business" style="display:none;">BUSINESS</p>
                             <ul class="sub_menu" id="advertise" style="display:none;">
                                 <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
                             </ul>
-                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px; ">Change Language</p>
+                            <p class="footer_heading_language lang" key="changelanguage">Change Language</p>
                             <ul class="sub_menu">
                                 <li style="width: 159px; background: #FFFF; border-radius: 4px;">
                                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;">
@@ -885,7 +885,8 @@
                     }
                     if (api_response_data['url_advertise_with_us']) {
                         $('#advertise a').attr('href', api_response_data['url_advertise_with_us']);
-                        $('#advertise').show();
+                        $('#advertise, #footer_article_heading_business').show();
+                        $('.footer_heading_language').css({"padding-top": "10px", "margin-bottom": "17px", "font-weight": "500"});
                     }
                 }
                 if (window.location.host === 'testseries.javatpoint.com') {
