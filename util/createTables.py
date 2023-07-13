@@ -680,8 +680,6 @@ Currently defined meta_keys
     • District                       - District name(mandatory for client: 550)
     • referral_code                  - Referral code of the current user
     • referrer_code                  - Referral code of the user who referred
-    • shipping_details               - It holds the user's shipping address history who purchase book
-
 '''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
