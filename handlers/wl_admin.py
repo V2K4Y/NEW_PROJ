@@ -12610,7 +12610,7 @@ class VideoCoursePackages(BaseHandler):
                 exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
             # Get video name args
             video_name = self.get_body_argument('video_name', None)
-
+            
             # Start preparing the optional query args structure
             optional_argument_start_idx = 4
             optional_q, optional_q_args = [], []
@@ -12632,10 +12632,12 @@ class VideoCoursePackages(BaseHandler):
                 q = '''
                     SELECT RCV.ID, RCV.video_name, RCV.dropbox_video_thumbnail_preview_url, RCV.duration::FLOAT, RCV.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses_dropbox_videos AS RCV
-                    LEFT JOIN eg_exams AS L2 ON L2.ID = RCV.l2_id
+                    INNER JOIN eg_video_course_and_video_mapping AS VCVM ON VCVM.video_id = RCV.ID
+                    INNER JOIN eg_video_courses AS EGVC ON EGVC.ID = VCVM.course_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = EGVC.l2_id
                     LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE origin_wl_id = $1 %s
+                    WHERE RCV.origin_wl_id = $1 %s
                     ORDER BY date_created DESC
                     LIMIT $2 OFFSET $3;
                     ''' % mod_optional_q
