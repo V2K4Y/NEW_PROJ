@@ -4598,6 +4598,12 @@ Stores the qdata, answer, test_insight, test_score_data
     • last_l3_updated_date  : Store the date when L3 is updated
     • supported_lang        : Store the language of the test.
     • chapter_serial        : Store the serial of chapters selected while generating book.
+    • test_sections         : Store the selected optional section of chapters for print stored section in book.
+                                Data stored in this field as a list format
+                                [
+                                    <section_test_id>,
+                                    <section_test_id>,...
+                                ]
 '''
 eg_book_data = '''
 CREATE TABLE eg_book_data(
@@ -4610,6 +4616,7 @@ CREATE TABLE eg_book_data(
     last_l3_updated_date TIMESTAMP WITH TIME ZONE,
     supported_lang INTEGER NOT NULL,
     chapter_serial INTEGER NOT NULL,
+    test_sections JSON,
     UNIQUE (book_id, test_id),
     PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),

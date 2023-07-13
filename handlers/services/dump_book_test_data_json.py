@@ -3,9 +3,10 @@ from tornado.web import escape
 from random import uniform, randint
 
 
-async def dumpTestJsonData(connection, test_ids):
+async def dumpTestJsonData(connection, test_id_section_map):
     # Function is used to create the dump of test json data
     test_json_data = dict()
+    test_ids = test_id_section_map.keys()
     q = '''
         SELECT ID, qdata, answer, sect_data, sol_passage
         FROM eg_tests
@@ -78,7 +79,16 @@ async def dumpTestJsonData(connection, test_ids):
     for test in db_result_test_data:
         test_id = test['id']
         test_json_data[test_id] = dict()
-        test_json_data[test_id]['qdata'] = escape.json_decode(test['qdata'])
+        qdata = escape.json_decode(test['qdata'])
+        test_sections = escape.json_decode(test_id_section_map[test_id]) if test_id_section_map[test_id] else None
+        if test_sections is not None:
+            '''
+            Here we use range(len(qdata['sec_details']) - 1, -1, -1) because need to delete some section ids inside qdata that's why we reverse the list and pop the data 
+            '''
+            for idx in range(len(qdata['sec_details']) - 1, -1, -1):
+                if qdata['sec_details'][idx]['sec_id'] not in test_sections:
+                    del qdata['sec_details'][idx]
+        test_json_data[test_id]['qdata'] = qdata
         if test_id in prev_year_l5_sec_q_id_and_l2_name_map:
             max_prev_year_l2_name_year_list = 3     # Max number of previous year data to be displayed.
             for sec_id in prev_year_l5_sec_q_id_and_l2_name_map[test_id]:
