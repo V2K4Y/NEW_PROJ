@@ -29,8 +29,8 @@
             <div class="card callout callout-info mt-0" id="s-card">
                 <small class="text-muted">Search By Package Name</small>
                 <div class="input-group" id = "search">
-                    <input class="form-control" type="text" id ="search_pack_name" onkeyup="packageSearch(this.value)">
-                    <span class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px; cursor: auto;"><i class="fa fa-search"></i></span>
+                    <input class="form-control" type="text" id ="search_pack_name" onkeypress="packageSearchOnEnter(this, event)">
+                    <span class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px; cursor: auto;" onclick="packageSearch()"><i class="fa fa-search"></i></span>
                 </div>
             </div>
         </div>
