@@ -23,11 +23,15 @@ function init() {
     }
 }
 
-function packageSearch(page_id){
-    let text = $('#search_pack_name').val();
-    if (text.length>=3 || text.length==0){
-        getPackagesData(page_id=1, text);
+function packageSearchOnEnter(obj, event) {
+    if (event.key === 'Enter') {
+        getPackagesData(1, obj.value);
     }
+}
+
+function packageSearch(){
+    let text = $('#search_pack_name').val();
+    getPackagesData(1, text);
 }
 
 function getPackagesData(page_id = 1, text=null) {
