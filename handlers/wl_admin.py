@@ -11706,6 +11706,15 @@ class LiveClasses(BaseHandler):
                 if live_class_video_used_in_video_course:
                     return self.write_api_response("", False, "This course cannot be deleted since its live class recorded videos are used in a video course.")
 
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Dropbox delete configuration not set")
+
                 async with connection.transaction():
                     # Deleting reference of live class course if exist in payment temp session table.
                     q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
@@ -11728,12 +11737,51 @@ class LiveClasses(BaseHandler):
                     await connection.fetch(q, course_id)
 
                     # Remove classes scheduled in a course.
-                    q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
-                    await connection.fetch(q, course_id)
+                    q = '''
+                        DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1
+                        RETURNING dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
+                        '''
+                    db_result_array_dropbox_video_id_files_info = await connection.fetch(q, course_id)
 
                     # Finally delete the course entry from main table
                     q = "DELETE FROM eg_live_class_courses WHERE ID = $1 AND  origin_wl_id = $2;"
                     await connection.execute(q, course_id, self.eg_hosttable_prefix)
+
+                    if len(db_result_array_dropbox_video_id_files_info):
+                        '''
+                        Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
+                        DB as the app responsible for deleting the file is folder independant.
+                        '''
+                        dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                        for db_row in db_result_array_dropbox_video_id_files_info:
+                            if db_row['dropbox_recorded_video_path'] is not None:
+                                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_recorded_video_path'])
+                            if db_row['dropbox_video_thumbnail_path'] is not None:
+                                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
+                            if db_row['multi_quality_data'] is not None:
+                                # Delete multiple quality videos from dropbox as well if available
+                                multi_quality_data = escape.json_decode(db_row["multi_quality_data"])
+                                for video_data in multi_quality_data:
+                                    dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
+
+                        # Delete video files and thumbnails from dropbox
+                        async with aiohttp.ClientSession() as session:
+                            url = "https://api.dropboxapi.com/2/files/delete_batch"
+                            req_headers = {
+                                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                            }
+                            data = {
+                                "entries": [
+                                    {
+                                        "path": file_path
+                                    }
+                                    for file_path in dropbox_files_to_delete
+                                ]
+                            }
+                            resp = await session.post(url, json=data, headers=req_headers)
+                            resp_json = await resp.json()
+                            if "error" in resp_json:
+                                raise Exception("Unknown delete error")
             return self.write_api_response(1)
 
         elif action == 'finalize_temp_uploaded_demo_video':
