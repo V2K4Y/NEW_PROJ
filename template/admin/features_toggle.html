@@ -171,7 +171,6 @@ function getWCtable(page_id=1, text=null) {
                 <!--<th>Allow Test Report PDF Download</th>-->
                 <th>Enable Bulk Signup</th>
                 <th>Enable Sub Admin Access</th>
-                <th>Allow App Theme Customistaion</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -234,7 +233,6 @@ function getWCtable(page_id=1, text=null) {
                                 <button onclick="updateAllowSubAdminAccess(this, ${dt[10]['ft_allow_sub_admin_access']});" style="margin:2px;">Update</button>
                             </div>
                         </td>
-                        <td><input type="checkbox" name="ft_allow_app_theme_customisation" onclick="submitAppThemeCustomization(this);" ${'ft_allow_app_theme_customisation' in dt[10] ? 'checked':''}></td>
                     </tr>`;
             });
             html = `
@@ -339,38 +337,11 @@ function submitAllowInternationalCurrency(checkbox_object) {
     }
 }
 
-function askForAmount() {
-    amount_charged = prompt("Please enter the amount (Exclusive of GST).");
-    if (amount_charged == null) {
-        return false;
-    }
-    if (!(amount_charged && amount_charged.trim()) || parseInt(amount_charged) < 0 || !/^(?=.+)(?:[1-9]\d*|0)?(?:\.\d+)?$/.test((amount_charged))) {
-        alert("Please enter a valid number for chargeable amount.");
-        askForAmount();
-    }
-    return amount_charged;
-}
-
-function submitAppThemeCustomization(obj) {
-    if ($(obj).prop("checked") === true) {
-        let amount = askForAmount();
-        if (!amount) {
-            $(obj)[0].checked = false;
-            return;
-        }
-        obj.value = amount;
-        submitForm(obj, true, true);
-    } else {
-        submitForm(obj, true, true);
-    }
-}
-
 function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='Confirm ?') {
     let feature = $(obj).attr('name');
     if (feature === 'ft_duplicate_video_course') {
         confirm_msg = "It takes 24 hours to duplicate the videos on the client's portal.";
     }
-
     if(confirm(confirm_msg)) {
         let wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         data = {'wc_id': wc_id, 'feature': feature};
@@ -394,7 +365,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
             }
         }
         if (new_feature) {
-            if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access' || feature === 'ft_allow_app_theme_customisation') {
+            if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access') {
                 data.feature_value = `${obj.value}`;
             }
             if ($(obj).prop('checked')) {

@@ -32,11 +32,6 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             $('#li_daily_news').remove();
             $('#li_current_affair').remove();
         }
-        if ('ft_allow_app_theme_customisation' in api_response_data) {
-            $('#app_customization_tab').show();
-        } else {
-            $('#app_customization_tab').remove();
-        }
         // Toggle ERP visibility
         if (api_response_data['ft_allow_erp']) {
             // Below trigger is intentionally called after document ready because "common.js" is executed before other JS files and hence
@@ -70,7 +65,7 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             showHideSidebarTabs(localStorage.getItem('allowed_urls'));
         }
     } else {
-        let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_admin_features";
+        let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_allowed_urls";
         $.get(url, function(resp) {
             if(resp.status) {
                 website_features_status = resp.result.data;
