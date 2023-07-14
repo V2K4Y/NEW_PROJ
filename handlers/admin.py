@@ -2298,7 +2298,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_disable_portal', 'ft_allow_international_currency', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_disable_portal', 'ft_allow_international_currency', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2383,12 +2383,12 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_hide_packages', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
-            feature_value = '1'    # To enable toggle feature '1' is added as value but only in case of 'ft_allow_live_classes' value must be parllel classes count.
-            if feature_name in ['ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_international_currency', 'ft_allow_package']:
+            feature_value = '1'    # To enable toggle feature '1' is added as value.
+            if feature_name in ['ft_allow_video_course', 'ft_allow_international_currency', 'ft_allow_package']:
                 feature_value = self.get_body_argument("feature_value")
             
             if feature_name in ['ft_disable_portal', 'ft_duplicate_video_course', 'ft_allow_package'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
@@ -2411,15 +2411,11 @@ class ajaxToggleFeature(BaseHandler):
                             q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                             await connection.execute(q, wc_id, feature_name)
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
-                        demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
-                        # Checking for demo portal to prevent it from using paid pool accounts.
                         if feature_name == 'ft_duplicate_video_course':
                             q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                             allow_video_course_enabled = await connection.fetchval(q, wc_id, "ft_allow_video_course")
                             if allow_video_course_enabled == 0:
                                 return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
-                        if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
-                            add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         elif feature_name == 'ft_allow_international_currency':
                             q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
                             total_amount = await connection.fetchval(q)
@@ -2484,8 +2480,6 @@ class ajaxToggleFeature(BaseHandler):
                                     return self.write_api_response("", False, "%s payment gateway can't be enabled.\nInternational currency is enabled for the client" % feature_name.replace('pg_no_', '').capitalize())
                             payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
-                        elif feature_name == 'ft_allow_live_classes':
-                            remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
                         
                         if feature_name == 'ft_allow_video_course':
                             q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"

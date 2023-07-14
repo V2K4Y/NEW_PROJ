@@ -211,6 +211,28 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
+
+                # Get data of live class
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                live_class_enabled = await connection.fetchval(q, 'ft_allow_live_classes', client_id)
+                if live_class_enabled:
+                    q = '''
+                        SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_offline_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        ORDER BY date_created DESC;
+                        '''
+                    feature_expiry_date = await connection.fetchrow(q, client_id, 2)
+                    if feature_expiry_date:
+                        live_class_subscription_data = [live_class_enabled, feature_expiry_date['transaction_amount'], datetime.strftime(feature_expiry_date['date_created'], "%Y-%m-%d")]
+                        if feature_expiry_date['feature_expiry_date']:
+                            live_class_subscription_data.append(datetime.strftime(feature_expiry_date['feature_expiry_date'], "%Y-%m-%d"))
+                    else:
+                        live_class_subscription_data = [live_class_enabled, None, None, None]
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
@@ -251,6 +273,8 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
             response_ds['fqdn'] = fqdn
             response_ds['payment_method'] = payment_method
+            if live_class_enabled:
+                response_ds['live_class_subscription_data'] = live_class_subscription_data
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
@@ -601,6 +625,7 @@ class Clients(GlobalUser_BaseHandler):
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             brand_name = self.get_argument('brand_name')
+            check_live_class = int(self.get_argument('check_live_class'))
             ###################################################
             optional_q, optional_q_args, optional_arg_start_idx = [], [], 3
             # CASE: Date
@@ -633,6 +658,19 @@ class Clients(GlobalUser_BaseHandler):
                 # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
 
+            live_class_optional_query = ''
+            date_column = "EWC.date_created"
+            order_type = "DESC"
+            if check_live_class:
+                q = 'EWCF.meta_key = $%s' % (len(optional_q) + optional_arg_start_idx)
+                optional_q.append(q)
+                optional_q_args.append('ft_allow_live_classes')
+                live_class_optional_query = '''
+                    INNER JOIN eg_whitelabel_client_features AS EWCF ON EWCF.client_id = EWC.ID
+                    LEFT JOIN eg_global_user_offline_transaction AS GUFT ON GUFT.origin_wl_id = EWC.ID AND transaction_type = 2
+                '''
+                date_column = "GUFT.feature_expiry_date"
+                order_type = ""
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
@@ -641,14 +679,16 @@ class Clients(GlobalUser_BaseHandler):
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EWC.ID, EWC.date_created, COUNT(1) OVER() AS total_row_count
+                    SELECT EWC.ID, MAX(%s) AS ordering_date, COUNT(1) OVER() AS total_row_count
                     FROM eg_whitelabel_clients AS EWC
                     INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWCA.client_id = EWC.ID
                     %s
+                    %s
                     WHERE EWCA.meta_key='name_brand' 
                     %s
-                    ORDER BY EWC.date_created DESC LIMIT $1 OFFSET $2;
-                    ''' % (db_left_join_query_as_per_access_level, mod_optional_q)
+                    GROUP BY EWC.ID
+                    ORDER BY ordering_date %s LIMIT $1 OFFSET $2;
+                    ''' % (date_column, live_class_optional_query, db_left_join_query_as_per_access_level, mod_optional_q, order_type)
                 db_result_clients = await connection.fetch(q_data, 50, offset, *optional_q_args)
                 count = db_result_clients[0]['total_row_count'] if db_result_clients else 0
 
@@ -666,7 +706,7 @@ class Clients(GlobalUser_BaseHandler):
                 q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
                 db_result_features_meta = await connection.fetch(q, [cl['id'] for cl in db_result_clients], ['ft_allow_runtime_revenue_sharing'])
 
-            clients = [(cl['id'], str(cl['date_created'])) for cl in db_result_clients]
+            clients = [(cl['id'], str(cl['ordering_date'])) for cl in db_result_clients]
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in db_result_clients_meta]
             if db_result_features_meta:
                 # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
@@ -695,7 +735,7 @@ class Clients(GlobalUser_BaseHandler):
 
         # Below actions have been carefully picked to only allow for sales team mangers (access level 6), as POST access has been given to both access level 4 and 6.
         # This security is needed because ones a client is assigned to CSE (access level 4), they need access to some form action in them which shouldn't be the case.
-        actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client']
+        actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client', 'client_live_class_renewal_date_submit']
         if self.access_level not in [0, 6] and action in actions_only_for_sales_team_managers:
             return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
 
@@ -1061,6 +1101,47 @@ class Clients(GlobalUser_BaseHandler):
                 return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
 
             return self.write_api_response("", True, "Client Added")
+
+        elif action == 'client_live_class_renewal_date_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                live_class_count = await connection.fetchval(q, 'ft_allow_live_classes', client_id)
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, client_id, 2, float(json_data['amount']), datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
+                    if live_class_count != json_data['live_classes_count']:
+                        q = '''
+                            UPDATE eg_whitelabel_client_features
+                            SET meta_value = $1
+                            WHERE meta_key = $2 AND client_id = $3;
+                            '''
+                        await connection.execute(q, json_data['live_classes_count'], 'ft_allow_live_classes', client_id)
+            self.write_api_response(1)
+
+        elif action == 'enable_live_class_for_client':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data.pop('client_id'))
+            amount_charged = float(json_data.pop('amount_charged'))
+            client_features_list = [[client_id, 'ft_allow_live_classes', json_data['live_classes_count']]]
+            demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
+            #Checking for demo portal to prevent it from using paid pool accounts.
+            if client_id not in demo_portal_wl_ids:
+                client_features_list.append([client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, client_id, 2, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    await connection.executemany(q, client_features_list)
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
+            self.write_api_response(1)
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):

@@ -55,6 +55,12 @@ th, td {
                     <i class="fa fa-users"></i> <strong>Clients</strong>
                 </div>
                 <div class="pull-right">
+                    <div class="btn btn-secondary btn-sm margin-top-sm my-1 my-sm-0">
+                        <label for="show_live_class_client" style="margin: 0;">
+                            <input type="checkbox" id="show_live_class_client" style="vertical-align:middle;margin-bottom:2px;" onclick="applyFilters()">
+                            <span>Show Client With Live Class</span>
+                        </label>
+                    </div>
                     <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#new_clients_detail_modal"  type="button">
                         <i class="fa fa-plus-circle"></i> Add New Client
                     </button>
@@ -231,6 +237,28 @@ th, td {
                                     </div>
                                     <div id="client_onboarding_transactions_submit_button" style="display: none; text-align: center;">
                                         <button class="btn btn-sm btn-primary" type="button" onclick="clientOnboardingTransactionsSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                                <hr />
+                                <!-- Customer Live Class Renewal Details -->
+                                <div class="text-center mb-3" id="live_class_title">
+                                    <div>
+                                        <i class="fa fa-street-view"></i>
+                                        <b>Customer Live Class</b>
+                                        <button class="btn btn-square" id="customer_live_class_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit live class renewal date" style="background-color: transparent;" onclick="customerLiveClassRenewalDateEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary ml-3" id="live_class_renew_button" style="display: none;" onclick="editRenewalDateAndAmount()">Renew</button>
+                                    </div>
+                                </div>
+                                <form id="live_class_form">
+                                    <div id="customer_live_class">
+                                    </div>
+                                    <div id="customer_live_class_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="customerLiveClassRenewalDateSubmit(this);">
                                             <i class="fa fa-dot-circle-o"></i> Submit
                                         </button>
                                     </div>

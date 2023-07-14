@@ -44,6 +44,8 @@ function getClientsDetails(page_id = 1) {
                 <i class="font-weight-bold nav-icon icon-energy"></i>
             </button>`;
         $.each(api_response['clients'], function(idx, node){
+            let date = getStandardDate(node[1]);
+            let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
             html += `
                 <tr>
                     <td>
@@ -56,8 +58,8 @@ function getClientsDetails(page_id = 1) {
                         ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing ? html_runtime_revenue_sharing:''}
                     </td>
                     <td>
-                        <div>${showFormattedDate(node[1])}</div>
-                        <div class="small text-muted">${getTimeDifference(node[1])}</div>
+                        <div>${node[1] !== "None" ? showFormattedDate(node[1]) : "Fill the live class details for the client."}</div>
+                        <div class="small ${$('#show_live_class_client')[0].checked && difference_ms > 0 ? 'text-danger':'text-muted'}">${node[1] !== "None" ? getTimeDifference(node[1]) : ""}</div>
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
@@ -72,7 +74,7 @@ function getClientsDetails(page_id = 1) {
                     <tr>
                         <th><i class="icon-people"></i></th>
                         <th>User</th>
-                        <th>Joined Date</th>
+                        <th>${$('#show_live_class_client')[0].checked ? 'Live Class Expiry Date':'Joined Date'}</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -236,7 +238,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -264,7 +266,71 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         customer_success_representative_details_html += genFormHTML(null, "Representative", 'assigned_customer_success_representative', json_data['assigned_customer_success_representative'], null, false, true);
 
         /* Client Onboarding Transactions */
-        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false, 0.01);
+        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false, 0.01);  
+        let date_html = `
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                    <div class='small text-muted'>Renewal date will be counted from payment date.</div>
+                </label>
+                <div class="col-md-9">
+                    <input class="form-control" name="payment_date" type="date" onclick="this.showPicker();" max="${new Date().toISOString().split('T')[0]}" disabled required>
+                </div>
+            </div>
+        `;
+        if ('live_class_subscription_data' in json_data) {
+            let live_class_subscription_data = json_data['live_class_subscription_data'];
+            $('#customer_live_class_submit_button').hide();
+            if (json_data['live_class_subscription_data'][2] !== null) {
+                $('#customer_live_class_edit_icon').hide();
+                $('#customer_live_class').find('input').prop('disable', true);
+                $('#live_class_title, #live_class_form').show();
+                let today = new Date();
+                let renewal_date = new Date(live_class_subscription_data[3]);
+                let live_class_days_left = (renewal_date - today) / CONST_DAY;
+                live_class_days_left <= 0 ? $('#live_class_renew_button').show() : $('#live_class_renew_button').hide();
+                customer_live_class_html += genFormHTML(null, "Last Submitted Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'past_feature_amount', live_class_subscription_data[1], "number");
+                customer_live_class_html += genFormHTML(null, "Renewal Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'live_class_renewal_amount', "", "number");
+                customer_live_class_html += date_html;
+                customer_live_class_html += genFormHTML(null, "Number Of Parallel Live Classes", 'live_classes_count', live_class_subscription_data[0], "number");
+                customer_live_class_html += genFormHTML(null, "Renewal Date", 'renewal_date', live_class_subscription_data[3], "date");
+                customer_live_class_html += genFormHTML(null, "Validity<div class='small text-muted'>In years</div>", 'new_renewal_tenure', "", "number");
+                $('#customer_live_class').html(customer_live_class_html);
+                $('input[name=new_renewal_tenure], input[name=live_classes_count]').attr({'min': "1", 'onKeyDown': "restrictE(event)"});
+                $('input[name=live_class_renewal_amount]').attr({'min': "0", 'step': '.01', 'onKeyDown': "restrictE(event)"});
+                $('input[name="payment_date"]').val(live_class_subscription_data[2]);
+                $('input[name="new_renewal_tenure"], input[name="live_classes_count"]').after('<span class="small text-danger" style="display:none">Enter valid number</span>');
+                $('input[name="live_class_renewal_amount"], input[name="new_renewal_tenure"]').parent().parent().hide();
+            } else {
+                $('#live_class_renew_button').hide();
+                customer_live_class_html += genFormHTML(null, "Last Submitted Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'past_feature_amount', live_class_subscription_data[3], "number");
+                customer_live_class_html += genFormHTML(null, "Last Submitted Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'live_class_renewal_amount', "", "number");
+                customer_live_class_html += date_html;
+                customer_live_class_html += genFormHTML(null, "Number Of Parallel Live Classes", 'live_classes_count', live_class_subscription_data[0], "number");
+                customer_live_class_html += genFormHTML(null, "Renewal Date", 'renewal_date', live_class_subscription_data[3], "date");
+                customer_live_class_html += genFormHTML(null, "Validity<div class='small text-muted'>In years</div>", 'new_renewal_tenure', "", "number");
+                $('#customer_live_class').html(customer_live_class_html);
+                $('input[name=live_classes_count], input[name=new_renewal_tenure]').attr({'min': "1", 'onKeyDown': "restrictE(event)"});
+                $('input[name=live_class_renewal_amount]').attr({'min': "0", 'step': '.01', 'onKeyDown': "restrictE(event)"});
+                $('input[name="renewal_date"], input[name="past_feature_amount"]').parent().parent().hide();
+                $('input[name="new_renewal_tenure"], input[name="live_classes_count"]').after('<span class="small text-danger" style="display:none">Enter valid number</span>');
+                $('#customer_live_class_edit_icon').fadeTo(400, 1).tooltip('enable');
+                $('#live_class_title, #live_class_form').show();
+            }
+        } else {
+            $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button').hide();
+            let live_class_enable_input_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Enable Live Class</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="enable_live_class" type="checkbox" onclick="openLiveClassOptions()">
+                    </div>
+                </div>
+            `;
+            $('#customer_live_class').html(live_class_enable_input_html);
+        }
 
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
@@ -692,6 +758,161 @@ function clientOnboardingTransactionsSubmit(btn_node) {
     });
 }
 
+function customerLiveClassRenewalDateEdit() {
+    $('#customer_live_class').find('input').removeAttr('disabled');
+    $('input[name="live_classes_count"]').attr('disabled', true);
+    $('#customer_live_class_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    $('#customer_live_class_submit_button').fadeIn();
+    $('input[name="payment_date"]').parent().parent().show();
+    $('#live_class_renew_button').hide();
+    $('input[name="new_renewal_tenure"], input[name="live_class_renewal_amount"], input[name="live_classes_count"]').attr('required', true);
+}
+
+function editRenewalDateAndAmount() {
+    $('#live_class_renew_button').hide();
+    $('input[name=renewal_date], input[name=past_feature_amount]').parent().parent().hide();
+    $('input[name="new_renewal_tenure"], input[name="live_class_renewal_amount"], input[name="live_classes_count"]').removeAttr('disabled').attr('required', true).parent().parent().show();
+    $('input[name="payment_date"]').removeAttr('disabled').parent().parent().show();
+    $('#customer_live_class_submit_button').fadeIn();
+    $('input[name="payment_date"]').val(new Date().toISOString().split('T')[0]);
+}
+
+function openLiveClassOptions() {
+    let html = `
+        <div id="live_class_form_element">
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Feature Amount (₹)</b>
+                    <div class='small text-muted'>Exclusive of GST</div>
+                </label>
+                <div class="col-md-9">
+                    <input name="live_class_amount" class="form-control" type="number" step=".01" min="0" onKeyDown="restrictE(event)" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                    <div class='small text-muted'>Renewal date will be counted from payment date.</div>
+                </label>
+                <div class="col-md-9">
+                    <input name="payment_date" class="form-control" type="date" value="${new Date().toISOString().split('T')[0]}" max="${new Date().toISOString().split('T')[0]}" onfocus="this.showPicker()" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Number Of Parallel Live Classes</b>
+                </label>
+                <div class="col-md-9">
+                    <input name="parallel_live_class_count" class="form-control" type="number" min="1" onKeyDown="restrictE(event)" required>
+                </div>
+            </div>
+            <div class="form-group row" style="display:none">
+                <label class="col-md-3 text-center">
+                    <b>Renewal Date</b>
+                </label>
+                <div class="col-md-9">
+                    <input name="renewal_date" class="form-control" type="date" disabled required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Validity </b>
+                    <div class='small text-muted'>In years</div>
+                </label>
+                <div class="col-md-9">
+                    <input name="live_class_validity" class="form-control" type="number" min="1" onKeyDown="restrictE(event)" required>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="enableLiveClass();" id="btn_enable_live_class">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+            <input type="submit" style="display: none;">
+        </div>
+    `;
+    $('#enable_live_class')[0].checked === false ? $('#live_class_form_element').remove() : $('#customer_live_class').append(html);
+}
+
+function enableLiveClass() {
+    if (!$('#live_class_form')[0].checkValidity()) {
+        $('#live_class_form').find(':submit').click();
+        return false;
+    }
+    if (parseInt($("input[name=parallel_live_class_count]").val()) > 2) {
+        generateAlert(false, "To enable more than two parallel live classes, please contact the tech team!");
+        return;
+    }
+    let url = `/api/v1/global_user/ajax_clients?action=enable_live_class_for_client`;
+    let renewal_date = new Date($('input[name="payment_date"]').val());
+    renewal_date.setFullYear(renewal_date.getFullYear() + parseInt($("input[name=live_class_validity]").val()));
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'live_classes_count': $("input[name=parallel_live_class_count]").val(),
+        'amount_charged': $("input[name=live_class_amount]").val(),
+        'payment_date': $('input[name="payment_date"]').val(),
+        'live_class_renewal_date': renewal_date.toISOString().split('T')[0]
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('input[name=live_class_validity], #enable_live_class').parent().parent().hide();
+            $("input[name=parallel_live_class_count], input[name=live_class_amount], input[name=payment_date]").prop('disabled', true);
+            $('input[name=live_class_amount]').parent().prev().find("b").html("Last Submitted Feature Amount (₹)");
+            $("#btn_enable_live_class").remove();
+            $('input[name="renewal_date"]').val(request_ds['live_class_renewal_date']).parent().parent().show();
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function customerLiveClassRenewalDateSubmit(btn_node) {
+    if (!$('#live_class_form')[0].checkValidity()) {
+        $('#live_class_form').find(':submit').click();
+        return false;
+    }
+    $('#customer_live_class_edit_icon, #live_class_renew_button').hide();
+    $('#customer_live_class').find('input').prop('disabled', true);
+    $('#customer_live_class_edit_icon').fadeTo(400, 1).tooltip('enable');
+    $('input[name="renewal_date"]').show();
+    if (parseInt($("input[name=live_classes_count]").val()) > 2) {
+        generateAlert(false, "To enable more than two parallel live classes, please contact the tech team!");
+        $('input[name="new_renewal_tenure"], input[name="live_class_renewal_amount"], input[name="payment_date"], input[name="live_classes_count"]').removeAttr('disabled');
+        $('#customer_live_class_edit_icon, #live_class_renew_button').hide();
+        return;
+    }
+    $('#customer_live_class_submit_button').fadeOut();
+    // Update server
+    let url = `/api/v1/global_user/ajax_clients?action=client_live_class_renewal_date_submit`;
+    let renewal_date = new Date($('input[name="payment_date"]').val());
+    renewal_date.setFullYear(renewal_date.getFullYear() + parseInt($("input[name=new_renewal_tenure]").val()));
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'live_class_renewal_date': renewal_date.toISOString().split('T')[0],
+        'amount': $("input[name=live_class_renewal_amount]").val(),
+        'live_classes_count': $("input[name=live_classes_count]").val(),
+        'payment_date': $('input[name="payment_date"]').val()
+    };
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $("input[name=live_classes_count]").val($("input[name=live_classes_count]").val()).parent().parent().show();
+            $('input[name="renewal_date"]').val(request_ds['live_class_renewal_date']).parent().parent().show();
+            $('input[name=past_feature_amount]').val($("input[name=live_class_renewal_amount]").val()).parent().parent().show();
+            $('#customer_live_class_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+            $('#live_class_renew_button').hide();
+            $('input[name=new_renewal_tenure], input[name=live_class_renewal_amount]').parent().parent().remove();
+            $('#btn_disable_live_class').show();
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
 
 // ####################################################################################################
 
@@ -1590,6 +1811,7 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    request_ds['check_live_class'] = +$('#show_live_class_client').prop('checked');
     return request_ds;
 }
 
@@ -1678,18 +1900,18 @@ function getTimeDifference(date) {
     date = getStandardDate(date);
     let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     let unit_val = 0;
-    if(difference_ms < CONST_MIN) {
+    if(Math.abs(difference_ms) < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
-        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_HOUR) {
+        return `${Math.abs(unit_val)} second${Math.abs(unit_val) > 1 ? 's':''} ${unit_val > 0 ? 'ago':'left'}`;
+    } else if(Math.abs(difference_ms) < CONST_HOUR) {
         unit_val = Math.round(difference_ms / CONST_MIN);
-        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_DAY) {
+        return `${Math.abs(unit_val)} minute${Math.abs(unit_val) > 1 ? 's':''} ${unit_val > 0 ? 'ago':'left'}`;
+    } else if(Math.abs(difference_ms) < CONST_DAY) {
         unit_val = Math.round(difference_ms / CONST_HOUR);
-        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+        return `${Math.abs(unit_val)} hour${Math.abs(unit_val) > 1 ? 's':''} ${unit_val > 0 ? 'ago':'left'}`;
     } else {
         unit_val = Math.round(difference_ms / CONST_DAY);
-        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+        return `${Math.abs(unit_val)} day${Math.abs(unit_val) > 1 ? 's':''} ${unit_val > 0 ? 'ago':'left'}`;
     }
 }
 
@@ -1809,5 +2031,11 @@ function changeInputBorderColorByValidatingDomain() {
 
 function changeToLower(elem) {
     $(elem).val($(elem).val().toLowerCase());
+}
+
+function restrictE(event) {
+    if (event.key === 'e' || event.key === 'E') {
+        event.preventDefault();
+    }
 }
 // ####################################################################################################
