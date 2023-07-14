@@ -11525,6 +11525,7 @@ class LiveClasses(BaseHandler):
             total_subjects_count = int(self.get_body_argument('total_subjects_count'))
             enable_disable_subjects = int(self.get_body_argument('enable_disable_subjects'))
             raw_file_course_image = self.request.files.get("course_image_mobile", None)
+            raw_file_course_desktop_image = self.request.files.get("course_image_desktop", None)
 
 
             # Convert date_start and date_end into a format acceptable by postgresql
@@ -11543,13 +11544,16 @@ class LiveClasses(BaseHandler):
             if raw_file_course_image is not None:
                 file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
 
+            if raw_file_course_desktop_image is not None:
+                file_path_course_desktop_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_desktop_image[0])
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_live_class_courses (course_name, description, origin_wl_id, scheduler_user_id, l2_id, lang_code, course_logo_mobile, orig_price, curr_price, active, course_start_date, course_end_date)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                        INSERT INTO eg_live_class_courses (course_name, description, origin_wl_id, scheduler_user_id, l2_id, lang_code, course_logo_mobile, orig_price, curr_price, active, course_start_date, course_end_date, course_logo_desktop)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);
                         '''
-                    if await connection.execute(q, course_name, escape.json_encode(course_desc), self.eg_hosttable_prefix, self.current_user, l2_id, lang_code, file_path_course_image, original_price, current_price, False, start_date, end_date):
+                    if await connection.execute(q, course_name, escape.json_encode(course_desc), self.eg_hosttable_prefix, self.current_user, l2_id, lang_code, file_path_course_image, original_price, current_price, False, start_date, end_date, file_path_course_desktop_image):
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
@@ -11584,7 +11588,7 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count
                     FROM eg_live_class_courses AS LCC
                     LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
@@ -11616,7 +11620,8 @@ class LiveClasses(BaseHandler):
                         row['lang_code'],
                         row['course_start_date'],
                         row['course_end_date'],
-                        row['live_classes_count']
+                        row['live_classes_count'],
+                        row['course_logo_desktop']
                     ] for row in db_result_courses
                 ],
             }
@@ -11671,8 +11676,12 @@ class LiveClasses(BaseHandler):
             is_active   = self.get_body_argument("is_active") == "1"
             previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
             raw_file_course_image = self.request.files.get("course_banner_image", None)
+            previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
+            raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
             additional_q = ""
             arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+            query_argument_count = 6
+            response_file_path = dict()
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -11685,12 +11694,26 @@ class LiveClasses(BaseHandler):
                     return self.write_api_response("", False, "You are not allowed to rename this course.")
 
                 if raw_file_course_image is not None:
+                    query_argument_count += 1
                     file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
-                    additional_q = ", course_logo_mobile = $7"
+                    additional_q += ", course_logo_mobile = $%s" % query_argument_count
                     arguments_list.append(file_path_course_image)
+                    response_file_path['mobile_logo'] = file_path_course_image
                     if previous_course_banner_img_path:
                         image_file_name = previous_course_banner_img_path.split("/")[-1]
-                        deleteImageFileUsingIdFilename('live_class_course_images', self.eg_hosttable_prefix, image_file_name)
+                        if image_file_name != "null":
+                            deleteImageFileUsingIdFilename('live_class_course_images', self.eg_hosttable_prefix, image_file_name)
+
+                if raw_file_course_desktop_image is not None:
+                    query_argument_count += 1
+                    file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_desktop_image[0])
+                    additional_q += ", course_logo_desktop = $%s" % query_argument_count
+                    arguments_list.append(file_path_course_image)
+                    response_file_path['desktop_logo'] = file_path_course_image
+                    if previous_course_desktop_banner_img_path:
+                        image_file_name = previous_course_desktop_banner_img_path.split("/")[-1]
+                        if image_file_name != "null":
+                            deleteImageFileUsingIdFilename('live_class_course_images', self.eg_hosttable_prefix, image_file_name)
 
                 # Update course details
                 async with connection.transaction():
@@ -11700,8 +11723,8 @@ class LiveClasses(BaseHandler):
                         WHERE origin_wl_id = $5 AND ID = $6;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
-            if raw_file_course_image is not None:
-                return self.write_api_response(file_path_course_image)
+            if raw_file_course_image is not None or raw_file_course_desktop_image is not None:
+                return self.write_api_response(response_file_path)
             return self.write_api_response(1)
 
         elif action == 'delete_live_class_course':
