@@ -35,6 +35,13 @@ function init() {
     CURRENCY_SYMBOL = getCurrencySymbol();
     INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
     $('.currency_box').text(CURRENCY_SYMBOL);
+
+    // Initialize the carousel
+    $('.carousel').carousel(); 
+    // Start auto-scrolling
+    setInterval(function() {
+        $('.carousel').carousel('next');
+    }, 4000);  // Set the interval for auto-scrolling in milliseconds
 }
 
 function showScheduleNewClassCard() {
@@ -754,9 +761,20 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             `
             let lang_code = row[10].toString();
             let html_img = '';
+            let mobile_img_style = '';
+            let desktop_img_style = '';
+            let carousel_class = "carousel slide";
+            let carousel_item = "carousel-item";
+            let arrow_scroll_style = "";
             if (row[9]) {
                 // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
                 html_img = `<img src="${getDropboxDownloadURL(row[9])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
+            }
+            if (row[14] === null) {
+                desktop_img_style = "display: none;";
+                carousel_class = "";
+                carousel_item = "";
+                arrow_scroll_style = "display: none;";
             }
             let live_class_course_share_url = '';
             // share link will show only for active courses and which have at least one live class data in Scheduled Classes Model.
@@ -788,14 +806,40 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="number" name="curr_price" min="${LCCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
-                    <td>
-                        <img src="${row[8]}" class="course_banner_img" height="50" width="80">
-                        <div class="upload_btn_wrapper" style="display: none;">
-                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img')" accept="image/png, image/jpg, image/jpeg">
+                    <td style="max-width:120px;">
+                        <div id="carouselExampleIndicators${row[0]}" class="${carousel_class} logo_img py-1" data-ride="carousel"> 
+                            <ol class="carousel-indicators" style="${arrow_scroll_style}">
+                                <li data-target="#carouselExampleIndicators${row[0]}" data-slide-to="0" class="active"></li>
+                                <li data-target="#carouselExampleIndicators${row[0]}" data-slide-to="1"></li>
+                            </ol>
+                            <div class="carousel-inner">
+                                <div class="${carousel_item} desktop_carousel_div active" style="${desktop_img_style}">
+                                    <div class="desktop_logo_name mb-1" ><strong>Desktop</strong></div>
+                                    <a href="${row[14]}" class="course_desktop_hyperlink" target="_blank">
+                                        <img src="${row[14]}" class="course_banner_desktop_img d-block" height="50" width="80" style="object-fit: contain;">
+                                    </a>
+                                </div>
+                                <div class="${carousel_item}" mobile_carousel_div style="${mobile_img_style}">
+                                    <div class="mobile_logo_name mb-1"><strong>Mobile</strong></div>
+                                    <a href="${row[8]}" class="course_mobile_hyperlink" target="_blank">
+                                        <img src="${row[8]}" class="course_banner_img d-block" height="50" width="80" style="object-fit: contain;">
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        </br>
-                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <div class="mb-1" ><strong>Desktop</strong></div>
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_')" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        <img class="pt-2" name="new_selected_desktop_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
+                        <hr style="margin: 0.45rem 0 0 0; display: none;">
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <div class="mb-1"><strong>Mobile</strong></div>
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_')" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
                     <td>
                         <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
@@ -863,12 +907,12 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
 }
 
 function loadUploadedImageFile(event, row_id, tag_name) {
-    $(`img[name=new_selected_img_${row_id}`).show();
+    $(`img[name=${tag_name+row_id}`).show();
     let img_file = event.target.files[0];
     if(img_file){
         let reader = new FileReader();
         reader.onload = function(){
-            $(`img[name=new_selected_img_${row_id}`).attr("src", reader.result);
+            $(`img[name=${tag_name+row_id}`).attr("src", reader.result);
         }
         reader.readAsDataURL(img_file);
     }
@@ -1625,8 +1669,8 @@ function editSelectedCourseDetails(course_id) {
     // Enable the disabled input fields
     tr_handle.find("input").attr("disabled", false);
     // Show the save button
-    tr_handle.find(".edit_course_details, .course_banner_img").hide();
-    tr_handle.find(".save_course_details, .upload_btn_wrapper").show();
+    tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
+    tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
 }
 
 function deleteSelectedLiveClassCourse(btn_node, course_id) {
@@ -1737,11 +1781,17 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "is_active": is_active ? 1 : 0
     }
 
-    let course_banner_image = tr_handle.find("input[type=file]")[0].files[0];
+    let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
+    let course_banner_desktop_image = tr_handle.find("input[type=file]")[0].files[0];
     let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
+    let previous_course_desktop_banner_img_path = tr_handle.find(".course_banner_desktop_img").prop('src');
     if (course_banner_image) {
         request_ds['course_banner_image'] = course_banner_image;
         request_ds['previous_course_banner_img_path'] = previous_course_banner_img_path;
+    }
+    if (course_banner_desktop_image) {
+        request_ds['course_banner_desktop_image'] = course_banner_desktop_image;
+        request_ds['previous_course_desktop_banner_img_path'] = previous_course_desktop_banner_img_path;
     }
 
     let form_data = new FormData();
@@ -1757,16 +1807,12 @@ function saveEditedCourseDetails(btn_node, course_id) {
         processData: false,
     }).done(function(response) {
         if (response.status) {
-            // Disable the input fields again
-            tr_handle.find("input").attr("disabled", true);
-            // Update the title attribute in the course name which is displayed on mouse hover
-            tr_handle.find("input[name='course_name']").attr("title", course_name);
-            if (course_banner_image) {
-                tr_handle.find(".course_banner_img").prop('src', response.result.data);
+            // When pagination will not be available below line will become NaN
+            let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+            if (isNaN(current_pagination_page_number)) {
+                current_pagination_page_number = 1;
             }
-            // Hide the save button and image input and show edit button and image
-            tr_handle.find(`.save_course_details, .upload_btn_wrapper, img[name=new_selected_img_${course_id}]`).hide();
-            tr_handle.find(".edit_course_details, .course_banner_img").show();
+            updateExistingCoursesCard(current_pagination_page_number);
             alert("Successfully updated!");
         } else {
             alert(response.msg);
