@@ -4886,8 +4886,10 @@ Columns:
     • origin_wl_id            : Whitelabel client ID.
     • transaction_type        : Purpose of the transaction.
         >> 1: Implies payment for sub-admin access role.
+        >> 2: Implies payment for live class.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
+    • feature_expiry_date     : Expiry date for the feature.
 '''
 eg_global_user_offline_transaction = '''
 CREATE TABLE eg_global_user_offline_transaction (
@@ -4896,6 +4898,7 @@ CREATE TABLE eg_global_user_offline_transaction (
     transaction_type INTEGER NOT NULL,
     transaction_amount NUMERIC(10, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    feature_expiry_date TIMESTAMP WITH TIME ZONE,
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
