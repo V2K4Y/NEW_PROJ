@@ -5993,7 +5993,7 @@ class PaymentHandler(BaseHandler):
             elif gateway_type == 'razor':
                 gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, account_route_ds)
             elif gateway_type == 'paytm':
-                gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
+                gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version, payment_req)
             elif gateway_type == 'mobik':
                 gateway_txnid, msg = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'paypl':
@@ -6270,7 +6270,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
                 return response_data['id'], ''
 
 
-async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, version):
+async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, version, payment_req):
     def generateChecksumHash(data, mkey):
         IV = "@@@@&&&&####$$$$"
         BLOCK_SIZE = 16
@@ -6315,8 +6315,10 @@ async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, v
         '''
         data['CALLBACK_URL'] = "%s/?ORDER_ID=%s" % (os.getenv('PAYTM_ANDROID_CALLBACK_URL'), data['ORDER_ID'])
     else:
+        del payment_req['gateway_type']
+        extra_url_params = '?' + '&'.join([key + "=" + str(value) for key, value in payment_req.items()])
         # For Normal Browser based flow
-        data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm'
+        data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm%s' % extra_url_params
     checksum_hash =  await IOLoop.current().run_in_executor(None, generateChecksumHash, data, os.getenv('PAYTM_MERCHANT_KEY'))
     data['CHECKSUMHASH'] = checksum_hash
     data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
@@ -6910,6 +6912,7 @@ class RazorPayPostPayment(BaseHandler):
 
 class PayTMPostPayment(BaseHandler):
     async def post(self):
+        extra_params = self.request.uri.split('?')[1].replace("pack_id", "ts_pack_id")
         data = dict()
         data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
         data['ORDERID'] = await self.sanitize_input(self.get_body_argument('ORDERID'))
@@ -6924,6 +6927,8 @@ class PayTMPostPayment(BaseHandler):
                 if res_data['STATUS'] == 'TXN_SUCCESS':
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
                 else:
+                    if res_data['RESPCODE'] == '810':
+                        self.redirect("/cart/exam_package/0?source=exam&%s" % extra_params) 
                     return self.write_api_response("", False, "paytm error")
 
 class MobiKwikPostPayment(BaseHandler):
