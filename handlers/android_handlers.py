@@ -381,7 +381,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar', 'ft_app_theme_color_codes']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -389,8 +389,6 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 if row['meta_key'] == 'ft_allow_international_currency':
                     supported_currency = await getCurrencyDetailsByCurrencyId(connection, row['meta_value'])
                     response_ds['currency'] = supported_currency['symbol']
-                if row['meta_key'] == 'ft_app_theme_color_codes':
-                    response_ds[row['meta_key']] = row['meta_value']
                 else:
                     response_ds[row['meta_key']] = True 
 

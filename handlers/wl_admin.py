@@ -11998,9 +11998,6 @@ class CustomizeWebPages(BaseHandler):
 
         elif action == 'render_customize_login_signup_page':
             return self.render("wl_admin/customize_website/customize_login_signup.html", rdata=self.eg_hosttable_meta)
-        
-        elif action == 'render_app_customization_page':
-            return self.render("wl_admin/customize_website/app_customization.html", rdata=self.eg_hosttable_meta)
 
 
         ##################### Customize Exampage #####################
@@ -12233,20 +12230,6 @@ class CustomizeWebPages(BaseHandler):
                         "image_url": image_url
                     }
                     return self.write_api_response(return_ds)
-        
-        ##################### Customize App #####################
-        elif action == 'app_theme_color':
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT meta_key, meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                    '''
-                db_result_app_theme_custom = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_app_theme_customisation', 'ft_app_theme_color_codes'])
-                app_theme_data = dict()
-                if db_result_app_theme_custom:
-                    app_theme_data = {row['meta_key'] : row['meta_value'] for row in db_result_app_theme_custom}
-            return self.write_api_response(app_theme_data)
 
 
         ##################### Customize Login Signup Page #####################
@@ -12614,20 +12597,6 @@ class CustomizeWebPages(BaseHandler):
                     file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                     saveJSONFile(file_abspath, data)
                     return self.write_api_response(1)
-        
-        ##################### Customize App #####################
-        elif action == 'app_theme_color':
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(client_id, meta_key) 
-                        DO UPDATE SET meta_value = $3;
-                        '''
-                    await connection.execute(q, self.eg_hosttable_prefix, 'ft_app_theme_color_codes', self.get_body_argument('app_theme_color_codes'))
-            return self.write_api_response(1)
 
         ##################### Customize Login Signup Page #####################
         elif action == "customize_login_signup":
