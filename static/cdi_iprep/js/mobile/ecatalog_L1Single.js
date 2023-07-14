@@ -403,3 +403,30 @@
 		};
 	}]);
 	})(angular);
+
+//hide back button on android
+var isWebView = false;
+var userAgent = navigator.userAgent;
+
+if (/Android/.test(userAgent)) {
+  // Check the Android version to determine how to differentiate WebView from Chrome
+  var androidVersion = parseFloat(userAgent.slice(userAgent.indexOf("Android")+8));
+  if (androidVersion >= 10) {
+	// For Android 10 and above, check for the "wv" field in the user-agent string
+	isWebView = /(wv)/.test(userAgent);
+  } else {
+	// For versions of Android below 10, check for the "Version/_X.X_" string in the user-agent string
+	isWebView = userAgent.includes("Version/");
+  }
+}
+
+if (isWebView) {
+	window.onload = function() {
+		var elements =  document.querySelectorAll(".Mob_slctExam");
+		for (var i = 0; i < elements.length; i++) {
+		  elements[i].style.display = "none";
+		}
+	  };
+} else {
+	
+}
