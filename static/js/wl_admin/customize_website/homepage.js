@@ -20,7 +20,7 @@ function init() {
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#masthead_tagline_div').remove();
+        $('#masthead_tagline_div, #our_services_tab, #bottom_banner_tab').remove();
     }
 }
 
