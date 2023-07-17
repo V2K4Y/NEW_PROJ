@@ -1298,11 +1298,14 @@ h3.tst_banner_text {
 
 /* Loading animation */
 .update_loading {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .update_loading img {
   width: 4%;
   vertical-align: middle;
+  margin: 0;
 }
 
 /*Partners CSSSprites*/
