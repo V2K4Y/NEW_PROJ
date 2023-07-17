@@ -181,7 +181,7 @@ function prepareInnerEditingCard(current_affairs_id, target_date, getting_edited
                 max_slides = desc_data.length;
                 break;
             }
-
+            
         }
         for (let idx=0; idx<max_slides; idx++) {
             let content_data = {};
@@ -254,13 +254,12 @@ function addSlide(content_data=null) {
                         $(`#${$(val)[0].id}`).css("background-color", "gainsboro");
                     });
                     $("#tab_" + lang_code).css("background-color", "#808080");
-                    let parsed_data = new DOMParser().parseFromString(content_data[lang_code], 'text/html')
+                    let parsed_data = new DOMParser().parseFromString(content_data[lang_code], 'text/html');
                     $(`#topic_title_${slide_id}_${lang_code}`).val(parsed_data.querySelector('strong') ? parsed_data.querySelector('strong').textContent: "");                      // update current affairs topic title input box with topic title
-                    $(`#current_affairs_desc_${slide_id}_${lang_code}`).val(parsed_data.querySelector('p') ? "<p>" + parsed_data.querySelector('p').textContent + "</p>": "");      // update current affairs topic desc input box with topic desc
+                    $(`#current_affairs_desc_${slide_id}_${lang_code}`).html(parsed_data ?  content_data[lang_code].substring(content_data[lang_code].indexOf('</strong>') + 9) : "");      // update current affairs topic desc input box with topic desc
                 }
                 else {
-                    $(`#topic_title_${slide_id}_${lang_code}`).val("");
-                    $(`#current_affairs_desc_${slide_id}_${lang_code}`).val("");
+                    $(`#topic_title_${slide_id}_${lang_code}`).parent().parent().parent().remove();
                 }
             }
             else {
