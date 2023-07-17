@@ -168,6 +168,16 @@ function getFormattedDateWithTimezoneOffset(date_string) {
     return date_string + formatted_offset;
 }
 
+function redirectIfLoggedOut() {
+    // Function to redirect the user to the signup page in case if user logged out from this device.
+    if (!getCookie('eg_user')) {
+        generateAlert(false, "Session Expired!");
+        setTimeout(function () {
+            location.reload();
+        }, 2000);
+    }
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
