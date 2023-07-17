@@ -422,7 +422,7 @@
                     let ts_data = {},
                         book_data = {},
                         mi_data = {},
-                        erp_data = {};
+                        erp_data = null;
                     if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
