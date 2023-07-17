@@ -59,7 +59,8 @@
 			"enabled_jeeneetcareerkick": $scope.hostName === "jeeneetcareerkick.in",
 			"enabled_cellularacademy": $scope.hostName === "cellularacademy.com",
 			"enabled_examkendra" : $scope.hostName === "examkendra.com",
-			"enabled_tarkashonline": $scope.hostName === "tarkash.online"
+			"enabled_tarkashonline": $scope.hostName === "tarkash.online",
+			"enabled_learning_careerved": $scope.hostName === "learning.careerved.com"
 		}	
 		$('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -530,6 +531,13 @@
 				custom_fields_data = {
 					coaching_name: $scope.coaching_name,
 					pincode : $scope.pincode
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_learning_careerved){
+				custom_fields_data = {
+					state: $("#state_name option:selected").text(),
+					city: $("select[name=city] option:selected").text(),
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
