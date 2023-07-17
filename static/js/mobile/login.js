@@ -84,7 +84,7 @@
             $scope.checkIntCharInput = function (username) {
                 const username_is_numeric = !isNaN(username);
                 if (username_is_numeric && !$scope.autofill) {
-                    $("#phone_no").show().val(username).prop('required', true);
+                    $("#phone_no").show().val(username).prop('required', true).attr('title', $scope.vernacularStaticTextContent['tooltip_text']);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
                     checkUsernameForNumericCases(username);
@@ -118,6 +118,10 @@
             // Initialise plugin
             $scope.intl_tel_input = $window.intlTelInput(phone_no_input, {
                 initialCountry: "auto",
+                placeholder:"off",
+                customPlaceholder: function() {
+                    return $scope.vernacularStaticTextContent['placeholder'][1];
+                },
                 geoIpLookup: function (callback) {
                     $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
                         let countryCode = (resp && resp.country) ? resp.country : "IN";

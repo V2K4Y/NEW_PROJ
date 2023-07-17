@@ -42,13 +42,13 @@
 									<form class="ts_lgForm" id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin(sign_in_user)" ng-hide="remove_login_portion_for_client">
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group">
-											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username"  ng-model="username" placeholder="Email address*" autocomplete="username" style="display: none;" ng-value="username">
+											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username"  ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none;" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 											<!-- Phone input field write in a different way from email input field because we bind it in js file ,if we use like email field then not working as our expectation.-->
-											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" placeholder="Phone No*" autocomplete="username">
-											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" ng-value="autofill">
+											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
+											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 										</div>
 										<div class="form-group ts_lg_seePass">
-											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="Password*" required>
+											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" title="{{!vernacularStaticTextContent['tooltip_text']}}" required>
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
 										<a ng-click="currency_symbol !== '₹' ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
@@ -110,8 +110,8 @@
 						</center>
 						<form>
 							<div class="form-group">
-								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered mobile number">
-								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered email">
+								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][4]}}">
+								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][5]}}">
 							</div>
 							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && currency_symbol !== '₹' && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && currency_symbol === '₹' && verification_data.length !== 10)) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
@@ -121,7 +121,7 @@
 						<p ng-if="!enabled_mobile_otp" ng-bind="vernacularStaticTextContent['verify_otp_email']"></p>
 						<form>
 							<div class="form-group">
-								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
+								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="{{!vernacularStaticTextContent['placeholder'][6]}}">
 								<p class="text-danger" ng-bind="wrong_otp"></p>
 						</div>
 							<button ng-disabled="((!otp || rot_v==1)? true : false)" type="button" class="btn btn-default" ng-click="verify_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
