@@ -591,6 +591,7 @@ function piDetailsSubmit(pi_data_keys, payment_transactions_table_id, session_id
             getOrdersData(PAGE_ID);
         }
         else{
+            redirectIfLoggedOut();
             generateAlert(false, response.msg);
         }
     });
