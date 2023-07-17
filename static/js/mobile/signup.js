@@ -461,6 +461,11 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			Object.keys(signup_data).forEach(function(key) {
+				if (!signup_data[key]) {
+					delete signup_data[key];
+				}
+			});
 			return signup_data;
 		}
 
