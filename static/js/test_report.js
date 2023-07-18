@@ -536,23 +536,28 @@
                 window.open(url, '_blank');
             };
             
-            $scope.renderDataInBookFormat = function() {
+            $scope.renderSingleQuestionDataInBookFormat = function() {
                 let json_data = JSON.stringify({
                     "passage": $scope.show_data_passages,
-                    "passage_id": $scope.show_single_data[14],
-                    "q_number":$scope.show_single_data[0],
-                    "q_data":$scope.show_single_data[2],
-                    "option":$scope.show_single_data[3],
-                    "answare":$scope.show_single_data[4],
-                    "sol":$scope.show_single_data[6],
+                    "sec_questions": [$scope.show_single_data],
                     "sol_passage":$scope.show_data_sol_passage,
-                    "sol_passage_id":$scope.show_single_data[15],
-                    "question_lang":$scope.show_single_data[13]
                 });
-                sessionStorage.setItem("single_question_string", json_data);
+                sessionStorage.setItem("q_data", json_data);
                 let url = `/admin/global_tagging?action=render_global_tag_article`;
                 window.open(url, '_blank');
             };
+            
+            $scope.renderChapterDataInBookFormat = function() {
+                let json_data = JSON.stringify({
+                    "passage": $scope.show_data_passages,
+                    "sec_questions": $scope.show_data.sort((a, b) => a[0] - b[0]),
+                    "sol_passage":$scope.show_data_sol_passage,
+                });
+                sessionStorage.setItem("q_data", json_data);
+                let url = `/admin/global_tagging?action=render_global_tag_article`;
+                window.open(url, '_blank');
+            };
+
             $scope.get_test_details = function(req_method, req_url) {
                 var req = {
                     method: req_method,
