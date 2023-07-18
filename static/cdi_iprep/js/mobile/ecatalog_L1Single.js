@@ -422,7 +422,7 @@ if (/Android/.test(userAgent)) {
 
 if (isWebView) {
 	window.onload = function() {
-		var elements =  document.querySelectorAll(".Mob_slctExam");
+		var elements =  document.querySelectorAll(".Mob_slctExam img");
 		for (var i = 0; i < elements.length; i++) {
 		  elements[i].style.display = "none";
 		}

@@ -1109,7 +1109,7 @@
     
     if (isWebView) {
         window.onload = function() {
-            var elements =  document.querySelectorAll(".getTs_About_div");
+            var elements =  document.querySelectorAll(".getTs_About_div img");
             for (var i = 0; i < elements.length; i++) {
               elements[i].style.display = "none";
             }

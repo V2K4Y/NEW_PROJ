@@ -1308,10 +1308,8 @@ if (/Android/.test(userAgent)) {
 
 if (isWebView) {
 	window.onload = function() {
-		var elements =  document.querySelectorAll(".test_rep");
-		for (var i = 0; i < elements.length; i++) {
-		  elements[i].style.display = "none";
-		}
+		var elements =  document.querySelector(".back-but");
+		  elements.style.display = "none";
 	  };
 } else {
 	
