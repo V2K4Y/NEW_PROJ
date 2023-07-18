@@ -599,7 +599,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
@@ -607,16 +607,6 @@ class GenericHandler(BaseHandler):
                     WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
-
-                q = '''
-                    SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
-                    INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
-                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
-                    WHERE EWC.ID = $1 AND EAVD.date_created >= (
-                        SELECT date_created FROM eg_general_configurations_data 
-                        WHERE meta_key = 'zoom_sdk_web_update_timestamp');
-                    '''
-                db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
 
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
@@ -639,37 +629,19 @@ class GenericHandler(BaseHandler):
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
-                            if db_val_zoom_force_update is not None:
-                                payload = {
-                                    'sdkKey': api_key,
-                                    'appKey': api_key,
-                                    'mn': meeting_id,
-                                    'role': role,
-                                    "iat": round(datetime.utcnow().timestamp()),
-                                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60
-                                }
-                                return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
-                            else:
-                                ts = int(round(time.time() * 1000)) - 30000
-                                msg = api_key + str(meeting_id) + str(ts) + str(role)
-                                message = base64.b64encode(bytes(msg, 'utf-8'))
-                                secret = bytes(api_secret, 'utf-8')
-                                hash = hmac.new(secret, message, hashlib.sha256)
-                                hash =  base64.b64encode(hash.digest())
-                                hash = hash.decode("utf-8")
-                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                                signature = signature.decode("utf-8")
-                                return signature.rstrip("=")
+                            payload = {
+                                'sdkKey': api_key,
+                                'appKey': api_key,
+                                'mn': meeting_id,
+                                'role': role,
+                                "iat": round(datetime.utcnow().timestamp()),
+                                "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                            }
+                            return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
                         role = "0"                      # 0 stands for "Participiant"
-                        if db_val_zoom_force_update is not None:
-                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
-                        else:
-                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
-
+                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
                         url_info = {
-                            'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
                             'zoom_sdk_client_id': db_result_data['zoom_sdk_client_id'],
                             'zoom_sdk_client_secret': db_result_data['zoom_sdk_client_secret'],
                             'signature': signature,

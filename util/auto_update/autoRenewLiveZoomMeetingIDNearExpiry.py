@@ -23,18 +23,10 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-def getJWTToken(api_key, api_secret):
-    payload = {
-        "iss": api_key,
-        "exp": 1496091964000
-    }
-    return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
-
-
-async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
+async def getNewMeetingDetails(oauth_access_token, lecture_name, schedule_date, duration_minutes):
     req_headers = {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer %s' % jwt_token
+        'Authorization': 'Bearer %s' % oauth_access_token
     }
     req_body = {
         "type": 2,              # 2 implies "Scheduled Meeting"
@@ -97,7 +89,7 @@ async def main():
         async with pool.acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT ID, zoom_jwt_api_key, zoom_jwt_api_secret, account_email
+                    SELECT ID, zoom_s2s_oauth_access_token, account_email
                     FROM eg_zoom_accounts_pool
                     WHERE is_meeting_active IS NOT true AND is_account_paid IS NOT TRUE
                     LIMIT 1;
@@ -114,8 +106,7 @@ async def main():
 
         print('  | Renewing existing meeting id %s with new account %s' % (db_row_active_schedule['zoom_meeting_id'], db_result_free_zoom_account['account_email']))
 
-        jwt_token = getJWTToken(db_result_free_zoom_account['zoom_jwt_api_key'], db_result_free_zoom_account['zoom_jwt_api_secret'])
-        meeting_details = await getNewMeetingDetails(jwt_token, db_row_active_schedule['lecture_name'], db_row_active_schedule['meeting_scheduled_date'], db_row_active_schedule['duration_minutes'])
+        meeting_details = await getNewMeetingDetails(db_result_free_zoom_account['zoom_s2s_oauth_access_token'], db_row_active_schedule['lecture_name'], db_row_active_schedule['meeting_scheduled_date'], db_row_active_schedule['duration_minutes'])
 
         async with pool.acquire() as connection:
             async with connection.transaction():

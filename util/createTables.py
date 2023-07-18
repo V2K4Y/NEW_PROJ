@@ -772,6 +772,19 @@ new live class comes we pick out an account from this pool which is not currentl
         It is an string which holds the client secret of the Meeting SDK type app for the associated zoom account.
         Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
 
+    • zoom_s2s_oauth_account_id
+        It is an string which holds the account id of the server-to-server OAuth app for the associated zoom account.
+
+    • zoom_s2s_oauth_client_id
+        It is an string which holds the client id of the server-to-server OAuth app for the associated zoom account.
+
+    • zoom_s2s_oauth_client_secret
+        It is an string which holds the client secret of the server-to-server OAuth app for the associated zoom account.
+
+    • zoom_s2s_oauth_access_token
+        It is an string which holds the access token of the server-to-server OAuth app for the associated zoom account.
+        Access token used for authentication in zoom API call. It is important to note that the content will expire in an hour, highlighting the need for timely updates.
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -784,8 +797,10 @@ CREATE TABLE eg_zoom_accounts_pool (
     account_password VARCHAR(255) NOT NULL,
     date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
     zoom_user_id TEXT NOT NULL,
-    zoom_jwt_api_key TEXT NOT NULL,
-    zoom_jwt_api_secret TEXT NOT NULL,
+    zoom_s2s_oauth_account_id TEXT,
+    zoom_s2s_oauth_client_id TEXT,
+    zoom_s2s_oauth_client_secret TEXT,
+    zoom_s2s_oauth_access_token TEXT,
     zoom_sdk_client_id TEXT,
     zoom_sdk_client_secret TEXT,
     is_account_paid BOOLEAN,
@@ -4435,6 +4450,7 @@ Used to store cron script data
          8. mergePassageWithQuestionStringAccordingL2Id.py
          9. autoFreeZoomAccountsPool.py
         10. autoRenewLiveZoomMeetingIDNearExpiry.py
+        11. autoUpdateZoomS2SOAuthAccessToken.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

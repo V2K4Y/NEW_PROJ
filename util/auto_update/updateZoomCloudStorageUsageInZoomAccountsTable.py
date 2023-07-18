@@ -15,20 +15,12 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-def getWebApiJWTToken(api_key, api_secret):
-    payload = {
-        "iss": api_key,
-        "exp": 1496091964000
-    }
-    return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
-
-
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
         q = '''
-            SELECT ID, account_email, zoom_jwt_api_key, zoom_jwt_api_secret
+            SELECT ID, account_email, zoom_s2s_oauth_access_token
             FROM eg_zoom_accounts_pool
             WHERE is_account_paid IS TRUE
             ORDER BY ID;
@@ -37,10 +29,9 @@ async def main():
 
     list_to_update_cloud_storage_in_eg_zoom_accounts_pool = []
     for db_row_zoom_account in db_result_zoom_accounts:
-        jwt_token = getWebApiJWTToken(db_row_zoom_account['zoom_jwt_api_key'], db_row_zoom_account['zoom_jwt_api_secret'])
         req_headers = {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer %s' % jwt_token
+            'Authorization': 'Bearer %s' % db_row_zoom_account['zoom_s2s_oauth_access_token']
         }
         url = "https://api.zoom.us/v2/accounts/me/plans/usage"
         async with aiohttp.ClientSession() as session:
