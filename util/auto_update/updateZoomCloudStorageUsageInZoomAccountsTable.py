@@ -38,8 +38,9 @@ async def main():
             resp = await session.get(url, headers=req_headers)
             resp_json = await resp.json()
         total_cloud_storage = float(resp_json['plan_recording']['free_storage'].split()[0])
-        used_cloud_storage = float(resp_json['plan_recording']['plan_storage_usage'].split()[0])
-        if resp_json['plan_recording']['plan_storage_usage'].split()[1] == 'GB':
+        used_cloud_storage_string = resp_json['plan_recording']['plan_storage_usage']
+        used_cloud_storage = float(used_cloud_storage_string.split()[0])
+        if used_cloud_storage_string != '0' and used_cloud_storage_string.split()[1] == 'GB':
             available_cloud_storage_in_mb = (total_cloud_storage - used_cloud_storage) * 1024
         else:
             available_cloud_storage_in_mb = (total_cloud_storage * 1024) - used_cloud_storage
