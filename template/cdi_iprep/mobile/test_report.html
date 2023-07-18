@@ -106,9 +106,9 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" /></center>
 </div>
 <div ng-if="show_one"  style="font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
-    <span>
+    <span class="back-but">
         <a target="_self" ng-href="/" >
-        <img class=".test_rep" src="/static/cdi_iprep/images/arrow-left.svg" style="position: relative; top: -2px;" alt="arrow"></span></a>
+        <img src="/static/cdi_iprep/images/arrow-left.svg" style="position: relative; top: -2px;" alt="arrow"></span></a>
     {{!reportHeading}}
 </div>
 <div ng-if="!show_one" ng-click="toogle_div('open'); refresh_charts();" style="font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
