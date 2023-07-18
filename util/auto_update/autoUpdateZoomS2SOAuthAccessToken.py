@@ -56,8 +56,7 @@ async def main():
 
         q = '''
             SELECT zoom_s2s_oauth_account_id, zoom_s2s_oauth_client_id, zoom_s2s_oauth_client_secret
-            FROM eg_zoom_accounts_pool
-            WHERE is_account_paid IS TRUE;
+            FROM eg_zoom_accounts_pool;
             '''
         paid_zoom_accounts = await connection.fetch(q)
     update_zoom_access_tokens = []
