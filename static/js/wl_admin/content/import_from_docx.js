@@ -212,19 +212,13 @@ function fileValidation (element, event) {
         const file_size = file.item(0).size / 1024;
         const file_extension = file.item(0).name.split('.').pop();
         let origin_source = $('#source_file_type').val();
-        if(origin_source === 'Docx' && file_extension !== "docx"){
-            generateAlert(false, "Invalid File. Please select a Docx File!");
+        let extension = origin_source === 'Docx' && file_extension !== "docx" ? 'Docx' : origin_source == 'Csv' && file_extension != "csv" ? 'CSV' : '';
+        if (extension) {
+            generateAlert(false, `Invalid File. Please select a ${extension} File!`);
             $(element).val('');
             event.preventDefault();
             return;
         }
-        else if (origin_source == 'Csv' && file_extension != "csv"){
-            generateAlert(false, "Invalid File. Please select a CSV File!");
-            $(element).val('');
-            event.preventDefault();
-            return;
-        }
-
         if (file_size > MAX_FILE_SIZE) {
             generateAlert(false, "File size must be less than "+ MAX_FILE_SIZE +" KB!");
             $(element).val('');
