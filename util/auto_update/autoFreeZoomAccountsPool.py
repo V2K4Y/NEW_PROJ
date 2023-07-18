@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 # External libraries
 from dotenv import load_dotenv
-import asyncpg, aiohttp, jwt
+import asyncpg, aiohttp
 from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -21,18 +21,10 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-def getJWTToken(api_key, api_secret):
-    payload = {
-        "iss": api_key,
-        "exp": 1496091964000
-    }
-    return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
-
-
-async def endExistingMeeting(jwt_token, meeting_id):
+async def endExistingMeeting(oauth_access_token, meeting_id):
     # End the live session of meeting
     req_headers = {
-        'Authorization': 'Bearer %s' % jwt_token,
+        'Authorization': 'Bearer %s' % oauth_access_token,
         'Content-Type': 'application/json',
     }
     req_body = {
@@ -45,7 +37,7 @@ async def endExistingMeeting(jwt_token, meeting_id):
 
     # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
     req_headers = {
-        'Authorization': 'Bearer %s' % jwt_token,
+        'Authorization': 'Bearer %s' % oauth_access_token,
     }
     url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
     async with aiohttp.ClientSession() as session:
@@ -87,7 +79,7 @@ async def main():
             CASE 3: When the meeting was started properly and after completing the meeting host explicitly ended the meeting.
         '''
         q = '''
-            SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.ID AS scheduled_id, SLC.zoom_meeting_id
+            SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_s2s_oauth_access_token, SLC.ID AS scheduled_id, SLC.zoom_meeting_id
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
             WHERE (last_ping_from_host IS NOT NULL AND (last_ping_from_host < $1 OR host_explicitly_ended_meeting = TRUE)) OR
@@ -97,7 +89,7 @@ async def main():
 
         # Accumulate the reserved inactive zoom accounts which got renewed, and are now lying idle
         q = '''
-            SELECT ID, zoom_jwt_api_key, zoom_jwt_api_secret, zoom_meeting_id_before_autorenew, zoom_meeting_id_autorenewed_date
+            SELECT ID, zoom_s2s_oauth_access_token, zoom_meeting_id_before_autorenew, zoom_meeting_id_autorenewed_date
             FROM eg_zoom_accounts_pool
             WHERE zoom_meeting_id_before_autorenew IS NOT NULL AND zoom_meeting_id_autorenewed_date < $1;
             '''
@@ -115,13 +107,11 @@ async def main():
 
     # End any idle meeting refernce on cloud for the zoom account retrieved in "db_result_scheduled_meeting_inactive_accounts" and "db_result_auto_renewed_meeting_inactive_accounts"
     for db_row_inactive_account in db_result_scheduled_meeting_inactive_accounts:
-        jwt_token = getJWTToken(db_row_inactive_account['zoom_jwt_api_key'], db_row_inactive_account['zoom_jwt_api_secret'])
         print('>> Deleteing inactive meeting_id %s of account id: %s' % (db_row_inactive_account['zoom_meeting_id'], db_row_inactive_account['zoom_account_id']))
-        await endExistingMeeting(jwt_token, db_row_inactive_account['zoom_meeting_id'])
+        await endExistingMeeting(db_row_inactive_account['zoom_s2s_oauth_access_token'], db_row_inactive_account['zoom_meeting_id'])
     for db_row_inactive_account in db_result_auto_renewed_meeting_inactive_accounts:
-        jwt_token = getJWTToken(db_row_inactive_account['zoom_jwt_api_key'], db_row_inactive_account['zoom_jwt_api_secret'])
         print('>> Deleteing auto-renewed meeting_id %s of account id: %s' % (db_row_inactive_account['zoom_meeting_id_before_autorenew'], db_row_inactive_account['id']))
-        await endExistingMeeting(jwt_token, db_row_inactive_account['zoom_meeting_id_before_autorenew'])
+        await endExistingMeeting(db_row_inactive_account['zoom_s2s_oauth_access_token'], db_row_inactive_account['zoom_meeting_id_before_autorenew'])
 
     async with pool.acquire() as connection:
         async with connection.transaction():

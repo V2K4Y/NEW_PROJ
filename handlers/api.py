@@ -9242,20 +9242,7 @@ class GenericHandler(BaseHandler):
                 self.set_header("Cross-Origin-Resource-Policy", "*")
                 self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
-                        INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
-                        INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
-                        WHERE EWC.ID = $1 AND EAVD.date_created >= (
-                            SELECT date_created FROM eg_general_configurations_data 
-                            WHERE meta_key = 'zoom_sdk_web_update_timestamp');
-                        '''
-                    db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if db_val_zoom_force_update is not None:
-                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
-                else:
-                    return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.6.0.html')
+                return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
 
             elif sub_action == "zoom_close_page_iframe":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
