@@ -10772,7 +10772,7 @@ class LiveClasses(BaseHandler):
                     if paid_zoom_account_participants is None:
                         # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
                         q = '''
-                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_sdk_client_id , zoom_sdk_client_secret
+                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_sdk_client_id , zoom_sdk_client_secret, zoom_s2s_oauth_access_token
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS NOT TRUE
                             ORDER BY available_zoom_cloud_space_in_mb DESC
