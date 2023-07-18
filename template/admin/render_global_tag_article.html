@@ -66,7 +66,7 @@
     <div style="margin-bottom: 20px;">
         <div id="qc_btn_container" style="text-align: center; margin-right: 4px;"></div>
     </div>
-    <div id="article_container" style="width: 6.8in;"></div>
+    <div id="article_container" style="width: 7.6in;"></div>
     <div id="QCFailModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true"  style="display: none; opacity: unset; padding-top: 100px;">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -210,39 +210,38 @@
     }
 
     function renderTestData() {
-        quetion_string_data = JSON.parse(sessionStorage.getItem('single_question_string'));
-        question_lang = parseInt(quetion_string_data.question_lang);
+        quetion_string_data = JSON.parse(sessionStorage.getItem('q_data'));
         let html = '';
-        let sol_passage_html = '';
-        let quetion_passage_html = '';
-        let option_html = '';
-        let sol_html = '';
-        let answare_key = [];
+        let sol_html = ''
         let option_number = {0:"a", 1:"b", 2:"c", 3:"d", 4:"e", 5:"f", 6:""};
-        if (quetion_string_data.passage_id != null){
-            quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.passage_id)][question_lang]}</div>`;
-        }
-        for (let opt = 0; opt<quetion_string_data.option.length; opt++){
-            option_html  += `<tr class="opt_table_row">
-                <td class="option_number"><p>(${option_number[opt]})</p></td>
-                <td class="option_string" style="width: 2.47in;"><span class="option_string_width">${quetion_string_data.option[opt]}</span></td>
-            </tr>`;
-        }
-        html += `<div id="chapter_html_content" style="margin-top: 15px;">
+        for (let qno=0; qno<quetion_string_data.sec_questions.length; qno++){
+            let option_html = '';
+            let quetion_passage_html = '';
+            question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
+            if (quetion_string_data.sec_questions[qno][14] != null){
+                quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+            }
+            for (let opt = 0; opt<quetion_string_data.sec_questions[qno][3].length; opt++){
+                option_html  += `<tr class="opt_table_row">
+                    <td class="option_number"><p>(${option_number[opt]})</p></td>
+                    <td class="option_string" style="width: 3in;"><span class="option_string_width">${quetion_string_data.sec_questions[qno][3][opt]}</span></td>
+                </tr>`;
+            }
+            html += `<div id="chapter_html_content">
                 <div id="eg_book_practic_contents">
                     <eg_chapter_data>
-                        <table cellpadding="0" cellspacing="0" style="width:3in;">
+                        <table cellpadding="0" cellspacing="0" style="width:3.4in;">
                             <tr>
                                 <td class="eg_question_number">
-                                    <p>${quetion_string_data.q_number}.</p>
+                                    <p>${quetion_string_data.sec_questions[qno][0]}.</p>
                                 </td>
                                 <td>
                                     ${quetion_passage_html}
                                     <div class="eg_question">
-                                        ${quetion_string_data.q_data}
+                                        ${quetion_string_data.sec_questions[qno][2]}
                                     </div>
                                     <div class="eg_option">
-                                        <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:2.6in;">
+                                        <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:3.2in;">
                                             ${option_html}
                                         </table>
                                     </div>
@@ -252,30 +251,43 @@
                     </eg_chapter_data>
                 </div>
             </div>`;
+        }
+        for (let sol=0; sol<quetion_string_data.sec_questions.length; sol++) {
+            let sol_passage_html = '';
+            let sol_string_html = ''
+            let sol_heading_html = ''
+            let answare_key = [];
+            let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
+            for(let ans=0; ans<=quetion_string_data.sec_questions[sol][4].length-1; ans++){
+                answare_key.push(option_number[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
+            }
+            let answare = answare_key.join(', ');
 
-        for(let ans=0; ans<=quetion_string_data.answare.length-1; ans++){
-            answare_key.push(option_number[parseInt(quetion_string_data.answare[ans])]);
+            if (quetion_string_data.sec_questions[sol][15] != null){
+                sol_passage_html = `<div class="quation_passage"><b>Q.${quetion_string_data.sec_questions[sol][0]} </b>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+            }
+            if (quetion_string_data.sec_questions[sol][6] !=""){
+                sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
+                sol_string_html = `<table cellpadding="0" cellspacing="0" style="width:3.5in; margin-bottom: 2.1mm !important;">
+                        <tbody>
+                            <tr>
+                                <td class="eg_sol_number">
+                                    <p>${quetion_string_data.sec_questions[sol][0]}(${answare}).</p>
+                                </td>
+                                <td class="eg_solution_string">
+                                    ${quetion_string_data.sec_questions[sol][6]}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>`;
+            }
+            if (sol !== 0){
+                sol_heading_html = ''
+            }
+            sol_html += `${sol_heading_html} ${sol_passage_html} ${sol_string_html}`
         }
-        let answare = answare_key.join(', ');
-
-        if (quetion_string_data.sol_passage_id != null){
-            sol_passage_html = `<div class="quation_passage"><b>Q.${quetion_string_data.q_number} </b>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sol_passage_id)][question_lang]}</div>`;
-        }
-        if (quetion_string_data.sol !=""){
-            sol_html = `<table cellpadding="0" cellspacing="0" style="width:3in; margin-bottom: 2.1mm !important;">
-                    <tbody>
-                        <tr>
-                            <td class="eg_sol_number">
-                                <p>${quetion_string_data.q_number}(${answare}).</p>
-                            </td>
-                            <td class="eg_solution_string">
-                                ${quetion_string_data.sol}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>`;
-        }
-        html += `<div class="eg_solution" id="eg_solution_content">${sol_passage_html} ${sol_html}</div>`
+        
+        html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`
         if (html != ''){
             $('#article_container').html(`<div class="chapter_class">${html}</div>`);
         }
