@@ -211,8 +211,10 @@ function fileValidation (element, event) {
     if (file.length > 0) {
         const file_size = file.item(0).size / 1024;
         const file_extension = file.item(0).name.split('.').pop();
-        if(file_extension != "docx" && file_extension != "csv"){
-            generateAlert(false, "Invalid File. Please select a Docx or Csv File!");
+        let origin_source = $('#source_file_type').val();
+        let extension = origin_source === 'Docx' && file_extension !== "docx" ? 'Docx' : origin_source == 'Csv' && file_extension != "csv" ? 'CSV' : '';
+        if (extension) {
+            generateAlert(false, `Invalid File. Please select a ${extension} File!`);
             $(element).val('');
             event.preventDefault();
             return;
@@ -233,8 +235,6 @@ function removeSectionInput() {
     if(SECTION_COUNT === 0) {
         $('#remove_section_btn').hide();
         $("#source_file_type").prop("disabled", false);
-        $("#test_input_card_submit_button").prop("disabled", true)
-
     }
 }
 
