@@ -2994,3 +2994,14 @@ label.star:before {
     display: none;
   }
   }
+
+/* Drop down arrow  */
+.tst_exam_topic_name_lft {
+	padding: 0px !important;
+}
+.exam_course_test_paper.tst_exam_topic_name {
+	padding: 0px 0px 0px 0px !important;
+	margin: 0px 0px 0px 10px !important;
+	display: flex;
+	align-items: center;
+}
