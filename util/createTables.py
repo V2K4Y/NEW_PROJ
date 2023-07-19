@@ -2761,6 +2761,9 @@ Currently below are the defined feature keys:
             Presence of this key in this table represents that the client can give the sub-admin access to other users.
         Value:
             It stores a number which represents that how many times client can update the access level.
+    
+    .ft_allow_app_theme_customisation
+        Presence of this key represents that app theme customisation is enabled for the client.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4903,6 +4906,7 @@ Columns:
     • transaction_type        : Purpose of the transaction.
         >> 1: Implies payment for sub-admin access role.
         >> 2: Implies payment for live class.
+        >> 3: Implies payment for app theme customisation.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
