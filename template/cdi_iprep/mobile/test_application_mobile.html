@@ -83,7 +83,7 @@ margin-right: 0.5rem;
 <div class="MobN_instPart_1" ng-show="test_status == 0">
 <div class="MobN_Qs_exam_hedaer">
 <a class="MobN_Qs_logo_image" href="#"><img src="/static/cdi_iprep/images/logo.svg" class="img-responsive" alt="logo"></a>
-<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
+
 <p ng-bind="vernacularStaticTextContent['instruction']"></p>
 </div>
 <div class="MobQs_ins">
@@ -91,6 +91,7 @@ margin-right: 0.5rem;
 <div class="Mobins_firstPage" ng-if="ins_step == 0">
 <div class="MobQsIns_head">
 <div class="MobQsIns_text">
+        <span class="NwQs_QuesPaperName NwQs_marking" style="font-size: 21px;" ng-bind="test_name"></span>
 <p class="MobQsGen_ins"><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins></p>
 </div>
 <div class="MobQsIns_SelectLang">

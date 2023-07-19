@@ -169,3 +169,6 @@ ul.mobEx_breadcrumb_div li + li::before {
 footer {
   display: none;
 }
+#tsN_main .tsN_rgt_List {
+	display: none !important;
+}

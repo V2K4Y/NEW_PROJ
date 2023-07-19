@@ -180,3 +180,6 @@ footer {
   height: 48px;
   margin-left: 48px;
 }
+#tsN_main .tsN_rgt_List {
+	display: none !important;
+}
