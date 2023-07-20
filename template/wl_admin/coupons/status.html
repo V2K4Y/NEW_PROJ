@@ -52,6 +52,21 @@
         width: 3%;
         margin-top: 25%;
     }
+    /* CSS for the content of tooltip,
+       in case if height increases by 300px there will be a scroll bar.    
+    */
+    .tooltip-inner {
+        max-height: 300px;
+        overflow: auto;
+    }
+    .tooltip-inner::-webkit-scrollbar {
+        width: 3px;
+    }
+    .tooltip-inner::-webkit-scrollbar-thumb {
+        background-color: #A0A0A0;
+        max-height: 50px !important;
+        border-radius: 50px;
+    }
     @media (min-width: 300px) and (max-width: 767px) {
         .TScoupon_table {
             height: unset;
