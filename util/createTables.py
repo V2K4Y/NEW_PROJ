@@ -766,11 +766,9 @@ new live class comes we pick out an account from this pool which is not currentl
 
     • zoom_sdk_client_id
         It is an string which holds the client ID of the Meeting SDK type app for the associated zoom account.
-        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
     
     • zoom_sdk_client_secret
         It is an string which holds the client secret of the Meeting SDK type app for the associated zoom account.
-        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
 
     • zoom_s2s_oauth_account_id
         It is an string which holds the account id of the server-to-server OAuth app for the associated zoom account.
