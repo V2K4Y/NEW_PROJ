@@ -250,6 +250,13 @@
                     </a>
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <span>
+                                <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank">
+                                    <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="width: 35px; height:35px; margin-right: 10px;">
+                                </a>
+                            </span>
+                            {% end %}
                             <span class="H_container {% if r_data.get('custom_header_color_code') %} custom_header {% end %}">
                                 <div class="TS_search" ng-click="showSearch = true"></div>
                             </span>
