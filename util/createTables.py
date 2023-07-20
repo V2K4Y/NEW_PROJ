@@ -1407,6 +1407,7 @@ Coupon Types:
             > Non-Prestigious 1, 12         : 1002, 1003
             > Testing Prestigious 1, 12     : 9000, 9001
             > Testing Non-Prestigious 1, 12 : 9002, 9003
+            > Activate package              : 1008
 
     ## Type 4 (LOGIN)
         • This is an activation code meant for online campaigns

@@ -267,15 +267,18 @@ class SSO_ActivatePackage(BaseHandler):
                    and not the coupon group that neess to be used. There will only be 1 currency for SSO based package activations, i.e. number of coupons in group "1008".
             '''
             coupon_group_code = '1008'
+            coupon_type = 3
             q = '''
                 SELECT coupongroup_id
                 FROM eg_%s_coupons AS EC
                 INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
                 WHERE CG.group_code = $1
                       AND EC.activation_count < EC.total_issueable
-                      AND EC.expiry_date > now() AT TIME ZONE 'UTC';
+                      AND EC.expiry_date > now() AT TIME ZONE 'UTC'
+                      AND EC.coupon_type = $2
+                      AND EC.percent_discount IS NULL;
                 ''' % self.eg_hosttable_prefix
-            coupongroup_id = await connection.fetchval(q, coupon_group_code)
+            coupongroup_id = await connection.fetchval(q, coupon_group_code, coupon_type)
             if not coupongroup_id:
                 handler_response['msg'] = "No coupons available for this product_id"
                 self.set_status(400)
