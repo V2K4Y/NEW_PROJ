@@ -74,7 +74,11 @@ function updateCardData(api_response, card_id, page_type) {
         */
         if (data_handle['current_url'] == data_handle['official_rurl'] || (data_handle['current_url'].includes(data_handle['official_rurl']) && getHostFromURL(data_handle['current_url']) == location.hostname)) {
             $.get(data_handle['official_rurl'], function (resp) {
-                $(`#${card_id} textarea`).val(resp);
+                let html = $.parseHTML(resp);
+                let custom_html_url = $(html).find('iframe').attr('src');
+                $.get(custom_html_url, function (res) {
+                    $(`#${card_id} textarea`).val(res);
+                });
                 $(`#${card_id} input[type="radio"][value="html"]`).prop("checked",true);
             });
         } else {
