@@ -1721,6 +1721,7 @@ function deleteSelectedLiveClassCourse(btn_node, course_id) {
                     updateExistingCoursesCard(current_pagination_page_number);
                     // Show friendly neighbourhood alert.
                     alert("Course deleted.");
+                    btnAfterSubmitAction();
                 } else {
                     alert(response.msg);
                     btnAfterSubmitAction();
