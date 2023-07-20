@@ -1668,3 +1668,7 @@ span.select2-container.select2-container--default.select2-container--open {
     margin-right: auto;
     width: 50%;
 }
+
+#Physics .table-responsive {
+    width: 100% !important;
+}
