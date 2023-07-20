@@ -1553,25 +1553,30 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     toggleLoadAnimation(html_btn_node, "on");
 
     let url = "/wl_admin/packages/video_course_packages";
+    $('#add_loader').css('display', 'flex');
     let request_ds = {
         'action': 'get_video_details_in_course',
         'course_id': course_id
     }
     $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-            if (resp.result.data.folder_details) {
-                $("#modal_existing_video_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data.video_course_details, resp.result.data.folder_details));
+        $('#add_loader').hide('fade', () => {
+            if (resp.status) {
+                $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
+                if (resp.result.data.folder_details) {
+                    $("#modal_existing_video_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data.video_course_details, resp.result.data.folder_details));
+                } else {
+                    $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data.video_course_details));
+                }
+                $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
+                $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
             } else {
-                $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data.video_course_details));
+                alert(resp.msg);
             }
-            $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-            $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
-        } else {
-            alert(resp.msg);
-        }
+        });
     }).fail(function () {
-        alert("Server side error");
+        $('#add_loader').hide('fade', () => {
+            alert("Server side error");
+        });
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
     });
