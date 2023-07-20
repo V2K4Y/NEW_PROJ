@@ -1,14 +1,23 @@
-function fixHTMLContentPresentation(book_font_size) {
-    insertStyleOfChapter(book_font_size);
+function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, column_count, img_max_width, max_option_width, table_max_width) {
+    /*
+    book_font_size       : Font Size of PDFs content.
+    pdf_width            : Width of created PDFs.
+    pdf_height           : Height of created PDFs.
+    column_count         : Column of created PDFs on Page.
+    img_max_width        : Max width of image which render in PDFs Contents.
+    max_option_width     : If option width of the content is greater than this width than options are render in one column otherwise two column.
+    table_max_width      : If table width of the content is greater than this width than apply text wrapping
+    */
+    insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width);
     addFontSizeAndFamilyInHindiAndEnglishText("eg_book_practic_contents");
     addFontSizeAndFamilyInHindiAndEnglishText("eg_solution_content");
     prepareHTMLForPdf();
-    optionInTwoColumnAccordingToWidthOfContent();
-    applyStyleToAllTablesBasedOnWidths();
+    optionInTwoColumnAccordingToWidthOfContent(max_option_width);
+    applyStyleToAllTablesBasedOnWidths(table_max_width);
 }
 
-function insertStyleOfChapter(book_font_size) {
-    var all_css = '<style>:root {--font-size:'+book_font_size+'pt;} @page {size: 8.23622in 11.23622in;margin-left: 0.5in !important;margin-top: 0.5in;margin-right: 0.5in !important;margin-bottom: 0.42in !important;counter-reset: page 1;}@page {margin-top: 1in;counter-increment: page;}body {font-family: "Cambria" !important;font-size: var(--font-size) !important;}img {max-width: 3.2in !important;}table {border-collapse: collapse;}ul, ol {padding-left: 15px;margin: 0;}li::marker {font-size: var(--font-size) !important;}mjx-container {font-size: var(--font-size) !important;}mjx-math {white-space: normal !important;}mjx-mtable {display: initial !important;}.chapter_class {margin-top: 1.28in;column-count: 2;column-fill: balance;}.article_data p {margin: 0 !important;}.article_data table, table[eg_article_item] {font-family: "Cambria" !important;width: auto !important;}.section_name_heading {display: flex;justify-content: center;}.section_name_heading h3 {font-family: "Nirmala UI";background-color: #b42a30;color: #f8f5f5;padding: 1mm;margin: 0 0 2.1mm 0;text-align: center;font-weight: Bold !important;}.article_data table td, .quation_passage table td, .eg_question table td, .option_string table td, .eg_solution_string table td {padding: 0px 4px !important;}.article_data table, .quation_passage table, .eg_question table, .eg_solution_string table {margin: 2mm 0 !important;}table[eg_article_item] td[style] {min-width: auto !important;height: auto !important;}table td {white-space: normal !important;}.eg_question table {max-width: 3.2in !important;width: auto !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.option_number table {max-width: 3.2in !important;width: auto !important;font-family: "Cambria" !important;}.quation_passage, .eg_question {font-family: "Cambria" !important;font-size: var(--font-size) !important;word-wrap: break-word !important;margin-bottom: 0.65mm !important;text-align: justify !important;}.eg_question {font-weight: bold !important;}.option_string_width p, .option_string_width div {display: inline;}.quation_passage div, .eg_question div {font-family: "Cambria" !important;font-size: var(--font-size) !important;word-wrap: break-word !important;}.eg_question_number, .option_number, .eg_sol_number {font-family: "Cambria" !important;font-size: 8.5pt !important;vertical-align: top !important;width: 0.22in;}.eg_question_number p, .eg_sol_number p {margin: 0 2.5mm 0.65mm 0 !important;font-weight: bold;}.option_number p {margin: 0 2.5mm 0.65mm 0 !important;}.quation_passage p, .eg_question p {margin: 0 !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.quation_passage table {font-size: var(--font-size) !important;font-family: "Cambria" !important;width: auto !important;}.quation_passage table td[style] {min-width: auto !important;height: auto !important;}.prev_year_qno {text-align: right;font-family: "Tw Cen MT", sans-serif !important;font-style: italic !important;font-weight: bold !important;font-size: var(--font-size) !important;margin: 0 !important;}.option_string {vertical-align: top;padding-bottom: 0.65mm !important;text-align: justify !important;}.option_string p {margin: 0 0 0.65mm 0 !important;}.eg_option {padding-bottom: 0pt;font-size: var(--font-size) !important;margin-bottom: 2.1mm !important;}.answare_sheet {width: 3.6in !important;}.answare_sheet_table table tr td {border: 1px solid black !important;border-collapse: collapse !important;font-size: 6.5pt;word-wrap: break-word;text-align: center !important;font-weight: bold !important;padding: 1px 1px;}.eng_ans_td {font-family: "Calibri, sans-serif" !important;}.hindi_ans_td {font-family: "Nirmala UI" !important;font-size: 6pt !important;}.non_numeric_explanation {width: 3.4in !important;margin-top: 10px;}.non_numeric_explanation p {margin: 0 !important;font-size: var(--font-size) !important;font-family: "Cambria" !important;}.non_numeric_explanation table, .non_numeric_explanation th, .non_numeric_explanation td {border: 1px solid black !important;border-collapse: collapse !important;font-size: var(--font-size) !important;font-family: "Cambria" !important;padding: 1px 2px;}.eg_solution_string p {margin: 0 !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.eg_solution_string table {font-family: "Cambria" !important;font-size: var(--font-size) !important;width: auto !important;}.eg_solution_string table td[style] {min-width: auto !important;height: auto !important;}.eg_solution_string {font-family: "Cambria" !important;font-size: var(--font-size) !important;margin-top: 4px;word-wrap: break-word !important;text-align: justify !important;}</style>';
+function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width) {
+    var all_css = '<style>:root {--font-size: '+book_font_size+'pt;--pdf-size: '+pdf_width+'in '+pdf_height+'in;--column-count : '+column_count+';--img-max-width : '+img_max_width+'in }@page {size: var(--pdf-size);margin-left: 0.5in !important;margin-top: 0.5in;margin-right: 0.5in !important;margin-bottom: 0.42in !important;counter-reset: page 1;}@page {margin-top: 1in;counter-increment: page;}body {font-family: "Cambria" !important;font-size: var(--font-size) !important;}img {max-width: var(--img-max-width) !important;}table {border-collapse: collapse;}ul, ol {padding-left: 15px;margin: 0;}li::marker {font-size: var(--font-size) !important;}mjx-container {font-size: var(--font-size) !important;}mjx-math {white-space: normal !important;}mjx-mtable {display: initial !important;}.chapter_class {margin-top: 1.28in;column-count: var(--column-count);column-fill: balance;}.article_data p {margin: 0 !important;}.article_data table, table[eg_article_item] {font-family: "Cambria" !important;width: auto !important;}.section_name_heading {display: flex;justify-content: center;}.section_name_heading h3 {font-family: "Nirmala UI";background-color: #b42a30;color: #f8f5f5;padding: 1mm;margin: 0 0 2.1mm 0;text-align: center;font-weight: Bold !important;}.article_data table td, .quation_passage table td, .eg_question table td, .option_string table td, .eg_solution_string table td {padding: 0px 4px !important;}.article_data table, .quation_passage table, .eg_question table, .eg_solution_string table {margin: 2mm 0 !important;}table[eg_article_item] td[style] {min-width: auto !important;height: auto !important;}table td {white-space: normal !important;}.eg_question table {max-width: 3.2in !important;width: auto !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.option_number table {max-width: 3.2in !important;width: auto !important;font-family: "Cambria" !important;}.quation_passage, .eg_question {font-family: "Cambria" !important;font-size: var(--font-size) !important;word-wrap: break-word !important;margin-bottom: 0.65mm !important;text-align: justify !important;}.eg_question {font-weight: bold !important;}.option_string_width p, .option_string_width div {display: inline;}.quation_passage div, .eg_question div {font-family: "Cambria" !important;font-size: var(--font-size) !important;word-wrap: break-word !important;}.eg_question_number, .option_number, .eg_sol_number {font-family: "Cambria" !important;font-size: 8.5pt !important;vertical-align: top !important;width: 0.22in;}.eg_question_number p, .eg_sol_number p {margin: 0 2.5mm 0.65mm 0 !important;font-weight: bold;}.option_number p {margin: 0 2.5mm 0.65mm 0 !important;}.quation_passage p, .eg_question p {margin: 0 !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.quation_passage table {font-size: var(--font-size) !important;font-family: "Cambria" !important;width: auto !important;}.quation_passage table td[style] {min-width: auto !important;height: auto !important;}.prev_year_qno {text-align: right;font-family: "Tw Cen MT", sans-serif !important;font-style: italic !important;font-weight: bold !important;font-size: var(--font-size) !important;margin: 0 !important;}.option_string {vertical-align: top;padding-bottom: 0.65mm !important;text-align: justify !important;}.option_string p {margin: 0 0 0.65mm 0 !important;}.eg_option {padding-bottom: 0pt;font-size: var(--font-size) !important;margin-bottom: 2.1mm !important;}.answare_sheet {width: 3.6in !important;}.answare_sheet_table table tr td {border: 1px solid black !important;border-collapse: collapse !important;font-size: 6.5pt;word-wrap: break-word;text-align: center !important;font-weight: bold !important;padding: 1px 1px;}.eng_ans_td {font-family: "Calibri, sans-serif" !important;}.hindi_ans_td {font-family: "Nirmala UI" !important;font-size: 6pt !important;}.non_numeric_explanation {width: 3.4in !important;margin-top: 10px;}.non_numeric_explanation p {margin: 0 !important;font-size: var(--font-size) !important;font-family: "Cambria" !important;}.non_numeric_explanation table, .non_numeric_explanation th, .non_numeric_explanation td {border: 1px solid black !important;border-collapse: collapse !important;font-size: var(--font-size) !important;font-family: "Cambria" !important;padding: 1px 2px;}.eg_solution_string p {margin: 0 !important;font-family: "Cambria" !important;font-size: var(--font-size) !important;}.eg_solution_string table {font-family: "Cambria" !important;font-size: var(--font-size) !important;width: auto !important;}.eg_solution_string table td[style] {min-width: auto !important;height: auto !important;}.eg_solution_string {font-family: "Cambria" !important;font-size: var(--font-size) !important;margin-top: 4px;word-wrap: break-word !important;text-align: justify !important;}</style>';
     document.head.innerHTML += all_css;
 }
 
@@ -78,7 +87,7 @@ function isDescendantOfMathTag(node) {
     return false;
 }
 
-function optionInTwoColumnAccordingToWidthOfContent() {
+function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
     var option_main_content = document.getElementsByClassName('option_main_content');
     for (var i = 0; i < option_main_content.length; i++) {
         var main_content_element = option_main_content[i];
@@ -88,8 +97,8 @@ function optionInTwoColumnAccordingToWidthOfContent() {
             var option_width = string_width_elements[opt_width].offsetWidth;
             opt_width_list.push(option_width);
         }
-        max_opt_width = Math.max.apply(null, opt_width_list);
-        if (max_opt_width < 123) {
+        quetions_options_max_width = Math.max.apply(null, opt_width_list);
+        if (quetions_options_max_width < max_option_width) {
             var total_options_in_a_row = 2;
             opt_tr = option_main_content[i].getElementsByClassName('opt_table_row');
             for (index = 0; index < opt_tr.length; index += total_options_in_a_row) {
@@ -129,20 +138,20 @@ function prepareHTMLForPdf() {
     }
 }
 
-function applyStyleToAllTablesBasedOnWidths() {
+function applyStyleToAllTablesBasedOnWidths(table_max_width) {
     class_name_list = ['.eg_question', '.option_string_width', '.quation_passage', '.eg_solution_string'];
     for (var class_index = 0; class_index < class_name_list.length; class_index++){
-        applyStyleToTablesBasedOnWidths(class_name_list[class_index]);
+        applyStyleToTablesBasedOnWidths(class_name_list[class_index], table_max_width);
     }
 }
 
-function applyStyleToTablesBasedOnWidths(class_name){
+function applyStyleToTablesBasedOnWidths(class_name, table_max_width){
     var container = document.querySelectorAll(class_name);
     if (container) {
         for (var table_index = 0; table_index < container.length; table_index++){
             var tables = container[table_index].getElementsByTagName('table');
             for (var index = 0; index < tables.length; index++) {
-                if (tables[index].offsetWidth > 307.2) {
+                if (tables[index].offsetWidth > table_max_width) {
                     tables[index].setAttribute('style', 'word-break: break-all !important;');
                 }
             }
