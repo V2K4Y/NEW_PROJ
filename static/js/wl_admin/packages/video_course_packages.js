@@ -274,6 +274,12 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
         generateAlert(false, "Please add at-least 1 video to create the course.")
         return;
     }
+    let new_video_parent_container_id = getNewVideoParentContainerId();
+    let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
+    if (form_node.length && !form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
     toggleLoadAnimation(btn_node, "on");
     // Prepare form data
     let attached_video_data = [];
