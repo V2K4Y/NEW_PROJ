@@ -23,28 +23,28 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = 'postgres://%s:%s@%s:%s/%s' % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
+async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_ids, notification_title, notification_body, eg_activity_code, extra_data=dict()):
     async with pool.acquire() as connection:
         q = '''
-            SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
+            SELECT ISKM.server_key AS fcm_server_key, ARRAY_AGG(DISTINCT FTM.fcm_token) AS user_fcm_token
             FROM eg_%s_payment_transactions AS PT
             INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = PT.user_id
             INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
-            WHERE PT.live_class_course_id = $1;
+            WHERE PT.live_class_course_id = ANY($1::INT[])
+            GROUP BY ISKM.server_key;
             ''' % (wl_client_id, wl_client_id)
-        db_result_data = await connection.fetch(q, live_class_course_id)
-    if not db_result_data:
+        db_result_fcm_data = await connection.fetch(q, live_class_course_ids)
+    if not db_result_fcm_data:
         print('>>> Failed to retrieve fcm_server_key and user_fcm_token from DataBase')
         return
-
     fcm_send_url = 'https://fcm.googleapis.com/fcm/send'
     async with aiohttp.ClientSession() as session:
-        for db_result_user in db_result_data:
+        for fcm_data in db_result_fcm_data:
             headers = {
-                'Authorization': "key=%s" % db_result_user['fcm_server_key'],
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer %s' % fcm_data['fcm_server_key']
             }
             body = {
-                "to": db_result_user['user_fcm_token'],
                 "notification": {
                     "title": notification_title,
                     "body": notification_body,
@@ -57,7 +57,10 @@ async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_id, 
                     **extra_data
                 }
             }
-            await session.post(fcm_send_url, headers=headers, json=body)
+            batch_size = 1000
+            for batch_index in range(0, len(fcm_data['user_fcm_token']), batch_size):
+                body['registration_ids'] = fcm_data['user_fcm_token'][batch_index : batch_index + batch_size]
+                await session.post(fcm_send_url, headers=headers, data=escape.json_encode(body))
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -65,21 +68,22 @@ async def main():
     # Go via the DB to find out all classes scheduled 10-11 minutes from now
     async with pool.acquire() as connection:
         q = '''
-            SELECT SLC.course_id AS course_id, SLC.lecture_name AS lecture_name, LCC.origin_wl_id AS origin_wl_id
+            SELECT LCC.origin_wl_id AS origin_wl_id, ARRAY_AGG(SLC.course_id) as course_ids
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
             WHERE SLC.meeting_scheduled_date 
-            BETWEEN NOW() + INTERVAL '10 MIN' AND NOW() + INTERVAL '11 MIN';
+            BETWEEN NOW() + INTERVAL '10 MIN' AND NOW() + INTERVAL '11 MIN'
+            GROUP BY LCC.origin_wl_id;
             '''
         db_result_notification_targets = await connection.fetch(q)
 
     # For each of those class send a notification to each student
     if len(db_result_notification_targets):
         notification_title = '📢 Time to Study!'
+        notification_body = 'Live Class Scheduled 10 minutes from Now.'
         coroutines_to_await = []
         for course in db_result_notification_targets:
-            notification_body = 'Class %s Scheduled 10 minutes from Now' % course['lecture_name']
-            coroutines_to_await.append(sendNotificationToClassroom(pool, course['origin_wl_id'], course['course_id'], notification_title, notification_body, '1'))
+            coroutines_to_await.append(sendNotificationToClassroom(pool, course['origin_wl_id'], course['course_ids'], notification_title, notification_body, '1'))
         await asyncio.gather(*coroutines_to_await)
 
 
