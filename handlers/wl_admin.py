@@ -11375,7 +11375,7 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SCAD.attendee_user_id, SLC.is_free 
+                    SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
@@ -11385,7 +11385,11 @@ class LiveClasses(BaseHandler):
                 if not db_result_schedule_class_data:
                     return self.write_api_response('', False, "Invalid Schedule!")
                 if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
-                   return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+                    return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+                if self.access_level == 7 and db_result_schedule_class_data['scheduler_user_id'] != self.current_user:
+                    return self.write_api_response('', False, "You are not authorized to delete this class!")
+                if db_result_schedule_class_data['is_meeting_active']:
+                    return self.write_api_response('', False, "You can't delete this class, class is active now!")
 
                 # Deny deletion of live class if recorded video from it is being used in video course
                 q = '''
