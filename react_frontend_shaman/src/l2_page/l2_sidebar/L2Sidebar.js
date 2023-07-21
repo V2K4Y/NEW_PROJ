@@ -6,10 +6,12 @@ import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew } from "react-icons/md";
+import { IoHeartCircleOutline } from 'react-icons/io5';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import package_json from '../../../package.json';
+import ErrorHandling from '../../general_components/ErrorHandling';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -27,6 +29,8 @@ export default class L2Sidebar extends Component {
             show_modal_sidebar: false,
             show_modal_result: false,
             show_profile_header_info_modal: false,
+            // Error message state
+            show_api_call_error_msg: null,
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false,
@@ -86,22 +90,44 @@ export default class L2Sidebar extends Component {
         this.updateProfileData();
     }
 
-    generateSidebarUrlAndOpenModal(heading_name) {
-        let url = BASE_URL;
-        if (heading_name === "My Account") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
-        } else if (heading_name === "Attempted Tests And Quizzes") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
-        } else if (heading_name === "Order History") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+    async generateSidebarUrlAndOpenModal(heading_name) {
+        if (heading_name === "Rate us on App Store") {
+            // Get the app url and send it to Swift to open App Store for review or rating.
+            let url = '/api/v1/generic_handler?action=get_ios_app_url';
+            let resp = await egAPICall(url, null, null);
+            if (resp.status) {
+                let msg_wv = {
+                    'wv_action': 'open_branding_offer_url',
+                    'wv_data': `${resp.result.data}?action=write-review`
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            } else {
+                // Open error alert modal in case of false response.
+                this.errorStateHandler(resp.msg);
+            }
+        } else {
+            let url = BASE_URL;
+            if (heading_name === "My Account") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
+            } else if (heading_name === "Attempted Tests And Quizzes") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
+            } else if (heading_name === "Order History") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+            }
+            // Update the state "iframe_url_sidebar"
+            this.setState({
+                iframe_url_sidebar: url,
+                sidebar_header_heading: heading_name
+            });
+            // Open the modal
+            this.sidebarToggleModal();
         }
-        // Update the state "iframe_url_sidebar"
-        this.setState({
-            iframe_url_sidebar: url,
-            sidebar_header_heading: heading_name
-        });
-        // Open the modal
-        this.sidebarToggleModal();
+    }
+
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
     }
 
     showResultsToggleModal() {
@@ -267,6 +293,14 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><BsCardList></BsCardList></div>
                         <div className="sidebar_text"> Order History </div>
                     </div>
+                    {/* This option will show only if app has been updated to the new build */}
+                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
+                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
+                            <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
+                            <div className="sidebar_text"> Rate us on App Store </div>
+                        </div>
+                        : null
+                    }
                     <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
@@ -319,6 +353,10 @@ export default class L2Sidebar extends Component {
                         </Modal.Footer>
                     </Modal>
                 </Menu>
+                {this.state.show_api_call_error_msg !== null
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
             </div>
         )
     }
