@@ -7,6 +7,7 @@ import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
+import { HiShare } from 'react-icons/hi';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
@@ -90,20 +91,49 @@ export default class L2Sidebar extends Component {
         this.updateProfileData();
     }
 
-    async generateSidebarUrlAndOpenModal(heading_name) {
-        if (heading_name === "Rate us on App Store") {
-            // Get the app url and send it to Swift to open App Store for review or rating.
-            let url = '/api/v1/generic_handler?action=get_ios_app_url';
-            let resp = await egAPICall(url, null, null);
+    getAppUrl(event_name, custom_message = null) {
+        // Retrieve the app url and send it to Swift.
+        let url = '/api/v1/generic_handler?action=get_ios_app_url';
+        egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 let msg_wv = {
-                    'wv_action': 'open_branding_offer_url',
-                    'wv_data': `${resp.result.data}?action=write-review`
+                    'wv_action': event_name,
+                    'wv_data': custom_message !== null
+                        ? JSON.stringify({
+                            "app_url": resp.result.data,
+                            "custom_message": custom_message
+                        })
+                        : `${resp.result.data}?action=write-review`
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             } else {
                 // Open error alert modal in case of false response.
-                this.errorStateHandler(resp.msg);
+                eg_this.errorStateHandler(resp.msg);
+            }
+        }, this);
+    }
+
+    generateSidebarUrlAndOpenModal(heading_name) {
+        if (heading_name === "Rate us on App Store") {
+            // Get the app url and send it to Swift to open App Store for review or rating.
+            this.getAppUrl('open_branding_offer_url');
+        } else if (heading_name === "Share App") {
+            /* 
+             If 'Share App' is  clicked then, React will get the app name from Swift and update the message accordingly.
+             And then again send message to Swift to show the share sheet of apps from where user can share the app link.
+            */
+             let msg_wv = {
+                'wv_action': 'get_app_name'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            window.getAppMessageAndURL = (app_name) => {
+                let custom_message;
+                if (app_name === "EduGorilla") {
+                    custom_message = `Ready to start your educational journey? Install the ${app_name} app now and unlock a diverse range of learning resources, with seamless access to ${app_name} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.`
+                } else {
+                    custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
+                }
+                this.getAppUrl('share_app', custom_message);
             }
         } else {
             let url = BASE_URL;
@@ -295,10 +325,16 @@ export default class L2Sidebar extends Component {
                     </div>
                     {/* This option will show only if app has been updated to the new build */}
                     {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
-                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
-                            <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
-                            <div className="sidebar_text"> Rate us on App Store </div>
-                        </div>
+                        ? <>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
+                                <div className="sidebar_icons"><HiShare></HiShare></div>
+                                <div className="sidebar_text"> Share App </div>
+                            </div>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
+                                <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
+                                <div className="sidebar_text"> Rate us on App Store </div>
+                            </div>
+                        </>
                         : null
                     }
                     <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
