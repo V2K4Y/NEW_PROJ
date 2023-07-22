@@ -9,6 +9,9 @@ window.onload = init();
 function init() {
     initializePurchasableCouponGroupsDetails();
     fillCouponDropdownAndShowCard();
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#search_text').attr('placeholder', "Type Email or Phone No");
+    }
 }
 
 function initializePurchasableCouponGroupsDetails() {

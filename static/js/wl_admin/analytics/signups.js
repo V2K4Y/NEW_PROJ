@@ -59,6 +59,9 @@ function init() {
         loadGraphData();
         loadTableData();
     });
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#user_info').parent().find('small').html('Search By Email or Phone No.');
+    }
 }
 
 //################################ SINGUP ANALYTICS GRAPH ########################################

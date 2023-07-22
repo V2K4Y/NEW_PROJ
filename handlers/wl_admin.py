@@ -5201,12 +5201,18 @@ class ClassroomAssistUsers(BaseHandler):
             optional_q = []
             optional_q_args = []
             # CASE: User
+            optional_username_sub_q = []
             if user:
                 if user.isdigit():
-                    q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+                    q = 'U.user_phone = $%s' % str(len(optional_q) + 1)
                 else:
-                    q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
-                user = '%'+user+'%'
+                    if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                        username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                        optional_q_args.append('%'+user+'%')
+                        optional_username_sub_q.append(username_sub_query)
+                    username_sub_query = 'U.user_email = $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                    optional_username_sub_q.append(username_sub_query)
+                    q = '(%s)' % ' OR '.join(optional_username_sub_q)  
                 optional_q.append(q); optional_q_args.append(user)
 
             # Merge the cases
@@ -8590,16 +8596,20 @@ class ajaxAllotActivationKey(BaseHandler):
         if action == "student_ajax_search":
             search_text = self.get_argument('search_text')
             keyword = await self.sanitize_input(search_text)
-            keyword = '%'+keyword.lower()+'%'
+            keyword_list = [keyword.lower()]
+            username_sub_query = ''
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                username_sub_query = 'OR user_name ILIKE $2'
+                keyword_list.append('%'+keyword.lower()+'%')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         SELECT id, user_name, user_email, user_phone
                         FROM eg_%s_users
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $1 OR user_phone ILIKE $1
+                        WHERE user_email = $1 OR user_phone = $1 %s
                         ORDER BY id;
-                        ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, keyword)
+                        ''' % (self.eg_hosttable_prefix, username_sub_query)
+                    res = await connection.fetch(q, *keyword_list)
             data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
             self.write_api_response(data)
 
@@ -8874,14 +8884,6 @@ class PaymentAnalytics(BaseHandler):
             transaction_id = '%' + transaction_id + '%'
             q = 'PT.txnid ILIKE $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(transaction_id)
-        # CASE: User Info
-        if user_info:
-            if user_info.isdigit():
-                q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
-            else:
-                q = '(EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
-            user_info = '%'+user_info+'%'
-            optional_q.append(q); optional_q_args.append(user_info)
         # CASE: XDA Device
         if xda_device:
             q = '(XDA.device_name ILIKE $%s OR APP.package_name ILIKE $%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
@@ -8900,6 +8902,20 @@ class PaymentAnalytics(BaseHandler):
         if coupon_code:
             q = '(EC.coupon_code=$%s or EC.local_id::TEXT=$%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
             optional_q.append(q); optional_q_args.append(coupon_code)
+        # CASE: User Info
+        optional_username_sub_q = []
+        if user_info:
+            if user_info.isdigit():
+                q = 'EU.user_phone = $%s' % str(len(optional_q) + 1)
+            else:
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    username_sub_query = 'EU.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                    optional_q_args.append('%'+user_info+'%')
+                    optional_username_sub_q.append(username_sub_query)
+                username_sub_query = 'EU.user_email = $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                optional_username_sub_q.append(username_sub_query)
+                q = '(%s)' % ' OR '.join(optional_username_sub_q)  
+            optional_q.append(q); optional_q_args.append(user_info)
         # CASE: Purchased Product
         if purchased_product:
             if purchased_product == 'testseries':
@@ -9171,17 +9187,23 @@ class SignupsAnalytics(BaseHandler):
         optional_q = []
         optional_q_args = []
         # CASE: User Info
+        optional_username_sub_q = []
         if user_info:
             if user_info.isdigit():
-                q = 'U.user_phone ILIKE $%s' % str(len(optional_q_args) + 1)
+                q = 'U.user_phone = $%s' % str(len(optional_q) + 1)
             else:
-                q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q_args) + 1), str(len(optional_q_args) + 1))
-            user_info = '%'+user_info+'%'
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    username_sub_query = 'U.user_name ILIKE $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                    optional_q_args.append('%'+user_info+'%')
+                    optional_username_sub_q.append(username_sub_query)
+                username_sub_query = 'U.user_email = $%s' % str(len(optional_q) + len(optional_username_sub_q) + 1)
+                optional_username_sub_q.append(username_sub_query)
+                q = '(%s)' % ' OR '.join(optional_username_sub_q)  
             optional_q.append(q); optional_q_args.append(user_info)
         # CASE: Android Device
         if android_device:
             android_device = int(android_device)
-            q = 'APV.app_package_id=$%s' % str(len(optional_q) + 1)
+            q = 'APV.app_package_id=$%s' % str(len(optional_q_args) + 1)
             optional_q.append(q); optional_q_args.append(android_device)
         ###################################################
 
