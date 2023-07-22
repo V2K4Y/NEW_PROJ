@@ -28,6 +28,9 @@ function init() {
         }
     }
     $('#currency').text(CURRENCY_SYMBOL);
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#user_info').parent().find('small').html('User Detail : Email, Phone No.');
+    }
 }
 
 // ######################################### Transactions Table #########################################

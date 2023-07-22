@@ -5,6 +5,9 @@ window.onload = init();
 function init() {
     updateCard1();
     updateModalGroupDropdown();
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#search_text').attr('placeholder', "Email or Phone No");
+    }
 }
 
 function updateCard1(page_id = 1, user = null) {
