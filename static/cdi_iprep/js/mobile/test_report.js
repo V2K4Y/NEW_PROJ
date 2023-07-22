@@ -1290,27 +1290,34 @@
 })(angular);
 
 
-//hide back button on android
+//hide back button on Webviews
 var isWebView = false;
 var userAgent = navigator.userAgent;
 
 if (/Android/.test(userAgent)) {
   // Check the Android version to determine how to differentiate WebView from Chrome
-  var androidVersion = parseFloat(userAgent.slice(userAgent.indexOf("Android")+8));
+  var androidVersion = parseFloat(userAgent.slice(userAgent.indexOf("Android") + 8));
   if (androidVersion >= 10) {
-	// For Android 10 and above, check for the "wv" field in the user-agent string
-	isWebView = /(wv)/.test(userAgent);
+    // For Android 10 and above, check for the "wv" field in the user-agent string
+    isWebView = /(wv)/.test(userAgent);
   } else {
-	// For versions of Android below 10, check for the "Version/_X.X_" string in the user-agent string
-	isWebView = userAgent.includes("Version/");
+    // For versions of Android below 10, check for the "Version/_X.X_" string in the user-agent string
+    isWebView = userAgent.includes("Version/");
   }
+} else if (/iPhone|iPad|iPod/.test(userAgent)) {
+  // Check if the user is using an iOS device (iPhone, iPad, iPod)
+  // Since iOS does not use a WebView-like identifier, we assume it's a WebView if it's not Safari
+  isWebView = !/Safari/.test(userAgent);
 }
 
 if (isWebView) {
-	window.onload = function() {
-		var elements =  document.querySelector(".back-but");
-		  elements.style.display = "none";
-	  };
+  window.onload = function () {
+    var element = document.querySelector(".back-but");
+    if (element) {
+      element.style.display = "none";
+    }
+  };
 } else {
-	
+  // For non-WebView browsers (regular browsers), you can put any fallback logic here if needed.
+  // For example, if you want the back button to be visible in regular browsers, you don't need to do anything here.
 }
