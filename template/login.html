@@ -51,7 +51,7 @@
 									</form>
 									<span class="ts_lg_text ts_lgAccText" id="login_page_signup_button" ng-hide="remove_login_portion_for_client"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
-								{% if r_data.get('ft_allow_sso') %}
+								{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
 								<div class="ts_lgSepratorText logPage_seprator">
 									<span class="ts_lgConnect" ng-hide="remove_login_portion_for_client" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>

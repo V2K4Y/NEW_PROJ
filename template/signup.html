@@ -579,7 +579,7 @@
 									</form>
 									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']" style="margin-right: 0.5rem"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
-								{% if r_data.get('ft_allow_sso') %}
+								{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
 								<div class="ts_lgSepratorText logPage_seprator">
 									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
