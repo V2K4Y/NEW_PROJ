@@ -590,7 +590,7 @@
 								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with']" style="margin-right: 0.5rem"></span> {{ r_data['name_brand'] }}</span>
+										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with'][0]" style="margin-right: 0.5rem"></span>{{ r_data['name_brand'] }}<span ng-bind="vernacularStaticTextContent['login_with'][1]" style="margin-left: 0.5rem"></span></span>
 									</div>
 								</div>
 								{% end %}
