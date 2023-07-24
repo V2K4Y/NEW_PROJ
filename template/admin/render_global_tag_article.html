@@ -113,13 +113,20 @@
     window.init = init();
 
     function init() {
+        let book_font_size= 8.5;
+        let column_count= 2;
+        let width = 8.23622;
+        let height = 11.23622;
+        let img_max_width = 3;
+        let two_table_width = 123;
+        let table_max_width = 307.2;
         if (tag_id !== null) {
             getArticleData();
-            fixHTMLContentPresentation(8.5);
+            fixHTMLContentPresentation(book_font_size, width, height, column_count, img_max_width, parseFloat(two_table_width), table_max_width);
         }
         else {
             renderTestData();
-            fixHTMLContentPresentation(8.5);
+            fixHTMLContentPresentation(book_font_size, width, height, column_count, img_max_width, parseFloat(two_table_width), table_max_width);
         }
     }
     
