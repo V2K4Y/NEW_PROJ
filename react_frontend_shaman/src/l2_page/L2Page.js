@@ -661,7 +661,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} />
                             <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
