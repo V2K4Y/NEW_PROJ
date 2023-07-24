@@ -614,7 +614,9 @@ html {
 .NwH_Ts-about {
   margin: 0;
 }
-.NwH_tsDetails {
+.NwH_tsDetails, .NwH_Quality {
+  display: flex;
+  align-items: center;
 }
 .Nhm_aboutLeft, .Nhm_aboutRight {
   display: inline-block;
