@@ -124,3 +124,9 @@
 .sidebar_back_arrow{
     margin-right: 2%;
 }
+
+.contact_us_modal_style {
+    margin: 0 !important;
+    align-items: end !important;
+    height: 100%;
+}

@@ -5,9 +5,10 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
-import { MdArrowBackIosNew } from "react-icons/md";
+import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { HiShare } from 'react-icons/hi';
+import { FaPhoneAlt } from 'react-icons/fa';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
@@ -53,7 +54,7 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
     }
 
-    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true) {
+    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
         if (show) {
             this.setState({
                 general_dialog: {
@@ -62,7 +63,8 @@ export default class L2Sidebar extends Component {
                     type: type,
                     btn_cancel: btn_cancel,
                     btn_ok: btn_ok,
-                    centered: centered
+                    centered: centered,
+                    custom_modal_css: custom_modal_css
                 }
             });
         } else {
@@ -113,6 +115,59 @@ export default class L2Sidebar extends Component {
         }, this);
     }
 
+    async callSupportTeam() {
+        const isWorkingHours = (open_time, close_time) => {
+            // To check whether user is calling in between working hours or not.
+            const current_time = new Date();
+            const start_time = new Date(current_time);
+            const end_time = new Date(current_time);
+
+            // Set the hours and minutes for the start and end time
+            start_time.setHours(Number(open_time.split(':')[0]), Number(open_time.split(':')[1]), 0, 0);
+            end_time.setHours(Number(close_time.split(':')[0]), Number(close_time.split(':')[1]), 0, 0);
+
+            // Check if the current time is between the start and end time
+            return current_time >= start_time && current_time <= end_time;
+        }
+        // API call to get the working hours
+        let url = '/api/v1/generic_handler';
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_support_team_working_hours',
+                'lang_code': 1
+            }
+        }
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // If called under working hours, then will send message to Swift
+        if (isWorkingHours(resp.result.data.time_open, resp.result.data.time_close)) {
+            let msg_wv = {
+                'wv_action': 'open_branding_offer_url',
+                'wv_data': `tel://${this.props.contact_no}`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            this.errorStateHandler(resp.result.data.msg);
+        }
+    }
+
+    messageSupportTeam() {
+        // Send message to Swift to open the messaging app
+        let msg_wv = {
+            'wv_action': 'open_branding_offer_url',
+            'wv_data': `sms:${this.props.contact_no}`
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+    }
+
+    emailSupportTeam() {
+        // Send message to Swift to open the mail app
+        let msg_wv = {
+            'wv_action': 'open_branding_offer_url',
+            'wv_data': `mailto:${this.props.contact_email}`
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+    }
+
     generateSidebarUrlAndOpenModal(heading_name) {
         if (heading_name === "Rate us on App Store") {
             // Get the app url and send it to Swift to open App Store for review or rating.
@@ -135,6 +190,33 @@ export default class L2Sidebar extends Component {
                 }
                 this.getAppUrl('share_app', custom_message);
             }
+        } else if (heading_name === "Contact Us") {
+            // Open the contact modal
+            this.alertDialogHandler(
+                true,
+                <div style={{ fontFamily: "Poppins" }}>
+                    <div style={{ padding: '0.8em '}}>Contact Us</div>
+                    <div className='row' style={{ boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.2)', padding: '0.6em' }}>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.callSupportTeam()}>
+                            <FaPhoneAlt style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Call Us</span>
+                        </div>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.messageSupportTeam()}>
+                            <MdMessage style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Message Us</span>
+                        </div>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.emailSupportTeam()}>
+                            <MdEmail style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Email Us</span>
+                        </div>
+                    </div>
+                </div>,
+                undefined,
+                null,
+                null,
+                true,
+                true
+            )
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
@@ -334,6 +416,10 @@ export default class L2Sidebar extends Component {
                                 <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
                                 <div className="sidebar_text"> Rate us on App Store </div>
                             </div>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
+                                <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
+                                <div className="sidebar_text"> Contact Us </div>
+                            </div>
                         </>
                         : null
                     }
@@ -373,20 +459,23 @@ export default class L2Sidebar extends Component {
                         </Modal.Body>
                     </Modal>
                     {/* General purpose alert dialog */}
-                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered={this.state.general_dialog.centered}>
-                        <Modal.Body>{this.state.general_dialog.body_msg}</Modal.Body>
-                        <Modal.Footer>
-                            {
-                                this.state.general_dialog.btn_cancel !== null
-                                    ? <button className={`btn btn-outline-${this.state.general_dialog.type}`} onClick={this.state.general_dialog.btn_cancel.handler}>{this.state.general_dialog.btn_cancel.txt}</button>
-                                    : ""
-                            }
-                            {
-                                this.state.general_dialog.btn_ok !== null
-                                    ? <button className={`btn btn-${this.state.general_dialog.type} text-white`} onClick={this.state.general_dialog.btn_ok.handler}>{this.state.general_dialog.btn_ok.txt}</button>
-                                    : ""
-                            }
-                        </Modal.Footer>
+                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered={this.state.general_dialog.centered} dialogClassName={this.state.general_dialog.custom_modal_css ? 'contact_us_modal_style' : ''}>
+                        <Modal.Body className={this.state.general_dialog.custom_modal_css ? 'p-0': ''}>{this.state.general_dialog.body_msg}</Modal.Body>
+                        {this.state.general_dialog.btn_cancel !== null || this.state.general_dialog.btn_ok !== null
+                            ? <Modal.Footer>
+                                {
+                                    this.state.general_dialog.btn_cancel !== null
+                                        ? <button className={`btn btn-outline-${this.state.general_dialog.type}`} onClick={this.state.general_dialog.btn_cancel.handler}>{this.state.general_dialog.btn_cancel.txt}</button>
+                                        : ""
+                                }
+                                {
+                                    this.state.general_dialog.btn_ok !== null
+                                        ? <button className={`btn btn-${this.state.general_dialog.type} text-white`} onClick={this.state.general_dialog.btn_ok.handler}>{this.state.general_dialog.btn_ok.txt}</button>
+                                        : ""
+                                }
+                            </Modal.Footer>
+                            : null
+                        }
                     </Modal>
                 </Menu>
                 {this.state.show_api_call_error_msg !== null
