@@ -5,11 +5,15 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
-import { MdArrowBackIosNew } from "react-icons/md";
+import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
+import { IoHeartCircleOutline } from 'react-icons/io5';
+import { HiShare } from 'react-icons/hi';
+import { FaPhoneAlt } from 'react-icons/fa';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import package_json from '../../../package.json';
+import ErrorHandling from '../../general_components/ErrorHandling';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -27,6 +31,8 @@ export default class L2Sidebar extends Component {
             show_modal_sidebar: false,
             show_modal_result: false,
             show_profile_header_info_modal: false,
+            // Error message state
+            show_api_call_error_msg: null,
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false,
@@ -48,7 +54,7 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
     }
 
-    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true) {
+    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
         if (show) {
             this.setState({
                 general_dialog: {
@@ -57,7 +63,8 @@ export default class L2Sidebar extends Component {
                     type: type,
                     btn_cancel: btn_cancel,
                     btn_ok: btn_ok,
-                    centered: centered
+                    centered: centered,
+                    custom_modal_css: custom_modal_css
                 }
             });
         } else {
@@ -86,22 +93,153 @@ export default class L2Sidebar extends Component {
         this.updateProfileData();
     }
 
-    generateSidebarUrlAndOpenModal(heading_name) {
-        let url = BASE_URL;
-        if (heading_name === "My Account") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
-        } else if (heading_name === "Attempted Tests And Quizzes") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
-        } else if (heading_name === "Order History") {
-            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+    getAppUrl(event_name, custom_message = null) {
+        // Retrieve the app url and send it to Swift.
+        let url = '/api/v1/generic_handler?action=get_ios_app_url';
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                let msg_wv = {
+                    'wv_action': event_name,
+                    'wv_data': custom_message !== null
+                        ? JSON.stringify({
+                            "app_url": resp.result.data,
+                            "custom_message": custom_message
+                        })
+                        : `${resp.result.data}?action=write-review`
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            } else {
+                // Open error alert modal in case of false response.
+                eg_this.errorStateHandler(resp.msg);
+            }
+        }, this);
+    }
+
+    async callSupportTeam() {
+        const isWorkingHours = (open_time, close_time) => {
+            // To check whether user is calling in between working hours or not.
+            const current_time = new Date();
+            const start_time = new Date(current_time);
+            const end_time = new Date(current_time);
+
+            // Set the hours and minutes for the start and end time
+            start_time.setHours(Number(open_time.split(':')[0]), Number(open_time.split(':')[1]), 0, 0);
+            end_time.setHours(Number(close_time.split(':')[0]), Number(close_time.split(':')[1]), 0, 0);
+
+            // Check if the current time is between the start and end time
+            return current_time >= start_time && current_time <= end_time;
         }
-        // Update the state "iframe_url_sidebar"
-        this.setState({
-            iframe_url_sidebar: url,
-            sidebar_header_heading: heading_name
-        });
-        // Open the modal
-        this.sidebarToggleModal();
+        // API call to get the working hours
+        let url = '/api/v1/generic_handler';
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_support_team_working_hours',
+                'lang_code': 1
+            }
+        }
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // If called under working hours, then will send message to Swift
+        if (isWorkingHours(resp.result.data.time_open, resp.result.data.time_close)) {
+            let msg_wv = {
+                'wv_action': 'open_branding_offer_url',
+                'wv_data': `tel://${this.props.contact_no}`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            this.errorStateHandler(resp.result.data.msg);
+        }
+    }
+
+    messageSupportTeam() {
+        // Send message to Swift to open the messaging app
+        let msg_wv = {
+            'wv_action': 'open_branding_offer_url',
+            'wv_data': `sms:${this.props.contact_no}`
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+    }
+
+    emailSupportTeam() {
+        // Send message to Swift to open the mail app
+        let msg_wv = {
+            'wv_action': 'open_branding_offer_url',
+            'wv_data': `mailto:${this.props.contact_email}`
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+    }
+
+    generateSidebarUrlAndOpenModal(heading_name) {
+        if (heading_name === "Rate us on App Store") {
+            // Get the app url and send it to Swift to open App Store for review or rating.
+            this.getAppUrl('open_branding_offer_url');
+        } else if (heading_name === "Share App") {
+            /* 
+             If 'Share App' is  clicked then, React will get the app name from Swift and update the message accordingly.
+             And then again send message to Swift to show the share sheet of apps from where user can share the app link.
+            */
+             let msg_wv = {
+                'wv_action': 'get_app_name'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            window.getAppMessageAndURL = (app_name) => {
+                let custom_message;
+                if (app_name === "EduGorilla") {
+                    custom_message = `Ready to start your educational journey? Install the ${app_name} app now and unlock a diverse range of learning resources, with seamless access to ${app_name} Test Series, Previous Year Papers, Video Courses, e-Books, Mock Interviews, Daily Quizzes, and Daily Current Affairs, making learning enjoyable and effective.`
+                } else {
+                    custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
+                }
+                this.getAppUrl('share_app', custom_message);
+            }
+        } else if (heading_name === "Contact Us") {
+            // Open the contact modal
+            this.alertDialogHandler(
+                true,
+                <div style={{ fontFamily: "Poppins" }}>
+                    <div style={{ padding: '0.8em '}}>Contact Us</div>
+                    <div className='row' style={{ boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.2)', padding: '0.6em' }}>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.callSupportTeam()}>
+                            <FaPhoneAlt style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Call Us</span>
+                        </div>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.messageSupportTeam()}>
+                            <MdMessage style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Message Us</span>
+                        </div>
+                        <div className='col-4 d-flex flex-column align-items-center' onClick={() => this.emailSupportTeam()}>
+                            <MdEmail style={{ fontSize: '1.2em', color: 'rgb(184, 30, 30)' }} />
+                            <span style={{ fontSize: '0.9em' }}>Email Us</span>
+                        </div>
+                    </div>
+                </div>,
+                undefined,
+                null,
+                null,
+                true,
+                true
+            )
+        } else {
+            let url = BASE_URL;
+            if (heading_name === "My Account") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
+            } else if (heading_name === "Attempted Tests And Quizzes") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
+            } else if (heading_name === "Order History") {
+                url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+            }
+            // Update the state "iframe_url_sidebar"
+            this.setState({
+                iframe_url_sidebar: url,
+                sidebar_header_heading: heading_name
+            });
+            // Open the modal
+            this.sidebarToggleModal();
+        }
+    }
+
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
     }
 
     showResultsToggleModal() {
@@ -267,6 +405,24 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><BsCardList></BsCardList></div>
                         <div className="sidebar_text"> Order History </div>
                     </div>
+                    {/* This option will show only if app has been updated to the new build */}
+                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
+                        ? <>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
+                                <div className="sidebar_icons"><HiShare></HiShare></div>
+                                <div className="sidebar_text"> Share App </div>
+                            </div>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
+                                <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
+                                <div className="sidebar_text"> Rate us on App Store </div>
+                            </div>
+                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
+                                <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
+                                <div className="sidebar_text"> Contact Us </div>
+                            </div>
+                        </>
+                        : null
+                    }
                     <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
@@ -303,22 +459,29 @@ export default class L2Sidebar extends Component {
                         </Modal.Body>
                     </Modal>
                     {/* General purpose alert dialog */}
-                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered={this.state.general_dialog.centered}>
-                        <Modal.Body>{this.state.general_dialog.body_msg}</Modal.Body>
-                        <Modal.Footer>
-                            {
-                                this.state.general_dialog.btn_cancel !== null
-                                    ? <button className={`btn btn-outline-${this.state.general_dialog.type}`} onClick={this.state.general_dialog.btn_cancel.handler}>{this.state.general_dialog.btn_cancel.txt}</button>
-                                    : ""
-                            }
-                            {
-                                this.state.general_dialog.btn_ok !== null
-                                    ? <button className={`btn btn-${this.state.general_dialog.type} text-white`} onClick={this.state.general_dialog.btn_ok.handler}>{this.state.general_dialog.btn_ok.txt}</button>
-                                    : ""
-                            }
-                        </Modal.Footer>
+                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered={this.state.general_dialog.centered} dialogClassName={this.state.general_dialog.custom_modal_css ? 'contact_us_modal_style' : ''}>
+                        <Modal.Body className={this.state.general_dialog.custom_modal_css ? 'p-0': ''}>{this.state.general_dialog.body_msg}</Modal.Body>
+                        {this.state.general_dialog.btn_cancel !== null || this.state.general_dialog.btn_ok !== null
+                            ? <Modal.Footer>
+                                {
+                                    this.state.general_dialog.btn_cancel !== null
+                                        ? <button className={`btn btn-outline-${this.state.general_dialog.type}`} onClick={this.state.general_dialog.btn_cancel.handler}>{this.state.general_dialog.btn_cancel.txt}</button>
+                                        : ""
+                                }
+                                {
+                                    this.state.general_dialog.btn_ok !== null
+                                        ? <button className={`btn btn-${this.state.general_dialog.type} text-white`} onClick={this.state.general_dialog.btn_ok.handler}>{this.state.general_dialog.btn_ok.txt}</button>
+                                        : ""
+                                }
+                            </Modal.Footer>
+                            : null
+                        }
                     </Modal>
                 </Menu>
+                {this.state.show_api_call_error_msg !== null
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
             </div>
         )
     }
