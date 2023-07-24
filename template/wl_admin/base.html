@@ -491,7 +491,7 @@
                             </li>
                             <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/settings/social_login_sso">
-                                    <i class="nav-icon cui-cog"></i>Social Login {% if rdata['ft_allow_offers'] %}& SSO{% end %}
+                                    <i class="nav-icon cui-cog"></i>Social Login {% if rdata['ft_allow_offers'] and not rdata.get('whitelabel_priviledge_client') %}& SSO{% end %}
                                 </a>
                             </li>
                         </ul>

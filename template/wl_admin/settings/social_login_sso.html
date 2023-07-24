@@ -70,7 +70,7 @@
             </div>
         </div>
     </div>
-    {% if rdata['ft_allow_offers'] %}
+    {% if rdata['ft_allow_offers'] and not rdata.get('whitelabel_priviledge_client') %}
     <!-- This is optional and should be allowed only when feature is enabled -->
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card" id="card_2" style="display: none;">
