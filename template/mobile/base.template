@@ -250,13 +250,6 @@
                     </a>
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
-                            {% if r_data.get('whitelabel_priviledge_client') %}
-                            <span>
-                                <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank">
-                                    <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="width: 35px; height:35px; margin-right: 10px;">
-                                </a>
-                            </span>
-                            {% end %}
                             <span class="H_container {% if r_data.get('custom_header_color_code') %} custom_header {% end %}">
                                 <div class="TS_search" ng-click="showSearch = true"></div>
                             </span>
@@ -587,8 +580,16 @@
                 {% end %}
                 {% end %}
                 <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}"
-                            alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
+                    <p class="eg_footer_logo" style="display: flex; justify-content: center">
+                        <a target="_self" itemprop="url" href="/" rel="home">
+                            <img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                        </a>
+                            {% if r_data.get('whitelabel_priviledge_client') %}
+                            <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
+                            <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
+                            </a>
+                            {% end %}
+                    </p>
                     <div class="info"><b class="lang" key="mail">Mail:</b>
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <a href="mailto:{{ r_data['contact_email'] }}"
