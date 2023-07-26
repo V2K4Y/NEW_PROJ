@@ -40,6 +40,21 @@ function showCreateNewCourseCard() {
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
 }
 
+function fileValidation(element) {
+    let file = element.files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        let accepted_extensions = ['jpg', 'jpeg', 'png'];
+        if(!accepted_extensions.includes(file_extension)) {
+            alert("Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+    }
+    return true;
+}
+
 function updateExistingCoursesCard(page_id) {
     let selcted_l0_id = $(`#existing_courses_L0 option:selected`).val();
     let selcted_l1_id = $(`#existing_courses_L1 option:selected`).val();
@@ -841,35 +856,37 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
 }
 
 function showImagePreview(input_object) {
-    if(input_object.files[0].size >= 1024 * 1024) {
-        alert("Image size must be less than 1 MB.");
-        input_object.value = "";
-        return;
-    }
-    // This function update the "preview_container" to show the uploaded image
-    function getPreviewImageHTML(img_src) {
-        let html = `
-            <div class="row">
-                <div class="col-md-12">
-                    <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
-                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                </div>
-            </div>`;
-        return html;
-    }
+    if (fileValidation(input_object)) {
+        if(input_object.files[0].size >= 1024 * 1024) {
+            alert("Image size must be less than 1 MB.");
+            input_object.value = "";
+            return;
+        }
+        // This function update the "preview_container" to show the uploaded image
+        function getPreviewImageHTML(img_src) {
+            let html = `
+                <div class="row">
+                    <div class="col-md-12">
+                        <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                    </div>
+                </div>`;
+            return html;
+        }
 
-    let file = null;
-    if (file = input_object.files[0]) {
-        let reader = new FileReader();
-        reader.onload = function (e) {
-            let html = getPreviewImageHTML(e.target.result);
-            let preview_container = getInputPreviewContainerByName(input_object.name);
-            preview_container.html(html);                           // Update preview container HTML
-            $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
-                preview_container.fadeIn();                         // Fade in preview container
-            });
-        };
-        reader.readAsDataURL(file);
+        let file = null;
+        if (file = input_object.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                let html = getPreviewImageHTML(e.target.result);
+                let preview_container = getInputPreviewContainerByName(input_object.name);
+                preview_container.html(html);                           // Update preview container HTML
+                $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
+                    preview_container.fadeIn();                         // Fade in preview container
+                });
+            };
+            reader.readAsDataURL(file);
+        }
     }
 }
 
@@ -949,7 +966,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <img src="${row[9]}" class="course_banner_img" height="50" width="80">
                         <div class="upload_btn_wrapper" style="display: none;">
                             <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img')" accept="image/png, image/jpg, image/jpeg">
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img', this)" accept="image/png, image/jpg, image/jpeg">
                         </div>
                         </br>
                         <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
@@ -1287,7 +1304,7 @@ function showVideosInFolder(folder_id) {
                             <div class="img_loading_background">
                                 ${html_img}
                             </div>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img')" accept="image/*" style="display:none;">
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img', this)" accept="image/*" style="display:none;">
                             <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
                         </td>
                         <td>
@@ -1470,7 +1487,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <div class="img_loading_background">
                                 ${html_img}
                             </div>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img')" accept="image/*" style="display:none;">
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img', this)" accept="image/*" style="display:none;">
                             <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
                         </td>
                         <td>
@@ -1828,15 +1845,17 @@ function getAttachedStudyMaterial(element, video_id, dropbox_file_id){
     })
 }
 
-function loadUploadedImageFile(event, row_id, tag_name) {
-    $(`img[name=${tag_name + '_' + row_id}`).show()
-    let img_file = event.target.files[0];
-    if(img_file){
-        let reader = new FileReader();
-        reader.onload = function(){
-            $(`img[name=${tag_name + '_' + row_id}`).attr("src", reader.result);
+function loadUploadedImageFile(event, row_id, tag_name, input_object) {
+    if (fileValidation(input_object)) {
+        $(`img[name=${tag_name + '_' + row_id}`).show()
+        let img_file = event.target.files[0];
+        if(img_file){
+            let reader = new FileReader();
+            reader.onload = function(){
+                $(`img[name=${tag_name + '_' + row_id}`).attr("src", reader.result);
+            }
+            reader.readAsDataURL(img_file);
         }
-        reader.readAsDataURL(img_file);
     }
 };
 
