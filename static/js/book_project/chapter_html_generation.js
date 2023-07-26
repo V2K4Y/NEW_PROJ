@@ -94,10 +94,14 @@ function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
         var string_width_elements = main_content_element.getElementsByClassName('option_string_width');
         var opt_width_list = [];
         for (var opt_width = 0; opt_width < string_width_elements.length; opt_width++) {
+            if ((string_width_elements.length) % 2 === 1 && opt_width === (string_width_elements.length - 1)) {
+                (string_width_elements[opt_width].closest('td')).setAttribute('colspan', '3')
+                continue;
+            }
             var option_width = string_width_elements[opt_width].offsetWidth;
             opt_width_list.push(option_width);
         }
-        quetions_options_max_width = Math.max.apply(null, opt_width_list);
+        var quetions_options_max_width = Math.max.apply(null, opt_width_list);
         if (quetions_options_max_width < max_option_width) {
             var total_options_in_a_row = 2;
             opt_tr = option_main_content[i].getElementsByClassName('opt_table_row');
