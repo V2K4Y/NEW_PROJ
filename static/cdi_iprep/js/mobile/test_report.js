@@ -1312,9 +1312,9 @@ if (/Android/.test(userAgent)) {
 
 if (isWebView) {
   window.onload = function () {
-    var element = document.querySelector(".back-but");
-    if (element) {
-      element.style.display = "none";
+    var elements = document.querySelectorAll(".back-but");
+    for (var i = 0; i < elements.length; i++) {
+      elements[i].style.display = "none";
     }
   };
 } else {
