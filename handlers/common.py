@@ -106,18 +106,17 @@ class Signup(BaseHandler):
                 for row in db_result_client_features:
                     client_features[row['meta_key']] = row['meta_value']
                 response_data['enabled_sms_provider'] =  True if client_features.get('ft_allow_sms_provider') == '2' else False
-
                 if client_features.get('ft_login_signup_tag_line_heading'):
                     response_data['tag_line'] = client_features['ft_login_signup_tag_line_heading']
-                else:
+
+                if not client_features.get('ft_login_signup_tag_line_heading') or (client_features.get('ft_login_signup_tag_line_heading') and not escape.json_decode(client_features['ft_login_signup_tag_line_heading']).get('tag_line')):
                     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2;"
                     db_result_exams_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'total_exams')
                     if db_result_exams_count is None:
                         q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE level = 2;" % self.eg_hosttable_prefix
                         db_result_exams_count = await connection.fetchval(q)
-                        if db_result_exams_count is None:
-                            return self.write_api_response('', False, "Exams and Tagline is not available")
-                    response_data['total_exams'] = db_result_exams_count
+                    if db_result_exams_count:
+                        response_data['total_exams'] = db_result_exams_count
                 return self.write_api_response(response_data)
 
 class Logout(BaseHandler):
