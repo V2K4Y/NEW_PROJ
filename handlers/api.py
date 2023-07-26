@@ -848,13 +848,13 @@ class EC_L3(BaseHandler):
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                 disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
 
-                q = '''
-                    SELECT EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
-                    FROM eg_exams_calendar AS EEC
-                    INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
-                    WHERE L2.ID = $1 AND EEC.event_type = ANY($2::INT[]) AND EEC.date_start >= NOW() at time zone 'utc';
-                    '''
-                db_result_exam_data = await connection.fetch(q, L2_id, [1, 3, 4])
+            q = '''
+                SELECT EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                FROM eg_exams_calendar AS EEC
+                INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
+                WHERE L2.ID = $1 AND EEC.event_type = ANY($2::INT[]) AND EEC.date_start >= NOW() at time zone 'utc';
+                '''
+            db_result_exam_data = await connection.fetch(q, L2_id, [1, 3, 4])
 
         if db_result_exam_data:
             exam_calender_data = dict()
