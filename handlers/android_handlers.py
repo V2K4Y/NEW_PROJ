@@ -729,6 +729,23 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
+                    SELECT COUNT(PT.ID) AS is_purchased, SLC.is_free, SLC.course_id
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
+                    WHERE SLC.ID = $2
+                    GROUP BY SLC.course_id, SLC.is_free;
+                    ''' % self.eg_hosttable_prefix
+                user_authorized = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
+
+                if not user_authorized:
+                    return self.write_api_response("", False, "Invalid schedule data")    # error msg for invalid schedule live class id.
+
+                # Check user is authorized to play live class recorded video or not.
+                if not user_authorized['is_purchased'] and not user_authorized['is_free']:
+                    return self.write_api_response("", False, "", user_authorized['course_id'])
+                
+                q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
