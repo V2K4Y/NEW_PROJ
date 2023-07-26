@@ -1,12 +1,9 @@
 # Internal libraries
 import os
-import asyncio
+import asyncpg, asyncio, aiohttp
 from tornado.web import escape
-
-# External libraries
-import asyncpg
-import asyncio
-import aiohttp
+from datetime import datetime
+from dateutil import tz
 from dotenv import load_dotenv
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -65,8 +62,22 @@ async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_ids,
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    # Go via the DB to find out all classes scheduled 10-11 minutes from now
+    CRON_ID = None
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    print("\n>> Cron started")
     async with pool.acquire() as connection:
+        q = '''
+            SELECT ID FROM eg_cron_services
+            WHERE script_name = 'autoUpdateStudentsForClassScheduledAfter10MinutesViaNotification.py';
+            '''
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return
+        
+        # Go via the DB to find out all classes scheduled 10-11 minutes from now
         q = '''
             SELECT LCC.origin_wl_id AS origin_wl_id, ARRAY_AGG(SLC.course_id) as course_ids
             FROM eg_zoom_scheduled_live_classes AS SLC
@@ -85,6 +96,13 @@ async def main():
         for course in db_result_notification_targets:
             coroutines_to_await.append(sendNotificationToClassroom(pool, course['origin_wl_id'], course['course_ids'], notification_title, notification_body, '1'))
         await asyncio.gather(*coroutines_to_await)
+    
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Update the cron last run date
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':

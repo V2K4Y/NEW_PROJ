@@ -4453,6 +4453,7 @@ Used to store cron script data
          9. autoFreeZoomAccountsPool.py
         10. autoRenewLiveZoomMeetingIDNearExpiry.py
         11. autoUpdateZoomS2SOAuthAccessToken.py
+        12. autoUpdateStudentsForClassScheduledAfter10MinutesViaNotification.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
