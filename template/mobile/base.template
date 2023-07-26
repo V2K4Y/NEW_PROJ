@@ -943,6 +943,9 @@
                     $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
                     $('#erp_li').show();
                 }
+                if ('hide_search_bar' in api_response_data) {
+                    $('.TS_search').remove();
+                }
                 removeEmptyFooterSection();
             }
         }

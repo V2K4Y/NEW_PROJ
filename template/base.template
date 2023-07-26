@@ -848,6 +848,9 @@
                     $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
                     $('#url_telegram').show();
                 }
+                if ('hide_search_bar' in api_response_data) {
+                    $('.TsH_searchList').remove();
+                }
                 removeEmptyFooterSection();
             }
         }
