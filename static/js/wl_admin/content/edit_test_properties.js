@@ -96,7 +96,7 @@ function createTestSectionCards(qdata, custom_features) {
             <div class="form-group row sec_timing" style="display: none">
                 <label class="col-md-3 col-form-label">Section Time</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="number" name="sec_time_${node.sec_id}" min="0" max="10800" placeholder="Maximum time in minutes" value="${(node.sec_time / 60) || 0}">
+                    <input class="form-control" type="number" name="sec_time_${node.sec_id}" min="0" max="180" placeholder="Maximum time in minutes" value="${(node.sec_time / 60) || 0}">
                     <div class="text-muted small" style="text-align:left">Section time in minutes.</div>
                 </div>
             </div>`;
@@ -198,6 +198,12 @@ function updateTaxonomyLevel(l5_id) {
 }
 
 function submitCheck() {
+    let form_handle = $('form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return;
+    }
+
     let duration = $('input[name="duration"]').val();
     if ($('input[name="enable_sec_timing"]').prop("checked")) {
         // Update test duration by "total_section_time" if "sectional_timing" is enabled
@@ -212,12 +218,6 @@ function submitCheck() {
     }
     else {
         $('input[name="duration"]').val(duration * 60);
-    }
-    
-    let form_handle = $('form');
-    if (!form_handle[0].checkValidity() ) {
-        form_handle.find(':submit').click();
-        return;
     }
 
     let old_marks_deleted = false;
