@@ -431,8 +431,6 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     '''
     q_join_l3_tagging_to_exclude_ca_l3, optional_q_args_l3_tagging_to_exclude_ca_l3 = '', ''
     if tag_id in current_affairs_tag_ids:
-        q = "ELT.tag_name_1 != 'Previous Year Paper'"
-        optional_q_selected_exam_levels.append(q)
         q_join_l3_tagging_to_exclude_ca_l3 = '''
             LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L4.parent_id
             LEFT JOIN eg_l3_tags AS ELT ON ELT.ID = ELTNM.l3_tag_id
@@ -513,7 +511,8 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
         
     # Merge the cases
     if optional_q_selected_exam_levels:
-        optional_q.append("(%s)" % (' OR '.join(optional_q_selected_exam_levels)))
+        q = " AND ELT.tag_name_1 != 'Previous Year Paper'" if tag_id in current_affairs_tag_ids else ''
+        optional_q.append("(%s %s)" % ((' OR '.join(optional_q_selected_exam_levels)), q))
     optional_q = ' AND '.join(optional_q)
     mod_optional_q = " AND %s" % optional_q if optional_q else ""    
     
