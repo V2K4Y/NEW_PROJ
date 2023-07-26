@@ -339,7 +339,13 @@ function scheduleForLaterCheckboxHandler(event) {
 function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_id, encoded_lecture_name) {
     // Start load animation
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
-
+    let form_card_height = 0;
+    //This condition is applicable, when Schedule Live Class is available.
+    if ($("#card_live_classes").is(":visible")) {
+        form_card_height = $('#card_live_classes').height();
+    }
+    let scroll_height = ($('#card_scheduled_classes').height()/2) + form_card_height - ($('#add_and_show_live_classes').height()/2);
+    document.getElementById('add_and_show_live_classes').scrollTo({top: scroll_height, behavior: 'smooth'});
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
