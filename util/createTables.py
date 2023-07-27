@@ -4563,6 +4563,7 @@ Stores records of Books
             print_chapter_article_in_book: 0 or 1       # Here 0 means we will not print the article, basically this key is used only for topic wise book
             copyright_year: <int/None>                  # Store the copyright year in integer format or could be None
             total_column_in_page: <int>                 # Store the total column in page of book in integer format
+            print_previous_year: <int/None>             # Store the to print previous year in book or not, in integer format or could be None
         }
     • origin_book_id_for_cloning    : Store the book id of source book from where we clone the book. Generally this feature will used when we want to create a book without solution 
 '''
