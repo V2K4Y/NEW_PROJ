@@ -4991,7 +4991,7 @@ class PackageDetailsAjax(BaseHandler):
                                     SLC.is_free IS NOT NULL,
                                     ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL),
                                     SLC.live_stream_id
-                                ) ORDER BY SLC.meeting_scheduled_date
+                                ) ORDER BY SLC.meeting_scheduled_date DESC
                             ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
