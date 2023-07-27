@@ -1349,7 +1349,7 @@ function openBluePrintListModal() {
 function genrateSectionDataHtmlForTestConfiguration() {
     CREATE_SECTION_BY_IMPORT_BLUEPRINT = true;
     $('#ajax_loader').fadeIn();
-    setTimeout(() => {
+    setTimeout(async () => {
         let test_config_sections_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
         let selected_section_index_and_sec_details_mapping = {};
         let final_selected_section_order_list = [];
@@ -1366,6 +1366,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
         if (Object.keys(selected_section_index_and_sec_details_mapping).length == 0) {
             $('#ajax_loader').fadeOut();
             $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
+            $('#ajax_loader').fadeOut();
             return;
         }
         $('#fetch_test_config_modal').modal('hide');
@@ -1398,8 +1399,9 @@ function genrateSectionDataHtmlForTestConfiguration() {
             $('#mx_non_comp').val(min_max_non_comp.mx_non_comp);
         }
         let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
-        $.each(PARSED_TEST_CONFIG_DATA.sections, function(sec_index, sec_details) {
+        for (const [sec_index, sec_details] of Object.entries(PARSED_TEST_CONFIG_DATA.sections)) {
             if (error_in_prev_sec) {
+                $('#ajax_loader').fadeOut();
                 return;
             }
             let current_sec_index = SEC_COUNT;
@@ -1461,6 +1463,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
             for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
                 tag_details = sec_details.topic_tag[tag_row_index]
                 if (error_in_prev_sec) {
+                    $('#ajax_loader').fadeOut();
                     return;
                 }
 
@@ -1469,12 +1472,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 if (tag_row_index == 0) {
                     let l4_tag_count = 0;
                     if (selected_l2_ids.length) {
-                        $.ajax({
+                        await $.ajax({
                             url: `/wl_admin/content/add_test?action=get_l2_name`,
                             data: {
                                 'l2_ids': JSON.stringify(selected_l2_ids)
                             },
-                            async: false
                         }).done(function(resp) {
                             $.each(selected_l2_ids, function(index, l2_id) {
                                 if(l4_tag_count !== 0) {
@@ -1492,12 +1494,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
                         });
                     }
                     if (selected_l3_ids.length) {
-                        $.ajax({
+                        await $.ajax({
                             url: `/wl_admin/content/add_test?action=get_parent_data_of_l3_id`,
                             data: {
                                 'l3_ids': JSON.stringify(selected_l3_ids)
                             },
-                            async: false
                         }).done(function(resp) {
                             $.each(selected_l3_ids, function(index, l3_id) {
                                 if(l4_tag_count !== 0) {
@@ -1519,12 +1520,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
                         });
                     }
                     if (selected_l4_ids.length) {
-                        $.ajax({
+                        await $.ajax({
                             url: `/wl_admin/content/add_test?action=get_parent_data_of_l4_id`,
                             data: {
                                 'l4_ids': JSON.stringify(selected_l4_ids)
                             },
-                            async: false
                         }).done(function(resp) {
                             $.each(resp.result.data, function(l2_id, l2_details) {
                                 $.each(l2_details.L3, function (l3_id, l4_ids) { 
@@ -1548,14 +1548,14 @@ function genrateSectionDataHtmlForTestConfiguration() {
                     }
                 }
 
-                $.ajax({
+                await $.ajax({
                     url: `/wl_admin/content/add_test?action=get_question_tag_name_by_tag_id&tag_id=${tag_details.tag_id}`,
-                    async: false
                 }).done(function(resp) {
                     let tag_name = resp.result.data;
                     if (tag_name === null) {
                         alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
                         error_in_prev_sec = true;
+                        $('#ajax_loader').fadeOut();
                         return;
                     }
                     let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
@@ -1578,6 +1578,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                         if (total_avail_que < que_required) {
                             alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
                             error_in_prev_sec = true;
+                            $('#ajax_loader').fadeOut();
                             return;
                         }
                     }
@@ -1587,7 +1588,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 });
                 current_que_tag_row_index += 1;
             }
-        });
+        }
         $('#ajax_loader').fadeOut();
         if ($('.passage_que_count_conflict_highlight').length) {
             alert('Question count of some topic tags has been increased from the actual blueprint requirement so that all questions belonging to passages are picked up.\nSuch affected topic tag rows have been highlighted with a red border for clarity.');
