@@ -135,6 +135,181 @@
                 </button>
             </div>
         </div>
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Bank Details</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" id="form_3">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Account Holder Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="bank_ac_holder_name" type="text" name="bank_ac_holder_name" placeholder="A/c name">
+                            <span class="small text-muted">Your bank account name</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Account Number</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="bank_ac_no" type="text" name="bank_ac_no" placeholder="A/c number">
+                            <span class="small text-muted">Your bank account number</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">IFSC Code</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="bank_ifsc" type="text" name="bank_ifsc" placeholder="IFSC">
+                            <span class="small text-muted">Bank IFSC code</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Bank Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Bank name">
+                            <span class="small text-muted">Bank name</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Email Service Provider</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" id="form_5" onsubmit="sendEmailServiceProviderInfo(event);">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">From Email</label>
+                        <div class="col-md-9">
+                            <input class="form-control" type="email" id="notif_email" name="notif_email" placeholder="Enter Email" required>
+                            <span class="small text-muted">The sender email address</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Email Delivery Method</label>
+                        <div class="col-md-9">
+                            <select class="form-control" name="service_name" id="service_name" onchange="selectService(this.value)" required>
+                                <option value="gmail">Gmail</option>
+                                <option value="pulse">Send Pulse</option>
+                                <option value="aws">AWS</option>
+                                <option value="gmail_with_host">SMTP SSL</option>
+                                <option value="smtp_without_ssl">SMTP</option>
+                            </select>
+                            <span class="small text-muted">Select email delivery method</span>
+                        </div>
+                    </div>
+                    <div id="gmail" class="mail_service" style="display: none;">
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">User Email</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="username" type="email" name="username" placeholder="User Email">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">App Password</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="password" id="password" type="text" name="password" placeholder="Password">
+                                <span class="small text-muted">Enter the generated app password. Check here for <a target="_blank" href="https://support.google.com/accounts/answer/185833?hl=en">support</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="sendpulse" class="mail_service" style="display: none;">
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Client Secret</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="client_secret" type="text" name="client_secret" placeholder="Client Secret">
+                                <span class="small text-muted">Client secret</span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Client Id</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="client_id" type="text" name="client_id" placeholder="Client Id">
+                                <span class="small text-muted">Client id</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="aws" class="mail_service" style="display: none;">
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="access_key" type="text" name="access_key" placeholder="Access Key">
+                                <span class="small text-muted">Access key</span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Secret Key</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="secret_key" type="text" name="secret_key" placeholder="Secret Key">
+                                <span class="small text-muted">Secret key</span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">AWS Region</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="aws_region" type="text" name="aws_region" placeholder="Region">
+                                <span class="small text-muted">AWS region</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="gmail_with_host" class="mail_service" style="display: none;">
+                        <div class="form-group row">
+                            <!-- Here we are using uername and email because SMTP uses user name also -->
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL User Name/Email</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="username" placeholder="User Name/Email">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Password</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="password" type="text" name="password" placeholder="Password">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Hostname</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="hostname" type="text" name="hostname" placeholder="Hostname">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="smtp_without_ssl" class="mail_service" style="display: none;">
+                        <div class="form-group row">
+                            <!-- Here we are using uername because SMTP uses user name also -->
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP User Name/Email</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="username" placeholder="User Name/Email">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP Password</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="password" type="text" name="password" placeholder="Password">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP Hostname</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="smtp_hostname" type="text" name="hostname" placeholder="Hostname">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <div class="card-footer">
+                        <button class="btn btn-sm btn-primary" type="submit" id="card_5_submit"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                        <button class="btn btn-sm btn-danger" type="reset" onclick="resetEmailServiceProviderInfo();"><i class="fa fa-ban"></i> Reset</button>
+                        <button class="btn btn-sm btn-success" id="test_email_service_btn" style="display: none;" type="button" onclick="testEmailService();"><i class="fa fa-send"></i> Send Test Mail</button>
+                    </div>
+                </form>
+        </div>
     </div>
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
@@ -356,7 +531,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card">
+                        <div class="card mb-0">
                             <div class="card-header" id="headingSeven" role="tab">
                                 <h5 class="mb-0">
                                     <a class="collapsed" data-toggle="collapse" href="#collapseSeven" aria-expanded="false"
@@ -393,54 +568,6 @@
                     <i class="fa fa-ban"></i> Reset</button>
             </div>
         </div>
-    </div>
-    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
-        <div class="card">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Bank Details</b>
-            </div>
-            <div class="card-body">
-                <form class="form-horizontal" action="" method="post" id="form_3">
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Account Holder Name</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="bank_ac_holder_name" type="text" name="bank_ac_holder_name" placeholder="A/c name">
-                            <span class="small text-muted">Your bank account name</span>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Account Number</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="bank_ac_no" type="text" name="bank_ac_no" placeholder="A/c number">
-                            <span class="small text-muted">Your bank account number</span>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">IFSC Code</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="bank_ifsc" type="text" name="bank_ifsc" placeholder="IFSC">
-                            <span class="small text-muted">Bank IFSC code</span>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Bank Name</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Bank name">
-                            <span class="small text-muted">Bank name</span>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
-                    <i class="fa fa-dot-circle-o"></i> Submit</button>
-                <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
-                    <i class="fa fa-ban"></i> Reset</button>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -493,234 +620,100 @@
                 </button>
             </div>
         </div>
-    </div>
-    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
-        <div class="card">
+        <div class="card" >
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Email Service Provider</b>
+                <b>SMS Service Provider</b>
             </div>
             <div class="card-body">
-                <form class="form-horizontal" action="" method="post" id="form_5" onsubmit="sendEmailServiceProviderInfo(event);">
+                <form action="" method="post" id="form_6" onsubmit="sendSMSServiceProviderAndTemplateInfo(event);">
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">From Email</label>
-                        <div class="col-md-9">
-                            <input class="form-control" type="email" id="notif_email" name="notif_email" placeholder="Enter Email" required>
-                            <span class="small text-muted">The sender email address</span>
+                        <label class="col-md-3 col-form-label">Enable OTP Verification</label>
+                        <div class="col-md-9 mt-2">
+                            <div style="margin-bottom: -12px;">
+                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                    <input class="switch-input" type="checkbox" id="enable_disable_otp_verification">
+                                    <span class="switch-slider" data-checked="on" data-unchecked="off"></span>
+                                </label>
+                            </div>
+                            <span class="small text-muted">Enable OTP verification for users if template is approved by TRAI</span>
                         </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Email Delivery Method</label>
+                        <label class="col-md-3 col-form-label" for="unregistered_client">Do You Want a Different Brand Name in OTP Template?</label>
+                        <div class="col-md-9 mt-2 mb-3">
+                            <div style="margin-bottom: -12px;">
+                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                    <input class="switch-input" type="checkbox" id="unregistered_client" name="unregistered_client" onchange="hideUnhideDynamicName()">
+                                    <span class="switch-slider" data-checked="yes" data-unchecked="no"></span>
+                                </label>
+                            </div>
+                            <span class="small text-muted">Provide customized brand name if existing brand name is not approved by TRAI</span>
+                        </div>
+                        <label class="col-md-3 col-form-label name-section">New Brand Name for OTP Template</label>
+                        <div class="col-md-9 mb-3 name-section">
+                            <input class="form-control" id="dynamic_name" type="text" placeholder="New Brand Name" onkeyup="updateTemplate(this.value)">
+                            <span class="small text-muted">Please provide registered brand name to show in OTP message</span>
+                        </div>
+                        <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
                         <div class="col-md-9">
-                            <select class="form-control" name="service_name" id="service_name" onchange="selectService(this.value)" required>
-                                <option value="gmail">Gmail</option>
-                                <option value="pulse">Send Pulse</option>
-                                <option value="aws">AWS</option>
-                                <option value="gmail_with_host">SMTP SSL</option>
-                                <option value="smtp_without_ssl">SMTP</option>
+                            <select class="form-control " name="sms_service_dropdown" id="sms_service_dropdown" placeholder="Select Sms Service" onchange="selectSMSService(this.value)" required>
+                                <option style="display: none;">Select SMS Service</option>
+                                <option value="0">FAST2SMS</option>
+                                <option value="1">EDUMARC</option>
                             </select>
-                            <span class="small text-muted">Select email delivery method</span>
+                            <span class="small text-muted">Select SMS delivery method</span>
                         </div>
                     </div>
-                    <div id="gmail" class="mail_service" style="display: none;">
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">User Email</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="username" type="email" name="username" placeholder="User Email">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">App Password</label>
-                            <div class="col-md-9">
-                                <input class="form-control" type="password" id="password" type="text" name="password" placeholder="Password">
-                                <span class="small text-muted">Enter the generated app password. Check here for <a target="_blank" href="https://support.google.com/accounts/answer/185833?hl=en">support</a></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="sendpulse" class="mail_service" style="display: none;">
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Client Secret</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="client_secret" type="text" name="client_secret" placeholder="Client Secret">
-                                <span class="small text-muted">Client secret</span>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Client Id</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="client_id" type="text" name="client_id" placeholder="Client Id">
-                                <span class="small text-muted">Client id</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="aws" class="mail_service" style="display: none;">
+                    <div id="SMS_service_fast2sms" class="sms_service" style="display:none;">
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
                             <div class="col-md-9">
-                                <input class="form-control" id="access_key" type="text" name="access_key" placeholder="Access Key">
-                                <span class="small text-muted">Access key</span>
+                                <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
+                                <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://www.fast2sms.com">Support</a></span>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Secret Key</label>
+                            <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
                             <div class="col-md-9">
-                                <input class="form-control" id="secret_key" type="text" name="secret_key" placeholder="Secret Key">
-                                <span class="small text-muted">Secret key</span>
+                                <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
+                                <span class="small text-muted">Your sender ID</span>
                             </div>
                         </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">AWS Region</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="aws_region" type="text" name="aws_region" placeholder="Region">
-                                <span class="small text-muted">AWS region</span>
-                            </div>
+                        <div class="text-center mb-3">
+                            <div><b>Message Templates</b></div>
+                        </div>
+                        <div class="form-group templates">
                         </div>
                     </div>
-                    <div id="gmail_with_host" class="mail_service" style="display: none;">
+                    <div id="SMS_service_EDMARC" class="sms_service" style="display:none;">
                         <div class="form-group row">
-                            <!-- Here we are using uername and email because SMTP uses user name also -->
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL User Name/Email</label>
+                            <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
                             <div class="col-md-9">
-                                <input class="form-control" type="text" name="username" placeholder="User Name/Email">
+                                <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
+                                <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://edumarcsms.com/">Support</a></span>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Password</label>
+                            <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
                             <div class="col-md-9">
-                                <input class="form-control" type="password" type="text" name="password" placeholder="Password">
+                                <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
+                                <span class="small text-muted">Your sender ID</span>
                             </div>
                         </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Hostname</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="hostname" type="text" name="hostname" placeholder="Hostname">
-                            </div>
+                        <hr>
+                        <div class="text-center mb-3">
+                            <div><b>Message Templates</b></div>
                         </div>
-                    </div>
-                    <div id="smtp_without_ssl" class="mail_service" style="display: none;">
-                        <div class="form-group row">
-                            <!-- Here we are using uername because SMTP uses user name also -->
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP User Name/Email</label>
-                            <div class="col-md-9">
-                                <input class="form-control" type="text" name="username" placeholder="User Name/Email">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP Password</label>
-                            <div class="col-md-9">
-                                <input class="form-control" type="password" type="text" name="password" placeholder="Password">
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">SMTP Hostname</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="smtp_hostname" type="text" name="hostname" placeholder="Hostname">
-                            </div>
+                        <div class="form-group row templates">
                         </div>
                     </div>
-                </div>
-                    <div class="card-footer">
-                        <button class="btn btn-sm btn-primary" type="submit" id="card_5_submit"><i class="fa fa-dot-circle-o"></i> Submit</button>
-                        <button class="btn btn-sm btn-danger" type="reset" onclick="resetEmailServiceProviderInfo();"><i class="fa fa-ban"></i> Reset</button>
-                        <button class="btn btn-sm btn-success" id="test_email_service_btn" style="display: none;" type="button" onclick="testEmailService();"><i class="fa fa-send"></i> Send Test Mail</button>
+                    <div>
+                        <button class="btn btn-sm btn-primary" type="submit" id="card_6_submit"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                        <button class="btn btn-sm btn-danger" id="card_6_reset" type="reset" onclick="resetSmsServiceProviderAndTemplateInfo();"><i class="fa fa-ban"></i> Reset</button>
                     </div>
                 </form>
+            </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-6 col-xl-6" id="card_sms_service">
-        <div class="card" >
-                <div class="card-header">
-                    <i class="fa fa-align-justify"></i>
-                    <b>SMS Service Provider</b>
-                </div>
-                <div class="card-body">
-                    <form action="" method="post" id="form_6" onsubmit="sendSMSServiceProviderAndTemplateInfo(event);">
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label">Enable OTP Verification</label>
-                            <div class="col-md-9 mt-2">
-                                <div style="margin-bottom: -12px;">
-                                    <label class="switch-sm switch-label switch-pill switch-primary">
-                                        <input class="switch-input" type="checkbox" id="enable_disable_otp_verification">
-                                        <span class="switch-slider" data-checked="on" data-unchecked="off"></span>
-                                    </label>
-                                </div>
-                                <span class="small text-muted">Enable OTP verification for users if template is approved by TRAI</span>
-                            </div>
-                            <label class="col-md-3 col-form-label" for="unregistered_client">Do You Want a Different Brand Name in OTP Template?</label>
-                            <div class="col-md-9 mt-2 mb-3">
-                                <div style="margin-bottom: -12px;">
-                                    <label class="switch-sm switch-label switch-pill switch-primary">
-                                        <input class="switch-input" type="checkbox" id="unregistered_client" name="unregistered_client" onchange="hideUnhideDynamicName()">
-                                        <span class="switch-slider" data-checked="yes" data-unchecked="no"></span>
-                                    </label>
-                                </div>
-                                <span class="small text-muted">Provide customized brand name if existing brand name is not approved by TRAI</span>
-                            </div>
-                            <label class="col-md-3 col-form-label name-section">New Brand Name for OTP Template</label>
-                            <div class="col-md-9 mb-3 name-section">
-                                <input class="form-control" id="dynamic_name" type="text" placeholder="New Brand Name" onkeyup="updateTemplate(this.value)">
-                                <span class="small text-muted">Please provide registered brand name to show in OTP message</span>
-                            </div>
-                            <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
-                            <div class="col-md-9">
-                                <select class="form-control " name="sms_service_dropdown" id="sms_service_dropdown" placeholder="Select Sms Service" onchange="selectSMSService(this.value)" required>
-                                    <option style="display: none;">Select SMS Service</option>
-                                    <option value="0">FAST2SMS</option>
-                                    <option value="1">EDUMARC</option>
-                                </select>
-                                <span class="small text-muted">Select SMS delivery method</span>
-                            </div>
-                        </div>
-                        <div id="SMS_service_fast2sms" class="sms_service" style="display:none;">
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
-                                    <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://www.fast2sms.com">Support</a></span>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
-                                    <span class="small text-muted">Your sender ID</span>
-                                </div>
-                            </div>
-                            <div class="text-center mb-3">
-                                <div><b>Message Templates</b></div>
-                            </div>
-                            <div class="form-group templates">
-                            </div>
-                        </div>
-                        <div id="SMS_service_EDMARC" class="sms_service" style="display:none;">
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
-                                    <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://edumarcsms.com/">Support</a></span>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
-                                    <span class="small text-muted">Your sender ID</span>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="text-center mb-3">
-                                <div><b>Message Templates</b></div>
-                            </div>
-                            <div class="form-group row templates">
-                            </div>
-                        </div>
-                        <div>
-                            <button class="btn btn-sm btn-primary" type="submit" id="card_6_submit"><i class="fa fa-dot-circle-o"></i> Submit</button>
-                            <button class="btn btn-sm btn-danger" id="card_6_reset" type="reset" onclick="resetSmsServiceProviderAndTemplateInfo();"><i class="fa fa-ban"></i> Reset</button>
-                        </div>
-                    </form>
-                </div>
-        </div>
 </div>
 
 <!-- Alert -->
