@@ -7779,8 +7779,11 @@ class TakeFeedBack_FromUsers(BaseHandler):
             if user_result:
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
+                subject = "Android ('%s')" % sub
+                if self.isMobile() == 'ios':
+                    subject = "iOS ('%s')" % sub
                 ticket = {
-                    'subject': 'Android (' + sub + ')',
+                    'subject': subject,
                     'description': desc,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
