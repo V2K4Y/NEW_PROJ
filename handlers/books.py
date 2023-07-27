@@ -145,7 +145,6 @@ class ManageBookDetails(BaseHandler):
                 extra_book_details =  self.get_body_argument('extra_book_details')
                 about_the_exam =  self.get_body_argument('about_the_exam')
                 l1_name =  self.get_body_argument('l1_name')
-                exam_cutoff =  float(self.get_body_argument('exam_cutoff', 0))
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
                 book_type =  int(self.get_body_argument('book_type'))
@@ -165,10 +164,10 @@ class ManageBookDetails(BaseHandler):
                         if book_id is not None:
                             q = '''
                                 UPDATE eg_book_details SET 
-                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, created_files = $11, status = $12, book_type = $13, book_volume = $14, l2_id = $15, curr_price = $16, extra_book_details = $18, orig_price_hard_cover = $19, curr_price_hard_cover = $20, orig_price_ebook = $21, curr_price_ebook = $22, book_lang = $23
-                                WHERE ID = $17;
+                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, created_files = $10, status = $11, book_type = $12, book_volume = $13, l2_id = $14, curr_price = $15, extra_book_details = $17, orig_price_hard_cover = $18, curr_price_hard_cover = $19, orig_price_ebook = $20, curr_price_ebook = $21, book_lang = $22
+                                WHERE ID = $16;
                                 '''                                
-                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, book_lang)
+                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, book_lang)
                         else:
                             if origin_book_id_for_cloning:
                                 q = 'SELECT about_the_exam FROM eg_book_details WHERE ID = $1;'
@@ -184,11 +183,11 @@ class ManageBookDetails(BaseHandler):
 
                             q = '''
                                 INSERT INTO eg_book_details 
-                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning, book_lang) 
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23) 
+                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning, book_lang) 
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning, book_lang)
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning, book_lang)
 
                             if origin_book_id_for_cloning:
                                 q = '''
@@ -254,7 +253,7 @@ class ManageBookOperations(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT,
-                            book_title, book_subtitle, book_volume, cover_page_data, book_lang, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, created_files,
+                            book_title, book_subtitle, book_volume, cover_page_data, book_lang, about_the_exam, l1_name, all_img_links, created_files,
                             date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
@@ -277,7 +276,6 @@ class ManageBookOperations(BaseHandler):
                         'book_subtitle': db_result_book_details['book_subtitle'],
                         'book_volume': db_result_book_details['book_volume'],
                         'l1_name': db_result_book_details['l1_name'],
-                        'exam_cutoff': db_result_book_details['exam_cutoff'],
                         'created_files': db_result_book_details['created_files'],
                         'date_created': db_result_book_details['date_created'],
                         'status': db_result_book_details['status'],
@@ -343,7 +341,7 @@ class ManageBookOperations(BaseHandler):
                 else:
                     conditional_select = '''
                         , EBD.book_volume, EBD.orig_price_hard_cover::FLOAT, EBD.curr_price_hard_cover::FLOAT, EBD.orig_price_ebook::FLOAT,
-                        EBD.curr_price_ebook::FLOAT, EBD.exam_cutoff::TEXT, EBD.date_created::TEXT, EBD.all_merged_pdf_files, EBD.info_last_updated::TEXT,
+                        EBD.curr_price_ebook::FLOAT, EBD.date_created::TEXT, EBD.all_merged_pdf_files, EBD.info_last_updated::TEXT,
                         EBD.content_last_updated::TEXT
                         '''
                 optional_q = ' AND '.join(optional_q)
@@ -435,7 +433,6 @@ class ManageBookOperations(BaseHandler):
                             'curr_price_ebook': book_row['curr_price_ebook'],
                             'book_lang': book_row['book_lang'],
                             'cover_page_data': cover_page_data,
-                            'exam_cutoff': book_row['exam_cutoff'],
                             'all_img_links': all_img_links,
                             'date_created': book_row['date_created'],
                             'status': book_row['status'],
