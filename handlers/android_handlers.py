@@ -1016,7 +1016,8 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
-                    GROUP BY LCC.ID, PT.live_class_course_id;
+                    GROUP BY LCC.ID, PT.live_class_course_id
+                    ORDER BY LCC.date_created DESC;
                     ''' % (self.eg_hosttable_prefix)
                 db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
 
