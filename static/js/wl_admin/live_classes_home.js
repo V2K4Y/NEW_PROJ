@@ -931,6 +931,11 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
 
 function loadUploadedImageFile(event, row_id, tag_name, input_object) {
     if (fileValidation(input_object)) {
+        if(input_object.files[0].size >= 1024 * 1024) {
+            alert("Image size must be less than 1 MB.");
+            input_object.value = "";
+            return;
+        }
         $(`img[name=${tag_name+row_id}`).show();
         let img_file = event.target.files[0];
         if(img_file){
