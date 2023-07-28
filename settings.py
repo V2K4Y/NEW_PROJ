@@ -1223,7 +1223,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     referrer_code = ""
     if custom_fields_data:
         referrer_code = custom_fields_data.get('referrer_code')
-        supported_custom_fields = getSupportedCustomFieldsInUserSignUp()
+        supported_custom_fields = await getSupportedCustomFieldsInUserSignUp(self)
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
                 user_meta_key_value_list.append([key, await self.sanitize_input(value)])
@@ -1309,8 +1309,17 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
         await connection.execute(q, percent_discount, expiry_date, referrer_user_id, coupongroup_id, coupon_type, total_issueable)
 
 
-def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code', 'location']
+async def getSupportedCustomFieldsInUserSignUp(self): 
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code']
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT meta_value FROM eg_whitelabel_client_features
+            WHERE client_id = $1 AND meta_key = $2;
+            '''
+        signup_fields_keys = await connection.fetchval(q, self.eg_hosttable_prefix, 'signup_form_fields')
+    if signup_fields_keys:
+        signup_fields_keys = [signup_field[0] for signup_field in escape.json_decode(signup_fields_keys) if signup_field[0] not in ['full_name', 'phone', 'email', 'password']]
+        supported_custom_fields = set([*supported_custom_fields, *signup_fields_keys])
     return supported_custom_fields
 
 

@@ -2961,7 +2961,7 @@ class MyTestsProfileCard(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
-                coi = escape.json_decode(meta['coi'])
+                coi = escape.json_decode(meta.get('coi', []))
                 # Getting exam name as we had only ids stored
                 if coi:
                     q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID = ANY($1::int[]);"
@@ -2988,7 +2988,7 @@ class MyTestsProfileCard(BaseHandler):
         DS = {
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
-            'qualification' : meta['qualification'],
+            'qualification' : meta.get('qualification'),
             'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta['state'] if meta['state'] else 'Uttar Pradesh'),
             'coi'           : [x['exam_name'] for x in coi],
             "profile_image" : profile_image_url,
@@ -3517,7 +3517,7 @@ class UserProfileHandler(BaseHandler):
                 coi_exam_name_enriched = sorted(coi_exam_name_enriched, key=lambda x: coi_raw.index(x['l2_id']))
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
-                'qualification' : meta_dictionary['qualification'],
+                'qualification' : meta_dictionary.get('qualification'),
                 'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta_dictionary['state'] if meta_dictionary['state'] else 'Uttar Pradesh'),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
@@ -3601,7 +3601,7 @@ class GetUpdateCOI(BaseHandler):
         data = escape.json_decode(self.request.body)
 
         if action == 'update_coi':
-            coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
+            coi = escape.json_encode(list(map(lambda x: int(x), data.get('coi', []))))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -3611,7 +3611,7 @@ class GetUpdateCOI(BaseHandler):
             self.write_api_response(1)
 
         elif action == 'append_coi':
-            coi = data['coi']
+            coi = data.get('coi', [])
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key='coi' AND user_id=$1;" % self.eg_hosttable_prefix

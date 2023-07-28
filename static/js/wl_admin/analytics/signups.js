@@ -118,9 +118,20 @@ function loadTableData(page_id = 1) {
     $.post(url, request_ds, function (response) {
         var json_data = response.result.data;
         var html_table = "", html_footer = "";
+        let custom_signup_fields = "";
+        if ('custom_signup_form_fields' in json_data) {
+            custom_signup_fields = JSON.parse(json_data['custom_signup_form_fields']);
+            let temp_arr  = [];
+            for (let key in custom_signup_fields) {
+                if (!['full_name', 'email', 'phone', 'password', 'country'].includes(custom_signup_fields[key][0])) {
+                    temp_arr.push(custom_signup_fields[key])
+                }
+            }
+            custom_signup_fields = temp_arr;
+        }
         if (json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id);
+            html_table = generateTableHTML(json_data['paged_results'], page_id, custom_signup_fields);
             // Update pagination numbers with correct URLs
             var no_of_pages = Math.ceil(json_data['count'] / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -309,7 +320,7 @@ function toggleLineShow(dataset_index) {
     $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
 }
 
-function generateTableHTML(filter_data, page_id = 1) {
+function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
     function getXDADeviceName(device_name, package_name) {
         if(package_name == '-') package_name = "unknown_android";
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
@@ -383,19 +394,25 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>City</th><th>Institute Name</th>`;
     } else if (special_client == '2855') {
         additional_html = `<th>School / Coaching Name</th><th>Pincode</th>`;
+    } else if (special_client == '2855') {
+        additional_html = `<th>School / Coaching Name</th><th>Pincode</th>`;
+    } else if (custom_signup_fields.length) {
+        custom_signup_fields.forEach(function (field) {
+            additional_html += `<th>${field[1]}</th>`;
+        });
     }
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
         let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1398', '1521', '1622', '1894', '1741', '1915', '2412', '2589', '2782', '2855'];
+        let meta_ds = JSON.parse(data[9]);
+        if (meta_ds) {
+            meta_ds.forEach(element => {
+                custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+            });
+        }
         if (special_client_list.includes(special_client)) {
-            let meta_ds = JSON.parse(data[9]);
-            if (meta_ds) {
-                meta_ds.forEach(element => {
-                    custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
-                });
-            }
             if (special_client == '189') {
                 client_td_html = `
                 <td>${custom_meta.coaching_name || ''}</td>
@@ -554,6 +571,10 @@ function generateTableHTML(filter_data, page_id = 1) {
                  <td>${custom_meta.coaching_name || ''}</td>
                 `;
             }
+        } else if (custom_signup_fields.length > 0) {
+            custom_signup_fields.forEach(function (field) {
+                client_td_html += `<td>${custom_meta[field[0]] || '-'}</td>`;
+            });
         }
         html += `
             <tr>
@@ -760,7 +781,18 @@ function getSignupReport() {
     $.getJSON(url, function(response) {
         if (response.status) {
             // Generate payment details CSV file
-            let data = response.result.data;
+            let data = response.result.data.users_data;
+            let custom_signup_fields = "";
+            if ('custom_signup_form_fields' in response.result.data) {
+                custom_signup_fields = JSON.parse(response.result.data.custom_signup_form_fields);
+                let temp_arr  = [];
+                for (let key in custom_signup_fields) {
+                    if (!['full_name', 'email', 'phone', 'password', 'country'].includes(custom_signup_fields[key][0])) {
+                        temp_arr.push(custom_signup_fields[key])
+                    }
+                }
+                custom_signup_fields = temp_arr;
+            }
             let csvColumnTitle = 'Name,Email,Phone,Date';
             let special_client = $('#wlc_id').text();
             if (special_client == '189') {
@@ -817,19 +849,23 @@ function getSignupReport() {
                 csvColumnTitle = csvColumnTitle + ",State,City";
             } else if (special_client == '2855') {
                 csvColumnTitle = csvColumnTitle + ",School / Coaching Name,Pincode";
+            } else if (custom_signup_fields.length > 0) {
+                custom_signup_fields.forEach(function (field) {
+                    csvColumnTitle = csvColumnTitle+`,${field[1]}`;
+                });
             }
             let csvData = csvColumnTitle + '\n';
             data.forEach(function(row) {
                 let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1398', '1521','1622', '1894', '1741', '1915', '2412', '2589', '2782', '2855'];
                 csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
+                let meta = {};
+                let meta_ds = JSON.parse(row[4]);
+                if (meta_ds) {
+                    meta_ds.forEach(element => {
+                        meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+                    });
+                }
                 if (special_client_list.includes(special_client)) {
-                    let meta = {};
-                    let meta_ds = JSON.parse(row[4]);
-                    if (meta_ds) {
-                        meta_ds.forEach(element => {
-                            meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
-                        });
-                    }
                     if (special_client == '189') {
                         csvData += `,${meta.coaching_name || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
                     } else if (special_client == '256') {
@@ -893,6 +929,12 @@ function getSignupReport() {
                     } else if (special_client == '2855') {
                         csvData += `, ${meta.coaching_name ? meta.coaching_name: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
                     }
+                } else if (custom_signup_fields.length > 0) {
+                    let data = '';
+                    custom_signup_fields.forEach(function (field) {
+                        data += `,${meta[field[0]] ? meta[field[0]] : ''}`;
+                    });
+                    csvData += `${data}\n`;
                 } else {
                     csvData += `\n`;
                 }

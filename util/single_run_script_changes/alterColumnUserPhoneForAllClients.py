@@ -25,10 +25,7 @@ async def main():
         
         async with connection.transaction():
             for wlc in wl_clients:
-                q = '''
-                    ALTER TABLE eg_%s_signup_temp_session
-                    ALTER COLUMN user_phone TYPE varchar(13);
-                    ''' % wlc['id']
+                q = "ALTER TABLE eg_%s_signup_temp_session ALTER COLUMN user_phone DROP NOT NULL;" % wlc['id']
                 await connection.execute(q)
                 print('user_phone column altered for ', wlc['domain'])
 
