@@ -4543,7 +4543,6 @@ Stores records of Books
                 "about_the_exam": <Details about the exam if available>
             }
     • l1_name                       : Store the Exam name
-    • exam_cutoff                   : Store thr cutoff of the exam
     • all_img_links
         Store the all img path which are generated.
             {
@@ -4603,7 +4602,6 @@ CREATE TABLE eg_book_details(
     cover_page_data TEXT NOT NULL,
     about_the_exam TEXT NOT NULL,
     l1_name VARCHAR(50) NOT NULL,
-    exam_cutoff NUMERIC NOT NULL,
     all_img_links TEXT,
     created_files TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
