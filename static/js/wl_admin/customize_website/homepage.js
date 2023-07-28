@@ -199,7 +199,7 @@ function resetSliderDetails() {
         // Generate Slider element
         let html = "";
         $.each(json_data, function(s_idx, data) {
-            html += getSlide(s_idx, data['title'], data['descr'], data['img']);
+            html += getSlide(s_idx, data['title'], data['descr'], data['img'], s_idx);
         });
         // Update card
         $(`#${card_id}`).html(html);
@@ -242,6 +242,7 @@ function sendSliderDetails() {
 }
 
 function getBlockElement(id, title, descr, img) {
+    tinymce.remove();
     let html = `
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Title</label>
@@ -253,8 +254,7 @@ function getBlockElement(id, title, descr, img) {
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Description</label>
         <div class="col-md-10 descr">
-            <textarea class="form-control" name="${id}_descr" id="${id}_descr" style="min-height: 8rem;" required>${descr}</textarea>
-            <span class="help-block text-muted">Supports HTML tags</span>
+            <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" style="min-height: 8rem;"  onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${descr}</textarea>
         </div>
     </div>
     <div class="form-group row">
@@ -274,8 +274,8 @@ function getBlockElement(id, title, descr, img) {
     return html;
 }
 
-function getSlide(s_idx, title, descr, img) {
-    let id = `slider_${s_idx}`;
+function getSlide(s_idx, title, descr, img, last_element) {
+    let id = `slider_${last_element}`;
     let temp = getBlockElement(id, title, descr, img);
     return `
     <div class="callout callout-info b-t-1 b-r-1 b-b-1">
@@ -346,11 +346,13 @@ function addSlide() {
     // Before adding, check if last slider was filled
     let card_id = "slider";
     let s_idx = $('#slider .callout').length;
+    let last_element = parseInt($('#slider').find('textarea')[s_idx - 1].id[7]) + 1;
     if (s_idx > 9) {
         generateAlert(false, "Max 10 slides allowed !");
     } else {
         if(isLastSlideValid()) {
-            $(`#${card_id}`).append(getSlide(s_idx, "", "", "static/images/user_profile.png"));    
+            $(`#${card_id}`).append(getSlide(s_idx, "", "", "static/images/user_profile.png", last_element)); 
+            window.scroll();
         } else {
             generateAlert(false, "Complete the last slide !");
         }
@@ -467,4 +469,37 @@ function generateAlert(status, msg) {
 function updateUserCount(user_percent) {
     let custom_user_count = Math.round(HOMEPAGE_MASTHEAD_USERS_COUNT * user_percent / 100);
     $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
+}
+
+$(window).on('scroll',function() { 
+    function isInViewPort(el) {
+        let scroll = window.scrollY || window.pageYOffset;
+        let boundsTop = el.getBoundingClientRect().top + scroll;
+        let viewport = {
+            top: scroll,
+            bottom: scroll + window.innerHeight,
+        };
+        let bounds = {
+            top: boundsTop,
+            bottom: boundsTop + el.clientHeight,
+        };
+        return (bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top);
+    }
+
+    $('.description_data').each(function(_, val) {
+        if (isInViewPort(val) && !(val.id in tinymce.editors)) {
+            // initialize textarea with tinymce if it is in viewport and not already initialized
+            initializeTinyMCE(val.id);
+        }
+    });
+});
+
+function removeInlineCssFromTextOnPasteEvent(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. 
+    // Text editor will be enabled when 'toggle to editor' will be clicked
+    let pasted_text = el.clipboardData.getData('text');
+    // clean pasted_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
+    let style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
 }
