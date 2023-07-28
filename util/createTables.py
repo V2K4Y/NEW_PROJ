@@ -608,7 +608,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
-    user_phone VARCHAR(13) NOT NULL,
+    user_phone VARCHAR(13),
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
@@ -1172,7 +1172,15 @@ Currently listed configurations:
 
     • zoom_pool_usage_mail_push_threshold
         Presence of this key marks the minimum threshold of available paid Zoom accounts in pool at or below which a mail is sent to the concerned individuals about the currently available Zoom paid accounts in the pool.
-'''
+    
+    • default_signup_form_fields
+        [
+            ["full_name", <string>, <string>, <string>],
+            ["email", <string>, <string>, <string>],
+            ["phone", <string>, <string>, <string>],
+            ["password", <string>, <string>, <string>]
+        ]
+    '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
     ID SERIAL NOT NULL,
@@ -2763,6 +2771,23 @@ Currently below are the defined feature keys:
     
     .ft_allow_app_theme_customisation
         Presence of this key represents that app theme customisation is enabled for the client.
+    
+    • signup_form_fields
+        Presence of this key represents that customised signup fields are available for rendering.
+        [
+            ["full_name","Full Name","text",true],
+            ["email","Email address","text",true],
+            ["phone","Phone Number","text",true],
+            ["password","Password","text",true],
+            [custom_fields1, <string>, <string>, <string>],
+            .
+            .
+            .
+            [custom_field(n), <string>, <string>, <string>]
+        ]
+
+    • ft_allow_signup_customisation
+        Presence of this key represents that signup form customisation is enabled for the client.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4908,6 +4933,7 @@ Columns:
         >> 1: Implies payment for sub-admin access role.
         >> 2: Implies payment for live class.
         >> 3: Implies payment for app theme customisation.
+        >> 4: Implies payment for signup form customisation
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

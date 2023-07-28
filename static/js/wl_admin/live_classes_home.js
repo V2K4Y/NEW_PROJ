@@ -1406,7 +1406,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
     });
 }
 
-function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true) {
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true, live_class_count=null) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
@@ -1416,6 +1416,30 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
         } else {
             $(`#checkbox_enable_live_stream`).remove();
         }
+    }
+    if (live_class_count === 0) {
+        if (allow_scheduling) {
+            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}', true)`);
+            $('#card_live_classes').show();
+        } else {
+            $('#card_live_classes').hide();
+        }
+        let schedule_class_html = `
+            <center class="mt-2">
+                <h4 class="text-danger">No classes scheduled till now</h4>
+            </center>`;
+        $("#table_scheduled_classes").html(schedule_class_html);
+        $("#card_scheduled_classes").fadeIn();
+        $('.page-link').hide();
+        if (show_modal) {
+            $(element).prop('disabled', false);
+        }
+        window.onfocus = function () {
+            if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
+                showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling, live_class_count);
+            }
+        };
+        return;
     }
     let course_name = decodeStringToObject(encoded_course_name);
     let url = "/wl_admin/live_classes";
@@ -1466,7 +1490,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
-                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false}, ${allow_scheduling});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false}, ${allow_scheduling});" class="page-item ${(page_id == data) ? 'active' : ''}, ${live_class_count}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                             $('#card_scheduled_classes .card-footer').show();
@@ -1496,7 +1520,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
             window.onfocus = function () {
                 if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
-                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling);
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling, live_class_count);
                 }
             };
         } else {
@@ -1967,6 +1991,7 @@ function clearSchedules() {
     //Unchecked YouTube Lime Stream Checkbox
     $('#checkbox_live_stream').prop("checked", false);
     selectLiveStreamMode($('#checkbox_live_stream '));
+    updateExistingCoursesCard(1);
 }
 
 //Function to check whether the user is on Mobile or not

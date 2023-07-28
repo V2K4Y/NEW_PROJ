@@ -1,6 +1,7 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     select {
         border: none;
@@ -19,11 +20,55 @@
     .card-body {
         padding-bottom: 0px;
     }
+
+    @media only screen and (max-width: 768px) {
+        .field_col {
+            text-align: left !important;
+            margin-top: 5px;
+            margin-bottom :8px;
+        }
+
+        .field_col > div {
+            display: inline !important;
+        }
+
+        .field_col > div > .switch-label {
+            margin-bottom: -6px;
+            
+        }
+        
+        .field_col > .small {
+            margin-left: 5px;
+        }
+        
+        .field_name {
+            margin-bottom: 5px;
+        }
+
+        .field_label {
+            width: 30%;
+        }
+        
+        .field_name_help_text {
+            margin-bottom: 5px;
+        }
+    }
+
+    @media only screen and (min-width: 768px) {
+        .field_col > div > .switch-label {
+                margin-bottom: 0px;
+                
+        }
+    }
+   
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
+    <div class="signup_automation_loader update_loading text-center" style="display:none; vertical-align: middle;">
+        <img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar"/>
+    </div>
     <div class="col-md-11 col-sm-12">
         <div class="card">
             <div class="card-header">
@@ -121,6 +166,145 @@
             </form>
         </div>
     </div>
+    <div class="col-md-11 col-sm-12" id="signup_form_customization_section" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b> Customize Signup Form </b>
+            </div>
+            <form class="form-horizontal" id="form_cutomize_signup">
+                <div class="card-body">
+                        <div class="border" id="default_fields_box">
+                            <h4 class="alert alert-primary mb-2"> Default Fields</h4>
+                            <div class="container-fluid">
+                                <div class="border container-fluid mb-2" id="username_fields">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name mb-3" name="full_name" id="full_name" value="Full Name" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2" id="email_field">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name mb-3" name="email" id="email" value="Email Address" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2" id="phone_field">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name mb-3" name="phone" id="phone" value="Phone Number" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2" id="password_field">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name mb-3" name="password" id="password" value="Password" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2 default_fields" id="country_field" style="display: none;">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important; padding-bottom:5px;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name" name="country" id="country" value="Country" readonly required>
+                                        </div>
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input enable_disable" type="checkbox" id="enable_disable_5"  name="enable_disable_5" onchange="setRequiredField('5')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                            </div>
+                                            <input type="text" id="field_required" hidden>
+                                            <div class="small text-muted">Enable / Disable</div>
+                                        </div> 
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input field_required" type="checkbox" id="field_required_5" name="field_required_5" onchange="setRequiredField('5')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                            </div>
+                                            <input type="text" id="field_required" hidden>
+                                            <div class="small text-muted">Required</div>
+                                        </div> 
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2 default_fields" id="state_field" style="display: none;">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important; padding-bottom:5px;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name" name="state" id="state" value="State" readonly required>
+                                        </div>
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input enable_disable enable_disable" type="checkbox" id="enable_disable_6" name="enable_disable_6" onchange="disableCity('state','6')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                                <input type="text" id="field_required" hidden>
+                                            </div>
+                                            <div class="small text-muted">Enable / Disable</div>
+                                        </div> 
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input field_required" type="checkbox" id="field_required_6" name="field_required_6" onchange="setRequiredField('6')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                            </div>
+                                            <input type="text" id="field_required" hidden>
+                                            <div class="small text-muted">Required</div>
+                                        </div> 
+                                    </div>
+                                </div>
+                                <div class="border container-fluid mb-2 default_fields" id="city_field" style="display: none;">
+                                    <div class="form-group row mt-3" style="margin-bottom:0px !important; padding-bottom:5px;">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control field_name" name="city" id="city" value="City" readonly required>
+                                        </div>
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input enable_disable" type="checkbox" id="enable_disable_7"  name="enable_disable_7" onchange="enableState('city', '7')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                            </div>
+                                            <input type="text" id="field_required" hidden>
+                                            <div class="small text-muted">Enable / Disable</div>
+                                        </div> 
+                                        <div class="col-md-4 text-center field_col">
+                                            <div class="field_label">
+                                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                                    <input class="switch-input field_required" type="checkbox" id="field_required_7" name="field_required_7" onchange="setRequiredField('7')">
+                                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                                </label>
+                                            </div>
+                                            <input type="text" id="field_required" hidden>
+                                            <div class="small text-muted">Required</div>
+                                        </div> 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border mt-5" id="custom_fields_box" style="display: none;">
+                            <h4 class="alert alert-primary mb-2">Custom Fields</h4>
+                            <div class="container-fluid">
+                                <div id="signup_custom_fields"></div>
+                            </div>
+                        </div> 
+                    <div class="text-center mb-2" id="field_add_remove_buttons_1">
+                        <button type="button" class="btn btn-sm btn-primary col-md-2 mt-2 mb-2" id="btn_add_signup_section_field" onclick="createSignupCustomisationForm()"> Add More Fields </button>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitFieldsData();"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetSignupCustomisationForm()"><i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->
@@ -137,4 +321,5 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/customize_website/customize_login_signup.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 {% end %}

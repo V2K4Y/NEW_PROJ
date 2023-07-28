@@ -100,12 +100,19 @@ class Signup(BaseHandler):
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'ft_allow_sms_provider'])
+                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'ft_allow_sms_provider', 'signup_form_fields', 'ft_allow_signup_customisation'])
 
                 client_features = dict()
                 for row in db_result_client_features:
                     client_features[row['meta_key']] = row['meta_value']
                 response_data['enabled_sms_provider'] =  True if client_features.get('ft_allow_sms_provider') == '2' else False
+                if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
+                    response_data['signup_form_fields'] = client_features['signup_form_fields']
+                else:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    signup_fields_keys_data = await connection.fetchval(q,'default_signup_form_fields')
+                    response_data['signup_form_fields'] = signup_fields_keys_data
+                
                 if client_features.get('ft_login_signup_tag_line_heading'):
                     response_data['tag_line'] = client_features['ft_login_signup_tag_line_heading']
 

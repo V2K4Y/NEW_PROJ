@@ -9147,7 +9147,7 @@ class SignupsAnalytics(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid duration")
             
-            custom_meta_keys = getSupportedCustomFieldsInUserSignUp()
+            custom_meta_keys = await getSupportedCustomFieldsInUserSignUp(self)
             async with self.settings['pool'].acquire() as connection:
                 if duration_option == 'all_time':
                     q = 'SELECT COUNT(1) FROM eg_%s_users;' % self.eg_hosttable_prefix
@@ -9168,8 +9168,17 @@ class SignupsAnalytics(BaseHandler):
                     ORDER BY EU.ID DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q_arg) + 1, optional_q)
                 res = await connection.fetch(q, *optional_q_arg, custom_meta_keys)
-            response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created'], _['custom_meta']] for _ in res]
 
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                custom_signup_fields_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'signup_form_fields')
+
+            response_ds = dict()
+            response_ds["users_data"] = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created'], _['custom_meta']] for _ in res]
+            if custom_signup_fields_result:
+                response_ds['custom_signup_form_fields'] = custom_signup_fields_result
         self.write_api_response(response_ds)
 
     @userAccessByRole
@@ -9331,7 +9340,7 @@ class SignupsAnalytics(BaseHandler):
 
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
-            custom_meta_keys = getSupportedCustomFieldsInUserSignUp()
+            custom_meta_keys = await getSupportedCustomFieldsInUserSignUp(self)
 
             async with self.settings['pool'].acquire() as connection:
                 # Below query is written to first extract the users in current page of pagination,
@@ -9376,16 +9385,26 @@ class SignupsAnalytics(BaseHandler):
                     ORDER BY U.ID DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
+                q_custom_signup_fields = '''
+                    SELECT meta_value from eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
                 # Get user ids in this page first, so that "GROUP BY" can be done optimally
                 res = await connection.fetch(q_user_ids, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
                 user_ids = list(map(lambda user: user['id'], res))
                 # Get user data, attempted tests and packages purchased
                 res = await connection.fetch(q_data, user_ids, custom_meta_keys)
-
+                # Get custom signup fields 
+                custom_signup_fields_result = await connection.fetchval(q_custom_signup_fields, self.eg_hosttable_prefix, 'signup_form_fields')
+            
             DS = dict()
             DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name'], _['custom_meta']) for _ in res]
             DS['count'] = count
+            
+            if custom_signup_fields_result:
+                DS['custom_signup_form_fields'] = custom_signup_fields_result
+            
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)
 
@@ -12257,6 +12276,19 @@ class CustomizeWebPages(BaseHandler):
                     q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_disable_signup';"
                     disable_signup_status = await connection.fetchval(q, self.eg_hosttable_prefix)
                     return self.write_api_response(disable_signup_status > 0)
+            elif sub_action == 'customize_signup_form':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                    signup_fields = await connection.fetch(q, self.eg_hosttable_prefix, ['signup_form_fields', 'ft_allow_signup_customisation', 'ft_allow_sms_provider'])
+                    if signup_fields is not None:
+                        signup_data = {data['meta_key'] : data['meta_value'] for data in signup_fields}
+                        if not signup_data.get('signup_form_fields'):
+                            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                            signup_fields_keys_data = await connection.fetchval(q,'default_signup_form_fields')
+                            signup_data['signup_form_fields'] = signup_fields_keys_data
+                        return self.write_api_response(signup_data)
+                    else:
+                        return self.write_api_response(0)
 
     @userAccessByRole
     async def post(self):
@@ -12675,7 +12707,52 @@ class CustomizeWebPages(BaseHandler):
                             self.clear_cookie("client_features_status")
                             return self.write_api_response("", True, "Successfully Updated!")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
-
+            
+            elif sub_action == 'customize_signup_form':
+                signup_custom_fields_data  = self.get_body_argument('signup_custom_field_ds') 
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key)
+                            DO UPDATE SET meta_value = $3;
+                            '''
+                        if await connection.execute(q, self.eg_hosttable_prefix, 'signup_form_fields', signup_custom_fields_data):
+                            return self.write_api_response("", True, "Signup Form Successfully Customized")
+                    return self.write_api_response("", False, "Something went wrong, Try again later!")
+            
+            elif sub_action == 'delete_signup_form_field':
+                signup_field_key = self.get_body_argument('signup_field_key')
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2; 
+                        '''
+                    signup_form_fileds = await connection.fetchval(q, 'signup_form_fields', self.eg_hosttable_prefix)
+                    signup_form_fields_json = escape.json_decode(signup_form_fileds)
+                    for signup_field in signup_form_fields_json:
+                        if signup_field_key in signup_field:
+                            signup_field_index = signup_form_fields_json.index(signup_field)
+                            signup_form_fields_json.pop(signup_field_index)
+                            break
+                    
+                    async with connection.transaction():
+                        if signup_field_key not in ['city', 'state', 'qualification', 'coi', 'profile_pic']:
+                            q = "DELETE FROM eg_%s_usermeta WHERE meta_key = $1;" % self.eg_hosttable_prefix
+                            await connection.execute(q, signup_field_key)
+                        
+                        if not signup_form_fields_json:
+                            q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                            await connection.execute(q, self.eg_hosttable_prefix, 'signup_form_fields')
+                        else:
+                            q = '''
+                                UPDATE eg_whitelabel_client_features
+                                SET meta_value = $1
+                                WHERE client_id = $2 AND meta_key = $3;
+                                '''
+                            await connection.execute(q, escape.json_encode(signup_form_fields_json), self.eg_hosttable_prefix, 'signup_form_fields')
+                return self.write_api_response("", True, "Signup form field deleted successfully")
 
 class VideoCoursePackages(BaseHandler):
     @userAccessByRole

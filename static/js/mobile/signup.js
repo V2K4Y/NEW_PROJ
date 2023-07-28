@@ -11,6 +11,8 @@
 		$scope.hostName = $location.host();
 		$scope.vernacularStaticTextContent = null;
 		$scope.show_refer_and_earn = false;
+		$scope.signup_form_fields = {};
+		$scope.default_fields = {};
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
@@ -78,8 +80,9 @@
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
 			$scope.getCurencySymbol();
+			$scope.getSignupFormFieldsData();
 			getVernacularTextContent(getLanguageCode());
-			$scope.get_states_cities_districts('states');
+			$scope.get_states_cities_districts('countries');
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 			// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
@@ -104,24 +107,33 @@
 			}
 		}
 
-		if ($scope.currency_symbol !== '₹') {
-			$scope.phone_no_input = $("#intel_phone_no")[0];
+		$scope.setCountryCode = function () {
+			$scope.phone_no_input = $("#phone_no")[0];
 			// Initialise plugin
-			$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
-				initialCountry: "auto",
-				geoIpLookup: function (callback) {
-					$.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
-						let countryCode = (resp && resp.country) ? resp.country : "IN";
-						callback(countryCode);
-					});
-				},
-				utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
-			});
+			if ($scope.currency_symbol === '₹') {
+				$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
+					onlyCountries: ["IN"],
+					allowDropdown: false,
+					autoPlaceholder: "off",
+					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+				  });
+				  $('.iti__flag-container').remove();
+			} else {
+				$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
+					initialCountry: "auto",
+					autoPlaceholder: "off",
+					geoIpLookup: function (callback) {
+						$.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+							let countryCode = (resp && resp.country) ? resp.country : "IN";
+								callback(countryCode);
+						});
+					},
+					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+				});
+			}
 
 			$scope.phone_no_input.addEventListener("countrychange", function () {
-				if ($scope.currency_symbol !== '₹') {
-					$scope.phoneValidate();
-				}
+				$scope.phoneValidate();
 			});
 
 			// Phone number validate
@@ -145,6 +157,10 @@
 		$scope.get_states_cities_districts = function (arg) {
 			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
 			$http(req).then(function(response) {
+				if (arg == "countries") {
+					$scope.allCountries = JSON.parse(JSON.stringify(response.data));
+					$scope.get_states_cities_districts('states');
+				}
 				if (arg == "states") {
 					$scope.allStates = JSON.parse(JSON.stringify(response.data));
 					$scope.get_states_cities_districts('cities');
@@ -211,6 +227,32 @@
 			}
 		}
 
+		$scope.getSignupFormFieldsData = function () {
+			let url = '/signup?action=get_login_singup_features';
+			$.get(url, function(response) {
+				if (response.status) {
+					$scope.signup_ng_model_mapping = {};
+					let temp = [];
+					$scope.signup_form_fields = JSON.parse(response.result.data.signup_form_fields);
+					$scope.signup_form_fields.forEach(function(signup_field) {
+						if (['full_name', 'email', 'phone', 'password', 'country', 'state', 'city'].includes(signup_field[0])) {
+							$scope.default_fields[signup_field[0]] = signup_field;
+						} else {
+							temp.push(signup_field);
+						}
+						$scope.signup_ng_model_mapping[signup_field[0]] = null;
+					});
+					if ('phone' in $scope.default_fields) {
+						$scope.setCountryCode();
+					}
+					$scope.signup_form_fields = temp;
+					
+				}
+			}).fail(function () {
+				alert("Server side error");
+			});
+		}
+		
 		function userAllSignUpDetails() {
 			let signup_data = {
 				'full_name':$scope.full_name,
@@ -461,11 +503,38 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			let custom_fields_data = {};
+			if ('country' in $scope.default_fields) {
+				custom_fields_data['country'] = $scope.country.text;
+			}
+			if ('state' in $scope.default_fields) {
+				custom_fields_data['state'] = $scope.state.name;
+			}
+			if ('city' in $scope.default_fields) {
+				custom_fields_data['city'] = $scope.city.name;
+			}
+			if ($scope.signup_form_fields.length) {
+				$scope.signup_form_fields.forEach(function(signup_field) {
+					let value = $scope.signup_ng_model_mapping[signup_field[0]];
+					custom_fields_data[signup_field[0]] = value;
+					if (value === 'option_other_as_text_field') {
+						custom_fields_data[signup_field[0]] = $(`#custom_${signup_field[0]}`).val();
+					}
+				});
+			}
+			signup_data.custom_fields = custom_fields_data;
 			Object.keys(signup_data).forEach(function(key) {
 				if (!signup_data[key]) {
 					delete signup_data[key];
 				}
 			});
+			if ('custom_fields' in signup_data) {
+				Object.keys(signup_data.custom_fields).forEach(function(key) {
+					if (!signup_data.custom_fields[key]) {
+						delete signup_data.custom_fields[key];
+					}
+				});
+			}
 			return signup_data;
 		}
 
@@ -515,6 +584,9 @@
 			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_email_otp", data:formData, headers:{'Content-Type': undefined }};
 			$http(req).then(function(response) {
 				if (response.data.status) {
+					if (!login_data['password']) {
+						login_data['password'] = response.data.result.data.password;
+					}
 					let req = {method:'POST',url:"/api/v1/auth/login", data:login_data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {
 						let auth_type = "signup";
@@ -586,8 +658,15 @@
 			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_mobile_otp", data:formData, headers:{'Content-Type': undefined }};
 			$http(req).then(function(response) {
 				if (response.data.status) {
+					login_data = {
+						"username": $scope.phone_no,
+						"password": $scope.password
+					}
+					if (!login_data['password']) {
+						login_data['password'] = response.data.result.data.password;
+					}
 					// Login after OTP verification
-					let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					let req = {method:'POST',url:"/api/v1/auth/login", data:login_data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {
 						let auth_type = "signup";
 						if (response.data.status) {
@@ -778,12 +857,7 @@
 					return false;
 				}
 			});
-			if ($scope.currency_symbol === '₹') {
-				if (!$('#indian_phone_no').val() || $('#indian_phone_no').val().length !== 10) {
-					enable_signup = false;
-				}
-			}
-			else {
+			if ('phone' in $scope.default_fields) {
 				if (!$scope.intl_tel_input.isValidNumber()) {
 					enable_signup = false;
 				}

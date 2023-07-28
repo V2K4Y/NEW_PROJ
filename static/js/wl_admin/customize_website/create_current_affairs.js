@@ -196,6 +196,7 @@ function prepareInnerEditingCard(current_affairs_id, target_date, getting_edited
 
 function createNewCurrentAffairs() {
     $('#card_1').hide();
+    $('#card_2').hide();
     $('#gen_current_affairs').fadeIn(1000);
     $("#target_date").datepicker({ dateFormat: 'dd-mm-yy'}).datepicker("setDate", new Date());    
 }
