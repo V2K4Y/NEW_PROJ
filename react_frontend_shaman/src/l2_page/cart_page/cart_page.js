@@ -10,6 +10,7 @@ export class CartPage extends Component {
         super(props)
 
         this.state = {
+            loader_text: null,
             show_modal: false,
             alert_modal: {
                 show: false,
@@ -20,6 +21,14 @@ export class CartPage extends Component {
         }
         this.ref_iframe = createRef();
         this.ref_modal = createRef();
+    }
+
+    closeLoader() {
+        // We created a separate function to hide loader in order to prevent repeating the logic to reset the state of "loader_text", when we are closing the loader.
+        this.setState({
+            show_loader: false,
+            loader_text: null
+        });
     }
 
     cartPageToggleModal() {
@@ -33,8 +42,8 @@ export class CartPage extends Component {
                 const ev_sign = randString(); this.ref_iframe.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_modal, this.ref_iframe, ev_sign, (e) => {
                     if (e.data.if_action === 'cart_page_loaded') {
+                        this.closeLoader();
                         this.setState({
-                            show_loader: false,
                             hide_header: false
                         });
                     } else if (e.data.if_action === 'razorpay_payment_modal_open') {
@@ -44,16 +53,20 @@ export class CartPage extends Component {
                     } else if (e.data.if_action === 'razorpay_payment_response_handler_called') {
                         this.setState({ show_loader: true });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_1') {
-                        this.setState({ show_loader: true });
-                    } else if (e.data.if_action === 'apple_pay_button_clicked_step_1_error') {
                         this.setState({
-                            show_loader: false,
+                            show_loader: true,
+                            loader_text: 'Gathering product details for purchase'
+                        });
+                    } else if (e.data.if_action === 'apple_pay_button_clicked_step_1_error') {
+                        this.closeLoader();
+                        this.setState({
                             alert_modal: {
                                 show: true,
                                 msg: e.data.if_data
                             }
                         });
                     } else if (e.data.if_action === 'apple_pay_button_clicked_step_2') {
+                        this.setState({ loader_text: 'Initiating Purchase' });
                         // Send message to iOS to initiate purchase
                         let msg_wv = {
                             'wv_action': 'purchase_gibbon_package',
@@ -61,7 +74,7 @@ export class CartPage extends Component {
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                         // Also add a function to global scope which the iOS can call to update ReactJS about the in-app purchase status
-                        window.inAppPurchaseCallback = (purchase_status) => {
+                        window.inAppPurchaseCallback = (purchase_status, transaction_details) => {
                             if (this.ref_iframe.current !== null) {
                                 // Send event to AngularJS, so that it can return the same data back. Unfortunately we had to write things this way
                                 // in order to get control back inside ReactJS from Javascript.
@@ -73,6 +86,16 @@ export class CartPage extends Component {
                                         'amount': e.data.if_data.amount
                                     }
                                 }
+                                // In old iOS versions, "transaction_details" is not received from Swift. Hence we don't pass this key for such cases.
+                                if (transaction_details) {
+                                    if (typeof transaction_details !== 'string' && typeof transaction_details === 'object') {
+                                        // Currently its not clear why "transaction_details" is becoming Object type, when Swift has actually passed it to be "String".
+                                        // For this unknown case, we are explicitly doing type conversion when the receivd value in not String.
+                                        // This is important because all values received from Swift directly gets passed in the POST request later and if we don't submit JSON as string, it creates issues in request.
+                                        transaction_details = JSON.stringify(transaction_details);
+                                    }
+                                    msg_child['if_data']['transaction_details'] = transaction_details;
+                                }
                                 this.ref_iframe.current.contentWindow.postMessage(msg_child, '*');
                             }
                         };
@@ -83,60 +106,96 @@ export class CartPage extends Component {
                             1: Successfull purchase
                             2: User cancelled the transaction in between
                             3: Unknown error
-                          -10: Custom error code for case when no product is found on AppleStore as per the product id "product_iap_reporting_id"
+                          -10: Custom status code when no product is found on AppleStore as per the product id "product_iap_reporting_id"
+                          -11: Custom status code when a successfull transaction is marked as finished
+                          -12: Custom status code when a successfull transaction couldn't be marked as finished. As of now we have kept it just for the sake of architecture, and there wasn't any detected occurence.
                         */
                         const purchase_status = e.data.if_data.purchase_status;
                         if (purchase_status === 0) {
                             // Pending logic to be written after more investigation
                         } else if (purchase_status === 1) {
-                            // Update testseries server about successfull purchase
-                            egAPICall('/payment/gateways/apple_inapp_postpayment', null, null, {
-                                method: 'POST',
-                                data: {
-                                    'gateway_txnid': e.data.if_data.txnid,
-                                    'amount': e.data.if_data.amount
-                                }
-                            }).then((resp) => {
-                                if (resp.status) {
-                                    // Navigate user to payment success
-                                    this.setState({
-                                        hide_header: true
-                                    })
-                                    this.ref_iframe.current.src = `${BASE_URL}/payment/success`;
-                                } else {
-                                    // Update error message in UI
-                                    this.setState({
-                                        show_loader: false,
-                                        alert_modal: {
-                                            show: true,
-                                            msg: resp.msg
+                            this.setState({ loader_text: 'Payment captured. Validating on server.' }, () => {
+                                setTimeout(() => {
+                                    // Update testseries server about successfull purchase
+                                    let payload = {
+                                        'gateway_txnid': e.data.if_data.txnid,
+                                        'amount': e.data.if_data.amount
+                                    }
+                                    if (e.data.if_data.transaction_details) {
+                                        payload['transaction_details'] = e.data.if_data.transaction_details;
+                                    }
+                                    egAPICall('/payment/gateways/apple_inapp_postpayment', null, null, {
+                                        method: 'POST',
+                                        data: payload
+                                    }).then((resp) => {
+                                        if (resp.status) {
+                                            this.setState({
+                                                loader_text: 'Successfully validated on server.',
+                                                hide_header: true
+                                            });
+                                            setTimeout(() => {
+                                                // Send message to iOS to finalize the transaction
+                                                let msg_wv = {
+                                                    'wv_action': 'finish_transaction_of_last_purchase',
+                                                    'wv_data': JSON.parse(e.data.if_data.transaction_details).originalTransactionId
+                                                }
+                                                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                                            }, 2400);
+                                        } else {
+                                            this.closeLoader();
+                                            // Update error message in UI
+                                            this.setState({
+                                                alert_modal: {
+                                                    show: true,
+                                                    msg: resp.msg
+                                                }
+                                            });
                                         }
                                     });
-                                }
+                                }, 2400);
                             });
                         } else if (purchase_status === 2) {
                             // As its a user-cancelled case, we can directly hide the loader
-                            this.setState({ show_loader: false });
+                            this.setState({ loader_text: "Cancelled" }, () => {
+                                // The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
+                                // We didn't go with 2 times the value, because it seemed quite less in terms of user experience.
+                                setTimeout(() => {
+                                    this.closeLoader();
+                                }, 2400);
+                            });
                         } else if (purchase_status === 3) {
+                            this.closeLoader();
                             this.setState({
-                                show_loader: false,
                                 alert_modal: {
                                     show: true,
                                     msg: 'Unknown Inapp Purchase Error'
                                 }
                             });
                         } else if (purchase_status === -10) {
+                            this.closeLoader();
                             this.setState({
-                                show_loader: false,
                                 alert_modal: {
                                     show: true,
                                     // We have used here the same error message as shown in XCode
                                     msg: 'Did not receive any products or error for products request.'
                                 }
                             });
+                        } else if ([-11, -12].includes(purchase_status)) {
+                            /*
+                            Currently we are considering this a success case as well, because by the time flow comes here,
+                            we have received the payment from customer, and also delivered the product from our server to the customer.
+                            Therefore, due to lack of analytical data, we are making decision in favor of the customer.
+
+                            The importance of number 2400 is that, its 3 times the value of animation duration set inside loader, and gives enough time for the user to read the message.
+                            We didn't go with 2 times the value, because it seemed quite less in terms of user experience.
+                            */
+                            this.setState({ loader_text: 'Finalising' });
+                            setTimeout(() => {
+                                this.ref_iframe.current.src = `${BASE_URL}/payment/success`;
+                            }, 2400);
                         }
                     } else if (e.data.if_action === 'payment_success_page_loaded') {
-                        this.setState({ show_loader: false });
+                        this.closeLoader();
                     } else if (e.data.if_action === 'show_bought_packages') {
                         // Called after payment is successfull
                         this.props.paymentSuccessCallback();
@@ -155,7 +214,7 @@ export class CartPage extends Component {
                     ? null
                     : <div>
                         <Modal ref={this.ref_modal} show={this.state.show_modal} fullscreen={true} onHide={() => this.cartPageToggleModal}>
-                            {this.state.show_loader ? <Loader /> : null}
+                            {this.state.show_loader ? <Loader loader_text={this.state.loader_text}/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 <iframe ref={this.ref_iframe} src={this.props.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />

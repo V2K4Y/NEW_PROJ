@@ -6777,6 +6777,72 @@ class ZeroAmountPostPayment(BaseHandler):
 
 class AppleInAppPostPayment(BaseHandler):
     async def post(self):
+        def getWebApiJWTToken(apple_appstore_admin_account_config, bundle_id):
+            # Have token with 5 minutes expiry
+            datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+            datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+            # Create token and return
+            header = {
+                "kid": apple_appstore_admin_account_config['app_store_connect_api_key_id']
+            }
+            payload = {
+                "iss": apple_appstore_admin_account_config['issuer_id'],
+                "exp": int(datetime_utc_expiry.timestamp()),
+                "bid": bundle_id,
+                "aud": "appstoreconnect-v1"
+            }
+            jwt_token = jwt.encode(payload, b64decode(apple_appstore_admin_account_config['app_store_connect_api_key_data']), algorithm='ES256', headers=header)
+            # Due to "JWT" library version change, we ensure byte check for safety
+            if isinstance(jwt_token, bytes):
+                jwt_token = jwt_token.decode('utf-8')
+            return jwt_token
+
+        '''
+        TODO: We are picking "transaction_details" considering it as optional to keep it backward compatible.
+              This is because old iOS apps don't send it that were not designed for server side verification flows.
+              Therefore we need to remove the optional nature of picking from API for security reasons, after update has been sent to all apps.
+        '''
+        transaction_details = self.get_body_argument('transaction_details', None)
+        if transaction_details is not None:
+            transaction_details = escape.json_decode(transaction_details)
+            if transaction_details['environment'] == 'Sandbox':
+                return self.write_api_response("", False, "Sandbox transactions are not allowed to complete on live server.")
+            if transaction_details['inAppOwnershipType'] != 'PURCHASED':
+                return self.write_api_response("", False, "Invalid product ownership in API.")
+
+            # Get appstore config and generate JWT token
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
+                apple_appstore_admin_account_config = await connection.fetchval(q)
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+                ios_app_id = None
+                if ft_ios_app_created:
+                    ios_app_json_data = escape.json_decode(ft_ios_app_created)
+                    ios_app_id = ios_app_json_data.get('app_id')
+            if apple_appstore_admin_account_config is None or ios_app_id is None:
+                return self.write_api_response("", False, "Invalid account config in database.")
+            apple_appstore_admin_account_config = escape.json_decode(apple_appstore_admin_account_config)
+            jwt_token = await IOLoop.current().run_in_executor(None, getWebApiJWTToken, apple_appstore_admin_account_config, transaction_details['bundleId'])
+            # Validate product from server
+            try:
+                async with aiohttp.ClientSession() as session:
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % jwt_token
+                    }
+                    # For sandbox testing, change domain from "api.storekit.itunes.apple.com" to "api.storekit-sandbox.itunes.apple.com"
+                    url = "https://api.storekit.itunes.apple.com/inApps/v1/history/%s?productId=%s" % (transaction_details['originalTransactionId'], transaction_details['productId'])
+                    async with session.get(url, headers=req_headers) as resp:
+                        if resp.status == 200:
+                            resp_data = (await resp.json())
+                            if len(resp_data['signedTransactions']) == 0:
+                                # When there are no signed transaction in the response, it implies that this is a redundant API call as transaction is already marked finished from within the app.
+                                # As per currenct architecture we only mark a transaction as finished from within the app, if this API is successfull.
+                                return self.write_api_response("", False, "Transaction is already completed. You can start using the services.")
+                        else:
+                            return self.write_api_response("", False, "Your transaction couldn't be verified from Apple servers. Code 1.")
+            except:
+                return self.write_api_response("", False, "Your transaction couldn't be verified from Apple servers. Code 2.")
         gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
         amount = float(await self.sanitize_input(self.get_body_argument('amount')))
         # TODO: Implement server side verification of the transaction
@@ -6787,7 +6853,7 @@ class AppleInAppPostPayment(BaseHandler):
         if record_found:
             return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
-            self.write_api_response("", False, "Invalid transaction")
+            return self.write_api_response("", False, "Invalid transaction")
 
 
 class PayUMoneyPostPayment(BaseHandler):
