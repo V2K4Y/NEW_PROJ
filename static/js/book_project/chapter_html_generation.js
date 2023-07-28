@@ -93,6 +93,13 @@ function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
         var main_content_element = option_main_content[i];
         var string_width_elements = main_content_element.getElementsByClassName('option_string_width');
         var opt_width_list = [];
+        if (i === 98) {
+            var width_of_2_digit_option_number = main_content_element.parentElement.parentElement.previousElementSibling.offsetWidth
+        }
+        if (i >= 99) {
+            var difference_of_option_width = main_content_element.parentElement.parentElement.previousElementSibling.offsetWidth - width_of_2_digit_option_number
+            main_content_element.style.width = (parseFloat(main_content_element.style.width) - difference_of_option_width) + 'px'
+        }
         for (var opt_width = 0; opt_width < string_width_elements.length; opt_width++) {
             if ((string_width_elements.length) % 2 === 1 && opt_width === (string_width_elements.length - 1)) {
                 (string_width_elements[opt_width].closest('td')).setAttribute('colspan', '3')
