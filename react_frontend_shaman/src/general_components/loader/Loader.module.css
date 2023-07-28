@@ -1,11 +1,17 @@
 .loading_img {
     width: 12%;
-    margin: auto;
+}
+
+.loader_text_hide {
+    opacity: 0 !important;
 }
 
 .loading {
     position: fixed;
     display: flex;
+    flex-flow: column;
+    justify-content: center;
+    align-items: center;
     width: 100%;
     height: 100%;
     top: 0;
