@@ -36,6 +36,8 @@ export default class L2Sidebar extends Component {
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false,
+            // Loader for api calls
+            show_loader_api_call: false,
             // General purpose alert dialog
             general_dialog: {
                 show: false,
@@ -94,7 +96,9 @@ export default class L2Sidebar extends Component {
     }
 
     getAppUrl(event_name, custom_message = null) {
-        // Retrieve the app url and send it to Swift.
+        // Function to retrieve the app url and send it to Swift.
+        // Show the loader
+        this.setState({ show_loader_api_call: true });
         let url = '/api/v1/generic_handler?action=get_ios_app_url';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
@@ -112,6 +116,8 @@ export default class L2Sidebar extends Component {
                 // Open error alert modal in case of false response.
                 eg_this.errorStateHandler(resp.msg);
             }
+            // Hide the loader
+            eg_this.setState({ show_loader_api_call: false });
         }, this);
     }
 
@@ -129,6 +135,8 @@ export default class L2Sidebar extends Component {
             // Check if the current time is between the start and end time
             return current_time >= start_time && current_time <= end_time;
         }
+        // Show the loader
+        this.setState({ show_loader_api_call: true });
         // API call to get the working hours
         let url = '/api/v1/generic_handler';
         let opt_req_parameters = {
@@ -148,6 +156,8 @@ export default class L2Sidebar extends Component {
         } else {
             this.errorStateHandler(resp.result.data.msg);
         }
+        // Hide the loader
+        this.setState({ show_loader_api_call: false });
     }
 
     messageSupportTeam() {
@@ -480,6 +490,10 @@ export default class L2Sidebar extends Component {
                 </Menu>
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
+                {this.state.show_loader_api_call
+                    ? <Loader />
                     : null
                 }
             </div>
