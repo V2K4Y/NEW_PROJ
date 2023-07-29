@@ -21,6 +21,7 @@ function init() {
             CURRENCY_SYMBOL  = features_cookie_data['currency_symbol'];
         }
     }
+    $('.currency_box').text(CURRENCY_SYMBOL);
 }
 
 function packageSearchOnEnter(obj, event) {
@@ -60,6 +61,21 @@ function getPackagesData(page_id = 1, text=null) {
             if (CURRENCY_SYMBOL !== '₹') {
                 $("input[name='pack_orig_price'], input[name='pack_curr_price']").attr('min', 1);
             }
+            // Adding packages options in bulk price update modal.
+            let pack_type_option_html = '<option value="all">All Packages</option>';
+            let pack_type_naming_map = {
+                'PT_1': 'All Type A Packages',
+                'PT_2': 'All Type B Packages',
+                'PT_4': 'All L2 Packages',
+                'PT_11': 'All Combo Packages'
+            }
+            if (['PT_1', 'PT_2'].some((_) => json_data.enabled_pack_type.includes(_))) {
+                pack_type_option_html += `<option value="L0">All L0 Packages (Including Type A & B)</option>`
+            }
+            json_data.enabled_pack_type.forEach(element => {
+                pack_type_option_html += `<option value="${element}">${pack_type_naming_map[element]}</option>`;
+            });
+            $('#bulk_update_modal select[name="pack_type"]').html(pack_type_option_html);
         }
         updatePaginationFooter(page_id, json_data['total_no_of_packages'], text);
         $('#search_card').fadeIn(500);
@@ -286,6 +302,21 @@ function bundleNewNameSubmit(bundle_id) {
     }).fail(function() {
         alert("Something went wrong !");
     })
+}
+
+function bulkPriceUpdate() {
+    let form_node = $('#bulk_price_update_form');
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let url = "/api/v1/wl_admin/ajax_packages?action=bulk_update_package_price";
+    $.post(url, form_node.serialize()).done(function(resp) {
+        generateAlert(true, "Succesfully Updated");
+        setTimeout(() => (location.reload())(), 1500);
+    }).fail(function() {
+        generateAlert(false, "Something went wrong !");
+    });
 }
 
 //################################ UTILITY FUNCTIONS ###############################################
