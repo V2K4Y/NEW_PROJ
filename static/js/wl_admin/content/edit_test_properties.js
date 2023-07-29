@@ -201,6 +201,11 @@ function submitCheck() {
     let form_handle = $('form');
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
+        // For scrolling to the element which is showing error.
+        let firstInvalidElement = Array.from(form_handle[0].elements).find((element) => !element.checkValidity());
+        $('html, body').animate({
+            scrollTop: $(firstInvalidElement).focus().offset().top - 100
+          }, 500);
         return;
     }
 
