@@ -103,7 +103,7 @@ async def main():
                 INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                 INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 LEFT JOIN eg_l2_exam_article_data AS ELEA ON ELEA.l2_id = L2.id
-                WHERE L4.level = 4 AND LL2.not_show_exam_on_web IS NULL
+                WHERE L4.level = 4
                 ORDER BY L0.id;
                 '''%(wlc['id'], wlc['id'], wlc['id'], wlc['id'], wlc['id'])
             res = await connection.fetch(q)

@@ -33,18 +33,17 @@ from handlers.services.notifications.main import Mail_Notification
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id, is_android_or_ios):
-    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
             FROM eg_exams AS L1
             INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
             INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             WHERE L1.level = 1 AND L1.parent_id = $1
             GROUP BY L1.ID, LL1.ID
             ORDER BY LL1.popularity, L1.exam_name;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, q_args)
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         L1_res = await connection.fetch(q, L0_id)
 
     L1 = [{
@@ -66,7 +65,6 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -79,7 +77,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         q = '''
             SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
             LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
             LEFT JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
@@ -87,7 +85,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
             WHERE L2.ID = ANY($3::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
-            ''' % (eg_hosttable_prefix, q_args, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         res = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids, L2_ids)
 
     # Preparing data in standard L2 format
@@ -593,7 +591,6 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.isAndroidOrIos() else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
@@ -651,10 +648,10 @@ class EC_L0(BaseHandler):
                     products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2 %s) AS x1,
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
                     (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
                     (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
-                ''' % (self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
             stats = await connection.fetchrow(q)
 
@@ -891,18 +888,17 @@ class EC_L3(BaseHandler):
             data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'])
 
             ##############################################################
-            stat = [0, 0, 0]            # [total_tests_available, calculated_tests_taken, calculated_total_users]
+            calculated_tests_taken, calculated_total_users = 0, 0
             if total_tests_available and total_test_submitted_count:
                 # Increase the test count & students count
                 # The count should be realistic
                 calculated_total_users = int(((5000 + (7 * total_test_submitted_count)) // 2.92) + ((datetime.now().timestamp() * 2) / 1000000))
                 calculated_tests_taken = int(calculated_total_users * (7 + (L2_id/2000)))
-                stat = [total_tests_available, calculated_tests_taken, calculated_total_users]
 
             # Preparing Data for standard L3 format
-            data['tests_available'] = stat[0]
-            data['tests_taken'] = stat[1]
-            data['students'] = stat[2]
+            data['tests_available'] = total_tests_available
+            data['tests_taken'] = calculated_tests_taken
+            data['students'] = calculated_total_users
             data['disallow_reattempt'] = disallow_reattempt
             
             ###############################################################
@@ -7813,7 +7809,6 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
-            q_args = "" if self.isAndroidOrIos() else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
@@ -7825,9 +7820,9 @@ class ExamNameAjaxSearch(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                     LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                    WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3) %s
+                    WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3)
                     ORDER BY EE.level DESC
-                    ''' % (self.eg_hosttable_prefix, q_args)
+                    ''' % (self.eg_hosttable_prefix)
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
             '''
             The utility of some used variables is described below:

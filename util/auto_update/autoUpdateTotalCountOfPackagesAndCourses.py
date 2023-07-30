@@ -57,32 +57,20 @@ async def main():
             db_result_packages_or_courses_count = await connection.fetch(q, whitelabel_priviledge_client_id, client['id'])
 
             if db_result_packages_or_courses_count is not None:
-                updated_data = list()
                 empty_l2_exam_ids = list()
                 for data in db_result_packages_or_courses_count:
-                    not_show_exam_on_web = None
                     exam_wise_product_count = [data['count_tests'], data['count_video_courses'], data['count_ebook_courses'], data['count_live_class_courses']]
                     # Checking priviledge client as we don not provide Books and PI to clients
                     if client['id'] == whitelabel_priviledge_client_id:
                         exam_wise_product_count.extend([data['count_books'], data['count_pi']])
 
-                    if data['count_tests'] == 0:
-                        not_show_exam_on_web = True    # We are hiding exam in web when no test is added in exam
                     if (not any(exam_wise_product_count)):
                         # Checking exams having 0 product count
                         empty_l2_exam_ids.append(data['id'])
-                    else:
-                        updated_data.append([data['id'], not_show_exam_on_web])
 
-                async with connection.transaction():
-                    q = '''
-                        UPDATE eg_%s_exam_subscription
-                        SET not_show_exam_on_web = $2
-                        WHERE ID = $1;
-                        ''' % client['id']
-                    await connection.executemany(q, updated_data)
 
-                    if len(empty_l2_exam_ids):
+                if len(empty_l2_exam_ids):
+                    async with connection.transaction():
                         # Removing empty exams from subscription table
                         q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
                         await connection.execute(q, empty_l2_exam_ids)
@@ -95,7 +83,7 @@ async def main():
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID  AND LL2.not_show_exam_on_web IS NULL
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     ) AND LEVEL = 1;
                     ''' % (client['id'], client['id'])
                 empty_l1_exam_ids = await connection.fetchval(q)

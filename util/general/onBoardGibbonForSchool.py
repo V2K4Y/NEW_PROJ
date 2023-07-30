@@ -198,7 +198,7 @@ async def main():
                 testseries_packages = [_['id'] for _ in await connection.fetch(q, l2_ids_of_relevant_l2_urls)]
 
                 # Check if L2 testseries packages exist for the passed L2s
-                q = "SELECT ID FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]) AND not_show_exam_on_web IS TRUE;" % eg_hosttable_prefix
+                q = "SELECT ID FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % eg_hosttable_prefix
                 db_result_not_show_exam_on_web = [_['id'] for _ in await connection.fetch(q, l2_ids_of_relevant_l2_urls)]
                 testseries_relevant_l2s = list(filter(lambda l2_id: l2_id not in db_result_not_show_exam_on_web, l2_ids_of_relevant_l2_urls))
                 if len(testseries_relevant_l2s) != len(testseries_packages):

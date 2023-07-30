@@ -184,7 +184,7 @@ class ECatalog_L0Single(BaseHandler):
                     INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
                     INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L0.level = 0 AND L0.id = $1 AND L5_META.visibility = 9 AND LL2.not_show_exam_on_web IS NULL
+                    WHERE L0.level = 0 AND L0.id = $1 AND L5_META.visibility = 9
                     GROUP BY L0.exam_name, LL0.exam_name;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L0_id))
@@ -226,7 +226,7 @@ class ECatalog_L1Single(BaseHandler):
                     LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.id
                     LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.id
                     LEFT JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L1.id = $1 AND L5_META.visibility = 9 AND LL2.not_show_exam_on_web IS NULL
+                    WHERE L1.id = $1 AND L5_META.visibility = 9
                     GROUP BY L0.ID, L0.exam_name, L1.exam_name, LL0.exam_name, LL1.exam_name;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L1_id))
@@ -271,7 +271,7 @@ class ECatalog_L2Single(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-                    WHERE L2.ID = $1 AND LL2.not_show_exam_on_web IS NULL;
+                    WHERE L2.ID = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L2_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)

@@ -353,6 +353,42 @@ body{
   background: #f3f8fe;
   padding: 5px 0 20px 0;
 }
+/* App redirect container */
+.app_redirect_container {
+  background: #FDF2C3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 50px 20px;
+  align-items: center;
+}
+.explore_app_paragraph {
+  color: #4D4D4D;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin-top: 8px;
+  padding: 0 50px;
+}
+.Go_to_app_btn {
+  background: #B40000;
+  border: none;
+  background: #B40000;
+  color: #FFF;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+  text-decoration: none !important;
+  padding: 9px 69px;
+  border-radius: 7px;
+}
 .TS_free_ribbon {
   padding: 1px 12px;
   position: absolute;
