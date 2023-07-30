@@ -9041,7 +9041,7 @@ class GenericHandler(BaseHandler):
                     else:
                         response_ds[row['meta_key']] = True
                 
-                q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE level=2 AND not_show_exam_on_web IS NULL;" % self.eg_hosttable_prefix
+                q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE level=2;" % self.eg_hosttable_prefix
                 exam_count = await connection.fetchval(q)
                 if exam_count <= 1:
                     response_ds['hide_search_bar'] = True      
