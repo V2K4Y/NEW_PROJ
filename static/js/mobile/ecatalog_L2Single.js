@@ -252,6 +252,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 
+	$scope.showRedirectDataToApp = function() {
+		let url = "";
+		if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+			let client_features_status_cookie_value = JSON.parse(getCookieValueByName('client_features_status'));
+			url = client_features_status_cookie_value['ft_ios_app_created'];
+		} else {
+			let client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta'));
+			url = client_meta_cookie_value['android_main_app_url'];
+		}
+		$('#go_to_app').attr('href', url);
+	}
+
 	$scope.langLoad = function() {
 		$http.get('/static/json/languages_map.json', {headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 			$scope.langObj = response.data;
@@ -323,6 +335,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.mobEx_testSeies_media_coverage').show(300);
 					$('.mobEx_testSeies_ExamName').show(300);
 					$('footer').slideDown(300);
+					if ($scope.all_test.tests_available === 0) {
+						$scope.showRedirectDataToApp();
+					}
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
