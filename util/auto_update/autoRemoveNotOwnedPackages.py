@@ -1,6 +1,8 @@
 import asyncpg, asyncio, os, csv
 from dotenv import load_dotenv
 from tornado.web import escape
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -27,7 +29,21 @@ def getRange(x):
 async def deleteNotOwnedPackagesByConfig(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
+    CRON_ID = None
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    print("\n>> Cron started")
     async with pool.acquire() as connection:
+        q = '''
+            SELECT ID 
+            FROM eg_cron_services 
+            WHERE script_name = 'autoRemoveNotOwnedPackages.py';
+            '''
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            return  # Return if the cron id is not valid
+
         q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
         all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
 
@@ -379,6 +395,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                         print('\n>> Deletions needed for client id:', wlc['id'])
                         for res in resp:
                             print('  | ', res)
+
+            # Update the cron last run date
+            q = '''
+                INSERT INTO eg_cron_services_log (cron_id, date_created)
+                VALUES ($1, $2);
+                '''
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 async def getAllParents(connection, level_applicable, node_id):

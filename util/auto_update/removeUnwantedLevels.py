@@ -1,6 +1,8 @@
-import os, re, sys
+import os, sys
 from dotenv import load_dotenv
 import asyncio, asyncpg
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -41,6 +43,23 @@ async def unSubscribeL0(connection, origin_wl_id, l0_ids, l1_ids, l2_ids, l3_ids
 
 
 async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
+
+    CRON_ID = None
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    print("\n>> Cron started")
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT ID 
+            FROM eg_cron_services 
+            WHERE script_name = 'removeUnwantedLevels.py';
+            '''
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            return  # Return if the cron id is not valid
+
     if len(sys.argv) == 1:
         print('>> Missing  "primary_argument"')
         return
@@ -51,7 +70,6 @@ async def main():
 
     l0_ids, l2_ids, l3_ids = list(), list(), list()
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
     if primary_argument == 'l0_only':
         l0_ids = [574]
         '''
@@ -146,6 +164,14 @@ async def main():
                     print('   | has_in_exams_table   :', has_in_exams_table)
                     print('   | has_in_sections_table:', has_in_sections_table)
                     await unSubscribeL0(connection, wlc['id'], l0_ids, l1_ids, l2_ids, l3_ids, l4_ids)
+
+            # Update the cron last run date
+            q = '''
+                INSERT INTO eg_cron_services_log (cron_id, date_created)
+                VALUES ($1, $2);
+                '''
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':

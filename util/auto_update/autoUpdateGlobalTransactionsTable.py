@@ -1,8 +1,9 @@
 import os, json
-from datetime import datetime, timezone
+from datetime import datetime
 from tornado.web import escape
 from dotenv import load_dotenv
 import asyncpg, asyncio
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -163,8 +164,34 @@ async def updateRevenueEarning(pool):
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+
+    CRON_ID = None
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    print("\n>> Cron started")
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT ID 
+            FROM eg_cron_services 
+            WHERE script_name = 'autoUpdateGlobalTransactionsTable.py';
+            '''
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            return  # Return if the cron id is not valid
+
     await updateTransactions(pool)
     await updateRevenueEarning(pool)
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Update the cron last run date
+            q = '''
+                INSERT INTO eg_cron_services_log (cron_id, date_created)
+                VALUES ($1, $2);
+                '''
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
