@@ -8,6 +8,9 @@
         top: 5rem;
         right: 1rem;
     }
+    tfoot select {
+        max-width: 150px;
+    }
 </style>
 {% end %}
 
@@ -15,6 +18,8 @@
 <div style="text-align: center">
     <h1 style="margin-bottom: 0px;">App Metrics Data</h1>
     <small id="last_update_date"></small>
+    <br />
+    <label for="show_list_with_issue"><input id="show_list_with_issue" type="checkbox" /> Show List for Fixes</label>
 </div>
 <div class="add-csv">
     <small>
@@ -26,6 +31,9 @@
     <table id="table_id" class="display cell-border compact" style="width:100%">
         <thead>
             <tr>
+                <th>L0</th>
+                <th>L1</th>
+                <th>L2</th>
                 <th>App package name</th>
                 <th>Active installs</th>
                 <th>Google play rating </th>
@@ -34,10 +42,14 @@
                 <th>Version code</th>
                 <th>Publishing account</th>
                 <th>App last update</th>
+                <th>Need to Fix</th>
             </tr>
         </thead>
         <tfoot>
             <tr style="display: none;">
+                <th>L0</th>
+                <th>L1</th>
+                <th>L2</th>
                 <th>App package name</th>
                 <th>Active installs</th>
                 <th>Google play rating </th>
@@ -46,6 +58,7 @@
                 <th>Version code</th>
                 <th>Publishing account</th>
                 <th>App last update</th>
+                <th>Need to Fix</th>
             </tr>
         </tfoot>
     </table>
@@ -63,47 +76,45 @@
             ajax: {
                 url: "admin/get_android_app_metrics?action=view_data",
                 dataSrc: function(json) {
-                    for (let i=0; i<json.result.data.data.length; i++) {
-                        let active_install = parseInt(json.result.data.data[i][1]);
-                        active_install = isNaN(active_install) ? 0 : active_install
-                        let google_play_rating = parseFloat(json.result.data.data[i][2]);
-                        google_play_rating = isNaN(google_play_rating) ? 0 : google_play_rating
-                        
-                        json.result.data.data[i][1] = active_install;
-                        json.result.data.data[i][2] = google_play_rating;
-                        json.result.data.data[i][7] = localDatetimeString(json.result.data.data[i][7]);
-                    }
-                    if (json.result.data.last_upload_date) {
-                        let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
-                        $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
+                    let metrics_data = json.result.data.data;
+                    for (let i = 0; i < metrics_data.length; i++) {
+                        let app_data = metrics_data[i];
+                        let total_days_to_last_update_date = app_data[10] ? (new Date() - new Date(app_data[10])) / (1000 * 3600 * 24) : 0;
 
-                        // Setup - add a text input to each footer cell
-                        $('#table_id tfoot th').each( function (i) {
-                            if (i == 3) return;
-                            var title = $(this).text();
-                            $(this).html( '<input type="text" placeholder="Search '+title+'" />' );
-                        });
-                        $('#table_id tfoot tr').show();
-                        // Apply the search
-                        dataTableCustom.columns().every( function (i) {
-                            if (i == 3) return;
-                            var that = this;
-                    
-                            $( 'input', this.footer() ).on( 'keyup change clear', function () {
-                                if ( that.search() !== this.value ) {
-                                    that
-                                        .search( this.value )
-                                        .draw();
-                                }
-                            } );
-                        } );
+                        app_data[3] = (app_data[3] === null || app_data[3] === '—') ? '-' : app_data[3];
+                        app_data[4] = (app_data[4] === null || app_data[4] === '—') ? '-' : app_data[4];
+                        app_data[5] = (app_data[5] === null || app_data[5] === '—') ? '-' : app_data[5];
+                        app_data[6] = app_data[6] === null ? '-' : app_data[6];
+                        app_data[7] = app_data[7] === null ? '-' : app_data[7];
+                        app_data[8] = app_data[8] === null ? '-' : app_data[8];
+                        app_data[9] = app_data[9] === null ? '-' : app_data[9];
+                        app_data[10] = app_data[10] ? localDatetimeString(app_data[10]) : '-';
+                        let need_to_fix_the_app = (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) ? 'Need To Fix' : 'No Issue';
+                        app_data.push(need_to_fix_the_app);
                     }
-                    return json.result.data.data;
+                    return metrics_data;
                 }
             },
             lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
             initComplete: function () {
-                this.api().columns([3]).every( function () {
+                $('#table_id tfoot th').each(function (i) {
+                    if (i == 3) return;
+                    var title = $(this).text();
+                    $(this).html('<input type="text" placeholder="Search ' + title + '" />');
+                });
+                $('#table_id tfoot tr').show();
+                this.api().columns().every(function (i) {
+                    if (i == 3) return;
+                    var that = this;
+                    $('input', this.footer()).on('keyup change clear', function () {
+                        if (that.search() !== this.value) {
+                            that
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+                this.api().columns([0, 1, 2, 3, 6, 9, 11]).every(function () {
                     var column = this;
                     var select = $('<select><option value=""></option></select>')
                         .appendTo( $(column.footer()).empty() )
@@ -123,6 +134,14 @@
                 } );
             }
         } );
+
+        $(`#show_list_with_issue`).on('change', function () {
+            if ($(this).prop('checked')) {
+                dataTableCustom.column(11).search('Need To Fix').column(3).search('com.edugorilla.').draw();
+            } else {
+                dataTableCustom.column(11).search('').column(3).search('').draw();
+            }
+        });
     } );
 
     function localDatetimeString(date, upload_date=false) {
