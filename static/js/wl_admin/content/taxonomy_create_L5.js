@@ -231,9 +231,11 @@ function addSection() {
     $('#import_test_config_btn').prop('disabled', true);
     // First section click actions
     if (SEC_COUNT == 0) {
-        $('#infoModal').modal("show");                          // Show instructions in modal
+        if (!CREATE_SECTION_BY_IMPORT_BLUEPRINT) {
+            showInfo();                                         // Show instructions in modal
+        }
         $('#lang_supported').attr("disabled", true);            // Disable further language selection
-        $('#disable_partial_marking').attr("disabled", true);    // Disable partial time checkbox
+        $('#disable_partial_marking').attr("disabled", true);   // Disable partial time checkbox
         $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
         $('#optional_que_in_sec').attr("disabled", true);       // Disable optional section toggle
@@ -1161,6 +1163,14 @@ function toggleOptionalSection() {
     });
 }
 
+function updateProgressBarWidth(width_percentage, text_to_show_above_progress_bar = '') {
+    $('#progress_bar').css('width', `${width_percentage}%`);
+    if (width_percentage === 1) {   // Update text to show the progress bar title
+        $("#overall_file_upload_progress_area h3").html(text_to_show_above_progress_bar);
+        $('#blueprint_application_progress_bar').modal();
+    }
+}
+
 jQuery(function ($) {
     /*
     Tasks to complete before form submit:
@@ -1348,7 +1358,10 @@ function openBluePrintListModal() {
 
 function genrateSectionDataHtmlForTestConfiguration() {
     CREATE_SECTION_BY_IMPORT_BLUEPRINT = true;
-    $('#ajax_loader').fadeIn();
+    $('#fetch_test_config_modal').modal('hide');
+    let progress_bar_percentage = 1;
+    updateProgressBarWidth(progress_bar_percentage, 'Importing Test Configuration by Blueprint');
+    $('#blueprint_application_progress_bar').modal('show');
     setTimeout(async () => {
         let test_config_sections_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
         let selected_section_index_and_sec_details_mapping = {};
@@ -1364,21 +1377,22 @@ function genrateSectionDataHtmlForTestConfiguration() {
             final_selected_section_order_list.push(sec_idx_import_from_blueprint);
         });
         if (Object.keys(selected_section_index_and_sec_details_mapping).length == 0) {
-            $('#ajax_loader').fadeOut();
             $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
-            $('#ajax_loader').fadeOut();
+            $('#blueprint_application_progress_bar').modal('hide');
             return;
         }
-        $('#fetch_test_config_modal').modal('hide');
         PARSED_TEST_CONFIG_DATA['sections'] = {};
         let section_index = 0;
+        let steps = 0;
         for (let i = 0; i < final_selected_section_order_list.length; i++) {
             let sec_indx = final_selected_section_order_list[i];
             if (Object.hasOwn(test_config_sections_data, sec_indx)) {
                 PARSED_TEST_CONFIG_DATA['sections'][section_index] = test_config_sections_data[sec_indx];
                 section_index += 1;
+                steps += test_config_sections_data[sec_indx].topic_tag.length;
             }
         }
+        step_size = Math.floor(99 / steps); // Prgoress starts at 1%. Thus, dividing the other 99 to get the step size.
         let error_in_prev_sec = false;
         let test_lang_supported = JSON.parse(PARSED_TEST_CONFIG_DATA.lang_supported);
         let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing || $('#enable_sec_timing').prop("checked");
@@ -1401,7 +1415,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
         let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
         for (const [sec_index, sec_details] of Object.entries(PARSED_TEST_CONFIG_DATA.sections)) {
             if (error_in_prev_sec) {
-                $('#ajax_loader').fadeOut();
+                $('#blueprint_application_progress_bar').modal('hide');
                 return;
             }
             let current_sec_index = SEC_COUNT;
@@ -1461,9 +1475,10 @@ function genrateSectionDataHtmlForTestConfiguration() {
             }
 
             for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
+                updateProgressBarWidth(progress_bar_percentage += step_size);
                 tag_details = sec_details.topic_tag[tag_row_index]
                 if (error_in_prev_sec) {
-                    $('#ajax_loader').fadeOut();
+                    $('#blueprint_application_progress_bar').modal('hide');
                     return;
                 }
 
@@ -1555,7 +1570,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                     if (tag_name === null) {
                         alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
                         error_in_prev_sec = true;
-                        $('#ajax_loader').fadeOut();
+                        $('#blueprint_application_progress_bar').modal('hide');
                         return;
                     }
                     let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
@@ -1578,7 +1593,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                         if (total_avail_que < que_required) {
                             alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
                             error_in_prev_sec = true;
-                            $('#ajax_loader').fadeOut();
+                            $('#blueprint_application_progress_bar').modal('hide');
                             return;
                         }
                     }
@@ -1589,10 +1604,13 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 current_que_tag_row_index += 1;
             }
         }
-        $('#ajax_loader').fadeOut();
+        setTimeout(() => {
+            $('#blueprint_application_progress_bar').modal('hide');
+        }, 500);
         if ($('.passage_que_count_conflict_highlight').length) {
             alert('Question count of some topic tags has been increased from the actual blueprint requirement so that all questions belonging to passages are picked up.\nSuch affected topic tag rows have been highlighted with a red border for clarity.');
         }
+        CREATE_SECTION_BY_IMPORT_BLUEPRINT = false;
     }, 1000);
 }
 
