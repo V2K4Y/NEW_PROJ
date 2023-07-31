@@ -786,7 +786,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
                     <label class="col-md-3 col-form-label">Video Source <sup class="red">*</sup></label>
                     <div class="col-md-6">
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromGallery()">
-                            <i class="fa fa-folder-open"></i>&nbsp;<span>My Uploaded Videos</span>
+                            <i class="fa fa-folder-open"></i>&nbsp;<span>My Videos</span>
                         </button>
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="uploadNewVideo(${slide_index}, true)">
                             <i class="fa fa-cloud-upload"></i>&nbsp;<span>Upload New</span>

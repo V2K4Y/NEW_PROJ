@@ -12832,7 +12832,7 @@ class VideoCoursePackages(BaseHandler):
                     LEFT JOIN eg_exams AS L2 ON L2.ID = EGVC.l2_id
                     LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE RCV.origin_wl_id = $1 %s
+                    WHERE EGVC.origin_wl_id = $1 %s
                     ORDER BY date_created DESC
                     LIMIT $2 OFFSET $3;
                     ''' % mod_optional_q
