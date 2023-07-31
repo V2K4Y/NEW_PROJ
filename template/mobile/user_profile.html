@@ -78,44 +78,44 @@
 
 			<div  ng-if="!cookie_for_iPhone" class="Tmt_bottomFixed" id="btm_navbar"  >
 				<ul class="TSfb_tabList">
-					<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests', 'TSfbLink_Mtest')" id="defaultOpen"
+					<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"
 						ng-click="showFilter = true;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests', 'TSfbLink_MAttempted')"
+					<li class="Ts_bottomTab TSfbLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"
 						ng-click="showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_upExam" onclick="openActivity(event, 'Upcoming_exam', 'TSfbLink_upExam')"
+					<li class="Ts_bottomTab TSfbLink_upExam" onclick="openActivity(event, 'Upcoming_exam')"
 						ng-click="getSchedule(); showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info', 'TSfbLink_Mpackages')"
+					<li class="Ts_bottomTab TSfbLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info')"
 						ng-click="getUserTransactions(); showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_Maccount" onclick="openActivity(event, 'my_account', 'TSfbLink_Maccount')"
+					<li class="Ts_bottomTab TSfbLink_Maccount" onclick="openActivity(event, 'my_account')"
 						ng-click="getCitiesStates(); showFilter = false; hideShowChange();">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
 					</li>
-					<li ng-if="live_class_courses_enabled" class="Ts_bottomTab TSfbLink_live_class" onclick="openActivity(event, 'live_class_card', 'TSfbLink_live_class')" 
+					<li ng-if="live_class_courses_enabled" class="Ts_bottomTab TSfbLink_live_class" onclick="openActivity(event, 'live_class_card')" 
 						ng-click="showLiveClassCalendar();">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text">
 							<span ng-bind="'Live Class'"></span>
 						</span>
 					</li>
-					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn', 'TSfbLink_refer_earn')"
+					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn')"
 						ng-click="showFilter = false; hideShowChange();">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text">
@@ -1179,8 +1179,7 @@
 			}
 		});
 	}
-	function openActivity(evt, cityName, target_button_class) {
-		// Here in 'target_button_class' we are receiving the class of the button element.
+	function openActivity(evt, cityName) {
 		var i, tabcontent, tablinks;
 		tabcontent = document.getElementsByClassName("usrTS_tab_open");
 		for (i = 0; i < tabcontent.length; i++) {
@@ -1192,15 +1191,11 @@
 		}
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
-		let url_array = window.location.href.split('?');
-		window.history.replaceState('', '', 'my_profile?class=' + target_button_class);		// Adding class parameter in the URL.
 	}
 	let url_params = new URLSearchParams(window.location.search);
 	if (url_params.get('type') && url_params.get('type') === 'bought') {
 		// Open ordeer history after buying a package.
 		$("#open_package_info")[0].click();
-	} else if(url_params.get('class')) {
-		document.getElementsByClassName(url_params.get('class'))[0].click();
 	} else {
 		// Get the element with id="defaultOpen" and click on it
 		$("#defaultOpen")[0].click();
