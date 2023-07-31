@@ -58,30 +58,30 @@
 				<div class="usrTS_sidebarFixed">
 
 					<div class="usrTS_tab">
-						<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests', 'tabLink_Mtest')"
+						<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')"
 							id="defaultOpen" ng-click="showFilter = true;"><span class="tabLink_icon"> </span><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span></button>
 						<button class="usrTS_Tab_links tabLink_MAttempted"
-							onclick="openActivity(event, 'TS_AttemptTests', 'tabLink_MAttempted')" ng-click="showFilter = false;"><span
+							onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span
 								class="tabLink_icon"> </span><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></button>
-						<button class="usrTS_Tab_links tabLink_upExam" onclick="openActivity(event, 'Upcoming_exam', 'tabLink_upExam')" ng-click="getSchedule();showFilter = false">
+						<button class="usrTS_Tab_links tabLink_upExam" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false">
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span>
 						</button>
-						<button class="usrTS_Tab_links tabLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info', 'tabLink_Mpackages')" ng-click="getUserTransactions();showFilter = false">
+						<button class="usrTS_Tab_links tabLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false">
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span>
 						</button>
-						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account', 'tabLink_Maccount')" ng-click="getCitiesStates();showFilter = false; hideShowChange();">
+						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false; hideShowChange();">
 							<span class="tabLink_icon"> </span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span>
 						</button>
-						<button ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Liveclass" onclick="openActivity(event, 'live_class_card', 'tabLink_Liveclass')" ng-click="showLiveClassCalendar()">
+						<button ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
 							<span class="tabLink_icon_live_class"> </span>
 							<span ng-bind="'Live Class'"></span>
 						</button>
-						<button ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn', 'tab_link_refer_earn')" ng-click="showFilter = false; hideShowChange();">
+						<button ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn')" ng-click="showFilter = false; hideShowChange();">
 							<span class="tabLink_icon"> </span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][5]"></span>
 						</button>
@@ -1206,8 +1206,7 @@
 			}
 		});
 	}
-	function openActivity(evt, cityName, target_button_class) {
-		// Here in 'target_button_class' we are receiving the class of the button element.
+	function openActivity(evt, cityName) {
 		var i, tabcontent, tablinks;
 		tabcontent = document.getElementsByClassName("usrTS_tab_open");
 		for (i = 0; i < tabcontent.length; i++) {
@@ -1219,15 +1218,11 @@
 		}
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
-		let url_array = window.location.href.split('?');
-		window.history.replaceState('', '', 'my_profile?class=' + target_button_class);  // Adding class parameter in the URL.
 	}
 	let url_params = new URLSearchParams(window.location.search);
 	if (url_params.get('type') && url_params.get('type') === 'bought') {
 		// Open ordeer history after buying a package.
 		$("#open_package_info")[0].click();
-	} else if(url_params.get('class')) {
-		document.getElementsByClassName(url_params.get('class'))[0].click();
 	} else {
 		// Get the element with id="defaultOpen" and click on it
 		$("#defaultOpen")[0].click();
