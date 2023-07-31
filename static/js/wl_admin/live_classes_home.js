@@ -1411,7 +1411,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
     });
 }
 
-function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true) {
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true, allow_scheduling=true, subject_reset = true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
@@ -1452,12 +1452,14 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
 
             if (Object.keys(subjects_data).length !== 0) {
-                let select_options_html = '<option value="" disabled selected>Select Subject</option>';
-                for (let key in subjects_data) {
-                    select_options_html += `<option value="${key}">${subjects_data[key][0]} - (${subjects_data[key][1]})</option>`
+                if(subject_reset) {
+                    let select_options_html = '<option value="" disabled selected>Select Subject</option>';
+                    for (let key in subjects_data) {
+                        select_options_html += `<option value="${key}">${subjects_data[key][0]} - (${subjects_data[key][1]})</option>`
+                    }
+                    subject_node.html(select_options_html).prop('required', true);
+                    subject_node.parent().parent().show();
                 }
-                subject_node.html(select_options_html).prop('required', true);
-                subject_node.parent().parent().show();
             } else {
                 subject_node.parent().parent().hide();
                 subject_node.html('').prop('required', false);;
@@ -1502,7 +1504,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             });
             window.onfocus = function () {
                 if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
-                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling);
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false, allow_scheduling, false);
                 }
             };
         } else {
