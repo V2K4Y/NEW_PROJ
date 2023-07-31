@@ -47,6 +47,21 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .carousel-indicators {
+        margin-bottom: -17%;
+    }
+    .carousel-indicators li {
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        background-color: #d4d9dfe0;
+    }
+    .carousel-indicators .active {
+        background-color: #73818fad;
+    }
+    .carousel-inner {
+        padding-bottom: 4px;
+    }
 </style>
 {% end %}
 
@@ -81,11 +96,21 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center" id="offer_image_upload">
-                        <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup></label>
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup><br>
+                            <span class="small text-muted">Image size must be less than 1 MB.</span>
+                        </label>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container">
+                                    <input class="custom-form-file" type="file" name="course_image_desktop"accept=".png, .jpg" onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;max-width: 50%;"></div>
                                 <div class="input_image_container">
                                     <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/jpg, image/jpeg, image/png" onchange="showImagePreview(this, event)" required>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
