@@ -824,7 +824,7 @@ function addInputFieldsInTagRow(sec_index) {
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index}, false, true);"></select>
             </div>
             ${available_que_in_selected_tag_input_field_html}
             <div class="col-md-1">
@@ -890,7 +890,11 @@ function addInputFieldsInTagRow(sec_index) {
     $(`#neg_mark_${QUE_TAG_COUNT}`).html(neg_marks_dropdown_options_html);
 }
 
-function updateQuestions(tag_row, sec_index, show_next_available_passage_group_que_count = false) {
+function updateQuestions(tag_row, sec_index, show_next_available_passage_group_que_count = false, called_from_decisive_node = false) {
+    if (!called_from_decisive_node && CREATE_SECTION_BY_IMPORT_BLUEPRINT) { // When imorting from the blueprint and the node isn't helping in making decision according to the flow then don't execute the function code
+        return;
+    }
+
     $(`#add_more_l4_tags_${sec_index} select, #add_more_l4_tags_${sec_index} input, #add_more_l4_tags_${sec_index} button`).attr('disabled', 'disabled');
     $('#add_more_L4').remove();
     $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
@@ -998,8 +1002,10 @@ function confirmQuestion(tag_row, sec_index) {
     if(total_questions_input_text) {
         total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
     } else {
-        generateAlert(false, "Please select a tag first to view total available questions.");
-        return;
+        if (!CREATE_SECTION_BY_IMPORT_BLUEPRINT) {
+            generateAlert(false, "Please select a tag first to view total available questions.");
+            return;
+        }
     }
     if(total_questions === "0") {
         generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
@@ -1010,7 +1016,7 @@ function confirmQuestion(tag_row, sec_index) {
         generateAlert(false, "Please enter number of questions to include in test.");
         return;
     }
-    updateQuestions(tag_row, sec_index, show_next_available_passage_group_que_count = true);
+    updateQuestions(tag_row, sec_index, true, true);
     let next_match_available_que_count = parseInt($(`#next_available_passage_group_que_count_${tag_row}`).val());
     if (next_match_available_que_count) {
         if (next_match_available_que_count != total_required_questions) {
@@ -1593,6 +1599,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
         if ($('.passage_que_count_conflict_highlight').length) {
             alert('Question count of some topic tags has been increased from the actual blueprint requirement so that all questions belonging to passages are picked up.\nSuch affected topic tag rows have been highlighted with a red border for clarity.');
         }
+        CREATE_SECTION_BY_IMPORT_BLUEPRINT = false;
     }, 1000);
 }
 
