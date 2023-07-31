@@ -25,6 +25,13 @@ function init() {
     }
     CURRENCY_SYMBOL = getCurrencySymbol();
     $('.currency_box').text(CURRENCY_SYMBOL);
+
+    // Initialize the carousel
+    $('.carousel').carousel(); 
+    // Start auto-scrolling
+    setInterval(function() {
+        $('.carousel').carousel('next');
+    }, 4000);  // Set the interval for auto-scrolling in milliseconds
 }
 
 function fileValidation (element, event) {
@@ -129,6 +136,11 @@ function nextStepAddEbook() {
 function showImagePreview(input_object, event) {
     let file_validation = fileValidation(input_object, event);
     if (file_validation) {
+        if(input_object.files[0].size >= 1024 * 1024) {
+            alert("Image size must be less than 1 MB.");
+            input_object.value = "";
+            return;
+        }
         // This function update the "preview_container" to show the uploaded image
         function getPreviewImageHTML(img_src) {
             let html = `
@@ -187,6 +199,7 @@ function sendNewEbookCourseDetailsToServer(btn_node) {
         'original_price': parseFloat(form_node_step_1.find("input[name='original_price']").val()),
         'current_price': parseFloat(form_node_step_1.find("input[name='current_price']").val()),
         'course_image_mobile': form_node_step_1.find("input[name='course_image_mobile']")[0].files[0],
+        'course_image_desktop': form_node_step_1.find("input[name='course_image_desktop']")[0].files[0],
         'attached_ebook_data': JSON.stringify(attached_ebook_data)
     };
     let form_data = new FormData();
@@ -208,6 +221,7 @@ function sendNewEbookCourseDetailsToServer(btn_node) {
                 form_node_step_1.find("input[name='original_price']").val("");
                 form_node_step_1.find("input[name='current_price']").val("");
                 resetUploadedImage("course_image_mobile");
+                resetUploadedImage("course_image_desktop");
                 updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
                 // Empty the contents of step 2
                 $("#create_ebook_course_step_2").html("");
@@ -599,6 +613,17 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 8: date_created
                 9: course_banner_url
             `
+            let mobile_img_style = '';
+            let desktop_img_style = '';
+            let carousel_class = "carousel slide";
+            let carousel_item = "carousel-item";
+            let arrow_scroll_style = "";
+            if (row[10] === null) {
+                desktop_img_style = "display: none;";
+                carousel_class = "";
+                carousel_item = "";
+                arrow_scroll_style = "display: none;";
+            }
             html += `
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
@@ -612,14 +637,40 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
-                    <td>
-                        <img src="${row[9]}" class="course_banner_img" height="50" width="80">
-                        <div class="upload_btn_wrapper" style="display: none;">
-                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img')" accept="image/png, image/jpg, image/jpeg">
+                    <td style="max-width:120px;">
+                        <div id="carouselExampleIndicators${row[0]}" class="${carousel_class} logo_img py-1" data-ride="carousel"> 
+                            <ol class="carousel-indicators" style="${arrow_scroll_style}">
+                                <li data-target="#carouselExampleIndicators${row[0]}" data-slide-to="0" class="active"></li>
+                                <li data-target="#carouselExampleIndicators${row[0]}" data-slide-to="1"></li>
+                            </ol>
+                            <div class="carousel-inner">
+                                <div class="${carousel_item} desktop_carousel_div active" style="${desktop_img_style}">
+                                    <div class="desktop_logo_name mb-1" ><strong>Desktop</strong></div>
+                                    <a href="${row[10]}" class="course_desktop_hyperlink" target="_blank">
+                                        <img src="${row[10]}" class="course_banner_desktop_img" height="50" width="80" style="object-fit: contain;">
+                                    </a>
+                                </div>
+                                <div class="${carousel_item}" mobile_carousel_div style="${mobile_img_style}">
+                                    <div class="mobile_logo_name mb-1"><strong>Mobile</strong></div>
+                                    <a href="${row[9]}" class="course_mobile_hyperlink" target="_blank">
+                                        <img src="${row[9]}" class="course_banner_img" height="50" width="80" style="object-fit: contain;">
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        </br>
-                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <div class="mb-1" ><strong>Desktop</strong></div>
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        <img class="pt-2" name="new_selected_desktop_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
+                        <hr style="margin: 0.45rem 0 0 0; display: none;">
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <div class="mb-1"><strong>Mobile</strong></div>
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
                     <td><a href="${row[7]}" target="_blank">${row[6]}</a></td>
                     <td>
@@ -676,8 +727,8 @@ function editSelectedCourseDetails(course_id) {
     // Enable the disabled input fields
     tr_handle.find("input").attr("disabled", false);
     // Show the save button
-    tr_handle.find(".edit_course_details, .course_banner_img").hide();
-    tr_handle.find(".save_course_details, .upload_btn_wrapper").show();
+    tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
+    tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
 }
 
 function deleteSelectedCourseOrEbook(btn_node, course_id, ebook_id, total_ebooks_in_course) {
@@ -821,11 +872,17 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "is_active": is_active ? 1 : 0
     };
 
-    let course_banner_image = tr_handle.find("input[type=file]")[0].files[0];
+    let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
+    let course_banner_desktop_image = tr_handle.find("input[type=file]")[0].files[0];
     let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
+    let previous_course_desktop_banner_img_path = tr_handle.find(".course_banner_desktop_img").prop('src');
     if (course_banner_image) {
         request_ds['course_banner_image'] = course_banner_image;
         request_ds['previous_course_banner_img_path'] = previous_course_banner_img_path;
+    }
+    if (course_banner_desktop_image) {
+        request_ds['course_banner_desktop_image'] = course_banner_desktop_image;
+        request_ds['previous_course_desktop_banner_img_path'] = previous_course_desktop_banner_img_path;
     }
 
     let form_data = new FormData();
@@ -841,16 +898,12 @@ function saveEditedCourseDetails(btn_node, course_id) {
         processData: false,
         success: function (resp) {
             if (resp.status) {
-                // Disable the input fields again
-                tr_handle.find("input").attr("disabled", true);
-                // Update the title attribute in the course name which is displayed on mouse hover
-                tr_handle.find("input[name='course_name']").attr("title", course_name);
-                if (course_banner_image) {
-                    tr_handle.find(".course_banner_img").prop('src', resp.result.data);
+                // When pagination will not be available below line will become NaN
+                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                if (isNaN(current_pagination_page_number)) {
+                    current_pagination_page_number = 1;
                 }
-                // Hide the save button and image input and show edit button and image
-                tr_handle.find(`.save_course_details, .upload_btn_wrapper, img[name=new_selected_img_${course_id}]`).hide();
-                tr_handle.find(".edit_course_details, .course_banner_img").show();
+                updateExistingCoursesCard(current_pagination_page_number);
                 alert("Successfully updated!");
             } else {
                 alert(resp.msg);
@@ -1059,15 +1112,22 @@ function getAttachedEbook(element, ebook_id){
     })
 }
 
-function loadUploadedImageFile(event, row_id, tag_name) {
-    $(`img[name=new_selected_img_${row_id}`).show();
-    let img_file = event.target.files[0];
-    if(img_file){
-        let reader = new FileReader();
-        reader.onload = function(){
-            $(`img[name=new_selected_img_${row_id}`).attr("src", reader.result);
+function loadUploadedImageFile(event, row_id, tag_name, input_object) {
+    if (fileValidation(input_object)) {
+        if(input_object.files[0].size >= 1024 * 1024) {
+            alert("Image size must be less than 1 MB.");
+            input_object.value = "";
+            return;
         }
-        reader.readAsDataURL(img_file);
+        $(`img[name=${tag_name+row_id}`).show();
+        let img_file = event.target.files[0];
+        if(img_file){
+            let reader = new FileReader();
+            reader.onload = function(){
+                $(`img[name=${tag_name+row_id}`).attr("src", reader.result);
+            }
+            reader.readAsDataURL(img_file);
+        }
     }
 };
 

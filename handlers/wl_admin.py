@@ -14355,7 +14355,7 @@ class ELibraryPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
+                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
@@ -14382,7 +14382,8 @@ class ELibraryPackages(BaseHandler):
                         row['l2_name'],
                         "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
                         row['date_created'],
-                        row['course_logo_mobile']
+                        row['course_logo_mobile'],
+                        row['course_logo_desktop']
                     ] for row in db_result_courses
                 ],
             }
@@ -14516,8 +14517,11 @@ class ELibraryPackages(BaseHandler):
             is_active   = self.get_body_argument("is_active") == "1"
             previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
             raw_file_course_image = self.request.files.get("course_banner_image", None)
+            previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
+            raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
             additional_q = ""
             arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+            query_argument_count = 6
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -14527,12 +14531,24 @@ class ELibraryPackages(BaseHandler):
                     return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
 
                 if raw_file_course_image is not None:
+                    query_argument_count += 1
                     file_path_course_image = saveImageFileUsingFileHandle("ebook_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
-                    additional_q = ", course_logo_mobile = $7"
+                    additional_q += ", course_logo_mobile = $%s" % query_argument_count
                     arguments_list.append(file_path_course_image)
                     if previous_course_banner_img_path:
                         image_file_name = previous_course_banner_img_path.split("/")[-1]
-                        deleteImageFileUsingIdFilename('ebook_course_images', self.eg_hosttable_prefix, image_file_name)
+                        if image_file_name != "null":
+                            deleteImageFileUsingIdFilename('ebook_course_images', self.eg_hosttable_prefix, image_file_name)
+
+                if raw_file_course_desktop_image is not None:
+                    query_argument_count += 1
+                    file_path_course_image = saveImageFileUsingFileHandle("ebook_course_images", self.eg_hosttable_prefix, raw_file_course_desktop_image[0])
+                    additional_q += ", course_logo_desktop = $%s" % query_argument_count
+                    arguments_list.append(file_path_course_image)
+                    if previous_course_desktop_banner_img_path:
+                        image_file_name = previous_course_desktop_banner_img_path.split("/")[-1]
+                        if image_file_name != "null":
+                            deleteImageFileUsingIdFilename('ebook_course_images', self.eg_hosttable_prefix, image_file_name)
 
                 # Update course details
                 async with connection.transaction():
