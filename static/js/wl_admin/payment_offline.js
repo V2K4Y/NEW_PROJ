@@ -176,10 +176,10 @@ function getFullDetails(payment_id, status) {
             var footer_html = '';
             if (status < 2) {
                 footer_html = `
-                    <div class="col-md-6">
-                        <button type="button" class="btn ${status==0?'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">${status==0?'Order Dispatched':(status==1?'Activate Package':'')}</button>
+                    <div class="col-md-6 ${status === 1 ? 'd-none' : ''}">
+                        <button type="button" class="btn ${status === 0 ? 'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">Order Dispatched</button>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-${status === 1 ? '12 text-center' : '6'}">
                         <button type="button" class="btn btn-danger" onclick="updateOrder(${payment_id}, 3)">Cancel Order</button>
                     </div>
                 `;
@@ -191,17 +191,12 @@ function getFullDetails(payment_id, status) {
 }
 
 function updateOrder(id, status) {
-    if(status == 1) {
+    if(status === 1) {
         var confirm_message = "Are you sure the order is dispatched ?"
         if(!confirm(confirm_message)) {
             return
         }
-    } else if(status == 2) {
-        var confirm_message = "This will activate the package bought by the user. Are you sure payment is received ?"
-        if(!confirm(confirm_message)) {
-            return
-        }
-    } else if(status == 3) {
+    } else if(status === 3) {
         var confirm_message = "This will cancel the order placed by the user. Are you sure ?"
         if(!confirm(confirm_message)) {
             return
