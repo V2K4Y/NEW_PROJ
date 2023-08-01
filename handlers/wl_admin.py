@@ -9077,22 +9077,8 @@ class PaymentOffline(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Update status and get transaction session
-                q = "UPDATE eg_%s_offline_payment_session SET status = $1 WHERE id = $2 RETURNING *;" % self.eg_hosttable_prefix
-                trans_sess = await connection.fetchrow(q, int(status), int(payment_id))
-                if status == 2:
-                    # "2" implies that payment received has been acknowledged
-                    # Create a temp session in eg_payment transaction for a transparent use of existing payment functionality
-                    q = '''
-                        INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id)
-                        VALUES ($1, $2, $3, $4, $5, $6);
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, trans_sess['txnid'], trans_sess['txnid'], trans_sess['pay_type'],
-                                             trans_sess['user_id'], trans_sess['coupon_id'], trans_sess['package_id'])
-                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session." % trans_sess['txnid'])
-
-        if status == 2:
-            # Previous connection should be released as "awaitPaymentSuccess" will start a new connection. Otherwise above changes won't be visible to new connection.
-            await awaitPaymentSuccess(**genPaySuccessAttrs(self, trans_sess['txnid'], trans_sess['amount']))
+                q = "UPDATE eg_%s_offline_payment_session SET status = $1 WHERE id = $2;" % self.eg_hosttable_prefix
+                await connection.fetchrow(q, int(status), int(payment_id))
 
         self.write_api_response(1)
 
