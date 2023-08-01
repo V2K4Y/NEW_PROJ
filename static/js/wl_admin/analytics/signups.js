@@ -394,8 +394,6 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
         additional_html = `<th>City</th><th>Institute Name</th>`;
     } else if (special_client == '2855') {
         additional_html = `<th>School / Coaching Name</th><th>Pincode</th>`;
-    } else if (special_client == '2855') {
-        additional_html = `<th>School / Coaching Name</th><th>Pincode</th>`;
     } else if (custom_signup_fields.length) {
         custom_signup_fields.forEach(function (field) {
             additional_html += `<th>${field[1]}</th>`;

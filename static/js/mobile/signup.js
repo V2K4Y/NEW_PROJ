@@ -584,9 +584,6 @@
 			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_email_otp", data:formData, headers:{'Content-Type': undefined }};
 			$http(req).then(function(response) {
 				if (response.data.status) {
-					if (!login_data['password']) {
-						login_data['password'] = response.data.result.data.password;
-					}
 					let req = {method:'POST',url:"/api/v1/auth/login", data:login_data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {
 						let auth_type = "signup";
@@ -661,9 +658,6 @@
 					login_data = {
 						"username": $scope.phone_no,
 						"password": $scope.password
-					}
-					if (!login_data['password']) {
-						login_data['password'] = response.data.result.data.password;
 					}
 					// Login after OTP verification
 					let req = {method:'POST',url:"/api/v1/auth/login", data:login_data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
