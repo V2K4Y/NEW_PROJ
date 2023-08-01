@@ -12310,7 +12310,7 @@ class CustomizeWebPages(BaseHandler):
             elif sub_action == 'customize_signup_form':
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                    signup_fields = await connection.fetch(q, self.eg_hosttable_prefix, ['signup_form_fields', 'ft_allow_signup_customisation', 'ft_allow_sms_provider'])
+                    signup_fields = await connection.fetch(q, self.eg_hosttable_prefix, ['signup_form_fields', 'ft_allow_signup_customisation'])
                     if signup_fields is not None:
                         signup_data = {data['meta_key'] : data['meta_value'] for data in signup_fields}
                         if not signup_data.get('signup_form_fields'):
