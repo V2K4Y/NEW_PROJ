@@ -4520,6 +4520,7 @@ CREATE TABLE eg_cron_services_log (
     PRIMARY KEY (ID),
     FOREIGN KEY (cron_id) REFERENCES eg_cron_services(ID)
 );
+CREATE INDEX ON eg_cron_services_log(cron_id);
 '''
 
 '''
@@ -5292,6 +5293,13 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     '''
                 await connection.execute(eg_question_input_analytics_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            # Here we are indexing the columns "qc_date" and "qc_review_date" only for the priviledged client to reduce the execution time.
+            if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                eg_question_quality_check_tracking_indexing_q = '''
+                    CREATE INDEX ON eg_%s_question_quality_check_tracking(qc_date);
+                    CREATE INDEX ON eg_%s_question_quality_check_tracking(qc_review_date);
+                    '''
+                await connection.execute(eg_question_quality_check_tracking_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
