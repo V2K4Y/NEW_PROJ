@@ -652,7 +652,7 @@ class ClassroomAssistEditUser(BaseHandler):
                             ''' % self.eg_hosttable_prefix
                         sub_admin_count = await connection.fetchval(q, additional_users)
                         # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
-                        if int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
+                        if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
                             access_level = details['access_level']
 
                 async with connection.transaction():
