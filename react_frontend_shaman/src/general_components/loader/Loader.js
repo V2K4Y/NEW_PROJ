@@ -30,7 +30,7 @@ export function Loader({ loader_text = null }) {
         <div className={styles.loading}>
             <img className={styles.loading_img} src={LoaderImg} alt="loader_img" />
             {/* The importance of wiriting logic using "loader_text" and not just relying on "loader_internal_text" is to show animation for initial case when "loader_text" is supplied for first time */}
-            {(loader_text || loader_internal_text) ? <div className={"text-muted " + `${add_loader_text_hide_class ? styles.loader_text_hide : ''}`} style={loader_text_style(transition_ms)}>{loader_internal_text}</div> : null}
+            {(loader_text || loader_internal_text) ? <div className={`text-muted ${add_loader_text_hide_class ? styles.loader_text_hide : ''}`} style={loader_text_style(transition_ms)}>{loader_internal_text}</div> : null}
         </div>
     )
 }
