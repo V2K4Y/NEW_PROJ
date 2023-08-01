@@ -13619,6 +13619,7 @@ class VideoCoursePackages(BaseHandler):
             video_id  = int(self.get_body_argument("video_id"))
             is_free   = int(self.get_body_argument("is_free")) == 1
             parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
+            parent_name = self.get_body_argument('folder_name') if self.get_body_argument('folder_name', None) is not None else None
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -13635,12 +13636,26 @@ class VideoCoursePackages(BaseHandler):
                 video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
                 if not video_owned_by_domain:
                     return self.write_api_response("", False, "You don't have permissions to access this video.")
-                # Add video to the course
-                q = '''
-                    INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
-                    VALUES ($1, $2, $3, $4);
-                    '''
-                await connection.execute(q, course_id, video_id, is_free, parent_id)
+                async with connection.transaction():
+                    # create new folder if not exists.
+                    if parent_name and not parent_id:
+                        q = '''
+                            INSERT INTO eg_course_videos_classification (video_course_id, parent_name)
+                            VALUES ($1, $2)
+                            RETURNING ID;
+                            '''
+                        parent_id = await connection.fetchval(q, course_id, parent_name)
+
+
+                    # Add video to the course
+                    q = '''
+                        INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
+                        VALUES ($1, $2, $3, $4);
+                        '''
+                    await connection.execute(q, course_id, video_id, is_free, parent_id)
+            if parent_id:
+                resp = {'parent_id': parent_id}
+                return self.write_api_response(resp)
 
             return self.write_api_response(1)
 
