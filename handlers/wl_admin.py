@@ -7465,12 +7465,10 @@ class ContentAllTest(BaseHandler):
         q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
         await connection.execute(q, L5_test_id)
         q = '''
-            DELETE FROM eg_analytics_freshdesk_ticket_status 
-            WHERE freshdesk_ticket_id = (
-                SELECT freshdesk_ticket_id 
-                FROM eg_freshdesk_ticket_insight 
-                WHERE l5_id = $1
-                );
+            DELETE FROM eg_analytics_freshdesk_ticket_status AS AFTS
+            USING eg_freshdesk_ticket_insight AS FTI
+            WHERE AFTS.freshdesk_ticket_id = FTI.freshdesk_ticket_id
+            AND FTI.l5_id = $1;
             '''
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = $1;"
