@@ -2840,14 +2840,18 @@ class AndroidAppMetrics(BaseHandler):
                 q = "SELECT MAX(date_created)::TEXT AS last_upload_date FROM eg_android_app_metrics;"
                 last_upload_date = await connection.fetchval(q)
                 q = '''
-                    SELECT package_name, active_installs, new_google_play_rating, status, version_name, version_code, publishing_account, last_update::TEXT
-                    FROM eg_android_app_metrics
-                    ORDER BY date_created;
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EAAM.package_name, EAAM.active_installs, EAAM.new_google_play_rating, EAAM.status, EAAM.version_name, EAAM.version_code, EAAM.publishing_account, EAAM.last_update::TEXT
+                    FROM eg_android_app_metrics AS EAAM
+                    LEFT JOIN eg_android_app_packages AS EAAP ON EAAM.package_name = EAAP.package_name
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = EAAP.l2_id
+                    LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    ORDER BY EAAM.last_update, EAAM.package_name DESC;
                     '''
                 res = await connection.fetch(q)
             response_ds = {
                 'last_upload_date': last_upload_date,
-                'data': [[_['package_name'], _['active_installs'], _['new_google_play_rating'], _['status'], _['version_name'], _['version_code'], _['publishing_account'], _['last_update']] for _ in res]
+                'data': [[_['l0_name'], _['l1_name'], _['l2_name'], _['package_name'], _['active_installs'], _['new_google_play_rating'], _['status'], _['version_name'], _['version_code'], _['publishing_account'], _['last_update']] for _ in res]
             }
             self.write_api_response(response_ds)
 
