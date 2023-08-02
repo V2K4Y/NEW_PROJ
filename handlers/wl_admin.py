@@ -7452,8 +7452,8 @@ class ContentAllTest(BaseHandler):
         q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
         await connection.execute(q, L5_test_id)
         # Delete test
-        q = "DELETE FROM eg_test_meta WHERE ID = $1;"
-        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_test_meta WHERE ID = $1 AND origin_wl_id= $2;"
+        await connection.execute(q, L5_test_id, self.eg_hosttable_prefix)
         q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
