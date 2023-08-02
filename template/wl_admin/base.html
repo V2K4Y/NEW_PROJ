@@ -56,6 +56,16 @@
             justify-content: center;
             align-items: center;
         }
+        .update_loading img {
+            width: 4%;
+            vertical-align: middle;
+            margin: 0;
+        }
+        @media (max-width: 991px) {
+            .update_loading img {
+                width: 10%;
+            }
+        }
     </style>
 </head>
 
@@ -580,7 +590,7 @@
         </main>
     </div>
     <div id="add_loader" class="update_loading">
-        <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" style="width: 12vmin;">
+        <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img">
     </div>
     <footer class="app-footer {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         {% if rdata['show_poweredby'] %}
