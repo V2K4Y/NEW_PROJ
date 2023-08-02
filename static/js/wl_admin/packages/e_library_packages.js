@@ -692,7 +692,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrEbook(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
-                        ${row[4] ? `<button class="btn btn-sm btn-success mt-1" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                        ${row[4] ? `<button class="btn btn-sm btn-success mt-1 ebook_share_link" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy E-library course share URL">
                                         <i class="fa fa-share-alt"></i>
                                     </button>` : ''}
                     </td>
@@ -726,6 +726,7 @@ function editSelectedCourseDetails(course_id) {
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     // Enable the disabled input fields
     tr_handle.find("input").attr("disabled", false);
+    tr_handle.find(".edit_course_details").tooltip("hide");
     // Show the save button
     tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
     tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
@@ -921,6 +922,7 @@ function saveEditedCourseDetails(btn_node, course_id) {
 }
 
 function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_course, encoded_course_name) {
+    $(html_btn_node).tooltip("hide");
     function getEbooksListHTML(dataset) {
         let html = "";
         if (dataset.length > 0) {
@@ -1475,6 +1477,7 @@ function updateTempDropBoxConfigVariable(callback) {
 }
 
 function copyELibraryCourseShareURL(course_id, e_book_id=null) {
+    $(`#tr_existing_course_id_${course_id}`).find(".ebook_share_link").tooltip("hide");
     if (course_id !== null) {
         let data = {
             'act_code': 11,
