@@ -261,6 +261,7 @@
 				'password':$scope.password,
 				'conf_pass':$scope.confirm_password
 			};
+			let custom_fields_data = {};
 			if ($scope.coaching_name && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
 				custom_fields_data = {
 					coaching_name: ($scope.coaching_name == 'Other') ? $scope.custom_coaching_name : $scope.coaching_name,
@@ -503,7 +504,7 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
-			let custom_fields_data = {};
+			
 			if ('country' in $scope.default_fields) {
 				custom_fields_data['country'] = $scope.country.text;
 			}
