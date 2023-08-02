@@ -2261,6 +2261,7 @@ class TaxonomyCreateL5(BaseHandler):
             body_arguments['lang_supported'] = list(map(str, lang_supported))
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
+            create_blueprint = self.get_body_argument('create_blueprint', None) == '1'
             blueprint_name = self.get_body_argument('test_name') if mode == 'test_by_question_topic' else self.get_body_argument('blueprint_name')
             del body_arguments['mode']
             question_from_selected_l4_ids = list()
@@ -2418,15 +2419,20 @@ class TaxonomyCreateL5(BaseHandler):
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
             section_configuration = escape.json_encode(section_configuration)
             auto_created = True if mode == 'test_by_question_topic' else False
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Update eg_tests
-                    q = '''
-                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-                        RETURNING ID;
-                        '''
-                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, optional_que_in_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
+            if not auto_created or (auto_created and create_blueprint):
+                '''
+                'not auto_created' signifies that the user made the blueprint by intenionally going to the blueprint creation page. 
+                'auto_created and create_blueprint' signifies that the blueprint was created along with the test creation, but with explicit user's concent.
+                '''
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # Update eg_tests
+                        q = '''
+                            INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                            RETURNING ID;
+                            '''
+                        blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, optional_que_in_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
 
             if mode == 'create_blueprint':
                 if blueprint_id:

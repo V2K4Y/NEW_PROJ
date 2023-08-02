@@ -46,6 +46,12 @@ function modeSelector() {
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
         $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Blueprint`);
+        let create_blueprint_with_the_test_button_html = `
+            <button class='btn btn-sm btn-primary' type='button' onClick='createTestAndBlueprint()'>
+                <i class='fa fa-dot-circle-o'></i> Create Test and Blueprint
+            </button>`;
+        $('#submit_btn').after(create_blueprint_with_the_test_button_html);
+        $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint' value='1' hidden>`);
     } else if (MODE === "create_blueprint") {
         page_submit_btn_html = 'Create Blue Print';
         LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
@@ -1210,6 +1216,11 @@ jQuery(function ($) {
 
 function formSubmit() {
     $('#myForm').submit();
+}
+
+function createTestAndBlueprint() {
+    $('input[name="create_blueprint"]').prop('checked', true);
+    submitCheck();
 }
 
 // Below array function just compares that the two array contain the same values or not
