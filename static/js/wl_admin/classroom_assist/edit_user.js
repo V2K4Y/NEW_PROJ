@@ -163,7 +163,7 @@ function submitAction(user_id) {
     };
     $.post(url, data, function(response) {
         if (response.status) {
-            if (USER_OLD_VALUE['current_access_role'] !== access_level) {
+            if (access_level && USER_OLD_VALUE['current_access_role'] !== access_level) {
                 success_message = "Success! Sub admin role will be updated on user's admin panel after 10 minutes"
             }
             USER_OLD_VALUE['current_email'] = user_email;
