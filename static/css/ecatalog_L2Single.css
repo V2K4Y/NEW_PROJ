@@ -381,7 +381,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 20em;
+  max-width: 24em;
   padding-top: 2px;
   padding-bottom: 2px;
 }
@@ -645,7 +645,7 @@ body {
   border-radius: 10.2104px;
   margin-left: 0px !important;
   margin-right: 0px !important;
-  margin-top: 7px;
+  margin-top: 10px;
 }
 .live_class_modal_course_heading {
   font-weight: 700;
@@ -664,6 +664,10 @@ body {
   font-family: 'Poppins';
   font-style: normal;
   margin: 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 20em;
 }
 .live_class_modal_batch {
   font-weight: 500;
@@ -771,6 +775,9 @@ body {
   color: #FFFFFF;
   margin-top: -14px !important;
   margin-right: -14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .live_class_description_paxragraph {
   font-family: 'Poppins';
@@ -812,7 +819,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 9em;
+  max-width: 17em;
   font-size: 13px;
   font-family: 'Inter';
   font-style: normal;
@@ -838,7 +845,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 13em;
+  max-width: 20em;
   padding-bottom: 1px;
 }
 .live_class_modal_top_banner {
@@ -896,7 +903,8 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 13em;
+  max-width: 18em;
+  margin-top: 6px;
 }
 .live_class_card_container {
   padding-left: 0px !important;
@@ -927,7 +935,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 15em;
+  max-width: 20em;
   margin: 2px 0;
 }
 .live_class_teacher_name_accordion {
@@ -938,7 +946,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 15em;
+  max-width: 24em;
   color: #282828;
   margin: 1px 0;
 }
@@ -965,7 +973,7 @@ body {
   font-size: 11.9999px;
   line-height: 18px;
   color: #B40000;
-  padding: 1px 5px;
+  padding: 1px 2px;
   margin-right: 5px;
   display: flex;
   align-items: center;
@@ -978,7 +986,7 @@ body {
   font-size: 11.9999px;
   line-height: 18px;
   color: #07C269;
-  padding: 1px 5px;
+  padding: 2.4px 5px;
   display: flex;
   align-items: center;
 }
