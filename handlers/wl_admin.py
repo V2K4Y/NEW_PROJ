@@ -11551,7 +11551,7 @@ class LiveClasses(BaseHandler):
 
             # Convert date_start and date_end into a format acceptable by postgresql
             start_date = datetime.strptime(start_date, "%Y-%m-%d")
-            end_date = datetime.strptime(end_date, "%Y-%m-%d")
+            end_date = datetime.strptime(end_date, "%Y-%m-%d") + timedelta(hours=23,minutes=59,seconds=59)    # Course will be end at the end of the day.
 
             course_desc = {
                 'subjects': dict(),
