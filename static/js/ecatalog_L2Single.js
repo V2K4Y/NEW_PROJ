@@ -231,7 +231,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$(".modal_slider_right").css('minHeight',`${modal_slider_right}px`);
 		$(".modal_slider_left").css('maxHeight',`${modal_slider_left_max_height}px`);
 		$(".modal_slider_left").css('minHeight',`${modal_slider_left_max_height}px`);
-
 	}
 
 	$scope.getAppFeatureStatus = function () {
@@ -368,7 +367,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		} else {
 			let hours = Math.floor(given_time / 60);
 			let minutes = given_time % 60;
-			given_time = `${hours}hr ${minutes}mins`;
+			if(minutes !== 0){
+				given_time = `${hours}hr ${minutes}mins`;
+			}else {
+				given_time = `${hours}hr`;
+			}
 		}
 		return given_time;
 	}
@@ -411,7 +414,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.showPopupScanner = function(act_code,scheduled_id,app_feature) {
 		// Hide scroller
-		document.body.style.overflow = 'hidden';
+		document.body.style.overflowY = 'hidden';
 		let data = { "act_code": act_code, "act_data": scheduled_id };
 		// Make another qr code for scanner, if user already downloaded the app then play the past free class or play the free video or view the free study material and if user already not downloaded the app then redirecting the app store.
 		$scope.qrcode.makeCode(`${location.origin}/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`); 
@@ -420,11 +423,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.addScrollerCloseModal = function() {
 		// Show scroller
-		document.body.style.overflow = 'auto';
+		document.body.style.overflowY = 'auto';
 	}
 
 	$scope.togglePopupData = function (course_id, lcco_purchased) {
-		document.body.style.overflow = 'hidden';
+		document.body.style.overflowY = 'hidden';
 		$scope.lcco_purchased = lcco_purchased;
 		$scope.package_loader_animation = true;
 		$scope.live_class_course_details_modal = [];
@@ -446,7 +449,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.lcco_have_subject = Object.keys($scope.live_class_course_details_modal[2].subjects).length > 0;
 				$scope.live_class_course_details_modal[11].forEach(live_class_data => {
 					// live_class_data[8] check course is free or not
-					if (live_class_data[8]) {
+					if (live_class_data[8] && ((!live_class_data[9] && live_class_data[7]) || (live_class_data[5] === null && live_class_data[6] === null && live_class_data[9]) || (live_class_data[5] !== null && live_class_data[6] !== null && live_class_data[9]))) {
 						$scope.free_live_class_data.push(live_class_data);
 						$scope.getLiveClassTimer(live_class_data[1], live_class_data[4]);
 					}
