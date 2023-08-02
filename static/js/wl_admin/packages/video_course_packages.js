@@ -1086,6 +1086,7 @@ function editSelectedCourseDetails(course_id) {
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     // Enable the disabled input fields
     tr_handle.find("input").attr("disabled", false);
+    tr_handle.find(".edit_course_details").tooltip("hide");
     // Show the save button
     tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
     tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
@@ -1441,6 +1442,7 @@ function showVideosInFolder(folder_id) {
 }
 
 function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_course, encoded_course_name, folder_id=null) {
+    $(html_btn_node).tooltip("hide");
     function showFoldersInSelectedCourse(video_course_details, folder_id_to_name_mapping) {
         `
         "row" DS is an array having below indexes:
