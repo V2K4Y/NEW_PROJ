@@ -745,6 +745,14 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
     });
 }
 
+function removeUnwantedDivForm(slide_index, NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+    $(`#new_course_video_callout_slide_${slide_index}`).remove();
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#btn_add_video_in_existing_course_videos_modal_save_and_add_new").hide();
+        $("#btn_add_video_in_existing_course_videos_modal_add_new").show();
+    }
+}
+
 function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null, folder_icon=null) {
     $("#btn_reorder_videos").hide();
     if (existing_course_getting_edited) {
@@ -755,7 +763,11 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
 
     let new_video_parent_container_id = getNewVideoParentContainerId();
     let video_title = $("#new_video_title").val();
-    let slide_index = $(`#${new_video_parent_container_id} .callout`).length;
+    let slide_index = 0;
+    let last_callout_node_data = $(`#${new_video_parent_container_id} .callout:last`).data('last_node_data');
+    if (typeof last_callout_node_data !== 'undefined') {
+        slide_index = last_callout_node_data + 1;
+    }
     // Check normnal form validity
     let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
     if (form_node.length && !form_node[0].checkValidity()) {
@@ -782,7 +794,8 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
     }
 
     let html = `
-        <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" id="new_course_video_callout_slide_${slide_index}">
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" data-last_node_data="${slide_index}" id="new_course_video_callout_slide_${slide_index}">
+            <button type="button" class="close close_form" onclick="removeUnwantedDivForm(${slide_index}, ${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE})">×</button>
             <form>
                 <div class="row form-group justify-content-center mt-3">
                     <label class="col-md-3 col-form-label">Video Title <sup class="red">*</sup></label>
@@ -820,7 +833,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
                     </div>
                 </div>`;
         }
-        $(`#${new_video_parent_container_id}`).append(html).ready(() => {
+        $(`#${new_video_parent_container_id}`).html(html).ready(() => {
             if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE === true) {
                 // When new slide is added in existing course video modal and overall height becomes more than modal, then scrolling down is needed in most of the cases to improve UI experience.
                 // This concern is not there when new slide is added in newly wly created course video list. Hence we make decision based on that.
@@ -2139,7 +2152,7 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
     */
     let new_video_parent_container_id = getNewVideoParentContainerId();
     let added_videos_container_class = getNewlyAddedVideoIdentifierClass();
-    let latest_slide_index = $(`#${new_video_parent_container_id} .callout`).length - 1;
+    let latest_slide_index = $(`#${new_video_parent_container_id} .callout:last`).data('last_node_data');
     let row = decodeStringToObject(encoded_data), video_id_already_added = false;
     $.each($(`.${added_videos_container_class}`), function (_, video_callout_node) {
         let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
