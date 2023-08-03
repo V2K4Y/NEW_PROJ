@@ -125,8 +125,8 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
 
         # Update eg_global_question_tag_mapping
         q = '''
-            INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid)
-                SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid
+            INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid, last_updated)
+                SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid, last_updated
                 FROM eg_global_question_tag_mapping WHERE l5_id = $2;
             '''
         await connection.execute(q, new_l5_id, source_l5_id)
