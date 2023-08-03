@@ -4305,6 +4305,8 @@ div.our-partners > a > span {
       box-shadow: 0 1px 6px 0 rgba(106, 107, 111, 0.21);
       border-top: none;
       z-index: 99;
+      max-height: 400px;
+      overflow-y: auto;
   }
   .searchViewFocus {
       border-top-left-radius: 20px;
