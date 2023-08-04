@@ -64,8 +64,11 @@ export default class L2Page extends Component {
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
-        this.user_email = null;
-        this.user_name = null;
+        this.user_data = {
+            email: null,
+            name: null,
+            level: null
+        };
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
             createRef(),
@@ -344,13 +347,15 @@ export default class L2Page extends Component {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
             // If user is not logged, then open the login modal
             if (logged_in === false) {
-                this.user_email = null;
-                this.user_name = null;
+                this.user_data.email = null;
+                this.user_data.name = null;
+                this.user_data.level = null;
                 this.toggleLoginModal();
             } else {
-                // Save user's email and name, if login is successfull, as we will be using it later
-                this.user_email = xhr.responseJSON.result.data.email;
-                this.user_name = xhr.responseJSON.result.data.name;
+                // Save user's email, name and level, if login is successfull, as we will be using it later
+                this.user_data.email = xhr.responseJSON.result.data.email;
+                this.user_data.name = xhr.responseJSON.result.data.name;
+                this.user_data.level = xhr.responseJSON.result.user.level;
                 // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
                 let eg_coi_selection_data = this.getCOISavedInCookie();
                 if (eg_coi_selection_data !== null) {
@@ -607,7 +612,7 @@ export default class L2Page extends Component {
                             if (e.data.if_action === 'page_loaded') {
                                 this.setState({ show_loader_l2_page_modal: false });
                                 // As per user's email, tell AngularJS to hide the payment's section
-                                if (this.user_email === 'androiddemosupport@testseries.com') {
+                                if (this.user_data.email === 'androiddemosupport@testseries.com') {
                                     let msg_child = {
                                         'if_action': 'iphone_no_packages',
                                     }
@@ -661,7 +666,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} user_level={this.user_data.level} />
                             <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
@@ -697,7 +702,7 @@ export default class L2Page extends Component {
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[4]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_live_classes
-                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.user_name} />
+                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} username={this.user_data.name} />
                                         : null
                                     }
                                 </div>

@@ -5,6 +5,7 @@ const CONST_MIN = CONST_SEC * 60;
 const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
 const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+const COOKIE_FOR_IPHONE = getCookie("pextn");
 
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
@@ -44,6 +45,28 @@ function init() {
     setInterval(function() {
         $('.carousel').carousel('next');
     }, 4000);  // Set the interval for auto-scrolling in milliseconds
+
+    if (COOKIE_FOR_IPHONE !== null) {
+        // If opened in iPhone, then we are explicitly triggering the window's 'onfocus' function to refresh the live class courses modal once the meeting ends.
+        window.addEventListener('message', (e) => {
+            if (e.data.if_action === 'live_class_ended') {
+                const event = new FocusEvent('focus');
+                window.dispatchEvent(event);
+            }
+        })
+
+        // If opened in iPhone, then we will override the window's alert function and send event to React to open the alert dialog.
+        window.alert = (msg) => {
+            let msg_parent = {
+                'if_action': 'open_alert_dialog',
+                'if_data': msg
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+
+        // Adding class on parent to apply the necessary css on the it's targeted child if opened in iPhone.
+        $('#card_live_classes, #table_scheduled_classes, #table_existing_classes, #form_create_live_class_course').addClass('opened_in_iphone');
+    }
 }
 
 function fileValidation(element) {
@@ -176,7 +199,17 @@ function directGoLive() {
 }
 
 function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
-    if (typeof Android !== "undefined" && typeof Android.startLiveClass === "function") {
+    if (COOKIE_FOR_IPHONE !== null) {
+        // Checking if opened in iPhone, then will send event to React.
+        let msg_parent = {
+            'if_action': 'start_live_class',
+            'if_data': {
+                'course_id': course_id,
+                'live_class_schedule_id': live_class_schedule_id
+            }
+        }
+        parent.postMessage(msg_parent, "*");
+    } else if (typeof Android !== "undefined" && typeof Android.startLiveClass === "function") {
         // Checking if the necessary function exists to start the Zoom meeting from Android.
         Android.startLiveClass(course_id, live_class_schedule_id);
     } else {
@@ -813,7 +846,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </button>`;
             }
             let delete_live_class_button_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
@@ -1561,7 +1594,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </button>`;
                     // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
                     html_btn_share_url = `
-                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                    <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
                 } else {
@@ -1576,7 +1609,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 }
             }       
             let delete_scheduled_class_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                <button class="btn btn-sm btn-danger m-1 iphone_not_compatible" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
@@ -1589,7 +1622,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
-                    <td><input type="checkbox" value="1" ${row[10] ? "checked" : ""} onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
+                    <td class="iphone_not_compatible"><input type="checkbox" value="1" ${row[10] ? "checked" : ""} onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
@@ -1610,7 +1643,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                         <th>Subject (Teacher)</th>
                         <th>Start Date</th>
                         <th>Duration</th>
-                        <th>Is Free</th>
+                        <th class="iphone_not_compatible">Is Free</th>
                         <th>Date Created</th>
                         <th>Actions</th>
                     </tr>
@@ -1891,12 +1924,30 @@ function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id
     if (course_id !== null) {
         let data = {"act_code": 1, "act_data": course_id}
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
-        navigator.clipboard.writeText(share_url);
+        if (COOKIE_FOR_IPHONE !== null) {
+            // In case of iPhone, it will send event to React to copy the url.
+            let msg_parent = {
+                'if_action': 'copy_share_url',
+                'if_data': share_url
+            }
+            parent.postMessage(msg_parent, "*");
+        } else {
+            navigator.clipboard.writeText(share_url);
+        }
         generateAlert(true, "Course share URL copied to clipboard.");
     } else if (live_class_schedule_id !== null) {
         let data = {"act_code": 2, "act_data": live_class_schedule_id}
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
-        navigator.clipboard.writeText(share_url);
+        if (COOKIE_FOR_IPHONE !== null) {
+            // In case of iPhone, it will send event to React to copy the url.
+            let msg_parent = {
+                'if_action': 'copy_share_url',
+                'if_data': share_url
+            }
+            parent.postMessage(msg_parent, "*");
+        } else {
+            navigator.clipboard.writeText(share_url);
+        }
         generateAlert(true, "Live class share URL copied to clipboard.");
     }
 }
@@ -1955,7 +2006,7 @@ function appendLiveClassScheduleHTML() {
             <div class="row form-group justify-content-center schedule_later_items">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control" type="datetime-local" name="schedule_date" required>
+                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" required>
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items mb-0">

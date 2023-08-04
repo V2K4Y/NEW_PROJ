@@ -117,7 +117,7 @@ export default class LiveClassCourseDetails extends Component {
         });
     }
 
-    getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password) => {
+    getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
         this.setState({ api_call_data_loading: true });
         // API call for zoom sdk credentials
         let opt_req_parameters = {
@@ -139,6 +139,26 @@ export default class LiveClassCourseDetails extends Component {
             })
         }
         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+        // Global function called from Swift when user successfully joined the meeting.
+        window.userJoinedTheMeeting = () => {
+            // To update the attendee count in DB which will be shown in Attendee Details of WL Admin.
+            let opt_req_parameters = {
+                data: {
+                    'action': 'get_meeting_autorenew_time_and_zoom_host_id',
+                    'live_class_schedule_id': live_class_schedule_id
+                },
+                method: 'POST'
+            };
+            let url = '/api/v1/android/generic_handler';
+            egAPICall(url, (eg_this, resp) => {
+                if (resp.status) {
+                    // API call successful.
+                } else {
+                    console.log(resp.msg)
+                }
+            }, this, opt_req_parameters);
+        }
         this.setState({ api_call_data_loading: false });
     }
 

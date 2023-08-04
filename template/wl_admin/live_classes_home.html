@@ -134,10 +134,16 @@
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Course Duration <sup class="red">*</sup></label>
                         <div class="col-md-6">
-                            <div class="d-flex">
-                                <input class="form-control col-md-5" type="date" name="start_date" onchange="calculateDurationOfCourse();" required> 
-                                <span class="col-md-2" style="text-align:center; padding-top:4px;">To</span>
-                                <input class="form-control col-md-5" type="date" name="end_date" onchange="calculateDurationOfCourse();" required>
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <input class="form-control iphone_date_time_css" type="date" name="start_date" onchange="calculateDurationOfCourse();" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <div style="text-align:center; padding-top:4px;">To</div>
+                                </div> 
+                                <div class="col-md-5">
+                                    <input class="form-control iphone_date_time_css" type="date" name="end_date" onchange="calculateDurationOfCourse();" required>
+                                </div>
                             </div>
                             <span class="font-weight-bold small text-muted" id="total_duration">0 days</span>
                         </div>
