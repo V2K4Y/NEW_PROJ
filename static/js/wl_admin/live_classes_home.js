@@ -251,7 +251,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     }
     
     $('#checkbox_live_stream').prop("checked", false);
-    selectLiveStreamMode($('#checkbox_live_stream '));
+    selectLiveStreamMode($('#checkbox_live_stream'));
     let [scheduled_live_classes_form_data, scheduled_for_past] = [[], false];
     $('#card_live_classes form').children().each((live_class_schedule_sub_form_index, live_class_schedule_sub_form) => {
         if (scheduled_for_past) return;    // Even if multiple classes were scheduled for past return from function
@@ -1903,15 +1903,26 @@ function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id
 
 function appendLiveClassScheduleHTML() {
     let live_class_cards_count = $('#card_live_classes .callout.callout-info').length;
+    let live_class_card_index = 0;
     let form_node = $("#card_live_classes form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
     }
+    // It is used to allot live_class_card_index in sequential manner.
+    if (live_class_cards_count !== 0) {
+        live_class_card_index = parseInt($(`#card_live_classes .callout.callout-info`).last().data("value")) + 1;
+    }
     let subject_node = $('select[name=subject_id]')[0];
     let subject_avail_in_course = subject_node && subject_node.children.length > 0;
+
     let html = `
-        <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_cards_count} p-3">
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_card_index} p-3" data-value="${live_class_card_index}">
+            <div class="text-right bulk_schedule_close_button" style="display: none;">
+                <button class="btn btn-lg bg-white px-1 py-0" type="button" onclick="removeSchedule(${live_class_card_index})">
+                    &times;
+                </button>
+            </div>
             <div class="row form-group justify-content-center">
                 <label class="col-md-3 col-form-label">Class Name <sup class="red">*</sup></label>
                 <div class="col-md-6">
@@ -1943,11 +1954,11 @@ function appendLiveClassScheduleHTML() {
                     </label>
                     <div class="pl-3" id="select_recording_type" style="display: none;">
                         <label class="form-check-inline">
-                            <input type="radio" id="screen_recording_input" name="recording_type_${live_class_cards_count}" value="1"> &nbsp; Screen Recording
+                            <input type="radio" id="screen_recording_input" name="recording_type_${live_class_card_index}" value="1"> &nbsp; Screen Recording
                         </label>
                         <br>
                         <label class="form-check-inline">
-                            <input type="radio" name="recording_type_${live_class_cards_count}" value="2"> &nbsp; Camera Recording
+                            <input type="radio" name="recording_type_${live_class_card_index}" value="2"> &nbsp; Camera Recording
                         </label>
                     </div>
                 </div>
@@ -1969,7 +1980,16 @@ function appendLiveClassScheduleHTML() {
     $(`#card_live_classes form`).append(html);
     if (live_class_cards_count > 0) {
         $(`#checkbox_enable_live_stream`).hide();
+        $(`.bulk_schedule_close_button`).show();
     } else {
+        checkAuthorizationForLiveStreamOption();
+    }
+}
+
+function removeSchedule(live_class_card_index) {
+    $(`.live_class_${live_class_card_index}`).remove();
+    if ($('#card_live_classes .callout.callout-info').length === 1) {
+        $(`.bulk_schedule_close_button`).hide();
         checkAuthorizationForLiveStreamOption();
     }
 }
