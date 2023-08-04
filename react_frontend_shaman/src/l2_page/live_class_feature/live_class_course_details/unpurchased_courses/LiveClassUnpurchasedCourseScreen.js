@@ -134,10 +134,10 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         this.prepareUnpurchasedCourseData();
     }
 
-    async joinLiveClass(zoom_meeting_id, zoom_meeting_password, is_live_class_active) {
+    async joinLiveClass(zoom_meeting_id, zoom_meeting_password, is_live_class_active, live_class_schedule_id) {
         // To join the class if started
         if (zoom_meeting_id !== null && zoom_meeting_password !== null && is_live_class_active) {
-            await this.props.getZoomSDKCredentials(zoom_meeting_id, zoom_meeting_password);
+            await this.props.getZoomSDKCredentials(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id);
         }
     }
 
@@ -181,7 +181,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                 return (
                                     data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                         return (
-                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => this.joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9])}>
+                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => this.joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9], lecture_data[4])}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
                                                         {lecture_data[5] !== null && lecture_data[6] !== null && lecture_data[9]

@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import { slide as Menu } from 'react-burger-menu';
 import './L2Sidebar.css';
 import { GiHamburgerMenu } from 'react-icons/gi';
-import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
+import { BsFillPersonFill, BsCardList, BsBroadcast } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
@@ -31,11 +31,13 @@ export default class L2Sidebar extends Component {
             show_modal_sidebar: false,
             show_modal_result: false,
             show_profile_header_info_modal: false,
+            show_modal_wl_admin: false,
             // Error message state
             show_api_call_error_msg: null,
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false,
+            show_loader_live_class: false,
             // Loader for api calls
             show_loader_api_call: false,
             // General purpose alert dialog
@@ -46,7 +48,9 @@ export default class L2Sidebar extends Component {
                 btn_cancel: null,
                 btn_ok: null,
                 centered: true
-            }
+            },
+            // State to show the text while loading
+            loader_text: null
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_sidebar_modal = createRef();
@@ -54,6 +58,8 @@ export default class L2Sidebar extends Component {
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_sidebar_iframe = createRef();
         this.ref_result_iframe = createRef();
+        this.ref_modal_wl_admin = createRef();
+        this.ref_iframe_wl_admin = createRef();
     }
 
     alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true, custom_modal_css = false) {
@@ -187,7 +193,7 @@ export default class L2Sidebar extends Component {
              If 'Share App' is  clicked then, React will get the app name from Swift and update the message accordingly.
              And then again send message to Swift to show the share sheet of apps from where user can share the app link.
             */
-             let msg_wv = {
+            let msg_wv = {
                 'wv_action': 'get_app_name'
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
@@ -227,6 +233,136 @@ export default class L2Sidebar extends Component {
                 true,
                 true
             )
+        } else if (heading_name === "Live Class Admin") {
+            // Show the WL Admin Live Class Modal.
+            this.setState({
+                show_modal_wl_admin: true
+            }, () => {
+                // Set iframe event listener
+                const ev_sign = randString(); this.ref_iframe_wl_admin.current.setAttribute('ev_sign', ev_sign);
+                getIframeEventHandler(this.ref_modal_wl_admin, this.ref_iframe_wl_admin, ev_sign, async (e) => {
+                    if (e.data.if_action === 'start_live_class') {
+                        // Receive this event when 'Start Now' button of WL Admin is clicked.
+                        // Show the loader and message as this api call takes time.
+                        this.setState({
+                            show_loader_live_class: true,
+                            loader_text: 'Starting meeting, please wait...'
+                        })
+                        // API call to get the live class url
+                        let url = '/wl_admin/live_classes';
+                        let opt_req_parameters = {
+                            data: {
+                                'action': 'get_live_class_url',
+                                'live_class_schedule_id': e.data.if_data.live_class_schedule_id,
+                                'course_id': e.data.if_data.course_id
+                            },
+                            method: 'POST'
+                        }
+                        let resp = await egAPICall(url, null, null, opt_req_parameters);
+                        if (resp.status) {
+                            // Decoding the data from the url that we get from the API response.
+                            const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(`${BASE_URL}${resp.result.data}`).search).get('digest')));
+                            // Extracting 'zak (Zoom Access Key)' from 'zoom_start_url'.
+                            const zak = new URLSearchParams(new URL(api_response_data.zoom_start_url).search).get('zak');
+                            // API call to get jwt token which is required to initialize the Zoom SDK.
+                            let opt_req_parameters = {
+                                data: {
+                                    'action': 'get_zoom_sdk_initialization_credentials'
+                                },
+                                method: 'POST'
+                            };
+                            let url = '/api/v2/android/generic_handler';
+                            let zoom_sdk_jwt_resp = await egAPICall(url, null, null, opt_req_parameters);
+                            if (zoom_sdk_jwt_resp.status) {
+                                // Sending message to Swift to start zoom meeting as host.
+                                let msg_wv = {
+                                    'wv_action': 'join_zoom_meeting',
+                                    'wv_data': JSON.stringify({
+                                        "user_name": api_response_data.user_name,
+                                        "meeting_id": api_response_data.zoom_meeting_id,
+                                        "zak": zak,
+                                        "jwt_token": zoom_sdk_jwt_resp.result.data.jwt_token
+                                    })
+                                }
+                                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+                                const egHostPingService = (action, callback = null) => {
+                                    // Function to call the APIs which update the server about the live class status and store the information.
+                                    let opt_req_parameters = {
+                                        data: {
+                                            'action': action,
+                                            'live_class_schedule_id': api_response_data.live_class_schedule_id
+                                        },
+                                        method: 'POST'
+                                    };
+                                    let url = '/wl_admin/live_classes';
+                                    egAPICall(url, (eg_this, resp) => {
+                                        if (resp.status) {
+                                            // API call successful.
+                                        } else {
+                                            console.log(resp.msg)
+                                        }
+                                        if (callback) { callback(); }
+                                    }, this, opt_req_parameters);
+                                }
+                                
+                                // Global function called from Swift when host successfully starts the meeting.
+                                window.meetingStartedAsHost = () => {
+                                    // Update server about the join time of the host.
+                                    egHostPingService('update_host_join_time');
+                                    // Call the "update_host_last_ping" action first time as the same action written with "setInterval" will not be called immediately.
+                                    egHostPingService('update_host_last_ping');
+                                    window.meeting_interval_status = setInterval(() => {
+                                        // Call the "update_host_last_ping" action every "host_ping_duration_second" seconds that the host is active in the meeting.
+                                        egHostPingService('update_host_last_ping');
+                                    }, api_response_data.host_ping_duration_second * 1000);
+                                }
+
+                                // Global function called from Swift when host ends the meeting.
+                                window.meetingEnded = () => {
+                                    // Clear the setInterval function
+                                    clearInterval(window.meeting_interval_status);
+                                    // API call to notify the DB that the meeting has concluded.
+                                    egHostPingService('class_explicitly_ended_by_user', () => {
+                                        // Hide the loader.
+                                        this.setState({
+                                            show_loader_live_class: false
+                                        }, () => {
+                                            // Sending event to JS to refresh the live class courses modal.
+                                            let msg_child = {
+                                               'if_action': 'live_class_ended'
+                                            }
+                                            this.ref_iframe_wl_admin.current.contentWindow.postMessage(msg_child, '*');
+                                        });
+                                    });
+                                }
+                            } else {
+                                // To show the API call error message.
+                                this.errorStateHandler(zoom_sdk_jwt_resp.msg);
+                                // Hide the loader.
+                                this.setState({ show_loader_live_class: false });
+                            }
+                        } else {
+                            // To show the API call error message.
+                            this.errorStateHandler(resp.msg);
+                            // Hide the loader.
+                            this.setState({ show_loader_live_class: false });
+                        }
+                        // Reset the state of loader text.
+                        this.setState({ loader_text: null });
+                    } else if (e.data.if_action === 'open_alert_dialog') {
+                        // Open the alert dialog.
+                        this.errorStateHandler(e.data.if_data);
+                    } else if (e.data.if_action === 'copy_share_url') {
+                        // Send message to Swift to copy the url.
+                        let msg_wv = {
+                            'wv_action': 'copy_share_url',
+                            'wv_data': e.data.if_data
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    }
+                });
+            });
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
@@ -407,6 +543,13 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
                         <div className="sidebar_text"> My Account </div>
                     </div>
+                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4.1 && (this.props.user_level <= 7 || this.props.user_level === 10) 
+                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
+                            <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
+                            <div className="sidebar_text"> Live Class Admin </div>
+                        </div>
+                        : null
+                    } 
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                         <div className="sidebar_text"> Attempted Tests And Quizzes </div>
@@ -496,6 +639,18 @@ export default class L2Sidebar extends Component {
                     ? <Loader />
                     : null
                 }
+                {/* Live Class WL Admin Modal */}
+                <Modal ref={this.ref_modal_wl_admin} show={this.state.show_modal_wl_admin} fullscreen={true}>
+                    {this.state.show_loader_live_class ? <Loader loader_text={this.state.loader_text} /> : null}
+                    <Modal.Header className="sidebar_modal_header">
+                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.setState({ show_modal_wl_admin: false })}></MdArrowBackIosNew>
+                        <span>Live Class Admin</span>
+                    </Modal.Header>
+                    <Modal.Body style={{ padding: "0", height: "100%" }}>
+                        {/* Query parameter 'x_device_webview_identifier=web_view_android' is hiding the sidebar of WL Admin. */}
+                        <iframe src={`${BASE_URL}/wl_admin/live_classes?x_device_webview_identifier=web_view_android`} ref={this.ref_iframe_wl_admin} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                    </Modal.Body>
+                </Modal>
             </div>
         )
     }

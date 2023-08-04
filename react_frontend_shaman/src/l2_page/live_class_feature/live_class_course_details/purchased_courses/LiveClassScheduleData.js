@@ -15,10 +15,10 @@ export default class LiveClassScheduleData extends Component {
         this.is_live_class_started = this.props.live_class_data[3] !== null && this.props.live_class_data[4] !== null && this.props.live_class_data[9];
     }
 
-    async joinLiveClass() {
+    async joinLiveClass(live_class_schedule_id) {
         // To join the class if started
         if (this.is_live_class_started) {
-            await this.props.getZoomSDKCredentials(this.props.live_class_data[3], this.props.live_class_data[4]);
+            await this.props.getZoomSDKCredentials(this.props.live_class_data[3], this.props.live_class_data[4], live_class_schedule_id);
         }
     }
 
@@ -29,7 +29,7 @@ export default class LiveClassScheduleData extends Component {
 
     render() {
         return (
-            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => this.joinLiveClass()}>
+            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => this.joinLiveClass(this.props.live_class_data[0])}>
                 <Card.Body className='d-flex align-items-center' style={{ padding: '1rem 0rem', maxHeight: '7rem' }}>
                     <div className='row w-100 m-0'>
                         <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0px 0px 0px 12px' }}>

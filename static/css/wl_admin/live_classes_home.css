@@ -185,3 +185,11 @@ th, td {
   color: #fff;
   font-size: 20px;
 }
+
+.opened_in_iphone .iphone_date_time_css {
+  min-width: 92%
+}
+
+.opened_in_iphone .iphone_not_compatible {
+  display: none;
+}
