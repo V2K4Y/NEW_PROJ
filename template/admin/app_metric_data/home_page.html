@@ -77,6 +77,8 @@
                 url: "admin/get_android_app_metrics?action=view_data",
                 dataSrc: function(json) {
                     let metrics_data = json.result.data.data;
+                    let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
+                    $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
                     for (let i = 0; i < metrics_data.length; i++) {
                         let app_data = metrics_data[i];
                         let total_days_to_last_update_date = app_data[10] ? (new Date() - new Date(app_data[10])) / (1000 * 3600 * 24) : 0;
