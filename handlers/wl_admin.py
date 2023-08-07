@@ -11958,23 +11958,12 @@ class LiveClasses(BaseHandler):
             course_id = int(self.get_body_argument('course_id'))
             updated_live_class_status = True if self.get_body_argument('updated_live_class_status', None) == 'true' else None
 
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
-
             async with self.settings['pool'].acquire() as connection:
                 # Checking if course is owned by the client.
                 q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
-
-                q = '''
-                    SELECT zoom_account_id IS NULL AND meeting_scheduled_date >= $3 AND host_explicitly_ended_meeting IS NULL
-                    FROM eg_zoom_scheduled_live_classes
-                    WHERE ID = $1 AND course_id = $2;
-                    '''
-                class_is_active = await connection.fetchval(q, live_class_schedule_id, course_id, minimum_allowed_scheduled_time_without_host)
-                if not class_is_active:
-                    return self.write_api_response("", False, "You are not allowed to update the status of class which is already ended or currently in progress")
 
                 max_allowed_classes = 2    # Number classes allowed to mark free in per course.
                 if self.eg_hosttable_prefix not in [2469] and updated_live_class_status:
