@@ -1962,7 +1962,8 @@ function appendLiveClassScheduleHTML() {
     let subject_node = $('select[name=subject_id]')[0];
     let subject_avail_in_course = subject_node && subject_node.children.length > 0;
     let html = `
-        <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_cards_count} p-3">
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_cards_count} px-3 pb-3">
+            <small class="text-muted">Schedule ${live_class_cards_count + 1}</small>
             <div class="row form-group justify-content-center">
                 <label class="col-md-3 col-form-label">Class Name <sup class="red">*</sup></label>
                 <div class="col-md-6">
