@@ -828,7 +828,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
                         <div id="curr_folder_idx" style="display: none;">${folder_index}</div>
                         <div id="curr_folder_name" style="display: none;">${$(folder_icon).next().find(`input`).val()}</div>
                         <button class="btn btn-sm btn-warning" type="button" onclick="appendVideoUploadHTML()">
-                            <i class="fa fa-plus-circle"></i>&nbsp;Add Another Video
+                            <i class="fa fa-plus-circle"></i>&nbsp;Add New Video
                         </button>
                     </div>
                 </div>`;
@@ -878,7 +878,7 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
         </div>`;
     form_node.append(html);
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
-        // When 1 entry gets finalized for cases when video is getting added to existing videos, then "Save & Add Another Video" button should be
+        // When 1 entry gets finalized for cases when video is getting added to existing videos, then "Save & Add New Video" button should be
         // made visible and "Add Video" should get hidden.
         $("#btn_add_video_in_existing_course_videos_modal_add_new").hide();
         $("#btn_add_video_in_existing_course_videos_modal_save_and_add_new").show();
@@ -1441,7 +1441,7 @@ function showVideosInFolder(folder_id) {
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Video
                 </button>
                 <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS.course_id}, ${FOLDERS.folder_details.length}, '${FOLDERS.encoded_course_name}', ${folder_id})" style="display: none;">
-                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
+                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
                 <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
                     <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
@@ -1515,8 +1515,8 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         return `<div class="row">${html}</div>
             <div class="row justify-content-center">
                 <div class="row justify-content-center" id="folders"></div>
-                <button class="btn btn-sm btn-success mt-3 mr-2" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInVideoCourse()">
-                    <i class="fa fa-plus-circle"></i> Add Another Folder</i>
+                <button class="btn btn-sm btn-warning mt-3 mr-2" title="Add A New Folder" type="button" style="button:hover{cursor: pointer;}" onclick="addNewFolderInVideoCourse()">
+                    <i class="fa fa-plus-circle"></i> Add New Folder</i>
                 </button>
             </div>`;
     }
@@ -1631,7 +1631,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Video
                 </button>
                 <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')" style="display: none;">
-                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
+                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
                 <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
                     <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
@@ -1742,7 +1742,7 @@ function showModalToUploadVideoInFolder(course_id, encoded_course_name) {
                 <i class="fa fa-plus-circle"></i>&nbsp; Add Video
             </button>
             <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, 0, '${encoded_course_name}')" style="display: none;">
-                <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
+                <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
             </button>
             <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${course_id})" style="display: none;">
                 <i class="fa fa-save"></i>&nbsp; Save Videos Order

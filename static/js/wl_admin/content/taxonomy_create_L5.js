@@ -245,7 +245,7 @@ function addSection() {
         $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
         $('#optional_que_in_sec').attr("disabled", true);       // Disable optional section toggle
-        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
+        $('#add_section_btn_txt').html('Add New section');    // Update the text for "Add Section"
         $('.card_003').show();                                  // Unhide section card
     }
     SEC_LEVEL_ROW_COUNT = 0;
@@ -1771,7 +1771,7 @@ function resetCardOnTaxonomyChange() {
     PARSED_TEST_CONFIG_DATA = {};
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
-    $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
+    $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add New Section" when section is created
     $("input[name=test_name], input[name=blueprint_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
     $('#duration').parent().parent().show();
     $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec]").prop('checked', false);
