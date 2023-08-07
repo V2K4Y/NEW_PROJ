@@ -505,7 +505,7 @@ function appendEbookUploadHTML(existing_course_getting_edited) {
                 <div class="row mt-2">
                     <div class="col-md-12 text-center">
                         <button class="btn btn-sm btn-warning" type="button" onclick="appendEbookUploadHTML()">
-                            <i class="fa fa-plus-circle"></i>&nbsp;Add Another Ebook
+                            <i class="fa fa-plus-circle"></i>&nbsp;Add New Ebook
                         </button>
                     </div>
                 </div>`;
@@ -547,7 +547,7 @@ function finalizeEbookSelectionInCallout(slide_index, ebook_id, ebook_title, fil
         </div>`;
     form_node.append(html);
     if (NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE) {
-        // When 1 entry gets finalized for cases when ebook is getting added to existing ebooks, then "Save & Add Another Ebook" button should be
+        // When 1 entry gets finalized for cases when ebook is getting added to existing ebooks, then "Save & Add New Ebook" button should be
         // made visible and "Add Ebook" should get hidden.
         $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new").hide();
         $("#btn_add_ebook_in_existing_course_ebooks_modal_save_and_add_new").show();
@@ -991,7 +991,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Ebook
                 </button>
                 <button class="btn btn-sm btn-success" id="btn_add_ebook_in_existing_course_ebooks_modal_save_and_add_new" type="button" onclick="addEbookToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_ebooks_in_course}, '${encoded_course_name}')" style="display: none;">
-                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Ebook
+                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Ebook
                 </button>
                 <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_ebooks" onclick="allowEbookReordering()">
                     <i class="fa fa-refresh"></i>&nbsp; Reorder Ebooks
