@@ -167,7 +167,7 @@
 											<div class="live_class_right_line" ng-if="ongoing_class[13]"></div>
 											<img style="width: 0.6vw;" class="live_class_profile_img" src="/static/images/l2_page/duration.png" alt="duration">
 											<div class="live_class_deatils_text time_duration">
-												Duration : 
+												Duration: 
 												<span ng-bind="timeConversionMinsAndHours(ongoing_class[7])"></span>
 											</div>
 											<div style="display: flex; align-items: center;" ng-if="ongoing_class[12] > 0">
@@ -196,7 +196,7 @@
 					<div class="live_class_courses_shadow">
 						<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 						<div class="row video_course_content_bottom">
-							<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 left_content">
+							<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9 left_content">
 								<div class="row" style="display: flex;">
 									<div class="left_line"></div>
 									<div>
@@ -214,20 +214,18 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 courses_right_content">
+							<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3 courses_right_content">
 								<div class="row" style="display: flex;">
-									<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5">
-									</div>
-									<div class="col-xs-7 col-sm-7 col-md-7 col-lg-7 live_class_discount_cotainer">
+									<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 live_class_discount_cotainer">
 										<div>
 											<span class="discount_percent_btn" ng-if="!live_class_course_detail[10]">
 												<span ng-bind="((100 * (live_class_course_detail[7]-live_class_course_detail[6])/live_class_course_detail[7]) | number: 0)"></span>% OFF
 											</span>
 										</div>
 										<div style="margin-top: 12%; text-align: start; color: white;" ng-if="!live_class_course_detail[10]">
-											<span style="font-weight: 700; font-size: 19px; font-family: 'Inter'; font-style: normal;" ng-bind="currency_symbol + live_class_course_detail[6]"></span>
+											<span style="font-weight: 700; font-size: 19px; font-family: 'Inter'; font-style: normal;" ng-bind="currency_symbol + addCommaInCurrency(live_class_course_detail[6])"></span>
 											<span style="font-weight: 500; font-size: 16px; font-family: 'Inter'; font-style: normal;">
-												<s ng-bind="currency_symbol + live_class_course_detail[7]"></s>
+												<s ng-bind="currency_symbol + addCommaInCurrency(live_class_course_detail[7])"></s>
 											</span>
 										</div>
 										<div class="live_class_purchased_txt" ng-if="live_class_course_detail[10]">
@@ -267,9 +265,9 @@
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 qr_scanner_conatainer">
 							<div class="qr_scanner_conatainer">
 								<img src="/static/images/l2_page/caution_img.png" alt="alert_img" srcset="width: 48px; height: 48px">
-								<p class="qr_scanner_app_redirect">Scan to view <span ng-bind="app_feature_name"></span> on <br> the App for better experience</p>
+								<p class="qr_scanner_app_redirect">Scan to view <span ng-bind="app_feature_name"></span> on <br> the app for better experience</p>
 							</div>
-							<div class="qr_scanner_conatainer" style="background-color: #F9F9F9; width: 100%; padding-top: 15px; padding-bottom: 15px;">
+							<div class="qr_scanner_conatainer" style="width: 100%; padding-top: 15px; padding-bottom: 15px;">
 								<div class="qr_code_container">
 									<div id="qrcode"></div>
 								</div>
@@ -326,7 +324,7 @@
 								</div>
 							</div>
 							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true">
-								<p class="price_add_to_cart"><span style="margin-right: 7px; margin-left: 3px;" ng-bind="currency_symbol + live_class_course_details_modal[5]"></span><s style="font-size: 14px !important;" ng-bind="currency_symbol + live_class_course_details_modal[6]"></s></p>
+								<p class="price_add_to_cart"><span style="margin-right:3px; margin-left: 3px;" ng-bind="currency_symbol + live_class_course_details_modal[5]"></span><s style="font-size: 14px !important; color:#535353;" ng-bind="currency_symbol + live_class_course_details_modal[6]"></s></p>
 								<div style="margin-left: 3%;">
 									<a class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&lcco_id={{!course_id}}" target="_self">Buy Now</a>
 								</div>
@@ -356,15 +354,15 @@
 												<div class="col-xs-7 col-sm-7 col-md-7 col-lg-7" style="display: flex; flex-direction: column; padding-left: 12px !important;padding-right: 5px !important;">
 													<div class="free_live_class_subject_name" ng-bind="free_live_class_detail[0]" title="{{!free_live_class_detail[0]}}"></div>
 													<div style="display: flex; align-items: center; margin-top: 1.5%;">
-														<div class="live_class_deatils_text live_class_text_details_modal teacher_name" ng-if="live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]">By <span style="max-width: 11em !important;" ng-bind="live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]" title="{{!live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]}}"></span></div>
+														<div class="live_class_deatils_text live_class_text_details_modal teacher_name" ng-if="live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]">By <span ng-bind="live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]" title="{{!live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]}}"></span></div>
 														<div class="live_class_right_line" ng-if="live_class_course_details_modal[2].subjects[free_live_class_detail[2]][1]"></div>
 														<img style="height: 10px;" class="live_class_profile_img" src="/static/images/l2_page/duration.png" alt="duration">
-														<div class="live_class_deatils_text live_class_text_details_modal_duration">Duration : <span ng-bind="timeConversionMinsAndHours(free_live_class_detail[3])"></span></div>
+														<div class="live_class_deatils_text live_class_text_details_modal_duration">Duration: <span ng-bind="timeConversionMinsAndHours(free_live_class_detail[3])"></span></div>
 													</div>
 												</div>
 												<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5" style=" display: flex; align-items: center; justify-content: end;">
 													<button ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]" class="btn_join_class_modal" ng-click="joinClass(free_live_class_detail[4])">Join Class</button>
-													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;" ng-click="showPopupScanner(3,free_live_class_detail[4],'Past Classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
+													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;" ng-click="showPopupScanner(3,free_live_class_detail[4],'past classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
 													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
 														<div style="padding: 2px 5px 2px 5px;">Starts in </div>
 														<div style="background: #FFFFFF; color: #383838; padding-right: 10px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; padding-left: 5px;">
@@ -421,10 +419,10 @@
 													<div style="width: 2%; margin-left: 0.5%;">
 														<img class="live_class_live_gif" src="/static/images/l2_page/live_icon.gif" alt="live_icon" ng-if="paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9]">
 													</div>
-													<div class="col-sm-3 col-md-3 col-lg-4 col-xl-4" style="display: flex; margin-left: -13px;">
+													<div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="display: flex; margin-left: -13px;">
 														<div class="live_class_subject_lecture_name"><span ng-bind="$index + 1"></span><span>. </span><span ng-bind="paid_scheduled_class_details[0]" title="{{!paid_scheduled_class_details[0]}}"></span></div>
 													</div>
-													<div class="col-sm-6 col-md-6 col-lg-5 col-xl-5 live_class_ans_accordion" style="display: flex; align-items: center; padding: 0px !important; justify-content: start;">
+													<div class="col-sm-6 col-md-6 col-lg-6 col-xl-6 live_class_ans_accordion" style="display: flex; align-items: center; padding: 0px !important; justify-content: start;">
 														<div class="live_class_date">
 															<img class="live_class_lecture_icons" src="static/images/l2_page/calender_icon.png" alt="calender_icon">
 															<span ng-bind="convertDateAndTime(paid_scheduled_class_details[1])"></span>
@@ -440,11 +438,11 @@
 															<span ng-bind="timeConversionMinsAndHours(paid_scheduled_class_details[3])"></span>
 														</div>
 													</div>
-													<div class="col-sm-3 col-md-3 col-lg-3 col-xl-3" style="display: flex; align-items: center; justify-content: end;">
+													<div class="col-sm-2 col-md-2 col-lg-2 col-xl-2" style="display: flex; align-items: center; justify-content: end;">
 														<img id="hand_gif{{!paid_scheduled_class_details[4]}}" ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" src="static/images/l2_page/hand_animation.gif" alt="gif" style="display: none; height: 16px; margin-right: 10px;">
-														<img ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (!lcco_purchased  && !paid_scheduled_class_details[8] && !paid_scheduled_class_details[9] && paid_scheduled_class_details[7])" src="static/images/l2_page/play_icn.png" alt="play" style="width: 28px; height: 28px; cursor: pointer;" ng-click="showPopupScanner(3,paid_scheduled_class_details[4],'Past Classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
-														<button class="live_class_list_join_btn" ng-if="(lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" ng-click="joinClass(paid_scheduled_class_details[4])">Join Class</button>
-														<button class="live_class_list_join_btn" ng-if="(paid_scheduled_class_details[5] === null && paid_scheduled_class_details[6] === null && paid_scheduled_class_details[8] && paid_scheduled_class_details[9])" style="background: #A7A7A7; border: 0.963px solid #A7A7A7; box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15);">Join Class</button>
+														<img ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (!lcco_purchased  && !paid_scheduled_class_details[8] && !paid_scheduled_class_details[9] && paid_scheduled_class_details[7])" src="static/images/l2_page/play_icn.png" alt="play" style="width: 28px; height: 28px; cursor: pointer;" ng-click="showPopupScanner(3,paid_scheduled_class_details[4],'past classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
+														<button class="live_class_list_join_btn" ng-if="(lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" ng-click="joinClass(paid_scheduled_class_details[4])">Join</button>
+														<button class="live_class_list_join_btn" ng-if="(paid_scheduled_class_details[5] === null && paid_scheduled_class_details[6] === null && paid_scheduled_class_details[8] && paid_scheduled_class_details[9])" style="background: #A7A7A7; border: 0.963px solid #A7A7A7; box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15);">Join</button>
 													</div>
 												</div>
 											</div>

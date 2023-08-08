@@ -363,14 +363,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.timeConversionMinsAndHours = function (given_time) {
 		// Convert time in min and hours
 		if (given_time < 60) {
-			given_time = `${given_time + ' mins'}`;
+			if (given_time === 1) {
+				return `${given_time} min`;
+			} else {
+				return `${given_time} mins`;
+			}
 		} else {
 			let hours = Math.floor(given_time / 60);
 			let minutes = given_time % 60;
+
+			let hours_string = hours > 1 ? 'hrs' : 'hr';
+			let minutes_string = minutes > 1 ? 'mins' : 'min';
+
 			if(minutes !== 0){
-				given_time = `${hours}hr ${minutes}mins`;
+				given_time = `${hours} ${hours_string} ${minutes} ${minutes_string}`;
 			}else {
-				given_time = `${hours}hr`;
+				given_time = `${hours} ${hours_string}`;
 			}
 		}
 		return given_time;
@@ -445,6 +453,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.course_id = course_id;
 				$scope.course_name = $scope.live_class_course_details_modal[1];
 				$scope.live_class_course_details_modal[2] = JSON.parse($scope.live_class_course_details_modal[2]);
+				$scope.live_class_course_details_modal[5] = $scope.addCommaInCurrency($scope.live_class_course_details_modal[5]);
+				$scope.live_class_course_details_modal[6] = $scope.addCommaInCurrency($scope.live_class_course_details_modal[6]);
 				$scope.live_class_course_details_modal[9] = JSON.parse($scope.live_class_course_details_modal[9]);
 				$scope.lcco_have_subject = Object.keys($scope.live_class_course_details_modal[2].subjects).length > 0;
 				$scope.live_class_course_details_modal[11].forEach(live_class_data => {
@@ -463,6 +473,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		function (error) {
 			console.log("Something went wrong! Please try again later......!");
 		});
+	}
+
+	
+	$scope.addCommaInCurrency = function (price) {
+		if ($scope.currency_symbol == '₹') {
+			return (price).toLocaleString('en-IN');
+		} else {
+			return (price).toLocaleString('en-US');
+		}
 	}
 
 	$scope.unlockLiveClassCourse = function(lcc_id,check_free_status,lcco_purchased,zoom_id,zoom_pass, recording_avail,zoom_account_id) {

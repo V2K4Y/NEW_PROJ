@@ -389,7 +389,6 @@ body {
 .course_container {
   font-family: 'Poppins';
   font-style: normal;
-  margin-bottom: 2em;
   padding-bottom: 4.5em;
 }
 .video_course_container {
@@ -506,10 +505,6 @@ body {
   display: none;
 }
 .live_class_course_name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 13em;
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 600;
@@ -539,8 +534,7 @@ body {
   font-style: normal;
   font-weight: 600;
   line-height: normal;
-  padding-top: 12px;
-  padding-bottom: 10px;
+  margin-bottom: 0px;
 }
 .qr_scanner_conatainer {
   display: flex;
@@ -808,6 +802,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 15em;
 }
 .live_class_text_details_modal_duration {
   font-size: 0.8vw !important;
@@ -819,7 +814,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 17em;
+  max-width: 18em;
   font-size: 13px;
   font-family: 'Inter';
   font-style: normal;
@@ -898,12 +893,7 @@ body {
   font-style: normal;
   font-weight: 700;
   font-size: 21px;
-  line-height: 32px;
   color: #282828;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 18em;
   margin-top: 6px;
 }
 .live_class_card_container {
