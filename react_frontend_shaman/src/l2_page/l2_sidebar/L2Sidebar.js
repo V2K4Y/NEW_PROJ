@@ -8,7 +8,7 @@ import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { HiShare } from 'react-icons/hi';
-import { FaPhoneAlt } from 'react-icons/fa';
+import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
@@ -24,6 +24,7 @@ export default class L2Sidebar extends Component {
             sidebar_header_heading: "",
             hide_report_modal_header: false,
             hide_profile_header_info: true,
+            show_sidebar_menu: false,
             // Iframe URLs
             iframe_url_sidebar: null,
             iframe_url_show_result: null,
@@ -371,6 +372,8 @@ export default class L2Sidebar extends Component {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
             } else if (heading_name === "Order History") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+            } else if (heading_name === "Exam Calendar") {
+                url += '/exam_calendar'
             }
             // Update the state "iframe_url_sidebar"
             this.setState({
@@ -422,13 +425,14 @@ export default class L2Sidebar extends Component {
                 // Show loader as the modal is opened and reset the state of "hide_profile_header_info"
                 this.setState({
                     show_loader_sidebar_modal: true,
-                    hide_profile_header_info: true
+                    hide_profile_header_info: true,
+                    show_sidebar_menu: false
                 });
                 // Add the event listener to iframe
                 const ev_sign = randString(); this.ref_sidebar_iframe.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_sidebar_modal, this.ref_sidebar_iframe, ev_sign, (e) => {
                     // Event based actions
-                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests'].includes(e.data.if_action)) {
+                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests', 'page_loaded_exam_calendar'].includes(e.data.if_action)) {
                         this.setState({ show_loader_sidebar_modal: false });
                         if (e.data.if_action === 'page_loaded_my_account') {
                             this.setState({ hide_profile_header_info: false });
@@ -451,7 +455,11 @@ export default class L2Sidebar extends Component {
                         this.updateProfileData();
                     } else if (e.data.if_action === 'profile_error_dialog') {
                         this.alertDialogHandler(true, e.data.if_data);
-                    }
+                    } else if (e.data.if_action === 'open_L2_test_page') {
+                        // Open the L2 page.
+                        this.props.toggleL2Modal(e.data.if_data.l2_id, e.data.if_data.l2_name, true);
+                        this.setState({ show_modal_sidebar: false });
+                    }   
                 });
             }
         });
@@ -531,7 +539,7 @@ export default class L2Sidebar extends Component {
     render() {
         return (
             <div className="row">
-                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12">
+                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12"  isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
                             <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
@@ -553,6 +561,10 @@ export default class L2Sidebar extends Component {
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                         <div className="sidebar_text"> Attempted Tests And Quizzes </div>
+                    </div>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Exam Calendar")}>
+                        <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
+                        <div className="sidebar_text"> Exam Calendar </div>
                     </div>
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Order History")}>
                         <div className="sidebar_icons"><BsCardList></BsCardList></div>

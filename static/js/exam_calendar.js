@@ -13,6 +13,8 @@
     $scope.exam_calendar_data = {};
     $scope.vernacular_static_text_content = null;
     $scope.ajax_loading = true;
+    // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+    $scope.cookie_for_iPhone = getCookieValueByName("pextn");
     $scope.load = function () {
       $scope.getCalendarDetails();
       getVernacularTextContent(getLanguageCode());
@@ -27,6 +29,26 @@
         $scope.card_data = response.data.result.data.month_cal;
         $scope.card_data = response.data.result.data.curr_month_cal;
         $scope.ajax_loading = false;
+        
+        if ($scope.cookie_for_iPhone !== null) {
+          // If opened in iPhone, then send event to React that exam calendar page is loaded.
+          let msg_parent = {
+            'if_action': 'page_loaded_exam_calendar'
+          }
+          parent.postMessage(msg_parent, "*");
+
+          $scope.openL2Page = function (l2_id, l2_name) {
+            // When clicked on exams, then send event to React to open L2 Test Page.
+            let msg_parent = {
+              'if_action': 'open_L2_test_page',
+              'if_data': {
+                'l2_id': l2_id,
+                'l2_name': l2_name
+              }
+            }
+            parent.postMessage(msg_parent, "*");
+          }
+        }
       },
         function (error) {
           console.log("Something went wrong! Please try again later!");
@@ -57,9 +79,9 @@
       // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
       // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
       // be omitted.
-      date = (date.split('.')[0].replace(/\-/g, ' ') + "UTC");
       let options = { month: 'short', day: 'numeric' };
-      return (new Date(date)).toLocaleDateString("en-US", options);
+      // Changing Date object into ISO string first so that it support iOS also alog with web.
+      return new Date(new Date(date).toISOString()).toLocaleDateString("en-US", options);
 
     }
 
