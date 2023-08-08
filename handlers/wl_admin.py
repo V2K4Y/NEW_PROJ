@@ -13402,7 +13402,7 @@ class VideoCoursePackages(BaseHandler):
                         return self.write_api_response("", False, "This video cannot be deleted as it is not owned by you.")
                 # Make sure that no-user has purchased the course.
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
-                course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
+                course_purchased_by_user = await connection.fetchval(q, delete_course_id)
                 if course_purchased_by_user:
                     return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
                 # Get course usage insight
