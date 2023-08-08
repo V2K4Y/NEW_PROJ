@@ -9,7 +9,7 @@
 
 {% block body %}
 
-<div class="calendar_container" ng-controller="TestDetailsCtrl" ng-init="load()">
+<div class="calendar_container" ng-controller="TestDetailsCtrl" ng-init="load()" ng-style="cookie_for_iPhone && {'padding-top': '1.5em'}">
     <div ng-show="ajax_loading" class="loading">
         <img src="{{ static_url('images/gif/loading.gif') }}" class="loading-img" alt="loading_bar" />
     </div>
@@ -54,8 +54,8 @@
                                 </div>
                             </div>
                             <div class="col-xs-2 col-sm-2 card_arrow">
-                                <a ng-href="{{!'/tests/'+calendar_data[0]+'/'+calendar_data[2]}}" target="_self">
-                                    <i class='fas fa-chevron-circle-right' style="color: #B4241F"></i>
+                                <a ng-href="{{!cookie_for_iPhone === null ? ('/tests/' + calendar_data[0] + '/' + calendar_data[2]) : ''}}" target="_self">
+                                    <i class='fas fa-chevron-circle-right' style="color: #B4241F" ng-click="cookie_for_iPhone !== null ? openL2Page(calendar_data[0], calendar_data[2]) : ''"></i>
                                 </a>
                             </div>
                         </div>
