@@ -4323,7 +4323,8 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                 else:
                     # FB credentials for web set from wl_admim
                     FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = $1 AND client_id = $2;"
+                    FB_SECRET = await connection.fetchval(q, 'social_login_fb_secret', self.eg_hosttable_prefix)
 
             # Ensure token authenticity with back-end server
             params = dict()
@@ -4426,8 +4427,9 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                     else:
                         # FB credentials for web set from wl_admim
                         FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-                        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
                         GOOGLE_CLIENT_ID = self.eg_hosttable_meta['social_login_google_cl_id']
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = $1 AND client_id = $2;"
+                        FB_SECRET = await connection.fetchval(q, 'social_login_fb_secret', self.eg_hosttable_prefix)
 
             # Ensure token authenticity with back-end server
             if social_login_type == 'google':
@@ -6076,10 +6078,18 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     data = dict()
     data['txnid'] = txnid
     if self.eg_hosttable_meta['payu_exclusive']:
-        data['key'] = self.eg_hosttable_meta['payu_merchant_key']
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+            db_result_meta_values = await connection.fetch(q, ['payu_merchant_key', 'payu_salt'], self.eg_hosttable_prefix)
+            for row in db_result_meta_values:
+                if row['meta_key'] == 'payu_merchant_key':
+                    data['key'] = row['meta_value']
+                elif row['meta_key'] == 'payu_salt':
+                    payu_salt = row['meta_value']
     else:
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+        payu_salt = os.getenv('PAYU_SALT')
     # When the payment getting failed then this url will help to redirect to the payment page again.
     header_referrer = self.request.headers.get("Referer")
     if header_referrer == 'android_webview':
@@ -6096,7 +6106,7 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     data['phone'] = user['user_phone']
     # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript or other libraries tend to remove the fractional part if amount was integer
     data['amount'] = str(final_amount)
-    hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
+    hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], payu_salt)
     sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
     data['hash'] = sha.hexdigest().lower()
     data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
@@ -6855,8 +6865,14 @@ class AppleInAppPostPayment(BaseHandler):
 class PayUMoneyPostPayment(BaseHandler):
     async def post(self):
         if self.eg_hosttable_meta['payu_exclusive']:
-            key = self.eg_hosttable_meta['payu_merchant_key']
-            salt = self.eg_hosttable_meta['payu_salt']
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                db_result_meta_values = await connection.fetch(q, ['payu_merchant_key', 'payu_salt'], self.eg_hosttable_prefix)
+                for row in db_result_meta_values:
+                    if row['meta_key'] == 'payu_merchant_key':
+                        key = row['meta_value']
+                    elif row['meta_key'] == 'payu_salt':
+                        salt = row['meta_value']
         else:
             # If not exclusive then use the one defined in .env
             key = os.getenv('PAYU_MERCHANT_KEY')
