@@ -9872,6 +9872,45 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, self.current_user)
             return self.write_api_response(1)
 
+        elif action == 'multi_test_creation_from_tibet':
+            mode = self.get_body_argument('mode')
+            test_name_list = self.get_body_arguments('test_name_list')
+            if self.access_level > 8 or self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] or not len(test_name_list) or mode not in ['test_by_question_topic']:
+                return self.write_api_response('', False, 'Invalid Request')
+
+            async def createTests(pool, whitelabel_priviledge_client_id, user_id, form_data_dict, test_name_list, user_cookie, mode):
+                async with aiohttp.ClientSession(cookies={'eg_user': user_cookie}) as session:
+                    for idx_test, test_name in enumerate(test_name_list):
+                        # Update form data as per current loop iteration
+                        if 'create_blueprint' in form_data_dict and idx_test > 0:
+                            form_data_dict.pop('create_blueprint')
+                        form_data_dict['test_name'] = test_name
+                        # Do API call and create test
+                        test_creation_url = '%s/wl_admin/content/add_test' % getenv('HOME_URL')
+                        async with session.post(test_creation_url, data=form_data_dict) as resp:
+                            if resp.status == 200:
+                                ds_userdetails = {
+                                    'generic_mail_subject': '%s (%s) Successfully Created!' % ('Blueprint' if mode == 'create_blueprint' else 'Test', test_name),
+                                    'generic_mail_body': 'The %s Creation Process of %s has successfully completed' % ('Blueprint' if mode == 'create_blueprint' else 'Test', test_name),
+                                    'user_id': user_id
+                                }
+                                await sendMailNotification(pool, whitelabel_priviledge_client_id, 'GENERIC_MAIL', 'USER', ds_userdetails)
+
+            # Prepare data from the request
+            form_data_dict = dict()
+            for key, value in self.request.arguments.items():
+                if key == 'action':
+                    continue
+                if len(value) == 1:
+                    form_data_dict[key] = value[0].decode('utf-8')
+                else:
+                    form_data_dict[key] = [val.decode('utf-8') for val in value]
+
+            # Asynchronous call for test creation by the API
+            asyncio.ensure_future(createTests(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.current_user, form_data_dict, test_name_list, self.get_cookie('eg_user'), mode))
+
+            self.redirect(self.request.headers['Referer'])  # Redirect user to page of origin using Referer header
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

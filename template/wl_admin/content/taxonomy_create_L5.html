@@ -118,6 +118,14 @@
                                     <div class="text-muted small" style="text-align:left">Name of test displayed to user.</div>
                                 </div>
                             </div>
+                            <div class="form-group row" id="enable_multi_test_creation" style="display: none;">
+                                <label class="col-md-3 col-form-label" for="enable_multi_test_creation">Enable Multi Test Creation
+                                    <sup class="optional">optional</sup>
+                                </label>
+                                <div class="col-md-9" style="text-align:left">
+                                    <input type="checkbox" name="enable_multi_test_creation" value="1" onclick="createMultiTestsFromBlueprint(0)">
+                                </div>
+                            </div>
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label">Test Duration <sup class="red">*</sup></label>
                                 <div class="col-md-9">
@@ -205,6 +213,31 @@
                 </div>
             </div>
             <input type="hidden" id="mode" name="mode" value="">
+            <div class="row">
+                <div class="modal fade modal-fullscreen w-100 h-100" id="id_modal_for_all_test_names" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header text-center" style="display: unset;">
+                                <h4 class="modal-title" style="display: inline;">Enter Test Names</h4>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-horizontal">
+                                    <div id='id_test_count_enter_div'></div>
+                                    <div id="id_test_name_rows"></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer justify-content-center">
+                                <button type="button" class="btn btn-primary" name="add_test_name_input_fields" onclick="createMultiTestsFromBlueprint(2)">Next</button>
+                                <button type="button" class="btn btn-primary" name="go_back_to_editing_the_test_count" onclick="createMultiTestsFromBlueprint(4)" style="display: none;">Back</button>
+                                <button type="button" class="btn btn-primary" name="show_final_submit_modal" onclick="submitCheck(true)" style="display: none;">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </form>
     </div>
 </div>
