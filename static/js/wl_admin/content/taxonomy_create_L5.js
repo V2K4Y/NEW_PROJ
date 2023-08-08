@@ -47,11 +47,14 @@ function modeSelector() {
         $('#test').removeClass('active');
         $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Blueprint`);
         let create_blueprint_with_the_test_button_html = `
-            <button class='btn btn-sm btn-primary' type='button' onClick='createTestAndBlueprint()'>
+            <button class='btn btn-sm btn-primary' type='button' onClick='submitCheck(false, true)'>
                 <i class='fa fa-dot-circle-o'></i> Create Test and Blueprint
             </button>`;
         $('#submit_btn').after(create_blueprint_with_the_test_button_html);
         $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint' value='1' hidden>`);
+        if (WHITELABEL_PRIVILEDGE_CLIENT) {
+            $('#enable_multi_test_creation').show();
+        }
     } else if (MODE === "create_blueprint") {
         page_submit_btn_html = 'Create Blue Print';
         LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
@@ -1218,11 +1221,6 @@ function formSubmit() {
     $('#myForm').submit();
 }
 
-function createTestAndBlueprint() {
-    $('input[name="create_blueprint"]').prop('checked', true);
-    submitCheck();
-}
-
 // Below array function just compares that the two array contain the same values or not
 function isArrayEquivalent(a1, a2) {
     return a1.map(function(val) { return a2.includes(val) }).every(Boolean) && 
@@ -1234,7 +1232,7 @@ function getSectName(sec_index) {
     return $(`input[name="sect_name_${sec_index}_${selected_languages[0]}"]`).val();
 }
 
-function submitCheck() {
+function submitCheck(called_from_multi_test_creation_modal=false, create_blueprint_from_test_config=false) {
     if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         $('.topic_tag_marks').attr('required', true);
     }
@@ -1295,7 +1293,93 @@ function submitCheck() {
         }
     }
 
-    $('#submitModal').modal("show");
+    // Check/Uncheck the hidden checkbox based on parameter
+    if (!(called_from_multi_test_creation_modal && $('input[name="create_blueprint"]').prop('checked'))) {
+        $('input[name="create_blueprint"]').prop('checked', create_blueprint_from_test_config);
+    }
+
+    if (!called_from_multi_test_creation_modal) {
+        if ($('#enable_multi_test_creation input[name="enable_multi_test_creation"]').prop('checked')) {
+            createMultiTestsFromBlueprint(1)
+        } else {
+            $('#submitModal').modal();
+        }
+    } else {
+        $('#submitModal').modal();
+    }
+}
+
+
+function createMultiTestsFromBlueprint(stage=1) {
+    function getMaxL5CreationPosibilityByUsingCurrentBlueprint() {
+        let max_set_list = [];
+        for (let sec_index = 0; sec_index <= SEC_COUNT - 1; sec_index++) {
+            $(`input[name="tag_ids_in_section_${sec_index}"]`).each(function () {
+                let que_required = $(`input[name="que_required_${sec_index}_${$(this).val()}"]`).val();
+                let que_total = $(`input[name="que_total_${sec_index}_${$(this).val()}"]`).val();
+                max_set_list.push(parseInt(que_total / que_required));
+            });
+        }
+        return max_set_list.sort(function (a, b) { return a - b })[0];
+    }
+
+    if (stage === 0) {
+        // Stage when user clicks on enable multi test checkbox
+        $('#test_or_blueprint_name_div').toggle(complete = () => {
+            const multi_test_enabled = $("#enable_multi_test_creation input[name='enable_multi_test_creation']").prop("checked");
+            $('#test_or_blueprint_name_div input[name="test_name"]').attr('required', !multi_test_enabled);
+            $('#myForm').attr('action', multi_test_enabled ? '/api/v1/generic_handler?action=multi_test_creation_from_tibet' : '/wl_admin/content/add_test')
+        });
+    }
+    else if (stage === 1) {
+        // Stage when user clicks on "Create Test" or "Create Test & Blueprint" and we ask user for number of tests to be created
+        if (!$('#myForm')[0].checkValidity()) {
+            $("#myForm input[type='submit']").click();
+            return;
+        }
+        let max_tests_possible = getMaxL5CreationPosibilityByUsingCurrentBlueprint();
+        let html = `
+            <div class="form-group row">
+                <label class="col-md-4 text-center">Enter Number Of Tests To Be Created</label>
+                <div class="col-md-8">
+                    <input class="form-control" type="number" name="test_count" max="${max_tests_possible}" min="1" placeholder="A maximum of ${max_tests_possible} tests can be created with the current configuration" required>
+                </div>
+            </div>`;
+        $('#id_test_count_enter_div').html(html);
+        $('#id_modal_for_all_test_names').modal();
+    } else if (stage === 2) {
+        // Stage when user has entered number of tests to create and we ask for the respective test names
+        if (!$('#myForm')[0].checkValidity()) {
+            $("#myForm input[type='submit']").click();
+            return;
+        }
+        let number_of_tests_to_create = $('#myForm input[name="test_count"]').val();
+        let html = '';
+        for (let row_count = 0; row_count < number_of_tests_to_create; row_count++) {
+            html += `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">Test ${row_count + 1} Name</label>
+                    <div class="col-md-9">
+                        <input class="form-control" type="text" name="test_name_list" required>
+                    </div>
+                </div>`;
+        }
+        if ($('input[name="create_blueprint"]').prop('checked')) {
+            html += `<hr/><h5 class="text-center">Blueprint will be created only from Test 1</h5>`;
+        }
+        $('#id_test_name_rows').html(html)
+        $('#myForm button[name="add_test_name_input_fields"], #id_test_count_enter_div').fadeOut();
+        $('#myForm button[name="show_final_submit_modal"], #myForm button[name="go_back_to_editing_the_test_count"], #id_test_name_rows').fadeIn();
+    } else if (stage === 3) {
+        // Stage when user closes the modal
+        $('#id_test_count_enter_div').html('');
+        createMultiTestsFromBlueprint(4);
+    } else if (stage === 4) {
+        // Stage when user goes back from Stage 2 to Stage 1
+        $('#myForm button[name="show_final_submit_modal"], #myForm button[name="go_back_to_editing_the_test_count"], #id_test_name_rows').fadeOut();
+        $('#myForm button[name="add_test_name_input_fields"], #id_test_count_enter_div').fadeIn();
+        $('#id_test_name_rows').html('');
+    }
 }
 
 function generateAlert(status, msg) {
@@ -1365,8 +1449,10 @@ function showTotalQuesModal() {
 
 function openBluePrintListModal() {
     if ($('#test_or_blueprint_name_div input').val() === '') {
-        $('#myForm input[type="submit"]').click();
-        return;
+        if (!$('#enable_multi_test_creation input[name="enable_multi_test_creation"]').prop('checked')) {
+            $('#myForm input[type="submit"]').click();
+            return;
+        }
     }
     $('#blueprint_list_modal').modal('show');
     $('#step_create_test select').prop('disabled', true);
@@ -1778,3 +1864,7 @@ function resetCardOnTaxonomyChange() {
     $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
     $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
 }
+
+$('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {
+    createMultiTestsFromBlueprint(3);
+});
