@@ -2484,6 +2484,9 @@ CREATE TABLE eg_whitelabel_clients (
 '''
 
 '''
+COLUMN DETAILS:
+    • auto_load : Signifies that the key will be loaded in the memory or not.
+
 Optional key added in table:
     • url_disclaimer
         Used to save the URL of disclaimer page.
@@ -2505,6 +2508,7 @@ CREATE TABLE eg_whitelabel_client_meta (
     client_id INTEGER NOT NULL,
     meta_key VARCHAR(25) NOT NULL,
     meta_value TEXT NOT NULL,
+    auto_load BOOLEAN,
     PRIMARY KEY (ID),
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
@@ -5194,43 +5198,44 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
         return
     # meta values
     meta = [
-            ['homepage_title', ''],
-            ['name_brand', brand_name],
-            ['name_registered', 'Testing'],
-            ['contact_no', '1234567890'],
-            ['contact_email', 'test@example.com'],
-            ['logo_header', ''],
-            ['logo_footer', ''],
-            ['logo_favicon', ''],
-            ['url_about_us', ''],
-            ['url_contact_us', ''],
-            ['url_blog', ''],
-            ['url_advertise_with_us', ''],
-            ['android_main_app_url', ''],
-            ['url_facebook', ''],
-            ['url_twitter', ''],
-            ['url_youtube', ''],
-            ['url_linkedin', ''],
-            ['url_instagram', ''],
-            ['payu_merchant_key', ''],
-            ['payu_salt', ''],
-            ['homepage_slider', getHomepageSlider()],
-            ['homepage_banner', getHomepageBanner(brand_name)],
-            ['homepage_masthead', getHomepageMasthead()],
-            ['seo_google_analytics_id', ''],
-            ['social_login_fb_app_id', ''],
-            ['social_login_fb_secret', ''],
-            ['social_login_fb_version', ''],
-            ['social_login_google_cl_id', ''],
+            # [meta_key, meta_value, auto_load]
+            ['homepage_title', '', True],
+            ['name_brand', brand_name, True],
+            ['name_registered', 'Testing', True],
+            ['contact_no', '1234567890', True],
+            ['contact_email', 'test@example.com', True],
+            ['logo_header', '', True],
+            ['logo_footer', '', True],
+            ['logo_favicon', '', True],
+            ['url_about_us', '', True],
+            ['url_contact_us', '', True],
+            ['url_blog', '', True],
+            ['url_advertise_with_us', '', True],
+            ['android_main_app_url', '', True],
+            ['url_facebook', '', True],
+            ['url_twitter', '', True],
+            ['url_youtube', '', True],
+            ['url_linkedin', '', True],
+            ['url_instagram', '', True],
+            ['payu_merchant_key', '', None],
+            ['payu_salt', '', None],
+            ['homepage_slider', getHomepageSlider(), True],
+            ['homepage_banner', getHomepageBanner(brand_name), True],
+            ['homepage_masthead', getHomepageMasthead(), True],
+            ['seo_google_analytics_id', '', True],
+            ['social_login_fb_app_id', '', True],
+            ['social_login_fb_secret', '', None],
+            ['social_login_fb_version', '', True],
+            ['social_login_google_cl_id', '', True],
             ['json_owner_details', escape.json_encode({
                 'name': '',
                 'numbers': ['', ''],
                 'emails': ['', ''],
                 'address': '',
                 'birthday': ''
-            })],
+            }), None],
             # The coupon groups used below are the standard coupon groups created for priviledged client
-            ['coupon_group_prices', escape.json_encode({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
+            ['coupon_group_prices', escape.json_encode({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199}), None]
     ]
     '''
     Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
@@ -5253,7 +5258,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn, affiliate_id, cookie_domain)
             # Update meta with client id
             for x in meta: x.append(eg_hosttable_prefix)
-            q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, client_id) VALUES($1, $2, $3);"
+            q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, auto_load, client_id) VALUES($1, $2, $3, $4);"
             await connection.executemany(q, meta)
             #=================================
             # Create remaining tables

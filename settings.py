@@ -1486,7 +1486,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
-                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND auto_load IS TRUE;
                     '''
                 res = await connection.fetch(q)
                 data = dict()
@@ -1550,10 +1550,9 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
 
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
-                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
-                    AND WC.ID=$1;
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND auto_load IS TRUE AND WC.ID = $1;
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
