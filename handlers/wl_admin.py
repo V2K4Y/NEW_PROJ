@@ -9925,12 +9925,7 @@ class DiscountCoupons(BaseHandler):
             coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
             percent_discount = float(self.get_body_argument('percent_discount'))
             alloted_user_mail = self.get_body_argument('alloted_user_mail', None)
-
-            coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention
-            
-            if len(coupon_code) > 10:
-                return self.write_api_response("", False, "Maximum Coupon Code length should be 10.")
-            
+            coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention  
             coupon_type = 1
             coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
             total_issueable = 4000                      # Can be used this many times
