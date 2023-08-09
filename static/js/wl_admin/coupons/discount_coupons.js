@@ -181,12 +181,16 @@ function deleteCoupon(coupon_code) {
 
 function createCoupon() {
     let form_node = $('form');
+    let max_coupon_length = 10;
+    if (location.host === 'learn.oodlesin.com') {
+        max_coupon_length = 12;
+    }
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
     }
-    if ($('#coupon_code').val().length > 10) {
-        generateAlert(false, "Maximum Coupon Code length should be 10.");
+    if ($('#coupon_code').val().length > max_coupon_length) {
+        generateAlert(false, `Maximum Coupon Code length should be ${max_coupon_length}.`);
         return;
     }
     let formData = new FormData(form_node[0]);
