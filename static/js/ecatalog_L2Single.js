@@ -81,15 +81,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let about_exam_top_positin = $("#about_exam").position().top - window.visualViewport.pageTop;
 		let about_exam_sidebar_height = $("#side_bar_about_exam").outerHeight(true);
 		let element_after_about_exam_section = $scope.exam_faq_data ? $("#exam_faq") : $("#unlockTest");
-		let faq_or_package_section_position = element_after_about_exam_section.position().top - window.visualViewport.pageTop - 75;
-		if((about_exam_top_positin < 70) && (about_exam_sidebar_height < faq_or_package_section_position)) {
-			$("#side_bar_about_exam").css('position','fixed');
-			$('#side_bar_about_exam').css('top','70px');
-			$('.exams_description').css('left','285px');
-		}else {
-			$("#side_bar_about_exam").css('position','relative');
-			$('#side_bar_about_exam').css('top','0px');
-			$('.exams_description').css('left','0px');
+		if (element_after_about_exam_section.length > 0) {
+			let faq_or_package_section_position = element_after_about_exam_section.position().top - window.visualViewport.pageTop - 75;
+			if((about_exam_top_positin < 70) && (about_exam_sidebar_height < faq_or_package_section_position)) {
+				$("#side_bar_about_exam").css('position','fixed');
+				$('#side_bar_about_exam').css('top','70px');
+				$('.exams_description').css('left','285px');
+			}else {
+				$("#side_bar_about_exam").css('position','relative');
+				$('#side_bar_about_exam').css('top','0px');
+				$('.exams_description').css('left','0px');
+			}
 		}
 	});
 	$scope.current_article_id = null;
