@@ -1469,21 +1469,18 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
             7: active
             8: Folder ID (If folders exist) 
         `
-        let [counted_folders, html] = [[], ``];
-        let  folders = {
+        let html = ``;
+        let folders = {
             'course_id': course_id,
             'encoded_course_name': encoded_course_name,
             'folder_details':[]
         };
-        $.each(video_course_details, (video_dataset_index, video_dataset_details) => {
-            if (!(counted_folders.includes(video_dataset_details[8]))) {
-                folders['folder_details'].push({
-                    'folder_id': video_dataset_details[8],
-                    'folder_name': folder_id_to_name_mapping[video_dataset_details[8]],
-                    'video_details': []
-                });
-                counted_folders.push(video_dataset_details[8]);
-            }
+        $.each(folder_id_to_name_mapping, (folder_id, folder_name)=> {
+            folders['folder_details'].push({
+                'folder_id': parseInt(folder_id),
+                'folder_name': folder_name,
+                'video_details': []
+            });
         });
 
         $.each(video_course_details, (video_dataset_index, video_dataset_details) => {
