@@ -913,6 +913,28 @@
 			});
 		}
 
+		$scope.send_phonepe = function() {
+			$("#signupLoadingPayment").show();
+			let payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = 'phonepe';
+			let req = {
+				method: 'POST',
+				url: '/payment',
+				data: payment_details,
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+			}
+			$http(req).then(function(response){
+				if (response.data.status) {
+					$("#signupLoadingPayment").hide();
+					location.href = response.data.result.data.redirect_url;
+				} else {
+					alert("Something went wrong!");
+				}
+			},function() {
+				console.log('Something went wrong! Please try again later!');
+			});
+		}
+
 		$scope.razorpay_st1 = function () {
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');

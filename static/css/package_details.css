@@ -193,6 +193,11 @@ body{
     width: 32px;
     height: 32px;
 }
+.TS_Method_Tabs .phonepe .payMethodTabs {
+    background-position: 0px -145px;
+    width: 39px;
+    height: 39px;
+}
 .PaytmText {
     font-size: 14px;
     margin: 31px 0 31px 0;

@@ -128,6 +128,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
             (r"/payment/gateways/stripe", handlers.api.StripePostPayment),
             (r"/payment/gateways/edwaar", handlers.api.EdwaarPostPayment),
+            (r"/payment/gateways/phonepe", handlers.api.PhonePePostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
             (r"/payment/webhook/5c5294562b90a/([a-z]+)", handlers.api.PaymentWebhook),

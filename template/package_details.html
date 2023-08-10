@@ -457,6 +457,12 @@
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][16]"></span>
 												</a>
 											</li>
+											<li class="phonepe" ng-if="package.ts_package[6].phonepe || payment_gateway_data.phonepe">
+												<a href='#phonepe' aria-expanded="false" ng-click="send_phonepe()">
+													<span class="payMethodTabs"></span>
+													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][17]"></span>
+												</a>
+											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<!-- <li class="Pay_CoD">
 												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobik')">

@@ -1193,6 +1193,9 @@ Currently listed configurations:
             ["phone", <string>, <string>, <string>],
             ["password", <string>, <string>, <string>]
         ]
+    
+    • phonepe_api_url
+        The idea of this key is to store the production api url of the phonepe.
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2805,6 +2808,14 @@ Currently below are the defined feature keys:
 
     • ft_allow_signup_customisation
         Presence of this key represents that signup form customisation is enabled for the client.
+
+    • ft_custom_phonepe_json
+        Presence of this key represents that phonepe is enabled for the clients.
+        {
+            "merchant_id": <string>,
+            "key_index": <int>,
+            "salt_key": <string>
+        }
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

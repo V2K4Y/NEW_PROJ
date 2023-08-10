@@ -4873,7 +4873,8 @@ class PackageDetailsAjax(BaseHandler):
             'pg_no_razorpay': 'razorpay',
             'pg_no_paytm': 'paytm',
             'ft_custom_paypal_json': 'paypal',
-            'ft_stripe_enabled': 'stripe'
+            'ft_stripe_enabled': 'stripe',
+            'ft_custom_phonepe_json': 'phonepe'
         }
         payment_gateway_data = dict()
         async with self.settings['pool'].acquire() as connection:
@@ -5076,13 +5077,14 @@ class PackageDetailsAjax(BaseHandler):
                 'paypal': False,
                 'payu': False,
                 'stripe': False,
-                'apple': True
+                'apple': True,
+                'phonepe': False
             }
         else:
             payment_gateway_status = {'stripe' : False}
             payment_gateway_data = payment_gateway_data if payment_gateway_data else []
             for (key,value) in payment_gateway_metas.items():
-                if value in ['paypal', 'stripe']:
+                if value in ['paypal', 'stripe', 'phonepe']:
                     payment_gateway_status[value] = key in payment_gateway_data
                 else:
                     payment_gateway_status[value] = key not in payment_gateway_data
@@ -5699,7 +5701,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar', 'stripe']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar', 'stripe', 'phonepe']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -5995,6 +5997,8 @@ class PaymentHandler(BaseHandler):
                 gateway_txnid, msg = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'paypl':
                 gateway_txnid, msg = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
+            elif gateway_type == 'phonepe':
+                gateway_txnid, msg = await phonePePrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'edwar':
                 gateway_txnid, msg = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
                 if not gateway_txnid:
@@ -6431,6 +6435,64 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
             return order_response['id'], ''
         else:
                 return None, 'Unable to Order'
+    else:
+        return None, 'Wrong Credentials'
+
+
+async def phonePePrePayment(self, txnid, final_package_name, final_amount, user):
+    async with self.settings['pool'].acquire() as connection:
+        # Get payment gateway info
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+        phonepe_cred = await connection.fetchval(q, 'ft_custom_phonepe_json', self.eg_hosttable_prefix)
+        if phonepe_cred:
+            custom_phonepe_json = escape.json_decode(phonepe_cred)
+            merchant_id, salt_key, key_index = custom_phonepe_json['merchant_id'], custom_phonepe_json['salt_key'], custom_phonepe_json['key_index']
+        else:
+            return None, 'Credentials not found'
+        # Get phonepe url from configurations data
+        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+        phonepe_url = await connection.fetchval(q, 'phonepe_api_url')
+
+    payload = {
+        "merchantId": merchant_id,
+        "merchantTransactionId": txnid,
+        "amount": int(final_amount * 100),
+        "callbackUrl": "%s/payment/webhook/5c5294562b90a/phonepe" % self.eg_hosttable_meta['fqdn'],
+        "deviceContext": {"deviceOS": "ANDROID"},
+        "redirectUrl": "%s/payment/gateways/phonepe?txnid=%s" % (self.eg_hosttable_meta['fqdn'], txnid),
+        "redirectMode": "POST",
+        "paymentInstrument": {
+            "type": "PAY_PAGE",
+            "targetApp": "com.phonepe.app"
+        }
+    }
+    encoded_payload = b64encode(escape.json_encode(payload).encode("utf-8")).decode("utf-8")
+    x_verify_header = sha256(("%s/pg/v1/pay%s" % (encoded_payload, salt_key)).encode("utf-8")).hexdigest() + "###%s" % key_index
+    if self.x_device_auth_mech == 'header_based':
+        respons_ds = {
+            'base64Body': encoded_payload,
+            'checksum': x_verify_header,
+            'txnid': txnid,
+            'api_end_point': '/pg/v1/pay'
+        }
+        self.write_api_response(respons_ds)
+        return txnid, ''
+    
+    headers = {
+        'Content-Type': 'application/json',
+        'X-VERIFY': x_verify_header,
+        'accept': 'application/json'
+    }
+    url = "%s/pg/v1/pay" % phonepe_url
+    async with aiohttp.ClientSession() as session:
+        response = await session.post(url, headers=headers, data=escape.json_encode({"request": encoded_payload}))
+    if response.status == 200:
+        auth_response = await response.json()
+        respons_ds = {
+            'redirect_url': auth_response['data']['instrumentResponse']['redirectInfo']['url'],
+        }
+        self.write_api_response(respons_ds)
+        return auth_response['data']['merchantTransactionId'], ''
     else:
         return None, 'Wrong Credentials'
 
@@ -7097,6 +7159,50 @@ class StripePostPayment(BaseHandler):
             else:
                 return self.write_api_response("", False, "Payment failed")
 
+
+class PhonePePostPayment(BaseHandler):
+    async def post(self):
+        txnid = self.get_argument('txnid', None)
+        if txnid is None:
+            data = escape.json_decode(self.request.body)
+            txnid = data.get('txnid')
+        if not txnid:
+            return self.write_api_response({}, False, "Transaction Id not found!!!")
+        async with self.settings['pool'].acquire() as connection:
+            # Get payment gateway info
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            phonepe_cred = await connection.fetchval(q, 'ft_custom_phonepe_json', self.eg_hosttable_prefix)
+            if phonepe_cred:
+                custom_phonepe_json = escape.json_decode(phonepe_cred)
+                merchant_id, salt_key, key_index = custom_phonepe_json['merchant_id'], custom_phonepe_json['salt_key'], custom_phonepe_json['key_index']
+            else:
+                return self.write_api_response({}, False, "Credentials Not Found!!!")
+            # Get phonepe url from configurations data
+            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+            phonepe_url = await connection.fetchval(q, 'phonepe_api_url')
+
+        url = "%s/pg/v1/status/%s/%s" % (phonepe_url, merchant_id, txnid)
+        x_verify_header = sha256(("/pg/v1/status/%s/%s%s" % (merchant_id, txnid, salt_key)).encode("utf-8")).hexdigest() + "###%s" % key_index
+        headers = {
+            'Content-Type': 'application/json',
+            'accept': 'application/json',
+            'X-VERIFY': x_verify_header,
+            'X-MERCHANT-ID': merchant_id,
+            'accept': 'application/json'
+        }
+        async with aiohttp.ClientSession() as session:
+            response = await session.get(url, headers=headers)
+        if response.status == 200:
+            auth_response = await response.json()
+            if auth_response['data']['responseCode'] == 'SUCCESS':
+                amount = auth_response['data']['amount'] / 100
+                return await awaitPaymentSuccess(**genPaySuccessAttrs(self, txnid, amount, amount_received_in_inr=amount))      
+            else:
+                return self.write_api_response({}, False, "Payment Failed!!!")
+        else:
+            return self.write_api_response({}, False, "Wrong Credentials!!!")
+
+
 class PaypalPostPayment(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
@@ -7351,8 +7457,7 @@ class PaymentWebhook(BaseHandler):
         def generateChecksumHashForMobikwik(data, secret_key):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
-
-        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl']:
+        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl', 'phonepe']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -7471,6 +7576,15 @@ class PaymentWebhook(BaseHandler):
             
             gateway_txnid = raw_data['resource']['id']
             amount = float(raw_data['resource']['purchase_units'][0]['amount']['value'])            
+
+        elif gateway_type == 'phonepe':
+            data = escape.json_decode(self.request.body.decode('UTF-8'))
+            decoded_response = escape.json_decode(b64decode(data['response']).decode('UTF-8'))
+            if decoded_response["code"] == "PAYMENT_SUCCESS":
+                gateway_txnid = decoded_response['data']['merchantTransactionId']
+                amount = int(decoded_response['data']['amount'])/100
+            else:
+                return                
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
@@ -7742,7 +7856,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         # bought_ts_package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         ########################################################################################################
 
-        if gateway_type in ['payu', 'paytm', 'mobik']:
+        if gateway_type in ['payu', 'paytm', 'mobik', 'phonepe']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
