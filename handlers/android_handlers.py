@@ -428,9 +428,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
                 # at the moment how we will bundle it and we just want to enable it with live classes feature
                 q = '''
-                    SELECT VC.ID
-                    FROM eg_video_courses AS VC
-                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    SELECT ID
+                    FROM eg_video_courses
                     WHERE origin_wl_id = $1 AND l2_id = $2 AND active
                     ORDER BY date_created DESC;
                     '''
