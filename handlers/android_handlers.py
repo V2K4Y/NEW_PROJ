@@ -428,9 +428,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
                 # at the moment how we will bundle it and we just want to enable it with live classes feature
                 q = '''
-                    SELECT ID
-                    FROM eg_video_courses
+                    SELECT VC.ID
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     WHERE origin_wl_id = $1 AND l2_id = $2 AND active
+                    GROUP BY VC.ID
                     ORDER BY date_created DESC;
                     '''
                 # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
