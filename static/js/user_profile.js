@@ -924,6 +924,23 @@
                         $scope.getTimer($scope.upcomingTests[i].sch_start, i);
                     }
                 }
+                // Events to be send when opened in iPhone.
+                if ($scope.cookie_for_iPhone !== null) {
+                    // To update that page is loaded.
+                    let msg_parent = {
+                        'if_action': 'page_loaded_scheduled_exams'
+                    }
+                    parent.postMessage(msg_parent, "*");
+
+                    $scope.openiOSTestApp = function (test_details) {
+                        // When clicked on exams, then send event to React to open L2 Test Page.
+                        let msg_parent = {
+                            'if_action': 'test_attempt_link_clicked',
+                            'if_data': test_details
+                        }
+                        parent.postMessage(msg_parent, "*");
+                    }
+                }
             },            
             function(error){
                 console.log("Something went wrong!!!");

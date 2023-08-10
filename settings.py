@@ -834,7 +834,7 @@ async def userTestAccessEligibility(self, test_id):
                 else:
                     msg = '''
                         <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['disallow_test_reattempt_text']"></p>
-                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_report/%s/%s'"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
+                        <button type="button" class="btn center-block nfpBack_btn" onclick="error414Hanlder('/my_report/%s/%s')"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
                         ''' % (self.current_user, previous_report_of_this_test)
                 return (False, error_code, msg)
         ##############################################################################
@@ -969,7 +969,7 @@ async def userTestAccessEligibility(self, test_id):
                                 msg = '''
                                     <p class="nfp_P_Text nfp_desktopText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
                                     <p class="nfp_P_Text nfp_mobileText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
-                                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
+                                    <button type="button" class="btn center-block nfpBack_btn" onclick="error412Hanlder('%s')"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
                                     ''' % self.eg_hosttable_meta['contact_email']
                             return (False, error_code, msg)
 

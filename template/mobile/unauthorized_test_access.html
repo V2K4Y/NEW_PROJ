@@ -57,6 +57,40 @@
         </div>
     </div>
     <script>
+        function getCookie(key) {
+            // Function to retrieve the cookie value.
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+
+        const cookie_for_iPhone = getCookie("pextn");
+
+        function error414Hanlder(url) {
+            // Redirect to the report page when clicked on 'View Analytics'.
+            if (cookie_for_iPhone !== null) {
+                // If opened in iPhone, then we are sending the event of 'test submitted' as it will show the loader until report page is loaded.
+                let msg_parent = {
+                    'if_action': 'test_submitted_proceed_to_report'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
+            // Report Page url.
+            window.location.href = url;
+        }
+
+        function error412Hanlder(mail_id) {
+            // Open the mail if clicked on 'Contact Administrator'.
+            if (cookie_for_iPhone !== null) {
+                let msg_parent = {
+                    'if_action': 'contact_administrator',
+                    'if_data': mail_id
+                }
+                parent.postMessage(msg_parent, "*");
+            } else {
+                window.location.href = `mailto:${mail_id}`;
+            }
+        }
+            
         jQuery(document).ready(function($) {
             if($('#test_confirm_url').length > 0) {
                 let urlParams = new URLSearchParams(window.location.search);
@@ -64,12 +98,7 @@
                 let final_url = `${window.location.pathname}?${urlParams}`;
                 $('#test_confirm_url > a').attr('href', final_url);
             }
-            function getCookie(key) {
-                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-                return keyValue ? keyValue[2].replace(/"/g, '') : null;
-            }
             // When "pextn" cookie is available, customizations according to WebView are done
-            let cookie_for_iPhone = getCookie("pextn");
             if (cookie_for_iPhone !== null) {
                 let msg_parent = {
                     'if_action': 'test_start_link_page_loaded'
