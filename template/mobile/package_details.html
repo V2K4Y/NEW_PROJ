@@ -443,6 +443,12 @@
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][16]"></span>
 												</a>
 											</li>
+											<li class="phonepe" ng-if="package.ts_package[6].phonepe || payment_gateway_data.phonepe">
+												<a href='#phonepe' aria-expanded="false" ng-click="send_phonepe()">
+													<span class="payMethodTabs"></span>
+													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][17]"></span>
+												</a>
+											</li>
 											<!-- We have explicitly defined a width for this purchase type as its exclusive in nature, i.e when its present other payment methods will not be present and vice versa -->
 											<li class="payOnline" ng-if="(!is_v2_url && package.ts_package[6].apple) || (is_v2_url && payment_gateway_data.apple)" style="width: 150px;">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="send_inapp_applepay()">
