@@ -48,6 +48,7 @@ export default class L2Page extends Component {
             elibrary_courses_data: [],
             elibrary_course_api_response: [],
             show_api_call_error_msg: null,
+            classroom_assistance_schedule_test_count: 0,
             // Iframe URLs
             iframe_url_test_tab: null,
             iframe_url_test_app: null,
@@ -535,11 +536,39 @@ export default class L2Page extends Component {
         }
     }
 
-    testAppToggleModal() {
+    async getClassroomAssitanceScheduledTestsCount() {
+        // Function to get the scheduled exams count.
+        let period = new Date().toLocaleTimeString('en-IN', { month: '2-digit', year: 'numeric' });
+        period = (period.split(', ')[0]).replace('/', ':');
+        let opt_req_parameters = {
+            data : JSON.stringify({
+                'period': period
+            }),
+            method: 'POST'
+        }
+        // API call for scheduled exams(Classroom Assistance).
+        let url = '/api/v1/classroomAssistance';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            // Filter the active exams.
+            let active_classroom_assistance_schedule_data = resp.result.data.filter(data => new Date(data.sch_end) >= new Date());
+            // Update the count.
+            this.setState({ classroom_assistance_schedule_test_count: active_classroom_assistance_schedule_data.length });
+        } else {
+            // Show the error message.
+            this.errorStateHandler(resp.msg)
+        }
+    }
+
+    testAppToggleModal(test_url_iphone = null) {
         this.setState({ show_modal_test_app: !this.state.show_modal_test_app }, () => {
             if (this.state.show_modal_test_app) {
                 // Show loader as the modal is opened
                 this.setState({ show_loader_test_app_modal: true });
+                // Set the test url if not null (Classroom Assistance case.)
+                if (test_url_iphone !== null) {
+                    this.setState({ iframe_url_test_app: test_url_iphone })
+                }
                 // Add the event listener to iframe
                 const ev_sign = randString(); this.ref_test_app_iframe.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_test_app_modal, this.ref_test_app_iframe, ev_sign, (e) => {
@@ -556,6 +585,14 @@ export default class L2Page extends Component {
                             hide_test_report_page_header: false
                         });
                     } else if (e.data.if_action === 'test_exit') {
+                        this.testAppToggleModal();
+                    } else if (e.data.if_action === 'contact_administrator') {
+                        // Send message to Swift to open the mail app
+                        let msg_wv = {
+                            'wv_action': 'open_branding_offer_url',
+                            'wv_data': `mailto:${e.data.if_data}`
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                         this.testAppToggleModal();
                     }
                 });
@@ -587,6 +624,11 @@ export default class L2Page extends Component {
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.setState({ show_loader_l2_page_modal: true });
                     this.getAppFeatureStatus(this.state.l2_id, () => {
+                        // Call the Classroom Assistance API if it's enabled.
+                        if (this.state.app_features_data.active_classroom_assistant) {
+                            this.getClassroomAssitanceScheduledTestsCount();
+                        }
+                        // Hide the L2 page loader.
                         this.setState({ show_loader_l2_page_modal: false });
                         if (this.state.app_features_data.tests_available) {
                             // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
@@ -666,7 +708,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} user_level={this.user_data.level} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} user_level={this.user_data.level} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} is_classroom_assistance_active={this.state.app_features_data.active_classroom_assistant} />
                             <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />

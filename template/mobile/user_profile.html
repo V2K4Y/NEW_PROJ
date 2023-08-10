@@ -341,13 +341,13 @@
 					</div>
 					<div id="Upcoming_exam" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
-							<div class="ts_MT_heading">
+							<div class="ts_MT_heading" ng-if="!cookie_for_iPhone">
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['Upcoming_exam'][0]"></h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['Upcoming_exam'][1]"></p>
 							</div>
 
 							<div class="ts_MT_content">
-								<ul class="nav nav-tabs ts_MT_examTabs">
+								<ul class="nav nav-tabs ts_MT_examTabs" ng-if="!cookie_for_iPhone">
 									<li ng-show="upcomingTests.length > 0"><a data-toggle="tab" href="#classAssistant"
 											ng-bind="vernacularStaticTextContent['Upcoming_exam'][2]"></a></li>
 									<!-- <li class="active"><a data-toggle="tab" href="#upcomingExam">Upcoming Exams</a></li> -->
@@ -475,10 +475,10 @@
 													<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 												</div>
 												<div class="tsMt_examRight_p">
-													<a href="{{!location.host+'/testapp/'+subTest.test_id}}"
+													<a ng-href="{{!cookie_for_iPhone === null ? (location.host+'/testapp/'+subTest.test_id) : ''}}"
 														target="_self" class="tsMt_startLink"
 														ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'"
-														ng-bind="vernacularStaticTextContent['classAssistant'][6]"></a>
+														ng-bind="vernacularStaticTextContent['classAssistant'][6]" ng-click="cookie_for_iPhone !== null ? openiOSTestApp(subTest.test_id) : ''"></a>
 												</div>
 											</div>
 										</div>
