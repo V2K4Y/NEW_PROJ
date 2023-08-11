@@ -68,7 +68,7 @@ USER_ROLES = {
                 'Sales_Team_Target': {'get'},
                 'Sales_Team_Performance': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
-                'WL_Client_Analytics_Earnings': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},

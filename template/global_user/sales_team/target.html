@@ -22,7 +22,12 @@
         <div class="card" id="card_team_members" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Sales Team Members</strong>
+                <strong>Sales Team BDA Members</strong>
+                <div class="pull-right">
+                    <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#id_create_new_global_user" type="button">
+                        <i class="fa fa-plus-circle"></i> Add New Global User
+                    </button>
+                </div>
             </div>
             <div class="card-body">
             </div>
@@ -58,6 +63,81 @@
                         </thead>
                         <tbody></tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="modal fade modal-fullscreen w-100 h-100" id="id_create_new_global_user" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header text-center" style="display: unset;">
+                    <h4 class="modal-title" style="display: inline;">New Global User Details</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-horizontal">
+                        <form>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="name">
+                                    <i class="fa fa-user fa-lg"></i>
+                                    <div class="small text-muted">User Name</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <input id="name" class="form-control" type="text" name="name" placeholder="Full Name" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="email">
+                                    <i class="fa fa-envelope fa-lg"></i>
+                                    <div class="small text-muted">User Email</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <input id="email" class="form-control" type="email" name="email" placeholder="Email Address" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="phone">
+                                    <i class="fa fa-phone fa-lg"></i>
+                                    <div class="small text-muted">User Phone Number</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <input id="phone" class="form-control" type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="Enter 10 digit Indian Phone Number" onkeypress="validatePhoneNumber(event)" required>
+                                    <small class="text-muted mr-3">&nbsp;For Example: 6369007007, 7867867860, 8896969696, 9975395452</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 text-center" for="date">
+                                    <i class="fa fa-calendar-o"></i>
+                                    <div class="small text-muted">Joining Date</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <input id="date" class="form-control" type="date" name="date" required>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-0">
+                                <label class="col-md-3 text-center mb-0" for="access_level">
+                                    <i class="fa fa-briefcase"></i>
+                                    <div class="small text-muted">User Role</div>
+                                </label>
+                                <div class="col-md-8">
+                                    <select id="access_level" class="form-control" name="access_level" required>
+                                        <option value="" selected="true" disabled>Select Role</option>
+                                        <option value="7">BDA</option>
+                                        <option value="6">Sales Team Manager / Support Team Member</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input type="submit" name="submit" style="display: none;">
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button onClick="createGlobalUser();" class="btn btn-sm btn-primary" type="button">Create Global User</button>
                 </div>
             </div>
         </div>
