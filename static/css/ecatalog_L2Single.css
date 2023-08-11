@@ -253,18 +253,18 @@ body {
   border-radius: 5px;
 }
 .free_btn {
-  font-weight: 700;
-  font-size: 15.3157px;
+  font-weight: 600;
+  font-size: 10px;
   line-height: 23px;
-  background: #D6FDEA;
-  border: 1.27631px solid #07C269;
-  border-radius: 5px;
+  background: #327c5a;
+  border: none;
   margin-right: 8px;
-  padding: 0 6px !important;
-  color: #07C269;
-  font-family: 'Poppins';
+  padding: 0px 9px 0px 5px!important;
+  color: #fff;
+  font-family: 'Inter';
   font-style: normal;
-  font-weight: 700;
+  clip-path: polygon(100% 0,88% 50%,100% 100%,0% 100%,0% 0%);
+  letter-spacing: 0.5px;
 }
 .live_class_text_subject_name {
   font-family: 'Inter';
@@ -969,16 +969,16 @@ body {
   align-items: center;
 }
 .free_btn_modal {
-  background: #D6FDEA;
-  border: 1.27631px solid #07C269;
-  border-radius: 3.99997px;
-  font-weight: 700;
-  font-size: 11.9999px;
+  background: #327c5a;
+  font-weight: 500;
+  font-size: 10px;
   line-height: 18px;
-  color: #07C269;
-  padding: 2.4px 5px;
+  color: #fff;
+  padding: 3px 9px 3px 5px;
   display: flex;
   align-items: center;
+  clip-path: polygon(100% 0,88% 50%,100% 100%,0% 100%,0% 0%);
+  letter-spacing: 0.5px;
 }
 .live_class_modal_line_line {
   margin: 2% -15px 3% -15px !important;
