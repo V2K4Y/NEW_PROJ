@@ -9189,24 +9189,44 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_client_meta':
-            response_ds = {
+            response_ds = []
+            cookies_data = {
                 'custom_header_color_code': None,
-                'custom_footer_color_code': None,
                 'homepage_masthead': None,
                 'android_main_app_url' : None,
                 'url_advertise_with_us' : None,
             }
-
+            local_storage_data = {
+                'logo_footer': None,
+                'url_about_us': None,
+                'url_contact_us': None,
+                'url_blog': None,
+                'url_facebook' : None,
+                'url_twitter' : None,
+                'url_youtube' : None,
+                'url_linkedin' : None,
+                'url_instagram' : None,
+                'custom_footer_color_code': None,
+                'url_refund_policy': None,
+                'header_logo_redirect_url': None,
+                'url_sitemap': None,
+                'url_privacy_policy': None,
+                'url_terms_and_conditions': None,
+                'url_disclaimer': None,
+            }
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
                     WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, [*cookies_data.keys(), *local_storage_data.keys()])
                 for row in db_result_rows_client_features:
-                    response_ds[row['meta_key']] = row['meta_value']
-
+                    if row['meta_key'] in cookies_data:
+                        cookies_data[row['meta_key']] = row['meta_value']
+                    else:
+                        local_storage_data[row['meta_key']] = row['meta_value']
+                response_ds = {"local_storage_data":local_storage_data, "cookies_data":cookies_data}
             return self.write_api_response(response_ds)
 
         elif action == 'get_support_team_working_hours':

@@ -98,6 +98,8 @@ function sendCompanyDetails() {
         cache: false,
         success: function () {
             generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
+            let domain = (new URL(location.href));
+            document.cookie = `client_meta=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=${domain.hostname}`;
         },
         error: function (xhr, status, err) {
             if(xhr.status === 413){
@@ -177,6 +179,8 @@ function sendUrlDetails() {
         cache: false,
         success: function () {
             generateAlert(true, "Succesfully Updated");
+            let domain = (new URL(location.href));
+            document.cookie = `client_meta=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;domain=${domain.hostname}`;
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
