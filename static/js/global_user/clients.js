@@ -2013,7 +2013,7 @@ function isDomainNameValid(domain_name) {
     This regex restricts http/https followed by www. and special characters except dot character.Only in between of domain name dot is allowed.
     Reference link for regex upto www\. part -> "https://stackoverflow.com/questions/18568244/url-validation-regex-url-just-valid-with-http" and rest part of regex is restricting special charcters. 
     */
-    let regex  = /(?:http(s)?\:\/\/|www\.|\.$|^\.|\.\.|[!@#$%^&*()_+|~=`{}\[\]:";'<>?,\/,\\])/i;
+    let regex  = /(?:http(s)?\:\/\/|\.$|^\.|\.\.|[!@#$%^&*()_+|~=`{}\[\]:";'<>?,\/,\\])/i;
     let domain_name_validity = !regex.test(domain_name) && dot_present;
     return domain_name_validity;
 }

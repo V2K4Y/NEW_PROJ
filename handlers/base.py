@@ -229,11 +229,13 @@ class BaseHandler(RequestHandler):
         # STEP 1: Host authentication
         hostname = self.request.headers.get('Host', '')
         # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block
-        # Hence as of now, handling it here
-        hostname = hostname.replace('www.', '')
+        # Hence as of now, handling it here for both type of client who onboarded with/without www
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
-            raise HTTPError(403, "Host not authenticated")
+            hostname_without_www = hostname.replace('www.', '')
+            self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname_without_www, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
+            if self.eg_hosttable_prefix is None:
+                raise HTTPError(403, "Host not authenticated")
 
         if self.isMobile() == 'ios':
             # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app
