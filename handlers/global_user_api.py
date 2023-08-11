@@ -1,6 +1,4 @@
-from .global_user_base import GlobalUser_BaseHandler
-from .global_user_base import userAccessRoleManager
-from tornado.web import escape, HTTPError
+from .global_user_base import GlobalUser_BaseHandler, userAccessRoleManager
 from tornado.web import escape
 
 from datetime import datetime, timedelta, timezone
@@ -8,8 +6,10 @@ import calendar, math, os
 from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
+from uuid import uuid4
+from dateutil import tz
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -1577,6 +1577,71 @@ class Sales_Team_Target(GlobalUser_BaseHandler):
                     await connection.executemany(q, db_data_ds)
             self.write_api_response(True)
 
+        elif action == 'create_new_global_user':
+            '''
+            Used to Add Global Users if doesn't already exists 
+            '''
+
+            # Fetch details
+            name = self.get_body_argument('name')
+            email = self.get_body_argument('email')
+            phone = self.get_body_argument('phone')
+            date = self.get_body_argument('date')
+            access_level = self.get_body_argument('access_level')
+
+            # Generate password for the new user
+            password = uuid4().hex[:6]
+
+            async with self.settings['pool'].acquire() as connection:
+                # Do nothing if email or phone number already exists
+                q = '''
+                    SELECT ID
+                    FROM eg_global_users 
+                    WHERE user_email = $1 OR user_phone = $2;
+                    '''
+                db_result_user_id = await connection.fetchval(q, email, phone)
+
+                if db_result_user_id:
+                    return self.write_api_response('', False, "This Email or Phone Number Already Belongs to a Global User")
+
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_whitelabel_client_meta 
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                logo_header = await connection.fetchval(q, 1, 'logo_header')
+
+                # Write to DB if the user doesn't exist
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_global_users(user_name, user_pass, user_email, user_phone, access_level, origin_wl_id, date_created)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7);
+                        '''
+                    await connection.execute(q, name, self.hash_password(password), email, phone, access_level, 1, datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=tz.gettz('Asia/Kolkata')).astimezone(tz.gettz('UTC')))
+
+            # Send password via mail
+            designation_for_access_level = {
+                '6': 'Sales Team Manager / Support Team Member',
+                '7': 'BDA'
+            }
+
+            email_body = '''
+                Dear %s,<br/><br/>
+                You have been made a Global User with Designation %s.<br/><br/>
+                Please use the password: %s with your mail (%s) to login.<br/><br/>
+                Sincerely,<br/>
+                The EduGorilla Team
+            ''' % (name, designation_for_access_level[access_level], password, email)
+
+            email_ds = {
+                'generic_mail_subject': 'Global User Password',
+                'generic_mail_body': email_body,
+                'user_email': email,
+                'user_name': name,
+                'company_logo_header_url' : 'https://testseries.edugorilla.com%s' % logo_header
+            }
+            await sendMailNotification(self.settings['pool'], 1, "GENERIC_MAIL", "USER", email_ds)
+            return self.write_api_response(1)
 
 class Sales_Team_Performance(GlobalUser_BaseHandler):
     @userAccessRoleManager

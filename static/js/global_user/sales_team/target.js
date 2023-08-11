@@ -12,6 +12,7 @@ window.onload = init;
 
 function init() {
     generateSalesTeamTable();
+    $('#date').prop('max', `${new Date().toISOString().split('T')[0]}`);
 }
 
 
@@ -222,6 +223,36 @@ function backToSalesTeamPage() {
     });
 }
 
+function createGlobalUser() {
+    let form_node = $('#id_create_new_global_user form');
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    $(`form button`).prop('disabled', true);
+    let url = `/api/v1/global_user/sales_team/target?action=create_new_global_user`;
+    let data = $(`form`).serialize();
+    $.post(url, data).done(function (response) {
+        if (response.status) {
+            alert('Global User Created. Login Credentials Sent via Mail');
+            location.reload();
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function (error) {
+        alert('Something went wrong! Please try again later.');
+    }).always(function () {
+        $(`form button`).prop('disabled', false);
+    });
+}
+
+function validatePhoneNumber(e) {
+    if (!(48 <= e.keyCode && e.keyCode <= 57) || $('#phone').val().length > 9) {
+        e.preventDefault();
+        return;
+    }
+}
 
 // ####################################### UTILS ###########################################
 
@@ -291,4 +322,7 @@ function getTimeDifferenceFromCurrentTime(date) {
     }
 }
 
+$('#id_create_new_global_user').on('hidden.bs.modal', function () {
+    $('#id_create_new_global_user form')[0].reset();
+});
 // #########################################################################################

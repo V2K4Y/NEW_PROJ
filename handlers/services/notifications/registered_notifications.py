@@ -472,14 +472,18 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
         if not ds_userdetails:
             # In testing cases, ds_userdetails is: ""
             ds_userdetails = {'user_id': None, 'generic_mail_subject': None, 'generic_mail_body': None}
-        self.user_id = ds_userdetails['user_id']
+        self.user_id = ds_userdetails.get('user_id')
         self.generic_mail_subject = ds_userdetails['generic_mail_subject']
         self.generic_mail_body = ds_userdetails['generic_mail_body']
+        self.ds_userdetails = ds_userdetails
         ##################################################################
 
     async def updateShortcodes(self):
         shortcode_event = {'generic_mail_subject': self.generic_mail_subject, 'generic_mail_body': self.generic_mail_body}
-        shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        if self.ds_userdetails['user_email']:   # If target_email is given then send the mail notification directly without going via user_id
+            shortcode_audience = self.ds_userdetails
+        else:
+            shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
