@@ -162,12 +162,14 @@ class GlobalUser_BaseHandler(RequestHandler):
         '''
         hostname = self.request.headers.get('Host', '')
         # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block
-        # Hence as of now, handling it here
-        hostname = hostname.replace('www.', '')
+        # Hence as of now, handling it here for both type of client who onboarded with/without www
         eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-            # Only allowed on priviledged Host
-            raise HTTPError(403, "Only allowed on priviledged Host")
+            hostname_without_www = hostname.replace('www.', '')
+            eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname_without_www, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
+            if eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                raise HTTPError(403, "Host not authenticated")
+
 
         auth_data = self.auth_data_get()
         if auth_data:

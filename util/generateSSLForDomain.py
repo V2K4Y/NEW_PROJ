@@ -31,6 +31,19 @@ def main(domain_name):
     with open(default_template_path, "r", encoding="utf-8") as f:
         file_data = f.read()
     file_data = file_data.replace("exampledomain.com", domain_name)
+
+    server_block_for_www_domain = '''\nserver {
+        listen 80;
+        listen 443;
+        server_name www.exampledomain.com;
+
+        ssl_certificate /home/ubuntu/certbot/config/live/exampledomain.com/fullchain.pem;
+        ssl_certificate_key /home/ubuntu/certbot/config/live/exampledomain.com/privkey.pem;
+
+        return 301 $scheme://exampledomain.com$request_uri;\n}\n''' if domain_name[0:4] != 'www.' else ''
+    server_block_for_www_domain = server_block_for_www_domain.replace("exampledomain.com", domain_name)
+    file_data = file_data.replace('server_block_for_www_domain', server_block_for_www_domain)
+
     nginx_config_file_name = "%s.conf" % domain_name
     with open(nginx_config_file_name, "w", encoding="utf-8") as f:
         f.write(file_data)
