@@ -245,7 +245,7 @@
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
                 <div class="tsN_head-one" id="Tst_Fixed_navbar">
-                    <a class="tsN_headLogo" href="{{ r_data.get('header_logo_redirect_url', '/') }}" target="_self">
+                    <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
                         <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">
@@ -545,44 +545,36 @@
                     </ul>
                 </div>
                 {% else %}
-                {% if r_data.get('url_about_us') %}
-                <div class="eg_footer_meu_wrap">          
+                <div class="eg_footer_meu_wrap" style="display: none;" id="eg_about_us">
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" id="footer_article_heading_about" key="about"></b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_about_us'] }}" target="_blank" class="lang" id="footer_item_about_us" key="aboutus"></a></li>
+                        <li><a itemprop="url" href="" target="_blank" class="lang" id="footer_item_about_us" key="aboutus"></a></li>
                     </ul> 
                 </div>
-                {% end %}
                 <div class="eg_footer_meu_wrap" id="help_section_footer">
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b></span><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        {% if r_data.get('url_contact_us') %}
-                            <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}" target="_blank" class="lang" key="contactus"></a></li>
-                        {% end %}
+                        <li><a itemprop="url" href="" target="_blank" class="lang" key="contactus" style="display: none;" id="eg_contact_us_url"></a></li>
                         <li id="exam_calendar_footer_link"><a itemprop="url" href="/exam_calendar" target="_blank" class="lang" key="exam_calendar"></a></li>
                     </ul> 
                 </div>
-                {% if r_data.get('url_blog') %}
-                <div class="eg_footer_meu_wrap">          
+                <div class="eg_footer_meu_wrap" style="display: none;" id="eg_url_blog">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_student"><b class="lang" key="student"></b></span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_blog'] }}" target="_blank"><span id="footer_article_heading_blog" class="lang" key="blog">Blog</span></a></li>
+                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_blog_href"><span id="footer_article_heading_blog" class="lang" key="blog">Blog</span></a></li>
                     </ul> 
                 </div>
-                {% end %}
-                {% if r_data.get('url_advertise_with_us') %}
-                <div class="eg_footer_meu_wrap">          
+                <div class="eg_footer_meu_wrap"  style="display: none;" id="eg_url_advertise_with_us">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business"><b class="lang" key="business">BUSINESS</b></span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" target="_blank"><span id="footer_article_heading_advertise">Advertise with us</span></a></li>
+                        <li><a itemprop="url" href="" target="_blank" id="footer_article_heading_advertise_herf"><span id="footer_article_heading_advertise">Advertise with us</span></a></li>
                     </ul>
                 </div>
-                {% end %}
                 {% end %}
                 <div class="eg_address_wrap">
                     <p class="eg_footer_logo" style="display: flex; justify-content: center">
                         <a target="_self" itemprop="url" href="/" rel="home">
-                            <img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                            <img data-src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
                         </a>
                             {% if r_data.get('whitelabel_priviledge_client') %}
                             <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
@@ -627,28 +619,12 @@
                     <div class="info" id="footer_follow_us_section">
                         <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
                         <ul class="eg-footer-social">
-                            {% if r_data['url_facebook'] %}
-                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
-                            {% end %}
-                            {% if r_data['url_twitter'] %}
-                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                            {% end %}
-                            {% if r_data['url_youtube'] %}
-                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                            {% end %}
-                            {% if r_data['url_linkedin'] %}
-                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                            {% end %}
-                            {% if r_data['url_instagram'] %}
-                            <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                            {% end %}
-                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img
-                                        src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
+                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
+                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                         </ul>
                     </div>
                 </div>
@@ -677,21 +653,11 @@
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
                     <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap">Sitemap</a></li>
                     {% else %}
-                    {% if r_data.get('url_disclaimer')%}
-                    <li><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
-                    {% end %}
-                    {% if r_data.get('url_terms_and_conditions')%}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
-                    {% end %}
-                    {% if r_data.get('url_privacy_policy')%}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
-                    {% end %}
-                    {% if r_data.get('url_refund_policy')%}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_refund_policy'] }}">Refund Policy</a></li>
-                    {% end %}
-                    {% if r_data.get('url_sitemap')%}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
-                    {% end %}
+                    <li id="eg_url_disclaimer" style="display: none;"><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="">Disclaimer</a></li>
+                    <li id="eg_url_terms_and_conditions" style="display: none;"><a target="_blank" itemprop="url" href="">Terms and Conditions</a></li>
+                    <li id="eg_url_privacy_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Privacy Policy</a></li>
+                    <li id="eg_url_refund_policy" style="display: none;"><a target="_blank" itemprop="url" href="">Refund Policy</a></li>
+                    <li id="eg_url_sitemap" style="display: none;"><a target="_blank" itemprop="url" href="">Sitemap</a></li>
                     {% end %}
                 </ul>
                 <div class="eg_copyright_text">
@@ -882,6 +848,15 @@
             return null;
         }
 
+        // Get Local Storage
+        function getLocalStorageByName(local_storage_name) {
+            local_storage_data = localStorage.getItem(local_storage_name);
+            if (local_storage_data) {
+                return local_storage_data
+            }
+            return null;
+        }
+
         function deleteCookie(name) {
             if (getCookieValueByName(name)) {
                 document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
@@ -952,16 +927,21 @@
 
         function getClientMetaCookie() {
             let client_meta_cookie_value = getCookieValueByName('client_meta');
+            let client_local_storage_value = getLocalStorageByName('client_meta_data');
             if(client_meta_cookie_value != null) {
                 let client_meta_data = JSON.parse(client_meta_cookie_value);
+                let local_storage_data = JSON.parse(client_local_storage_value);
                 updateClientMetaVisibilility(client_meta_data);
+                updateClientExtraMetaData(local_storage_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_client_meta";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
-                        setCookie('client_meta', JSON.stringify(api_response_data), 600);
-                        updateClientMetaVisibilility(api_response_data);
+                        setCookie('client_meta', JSON.stringify(api_response_data.cookies_data), 600);
+                        localStorage.setItem('client_meta_data', JSON.stringify(api_response_data.local_storage_data));
+                        updateClientMetaVisibilility(api_response_data.cookies_data);
+                        updateClientExtraMetaData(api_response_data.local_storage_data);
                     } else {
                         console.log(resp.msg);
                     }
@@ -986,11 +966,78 @@
                     homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
                     $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
                 }
-                if (!WHITELABEL_PRIVILEDGE_CLIENT && api_response_data['custom_footer_color_code']) {
-                    $(".school_footer").css('background-color', `${api_response_data['custom_footer_color_code']}`);
-                    if (api_response_data['custom_footer_color_code'].toLowerCase() === '#ffffff') {
+                if (api_response_data['url_advertise_with_us']) {
+                    $('#footer_article_heading_advertise_herf').attr('href', api_response_data['url_advertise_with_us']);
+                    $('#eg_url_advertise_with_us').show();
+                }
+            }
+        }
+
+        function updateClientExtraMetaData(local_storage_data){
+            if (local_storage_data != null) {
+                if (local_storage_data['logo_footer']) {
+                    $("#eg_footer_logo_img").attr("data-src", local_storage_data['logo_footer']);
+                }
+                if (local_storage_data['url_about_us']) {
+                    $('#footer_item_about_us').attr('href', local_storage_data['url_about_us']);
+                    $('#eg_about_us').show();
+                }
+                if (local_storage_data['url_contact_us']) {
+                    $('#eg_contact_us_url').attr('href', local_storage_data['url_contact_us']);
+                    $('#eg_contact_us_url').show();
+                }
+                if (local_storage_data['url_blog']) {
+                    $('#footer_article_heading_blog_href').attr('href', local_storage_data['url_blog']);
+                    $('#eg_url_blog').show();
+                }
+                if (local_storage_data['url_facebook']) {
+                    $('#eg_url_facebook a').attr('href', local_storage_data['url_facebook']);
+                    $('#eg_url_facebook').show();
+                }
+                if (local_storage_data['url_twitter']) {
+                    $('#eg_url_twitter a').attr('href', local_storage_data['url_twitter']);
+                    $('#eg_url_twitter').show();
+                }
+                if (local_storage_data['url_youtube']) {
+                    $('#eg_url_youtube a').attr('href', local_storage_data['url_youtube']);
+                    $('#eg_url_youtube').show();
+                }
+                if (local_storage_data['url_linkedin']) {
+                    $('#eg_url_linkedin a').attr('href', local_storage_data['url_linkedin']);
+                    $('#eg_url_linkedin').show();
+                }
+                if (local_storage_data['url_instagram']) {
+                    $('#eg_url_instagram a').attr('href', local_storage_data['url_instagram']);
+                    $('#eg_url_instagram').show();
+                }
+                if (!WHITELABEL_PRIVILEDGE_CLIENT && local_storage_data['custom_footer_color_code']) {
+                    $(".school_footer").css('background-color', `${local_storage_data['custom_footer_color_code']}`);
+                    if (local_storage_data['custom_footer_color_code'].toLowerCase() === '#ffffff') {
                         $(".info b, .footer_heading").css({"color": "#282828"});
                     }
+                }
+                if (local_storage_data['url_refund_policy']) {
+                    $('#eg_url_refund_policy a').attr('href', local_storage_data['url_refund_policy']);
+                    $('#eg_url_refund_policy').show();
+                }
+                if (local_storage_data['url_sitemap']) {
+                    $('#eg_url_sitemap a').attr('href', local_storage_data['url_sitemap']);
+                    $('#eg_url_sitemap').show();
+                }
+                if (local_storage_data['url_privacy_policy']) {
+                    $('#eg_url_privacy_policy a').attr('href', local_storage_data['url_privacy_policy']);
+                    $('#eg_url_privacy_policy').show();
+                }
+                if (local_storage_data['url_terms_and_conditions']) {
+                    $('#eg_url_terms_and_conditions a').attr('href', local_storage_data['url_terms_and_conditions']);
+                    $('#eg_url_terms_and_conditions').show();
+                }
+                if (local_storage_data['url_disclaimer']) {
+                    $('#eg_url_disclaimer a').attr('href', local_storage_data['url_disclaimer']);
+                    $('#eg_url_disclaimer').show();
+                }
+                if (local_storage_data['header_logo_redirect_url']) {
+                    $('#eg_header_logo_redirect_url').attr('href', local_storage_data['header_logo_redirect_url']);
                 }
             }
         }
