@@ -3126,7 +3126,8 @@ class PasswordUpdate(BaseHandler):
 class FirebaseAppTopic(BaseHandler):
     async def get(self):
         response_ds = []
-        if self.x_device_auth_mech == 'header_based':
+        action = self.get_argument('action', None)
+        if self.x_device_auth_mech == 'header_based' and action == None:
             # Get required arguements if devices is android
             L2_id = self.get_argument('L2_id', None)
             L3_id = self.get_argument('L3_id', None)
@@ -3135,6 +3136,25 @@ class FirebaseAppTopic(BaseHandler):
             else:
                 response_ds.append('eg_1_L2_%s' % L2_id)
             return self.write_api_response(response_ds)
+
+        if self.x_device_auth_mech == 'header_based' and action == 'get_user_purchase_status':
+            if not self.current_user:
+                return self.write_api_response(False)
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) FROM eg_%s_payment_transactions AS EPT
+                    LEFT JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
+                    LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
+                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
+                    LEFT JOIN eg_video_courses AS VC ON VC.ID = EPT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
+                    WHERE EPT.user_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                user_purchase_count = await connection.fetchval(q, self.current_user)
+            return self.write_api_response(True if user_purchase_count else False)
+        
         return self.write_api_response('', False, 'wrong device')
 
 
