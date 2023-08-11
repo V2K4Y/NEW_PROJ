@@ -8268,7 +8268,7 @@ class ajaxPackages(BaseHandler):
                     ]
                 ] for _ in res]
             response_ds['total_no_of_packages'] = res[0]['pack_count'] if res else 0
-            response_ds['enabled_pack_type'] = [_['pack_type'] for _ in db_pack_type if _['pack_type'] in ['PT_1', 'PT_2', 'PT_4', 'PT_11']]
+            response_ds['enabled_pack_type'] = [_['pack_type'] for _ in db_pack_type if _['pack_type'] in ['PT_1', 'PT_2', 'PT_4']]
             self.write_api_response(response_ds)
         else:
             raise HTTPError(404)
@@ -8318,23 +8318,27 @@ class ajaxPackages(BaseHandler):
             pack_curr_price = float(self.get_body_argument('pack_current_price'))
             validity = int(self.get_body_argument('pack_validity'))
             pack_type = self.get_body_argument('pack_type')
-            optional_args = []
-            if pack_type == 'L0':
-                optional_q = "AND EEP.pack_type IN ('PT_1', 'PT_2')"
-            elif pack_type == 'all':
-                optional_q = ''
-            else:
-                optional_q = 'AND EEP.pack_type = $4'
-                optional_args.append(pack_type)
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MAX(price)
+                    FROM eg_exam_packages AS EEP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWL ON EEPWL.ID = EEP.ID
+                    WHERE pack_type = $1 AND validity = $2;
+                    ''' % self.eg_hosttable_prefix
+                minimum_price = await connection.fetchval(q, pack_type, validity)
+                if pack_curr_price < minimum_price:
+                    return self.write_api_response("", False, "Price can not be less than %s" % int(minimum_price))
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_%s_exam_package_wl_client AS EEPWL
                         SET pack_orig_price = $1, pack_curr_price = $2
-                        FROM eg_exam_packages AS EEP
-                        WHERE EEPWL.ID = EEP.ID AND EEP.validity = $3 %s;
-                        ''' % (self.eg_hosttable_prefix, optional_q)
-                    await connection.execute(q, pack_orig_price, pack_curr_price, validity, *optional_args)
+                        WHERE EEPWL.ID IN (
+                            SELECT EEP.ID
+                            FROM eg_exam_packages AS EEP
+                            WHERE EEP.validity = $3 AND EEP.pack_type = $4
+                        );
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, pack_orig_price, pack_curr_price, validity, pack_type)
             self.write_api_response(1)
 
 class CouponsStatus(BaseHandler):
