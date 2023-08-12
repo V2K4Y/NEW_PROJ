@@ -147,6 +147,12 @@ function prepareHTMLForPdf() {
             all_math_tags[math_index].parentNode.removeChild(all_math_tags[math_index]);
         }
     }
+    // Remove tag which inside list
+    removeTagsByNames();
+    // Replace list[0] to list[1] pattern 
+    replaceString();
+    // Fix the image src when start img src with static than we add domain name on starting
+    fixImgSrc();
 }
 
 function applyStyleToAllTablesBasedOnWidths(table_max_width) {
@@ -166,6 +172,46 @@ function applyStyleToTablesBasedOnWidths(class_name, table_max_width){
                     tables[index].setAttribute('style', 'word-break: break-all !important;');
                 }
             }
+        }
+    }
+}
+
+// Remove a specific tag by its ID
+function removeTagByName(tag_name) {
+    var elements = document.getElementsByTagName(tag_name);
+    var tag_array = Array.from(elements);
+    tag_array.forEach(function (element) {
+        var parentElement = element.parentNode;
+        parentElement.innerHTML = element.innerHTML;
+    });
+}
+
+function removeTagsByNames() {
+    var tag_name_list = ['eg'];
+    for (var i = 0; i < tag_name_list.length; i++) {
+        removeTagByName(tag_name_list[i]);
+    }
+}
+
+// Replace some pattern string using js
+function replaceString() {
+    var replace_html_tags = [['<br></p>', '</p>'], ['<br/></p>', '</p>'], ['<math ', '<b> </b><math '], ['</p><br/>', '</p>'], ['<br></span>', '</span>'], ['<br/></span>', '</span>']]
+    var all_html_data = document.documentElement.innerHTML;
+    replace_html_tags.forEach(function (replace_html_tag) {
+        var regex = new RegExp(replace_html_tag[0], 'g');
+        all_html_data = all_html_data.replace(regex, replace_html_tag[1]);
+    });
+    document.documentElement.innerHTML = all_html_data;
+}
+
+// This Function is used to add domain name in html image src if not available
+function fixImgSrc(){
+    var imgElements = document.getElementsByTagName('img');
+    for (var i = 0; i < imgElements.length; i++) {
+        var img = imgElements[i];
+        var src = img.getAttribute('src');
+        if (src && src.startsWith('static')) {
+            img.setAttribute('src', 'https://testseries.edugorilla.com/' + src);
         }
     }
 }
