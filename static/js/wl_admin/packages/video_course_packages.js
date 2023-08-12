@@ -1437,6 +1437,9 @@ function showVideosInFolder(folder_id) {
             <div id="add_video_in_existing_course_videos_modal">
             </div>
             <div class="text-center">
+                <button class="btn btn-sm btn-primary mr-2 go_back_button_in_folder" type="button" onclick="showVideosInSelectedCourse(this, ${FOLDERS['course_id']}, 1, '${FOLDERS['encoded_course_name']}')" style="">
+                    <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Back</span>
+                </button>
                 <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
                     <i class="fa fa-plus-circle"></i>&nbsp; Add Video
                 </button>
