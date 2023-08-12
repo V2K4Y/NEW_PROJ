@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import { slide as Menu } from 'react-burger-menu';
 import './L2Sidebar.css';
 import { GiHamburgerMenu } from 'react-icons/gi';
-import { BsFillPersonFill, BsCardList, BsBroadcast } from 'react-icons/bs';
+import { BsFillPersonFill, BsGiftFill, BsBroadcast } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
@@ -370,7 +370,7 @@ export default class L2Sidebar extends Component {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
             } else if (heading_name === "Attempted Tests And Quizzes") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
-            } else if (heading_name === "Order History") {
+            } else if (heading_name === "My Packages") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
             } else if (heading_name === "Exam Calendar") {
                 url += '/exam_calendar'
@@ -566,9 +566,9 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
                         <div className="sidebar_text"> Exam Calendar </div>
                     </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Order History")}>
-                        <div className="sidebar_icons"><BsCardList></BsCardList></div>
-                        <div className="sidebar_text"> Order History </div>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
+                        <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
+                        <div className="sidebar_text"> My Packages </div>
                     </div>
                     {/* This option will show only if app has been updated to the new build */}
                     {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
