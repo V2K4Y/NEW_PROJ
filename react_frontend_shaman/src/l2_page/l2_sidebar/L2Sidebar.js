@@ -157,7 +157,7 @@ export default class L2Sidebar extends Component {
         if (isWorkingHours(resp.result.data.time_open, resp.result.data.time_close)) {
             let msg_wv = {
                 'wv_action': 'open_branding_offer_url',
-                'wv_data': `tel://${this.props.contact_no}`
+                'wv_data': `tel://${this.props.app_features_data.contact_no}`
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
@@ -171,7 +171,7 @@ export default class L2Sidebar extends Component {
         // Send message to Swift to open the messaging app
         let msg_wv = {
             'wv_action': 'open_branding_offer_url',
-            'wv_data': `sms:${this.props.contact_no}`
+            'wv_data': `sms:${this.props.app_features_data.contact_no}`
         }
         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
@@ -180,7 +180,7 @@ export default class L2Sidebar extends Component {
         // Send message to Swift to open the mail app
         let msg_wv = {
             'wv_action': 'open_branding_offer_url',
-            'wv_data': `mailto:${this.props.contact_email}`
+            'wv_data': `mailto:${this.props.app_features_data.contact_email}`
         }
         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
@@ -592,6 +592,15 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
                     </div>
+                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4.2
+                        ? <div className='d-flex justify-content-center'>
+                            <div className="d-flex flex-column justify-content-center align-items-center" style={{ position: 'fixed', bottom: '0.2em' }}>
+                                <img src={this.props.app_data.app_logo} alt='app_logo' style={{ width: '2.5em', height: '2.5em' }} />
+                                <div style={{ color: 'rgba(255, 255, 255, 0.5)', fontWeight: '500', fontSize: '0.55em' }}>{this.props.app_data.app_name}</div>
+                            </div>
+                        </div>
+                        : null
+                    }
                     <Modal ref={this.ref_result_modal} show={this.state.show_modal_result} fullscreen={true}>
                         {this.state.show_loader_result_modal ? <Loader /> : null}
                         {!this.state.hide_report_modal_header
