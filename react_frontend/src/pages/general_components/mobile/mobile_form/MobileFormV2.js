@@ -143,7 +143,7 @@ class MobileFormClassV2 extends Component {
                         <Form.Group className="mb-3">
                             <Form.Label className="form_label_v2" > Do You Have a Coaching Centre?<span className="text-red_v2">*</span></Form.Label><br />
                             <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" >
-                                <input className="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} />
+                                <input className="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required={(path_name === '/school' || path_name === '/ppc') ? false : true} />
                                 <label className="form-check-label" >Yes</label>
                             </div>
                             <div className="form-check form-check-inline" style={{ marginLeft: "5%" }}>
