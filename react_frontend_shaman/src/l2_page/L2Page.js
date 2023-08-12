@@ -49,6 +49,10 @@ export default class L2Page extends Component {
             elibrary_course_api_response: [],
             show_api_call_error_msg: null,
             classroom_assistance_schedule_test_count: 0,
+            app_data: {
+                app_logo: null,
+                app_name: null
+            },
             // Iframe URLs
             iframe_url_test_tab: null,
             iframe_url_test_app: null,
@@ -698,6 +702,21 @@ export default class L2Page extends Component {
                 this.toggleLoginModal(e.data.if_data);
             }
         }
+
+        // Send event to Swift to get app logo and name.
+        let msg_wv = {
+            'wv_action': 'get_app_logo_and_name'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        // Global function to be called from Swift for app logo and name.
+        window.appLogoAndName = (app_logo, app_name) => {
+            this.setState({
+                app_data: {
+                    app_logo: app_logo,
+                    app_name: atob(app_name)
+                }
+            });
+        }
     }
 
     render() {
@@ -708,7 +727,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} contact_no={this.state.app_features_data.contact_no} contact_email={this.state.app_features_data.contact_email} user_level={this.user_data.level} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count} is_classroom_assistance_active={this.state.app_features_data.active_classroom_assistant} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} user_level={this.user_data.level} testAppToggleModal={(test_url_iphone = null) => this.testAppToggleModal(test_url_iphone)} classroom_assistance_schedule_test_count={this.state.classroom_assistance_schedule_test_count}  app_features_data={this.state.app_features_data} app_data={this.state.app_data} />
                             <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />

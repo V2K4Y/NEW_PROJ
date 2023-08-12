@@ -51,9 +51,9 @@ export class HeaderL2 extends Component {
             <div className="row">
                 <div className="col-12">
                     <div className={`d-flex ${styles.l2_header}`}>
-                        <Sidebar pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} contact_no={this.props.contact_no} contact_email={this.props.contact_email} user_level={this.props.user_level} />
+                        <Sidebar pageWrapId={'page-wrap'} outerContainerId={'outer-container'} toggleLoginModal={this.props.toggleLoginModal} toggleL2Modal={this.props.toggleL2Modal} app_features_data={this.props.app_features_data} user_level={this.props.user_level} app_data={this.props.app_data} />
                         <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow}></RiArrowDownSLine> </div>
-                        {this.props.is_classroom_assistance_active
+                        {this.props.app_features_data.active_classroom_assistant
                             ? <div className='d-flex' onClick={() => this.showClassroomAssistanceScheduledExams()}>
                                 <div className='m-auto' style={{ width: '1.5em', height: '1.5em', position: 'relative' }}>
                                     <IoNotificationsOutline style={{ fontSize: '1.45em', margin: 'auto' }} />
