@@ -558,7 +558,7 @@
 						{% if r_data['id'] == 279 %}
 						<h2 class="Nhm_heading-1 Nhm_heading-2">Testimonials & Features</h2>
 						{% else %}
-						{% if len(r_data['homepage_slider']) %}
+						{% if len(r_data['homepage_slider']) or r_data.get('whitelabel_priviledge_client') %}
 						<h4 ng-if="!demoSite" class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h4>
 						<h4 ng-if="demoSite" class="text-center Nw_mbH-heading">Add Your Services here</h4>
 						{% end %}
@@ -594,6 +594,33 @@
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
 										<img  loading="lazy" src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="Performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][3]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_4"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_4"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_4"][2]'></p>
+										<img  loading="lazy" src="{{ static_url('images/slider_image_4.png') }}" style="width: 100%;" alt="Performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][4]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_5"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_5"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_5"][2]'></p>
+										<img  loading="lazy" src="{{ static_url('images/slider_image_5.png') }}" style="width: 100%;" alt="Performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][5]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_6"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_6"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_6"][2]'></p>
+										<img  loading="lazy" src="{{ static_url('images/slider_image_6.png') }}" style="width: 100%;" alt="Performance">
 									</div>
 								</li>
 							</ul>
