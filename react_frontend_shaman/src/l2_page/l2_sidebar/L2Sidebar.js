@@ -9,10 +9,9 @@ import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-i
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
-import package_json from '../../../package.json';
 import ErrorHandling from '../../general_components/ErrorHandling';
 
 export default class L2Sidebar extends Component {
@@ -503,31 +502,8 @@ export default class L2Sidebar extends Component {
     }
 
     async logoutFunctionality() {
-        function getPossibleDomains() {
-            // window.location.hostname is used to get the ip only and not the port number
-            let hostname_splits = window.location.hostname.split("."), domains = [];
-            for (let idx = 0; idx < hostname_splits.length - 1; ++idx) {
-                // We are choosing cookie versions with and without dot as well, because we don't know the site's config
-                domains.push(hostname_splits.slice(idx, hostname_splits.length).join('.'));
-                domains.push('.' + domains[domains.length - 1]);
-            }
-            if (domains.length === 0) {
-                // This usually happens for staging cases
-                return [""];
-            } else {
-                return domains;
-            }
-        }
-
-        const cookie_paths = [package_json.homepage, "/"];          // Cookie path is kept considering both staging and live configuration
-        const cookies_to_remove = ['eg_user', 'eg_coi'];
-        for (let domain of getPossibleDomains()) {
-            for (let cookie_name of cookies_to_remove) {
-                for (let path of cookie_paths) {
-                    document.cookie = `${cookie_name}= ; path=${path}; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-                }
-            };
-        }
+        // Remove the cookie
+        removeCookie(['eg_user', 'eg_coi']);
 
         // For the robustness of logout
         await egAPICall(`/logout`, null, null);

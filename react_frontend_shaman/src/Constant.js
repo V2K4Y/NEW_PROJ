@@ -132,6 +132,35 @@ export function getCookie(key) {
     return key_value ? key_value[2].replace(/"/g, '') : null;
 }
 
+export function removeCookie(cookies_to_remove) {
+    // Function to remove the cookie.
+    // Below function is defined to get all the possible domains.
+    function getPossibleDomains() {
+        // window.location.hostname is used to get the ip only and not the port number
+        let hostname_splits = window.location.hostname.split("."), domains = [];
+        for (let idx = 0; idx < hostname_splits.length - 1; ++idx) {
+            // We are choosing cookie versions with and without dot as well, because we don't know the site's config
+            domains.push(hostname_splits.slice(idx, hostname_splits.length).join('.'));
+            domains.push('.' + domains[domains.length - 1]);
+        }
+        if (domains.length === 0) {
+            // This usually happens for staging cases
+            return [""];
+        } else {
+            return domains;
+        }
+    }
+
+    const cookie_paths = [package_json.homepage, "/"];          // Cookie path is kept considering both staging and live configuration
+    for (let domain of getPossibleDomains()) {
+        for (let cookie_name of cookies_to_remove) {
+            for (let path of cookie_paths) {
+                document.cookie = `${cookie_name}= ; path=${path}; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+            }
+        };
+    }
+}
+
 export function importAllImages(require_context) {
     // Function to import images
     let images = {};
