@@ -55,9 +55,11 @@ function init() {
 
     // Update UI if all promises succeed
     Promise.all(pending_promises).then(function() {
-        updateFieldsByUrlArguments();
-        loadGraphData();
-        loadTableData();
+        Pace.track(function() {
+            updateFieldsByUrlArguments();
+            loadGraphData();
+            loadTableData();
+        });
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#user_info').parent().find('small').html('Search By Email or Phone No.');
