@@ -4477,6 +4477,58 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                         if token_verified_data['data']['is_valid']:
                             if token_verified_data['data']['app_id'] == FB_ID:
                                 data_verified = True
+            
+            elif social_login_type == 'apple':
+                client_id = await self.sanitize_input(self.get_body_argument('bundle_id'))
+                auth_code = await self.sanitize_input(self.get_body_argument('auth_code'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    apple_appstore_admin_account_config = await connection.fetchval(q, 'apple_social_signup_configuration')
+
+                # Generating JWT Token
+                if apple_appstore_admin_account_config:
+                    apple_appstore_admin_account_config = escape.json_decode(apple_appstore_admin_account_config)
+                    # Have token with 5 minutes expiry
+                    datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+                    datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+                    # Create token and return
+                    header = {
+                        "kid": apple_appstore_admin_account_config['apple_login_key_id']
+                    }
+                    payload = {
+                        'iss': apple_appstore_admin_account_config['team_id'],
+                        'iat': int(datetime_utc_current.timestamp()),
+                        'exp': int(datetime_utc_expiry.timestamp()),
+                        'aud': 'https://appleid.apple.com',
+                        'sub': client_id
+                    }
+                    jwt_token = jwt.encode(payload, b64decode(apple_appstore_admin_account_config['apple_login_api_key_data']), algorithm='ES256', headers=header)
+                    # Due to "JWT" library version change, we ensure byte check for safety
+                    if isinstance(jwt_token, bytes):
+                        jwt_token = jwt_token.decode('utf-8')
+                    
+                    url = apple_appstore_admin_account_config['apple_signin_token_verify_url']
+                    request_payload = {
+                        'client_id' : client_id,
+                        'client_secret' : jwt_token,
+                        'grant_type': 'authorization_code',
+                        'code': auth_code
+                    }
+                    async with aiohttp.ClientSession() as session:
+                        token_result = await session.post(url, data=request_payload)
+                        if token_result.status == 200:
+                            token_verified_data = await token_result.json()
+                            if token_verified_data:
+                                user_data = token_verified_data['id_token'].split('.')[1]
+                                user_data += "=" * ((4 - len(user_data) % 4) % 4) # to add padding '=' so that decoding takes place
+                                user_data = b64decode(user_data)
+                                user_data = escape.json_decode(user_data.decode('utf-8'))
+                                if user_data['email'] == user_email:
+                                    data_verified = True
 
             elif social_login_type == 'truec_user': # true caller user
                 # Doc link : https://docs.truecaller.com/truecaller-sdk/android/server-side-response-validation/for-truecaller-users-verification-flow
