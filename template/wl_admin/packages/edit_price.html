@@ -68,7 +68,7 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body justify-content-center py-4">
+                <div class="modal-body justify-content-center">
                     <form class="form-horizontal" id="bulk_price_update_form">
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label font-weight-bold" for="text-input">Original Price:</label>
@@ -104,9 +104,15 @@
                             <div class="col-md-9">
                                 <select class="form-control" name="pack_type">
                                 </select>
+                                <button class="btn btn-square bg-transparent" type="button" data-toggle="tooltip" data-original-title="Civil Services, Engineering Entrance, Medical, Management, Graduate Engineering, Designing, IT Placement Papers, Finance">
+                                    <i class="fa fa-info-circle text-primary"></i> <small class="text-muted">Type A L0 Packages (Prestigious)</small>
+                                </button>
+                                <button class="btn btn-square bg-transparent" type="button" data-toggle="tooltip" data-original-title="Government Exams, Banking, SSC, Computer & Information Technology, Railway, Law, Arts, Commerce, Insurance, School Level - All India, Foreign Education, Skill, Aptitude and Language Test, Teaching, Others, PSUs & Research, Defence and Police, Professional Certificate Courses, Online Test, License, School Level - State Boards">
+                                    <i class="fa fa-info-circle text-primary"></i> <small class="text-muted">Type B L0 Packages (Non-Prestigious)</small>
+                                </button>
                             </div>
                         </div>
-                        <div class="text-center mt-4">
+                        <div class="text-center">
                             <button type="button" class="btn btn-sm btn-primary" onclick="bulkPriceUpdate()">Submit</button>
                         </div>
                         <!-- Invisible submit to explicitly trigger check -->
