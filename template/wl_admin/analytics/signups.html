@@ -9,6 +9,9 @@
 
 {% block main %}
 <div class="row">
+    <div class="signups_loader update_loading text-center" style="display:none; vertical-align: middle;">
+        <img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar"/>
+    </div>
     <!-- User Signup Graph -->
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" id="card_signup_graph" style="opacity: 0">

@@ -10058,16 +10058,30 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "Invalid action")
 
         elif action == 'delete_user':
+            sub_action = self.get_argument('sub_action', None)
+            target_user_id = self.current_user
+            if sub_action == 'admin_request':
+                if self.access_level > 4:
+                    return self.write_api_response("", False, "You are not authorized to delete an account")
+                else:
+                    target_user_id = int(self.get_argument('user_id', None))
+
             # Currently its only being called from iPhone and is very limited in covering the number of tables. Its was created just to bypass the compliance regulations of the iphone in minimal way.
             # TODO: Handle payment table deletions properly to prevent accounting issues later.
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_name, date_created, user_email, user_phone, access_level FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
+                target_user_details = await connection.fetchrow(q, target_user_id)
+
+                if sub_action == 'admin_request' and target_user_details and target_user_details['access_level'] != 9:
+                    return self.write_api_response("", False, "Admin account can't be deleted")
+                
                 async with connection.transaction():
                     q = "DELETE FROM eg_%s_test_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_ranker WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_user_report WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = '''
                         DELETE FROM eg_%s_quiz_ranker
                         WHERE report_id IN (
@@ -10076,23 +10090,38 @@ class GenericHandler(BaseHandler):
                             WHERE user_id = $1
                         );
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_quiz_report WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
+                    q = "DELETE FROM eg_%s_user_fcm_token_mapping WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_quiz_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_payment_temp_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
-                    q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
+                    q = "DELETE FROM  eg_%s_user_id_package_map  WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q,target_user_id)
+                    
+                    if sub_action == 'admin_request':
+                        q = "UPDATE eg_%s_payment_transactions SET user_id = $1 WHERE user_id = $2;" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, target_user_id)
+                    else:
+                        q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = $1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, target_user_id)
+
                     q = "DELETE FROM eg_%s_report_question WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
+                    q = "DELETE FROM eg_%s_group_user_map WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_usermeta WHERE user_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user)
+                    await connection.execute(q, target_user_id)
+
+                    q = "INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 4, target_user_id, escape.json_encode({'user_name': target_user_details['user_name'],'user_email': target_user_details['user_email'], 'phone' : target_user_details['user_phone'], 'date_of_joining': datetime.strftime(target_user_details['date_created'], '%Y-%m-%d %H:%M:%S.%f%z'), 'action': 'admin_request' if sub_action == 'admin_request' else 'self_request'}))
             return self.write_api_response(1)
 
         elif action == 'multi_test_creation_from_tibet':

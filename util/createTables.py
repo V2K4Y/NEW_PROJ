@@ -4964,6 +4964,7 @@ Columns:
         >> 1: For deleting tests.
         >> 2: For importing packages from database.
         >> 3: For unsubscribing packages.
+        >> 4: For deleting user.
     • event_id : Represents ID of perticular test or exam
         >> In the case of bulk import event_id will be 0 if we import all exams.
     • event_meta : It is a dictionary that will store additional information related to the event.
