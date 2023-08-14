@@ -1328,12 +1328,18 @@ function showVideosInFolder(folder_id) {
     $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
         if (folder_details['folder_id'] === folder_id) {
             $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(folder_details['video_details']));
+            initializeTopicTagSelect2('.tags_input');
             return;
         }
     });
     function getVideosListHTML(dataset) {
         let html = "";
         if (dataset.length > 0) {
+            let tag_name_th = '';
+            let tag_name_td = '';
+            if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                tag_name_th = '<th style="width: 15%;">Tag Names</th>';
+            }
             $.each(dataset, function (idx, row) {
                 `
                 "row" DS is an array having below indexes:
@@ -1346,6 +1352,20 @@ function showVideosInFolder(folder_id) {
                     6: study_material
                     7: active
                 `
+                if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                    let selected_tag_options = "";
+                    if (!row[9][0].includes(null)) {
+                        $(row[9]).each(function(index, element) {
+                            selected_tag_options += `<option value='${element[0]}' selected>${element[1]}</option>`;
+                        });
+                    }
+                    tag_name_td = `
+                        <td>
+                            <select class="form-control tags_input" id="que_tags_${row[0]}" disabled="true" multiple="true" required>
+                            ${selected_tag_options}
+                            </select>
+                        </td>`;
+                }
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
                 let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', false, true)" thumbnail_video_id="${row[0]}"/>` : "";
@@ -1387,6 +1407,7 @@ function showVideosInFolder(folder_id) {
                             </div>
                             ${show_study_material_file_html}
                         </td>
+                        ${tag_name_td}
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${FOLDERS.course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -1416,6 +1437,7 @@ function showVideosInFolder(folder_id) {
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
                             <th>Study Material</th>
+                            ${tag_name_th}
                             <th style="width: 5%;">Visibility Status</th>
                             <th></th>
                         </tr>
@@ -1455,6 +1477,47 @@ function showVideosInFolder(folder_id) {
             </div>`;
         return html;
     }
+}
+function formatTagsInput(response) {
+    if (response.loading) {
+        return response.text;
+    }
+    if(response.text != undefined) {
+        let tag_container = $(
+            `<option value='${response.id}'>${response.text}</option>`
+        );
+      return tag_container;
+    }
+}
+
+function formatTagsInputSelection(response) {
+  return response.text;
+}
+
+function initializeTopicTagSelect2(html_node_id, data = []) {
+    let options = {
+        ajax: {
+            url: "/admin/global_tagging?action=search_question_tag",
+            type: "POST",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                    results: response.result.data
+                };
+            },
+        },
+        data: data,
+        placeholder: "",
+        minimumInputLength: 3,
+        templateResult: formatTagsInput,
+        templateSelection: formatTagsInputSelection
+    }
+    $(html_node_id).select2(options);
 }
 
 function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_course, encoded_course_name, folder_id=null) {
@@ -1524,6 +1587,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     function getVideosListHTML(dataset) {
         let html = "";
         if (dataset.length > 0) {
+            let tag_name_th = '';
+            let tag_name_td = '';
+            if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                tag_name_th = '<th style="width: 15%;">Tag Names</th>';
+            }
             $.each(dataset, function (idx, row) {
                 `
                 "row" DS is an array having below indexes:
@@ -1536,6 +1604,20 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     6: study_material
                     7: active
                 `
+                if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                    let selected_tag_options = "";
+                    if (!row[9][0].includes(null)) {
+                        $(row[9]).each(function(index, element) {
+                            selected_tag_options += `<option value='${element[0]}' selected>${element[1]}</option>`;
+                        });
+                    }
+                    tag_name_td = `
+                        <td>
+                            <select class="form-control tags_input" id="que_tags_${row[0]}" disabled="true" multiple="true" required>
+                            ${selected_tag_options}
+                            </select>
+                        </td>`;
+                }
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
                 let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;"  onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', false, true)" thumbnail_video_id="${row[0]}"/>` : "";
@@ -1577,6 +1659,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             </div>
                             ${show_study_material_file_html}
                         </td>
+                        ${tag_name_td}
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -1606,6 +1689,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
                             <th>Study Material</th>
+                            ${tag_name_th}
                             <th style="width: 5%;">Visibility Status</th>
                             <th></th>
                         </tr>
@@ -1647,6 +1731,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         // When there are no videos in a course, we can directly open without making any API call.
         $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
         $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML([]));
+        initializeTopicTagSelect2('.tags_input');
         $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
         return;
     }
@@ -1670,6 +1755,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     }
                 } else {
                     $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data.video_course_details));
+                    initializeTopicTagSelect2('.tags_input');
                 }
                 $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
                 $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
@@ -2016,6 +2102,8 @@ function loadUploadedImageFile(event, row_id, tag_name, input_object) {
 };
 
 function editSelectedVideoDetails(element, video_id, dropbox_file_id=null){
+    let tag_id = `#que_tags_${video_id}`;
+    $(tag_id).prop('disabled', false);
     let video_details_node = $(element).parent().parent();
     video_details_node.find(`button[name=edit_video_details_${video_id}]`).hide();
     video_details_node.find(`button[name=save_video_details_${video_id}]`).show();
@@ -2040,6 +2128,9 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
                 alert("Successfully updated details!");
                 if (request_ds.hasOwnProperty('dropbox_thumbnail_file_path')){
                     $(`img[name=video_thumbnail_${video_id}]`).prop('src', resp.result.data);
+                }
+                if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                    $(`#que_tags_${video_id}`).attr('disabled', true);
                 }
             } else {
                 video_details_node.find(':input[type=text]').val(previous_title)
@@ -2077,6 +2168,9 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
         video_title: video_title
     }
 
+    if (WHITELABEL_PRIVILEDGE_CLIENT && $(`#que_tags_${video_id}`).val().length) {
+        request_ds['tag_ids'] = JSON.stringify($(`#que_tags_${video_id}`).val().map(tag_id => parseInt(tag_id)));
+    }
     if (video_thumbnail_object) {
         updateTempDropBoxConfigVariable(function() {
             let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });

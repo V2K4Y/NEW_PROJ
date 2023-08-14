@@ -12941,12 +12941,15 @@ class VideoCoursePackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
+                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active, ARRAY_AGG(ROW(QTM.que_tag_id, EGQT.tag_name)) AS tags_data
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
+                    LEFT JOIN eg_video_id_global_question_tags_mapping AS QTM ON QTM.video_id = CDV.ID
+                    LEFT JOIN eg_global_question_tags AS EGQT ON EGQT.ID = QTM.que_tag_id
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
+                    GROUP BY CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration, CDV.date_created, CVM.is_free, CDV.study_material, CDV.active, CVM.popularity
                     ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created;
                     '''
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
@@ -12955,7 +12958,7 @@ class VideoCoursePackages(BaseHandler):
             else:
                 response_ds, folder_details = dict(), dict()
                 # Create video course details with optional 'parent_id'
-                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id']] for row in db_result_videos]
+                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['tags_data']] for row in db_result_videos]
                 # Create folder_details
                 if db_result_videos[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
@@ -13515,6 +13518,11 @@ class VideoCoursePackages(BaseHandler):
                                 '''
                             await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)
 
+                        q = '''
+                            DELETE FROM eg_video_id_global_question_tags_mapping
+                            WHERE video_id = ANY($1::INT[]);
+                            '''
+                        await connection.fetch(q, delete_video_ids_from_dropbox)
                         # In the below query we can directly reference using "delete_video_ids_from_dropbox"
                         q = '''
                             DELETE FROM eg_video_courses_dropbox_videos
@@ -13668,6 +13676,7 @@ class VideoCoursePackages(BaseHandler):
             video_id = int(self.get_body_argument('video_id'))
             dropbox_thumbnail_file_path = self.get_body_argument("dropbox_thumbnail_file_path", None)
             dropbox_thumbnail_file_id = self.get_body_argument("dropbox_thumbnail_file_id", None)
+            tag_ids_list = self.get_body_argument("tag_ids", None)
             additional_q = ""
             arguments_list = [video_title, video_id, self.eg_hosttable_prefix]
 
@@ -13742,6 +13751,23 @@ class VideoCoursePackages(BaseHandler):
                     additional_q = ", dropbox_video_thumbnail_path = $4, dropbox_video_thumbnail_file_id = $5, dropbox_video_thumbnail_preview_url = $6"
                     arguments_list.extend([dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url])
 
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_video_id_global_question_tags_mapping WHERE video_id = $1;"
+                        await connection.execute(q, video_id)
+                    if tag_ids_list is not None:
+                        tag_ids_list = escape.json_decode(tag_ids_list)
+                        tag_and_video_id_list = []
+                        for tag_id in tag_ids_list:
+                            tag_and_video_id_list.append([video_id, int(tag_id)])
+                        async with connection.transaction():
+                            q = '''
+                                INSERT INTO eg_video_id_global_question_tags_mapping (video_id, que_tag_id)
+                                VALUES ($1, $2)
+                                ON CONFLICT(video_id, que_tag_id) DO NOTHING;
+                                '''
+                            await connection.executemany(q, tag_and_video_id_list)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
