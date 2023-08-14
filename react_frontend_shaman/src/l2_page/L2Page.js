@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
@@ -686,6 +686,11 @@ export default class L2Page extends Component {
         let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
         if (eg_coi_selection_data !== null) {
             eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
+            // Remove the cookie if found null value inside it.
+            if (eg_coi_selection_data[0] === null || eg_coi_selection_data[1] === null) {
+                eg_coi_selection_data = null;
+                removeCookie(['eg_coi']);
+            }
         }
         return eg_coi_selection_data;
     }
