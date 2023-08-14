@@ -1185,7 +1185,16 @@ Currently listed configurations:
 
     • zoom_pool_usage_mail_push_threshold
         Presence of this key marks the minimum threshold of available paid Zoom accounts in pool at or below which a mail is sent to the concerned individuals about the currently available Zoom paid accounts in the pool.
-    
+
+    • apple_social_signup_config_key
+        Stores JSON string having relevant configuration regarding apple social signup.
+        {
+            'team_id': <string>,                       # ID of the key.
+            'apple_login_key_id': <string>,            # Identifies the user.
+            'apple_login_api_key_data': <string>       # Stores the base64 encoded value of the private key's bytestring.
+            'apple_signin_token_verify_url' : <string> # It stores auth url.
+        }
+
     • default_signup_form_fields
         [
             ["full_name", <string>, <string>, <string>],
