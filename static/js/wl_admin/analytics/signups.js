@@ -101,7 +101,7 @@ function loadGraphData() {
 
 //################################ USER SIGNUP TABLE ########################################
 
-function loadTableData(page_id = 1) {
+function loadTableData(page_id = 1, delete_event = false) {
     /*
     Loads data for student detail table
         STEP 1: Generate request DS based on values from current filter
@@ -159,6 +159,12 @@ function loadTableData(page_id = 1) {
                 </div>`;
         }
         $('#student_table').html(html_table);                                               // Update table
+        if (delete_event) {
+            $('[data-toggle="tooltip"]').tooltip();
+            $('.signups_loader').css('display', 'none');
+            $('body').css('overflow','auto');
+            generateAlert(true, "Successfully deleted and User's transaction (if any) will be moved to the current admin account");
+        }
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeTo(500, 1);                                            // Fade-in card
     });
@@ -585,14 +591,18 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(data[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])} with <strong> ${getXDADeviceName(data[7], data[8]) ? getXDADeviceName(data[7], data[8]).includes('android') ? getXDADeviceName(data[7], data[8]).split(':')[0] : getXDADeviceName(data[7], data[8]) : ""} </strong> </div>
                 </td>
                 <td>
                     <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
                         ${data[4] == 0 ? 'No Test Given':'Check Report'}
                     </button>
                 </td>
-                <td>${getXDADeviceName(data[7], data[8])}</td>
+                <td>
+                    <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </td>
             </tr>`;
     });
     html = `
@@ -606,9 +616,9 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                     ${additional_html}
                     <th>No of Packages Bought</th>
                     <th>No of Test Attempted</th>
-                    <th>Date Joined</th>
+                    <th>Signup Details</th>
                     <th>Tests Details</th>
-                    <th>Signup Device</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>${html}</tbody>
@@ -707,6 +717,31 @@ function getStudentTestReprtsById(user_id, user_name, page_id=1) {
 function applyFilters() {
     loadTableData();
     loadGraphData();
+}
+
+function deleteUser(user_id) {
+    if (confirm('Are you sure ?')) {
+        $('.signups_loader').css('display', 'flex');
+        $('body').css('overflow','hidden');
+        $('[data-toggle="tooltip"]').tooltip('hide').tooltip('disable');
+        let data = {'user_id' : user_id};
+        let url = ` /api/v1/generic_handler?action=delete_user&sub_action=admin_request`;
+        $.post(url, data).done(function (response) {
+            if (response.status) {
+                let delete_event = true
+                let page_id = parseInt($('.pagination .active a').text());
+                loadTableData(page_id, delete_event);
+            } else {
+                $('.signups_loader').css('display', 'none');
+                $('body').css('overflow','auto');
+                generateAlert(false, response.msg);
+            }
+        }).fail(function () {
+            $('.signups_loader').css('display', 'none');
+            $('body').css('overflow','auto');
+            generateAlert(false, "Something went wrong");
+        });
+    }
 }
 
 function resetFilters() {
