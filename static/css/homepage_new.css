@@ -67,7 +67,7 @@ html {
   padding-top: 20px;
   padding-bottom: 20px;
 }
-.features-slider-cnt .NwH_Quality h4{
+.features-slider-cnt .NwH_Quality h4, .ts_QualitySlide .NwH_Quality h4{
   font-family: inherit !important;
 }
 
