@@ -68,6 +68,16 @@
     .carousel-inner {
         padding-bottom: 4px;
     }
+    button.close_form {
+        padding: 0 5px 5px 5px;
+        background-color: #141313;
+        border-radius: 100%;
+        margin: -8px -25px 0 0;
+        color: #f9f9f6;
+        text-shadow: 0px 0px 0px #fff;
+        outline: none;
+        display: none;
+    }
 </style>
 {% end %}
 
@@ -355,7 +365,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="close" data-dismiss="modal" onclick="clearSchedules();">&times;</button>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="overflow-y: auto; max-height: 85vh;" id="add_and_show_live_classes">
                 <div class="card" id="card_live_classes" style="display: none;">
