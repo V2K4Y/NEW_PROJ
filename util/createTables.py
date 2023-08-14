@@ -1669,6 +1669,23 @@ CREATE TABLE eg_video_courses_dropbox_videos (
 '''
 
 '''
+Holds mapping for video_id and question topic tags.
+    • video_id         : Stored the id of video stored in eg_video_courses_dropbox_videos
+    • que_tag_id       : Question tag ID which is mapped to this video
+'''
+eg_video_id_global_question_tags_mapping = '''
+CREATE TABLE eg_video_id_global_question_tags_mapping (
+    ID SERIAL NOT NULL,
+    video_id INTEGER NOT NULL,
+    que_tag_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (video_id, que_tag_id),
+    FOREIGN KEY (que_tag_id) REFERENCES eg_global_question_tags(ID),
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID)
+);
+'''
+
+'''
 This table stores the ebook courses information.
 Column details:
     • origin_wl_id            : Client ID of the domain in which this ebook was uploaded. All ebook ownership will be associated with that client.
@@ -5120,6 +5137,7 @@ async def addMainTables(pool):
             await connection.execute(eg_live_class_courses)
             await connection.execute(eg_video_courses)
             await connection.execute(eg_video_courses_dropbox_videos)
+            await connection.execute(eg_video_id_global_question_tags_mapping)
             await connection.execute(eg_video_course_and_video_mapping)
             await connection.execute(eg_ebook_courses)
             await connection.execute(eg_ebook_courses_dropbox_ebooks)

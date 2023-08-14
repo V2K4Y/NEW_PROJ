@@ -3,6 +3,7 @@
 {% block resources_header %}
 <link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     .egAlertTop {
         position: fixed;
@@ -77,6 +78,19 @@
         color: #f9f9f6;
         text-shadow: 0px 0px 0px #fff;
         outline: none;
+    }
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-selection {
+        max-height: 90px;
+        overflow-y: auto;
+    }
+    .select2-selection::-webkit-scrollbar {
+        width: 3px; 
+    }
+    .select2-selection::-webkit-scrollbar-thumb {
+      background: #a19f9f;
     }
 </style>
 {% end %}
@@ -328,7 +342,7 @@
 </div>
 
 <!-- Modal (Show videos available in existing course) -->
-<div class="modal fade" id="modal_existing_video_in_selected_course" tabindex="-1">
+<div class="modal fade" id="modal_existing_video_in_selected_course">
     <div class="modal-dialog modal-lg modal-info">
         <div class="modal-content">
             <div class="modal-header">
@@ -388,5 +402,6 @@
 <script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/packages/video_course_packages.js') }}"></script>
 {% end %}
