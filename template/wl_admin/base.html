@@ -19,6 +19,7 @@
     <!-- Main styles for this application-->
     <link href="{{ static_url('node_modules/coreui/dist/css/style.css') }}" rel="stylesheet" />
     <link href="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/css/pace.min.css') }}" rel="stylesheet" />
+    <link href="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/css/pace.css') }}" rel="stylesheet" />
     {% block resources_header %}
     {% end %}
     <style>
@@ -592,6 +593,7 @@
     <div id="add_loader" class="update_loading">
         <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img">
     </div>
+    <div id="pace_overlay"></div>    
     <footer class="app-footer {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         {% if rdata['show_poweredby'] %}
         <div class="ml-auto">
@@ -610,11 +612,26 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/popper.js/js/popper.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
-    <script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/@coreui/coreui/js/coreui.min.js') }}"></script>
     <!-- Plugins and scripts required by this view-->
     <script src="{{ static_url('js/wl_admin/common.js') }}"></script>
+    <script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
+    <script>
+        function removeOverlay() {
+            document.getElementById('pace_overlay').style.display = 'none';
+        }
+        function addOverlay() {
+            document.getElementById('pace_overlay').style.display = 'block';
+        }
+        Pace.on("start", addOverlay);
+        if (window.location.href.includes('erp')) {
+            document.querySelector(".pace").remove();
+        } else {
+            document.getElementById('pace_overlay').style.display = 'block';
+        }
+        Pace.on("done", removeOverlay);
+    </script>
     {% block resources_footer %}
     {% end %}
 </body>
