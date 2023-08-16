@@ -521,11 +521,11 @@
 								<div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 									<div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;updateCord(1);">
 										<div class="TS_free_ribbon " ng-if="sub.free>0 && !sub_data.package_bought">
-											<span class="TS_free_content"><span ng-bind="sub.free"></span> <span ng-bind='vernacularStaticTextContent["free_test"]'></span><span ng-if="sub.free>1">s</span></span>
+											<span class="TS_free_content"><span ng-bind="sub.free"></span> <span ng-bind='vernacularStaticTextContent["free_test"]'></span><span ng-if="sub.free>1 && language_code != 2">s</span></span>
 										</div>
 										<div class="tst_exam_topic_name_lft">
 											<h3 title="{{!sub.name}}" ng-bind="sub.name"></h3>
-											<p><span ng-bind="sub.L5.length"></span> <span ng-bind='vernacularStaticTextContent["test_paper"]'></span><span ng-if="sub.L5.length>1">s</span></p>
+											<p><span ng-bind="sub.L5.length"></span> <span ng-bind='vernacularStaticTextContent["test_paper"]'></span><span ng-if="sub.L5.length>1 && language_code !=2">s</span></p>
 										</div>
 										<div class="tst_exam_topic_name_right">
 											<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
@@ -569,7 +569,7 @@
 									</span>
 								</div>
 								<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
-									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
+									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span>+<span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11 && language_code != 2">s</span></a>
 								</div>
 							</div>
 						</div>
