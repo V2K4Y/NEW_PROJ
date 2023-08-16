@@ -993,29 +993,51 @@
             });
         }
 
-        //upload and show changed profile image
-		$scope.upload_image = function (event) {
-            var fileType = event.target.files[0].type;
-            if (fileType == 'image/jpeg' || fileType == 'image/png') {
-                if (event.target.files[0].size > 500000) {
-                    document.getElementById('file-upload').value='';
-                    alert("File size must be less than 500 kb!");
-                    return false;
+        // Function to compress the image
+        $scope.compressImage = function (image_file) {
+            let reader = new FileReader();
+            // Max file size
+            let max_size_in_bytes = 500000;
+            let profile_img = new Image();
+            profile_img.onload = function() {
+                let canvas = document.createElement('canvas');
+                let width = profile_img.width;
+                let height = profile_img.height;
+                let scale_factor = 1;
+                // If the image is larger than 500kb, scale it down
+                if (reader.result.length > max_size_in_bytes) {
+                    scale_factor = Math.min(Math.sqrt(max_size_in_bytes / reader.result.length), 1);
+                    width = Math.floor(width * scale_factor);
+                    height = Math.floor(height * scale_factor);
                 }
+                canvas.width = width;
+                canvas.height = height;
+                let ctx = canvas.getContext('2d');
+                ctx.drawImage(profile_img, 0, 0, width, height);
+                // Convert the canvas to a Blob and set it as the value of the input file element
+                canvas.toBlob(function (blob) {
+                    image_file = new File([blob], image_file.name, { type: 'image/jpeg' });
+                }, 'image/jpeg', 0.9);
             }
-            else {
+        }
+
+        //upload and show changed profile image
+		$scope.upload_image = function() {
+            let input_file_element = document.getElementById('file-upload');
+            let reader = new FileReader();
+            if (input_file_element.files[0].type == 'image/jpeg' || input_file_element.files[0].type == 'image/png') {
+                reader.onload = function (event) {
+                    $scope.compressImage(input_file_element.files[0]);
+                    $scope.$apply(function () {
+                        $scope.updated_image = event.target.result;
+                    });
+                } 
+            } else {
                 document.getElementById('file-upload').value='';
                 alert("Invalid file!");
                 return false;
             }
-            var file = event.target.files[0];
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                $scope.$apply(function() {
-                    $scope.updated_image = e.target.result;
-                });
-            };
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(input_file_element.files[0]);
         }
         $scope.loadCities = function(state){
             $scope.ajaxLoading = true;
