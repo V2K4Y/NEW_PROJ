@@ -1498,7 +1498,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -1552,7 +1552,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     });
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data=null) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1572,7 +1572,20 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 11: recording_type
                 12: live_stream_id
             `
-            let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
+            let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url] = ['','',''];
+            let is_date_editable = false;
+            let current_date = new Date();
+            if (new Date(current_date.setHours(current_date.getHours() + 1)) <= new Date(row[2])) {
+                is_date_editable = true;
+            }
+            let formated_start_date = `${new Date(row[2]).getFullYear()}-${String(new Date(row[2]).getMonth() + 1).padStart(2,'0')}-${String(new Date(row[2]).getDate()).padStart(2,'0')}T${String(new Date(row[2]).getHours()).padStart(2,'0')}:${String(new Date(row[2]).getMinutes()).padStart(2,'0')}`
+            let html_btn_live_class_edit_details = `
+                <button class="btn btn-sm btn-warning edit_live_class_details" type="button" onclick="editSelectedLiveClassDetails(${row[0]}, '${course_start_date}', '${course_end_date}', '${formated_start_date}', ${is_date_editable}, '${row[9]}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit Live Class details">
+                    <i class="fa fa-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-success save_live_class_details" type="button" onclick="saveEditedLiveClassDetails(this, ${row[0]}, ${course_id}, '${encoded_course_name}', ${allow_scheduling}, ${page_id}, '${row[2]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
+                    <i class="fa fa-save"></i>
+                </button>`;
             if (row[5]) {
                 // Control here implies that there is already a recording available for this class
                 let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
@@ -1594,7 +1607,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </button>`;
                     // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
                     html_btn_share_url = `
-                    <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                    <button class="btn btn-sm btn-success ml-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
                 } else {
@@ -1613,16 +1626,16 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
-                <tr>
+                <tr id="tr_live_class_id_${row[0]}">
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td style="padding-top:25px;">
-                        <b>${row[1]}</b><span>${html_btn_recording_and_delete}</span>
-                        <p>(${row[8]})</p>
+                        <input class="form-control mb-2 scheduled_live_class_name" type="text" name="live_class_name" value="${row[1]}" required disabled>
+                        <span>(${row[8]})</span><span>${html_btn_recording_and_delete}</span>
                     </td>
-                    <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
-                    <td>${showFormattedDate(row[2], true)}</td>
-                    <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
-                    <td class="iphone_not_compatible"><input type="checkbox" value="1" ${row[10] ? "checked" : ""} onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
+                    <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
+                    <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
+                    <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}" required disabled>` : '-'}</td>
+                    <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
@@ -1631,28 +1644,96 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                         ${html_btn_schedule_action}
                         ${html_btn_share_url}
                         ${delete_scheduled_class_html}
+                        ${html_btn_live_class_edit_details}
                     </td>
                 </tr>`
         });
         html = `
-            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Lecture Name (Scheduler)</th>
-                        <th>Subject (Teacher)</th>
-                        <th>Start Date</th>
-                        <th>Duration</th>
-                        <th class="iphone_not_compatible">Is Free</th>
-                        <th>Date Created</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>`;
+            <form>
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Lecture Name (Scheduler)</th>
+                            <th>Subject (Teacher)</th>
+                            <th>Start Date</th>
+                            <th>Duration <p>(In minutes)</p></th>
+                            <th class="iphone_not_compatible">Is Free</th>
+                            <th>Date Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input type="submit" style="display: none;">
+            </form>`;
     }
     return html;
 };
+
+function editSelectedLiveClassDetails(live_class_id, course_start_date, course_end_date, live_class_start_date, is_date_editable, subject_id) {
+    let tr_live_class = $(`#tr_live_class_id_${live_class_id}`);
+    tr_live_class.find("input, .check_isfree").attr("disabled", false);
+    tr_live_class.find(".edit_live_class_details").hide();
+    tr_live_class.find(".save_live_class_details").show();
+    if (is_date_editable) {
+        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<input class="form-control" type="datetime-local" name="schedule_date" required value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"}>`);
+    } else {
+        tr_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value=${live_class_start_date} min=${course_start_date + "T00:00"} max=${course_end_date + "T23:59"}></span>`);
+        $('[data-toggle="tooltip"]').tooltip({trigger: "hover"});
+    }
+    if (subject_id !== 'null') {
+        tr_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id" required>${$('select[name=subject_id]').html()}</select>`);
+        tr_live_class.find(`option[value=${subject_id}]`).prop('selected', true); 
+    }
+}
+
+function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_course_name, allow_scheduling, page_id, meeting_scheduled_date) {
+    let tr_live_class = $(`#tr_live_class_id_${live_class_id}`);
+    let form_node = tr_live_class.parents("form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let live_class_name = tr_live_class.find("input[name='live_class_name']").val().trim();
+    let subject_id = tr_live_class.find("select[name='subject_id']").val();
+    let live_class_start_date = getFormattedDateWithTimezoneOffset($(tr_live_class).find("input[name='schedule_date']").val());
+    let time_duration = tr_live_class.find("input[name='live_class_duration']").val().trim();
+    let [start_date, today_date] = [new Date($(tr_live_class).find("input[name='schedule_date']").val()), new Date()];
+    if ((start_date.getTime() < today_date.getTime()) && (start_date.getTime() !== new Date(meeting_scheduled_date).getTime())) {
+        return alert("You can't schedule a live class for a time that has already passed.");
+    }
+    let scheduled_date_changed = start_date.getTime() === new Date(meeting_scheduled_date).getTime() ? 0 : 1;
+
+    // Disable button to prevent repeated inputs
+    $(btn_node).attr("disabled", true);
+    let request_ds = {
+        "action": "edit_scheduled_classes",
+        "live_class_id": live_class_id,
+        "live_class_name": live_class_name,
+        "time_durations": time_duration,
+        "live_class_start_date": live_class_start_date,
+        "scheduled_date_changed": scheduled_date_changed
+    }
+    if (subject_id) {
+        request_ds['subject_id'] = subject_id
+    }
+
+    let url = "/wl_admin/live_classes";
+    $.post(url, request_ds, function (response) {
+        if (response.status) {
+            showAndScheduleLiveClasses(this, course_id, encoded_course_name, page_id, true, allow_scheduling)
+            alert("Successfully updated!");
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+    });
+}
 
 function getPaginationHTML(total_entries, max_entries_per_page, current_selected_page, callback_function_name) {
     function getPaginationArrayWithDots(current, last) {

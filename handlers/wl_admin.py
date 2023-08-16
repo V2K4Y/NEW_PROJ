@@ -11525,6 +11525,35 @@ class LiveClasses(BaseHandler):
                             if "error" in resp_json:
                                 raise Exception("Unknown delete error")
             return self.write_api_response('', True, "Class Successfully Deleted!")
+        
+        elif action == 'edit_scheduled_classes':
+            live_class_schedule_id = int(self.get_body_argument('live_class_id'))
+            live_class_name = self.get_body_argument('live_class_name')
+            live_class_start_date = datetime.strptime(self.get_body_argument('live_class_start_date'), "%Y-%m-%dT%H:%M%z")
+            time_durations = int(self.get_body_argument('time_durations'))
+            subject_id = self.get_body_argument('subject_id', None)
+            scheduled_date_changed = int(self.get_body_argument('scheduled_date_changed'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Update course details
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET lecture_name = $1, meeting_scheduled_date = $2, duration_minutes = $3, subject_id = $4
+                        WHERE ID = $5
+                        RETURNING course_id;
+                        '''
+                    course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, live_class_schedule_id)
+
+            if course_id and scheduled_date_changed:
+                # Send notification to users in background
+                async def slave():
+                    notification_title = '📢 Your Class (%s) Re-scheduled' % live_class_name
+                    notification_body = '📅 To Date: %s\n⏰ Duration: %s minute%s' % (live_class_start_date.strftime("%d %b, %I:%M %p"), time_durations, 's' if int(time_durations) > 1 else '')
+                    await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, '1')
+                asyncio.ensure_future(slave())
+            return self.write_api_response(1)
+
 
         elif action == 'get_attendee_students_data':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
