@@ -12969,25 +12969,32 @@ class VideoCoursePackages(BaseHandler):
         elif action == "get_video_details_in_course":
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
+                additional_q_select_column = ""
+                additional_q_joins = ""
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    additional_q_select_column = ", ARRAY_AGG(ROW(QTM.que_tag_id, EGQT.tag_name)) AS tags_data"
+                    additional_q_joins = '''
+                        LEFT JOIN eg_video_id_global_question_tags_mapping AS QTM ON QTM.video_id = CDV.ID
+                        LEFT JOIN eg_global_question_tags AS EGQT ON EGQT.ID = QTM.que_tag_id
+                        '''
                 q = '''
-                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active, ARRAY_AGG(ROW(QTM.que_tag_id, EGQT.tag_name)) AS tags_data
+                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active %s
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
-                    LEFT JOIN eg_video_id_global_question_tags_mapping AS QTM ON QTM.video_id = CDV.ID
-                    LEFT JOIN eg_global_question_tags AS EGQT ON EGQT.ID = QTM.que_tag_id
+                    %s
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
                     GROUP BY CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration, CDV.date_created, CVM.is_free, CDV.study_material, CDV.active, CVM.popularity
                     ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created;
-                    '''
+                    ''' % (additional_q_select_column, additional_q_joins)
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid Course ID")
             else:
                 response_ds, folder_details = dict(), dict()
                 # Create video course details with optional 'parent_id'
-                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['tags_data']] for row in db_result_videos]
+                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['tags_data'] if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] else None] for row in db_result_videos]
                 # Create folder_details
                 if db_result_videos[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
