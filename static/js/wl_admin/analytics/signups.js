@@ -582,6 +582,14 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                 client_td_html += `<td>${custom_meta[field[0]] || '-'}</td>`;
             });
         }
+        let device_naming_abbr = {
+            'android' : 'Android',
+            'ios' : 'iOS',
+            'sso' : 'SSO',
+            'unknown_device' : 'Unknown Device',
+            'web_desktop' : 'Web Desktop',
+            'web_mobile' : 'Web Mobile'
+        }
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
@@ -593,7 +601,7 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(data[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])} with <strong> ${getXDADeviceName(data[7], data[8]) ? getXDADeviceName(data[7], data[8]).includes('android') ? getXDADeviceName(data[7], data[8]).split(':')[0] : getXDADeviceName(data[7], data[8]) : ""} </strong> </div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])} from <strong> ${getXDADeviceName(data[7], data[8]) ? getXDADeviceName(data[7], data[8]).includes('android') ? device_naming_abbr[getXDADeviceName(data[7], data[8]).split(':')[0]] : device_naming_abbr[getXDADeviceName(data[7], data[8])] : ""} </strong> </div>
                 </td>
                 <td>
                     <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
@@ -722,7 +730,7 @@ function applyFilters() {
 }
 
 function deleteUser(user_id) {
-    if (confirm('Are you sure ?')) {
+    if (confirm('On confirmation all the data (test report, purchased packages, etc.) related to this user will be deleted.')) {
         $('.signups_loader').css('display', 'flex');
         $('body').css('overflow','hidden');
         $('[data-toggle="tooltip"]').tooltip('hide').tooltip('disable');
