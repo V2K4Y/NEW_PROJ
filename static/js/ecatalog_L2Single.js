@@ -156,6 +156,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	$scope.start_test_button_key = null;
+	$scope.language_code = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
@@ -216,6 +217,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.load = function() {
 		$scope.getCurencySymbol();
 		getVernacularTextContent(getLanguageCode());
+		$scope.language_code = getLanguageCode();
 		$scope.langLoad();
 
 		let promise1 = $scope.showLiveClaassCourse().then(function (_) { return _; });
