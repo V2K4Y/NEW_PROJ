@@ -583,7 +583,6 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
             });
         }
         let device_naming_abbr = {
-            'android' : 'Android',
             'ios' : 'iOS',
             'sso' : 'SSO',
             'unknown_device' : 'Unknown Device',
@@ -601,7 +600,7 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(data[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])} from <strong> ${getXDADeviceName(data[7], data[8]) ? getXDADeviceName(data[7], data[8]).includes('android') ? device_naming_abbr[getXDADeviceName(data[7], data[8]).split(':')[0]] : device_naming_abbr[getXDADeviceName(data[7], data[8])] : ""} </strong> </div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])} from <strong> ${getXDADeviceName(data[7], data[8]) ? getXDADeviceName(data[7], data[8]).includes('android') ? 'Android' : device_naming_abbr[getXDADeviceName(data[7], data[8])] : ""} </strong> </div>
                 </td>
                 <td>
                     <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
