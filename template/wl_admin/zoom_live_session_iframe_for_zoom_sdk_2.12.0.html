@@ -29,11 +29,41 @@
             #chat-window {
                 width: 99vw !important;
             }
-        </style>
+
+            div.footer__button-wrap {
+                display: none !important;
+            }
+
+            .whiteboard-in-dropdown {
+                display: block !important;
+            }
+
+            @media screen and (min-width: 480px) {
+                div.footer__button-wrap {
+                    display: block !important;
+                }
+                .whiteboard-in-dropdown {
+                display: none !important;
+                }
+            }
+            .whiteboard-indicator__close {
+                align-items: center;
+                display: flex;
+                font-size: 15px;
+                width: 100%;
+                justify-content: center;
+                background-color: white;
+                position: absolute;
+                z-index: 100;
+                display: none;
+            }
+         </style>
     </head>
 
     <body>
         <!-- import ZoomMtg dependencies -->
+        <div class="whiteboard-indicator__close" onclick="closeWhiteBoard()"><button style="border-radius: 0 0 6px 6px; border: 0; background-color: #E8173D; color: #fff; font-weight: 700; padding: 5px;">Hide Whiteboard</button></div>
+        <iframe id="whiteboard_iframe" frameborder="0" src="/api/v1/generic_handler?action=live_class&sub_action=zoom_whiteboard_iframe" style="z-index: 10; position: absolute; width: 100%; height: calc(100vh - 20px); display: none;margin-top: 20px;"></iframe>
         <script src="https://source.zoom.us/2.12.0/lib/vendor/react.min.js"></script>
         <script src="https://source.zoom.us/2.12.0/lib/vendor/react-dom.min.js"></script>
         <script src="https://source.zoom.us/2.12.0/lib/vendor/redux.min.js"></script>

@@ -9571,29 +9571,38 @@ class GenericHandler(BaseHandler):
             if sub_action == "host_live_class":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
                 # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                # Reference: https://developers.zoom.us/docs/meeting-sdk/web/gallery-view/
                 self.set_header("Cross-Origin-Resource-Policy", "*")
-                self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+                self.set_header("Cross-Origin-Embedder-Policy", "credentialless")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
                 return self.render('wl_admin/host_live_class.html', rdata=self.eg_hosttable_meta)
 
             elif sub_action == "zoom_live_session_iframe":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
                 # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                # Reference: https://developers.zoom.us/docs/meeting-sdk/web/gallery-view/
                 self.set_header("Cross-Origin-Resource-Policy", "*")
-                self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+                self.set_header("Cross-Origin-Embedder-Policy", "credentialless")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
                 return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
 
             elif sub_action == "zoom_close_page_iframe":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
                 # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                # Reference: https://developers.zoom.us/docs/meeting-sdk/web/gallery-view/
                 self.set_header("Cross-Origin-Resource-Policy", "*")
                 self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
                 return self.render('wl_admin/zoom_close_page_iframe.html')
+
+            elif sub_action == "zoom_whiteboard_iframe":
+                # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+                # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+                # Reference: https://developers.zoom.us/docs/meeting-sdk/web/gallery-view/
+                self.set_header("Cross-Origin-Resource-Policy", "*")
+                self.set_header("Cross-Origin-Embedder-Policy", "credentialless")
+                self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+                return self.render('wl_admin/whiteboard.html')
 
         elif action == "fetch_questions_by_questions_topic_id":
             l2_id = int(self.get_argument('l2_id'))

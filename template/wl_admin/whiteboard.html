@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Whiteboard</title>
+        <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+        <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+        <script type="text/javascript" src="https://unpkg.com/@excalidraw/excalidraw/dist/excalidraw.production.min.js"></script>
+        <style>
+            body, html {
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            #app {
+                height: 100vh;
+            }
+            div.library-button, div.layer-ui__wrapper__top-right, div.dropdown-menu-group, div.layer-ui__wrapper__footer-right, div.HelpDialog__header {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div id="app"></div>
+        </div>
+        <script>
+            const App = () => {
+                return React.createElement(
+                    React.Fragment,
+                    null,
+                    React.createElement(
+                        "div",
+                        {
+                            style: {height: "100%"},
+                        },
+                        React.createElement(ExcalidrawLib.Excalidraw)
+                        )
+                        );
+                    };
+                    const excalidrawWrapper = document.getElementById("app");
+                    const root = ReactDOM.createRoot(excalidrawWrapper);
+            function renderWhiteboard() {
+                root.render(React.createElement(App));
+            }
+            window.onload = renderWhiteboard;
+        </script>
+    </body>
+</html>
