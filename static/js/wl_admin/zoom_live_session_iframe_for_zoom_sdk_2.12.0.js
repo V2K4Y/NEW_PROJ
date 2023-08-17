@@ -45,6 +45,8 @@ function zoomJoinMeet() {
                 egHostPingService("update_host_join_time");
                 // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
                 egHostPingService("update_host_last_ping");
+                // Call the Function used to append Whiteboard button in zoom meet footer.
+                whiteboardButtonHandler();
                 // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
                 // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
                 setInterval(() => {
@@ -243,4 +245,45 @@ function meetingExplicitlyEnded() {
             }, '*');
         });
     }
+}
+
+function whiteboardButtonHandler() {
+    let html =`
+        <div feature-type="whiteboards" class="footer__button-wrap">
+            <div class="footer-whiteboard-button" onclick="renderWhiteboard()">
+                <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Whiteboards">
+                    <div class="footer-button-base__img-layer">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="SvgWhiteboardsDefault">
+                            <mask id="___SVG_ID__58__0___" style="mask-type: alpha;" maskUnits="userSpaceOnUse" x="2" y="3" width="20" height="18">
+                                <path d="M6.775 5.125h10.45c.793 0 1.305.001 1.694.033.374.03.512.082.58.117.259.132.47.342.601.6.035.069.087.207.117.58.032.39.033.902.033 1.695v5.637a.687.687 0 1 0 1.375 0V8.15c0-1.54 0-2.31-.3-2.898a2.75 2.75 0 0 0-1.201-1.202c-.589-.3-1.359-.3-2.899-.3H6.775c-1.54 0-2.31 0-2.898.3a2.75 2.75 0 0 0-1.202 1.202c-.3.588-.3 1.358-.3 2.898v6.325c0 1.54 0 2.31.3 2.899a2.75 2.75 0 0 0 1.202 1.201c.502.256 1.941.294 3.31.3a.688.688 0 0 0 0-1.375c-.81-.002-1.81-.009-2.106-.033-.374-.03-.512-.082-.58-.117a1.374 1.374 0 0 1-.601-.6c-.035-.069-.087-.207-.117-.58-.032-.39-.033-.902-.033-1.695V8.15c0-.793.001-1.305.033-1.694.03-.374.082-.512.117-.58.132-.259.342-.47.6-.601.069-.035.207-.087.58-.117.39-.032.902-.033 1.695-.033Z" fill="#000001"></path>
+                                <path d="M13.337 16.125c-.427 0-.848.1-1.23.29L9.937 17.5a.769.769 0 0 0 0 1.375l2.17 1.085c.382.19.803.29 1.23.29h6.913c.76 0 1.375-.616 1.375-1.375V17.5c0-.76-.616-1.375-1.375-1.375h-6.913Z" fill="#000001"></path>
+                            </mask>
+                            <g mask="url(#___SVG_ID__58__0___)">
+                                <rect x="1" y="1" width="22" height="22" fill="#fff" fill-opacity="0.62"></rect>
+                            </g>
+                        </svg>
+                    </div>
+                    <span class="footer-button-base__button-label">Whiteboard</span>
+                </button>
+            </div>
+        </div>`;
+    $('.footer__btns-container').prepend(html);
+    let dropdown_html =`
+        <li class="whiteboard-in-dropdown" role="whiteboard" onclick="renderWhiteboard()">
+            <a tabindex="-1" aria-label="open the whiteboard" role="menuitem" href="#">Whiteboard</a>
+        </li>
+        <div class="common-ui-component__dropdown-divider whiteboard-in-dropdown"></div>`;
+    $('ul.more-button__pop-menu').prepend(dropdown_html);
+}
+
+function renderWhiteboard() {
+    // Show the whiteboard.
+    $('.whiteboard-indicator__close').css('display', 'flex');
+    $('#whiteboard_iframe').show();
+}
+
+function closeWhiteBoard() {
+    // Hide the whiteboard.
+    $('.whiteboard-indicator__close').hide();
+    $('#whiteboard_iframe').hide();
 }
