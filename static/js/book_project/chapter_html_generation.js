@@ -222,6 +222,7 @@ function fixImgSrc(){
 
 function appendQuestionNum() {
     var eg_solution_strings = document.querySelectorAll('.eg_solution_string');
+    var skip_tag = ["IMG", "UL", "OL", "TABLE"];
     for (var i = 0; i < eg_solution_strings.length; i++) {
         var firstChild = eg_solution_strings[i].children[1];
         if (firstChild && firstChild.nodeType === Node.TEXT_NODE) {
@@ -229,7 +230,7 @@ function appendQuestionNum() {
         }
         var eg_sol_number = eg_solution_strings[i].querySelector('.eg_sol_number');
         if (eg_solution_strings[i].children[1] && eg_sol_number) {
-            if (eg_solution_strings[i].children[1].tagName ==='img'){
+            if (skip_tag.includes(eg_solution_strings[i].children[1].tagName)){
                 continue
             }
             eg_sol_number.innerHTML = eg_sol_number.innerHTML.trim();
