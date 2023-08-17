@@ -71,6 +71,7 @@
         $scope.showCity = [];
         $scope.langData = [];
         $scope.profileUPdateResult = "";
+        $scope.is_success = false;
         $scope.users_test_report_download = false;
         $scope.ajaxLoading = true;
         $scope.toLoad = true; 
@@ -623,16 +624,24 @@
                 coi_ids.push($scope.COI[i][0]);
             } */
             if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
-                $scope.profileUPdateResult = "Failed!";
+                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.is_success = false;
                 $scope.city_required_msg = true;
-                $timeout(() => $scope.city_required_msg = false, 1500);
+                $timeout(function() { 
+                    $scope.city_required_msg = false;
+                    $scope.profileUPdateResult = "";
+                }, 1500);
                 $scope.ajaxLoading = false;
                 return;
             }
             if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
-                $scope.profileUPdateResult = "Failed!";
+                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.is_success = false;
                 $scope.username_required_msg = true;
-                $timeout(() => $scope.username_required_msg = false, 1500);
+                $timeout(function() { 
+                    $scope.city_required_msg = false;
+                    $scope.profileUPdateResult = "";
+                }, 1500);
                 $scope.ajaxLoading = false;
                 return;
             }
@@ -649,10 +658,12 @@
                     $.removeCookie('profile_img_url', { path: '/' });
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
-						$scope.profileUPdateResult = "Success!";
+						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][0];
+						$scope.is_success = true;
 					}
 					else {
-						$scope.profileUPdateResult = "Failed!";
+						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+						$scope.is_success = false;
 					}
 				}
 				else {

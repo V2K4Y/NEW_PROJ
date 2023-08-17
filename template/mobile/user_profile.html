@@ -112,7 +112,7 @@
 						ng-click="showLiveClassCalendar();">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text">
-							<span ng-bind="'Live Class'"></span>
+							<span ng-bind="vernacularStaticTextContent['package_info_2'][14]"></span>
 						</span>
 					</li>
 					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn')"
@@ -635,7 +635,7 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left:35%" ng-if="packages.ebook_course_id != null"> E-Book
+							<div class="overborderheading" style="margin-left:35%" ng-if="packages.ebook_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][16]">
 							</div>
 							<div ng-if="packages.ebook_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
@@ -661,7 +661,7 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left:25%" ng-if="packages.video_course_id != null">Video Course
+							<div class="overborderheading" style="margin-left:25%" ng-if="packages.video_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][15]">
 							</div>
 							<div ng-if="packages.video_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
@@ -687,7 +687,7 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left:25%" ng-if="packages.live_class_course_id != null">Live Classes
+							<div class="overborderheading" style="margin-left:25%" ng-if="packages.live_class_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][14]">
 							</div>
 							<div ng-if="packages.live_class_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
@@ -713,7 +713,7 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left:40%" ng-if="packages.erp_data">ERP
+							<div class="overborderheading" style="margin-left:40%" ng-if="packages.erp_data" ng-bind="vernacularStaticTextContent['package_info_2'][17]">
 							</div>
 							<div ng-if="packages.erp_data" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
@@ -843,7 +843,7 @@
 											</div>
 											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MTEdit_link">
 												<span
-													ng-class="(profileUPdateResult == 'Success!')?'text-success':'text-danger'"
+													ng-class="is_success ? 'text-success' : 'text-danger'"
 													ng-bind="profileUPdateResult"></span>
 												<!-- <button type="button" class="btn usrS_MT_formBtn usrS_MT_Discard">Discard Changes</button> -->
 												<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update"

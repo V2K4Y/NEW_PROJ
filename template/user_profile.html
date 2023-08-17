@@ -79,7 +79,7 @@
 						</button>
 						<button ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
 							<span class="tabLink_icon_live_class"> </span>
-							<span ng-bind="'Live Class'"></span>
+							<span ng-bind="vernacularStaticTextContent['package_info_2'][14]"></span>
 						</button>
 						<button ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn')" ng-click="showFilter = false; hideShowChange();">
 							<span class="tabLink_icon"> </span>
@@ -609,7 +609,7 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.video_course_id != null">Video Course</div>
+							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.video_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][15]"></div>
 							<div ng-if="packages.video_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.vdco.name"></h3>
@@ -637,8 +637,8 @@
 									</div>
 								</div>
 							</div>
-							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.live_class_course_id != null">Live Class
-							</div>
+							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.live_class_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][14]">
+							</div> 
 							<div ng-if="packages.live_class_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.lcco.name"></h3>
@@ -666,7 +666,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.ebook_course_id != null">E-Book</div>
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.ebook_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][16]"></div>
 							<div ng-if="packages.ebook_course_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.ebco.name"></h3>
@@ -694,7 +694,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.erp_data">ERP</div>
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.erp_data" ng-bind="vernacularStaticTextContent['package_info_2'][17]"></div>
 							<div ng-if="packages.erp_data" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.erp_data.pack_name"></h3>
@@ -827,7 +827,7 @@
 											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MTEdit_link">
 												<!-- <button type="button" class="btn usrS_MT_formBtn usrS_MT_Discard">Discard Changes</button> -->
 												<span
-													ng-class="(profileUPdateResult == 'Success!')?'text-success':'text-danger'"
+													ng-class="is_success ? 'text-success' : 'text-danger'"
 													ng-bind="profileUPdateResult"></span>
 												<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update"
 													ng-click="update_data($event)"
