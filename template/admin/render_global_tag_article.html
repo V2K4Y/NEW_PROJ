@@ -275,18 +275,12 @@
             }
             if (quetion_string_data.sec_questions[sol][6] !=""){
                 sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
-                sol_string_html = `<table cellpadding="0" cellspacing="0" style="width:3.5in; margin-bottom: 2.1mm !important;">
-                        <tbody>
-                            <tr>
-                                <td class="eg_sol_number">
-                                    <p>${quetion_string_data.sec_questions[sol][0]}(${answare}).</p>
-                                </td>
-                                <td class="eg_solution_string">
-                                    ${quetion_string_data.sec_questions[sol][6]}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>`;
+                sol_string_html = `<div class="eg_solution_string" style="width:3.5in; margin-bottom: 2.1mm !important;">
+                        <span class="eg_sol_number">
+                            <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
+                        </span>
+                        ${quetion_string_data.sec_questions[sol][6]}
+                    </div>`;
             }
             if (sol !== 0){
                 sol_heading_html = ''
