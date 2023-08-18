@@ -232,8 +232,8 @@ class BaseHandler(RequestHandler):
         # Hence as of now, handling it here for both type of client who onboarded with/without www
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
-            hostname_without_www = hostname.replace('www.', '')
-            self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname_without_www, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
+            hostname = hostname.replace('www.', '')
+            self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
             if self.eg_hosttable_prefix is None:
                 raise HTTPError(403, "Host not authenticated")
 
