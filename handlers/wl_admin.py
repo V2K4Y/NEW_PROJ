@@ -3482,7 +3482,7 @@ class DynamicTestCreation(BaseHandler):
                         # Copy questions from original references to destination
                         restructured_que_dist_data_json = restructuredQueDistDataJsonForTopicWise(que_dist_data_json)
                         for sect_count in restructured_que_dist_data_json:
-                            for que_tag_id in tag_ids_section_wise[sect_count]:
+                            for que_tag_id in list(set(tag_ids_section_wise[sect_count])):
                                 for origin_l5_id, sec_distribution in restructured_que_dist_data_json[sect_count][que_tag_id].items():
                                     test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
                     else:
