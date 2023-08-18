@@ -925,13 +925,15 @@
 			}
 			$http(req).then(function(response){
 				if (response.data.status) {
-					$("#signupLoadingPayment").hide();
 					location.href = response.data.result.data.redirect_url;
 				} else {
 					alert("Something went wrong!");
 				}
 			},function() {
 				console.log('Something went wrong! Please try again later!');
+			})
+			.finally(function() {
+				$("#signupLoadingPayment").hide();
 			});
 		}
 
