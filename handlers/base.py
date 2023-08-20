@@ -277,7 +277,11 @@ class BaseHandler(RequestHandler):
 
         # STEP 4: If identity wasn't verified in previous step, check using cross-domain cookie from SSO active client
         if not self.current_user and self.eg_hosttable_meta['ft_allow_sso']:
-            await SSOUsingCrossDomainCookie(self)
+            # Below route needs to be skipped from calling "SSOUsingCrossDomainCookie" because in this route Android is asking to decode an encrypted cookie for an already active user login session in its SSO window.
+            # And hence if we do not prevent the call of "SSOUsingCrossDomainCookie" on that route, then it will invalidate the old session and set a new one.
+            # Hence the cookie which Android will be sent after decoding, it will become invalid, and further API calls inside Android using that cookie will fail.
+            if not (self.request.uri == '/api/v1/android/generic_handler' and self.get_body_argument('action', None) == 'decode_login_cookie_data'):
+                await SSOUsingCrossDomainCookie(self)
 
 
     async def set_current_user(self, user_id, user_name, access_level, logged_in_user_token=None):
