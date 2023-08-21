@@ -600,6 +600,13 @@ class ClassroomAssistEditUser(BaseHandler):
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
+            events_dict = {
+                1 : "Updated Email",
+                2 : "Updated Phone no.",
+                3 : "Updated Password",
+                4 : "Updated Both Email_id and Phone no.",
+                5 : "Updated Access Level"
+            } 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ID, user_email, user_phone, access_level
@@ -663,8 +670,8 @@ class ClassroomAssistEditUser(BaseHandler):
                     await connection.execute(q, user_id)
 
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
-                        await connection.execute(q, user_id, self.current_user, update_type, self.eg_hosttable_prefix)
+                        q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : events_dict[update_type]}))
             return self.write_api_response(1)
 
         #If we want to reset password
@@ -692,8 +699,8 @@ class ClassroomAssistEditUser(BaseHandler):
                     await connection.execute(q, hpassword, user_id)
 
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
-                        await connection.execute(q, user_id, self.current_user, 3, self.eg_hosttable_prefix)
+                        q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : "Updated Password"}))
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 msg_args_ds = {'password': password, 'name_brand': self.eg_hosttable_meta['name_brand'], "site_url": self.eg_hosttable_meta['fqdn']}
                 await sendSMS(self.settings['pool'], user_data, m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)

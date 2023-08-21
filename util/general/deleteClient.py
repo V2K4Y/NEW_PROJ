@@ -98,7 +98,6 @@ async def main():
         "eg_all_imports",
         "eg_quiz_meta",
         "eg_global_tracking_allot_new_coupons",
-        "eg_tracking_edit_user_details",
         "eg_tracking_whitelabel_allowed_features_toggle",
         "eg_firebase_notification_data",
         "eg_firebase_notification_log",
