@@ -480,7 +480,7 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
 
     async def updateShortcodes(self):
         shortcode_event = {'generic_mail_subject': self.generic_mail_subject, 'generic_mail_body': self.generic_mail_body}
-        if self.ds_userdetails['user_email']:   # If target_email is given then send the mail notification directly without going via user_id
+        if 'user_email' in self.ds_userdetails:   # If target_email is given then send the mail notification directly without going via user_id
             shortcode_audience = self.ds_userdetails
         else:
             shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)

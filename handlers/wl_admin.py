@@ -11083,6 +11083,65 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.executemany(q, scheduled_live_classes_data_list)
 
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                check_email_provider_configuration = (await connection.fetchval(q, ['notif_email', 'notif_delivery_agent'], self.eg_hosttable_prefix)) == 2
+
+            if check_email_provider_configuration:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                    SELECT EGPT.user_id, EU.user_name
+                    FROM eg_%s_payment_transactions AS EGPT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EGPT.user_id
+                    WHERE EGPT.live_class_course_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_live_class_user_details = await connection.fetch(q, course_id)
+
+                subject = 'Alert! Live Class scheduled'
+                class_no = 'Class has'
+                if len(scheduled_live_classes_data) > 1:
+                    subject = 'Alert! Live Classes scheduled'
+                    class_no = 'Classes have'
+
+                scheduled_live_classes = ''
+                index = 1
+                for cur_live_class_data in scheduled_live_classes_data:
+                    scheduled_live_classes = scheduled_live_classes + '''
+                        <tr>
+                            <td>%s</td>
+                            <td>%s</td>
+                            <td>%s</td>
+                        </tr>''' % (index, cur_live_class_data.get('lecture_name'), datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z").strftime("%d %B %Y, %I:%M %p"))
+                    index += 1
+
+                for live_class_user_detail in db_result_live_class_user_details:
+                    body = '''
+                        <p>Dear %s,</p><br>
+                        <p>We hope this email finds you well.</p>
+                        <p>We are excited to inform you that the following Live %s been scheduled:</p><br>
+                        <table border="1" cellspacing="0" cellpadding="5">
+                            <thead>
+                                <tr>
+                                    <th>S.No.</th>
+                                    <th>Class Name</th>
+                                    <th>Scheduled Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                %s
+                            </tbody>
+                        </table><br>
+                        <p>Happy Learning!</p>
+                        <p>Best Regards,</p>
+                        <p>%s Team</p>
+                        ''' % (live_class_user_detail['user_name'], class_no, scheduled_live_classes, self.eg_hosttable_meta['name_brand'])
+
+                    ds_userdetails = {
+                        'generic_mail_subject': subject,
+                        'generic_mail_body': body,
+                        'user_id': live_class_user_detail['user_id']
+                    }
+                    await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+
             if len(scheduled_live_classes_data) == 1:
                 # Notification is sent only when a single live class is scheduled
                 cur_live_class_data = scheduled_live_classes_data[0]
@@ -11545,7 +11604,53 @@ class LiveClasses(BaseHandler):
                         '''
                     course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, live_class_schedule_id)
 
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                check_email_provider_configuration = (await connection.fetchval(q, ['notif_email', 'notif_delivery_agent'], self.eg_hosttable_prefix)) == 2
+
             if course_id and scheduled_date_changed:
+                if check_email_provider_configuration:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                        SELECT EGPT.user_id, EU.user_name
+                        FROM eg_%s_payment_transactions AS EGPT
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EGPT.user_id
+                        WHERE EGPT.live_class_course_id = $1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        db_result_live_class_user_details = await connection.fetch(q, course_id)
+
+                    for live_class_user_detail in db_result_live_class_user_details:
+                        body = '''
+                            <p>Dear %s,</p><br>
+                            <p>We hope this email finds you well.</p>
+                            <p>We are writing to inform you that the following Live Class has been rescheduled:</p><br>
+                            <table border="1" cellspacing="0" cellpadding="5">
+                                <thead>
+                                    <tr>
+                                        <th>S.No.</th>
+                                        <th>Class Name</th>
+                                        <th>Scheduled Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>%s</td>
+                                        <td>%s</td>
+                                    </tr>
+                                </tbody>
+                            </table><br>
+                            <p>Happy Learning!</p>
+                            <p>Best Regards,</p>
+                            <p>%s Team</p>
+                            ''' % (live_class_user_detail['user_name'], live_class_name, live_class_start_date.strftime("%d %B %Y, %I:%M %p"), self.eg_hosttable_meta['name_brand'])
+
+                        ds_userdetails = {
+                            'generic_mail_subject': 'Alert! Live Class rescheduled',
+                            'generic_mail_body': body,
+                            'user_id': live_class_user_detail['user_id']
+                        }
+                        await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+
                 # Send notification to users in background
                 async def slave():
                     notification_title = '📢 Your Class (%s) Re-scheduled' % live_class_name
