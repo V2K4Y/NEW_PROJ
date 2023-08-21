@@ -8715,14 +8715,16 @@ class ajaxAllotActivationKey(BaseHandler):
         elif action == "get_available_video_courses":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, course_name
-                    FROM eg_video_courses
-                    WHERE active AND origin_wl_id = $1
-                    ORDER BY course_name;
+                    SELECT EVC.ID, L2.exam_name, EVC.course_name
+                    FROM eg_video_courses AS EVC
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EVC.l2_id
+                    WHERE EVC.active AND EVC.origin_wl_id = $1
+                    ORDER BY EVC.course_name;
                     '''
                 db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix)
             if db_result_video_courses is not None:
-                response_data = [[_['id'], _['course_name']] for _ in db_result_video_courses]
+                # Seding L2 name with package name in case of video courses.
+                response_data = [[_['id'], "%s - (%s)" % (_['course_name'], _['exam_name'])] for _ in db_result_video_courses]
                 return self.write_api_response(response_data)
             return self.write_api_response("", False, "No active course is available")
         
