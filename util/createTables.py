@@ -1020,6 +1020,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
 );
+CREATE INDEX ON eg_zoom_scheduled_live_classes(meeting_scheduled_date);
 '''
 
 
@@ -1558,6 +1559,7 @@ CREATE TABLE eg_video_courses (
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
+CREATE INDEX ON eg_video_courses(origin_wl_id);
 '''
 
 '''
@@ -2511,6 +2513,7 @@ CREATE TABLE eg_whitelabel_clients (
     PRIMARY KEY (ID),
     FOREIGN KEY (affiliate_id) REFERENCES eg_global_users(ID)
 );
+CREATE INDEX ON eg_whitelabel_clients(date_created);
 '''
 
 '''
@@ -2542,7 +2545,8 @@ CREATE TABLE eg_whitelabel_client_meta (
     PRIMARY KEY (ID),
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
-)
+);
+CREATE INDEX ON eg_whitelabel_client_meta(client_id);
 '''
 
 '''
