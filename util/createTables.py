@@ -3824,42 +3824,6 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
 '''
 
 '''
-This table is used to track user whose data has been updated and by whom through admin dashboard.
-
-Columns description:
-    • user_id_updated                   
-        ID of user whose data has been updated  
-    • user_id                           
-        ID of user who has updated the data 
-    • update_type                      
-        Update Type would be based on the data  which has been updated .Following are the update type with their Integer Keys:
-            1. Email_id                     : 1
-            2. Phone no.                    : 2
-            3. Reset Password               : 3
-            4. Both Email_id and Phone no.  : 4
-            5. Access Level                 : 5
-    • date_created                      
-        UTC time at which the user has updated the data
-    • origin_wl_id
-        whitelabel client id to which the above user_id belongs
-'''
-
-eg_tracking_edit_user_details = '''
-    CREATE TABLE eg_tracking_edit_user_details (
-    ID SERIAL NOT NULL,
-    user_id_updated  INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
-    origin_wl_id INTEGER NOT NULL,
-    update_type INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
-    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
-    );
-    '''
-
-
-'''
 This table is used to  track student leads.
 
 Columns description:
@@ -4966,6 +4930,14 @@ Columns:
         >> 2: For importing packages from database.
         >> 3: For unsubscribing packages.
         >> 4: For deleting user.
+        >> 5: For Updating user.
+            Following numbers represents the entity which is to be updated an it will be stored in DB like this {'action':<updated entity message>}.
+            > 1 : Email_id
+            > 2 : Phone no.
+            > 3 : Reset Password
+            > 4 : Both Email_id and Phone no.
+            > 5 : Access Level
+
     • event_id : Represents ID of perticular test or exam
         >> In the case of bulk import event_id will be 0 if we import all exams.
     • event_meta : It is a dictionary that will store additional information related to the event.
@@ -5111,7 +5083,6 @@ async def addMainTables(pool):
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_exams_add_update)
-            await connection.execute(eg_tracking_edit_user_details)
             await connection.execute(eg_tracking_student_leads)
             await connection.execute(eg_tracking_whitelabel_allowed_features_toggle)
             await connection.execute(eg_l1_user_mapping)
