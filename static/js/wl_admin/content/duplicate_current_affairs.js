@@ -52,6 +52,7 @@ function listAllL2s(page_id=1, show_after_update=true) {
             updatePaginationFooter(page_id, l2_data['count']);
         }
     });
+    window.scrollTo(0, 0);
 }
 
 function generateL2DescTableHTML(filter_data, current_page) {

@@ -109,6 +109,7 @@ function updateExistingCoursesCard(page_id) {
     }).fail(function() {
         alert("Server side error");
     });
+    window.scrollTo(0, 700);
 }
 
 function nextStepAddEbook() {

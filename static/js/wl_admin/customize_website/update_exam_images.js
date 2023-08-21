@@ -72,6 +72,11 @@ function updateImageTable(card_id, page_id = 1) {
         }
         $(`#${card_id}`).fadeTo(500, 1);
     });
+    if (card_id === 'existing_images') {
+        window.scrollTo(0, 0);
+    } else {
+        window.scrollTo(0, 1200);
+    }
 }
 
 function generateExistingImgTableHTML(card_id, filter_data, current_page, max_row_per_page) {

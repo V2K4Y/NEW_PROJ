@@ -88,6 +88,7 @@ function updateCard1(page_id = 1, user = null) {
             $(".card-footer").html('');
         }
     });
+    window.scrollTo(0, 0);
 }
 
 

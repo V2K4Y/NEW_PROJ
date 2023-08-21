@@ -75,6 +75,7 @@ function getL2Exams(page_id=1) {
           templateSelection: formatTagsInputSelection
         });
     });
+    window.scrollTo(0, 0);
 }
 
 

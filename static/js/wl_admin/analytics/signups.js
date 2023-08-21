@@ -169,6 +169,7 @@ function loadTableData(page_id = 1, delete_event = false) {
         }
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeTo(500, 1);                                            // Fade-in card
+        window.scrollTo(0, 500);
     });
 }
 
