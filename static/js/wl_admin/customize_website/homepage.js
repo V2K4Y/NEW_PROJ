@@ -346,7 +346,8 @@ function addSlide() {
     // Before adding, check if last slider was filled
     let card_id = "slider";
     let s_idx = $('#slider .callout').length;
-    let last_element = parseInt($('#slider').find('textarea')[s_idx - 1].id[7]) + 1;
+    // In case if all the slides are deleted index of last element will be 0.
+    let last_element = s_idx > 0 ? parseInt($('#slider').find('textarea')[s_idx - 1].id[7]) + 1 : 0;
     if (s_idx > 9) {
         generateAlert(false, "Max 10 slides allowed !");
     } else {
