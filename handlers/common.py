@@ -264,7 +264,7 @@ class ECatalog_L2Single(BaseHandler):
                 q = '''
                     SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name,
                            L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name,
-                           L2.seo_page_title, L2.seo_exam_name
+                           L2.seo_page_title, L2.seo_exam_name, LL2.meta_tag_data
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -292,6 +292,7 @@ class ECatalog_L2Single(BaseHandler):
             'L2_name': res['l2_name'],
             'seo_page_title': res['seo_page_title'],
             'seo_l2_name': res['seo_exam_name'],
+            'meta_tag_data': res['meta_tag_data'],
             'L2Single_desc_path': file_abspath,
             'priv_L2Single_desc_path': priv_file_abspath,
             'current_year': datetime.now().year

@@ -17,6 +17,65 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+async def makeMetaTagDataForWL(l2_name, product_list, current_year, brand_name):
+    number_of_product_listing = len(product_list)
+    if not number_of_product_listing:
+        return None
+    
+    all_product = ', '.join(product_list)
+    product_list_with_l2_name = ''
+    for product in product_list:
+        product_list_with_l2_name += '%s %s %s,' % (l2_name, current_year, product)
+        
+    if number_of_product_listing == 1:
+        dec_meta_tag = '''
+            <meta name="description" content="Increase your efficiency with {brand_name}'s {l2_name} {all_product}. Check your chances of beating the {l2_name} Exam" />
+            <meta name="keywords" content="{l2_name} {current_year},{l2_name} {current_year} Practice Tests,{l2_name} {current_year} Test Series,{l2_name} Exam Date,{l2_name} Vacancy,{l2_name} Exam {current_year},{l2_name} Quizzes,{l2_name} Syllabus." />
+            '''.format(l2_name=l2_name, current_year=current_year, all_product=all_product, brand_name=brand_name)
+    elif number_of_product_listing == 2:
+        dec_meta_tag = '''
+            <meta name="description" content="Prepare for the  {l2_name} {current_year} with our complete preparation resources. {all_product}, Quizzes and set yourself up for success in the exam." />
+            <meta name="keywords" content="{l2_name} {current_year},{product_list_with_l2_name}{l2_name} Exam Date,{l2_name} Vacancy {current_year},{l2_name} Exam {current_year},{l2_name} Test Series {current_year},{l2_name} Quizzes,{l2_name} Syllabus {current_year},{l2_name} Admit Card {current_year}" />
+            '''.format(l2_name=l2_name, current_year=current_year, all_product=all_product, product_list_with_l2_name = product_list_with_l2_name)
+    elif number_of_product_listing == 3:
+        dec_meta_tag = '''
+            <meta name="description" content="{brand_name} offers a complete package for {l2_name} {current_year} preparation. Benefit from our comprehensive {all_product}, Quizzes designed to help you succeed. Prepare with us and set yourself up for success in the exam." />
+            <meta name="keywords" content="{l2_name} {current_year},{product_list_with_l2_name}{l2_name} Exam Date,{l2_name} Vacancy {current_year},{l2_name} Exam {current_year},{l2_name} Test Series {current_year},{l2_name} Quizzes,{l2_name} Syllabus {current_year},{l2_name} Admit Card {current_year}" />
+            '''.format(l2_name=l2_name, current_year=current_year, all_product=all_product, product_list_with_l2_name = product_list_with_l2_name, brand_name=brand_name)
+    elif number_of_product_listing > 3:
+        dec_meta_tag = '''
+            <meta name="description" content="Prepare for {l2_name} with India's Best Online Test Series based on the latest pattern. Get {all_product}. Boost your Preparation with {brand_name}." />
+            <meta name="keywords" content="{l2_name} {current_year},{product_list_with_l2_name}{l2_name} Exam Date,{l2_name} Vacancy {current_year},{l2_name} Exam {current_year},{l2_name} Test Series {current_year},{l2_name} Quizzes,{l2_name} Syllabus {current_year},{l2_name} Admit Card {current_year}" />
+            '''.format(l2_name=l2_name, current_year=current_year, all_product=all_product, product_list_with_l2_name = product_list_with_l2_name, brand_name=brand_name)
+    
+    title_tag_content = "Crack the %s Exam: Your Path to Success!" % l2_name
+    description_tag_content = "Prepare for the %s Exam %s with our %s & Quizzes. Gain an edge over the competition and boost your chances of success. Start your journey today with %s." % (l2_name, current_year, all_product, brand_name)
+    meta_tag = '''
+        <meta property="og:title" content="%s" />
+        <meta property="og:description" content="%s" />
+        <meta name="twitter:title" content="%s" />
+        <meta name="twitter:description" content="%s" />
+        ''' % (title_tag_content, description_tag_content, title_tag_content, description_tag_content)
+        
+    return "%s%s" % (dec_meta_tag, meta_tag)
+
+async def generateSEOPageTitleOfL2Page(l2_name, product_list, current_year, brand_name):
+    number_of_product_listing = len(product_list)
+    if not number_of_product_listing:
+        return None
+    
+    all_products = ', '.join(product_list)
+    
+    if number_of_product_listing == 1:
+        seo_page_title_of_l2_page = "Get Exam-Ready for %s %s with %s's %s" % (l2_name, current_year, brand_name, all_products)
+    elif number_of_product_listing == 2:
+        seo_page_title_of_l2_page = "Get Exam-Ready for %s %s with %s's %s" % (l2_name, current_year, brand_name, all_products)
+    elif number_of_product_listing == 3:
+        seo_page_title_of_l2_page = "Crack the %s  %s: %s" % (l2_name, current_year, all_products)
+    else:
+        seo_page_title_of_l2_page = "Boost Your %s Exam %s Score with %s's %s" % (l2_name, current_year, brand_name, all_products)
+    
+    return seo_page_title_of_l2_page
 
 async def main(): 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -38,7 +97,7 @@ async def main():
 
         for client in db_result_wl_clients :
             q = '''
-                SELECT L2.ID, COUNT(DISTINCT(ETM.ID)) count_tests, COUNT(DISTINCT(BD.ID)) AS count_books, COUNT(DISTINCT(PIP.ID)) AS count_pi, COUNT(DISTINCT(VC.ID)) AS count_video_courses, COUNT(DISTINCT(EBC.ID)) AS count_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS count_live_class_courses
+                SELECT L2.ID, L2.exam_name AS l2_name, COUNT(DISTINCT(ETM.ID)) count_tests, COUNT(DISTINCT(BD.ID)) AS count_books, COUNT(DISTINCT(PIP.ID)) AS count_pi, COUNT(DISTINCT(VC.ID)) AS count_video_courses, COUNT(DISTINCT(EBC.ID)) AS count_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS count_live_class_courses
                 FROM eg_exams AS L2
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
@@ -55,20 +114,53 @@ async def main():
                 ORDER BY L2.ID;
                 ''' % (client['id'], client['id'])
             db_result_packages_or_courses_count = await connection.fetch(q, whitelabel_priviledge_client_id, client['id'])
-
+            
+            # Get Brand Name of client
+            q = 'SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;'
+            brand_name = await connection.fetchval(q, client['id'], 'name_brand')
+            
             if db_result_packages_or_courses_count is not None:
-                empty_l2_exam_ids = list()
+                empty_l2_exam_ids, final_meta_tag_data, final_seo_page_title_of_l2 = [], [], []
                 for data in db_result_packages_or_courses_count:
+                    product_list = []
                     exam_wise_product_count = [data['count_tests'], data['count_video_courses'], data['count_ebook_courses'], data['count_live_class_courses']]
                     # Checking priviledge client as we don not provide Books and PI to clients
                     if client['id'] == whitelabel_priviledge_client_id:
                         exam_wise_product_count.extend([data['count_books'], data['count_pi']])
-
+                        if data['count_tests']:
+                            product_list.append("Test Series")
+                        if data['count_books']:
+                            product_list.append("Books")
+                        if data['count_video_courses']:
+                            product_list.append("Video Course")
+                        if data['count_ebook_courses']:
+                            product_list.append("eBook")
+                        if data['count_live_class_courses']:
+                            product_list.append("Live Class Courses")
+                        if data['count_pi']:
+                            product_list.append("Mock Interviews")
+                        all_meta_tag = await makeMetaTagDataForWL(data['l2_name'], product_list, cron_start_date.year, brand_name)
+                        final_meta_tag_data.append([data['id'], all_meta_tag])
+                        seo_title_of_l2_page = await generateSEOPageTitleOfL2Page(data['l2_name'], product_list, cron_start_date.year, brand_name)
+                        final_seo_page_title_of_l2.append([data['id'], seo_title_of_l2_page])
+                        
                     if (not any(exam_wise_product_count)):
                         # Checking exams having 0 product count
                         empty_l2_exam_ids.append(data['id'])
-
-
+                if len(final_meta_tag_data):
+                    print("Updating meta tag of Priviledge Client.")
+                    async with connection.transaction():
+                        # Update meta tag from subscription table
+                        q = "UPDATE eg_%s_exam_subscription SET meta_tag_data = $2 WHERE ID = $1;" % client['id']
+                        await connection.executemany(q, final_meta_tag_data)
+                
+                if len(final_seo_page_title_of_l2):
+                    print("Updating SEO Page Title of L2 Page for Priviledge Client.")
+                    async with connection.transaction():
+                        # Update Title from Exam table
+                        q = "UPDATE eg_exams SET seo_page_title = $2 WHERE ID = $1;"
+                        await connection.executemany(q, final_seo_page_title_of_l2)
+                        
                 if len(empty_l2_exam_ids):
                     async with connection.transaction():
                         # Removing empty exams from subscription table

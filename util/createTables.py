@@ -468,6 +468,9 @@ For local client subscriptions
 • exam_name
     This stores the exams name.
     this exam name will be used by the clients if exam name is not present thenwill be taken from the global table means eg_exams
+• meta_tag_data
+    This key stores the Meta tag data as a string form.
+    This meta_tag_data will be used by the clients meta tag for improving SEO.
 '''
 
 eg_exam_subscription = '''
@@ -477,6 +480,7 @@ CREATE TABLE eg_%s_exam_subscription (
     popularity INTEGER NOT NULL DEFAULT 0,
     exam_name VARCHAR(255) DEFAULT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
+    meta_tag_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
