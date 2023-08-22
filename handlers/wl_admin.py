@@ -13191,16 +13191,9 @@ class VideoCoursePackages(BaseHandler):
         elif action == 'get_temp_dropbox_upload_config':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_temp_data_upload_access_token
-                    FROM (
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'dropbox_temp_data_upload_access_token'
-                    ) AS x1, (
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
-                    ) AS x2;
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_temp_data_upload_access_token';
                     '''
                 dropbox_temp_data_upload_access_token = await connection.fetchval(q)
             if not dropbox_temp_data_upload_access_token:
@@ -14595,16 +14588,9 @@ class ELibraryPackages(BaseHandler):
         elif action == 'get_temp_dropbox_upload_config':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_temp_data_upload_access_token
-                    FROM (
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'dropbox_temp_data_upload_access_token'
-                    ) AS x1, (
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
-                    ) AS x2;
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_temp_data_upload_access_token';
                     '''
                 dropbox_temp_data_upload_access_token = await connection.fetchval(q)
             if not dropbox_temp_data_upload_access_token:
