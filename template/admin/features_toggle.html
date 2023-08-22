@@ -217,7 +217,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
                         <td>
                             <input type="checkbox" name="ft_allow_package" onclick="submitModal(this,${idx})" ${'ft_allow_package' in dt[10] ? 'checked':''} >
-                            <button onclick="showModal(this,${idx})" style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package']:''}>Show</button>
+                            <button onclick="showModal(this,${idx})" style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package'].replaceAll(' ', ''):''}>Show</button>
                         </td>
                         <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
