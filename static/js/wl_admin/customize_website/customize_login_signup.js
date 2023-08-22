@@ -235,7 +235,7 @@ function resetSignupCustomisationForm() {
                     if (signup_fields.length > 0) {
                          let default_fields_keys = ['country', 'state', 'city'];
                          signup_fields.forEach(function(signup_field) {
-                             if (default_fields_keys.includes(signup_field[0])) {
+                             if (default_fields_keys.includes(signup_field[0]) && signup_field[2] == 'default_dropdown') {
                                  let element = $('#default_fields_box');
                                  let input_element = element.find(`input[name="${signup_field[0]}"]`)
                                  input_element.val(signup_field[1]);

@@ -221,11 +221,11 @@
 					let temp = [];
 					$scope.signup_form_fields = JSON.parse(response.result.data.signup_form_fields);
 					$scope.signup_form_fields.forEach(function (signup_field) {
-						if (['full_name', 'email', 'phone', 'password', 'country', 'state', 'city'].includes(signup_field[0])) {
-							$scope.default_fields[signup_field[0]] = signup_field;
-						} else {
-							temp.push(signup_field);
-						}
+						if (['full_name', 'email', 'phone', 'password'].includes(signup_field[0]) || (['country', 'state', 'district', 'city'].includes(signup_field[0]) && signup_field[2] == 'default_dropdown')) {
+                            $scope.default_fields[signup_field[0]] = signup_field;
+                        } else {
+                            temp.push(signup_field);
+                        }
 						$scope.signup_ng_model_mapping[signup_field[0]] = null;
 					});
 					if ('phone' in $scope.default_fields) {
