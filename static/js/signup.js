@@ -61,7 +61,6 @@
 			"enabled_testupacademy": $scope.hostName === "testupacademy.com",
 			"enabled_jeeneetcareerkick": $scope.hostName === "jeeneetcareerkick.in",
 			"enabled_cellularacademy": $scope.hostName === "cellularacademy.com",
-			"enabled_examkendra" : $scope.hostName === "examkendra.com",
 			"enabled_tarkashonline": $scope.hostName === "tarkash.online",
 			"enabled_learning_careerved": $scope.hostName === "learning.careerved.com"
 		}	
@@ -561,13 +560,6 @@
 					dob: $scope.dob.toISOString().split('T')[0],
 					qualification: $scope.qualification,
 					location: $scope.location
-				}
-				signup_data.custom_fields = custom_fields_data;
-			}
-			if ($scope.client_configurations.enabled_examkendra) {
-				custom_fields_data = {
-					city: $scope.city,
-					school_college_name: $scope.school_college_name !== 'Other' ? $scope.school_college_name : $scope.custom_school_college_name
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
