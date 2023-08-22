@@ -2,22 +2,30 @@
 
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<meta property="og:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
-	<meta property="og:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
-
-	<meta name="twitter:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
-	<meta name="twitter:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
-
-	{% if data['seo_page_title'] %}
-	<title>{{ data['seo_page_title'] }} - {{ r_data['name_brand'] }}</title>
+		{% if data['seo_page_title'] %}
+			<title>{% raw data['seo_page_title'] %}</title>
+		{% else %}
+			<title>{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series</title>
+		{% end %}
 	{% else %}
-	<title>{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series</title>
+		<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
 	{% end %}
-	{% else %}
-	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
-	<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
-	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
-	{% end %}
+	
+	{% if data['meta_tag_data'] %}
+        {% raw  data['meta_tag_data'] %}
+    {% else %}
+        {% if r_data.get('whitelabel_priviledge_client') %}
+            <meta property="og:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
+            <meta property="og:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
+            <meta name="twitter:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
+            <meta name="twitter:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
+        {% else %}
+            <meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+            <meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+            <meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
+            <meta name="twitter:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
+        {% end %}
+    {% end %}
 	<!-- Non blocking way to load the css -->
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap">

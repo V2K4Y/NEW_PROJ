@@ -333,7 +333,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
             addSEOData(page_title, hide_breadcrumb);
             
             // Update metadata
-            updateMetaFormDataFromHTML(json_data.meta_data);
+            prepareMetaFormDataFromHTML(l2_id);
         });
         // Switch on browser cache (keep deafult state preserved)
         $.ajaxSetup({ cache: false });
@@ -359,6 +359,15 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     $('#step_2 .seo_card .card-header').html(l2_location_html_3);
 }
 
+// function to get client meta data and prepare in HTML form
+function prepareMetaFormDataFromHTML(l2_id){
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_meta_tag_data_for_client&l2_id=${l2_id}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            updateMetaFormDataFromHTML(response.result.data);
+        }
+    });
+}
 function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null) {
     // Function to add single slide in the page data card.
     // Additionally if data is passed, it will fill the form elements with it and lazy initialize the tinymce editor i.e., editor will be initialized when the textarea will be in viewport.
@@ -483,7 +492,7 @@ function generateMetaHTMLFromFormData() {
         if(mid) {
             meta_tag  = htmlSpecialCharsMapping($(`#meta_tag_${mid[1]}`).val());
             meta_data = htmlSpecialCharsMapping($(`#meta_data_${mid[1]}`).val());
-            html += `<meta name="${meta_tag}" content="${meta_data}">`;
+            html += `<meta name="${meta_tag}" content="${meta_data}" />`;
         }
     }
     return html;

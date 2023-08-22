@@ -12301,7 +12301,13 @@ class CustomizeWebPages(BaseHandler):
                     q = "SELECT faq_data FROM eg_exams WHERE ID = $1;"
                     faq_data = await connection.fetchval(q, l2_id)
                 return self.write_api_response(faq_data)
-
+                      
+            elif sub_action == 'get_meta_tag_data_for_client':
+                l2_id = int(self.get_argument('l2_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_tag_data FROM eg_%s_exam_subscription WHERE ID = $1;" % self.eg_hosttable_prefix
+                    meta_tag_data = await connection.fetchval(q, l2_id)
+                return self.write_api_response(meta_tag_data)
         ##################### Customize Homepage #####################
         elif action == "customize_homepage":
             if sub_action == 'banner':
@@ -12548,14 +12554,14 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
 
             elif sub_action == 'update_exampage_details':
-                def saveFile(l2_id, DS):
+                def saveFile(l2_id, l2_page_data):
                     path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                     if not os.path.exists( path ):
                         # If folder doesn't exist then create new for this client
                         os.mkdir(path)
                     file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
                     with open(file_abspath, 'w', encoding='utf-8') as f:
-                        f.write(escape.json_encode(DS))
+                        f.write(escape.json_encode({"page_data":l2_page_data}))
 
                 l2_id = int(self.get_body_argument('l2_id'))
                 DS = {
@@ -12639,8 +12645,18 @@ class CustomizeWebPages(BaseHandler):
 
                 else:
                     # Update the JSON file in case of other clients.
-                    saveFile(l2_id, DS)
-
+                    saveFile(l2_id, DS['page_data'])
+                    
+                    # Update the DataBase column meta_tag_data in case of other clients.
+                    if DS['meta_data']:
+                        async with self.settings['pool'].acquire() as connection:
+                            q = 'SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE ID = $1;' % self.eg_hosttable_prefix
+                            db_result = await connection.fetchrow(q, l2_id)
+                            if not db_result:
+                                return self.write_api_response("", False, "Invalid L2 Id.")
+                            async with connection.transaction():
+                                q = 'UPDATE eg_%s_exam_subscription SET meta_tag_data = $2 WHERE ID = $1;' % self.eg_hosttable_prefix
+                                await connection.execute(q, l2_id, DS['meta_data'])
                 return self.write_api_response(1)
 
             elif sub_action == "update_exam_show_article_individually":
