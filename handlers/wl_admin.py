@@ -13246,17 +13246,18 @@ class VideoCoursePackages(BaseHandler):
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
                 dropbox_path_config = getDropboxAppsBasePaths()
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
                 for dropbox_file_path in [dropbox_video_file_path, dropbox_thumbnail_file_path]:
-                    url = "https://api.dropboxapi.com/2/files/move_v2"
-                    req_headers = {
-                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
-                    }
                     data = {
                         "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_file_path,
                         "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_file_path
                     }
                     resp = await session.post(url, json=data, headers=req_headers)
-                    resp_json = await resp.json()
+                    if 'error' in await resp.json():
+                        raise Exception('Unable to move files to Live Folder')
                 # Create thumbnail preview URL
                 url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
                 req_headers = {
