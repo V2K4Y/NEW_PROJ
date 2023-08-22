@@ -289,7 +289,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                 f.write(json.dumps(dmp_data))
 
 
-async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created):
+async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package):
     print('\nAUTO SUBSCRIBING CLIENTS')
     # Below code is picked from the code of wl_admin.py, to maintain consistency in the process
     if client_id is None:
@@ -344,6 +344,30 @@ async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, pack
                 ) AND ID = ANY($2::int[]) AND visibility=9
             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         res = await connection.fetch(q, currency_exchange_rate, packages_created)
+        if enable_package:
+            # Getting allowed package data for clien
+            q = '''
+                SELECT meta_value 
+                FROM eg_whitelabel_client_features 
+                WHERE meta_key = $1 AND client_id = $2;
+                '''
+            allowed_package_data = await connection.fetchval(q, 'ft_allow_package', eg_hosttable_prefix)
+            if allowed_package_data:
+                allowed_package_data = escape.json_decode(allowed_package_data)
+                allowed_package_data['custom_packages'].extend(packages_created)
+            else:
+                allowed_package_data = {
+                    "allowed_packages": [],
+                    "allow_only_owned_packs": False,
+                    "excluded_packages": [],
+                    "custom_packages": packages_created
+                }
+            q = '''
+                INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                VALUES($1, $2, $3)
+                ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                '''
+            await connection.execute(q, eg_hosttable_prefix, 'ft_allow_package', escape.json_encode(allowed_package_data))
         if res:
             await updatePackInfo(connection, eg_hosttable_prefix)
             print('>> Inherited following packages')
@@ -456,7 +480,7 @@ async def createPackL3(connection, PACKAGE_NAME, L3_IDS, PACKAGE_TYPE, flavours)
     return packages_created
 
 
-EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6', 'PT_7', 'PT_8', 'PT_9', 'PT_10']
+EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6', 'PT_7', 'PT_8', 'PT_9', 'PT_10', 'PT_12']
 
 
 async def main():
@@ -473,7 +497,7 @@ async def main():
     client_id = 100                                                 # Client id for which the package will be auto-updated. When left None, its updated for all
 
     pack_level = 2                                                  # It will be used only for the function "autoSubscribeClients()"
-
+    enable_package_on_clients_portal = False                        # This value will be true in case if the package is generated for some specific clients.
     all_packs_created = []
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -492,7 +516,7 @@ async def main():
                     print('Updated coupon package map for coupon group:', cgi['group_name'])
 
                 # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-                await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created)
+                await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created, enable_package_on_clients_portal)
 
     print('Packages created:', all_packs_created)
 
