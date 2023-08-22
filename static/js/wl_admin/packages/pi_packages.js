@@ -57,6 +57,7 @@ function getPiPackagesData(page_id = 1) {
     }).fail(function(err) {
         generateAlert(false, "Server side error!")
     });
+    window.scrollTo(0, 0);
 }
 
 function getCardElement(l2_name, l2_id) {

@@ -93,6 +93,7 @@ function updatePaymentTable(page_id=1) {
         $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         $('#card_transactions_table').fadeTo(400, 1);                                   // Fade-in card
         $('[data-toggle="tooltip"]').tooltip();                                         // Enable toggle tips for coupon code display
+        window.scrollTo(0, 600);
     });
 }
 

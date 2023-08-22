@@ -70,6 +70,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             updatePaginationFooter(page_id, json_data_for_table['count']);
         }
     });
+    window.scrollTo(0, 0);
 }
     function generateL2DescTableHTML(filter_data, current_page) {
         let html = "";

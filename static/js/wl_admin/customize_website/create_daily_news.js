@@ -42,6 +42,7 @@ function listAllExistingDailyNews(page_id=1, show_after_update=true) {
             updatePaginationFooter(page_id, resp.result.data['count']);
         }
     });
+    window.scrollTo(0, 0);
 }
 
 function localDatetimeString(date) {

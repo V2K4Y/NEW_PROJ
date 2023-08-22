@@ -134,6 +134,7 @@ function updateTestsTable(page_id=1) {
         }
         $('#card_test_details').fadeIn(500);                                                                   // Fade-in card
     })
+    window.scrollTo(0, 0);
 }
 
 function generateTableHTML(filter_data, total_affected_questions) {

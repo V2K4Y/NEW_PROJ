@@ -44,6 +44,7 @@ function listAllExistingCurrentAffairs(page_id=1, show_after_update=true) {
         updatePaginationFooter(page_id, data_for_table['count']);
         }
     });
+    window.scrollTo(0, 0);
 }
     function generateL2DescTableHTML(filter_data, current_page) {
         let html = "";

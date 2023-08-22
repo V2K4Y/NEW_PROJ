@@ -199,6 +199,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
             $(`#card_existing_upcoming_exams`).fadeIn(500);
         }
     });
+    window.scrollTo(0, 0);
 }
 
 function resetFilters() {

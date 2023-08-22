@@ -56,6 +56,7 @@ function getL2Exams(page_id = 1) {
         $("#l2_exam_card .card-footer").html(html_footer);                                      // Update footer
         $('#l2_exam_card').fadeTo(500, 1);                                                      // Fade-in card
     });
+    window.scrollTo(0, 0);
 }
 
 function generateTableHTML(filter_data, current_page) {
