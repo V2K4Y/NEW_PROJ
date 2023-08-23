@@ -8246,21 +8246,12 @@ class ajaxPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EEP.ID AS pack_id, EEP.bundle_id, EEPWL.pack_name, EEP.price::FLOAT AS min_curr_price, EEPWL.pack_orig_price::FLOAT, EEPWL.pack_curr_price::FLOAT, EEP.validity::INTEGER, EEPWL.l5_nonfree_tests_allowed, COUNT(1) OVER() AS pack_count, EEPWL.l5_test_count, exam_count.l2_count
+                    SELECT EEP.ID AS pack_id, EEP.bundle_id, EEPWL.pack_name, EEP.price::FLOAT AS min_curr_price, EEPWL.pack_orig_price::FLOAT, EEPWL.pack_curr_price::FLOAT, EEP.validity::INTEGER, EEPWL.l5_nonfree_tests_allowed, COUNT(1) OVER() AS pack_count
                     FROM eg_%s_exam_package_wl_client AS EEPWL
                     INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-                    INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id = EEP.ID
-                    LEFT JOIN (
-                        SELECT L0.ID AS exam_id, COUNT(L2.ID) AS l2_count
-                        FROM eg_%s_exam_subscription AS L0
-                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
-                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
-                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                        GROUP BY L0.ID
-                    ) AS exam_count ON exam_count.exam_id = EEPMT.exam_id
                     WHERE EEP.visibility=9 %s
                     ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                     
                 res = await connection.fetch(q, *optional_q_args)
                 q = '''
@@ -8271,20 +8262,18 @@ class ajaxPackages(BaseHandler):
                 db_pack_type = await connection.fetch(q)
 
             response_ds['paged_results'] = [
-                [
-                    _['pack_id'],
-                    _['bundle_id'],
-                    _['pack_name'],
-                    _['validity'],
-                    _['pack_orig_price'],
-                    _['pack_curr_price'],
-                    # For some client's having special agreements, we are allowing minimum price to be 10
-                    10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 1951, 2145, 2499] else _['min_curr_price'],
-                    _['l5_nonfree_tests_allowed'],
-                    _['l5_test_count'],
-                    _['l2_count']
-                ] for _ in res
-            ]
+                    [
+                        _['pack_id'],
+                        _['bundle_id'],
+                        _['pack_name'],
+                        _['validity'],
+                        _['pack_orig_price'],
+                        _['pack_curr_price'],
+                        # For some client's having special agreements, we are allowing minimum price to be 10
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 1951, 2145, 2499] else _['min_curr_price'],
+                        _['l5_nonfree_tests_allowed'
+                    ]
+                ] for _ in res]
             response_ds['total_no_of_packages'] = res[0]['pack_count'] if res else 0
             response_ds['enabled_pack_type'] = [_['pack_type'] for _ in db_pack_type if _['pack_type'] in ['PT_1', 'PT_2', 'PT_4']]
             self.write_api_response(response_ds)

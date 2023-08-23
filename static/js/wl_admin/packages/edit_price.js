@@ -217,28 +217,18 @@ function updatePrice(obj) {
 }
 
 function getCardElement(node) {
-    let message = WHITELABEL_PRIVILEDGE_CLIENT ? "" : `<small class="text-muted small">(Includes EduGorilla's content)</small>`;
     return `
         <div class="col-12 animated fadeIn">
             <div class="card">
                 <div class="card-header">
-                    <div class="row">
-                    <div class="col-8">
-                        <i class="fa fa-align-justify"></i>
-                        <div class="bundle_name_text_area" style="display: inline-block;">
-                            <span class="bundle_name">${node[2]}</span>
-                            <button class="bundle_name_edit_icon btn btn-square" type="button" data-toggle="tooltip" data-original-title="Click to edit package name" style="background-color: transparent;" onclick="bundleNameEdit(bundle_id=${node[1]})">
-                                <i class="icon-pencil icons"></i>
-                            </button>
-                        </div>
-                        ${getBundleIDInfo(node[1])}
+                    <i class="fa fa-align-justify"></i>
+                    <div class="bundle_name_text_area" style="display: inline-block;">
+                        <span class="bundle_name">${node[2]}</span>
+                        <button class="bundle_name_edit_icon btn btn-square" type="button" data-toggle="tooltip" data-original-title="Click to edit package name" style="background-color: transparent;" onclick="bundleNameEdit(bundle_id=${node[1]})">
+                            <i class="icon-pencil icons"></i>
+                        </button>
                     </div>
-                    <div class="col-4 text-right">
-                        <div class="small font-weight-bold">Total Exams :<span class="text-muted"> ${node[9] !== null ? node[9] : BUNDLE_ID_INFO[node[1]].length}</span></div>
-                        <div class="small font-weight-bold">Total Tests :<span class="text-muted"> ${node[8]}</span></div>
-                        ${message}
-                    </div>
-                </div>
+                    ${getBundleIDInfo(node[1])}
                 </div>
                 <div id="${node[1]}">
                     <div class="card-body" style="overflow:scroll;">
