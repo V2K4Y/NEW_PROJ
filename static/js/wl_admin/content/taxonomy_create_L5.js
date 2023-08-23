@@ -409,7 +409,6 @@ function addSection() {
     SEC_COUNT += 1;
 }
 
-
 function toggleOptionalQuestionsInSection(sec_index) {
     $(`input[name=mx_que_attempt_${sec_index}]`).parent().parent().parent().toggle(duration = 600);
     if ($(`input[name=toggle_optional_que_in_sec_${sec_index}]`).prop("checked")){
