@@ -579,7 +579,7 @@ function autoFillSectionDetailsIntoSection(sec_index) {
     // Fills in section data from previous sections (selected by user) into the current section
     $('#add_loader').css('display', 'flex');
     if ($('input[type=radio][name="from_sec_index"]:checked').prop('checked')) {
-        from_sec_index = Number($('input[type=radio][name="from_sec_index"]:checked').attr('value'));
+        from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
         for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
             if (i !== 0) $(`#add_more_L4`).trigger('click');
 
@@ -593,15 +593,15 @@ function autoFillSectionDetailsIntoSection(sec_index) {
                 }
             ]);
 
-            let l3 = $(`#select_l3_exams_${i}_${from_sec_index}`);
-            let l3_exams_select_node = `#select_l3_exams_${i}_${sec_index}`;
-
-            let l4 = $(`#select_l4_exams_${i}_${from_sec_index}`);
-            let l4_exams_select_node = `#select_l4_exams_${i}_${sec_index}`;
-
             $(l2_exams_select_node).val(l2.val()).trigger('change');
-            $(l3_exams_select_node).val(l3.val()).trigger('change');
-            $(l4_exams_select_node).val(l4.val()).trigger('change');
+            $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
+            }
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
+            }
 
             $(`#auto_fill_from_previous_section_${sec_index}`).hide();
             $('#add_loader').hide();
