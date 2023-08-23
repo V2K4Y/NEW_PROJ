@@ -407,28 +407,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return formatted_date;
 	}
 
-	$scope.timeConversionMinsAndHours = function (given_time) {
+	$scope.timeConversionToReadableTime = function (given_time) {
 		// Convert time in min and hours
-		if (given_time < 60) {
-			if (given_time === 1) {
-				return `${given_time} min`;
-			} else {
-				return `${given_time} mins`;
-			}
+		if (given_time === 1) {
+			return `${given_time} min`;
 		} else {
-			let hours = Math.floor(given_time / 60);
-			let minutes = given_time % 60;
-
-			let hours_string = hours > 1 ? 'hrs' : 'hr';
-			let minutes_string = minutes > 1 ? 'mins' : 'min';
-
-			if(minutes !== 0){
-				given_time = `${hours} ${hours_string} ${minutes} ${minutes_string}`;
-			}else {
-				given_time = `${hours} ${hours_string}`;
-			}
+			return `${given_time} mins`;
 		}
-		return given_time;
 	}
 
 	$scope.timeConversionInMinsGivenInSeconds = function (given_time_in_seconds) {
@@ -524,6 +509,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.paid_scheduled_class_data[live_class_data[2]].push(live_class_data);
 				});
+				$scope.total_subject_in_lcco = $scope.paid_scheduled_class_data !== undefined ? Object.values($scope.paid_scheduled_class_data).length : 0;
 			}
 		},
 		function (error) {

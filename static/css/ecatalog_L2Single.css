@@ -307,7 +307,7 @@ body {
   height: 8px;
   color: #AEAEAE;
   border: 1px solid #AEAEAE;
-  margin: 0 6px;
+  margin: 0 8px;
 }
 .live_class_deatils_text {
   font-weight: 400;
@@ -814,12 +814,13 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 18em;
+  max-width: 38em;
   font-size: 13px;
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   color: #282828;
+  display: flex;
 }
 .live_class_free_live_class {
   font-weight: 500;
@@ -987,7 +988,7 @@ body {
 }
 .accordion_ans_row_odd
  {
-  height: 40px;
+  height: 59px;
   border-bottom: 1px solid #F9F9F9;
   padding: 2px 4px;
   font-family: 'Inter';
@@ -1064,7 +1065,6 @@ body {
 }
 .live_class_lecture_icons {
   padding-right: 3px;
-  height: 13px;
 }
 .left_content_modal {
   margin: 0% 6%;
@@ -1153,16 +1153,8 @@ lock_card_hover:hover::after {
   .live_class_ans_accordion {
     margin-left: 1%;
   }
-  .live_class_right_line_modal {
-    margin: 0 5px;
-  }
   .modal_dialog_styles {
     max-width: 980px;
-  }
-}
-@media only screen and (max-width: 1050px) {
-  .live_class_right_line_modal {
-    margin: 0 3px;
   }
 }
 @media (min-width: 768px) {
