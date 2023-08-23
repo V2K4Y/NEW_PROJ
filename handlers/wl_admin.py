@@ -11109,17 +11109,17 @@ class LiveClasses(BaseHandler):
             if check_email_provider_configuration:
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                    SELECT EGPT.user_id, EU.user_name
-                    FROM eg_%s_payment_transactions AS EGPT
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = EGPT.user_id
-                    WHERE EGPT.live_class_course_id = $1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        SELECT EGPT.user_id, EU.user_name
+                        FROM eg_%s_payment_transactions AS EGPT
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EGPT.user_id
+                        WHERE EGPT.live_class_course_id = $1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     db_result_live_class_user_details = await connection.fetch(q, course_id)
 
-                subject = 'Alert! Live Class scheduled'
+                subject = 'Alert! Live Class Scheduled'
                 class_no = 'Class has'
                 if len(scheduled_live_classes_data) > 1:
-                    subject = 'Alert! Live Classes scheduled'
+                    subject = 'Alert! Live Classes Scheduled'
                     class_no = 'Classes have'
 
                 scheduled_live_classes = ''
