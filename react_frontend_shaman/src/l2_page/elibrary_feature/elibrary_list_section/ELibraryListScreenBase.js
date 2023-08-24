@@ -1,12 +1,13 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall } from '../../../Constant';
+import { BASE_URL, egAPICall, importAllImages } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import lock from '../../../assests/lock.svg';
-import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
 import CartPage from '../../cart_page/cart_page';
 import { Loader } from '../../../general_components/loader/Loader';
 import ErrorHandling from '../../../general_components/ErrorHandling';
+
+const images = importAllImages(require.context('./asset', false, /\.(gif|jpe?g|svg)$/));
 
 export default class ELibraryListScreenBase extends Component {
     constructor(props) {
@@ -15,10 +16,34 @@ export default class ELibraryListScreenBase extends Component {
         this.state = {
             iframe_url_cart_page: null,
             api_call_data_loading: false,
-            ebook_url: null,
-            show_api_call_error_msg: null
+            show_api_call_error_msg: null,
+            downloaded_ebooks_ids: []
         };
         this.ref_cart_page = createRef();
+        if (window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5) {
+            // Only get executed when app is updated.
+            this.state.api_call_data_loading = true;
+            this.state.downloaded_ebooks_ids = null;
+            this.init();
+        }
+    }
+
+    init() {
+        // Get the elibrary data from local storage of app, so that we can get the id of downloaded ebooks.
+        let msg_wv = {
+            'wv_action': 'get_elib_ns_user_default'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        window.getElibDSData = (data) => {
+            Object.values(JSON.parse(atob(data))).forEach(data => {
+                Object.values(data.elibs).forEach(data => {
+                    this.setState({ 
+                        downloaded_ebooks_ids: Object.keys(data.ebooks),
+                        api_call_data_loading: false
+                    });
+                })
+            })
+        }
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -27,59 +52,24 @@ export default class ELibraryListScreenBase extends Component {
         this.setState({ show_api_call_error_msg: error_msg });
     }
 
-    async eBookClickHandler(dropbox_ebook_file_id, is_ebook_free) {
-        // If ebook is free or user purchased the package then will open the e-book pdf
-        if (is_ebook_free || this.props.elibrary_course_api_response[7]) {
-            this.setState({ api_call_data_loading: true });
-            let opt_req_parameters = {
-                data: {
-                    'action': 'get_ebook_course_selected_ebook_open_url',
-                    'course_id': this.props.elibrary_course_api_response[0],
-                    'dropbox_ebook_file_id': dropbox_ebook_file_id
-                },
-                method: 'POST'
-            };
-            // API call for pdf url
-            let url = '/api/v1/android/generic_handler';
-            let resp = await egAPICall(url, null, null, opt_req_parameters);
-            if (resp.status) {
-                this.setState({
-                    ebook_url: resp.result.data
-                }, () => {
-                    // Add a global function which Swift can call when passing control to React
-                    window.eBookViewClose = (valid_pdf) => {
-                        if (!valid_pdf) {
-                            // Show the error message if pdf is invalid
-                            this.errorStateHandler("Invalid PDF");
-                        }
-                        this.setState({ api_call_data_loading: false });
-                    };
-                    // Sending msg to Swift to open pdf
-                    let msg_wv = {
-                        'wv_action': 'open_ebook_pdf',
-                        'wv_data': this.state.ebook_url
-                    }
-                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                });
-            } else {
-                this.errorStateHandler(resp.msg);
-                this.setState({ api_call_data_loading: false });
-            }
-        } else {
-            // Show the cart page if course not purchased
-            this.setState({
-                iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.elibrary_course_api_response[0]}`
-            }, () => {
-                this.ref_cart_page.current.cartPageToggleModal();
-            });
-        }
+    updateLoaderState = (loader_state) => {
+        this.setState({ api_call_data_loading: loader_state });
     }
 
     refreshELibraryListScreen = () => {
         // It will refresh the api after course purchase.
-        this.setState({ api_call_data_loading: true });
+        this.updateLoaderState(true);
         this.props.refreshParentResponseState(() => {
-            this.setState({ api_call_data_loading: false });
+            this.updateLoaderState(false);
+        });
+    }
+
+    openCartPage = (cart_page_url) => {
+        // Open the cart page when to purchase the course.
+        this.setState({
+            iframe_url_cart_page: cart_page_url
+        }, () => {
+            this.ref_cart_page.current.cartPageToggleModal();
         });
     }
 
@@ -90,34 +80,21 @@ export default class ELibraryListScreenBase extends Component {
                     ? <Loader />
                     : null
                 }
-                {this.props.elibrary_course_api_response.length > 0
+                {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebooks_ids !== null
                     ? <div className="col-12">
                         <img src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} className={styles.elibrary_list_banner} alt="course banner" />
                         <div style={{ margin: '3.5% 3%' }}>
                             {this.props.elibrary_course_api_response[6].map((data) => {
                                 return (
-                                    <Card className={styles.elibrary_list_card} key={data[0]} onClick={() => { this.eBookClickHandler(data[0], data[2]) }}>
-                                        <Card.Body style={{ padding: '0rem' }}>
-                                            <div className="row" >
-                                                <div className={`col-2  ${styles.ebook_pdf_img_container}`}>
-                                                    <img className={`text-center ${styles.ebook_pdf_img}`} loading='lazy' src={pdf} alt='pdf-img'></img>
-                                                </div>
-                                                <div className="col-8" style={{ margin: 'auto 0' }}>
-                                                    <div className="row">
-                                                        <span className={`col-12 ${styles.ebook_name}`}>{data[1]}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="col-2" style={{ margin: 'auto 0' }}>
-                                                    <div className="row">
-                                                        {data[2] || this.props.elibrary_course_api_response[7]
-                                                            ? <span className={`col-12 ${styles.ebook_view_option}`}>View</span>
-                                                            : <img loading='lazy' src={lock} alt='lock-img'></img>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </Card.Body>
-                                    </Card>
+                                   <ELibraryCard
+                                        key={data[0]}
+                                        elibrary_course_api_response={this.props.elibrary_course_api_response}
+                                        data={data}
+                                        updateLoaderState={this.updateLoaderState}
+                                        errorStateHandler={this.errorStateHandler}
+                                        openCartPage={this.openCartPage}
+                                        downloaded_ebooks_ids={this.state.downloaded_ebooks_ids}
+                                   />
                                 )
                             })}
                         </div>
@@ -130,6 +107,149 @@ export default class ELibraryListScreenBase extends Component {
                     : null
                 }
             </div>
+        )
+    }
+}
+
+class ELibraryCard extends Component {
+    constructor(props) {
+        super(props);
+
+        this.state = {
+            ebook_download_completed: false,
+            download_ebook_api_response: null,
+            show_api_call_error_msg: null
+        };
+    }
+
+    async getEbookData(ebook_file_id, callback, is_downloaded = false) {
+        // To get the url of e-book pdf.
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_ebook_course_selected_ebook_open_url',
+                'course_id': this.props.elibrary_course_api_response[0],
+                'dropbox_ebook_file_id': ebook_file_id
+            },
+            method: 'POST'
+        };
+        if (is_downloaded) {
+            opt_req_parameters['data']['request_for_download'] = 'download_ebook';
+        }
+        // API call for pdf url
+        let url = '/api/v1/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({
+                download_ebook_api_response: resp.result.data
+            }, () => {
+                callback();
+            })
+        } else {
+            this.props.errorStateHandler(resp.msg);
+            this.props.updateLoaderState(false);
+        }
+    }
+
+    async eBookClickHandler(dropbox_ebook_file_id) {
+        // Open the e-book pdf.
+        this.props.updateLoaderState(true);
+        await this.getEbookData(dropbox_ebook_file_id, () => {
+            // Sending msg to Swift to open pdf
+            let msg_wv = {
+                'wv_action': 'open_ebook_pdf',
+                'wv_data': this.state.download_ebook_api_response
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+            // Add a global function which Swift can call when passing control to React
+            window.eBookViewClose = (valid_pdf) => {
+                if (!valid_pdf) {
+                    // Show the error message if pdf is invalid
+                    this.props.errorStateHandler("Invalid PDF");
+                }
+                this.props.updateLoaderState(false);
+            };
+        });
+    }
+
+    async downloadEbook(course_id, course_name, item_id, item_name) {
+        // Show the loader.
+        this.props.updateLoaderState(true);
+        // Get the e-book url and send message to Swift to download it.
+        await this.getEbookData(item_id, () => {
+            let msg_wv = {
+                'wv_action': 'start_ebook_download_and_get_elib_ns_user_default',
+                'wv_data': `${JSON.stringify({
+                    'core_data': btoa(JSON.stringify([this.state.download_ebook_api_response.l2_id, this.state.download_ebook_api_response.l2_name, course_id, course_name, item_id, item_name])),
+                    'item_url': this.state.download_ebook_api_response.dropbox_temp_link
+                })}`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+            // Global function which Swift can call with the relevant data of the downloaded e-book.
+            window.downloadedEbookData = (elib_ns_user_default, core_data, document_file_path) => {
+                const prepareNewNSDefaultDSAndUpdateSwift = (elib_ns_user_default, core_data, document_file_path) => {
+                    // Preparing downloaded e-book DS to send it to Swift to store it in UserDefault.
+                    if (!(core_data[0] in elib_ns_user_default)) {
+                        elib_ns_user_default[core_data[0]] = {
+                            "name": core_data[1],
+                            "date": +(new Date()),
+                            "elibs": {}
+                        };
+                    }
+                    if (!(core_data[2] in elib_ns_user_default[core_data[0]]["elibs"])) {
+                        elib_ns_user_default[core_data[0]]["elibs"][core_data[2]] = {
+                            "name": core_data[3],
+                            "date": +(new Date()),
+                            "ebooks": {}
+                        }
+                    }
+                    elib_ns_user_default[core_data[0]]["elibs"][core_data[2]]["ebooks"][core_data[4]] = [core_data[5], document_file_path];
+                    let msg_wv = {
+                        'wv_action': 'update_elib_ns_user_default',
+                        'wv_data': JSON.stringify(elib_ns_user_default)
+                    }
+                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                }
+                prepareNewNSDefaultDSAndUpdateSwift(JSON.parse(atob(elib_ns_user_default)), JSON.parse(atob(core_data)), document_file_path);
+                this.setState({ ebook_download_completed: true });
+                this.props.updateLoaderState(false);
+            };
+        }, true);
+    }
+
+    render() {
+        return (
+            <Card className={styles.elibrary_list_card}>
+                <Card.Body style={{ padding: '0rem' }}>
+                    <div className="row" >
+                        <div className={`col-2  ${styles.ebook_pdf_img_container}`}>
+                            <img className={`text-center ${styles.ebook_pdf_img}`} loading='lazy' src={images['pdf.svg']} alt='pdf-img'></img>
+                        </div>
+                        <div className="col-7" style={{ margin: 'auto 0' }}>
+                            <div className="row">
+                                <span className={`col-12 ${styles.ebook_name}`}>{this.props.data[1]}</span>
+                            </div>
+                        </div>
+                        <div className="col-3 ps-0" style={{ margin: 'auto 0' }}>
+                            {this.props.data[2] || this.props.elibrary_course_api_response[7]
+                                ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
+                                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
+                                        ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
+                                            ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
+                                            : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.elibrary_course_api_response[0], this.props.elibrary_course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                        : null
+                                    }
+                                    <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
+                                </div>
+                                : <div>
+                                    <img className="d-block m-auto" loading='lazy' src={lock} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.elibrary_course_api_response[0]}`); }}></img>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </Card.Body>
+            </Card>
         )
     }
 }
