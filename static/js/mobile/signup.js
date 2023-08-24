@@ -844,7 +844,7 @@
 					return false;
 				}
 			});
-			if ('phone' in $scope.default_fields) {
+			if ('phone' in $scope.default_fields && !$scope.hostName === 'recruitment.edugorilla.com') {
 				if (!$scope.intl_tel_input.isValidNumber()) {
 					enable_signup = false;
 				}
