@@ -253,9 +253,19 @@
         for (let qno=0; qno<quetion_string_data.sec_questions.length; qno++){
             let option_html = '';
             let quetion_passage_html = '';
+            let quetion_passage_html_more_than_2 = '';
             question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
             if (quetion_string_data.sec_questions[qno][14] != null){
-                quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
+                    if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
+                        quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                    }
+                    else {
+                        total_qno = quetion_string_data.sec_questions[qno][0] + quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]];
+                        quetion_passage_html_more_than_2 = `<div class="quation_passage"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[qno][0]}-${total_qno-1}): </b></span>${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                    }
+                    delete quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])];
+                }
             }
             for (let opt = 0; opt<quetion_string_data.sec_questions[qno][3].length; opt++){
                 option_html  += `<tr class="opt_table_row">
@@ -266,6 +276,7 @@
             html += `<div id="chapter_html_content">
                 <div id="eg_book_practic_contents">
                     <eg_chapter_data>
+                        ${quetion_passage_html_more_than_2}
                         <table cellpadding="0" cellspacing="0" style="width:${question_max_width}in;">
                             <tr>
                                 <td class="eg_question_number">
@@ -290,8 +301,9 @@
         }
         for (let sol=0; sol<quetion_string_data.sec_questions.length; sol++) {
             let sol_passage_html = '';
-            let sol_string_html = ''
-            let sol_heading_html = ''
+            let sol_string_html = '';
+            let sol_heading_html = '';
+            let sol_passage_html_more_than_2 = '';
             let answare_key = [];
             let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
             for(let ans=0; ans<=quetion_string_data.sec_questions[sol][4].length-1; ans++){
@@ -300,7 +312,16 @@
             let answare = answare_key.join(', ');
 
             if (quetion_string_data.sec_questions[sol][15] != null){
-                sol_passage_html = `<div class="quation_passage"><b>Q.${quetion_string_data.sec_questions[sol][0]} </b>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
+                    if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
+                        sol_passage_html = `<div class="quation_passage"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]} </b></span>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                    }
+                    else {
+                        total_qno = quetion_string_data.sec_questions[sol][0] + quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]];
+                        sol_passage_html_more_than_2 = `<div class="quation_passage"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno-1}): </b></span>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                    }
+                    delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
+                }
             }
             if (quetion_string_data.sec_questions[sol][6] !=""){
                 sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
@@ -314,7 +335,7 @@
             if (sol !== 0){
                 sol_heading_html = ''
             }
-            sol_html += `${sol_heading_html} ${sol_passage_html} ${sol_string_html}`
+            sol_html += `${sol_heading_html} ${sol_passage_html_more_than_2} ${sol_passage_html} ${sol_string_html}`
         }
         
         html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`

@@ -14,7 +14,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     prepareHTMLForPdf();
     optionInTwoColumnAccordingToWidthOfContent(max_option_width);
     applyStyleToAllTablesBasedOnWidths(table_max_width);
-    appendQuestionNum()
+    appendAllQuestionNumber();
 }
 
 function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width) {
@@ -220,15 +220,15 @@ function fixImgSrc(){
     }
 }
 
-function appendQuestionNum() {
-    var eg_solution_strings = document.querySelectorAll('.eg_solution_string');
+function appendQuestionNum(main_class, sub_class) {
+    var eg_solution_strings = document.querySelectorAll(main_class);
     var skip_tag = ["IMG", "UL", "OL", "TABLE"];
     for (var i = 0; i < eg_solution_strings.length; i++) {
         var firstChild = eg_solution_strings[i].children[1];
         if (firstChild && firstChild.nodeType === Node.TEXT_NODE) {
             continue; 
         }
-        var eg_sol_number = eg_solution_strings[i].querySelector('.eg_sol_number');
+        var eg_sol_number = eg_solution_strings[i].querySelector(sub_class);
         if (eg_solution_strings[i].children[1] && eg_sol_number) {
             if (skip_tag.includes(eg_solution_strings[i].children[1].tagName)){
                 continue
@@ -244,5 +244,12 @@ function appendQuestionNum() {
             second_child.insertBefore(space_node, second_child.firstChild);
             second_child.insertBefore(eg_sol_number, second_child.firstChild);
         }
+    }
+}
+
+function appendAllQuestionNumber() {
+    var tag_name_list = [[".eg_solution_string", '.eg_sol_number'], [".quation_passage", ".passage_number"]];
+    for (var i = 0; i < tag_name_list.length; i++) {
+        appendQuestionNum(tag_name_list[i][0], tag_name_list[i][1]);
     }
 }
