@@ -46,6 +46,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
 
         q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
         all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
+        all_l0_packages.append([11888, 11891])              # Packages for L0 "Online Test"
 
         q = '''
             SELECT ID FROM eg_exam_packages 
