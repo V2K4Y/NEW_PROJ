@@ -24,26 +24,49 @@ export default class ELibraryListScreenBase extends Component {
             // Only get executed when app is updated.
             this.state.api_call_data_loading = true;
             this.state.downloaded_ebooks_ids = null;
-            this.init();
+            this.getDownloadedEbooksDataAndRemoveLoader();
         }
     }
 
-    init() {
+    getDownloadedEbooksDataAndRemoveLoader() {
+        window.getElibDSData = (data) => {
+            let elib_ns_user_default_data = Object.values(JSON.parse(atob(data)));
+            // To check whether we have downloaded data or not.
+            if (elib_ns_user_default_data.length !== 0) {
+                for (let data of elib_ns_user_default_data) {
+                    // Retrieving data of selected active course only.
+                    if (data['elibs'][this.props.elibrary_course_api_response[0]] !== undefined) {
+                        this.setState({
+                            downloaded_ebooks_ids: Object.keys(data['elibs'][this.props.elibrary_course_api_response[0]].ebooks),
+                            api_call_data_loading: false
+                        });
+                        break;
+                    } else {
+                        // As in case of downloaded data, we only render the component once we retrieve the downloaded ebook ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
+                        this.setState({
+                            downloaded_ebooks_ids: [],
+                            api_call_data_loading: false
+                        });
+                    }
+                }
+            } else {
+                // As in case of downloaded data, we only render the component once we retrieve the downloaded ebook ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
+                this.setState({
+                    downloaded_ebooks_ids: [],
+                    api_call_data_loading: false
+                });
+            }
+        }
+
         // Get the elibrary data from local storage of app, so that we can get the id of downloaded ebooks.
         let msg_wv = {
-            'wv_action': 'get_elib_ns_user_default'
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-        window.getElibDSData = (data) => {
-            Object.values(JSON.parse(atob(data))).forEach(data => {
-                Object.values(data.elibs).forEach(data => {
-                    this.setState({ 
-                        downloaded_ebooks_ids: Object.keys(data.ebooks),
-                        api_call_data_loading: false
-                    });
-                })
+            'wv_action': 'get_ns_user_default_key_data',
+            'wv_data': JSON.stringify({
+                'ns_user_default_key': 'elib_ds',
+                'global_function_name': 'getElibDSData'
             })
         }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -177,19 +200,30 @@ class ELibraryCard extends Component {
         this.props.updateLoaderState(true);
         // Get the e-book url and send message to Swift to download it.
         await this.getEbookData(item_id, () => {
-            let msg_wv = {
-                'wv_action': 'start_ebook_download_and_get_elib_ns_user_default',
-                'wv_data': `${JSON.stringify({
-                    'core_data': btoa(JSON.stringify([this.state.download_ebook_api_response.l2_id, this.state.download_ebook_api_response.l2_name, course_id, course_name, item_id, item_name])),
-                    'item_url': this.state.download_ebook_api_response.dropbox_temp_link
-                })}`
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-
             // Global function which Swift can call with the relevant data of the downloaded e-book.
             window.downloadedEbookData = (elib_ns_user_default, core_data, document_file_path) => {
                 const prepareNewNSDefaultDSAndUpdateSwift = (elib_ns_user_default, core_data, document_file_path) => {
                     // Preparing downloaded e-book DS to send it to Swift to store it in UserDefault.
+                    /* 
+                        DS structure-
+                        {
+                            l2_id: {
+                                date: <Integer>,
+                                l2_name: <String>,
+                                elibs: {
+                                    course_id: {
+                                        date: <Integer>,
+                                        course_name: <String>,
+                                        ebooks: {
+                                            ebooks_id_1: {
+                                                ebook_id: [name, file_path]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    */
                     if (!(core_data[0] in elib_ns_user_default)) {
                         elib_ns_user_default[core_data[0]] = {
                             "name": core_data[1],
@@ -206,8 +240,11 @@ class ELibraryCard extends Component {
                     }
                     elib_ns_user_default[core_data[0]]["elibs"][core_data[2]]["ebooks"][core_data[4]] = [core_data[5], document_file_path];
                     let msg_wv = {
-                        'wv_action': 'update_elib_ns_user_default',
-                        'wv_data': JSON.stringify(elib_ns_user_default)
+                        'wv_action': 'update_ns_user_default_key_data',
+                        'wv_data': `${JSON.stringify({
+                            'ns_user_default_data': btoa(JSON.stringify(elib_ns_user_default)),
+                            'ns_user_default_key': 'elib_ds'
+                        })}`
                     }
                     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                 }
@@ -215,6 +252,18 @@ class ELibraryCard extends Component {
                 this.setState({ ebook_download_completed: true });
                 this.props.updateLoaderState(false);
             };
+
+            let msg_wv = {
+                'wv_action': 'start_download_and_get_ns_user_default_key_data',
+                'wv_data': `${JSON.stringify({
+                    'core_data': btoa(JSON.stringify([this.state.download_ebook_api_response.l2_id, this.state.download_ebook_api_response.l2_name, course_id, course_name, item_id, item_name])),
+                    'item_url': this.state.download_ebook_api_response.dropbox_temp_link,
+                    'ns_user_default_key': 'elib_ds',
+                    'file_name': `${course_id}-${item_id}-${Math.floor(10000 + Math.random() * 90000)}.pdf`,
+                    'global_function_name': 'downloadedEbookData'
+                })}`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         }, true);
     }
 
