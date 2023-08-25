@@ -253,13 +253,18 @@ class ELibraryCard extends Component {
                 this.props.updateLoaderState(false);
             };
 
+            /*
+             1. Sending data to Swift to download e-book and get data from NS UserDefault.
+             2. The item_id format is like 'id:<id>' but as colon(:) is not supported for file name, it gets converted into 'id/<id>' when getting saved.
+                But when Swift will find the file to open, it will find with original name i.e. id:<id>. That's why we are replacing the colon(:) from item_id.
+            */
             let msg_wv = {
                 'wv_action': 'start_download_and_get_ns_user_default_key_data',
                 'wv_data': `${JSON.stringify({
                     'core_data': btoa(JSON.stringify([this.state.download_ebook_api_response.l2_id, this.state.download_ebook_api_response.l2_name, course_id, course_name, item_id, item_name])),
                     'item_url': this.state.download_ebook_api_response.dropbox_temp_link,
                     'ns_user_default_key': 'elib_ds',
-                    'file_name': `${course_id}-${item_id}-${Math.floor(10000 + Math.random() * 90000)}.pdf`,
+                    'file_name': `${course_id}-${item_id.replace(':','')}-${Math.floor(10000 + Math.random() * 90000)}.pdf`,
                     'global_function_name': 'downloadedEbookData'
                 })}`
             }
