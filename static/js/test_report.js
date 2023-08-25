@@ -548,10 +548,46 @@
             };
             
             $scope.renderChapterDataInBookFormat = function() {
+                let qno_passage_no = {}
+                let sol_passage_no = {}
+                if ($scope.show_data_passages){
+                    for (let i=0; i< $scope.show_data.length; i++){
+                        if (!$scope.show_data[i][14]){
+                            continue
+                        }
+                        if($scope.show_data_passages.hasOwnProperty($scope.show_data[i][14]))
+                        {
+                            if (qno_passage_no.hasOwnProperty($scope.show_data[i][14])) {
+                                qno_passage_no[$scope.show_data[i][14]]++;
+                            }
+                            else{
+                                qno_passage_no[$scope.show_data[i][14]] = 1;
+                            }
+                        }
+                    }
+                }
+                if ($scope.show_data_sol_passage){
+                    for (let i=0; i< $scope.show_data.length; i++){
+                        if (!$scope.show_data[i][15]){
+                            continue
+                        }
+                        if($scope.show_data_sol_passage.hasOwnProperty($scope.show_data[i][15]))
+                        {
+                            if (sol_passage_no.hasOwnProperty($scope.show_data[i][15])) {
+                                sol_passage_no[$scope.show_data[i][15]]++;
+                            }
+                            else{
+                                sol_passage_no[$scope.show_data[i][15]] = 1;
+                            }
+                        }
+                    }
+                }
                 let json_data = JSON.stringify({
                     "passage": $scope.show_data_passages,
                     "sec_questions": $scope.show_data.sort((a, b) => a[0] - b[0]),
                     "sol_passage":$scope.show_data_sol_passage,
+                    "qno_passage_no":qno_passage_no,
+                    "sol_passage_no":sol_passage_no
                 });
                 sessionStorage.setItem("q_data", json_data);
                 let url = `/admin/global_tagging?action=render_global_tag_article`;
