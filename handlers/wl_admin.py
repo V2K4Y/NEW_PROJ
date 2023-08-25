@@ -13841,11 +13841,12 @@ class VideoCoursePackages(BaseHandler):
             arguments_list = [video_title, video_id, self.eg_hosttable_prefix]
 
             async with self.settings['pool'].acquire() as connection:
-                # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
-                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
-                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
-                if not video_owned_by_domain:
-                    return self.write_api_response("", False, "This video details cannot be editted as it is not owned by you.")
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                    q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                    video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                    if not video_owned_by_domain:
+                        return self.write_api_response("", False, "This video details cannot be editted as it is not owned by you.")
 
                 if dropbox_thumbnail_file_path is not None:
                     q = "SELECT dropbox_video_thumbnail_path FROM eg_video_courses_dropbox_videos WHERE ID = $1"
