@@ -309,7 +309,9 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
     if ($(`#checkbox_filter`)[0].checked === true) {
         $.each(ATTACHED_VIDEO_DS, (folder_index, folder_details) => {
             $.each(folder_details, (video_index, video_details) => {
-                attached_video_data.push([video_details[0], video_details[1], video_details[4], folder_index]);
+                if (video_details[0] && video_details[4]) {
+                    attached_video_data.push([video_details[0], video_details[1], video_details[4], folder_index]);
+                }
             });
         });
     } else {
