@@ -205,7 +205,7 @@ function replaceString() {
         var regex = new RegExp(replace_html_tag[0], 'g');
         all_html_data = all_html_data.replace(regex, replace_html_tag[1]);
     });
-    document.documentElement.innerHTML = all_html_data;
+    document.getElementsByClassName('chapter_class').innerHTML = all_html_data;
 }
 
 // This Function is used to add domain name in html image src if not available
