@@ -7,6 +7,7 @@ import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
+import { IoMdDownload } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie } from '../../Constant';
@@ -363,6 +364,12 @@ export default class L2Sidebar extends Component {
                     }
                 });
             });
+        } else if (heading_name === "My Downloads") {
+            // Open the offline webview to show the downloaded content.
+            let msg_wv = {
+                'wv_action': 'open_offline_view'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
@@ -533,7 +540,14 @@ export default class L2Sidebar extends Component {
                             <div className="sidebar_text"> Live Class Admin </div>
                         </div>
                         : null
-                    } 
+                    }
+                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
+                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
+                            <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
+                            <div className="sidebar_text"> My Downloads </div>
+                        </div>
+                        : null
+                    }
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                         <div className="sidebar_text"> Attempted Tests And Quizzes </div>
