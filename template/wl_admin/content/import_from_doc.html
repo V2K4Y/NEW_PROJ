@@ -17,6 +17,21 @@
     sup.red {
         color: red;
     }
+    
+    .label_text {
+        margin-top: -0.5%;
+    }
+
+    @media (max-width: 600px) {
+        .label_text, .switch_div {
+            width : auto !important;
+            margin-bottom: 1%;
+        }
+
+        .switch_div {
+           margin-top: 1.5%;
+        }
+    }
 </style>
 {% end %}
 
@@ -88,31 +103,51 @@
                 </div>
                 <div class="card-body text-center test_input_card">
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Test Name <sup class="red">*</sup></label>
+                        <label class="col-md-3 col-form-label label_text">Test Name <sup class="red">*</sup></label>
                         <div class="col-md-9">
                             <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Test Duration <sup class="red">*</sup></label>
+                        <label class="col-md-3 col-form-label label_text">Test Duration <sup class="red">*</sup></label>
                         <div class="col-md-9">
                             <input class="form-control" type="number" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                        <label class="col-md-3 col-form-label label_text">Language(s) Supported</label>
                         <div class="col-md-9">
                             <select class="form-control" id="lang_supported" name="lang_supported"required>
                             </select>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Choose Source File Type </label>
+                        <label class="col-md-3 col-form-label label_text">Choose Source File Type </label>
                         <div class="col-md-9">
                             <select class="form-control" id="source_file_type"  name="origin_source" required>
-                                <option  value="Docx">Docx</option>
-                                <option  value="Csv">Csv</option>
+                                <option  value="Docx">DOCX</option>
+                                <option  value="Csv">CSV</option>
                             </select>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="question_image_insert_option" style="display: none;">
+                        <label class="col-md-3 col-form-label label_text">Insert Image</label>
+                        <div class="col-md-9 switch_div">
+                            <label class="switch-sm switch-label switch-pill switch-primary" style="float: left;">
+                                <input class="switch-input" type="checkbox" id="image_insert_option">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="question_image_upload" style="display: none;">
+                        <label class="col-md-3 col-form-label label_text">Generate Encoded Image String</label>
+                        <div class="col-md-9">
+                            <div>
+                                <input id="question_image" class="form-control-file" type="file" accept=".jpg, .png" onchange="imageUploaded(this, event)" style="width:auto; !important;">
+                            </div>
+                            <div class="small text-muted mt-1" style="text-align: left;">
+                                By uploading an image encoded string will be promptly copied to the clipboard, paste this encoded string into the respective question/option in the CSV file.<br>Please upload and paste encoded string for each image individually for every question.
+                            </div>
                         </div>
                     </div>
                 </div>

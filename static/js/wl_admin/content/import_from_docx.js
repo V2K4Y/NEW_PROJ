@@ -178,7 +178,7 @@ function addSectionInput() {
     if(source_file_type == 'Docx'){
         upload_option_html = `
                     <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section Doc File <sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <label class="col-md-3 col-form-label">Upload Section Doc File <sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> Download Sample File</a></label>
                         <div class="col-md-9">
                             <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" style="width:auto; !important;" required>
                         </div>
@@ -187,7 +187,7 @@ function addSectionInput() {
     else{
         upload_option_html = `
                     <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section CSV File <sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <label class="col-md-3 col-form-label">Upload Section CSV File <sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> Download Sample File</a></label>
                         <div class="col-md-9">
                             <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);"  style="width:auto; !important;" required>
                         </div>
@@ -203,6 +203,19 @@ function addSectionInput() {
     }
 }
 
+$('#source_file_type').on('change', function () {
+    if ($('#source_file_type').val() === 'Csv') {
+        $('#question_image_insert_option').show();
+    } else {
+        $('#question_image_upload').hide();
+        $('#question_image_insert_option').hide();
+        $('#image_insert_option').prop('checked', false);
+    }  
+});
+
+$('#image_insert_option').change(function () {
+    $('#question_image_upload').toggle();
+});
 
 function fileValidation (element, event) {
     const file = $(element)[0].files;
@@ -269,4 +282,47 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function imageUploaded(element) {
+    let file = $(element)[0].files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        if(file_extension != "jpg" && file_extension != "png"){
+            generateAlert(false, "Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+        let URL = window.URL || window.webkitURL;
+        let img = new Image();
+        img.src = URL.createObjectURL(element.files[0]);
+        img.onload = function () {
+            if (img.width * img.height > 90000) {
+                generateAlert(false, "Image resolution should be less than or equal to 300 X 300.");
+                $(element).val('');
+            } else {
+                navigator.permissions.query({ name: 'clipboard-write' })
+                .then(permissionStatus => {
+                    if (permissionStatus.state === 'granted') {
+                        let canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        // Draw the image on the canvas
+                        canvas.getContext('2d').drawImage(img, 0, 0);
+                        let base64String = canvas.toDataURL('image/jpeg', 0.8);
+                        let img_html = `<img class="img-responsive" style="margin-top:0.5%;" src='${base64String}'/>`;
+                        navigator.clipboard.writeText(img_html);
+                        generateAlert(true, "Encoded image string copied! Please paste it into the required cell of CSV File.");
+                    } else {
+                        $(element).val('');
+                        generateAlert(false, 'Please give permssion to copy the text in clipboard from the browser')
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking clipboard write permission:', error);
+                });
+            }
+        }
+    }
 }
