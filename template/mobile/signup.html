@@ -11,6 +11,16 @@
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/mobile/signup.css') }}">
 	<script src="{{ static_url('js/mobile/signup.js') }}" defer></script>
+	<link href="https://code.jquery.com/ui/1.10.4/themes/ui-lightness/jquery-ui.css" rel="stylesheet">  
+	<script src="https://code.jquery.com/ui/1.10.4/jquery-ui.js"></script>
+	<style>
+		.box{
+			position: absolute;
+		}
+		.stack-top{
+			z-index: 9999;
+		}
+	</style>
 {% end %}
 
 {% block body %}
@@ -39,7 +49,7 @@
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group has-error" ng-show="default_fields['full_name']">
-											<input type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" placeholder="{{!default_fields['full_name'][1]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" required>
+											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" placeholder="{{!default_fields['full_name'][1]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
@@ -70,23 +80,30 @@
 											<div class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></div>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['country']">
-											<select id="{{!default_fields['country'][0]}}" class="form-control testing_select" name="{{!default_fields['country'][0]}}" ng-model="country" ng-required="default_fields['country'][3]" ng-options="country.text for country in allCountries">
-												<option value="" disabled selected>Select Country {{!default_fields['country'][3] ? '*' : '' }}</option>
+											<select class="form-control" name="{{!default_fields['country'][0]}}" ng-model="country" ng-required="default_fields['country'][3]" ng-options="country.text for country in allCountries">
+												<option value="" hidden>Select Country {{!default_fields['country'][3] ? '*' : '' }}</option>
 											</select>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['state']">
-											<select id="{{!default_fields['state'][0]}}" class="form-control testing_select" name="{{!default_fields['state'][0]}}" ng-model="state" ng-required="default_fields['state'][3]" ng-options="state.name for state in allStates" ng-change="loadCities(state)">
-												<option value="" disabled selected>State {{!default_fields['state'][3] ? '*' : '' }}</option>
+											<select class="form-control" name="{{!default_fields['state'][0]}}" ng-model="state" ng-required="default_fields['state'][3]" ng-options="state.name for state in allStates" ng-change="loadCities(state)">
+												<option value="" hidden>State {{!default_fields['state'][3] ? '*' : '' }}</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-show="default_fields['district']">
+											<select class="form-control" name="{{!default_fields['district'][0]}}" ng-model="district" ng-required="default_fields['district'][3]" ng-options="district for district in show_districts">
+												<option value="" hidden>District {{!default_fields['district'][3] ? '*' : '' }}</option>
 											</select>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['city']">
-											<select id="{{!default_fields['city'][0]}}" class="form-control testing_select" name="{{!default_fields['city'][0]}}" ng-model="city" ng-required="default_fields['city'][3]" ng-options="city.name for city in showCities">
-												<option value="" disabled selected>City {{!default_fields['city'][3] ? '*' : '' }}</option>
+											<select class="form-control" name="{{!default_fields['city'][0]}}" ng-model="city" ng-required="default_fields['city'][3]" ng-options="city.name for city in showCities">
+												<option value="" hidden>City {{!default_fields['city'][3] ? '*' : '' }}</option>
 											</select>
 										</div>
 										<div ng-if="signup_form_fields">
 											<div id="custom_signup_fields_{{!$index}}" class="form-group has-error" ng-repeat="signup_field in signup_form_fields">
-												<input id="{{!signup_field[0]}}" type="text" ng-if="signup_field[2] === 'text'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" class="form-control" placeholder="Enter {{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}"  ng-required="signup_field[3]"/>
+												<input id="{{!signup_field[0]}}" type="text" ng-if="signup_field[2] === 'text'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" class="form-control" placeholder="{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}"  ng-required="signup_field[3]"/>
+												<input id="{{!signup_field[0]}}_text" type="text" ng-if="signup_field[2] === 'date'" class="box form-control" name="{{!signup_field[0]}}" ng-style="{'max-width' : {{!text_element_width}}}" placeholder="{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}">
+												<input id= "{{!signup_field[0]}}" type="date" name="{{!signup_field[0]}}" ng-if="signup_field[2] === 'date'" class="stack-top form-control" ng-style="{'min-width' : {{!element_width}}, 'opacity': '0'}" onclick="(this.showPicker())" oninput="setDateValue(this.id, this.value)" ng-model="signup_ng_model_mapping[signup_field[0]]"  class="box form-control"  ng-required="signup_field[3]">
 												<select id="{{!signup_field[0]}}" class="form-control testing_select" ng-if="signup_field[2] === 'dropdown' || signup_field[2] === 'default_dropdown'" name="{{!signup_field[0]}}" ng-model="signup_ng_model_mapping[signup_field[0]]" ng-change="signup_field[2] === 'dropdown' ? addOtherField('{{!signup_field[0]}}', signup_ng_model_mapping[signup_field[0]], '{{!signup_field[1]}}') : '' " ng-required="signup_field[3]">
 													<option value="" disabled selected>{{!signup_field[1]}}{{!signup_field[3] ? '*' : '' }}</option>
 													<option value="{{!option}}" ng-repeat="option in signup_field[4]" ng-if="signup_field[2] === 'dropdown'">
@@ -699,13 +716,16 @@
 </div>
 <script src="{{ static_url('js/select2.min.js') }}"></script>
 <script type="text/javascript">
-	jQuery("#testSModal").show();
 	$(function () {
 
 		$('.slct').select2({
 			maximumSelectionLength: 5
 		});
 	});
+
+	function setDateValue(id, value) {
+		document.getElementById(`${id}_text`).value = value;
+	}
 
 	function getUrlArgument(arg) {
 		var vars = {};
