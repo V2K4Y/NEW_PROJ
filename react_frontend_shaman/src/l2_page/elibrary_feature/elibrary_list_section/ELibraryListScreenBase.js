@@ -35,9 +35,9 @@ export default class ELibraryListScreenBase extends Component {
             if (elib_ns_user_default_data.length !== 0) {
                 for (let data of elib_ns_user_default_data) {
                     // Retrieving data of selected active course only.
-                    if (data['elibs'][this.props.elibrary_course_api_response[0]] !== undefined) {
+                    if (data['data'][this.props.elibrary_course_api_response[0]] !== undefined) {
                         this.setState({
-                            downloaded_ebooks_ids: Object.keys(data['elibs'][this.props.elibrary_course_api_response[0]].ebooks),
+                            downloaded_ebooks_ids: Object.keys(data['data'][this.props.elibrary_course_api_response[0]]['data']),
                             api_call_data_loading: false
                         });
                         break;
@@ -209,15 +209,15 @@ class ELibraryCard extends Component {
                         {
                             l2_id: {
                                 date: <Integer>,
-                                l2_name: <String>,
-                                elibs: {
+                                name: <String>,
+                                type: "elibs"
+                                data: {
                                     course_id: {
                                         date: <Integer>,
-                                        course_name: <String>,
-                                        ebooks: {
-                                            ebooks_id_1: {
-                                                ebook_id: [name, file_path]
-                                            }
+                                        name: <String>,
+                                        type: "ebooks"
+                                        data: {
+                                            ebook_id: [ebook_name, file_path]
                                         }
                                     }
                                 }
@@ -228,17 +228,19 @@ class ELibraryCard extends Component {
                         elib_ns_user_default[core_data[0]] = {
                             "name": core_data[1],
                             "date": +(new Date()),
-                            "elibs": {}
+                            "type": "elibs",
+                            "data": {}
                         };
                     }
-                    if (!(core_data[2] in elib_ns_user_default[core_data[0]]["elibs"])) {
-                        elib_ns_user_default[core_data[0]]["elibs"][core_data[2]] = {
+                    if (!(core_data[2] in elib_ns_user_default[core_data[0]]["data"])) {
+                        elib_ns_user_default[core_data[0]]["data"][core_data[2]] = {
                             "name": core_data[3],
                             "date": +(new Date()),
-                            "ebooks": {}
+                            "type": "ebooks",
+                            "data": {}
                         }
                     }
-                    elib_ns_user_default[core_data[0]]["elibs"][core_data[2]]["ebooks"][core_data[4]] = [core_data[5], document_file_path];
+                    elib_ns_user_default[core_data[0]]["data"][core_data[2]]["data"][core_data[4]] = [core_data[5], document_file_path];
                     let msg_wv = {
                         'wv_action': 'update_ns_user_default_key_data',
                         'wv_data': `${JSON.stringify({
