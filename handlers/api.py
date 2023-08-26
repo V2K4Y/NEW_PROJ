@@ -3978,12 +3978,6 @@ class Signup_ST1(BaseHandler):
             # Handling custom fields data
             if 'custom_fields' in data:
                 custom_fields_data = data['custom_fields']
-                if 'dob' in custom_fields_data:
-                    try:
-                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
-                    except:
-                        return self.write_api_response("", False, 'Invalid DOB.')
-
             else:
                 custom_fields_data = None
 
@@ -4080,12 +4074,6 @@ class Signup_ST1(BaseHandler):
             custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
                 custom_fields_data = escape.json_decode(custom_fields_data)
-                if 'dob' in custom_fields_data:
-                    try:
-                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
-                    except:
-                        return self.write_api_response("", False, 'Invalid DOB.')
-            
             # Save the email in lower format
             email = email.lower()
             # Hash the password
@@ -4159,12 +4147,6 @@ class Signup_ST1(BaseHandler):
             custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
                 custom_fields_data = escape.json_decode(custom_fields_data)
-                if 'dob' in custom_fields_data:
-                    try:
-                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
-                    except:
-                        return self.write_api_response("", False, 'Invalid DOB.')
-
             # Save the email in lower format
             email = email.lower()
             # Hash the password

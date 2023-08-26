@@ -15,6 +15,7 @@
 		$scope.signup_form_fields = {};
 		$scope.location_fields_data = {};
 		$scope.default_fields = {};
+		$scope.element_width = 0;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
@@ -152,7 +153,6 @@
 					$scope.get_states_cities_districts('districts');
 				} else if (arg == "cities") {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));
-					$("select[name='city']").select2();
 				} else {
 					$scope.all_districts = JSON.parse(JSON.stringify(response.data));
 				}
@@ -267,6 +267,10 @@
 			}).fail(function () {
 				alert("Server side error");
 			});
+		}
+
+		$scope.setWidth = function () {
+			$scope.element_width = document.querySelector(`input[name='full_name']`).offsetWidth;
 		}
 
 		$scope.applyReferralCode = function() {
@@ -587,6 +591,9 @@
 			if ('city' in $scope.default_fields) {
 				custom_fields_data['city'] = $scope.city.name;
 			}
+			if ('district' in $scope.default_fields) {
+				custom_fields_data['district'] = $scope.district;
+			}
 			if ($scope.signup_form_fields.length) {
 				$scope.signup_form_fields.forEach(function(signup_field) {
 					let value = $scope.signup_ng_model_mapping[signup_field[0]];
@@ -606,6 +613,12 @@
 				Object.keys(signup_data.custom_fields).forEach(function(key) {
 					if (!signup_data.custom_fields[key]) {
 						delete signup_data.custom_fields[key];
+					}
+					let date = new Date(signup_data.custom_fields[key]);
+					if (!isNaN(date) && date.toString() !== "Invalid Date") {
+						let isoDate = date.toISOString().split('T')[0];
+						date = new Date(isoDate);
+						signup_data.custom_fields[key] = date.toLocaleDateString('en-GB');
 					}
 				});
 			}
@@ -824,6 +837,7 @@
 					$scope.showCities.push($scope.allCities[i]);
 				}
 			}
+			$scope.loadDistricts(state);
 		}
 
 		$scope.loadDistricts = function(state){

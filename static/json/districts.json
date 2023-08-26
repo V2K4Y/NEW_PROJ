@@ -903,5 +903,12 @@
          "South 24 Parganas",
          "Uttar Dinajpur (North Dinajpur)"
       ]
+   },
+   {
+      "state_id":"42",
+      "districts":[
+         "Kargil",
+         "Leh"
+      ]
    }
 ]

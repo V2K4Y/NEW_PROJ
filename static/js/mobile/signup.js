@@ -1,5 +1,5 @@
 (function() {
-	
+
 	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', '$timeout', '$location', function($scope, $http, $interval, $window, $timeout, $location){
 		$scope.signup_process = 0;
 		$scope.rr = $scope.r_diss = $scope.otp_ = $scope.signup_ = $scope.signupfinal_ = 0;
@@ -13,6 +13,7 @@
 		$scope.show_refer_and_earn = false;
 		$scope.signup_form_fields = {};
 		$scope.default_fields = {};
+		$scope.element_width = 0;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
@@ -166,7 +167,6 @@
 					$scope.get_states_cities_districts('districts');
 				} else if (arg == "cities") {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));
-					$("select[name='city']").select2();
 				} else {
 					$scope.all_districts = JSON.parse(JSON.stringify(response.data));
 				}
@@ -226,6 +226,13 @@
 			}
 		}
 
+		$scope.setWidth = function () {
+			$scope.text_element_width  = $scope.element_width = document.querySelector(`input[name='full_name']`).offsetWidth;
+			if ($scope.cookie_for_iPhone || /^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+				$scope.text_element_width += 16;
+			}
+		}
+
 		$scope.getSignupFormFieldsData = function () {
 			let url = '/signup?action=get_login_singup_features';
 			$.get(url, function(response) {
@@ -245,13 +252,12 @@
 						$scope.setCountryCode();
 					}
 					$scope.signup_form_fields = temp;
-					
 				}
 			}).fail(function () {
 				alert("Server side error");
 			});
 		}
-		
+
 		function userAllSignUpDetails() {
 			let signup_data = {
 				'full_name':$scope.full_name,
@@ -506,6 +512,9 @@
 			if ('city' in $scope.default_fields) {
 				custom_fields_data['city'] = $scope.city.name;
 			}
+			if ('district' in $scope.default_fields) {
+				custom_fields_data['district'] = $scope.district;
+			}
 			if ($scope.signup_form_fields.length) {
 				$scope.signup_form_fields.forEach(function(signup_field) {
 					let value = $scope.signup_ng_model_mapping[signup_field[0]];
@@ -525,6 +534,12 @@
 				Object.keys(signup_data.custom_fields).forEach(function(key) {
 					if (!signup_data.custom_fields[key]) {
 						delete signup_data.custom_fields[key];
+					}
+					let date = new Date(signup_data.custom_fields[key]);
+					if (!isNaN(date) && date.toString() !== "Invalid Date") {
+						let isoDate = date.toISOString().split('T')[0];
+						date = new Date(isoDate);
+						signup_data.custom_fields[key] = date.toLocaleDateString('en-GB');
 					}
 				});
 			}
@@ -819,10 +834,15 @@
 
 		$scope.loadCities = function(state){
 			$scope.showCities = [];
-			for (var i = 0; i < $scope.allCities.length; i++) {
-				if (state.id == $scope.allCities[i].state_id) {
-					$scope.showCities.push($scope.allCities[i]);
+			if (state) {
+				for (let i = 0; i < $scope.allCities.length; i++) {
+					if (state.id == $scope.allCities[i].state_id) {
+						$scope.showCities.push($scope.allCities[i]);
+					}
 				}
+				$scope.loadDistricts(state)
+			} else {
+				$scope.showCities.push($scope.allCities)
 			}
 		}
 

@@ -221,19 +221,17 @@ function resetSignupCustomisationForm() {
                 $('#signup_form_customization_section').show();
                 let currency_symbol = getCurrencySymbol();
                 if (currency_symbol == "₹") {
-                    $('#state_field').show();
-                    $('#city_field').show();
+                    $('#state_field, #city_field, #district_field').show();
                     $('#country_field').remove();
                 } else {
                     $('#country_field').show();
-                    $('#state_field').remove();
-                    $('#city_field').remove();
+                    $('#state_field, #city_field, #district_field').remove();
                 }
                 if ('signup_form_fields' in response.result.data) {
                     let signup_fields = JSON.parse(response.result.data.signup_form_fields);
                     $('.custom_field').remove();
                     if (signup_fields.length > 0) {
-                         let default_fields_keys = ['country', 'state', 'city'];
+                         let default_fields_keys = ['country', 'state', 'district', 'city'];
                          signup_fields.forEach(function(signup_field) {
                              if (default_fields_keys.includes(signup_field[0]) && signup_field[2] == 'default_dropdown') {
                                  let element = $('#default_fields_box');
@@ -309,6 +307,7 @@ function createSignupCustomisationForm() {
                         <select class="form-control field_type_dropdown" id="select_field_type_${custom_field_index}" onchange="createDropdownValueField($(this).parent().parent().parent())" name="field_type_${custom_field_index}">
                             <option value="text">Text</option>
                             <option value="dropdown">Dropdown</option>
+                            <option value="date">Date</option>
                         </select>
                     </div>
                     <div class="col-md-2 text-center mt-2 dropdown_other_option_as_text field_col" style="display:none;">
@@ -415,12 +414,12 @@ function setRequiredField(index) {
 
 $('#field_required_6').on('change', function () {
     if (!$('#field_required_6')[0].checked) {
-        $('#field_required_7')[0].checked = false;
+        $('#field_required_7, #field_required_8').prop('checked', false);
     }
 });
 
-$('#field_required_7').on('change', function () {
-    if ($('#field_required_7')[0].checked) {
+$('#field_required_7, #field_required_8').on('change', function () {
+    if ($('#field_required_7')[0].checked || $('#field_required_8')[0].checked) {
         $('#field_required_6')[0].checked = true;
     }
 });
@@ -433,13 +432,12 @@ function enableState(id, index) {
             $(`#field_required_${index}`)[0].checked = false;
         }
     }
-    if ($('#enable_disable_7')[0].checked == true && $('#enable_disable_6')[0].checked == false) {
-        $('#enable_disable_6')[0].checked = true;
-        $('#field_required_6')[0].checked = true;
+    if ($('#enable_disable_7')[0].checked == true && $('#enable_disable_6')[0].checked == false || $('#enable_disable_8')[0].checked == true && $('#enable_disable_6')[0].checked == false) {
+        $('#enable_disable_6, #field_required_6').prop('checked', true);
     }
 }
 
-function disableCity(id, index) {
+function disableCityDistrict(id, index) {
     if (id.includes('field_required') && !$(`#enable_disable_${index}`)[0].checked) {
             $(`#${id}`)[0].checked = false;
     } else {
@@ -449,8 +447,11 @@ function disableCity(id, index) {
     }
     
     if ($('#enable_disable_6')[0].checked == false && $('#enable_disable_7')[0].checked == true) {
-        $('#enable_disable_7')[0].checked = false;
-        $('#field_required_7')[0].checked = false;
+        $('#enable_disable_7, #field_required_7').prop('checked', false);
+    }
+
+    if ($('#enable_disable_6')[0].checked == false && $('#enable_disable_8')[0].checked == true) {
+        $('#enable_disable_8, #field_required_8').prop('checked', false);
     }
 }
 
@@ -474,7 +475,7 @@ function fieldValidation() {
 }
 
 function fieldValidation() {
-    let regex = new RegExp(/^[a-zA-Z ]*$/);
+    let regex = new RegExp(/^[a-zA-Z' ]*$/);
     let validated = true;
 
     $('.field_name').each(function (_, element) {
@@ -506,7 +507,7 @@ function createSignupCustomisationDs() {
             if (field_enable) {
                 field_name = $(element).find('input').val();
                 key_name = $(element).find('input').attr('name');
-                if (['city', 'state', 'country'].includes(key_name)) {
+                if (['city', 'state', 'district', 'country'].includes(key_name)) {
                     field_type ='default_dropdown';
                 } else {
                     field_type = 'text';
