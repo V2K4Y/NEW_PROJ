@@ -273,32 +273,33 @@
                     <td class="option_string" style="width: 3in;"><span class="option_string_width">${quetion_string_data.sec_questions[qno][3][opt]}</span></td>
                 </tr>`;
             }
-            html += `<div id="chapter_html_content">
+            html += `${quetion_passage_html_more_than_2}
+                <table cellpadding="0" cellspacing="0" style="width:${question_max_width}in;">
+                    <tr>
+                        <td class="eg_question_number">
+                            <p>${quetion_string_data.sec_questions[qno][0]}.</p>
+                        </td>
+                        <td>
+                            ${quetion_passage_html}
+                            <div class="eg_question">
+                                ${quetion_string_data.sec_questions[qno][2]}
+                            </div>
+                            <div class="eg_option">
+                                <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${option_table_width}px;">
+                                    ${option_html}
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>`;
+        }
+        html = `<div id="chapter_html_content">
                 <div id="eg_book_practic_contents">
                     <eg_chapter_data>
-                        ${quetion_passage_html_more_than_2}
-                        <table cellpadding="0" cellspacing="0" style="width:${question_max_width}in;">
-                            <tr>
-                                <td class="eg_question_number">
-                                    <p>${quetion_string_data.sec_questions[qno][0]}.</p>
-                                </td>
-                                <td>
-                                    ${quetion_passage_html}
-                                    <div class="eg_question">
-                                        ${quetion_string_data.sec_questions[qno][2]}
-                                    </div>
-                                    <div class="eg_option">
-                                        <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${option_table_width}px;">
-                                            ${option_html}
-                                        </table>
-                                    </div>
-                                </td>
-                            </tr>
-                        </table>
+                        ${html}
                     </eg_chapter_data>
                 </div>
             </div>`;
-        }
         for (let sol=0; sol<quetion_string_data.sec_questions.length; sol++) {
             let sol_passage_html = '';
             let sol_string_html = '';
