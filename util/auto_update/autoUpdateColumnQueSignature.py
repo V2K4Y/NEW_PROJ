@@ -44,7 +44,7 @@ async def main():
                 '''
             test_ids = await connection.fetch(q, last_updated_date)
 
-            batch_size = 100
+            batch_size = 50
             for id_index in range(0, len(test_ids), batch_size):
                 curr_batch_test_ids = [_['l5_id'] for _ in test_ids[id_index : id_index + batch_size]]
                 q = '''
