@@ -2157,7 +2157,7 @@ function triggerVideoPlayerModalClose(show_previous_modal=true) {
 }
 
 function checkAuthorizationForLiveStreamOption() {
-    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in'].includes(location.hostname)) {
+    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online'].includes(location.hostname)) {
         $(`#checkbox_enable_live_stream`).show();
     } else {
         $(`#checkbox_enable_live_stream`).remove();
