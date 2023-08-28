@@ -673,6 +673,14 @@ body {
   font-style: normal;
   margin: 1px 0;
 }
+.video_course_modal_validity {
+  font-weight: 400;
+  font-size: 0.8vw !important;
+  line-height: 21px;
+  font-family: 'Poppins';
+  font-style: normal;
+  margin: 5px 0;
+}
 .live_class_highlight_text_modal {
   border-radius: 4px;
   font-weight: 500;

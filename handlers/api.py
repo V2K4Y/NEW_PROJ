@@ -3419,7 +3419,7 @@ class UserProfileHandler(BaseHandler):
                             EPT.package_id, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history, EBD.all_img_links,
                             EPT.pi_package_id, PIP.pi_sessions_count,
-                            EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image,
+                            EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image, VC.validity AS video_course_validity,
                             EPT.ebook_course_id, EBC.course_name AS ebook_course_name, EBC.course_logo_mobile AS ebook_course_mobile_image,
                             EPT.live_class_course_id, LCC.course_name AS live_class_course_name, LCC.course_logo_mobile AS live_class_course_mobile_image
                         FROM eg_%s_payment_transactions AS EPT
@@ -3462,6 +3462,7 @@ class UserProfileHandler(BaseHandler):
                             'live_class_course_id': res['live_class_course_id'],
                             'live_class_course_name': res['live_class_course_name'],
                             'live_class_course_mobile_image': res['live_class_course_mobile_image'],
+                            'video_course_validity': res['video_course_validity'],
                         }
                         response_ds.append(single_order_data)
                 
@@ -4732,7 +4733,7 @@ async def getPackageDetails(self, version, L3_id):
                 db_result_books = await connection.fetch(q, L3_id)
 
             q = '''
-                SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
+                SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status, VC.validity
                 FROM eg_video_courses AS VC
                 INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                 INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -4893,7 +4894,7 @@ class EC_UnlockAjax(BaseHandler):
                     'ts_package_bundle_id': ts_package_bundle_id,
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price']), float(_['orig_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books],
-                    'video_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['video_ids'], _['video_names'], _['video_durations'], _['video_thumbnails'], _['video_free_status']] for _ in db_result_video_courses],
+                    'video_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['video_ids'], _['video_names'], _['video_durations'], _['video_thumbnails'], _['video_free_status'], _['validity']] for _ in db_result_video_courses],
                     'ebook_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['dropbox_ebook_file_ids'], _['ebook_names'], _['ebook_free_status']] for _ in db_result_ebook_courses],
                     'live_class_course': [[_['id'], _['course_name'], _['description'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['course_start_date'], _['course_end_date'], _['live_class_names'], _['meeting_scheduled_dates'], _['subject_ids'], _['duration_minutes']] for _ in db_result_live_class_courses]
                 }
@@ -5001,7 +5002,7 @@ class PackageDetailsAjax(BaseHandler):
                 if vdco_id:
                     # Get video course details
                     q = '''
-                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -5015,12 +5016,17 @@ class PackageDetailsAjax(BaseHandler):
                     video_course_purchased = False
                     if self.current_user:
                         # Check if video course purchased by user
+                        additional_q = ""
+                        arguments_list = [vdco_id, self.current_user]
+                        if db_result_video_course_details['validity'] is not None:
+                            additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                            arguments_list.append(db_result_video_course_details['validity'])
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions
-                            WHERE video_course_id = $1 AND user_id = $2;
-                            ''' % self.eg_hosttable_prefix
-                        video_course_purchased = bool(await connection.fetchval(q, vdco_id, self.current_user))
+                            WHERE video_course_id = $1 AND user_id = $2 %s;
+                            ''' % (self.eg_hosttable_prefix, additional_q)
+                        video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
                 if ebco_id:
                     # Get ebook course details
                     q = '''
@@ -5200,7 +5206,8 @@ class PackageDetailsAjax(BaseHandler):
                         ]
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
-                    video_course_purchased
+                    video_course_purchased,
+                    db_result_video_course_details["validity"]
                 ]
 
                 if db_result_video_course_details["folder_ids"][0] is not None:

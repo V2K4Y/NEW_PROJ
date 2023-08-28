@@ -809,37 +809,61 @@ class GenericHandler(BaseHandler):
             course_id = int(self.get_body_argument('course_id'))
             video_id = int(self.get_body_argument('video_id'))
             start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
-
+            request_for_download = self.get_body_argument('request_for_download', None)
+            dropbox_videos_ds = dict()
+            additional_select_q1 = ""
+            additional_select_q2 = ""
+            additional_join_q = ""
+            if request_for_download is not None:
+                additional_select_q1 = ", x2.l2_id, x2.exam_name"
+                additional_select_q2 = ", VC.l2_id, EGEX.exam_name"
+                additional_join_q = "INNER JOIN eg_exams AS EGEX ON EGEX.ID = VC.l2_id"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT, x2.multi_quality_data
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT, x2.multi_quality_data, x2.validity %s
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT CVM.is_free IS TRUE AS is_free, CDV.dropbox_video_path, CDV.duration, CDV.multi_quality_data
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.dropbox_video_path, CDV.duration, CDV.multi_quality_data, VC.validity %s
                         FROM eg_video_courses AS VC
+                        %s
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                         WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
                     ) AS x2;
-                    '''
+                    ''' % (additional_select_q1, additional_select_q2, additional_join_q)
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
                 if db_row_dropbox_data is None:
                     return self.write_api_response("", False, "Invalid video and course id")
                 else:
-                    # If the video is not free then check if the use has bought the course
-                    if not db_row_dropbox_data["is_free"]:
-                        q = '''
-                            SELECT COUNT(1)
-                            FROM eg_%s_payment_transactions AS PT
-                            WHERE video_course_id = $1 AND user_id = $2;
-                            ''' % self.eg_hosttable_prefix
-                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
-                        if not user_has_subscription:
-                            return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
-            dropbox_videos_ds = dict()
+                    additional_q = ""
+                    arguments_list = [course_id, self.current_user]
+                    if db_row_dropbox_data['validity'] is not None:
+                        additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                        arguments_list.append(db_row_dropbox_data['validity'])
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE video_course_id = $1 AND user_id = $2 %s;
+                        ''' % (self.eg_hosttable_prefix, additional_q)
+                    user_has_subscription = await connection.fetchval(q, *arguments_list)
+                    if not user_has_subscription and not db_row_dropbox_data["is_free"]:
+                        return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
+                    if request_for_download is not None:
+                        dropbox_videos_ds['l2_id'] = db_row_dropbox_data['l2_id']
+                        dropbox_videos_ds['l2_name'] = db_row_dropbox_data['exam_name']
+                        dropbox_videos_ds['video_course_expiry'] = None
+                        if user_has_subscription and db_row_dropbox_data['validity'] is not None:
+                            q = '''
+                                SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                                FROM eg_%s_payment_transactions AS PT
+                                WHERE video_course_id = $2 AND user_id = $3;
+                                ''' % self.eg_hosttable_prefix
+                            video_course_expiry = await connection.fetchval(q, db_row_dropbox_data['validity'], course_id, self.current_user)
+                            dropbox_videos_ds['video_course_expiry'] = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')
+
             if db_row_dropbox_data['multi_quality_data'] is not None:
                 # Get multi quality links for the video
                 dropbox_videos_ds['multi_temp_links_ds'] = []
@@ -893,7 +917,7 @@ class GenericHandler(BaseHandler):
             course_ids = escape.json_decode(self.get_body_argument('course_ids'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.course_logo_mobile, COUNT(1) AS total_videos
+                    SELECT VC.ID, VC.course_name, VC.course_logo_mobile, COUNT(1) AS total_videos, VC.validity
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     WHERE VC.origin_wl_id = $1 AND VC.ID = ANY($2::INT[])
@@ -901,7 +925,7 @@ class GenericHandler(BaseHandler):
                     ORDER BY VC.date_created DESC;
                     '''
                 db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, course_ids)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos']] for db_row in db_result_video_course_details]
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos'], db_row['validity']] for db_row in db_result_video_course_details]
             return self.write_api_response(response_ds)
 
         elif action == 'get_study_material_dropbox_file_url':
@@ -914,13 +938,13 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material, x2.validity
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT CVM.is_free IS TRUE AS is_free, CDV.study_material
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.study_material, VC.validity
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -933,12 +957,17 @@ class GenericHandler(BaseHandler):
                 else:
                     # If the video is not free then check if the use has bought the course
                     if not db_row_dropbox_data["is_free"]:
+                        additional_q = ""
+                        arguments_list = [course_id, self.current_user]
+                        if db_row_dropbox_data['validity'] is not None:
+                            additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                            arguments_list.append(db_row_dropbox_data['validity'])
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_payment_transactions AS PT
-                            WHERE video_course_id = $1 AND user_id = $2;
-                            ''' % self.eg_hosttable_prefix
-                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                            WHERE video_course_id = $1 AND user_id = $2 %s;
+                            ''' % (self.eg_hosttable_prefix, additional_q)
+                        user_has_subscription = await connection.fetchval(q, *arguments_list)
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Video is not free and you don't have the subscription to view.")
 

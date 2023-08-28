@@ -501,6 +501,9 @@
 																	<div class="text-information">
 																		<div style="font-size: 14px;"> {{!selectedVideoCoursePack.pack[1]}} </div> 
 																	</div>
+																	<div class="text-information" ng-if="selectedVideoCoursePack.pack[11] !== null">
+																		<div style="font-size: 12px;"><b>Validity:</b> {{!selectedVideoCoursePack.pack[11]}} days</div>
+																	</div>
 																	<label for="test_package" class="menu-label">
 																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeVideoCoursePack()" ng-model="selectedVideoCoursePack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
 																			<option ng-value={{!videoCourse[0]}} ng-repeat="videoCourse in bundlePackage.video_course"><strong>{{!videoCourse[1]}}</strong></option>

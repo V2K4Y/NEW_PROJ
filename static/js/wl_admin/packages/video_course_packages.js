@@ -330,6 +330,10 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
         'course_image_desktop': form_node_step_1.find("input[name='course_image_desktop']")[0].files[0],
         'attached_video_data': JSON.stringify(attached_video_data)
     }
+
+    if (form_node_step_1.find("input[name='validity_duration']").val()) {
+        request_ds['validity_duration'] = parseInt(form_node_step_1.find("input[name='validity_duration']").val());
+    }
     let form_data = new FormData();
     $.each(request_ds, function (key, value) {
         form_data.append(key, value);
@@ -348,6 +352,9 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
                 form_node_step_1.find("input[name='course_name']").val("");
                 form_node_step_1.find("input[name='original_price']").val("");
                 form_node_step_1.find("input[name='current_price']").val("");
+                $(`#validity_duration`).prop("required", true).val("");
+                $('#validity_duration').parent().parent().hide();
+                $("#enable_validity").prop("checked", false);
                 resetUploadedImage("course_image_mobile");
                 resetUploadedImage("course_image_desktop");
                 updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
@@ -1004,6 +1011,9 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     <td>
                         <input class="form-control" type="number" name="curr_price" min="${VDCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
                     </td>
+                    <td>
+                        <input class="form-control" type="number" name="validity" value="${row[11]}" min="1" step="1"  disabled>
+                    </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
                     <td style="max-width:120px;">
                         <div id="carouselExampleIndicators${row[0]}" class="${carousel_class} logo_img py-1" data-ride="carousel"> 
@@ -1072,6 +1082,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Name</th>
                             <th>Original Price (${CURRENCY_SYMBOL})</th>
                             <th>Current Price (${CURRENCY_SYMBOL})</th>
+                            <th>Course Validity (In days)</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Target Exam</th>
@@ -1288,6 +1299,10 @@ function saveEditedCourseDetails(btn_node, course_id) {
     if (course_banner_desktop_image) {
         request_ds['course_banner_desktop_image'] = course_banner_desktop_image;
         request_ds['previous_course_desktop_banner_img_path'] = previous_course_desktop_banner_img_path;
+    }
+
+    if (tr_handle.find("input[name='validity']").val()) {
+        request_ds['validity'] = parseInt(tr_handle.find("input[name='validity']").val());
     }
 
     let form_data = new FormData();
@@ -2787,6 +2802,13 @@ function generateVideoAnalyticsTableHtml(analytics_data) {
     return table_html;
 }
 
+function toggleOptionalSection() {
+    $('#validity_duration').parent().parent().toggle(600);
+    $(`#validity_duration`).prop("required", false);
+    if ($(`#enable_validity`).is(":checked")) {
+        $(`#validity_duration`).prop("required", true);
+    }
+}
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
 // Attach event listener to get existing videos when modal is getting opened/closed

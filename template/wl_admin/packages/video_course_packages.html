@@ -155,6 +155,19 @@
                             <input type="checkbox" class="checkbox_filter" id="checkbox_filter" name="checkbox_filter" style="vertical-align: middle;">
                         </div>
                     </div>
+                    <div class="form-group row justify-content-center"> 
+                        <label class="col-md-3 col-form-label" for="enable_validity">Enable Validity <sup class="optional">optional</sup></label>
+                        <div class="col-md-6">
+                            <input type="checkbox" class="checkbox_filter" id="enable_validity" name="enable_validity" style="vertical-align: middle;" onclick="toggleOptionalSection();">
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" style="display:none;">
+                        <label class="col-md-3 col-form-label" for="validity_duration">Validity Duration <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" id="validity_duration" name="validity_duration" step="1" min="1">
+                            <div class="text-muted small" style="text-align:left">Add video course validity in days</div>
+                        </div>
+                    </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label mt-1">Choose target exam for this course <sup class="red">*</sup></label>
                         <div class="col-md-6" id="create_new_course_l2_selection">

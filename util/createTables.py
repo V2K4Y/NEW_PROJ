@@ -1559,6 +1559,7 @@ CREATE TABLE eg_video_courses (
     curr_price NUMERIC(8, 2) NOT NULL,
     active BOOLEAN DEFAULT TRUE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    validity INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)

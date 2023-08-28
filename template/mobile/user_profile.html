@@ -685,6 +685,19 @@
 										<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
 										<td ng-bind="packages.vdco.txnid"></td>
 									</tr>
+									<tr ng-if="packages.vdco.video_course_validity != null">
+										<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
+										<td ng-bind="packages.vdco.video_course_validity + ' ' + 'Days'"></td>
+									</tr>
+									<tr ng-if="packages.vdco.video_course_validity != null">
+										<td ng-bind="vernacularStaticTextContent['package_info'][4]"></td>
+										<td ng-bind="packages.vdco.expiry_date"></td>
+									</tr>
+									<tr ng-if="packages.vdco.video_course_validity != null">
+										<td ng-bind="vernacularStaticTextContent['package_info'][5]"></td>
+										<td ng-if="packages.vdco.remaining_time > 0 " ng-bind="packages.vdco.remaining_time + ' ' +'Days'"></td>
+										<td ng-if="packages.vdco.remaining_time <= 0 " ng-bind="vernacularStaticTextContent['package_info_2'][13]"></td>
+									</tr>
 								</table>
 							</div>
 							<div class="overborderheading" style="margin-left:25%" ng-if="packages.live_class_course_id != null" ng-bind="vernacularStaticTextContent['package_info_2'][14]">
