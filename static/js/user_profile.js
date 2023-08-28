@@ -806,13 +806,16 @@
                             };
                         }
                         if (package_data[i].video_course_id) {
-                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].video_course_validity);
                             videocourse_data = {
                                 'image': package_data[i].video_course_mobile_image,
                                 'name': package_data[i].video_course_name,
                                 'txnid': package_data[i].txnid,
                                 'price': packages_price.vdco,
-                                'purchased_date': purchase_date
+                                'purchased_date': purchase_date,
+                                'video_course_validity': package_data[i].video_course_validity,
+                                'expiry_date': expiry_date,
+                                'remaining_time': remaining_time
                             };
                         }
                         if (package_data[i].live_class_course_id) {

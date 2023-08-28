@@ -13061,7 +13061,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, VC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count, VC.validity
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -13090,7 +13090,8 @@ class VideoCoursePackages(BaseHandler):
                         "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
                         row['date_created'],
                         row['course_logo_mobile'],
-                        row['course_logo_desktop']
+                        row['course_logo_desktop'],
+                        row['validity']
                     ] for row in db_result_courses
                 ],
             }
@@ -13387,11 +13388,14 @@ class VideoCoursePackages(BaseHandler):
 
         elif action == 'create_video_course':
             l2_id = int(self.get_body_argument("l2_id"))
+            validity_duration = self.get_body_argument("validity_duration", None)
             course_name = self.get_body_argument("course_name")
             original_price = float(self.get_body_argument("original_price"))
             current_price = float(self.get_body_argument("current_price"))
             attached_video_data = escape.json_decode(self.get_body_argument("attached_video_data"))
 
+            if validity_duration is not None:
+                validity_duration = int(validity_duration)
             # As the desktop version of the video course is not ready, we are disabling making it desktop banner image mandatory in the request body
             # TODO: When the desktop version is ready, make sure to get the existing courses images uplaoded and make the column to have "NOT NULL" constarint.
             if self.request.files.get("course_image_desktop", None) is not None:
@@ -13406,11 +13410,11 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, validity)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                         RETURNING ID;
                         '''
-                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price, validity_duration)
                     if len(attached_video_data[0]) == 2:
                         # If only 'video_id' and 'is_free' is sent from front-end
                         q = '''
@@ -13450,9 +13454,12 @@ class VideoCoursePackages(BaseHandler):
             raw_file_course_image = self.request.files.get("course_banner_image", None)
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
+            validity = self.get_body_argument("validity", None)
             additional_q = ""
-            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
-            query_argument_count = 6
+            if validity is not None:
+                validity = int(validity)
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id, validity]
+            query_argument_count = 7
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -13485,7 +13492,7 @@ class VideoCoursePackages(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, validity = $7 %s
                         WHERE origin_wl_id = $5 AND ID = $6;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
