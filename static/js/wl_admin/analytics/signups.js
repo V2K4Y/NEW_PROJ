@@ -335,243 +335,23 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
-    let special_client = $('#wlc_id').text();
     let additional_html = '';
-    if (special_client == '189') {
-        additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
-    } else if (special_client == '256') {
-        additional_html = `<th>College Name</th><th>Branch</th><th>State</th><th>Pincode</th>`;
-    } else if (special_client === '412') {
-        additional_html = `<th>Course</th>`;
-    } else if (special_client == '479') {
-        additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Father's Name</th><th>DOB</th>`;
-    } else if (special_client == '558') {
-        additional_html = `<th>Institute Name</th>`;
-    } else if (special_client == '550') {
-        additional_html = `<th>District</th><th>State</th>`;
-    } else if (special_client == '707') {
-        additional_html = `<th>Institute Name</th><th>State</th>`;
-    } else if (special_client == '840') {
-        additional_html = `<th>Father's Name</th><th>Mother's Name</th><th>Class Name</th>`;
-    } else if (special_client == '851') {
-        additional_html = `<th>Income Certificate No.</th>`;
-    } else if (special_client == '882') {
-        additional_html = `<th>Referral Code</th>`;
-    } else if (special_client == '886') {
-        additional_html = `<th>City</th><th>Exam Name</th>`;
-    } else if (special_client == '812') {
-        additional_html = `<th>City</th><th>State</th>`;
-    } else if (special_client == '967') {
-        additional_html = `<th>Coaching Name</th>`;
-    } else if (special_client == '953') {
-        additional_html = `<th>Class</th>`;
-    } else if (special_client == '710') {
-        additional_html = `<th>State</th>`;
-    } else if (special_client == '978') {
-        additional_html = `<th>Exam Category</th>`;
-    } else if (special_client == '1030') {
-        additional_html = `<th>College/Institute</th>`;
-    } else if (special_client == '1091') {
-        additional_html = `<th>State Name</th><th>City Name</th><th>Year Of Passing</th><th>Stream Of 12th</th>`;
-    } else if (special_client == '1095') {
-        additional_html = `<th>Father's Name</th><th>Mother's Name</th><th>Qualification</th><th>Experience</th><th>Parent's Occupetion</th>`;
-    } else if (special_client == '1196') {
-        additional_html = `<th>Student Serial Number</th><th>Parent Type</th><th>Parent Name</th><th>Address</th><th>Fees</th><th>Fee Receipt Number</th>`;
-    } else if (special_client == '1268') {
-        additional_html = `<th>Partner Code</th><th>Promoter Code</th>`;
-    } else if (special_client == '1364') {
-        additional_html = `<th>City</th><th>Qualification</th><th>Aadhar/PAN</th>`;
-    } else if (special_client == '1398') {
-        additional_html = `<th>Coaching Code</th>`;
-    } else if (special_client == '1521') {
-        additional_html = `<th>State</th><th>District</th><th>Pincode</th>`;
-    } else if (special_client == '1894') {
-        additional_html = `<th>Father's Name</th><th>Batch</th>`;
-    } else if (special_client == '616') {
-        additional_html = `<th>Institute Name</th>`;
-    } else if (special_client == '1622') {
-        additional_html = `<th>State</th><th>City</th><th>Preference</th>`;
-    } else if (special_client == '1741') {
-        additional_html = `<th>Interested Course</th>`;
-    } else if (special_client == '1915') {
-        additional_html = `<th>College Name</th>`;
-    } else if (special_client == '2412') {
-        additional_html = `<th>DOB</th><th>Qualification</th><th>Location</th>`;
-    } else if (special_client == '2782') {
-        additional_html = `<th>State</th><th>City</th>`;
-    } else if (special_client == '2855') {
-        additional_html = `<th>School / Coaching Name</th><th>Pincode</th>`;
-    } else if (custom_signup_fields.length) {
+    if (custom_signup_fields.length) {
         custom_signup_fields.forEach(function (field) {
             additional_html += `<th>${field[1]}</th>`;
         });
     }
-    var html = "";
+    let html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1398', '1521', '1622', '1894', '1741', '1915', '2412','2782', '2855'];
         let meta_ds = JSON.parse(data[9]);
         if (meta_ds) {
             meta_ds.forEach(element => {
                 custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
             });
         }
-        if (special_client_list.includes(special_client)) {
-            if (special_client == '189') {
-                client_td_html = `
-                <td>${custom_meta.coaching_name || ''}</td>
-                <td>${custom_meta.school_college_name || ''}</td>
-                <td>${custom_meta.course_enrolled_for || ''}</td>
-                <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
-                `;
-            } else if (special_client == '256') {
-                client_td_html = `
-                <td>${custom_meta.school_college_name || ''}</td>
-                <td>${custom_meta.branch || ''}</td>
-                <td>${custom_meta.state || ''}</td>
-                <td>${custom_meta.pincode || ''}</td>
-                `;
-            } else if (special_client === '412') {
-                client_td_html = `
-                <td>${custom_meta.course_enrolled_for || ''}</td>
-                `;
-            } else if (special_client == '479') {
-                client_td_html = `
-                <td>${custom_meta.class_name || ''}</td>
-                <td>${custom_meta.coaching_name || ''}</td>
-                <td>${custom_meta.father_name || ''}</td>
-                <td>${custom_meta.dob ? custom_meta.dob : ''}</td>
-                `;
-            } else if (special_client == '558') {
-                client_td_html = `
-                <td>${custom_meta.school_college_name || ''}</td>
-                `;
-            } else if (special_client == '550') {
-                client_td_html = `
-                <td>${custom_meta.district || ''}</td>
-                <td>${custom_meta.state || ''}</td>
-                `;
-            } else if (special_client == '707') {
-                client_td_html = `
-                <td>${custom_meta.school_college_name || ''}</td>
-                <td>${custom_meta.state || ''}</td>
-                `;
-            } else if (special_client == '840') {
-                client_td_html = `
-                <td>${custom_meta.father_name || ''}</td>
-                <td>${custom_meta.mother_name || ''}</td>
-                <td>${custom_meta.class_name || ''}</td>
-                `;
-            } else if (special_client == '851') {
-                client_td_html = `<td>${custom_meta.certificate_no || ''}</td>`;
-            } else if (special_client == '882') {
-                client_td_html = `<td>${custom_meta.referral_code || ''}</td>`;
-            } else if (special_client == '886') {
-                client_td_html = `
-                <td>${custom_meta.city || ''}</td>
-                <td>${custom_meta.exam_category || ''}</td>`;    
-            } else if (special_client == '812') {
-                client_td_html = `
-                <td>${custom_meta.city || ''}</td>
-                <td>${custom_meta.state || ''}</td>
-                `;
-            } else if (special_client == '967') {
-                client_td_html = `
-                <td>${custom_meta.coaching_name || ''}</td>`;
-            } else if (special_client == '953') {
-                client_td_html = `
-                <td>${custom_meta.class_name || ''}</td>
-                `;
-            } else if (special_client == '710') {
-                client_td_html = `<td>${custom_meta.state || ''}</td>`;
-            }  else if (special_client == '978') {
-                client_td_html = `
-                <td>${custom_meta.exam_category || ''}</td>
-                `;
-            } else if (special_client == '1030') {
-                client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
-            } else if (special_client == '1091') {
-                client_td_html = `<td>${custom_meta.state || ''}</td>
-                    <td>${custom_meta.city || ''}</td>
-                    <td>${custom_meta.year_of_passing || ''}</td>
-                    <td>${custom_meta.stream_of_12th || ''}</td>`;
-            } else if (special_client == '1095') {
-                client_td_html = `
-                <td>${custom_meta.father_name || ''}</td>
-                <td>${custom_meta.mother_name || ''}</td>
-                <td>${custom_meta.qualification || ''}</td>
-                <td>${custom_meta.experience || ''}</td>
-                <td>${custom_meta.parents_occupation || ''}</td>
-                `;
-            } else if (special_client == '1196') {
-                client_td_html = `
-                <td>${custom_meta.student_serial_number || ''}</td>
-                <td>${custom_meta.parent_type || ''}</td>
-                <td>${custom_meta.parent_name || ''}</td>
-                <td>${custom_meta.address || ''}</td>
-                <td>${custom_meta.fees || ''}</td>
-                <td>${custom_meta.fee_receipt_number || ''}</td>
-                `;
-            }  else if (special_client == '1268') {
-                client_td_html = `
-                <td>${custom_meta.partner_code || ''}</td>
-                <td>${custom_meta.promoter_code || ''}</td>
-                `;
-            } else if (special_client == '1364') {
-                client_td_html = `
-                <td>${custom_meta.city || ''}</td>
-                <td>${custom_meta.qualification || ''}</td>
-                <td>${custom_meta.adhaar_or_pan || ''}</td>
-                `;
-            } else if (special_client == '1398') {
-                client_td_html = `
-                <td>${custom_meta.coaching_code || ''}</td>
-                `;
-            } else if (special_client == '1521') {
-                client_td_html = `
-                <td>${custom_meta.state || ''}</td>
-                <td>${custom_meta.district || ''}</td>
-                <td>${custom_meta.pincode || ''}</td>
-                `;
-            } else if (special_client == '1622') {
-                client_td_html = `
-                 <td>${custom_meta.state || ''}</td>
-                 <td>${custom_meta.city || ''}</td>
-                 <td>${custom_meta.preference || ''}</td>
-                `;
-                
-            } else if (special_client == '1894') {
-                client_td_html = `
-                <td>${custom_meta.father_name || ''}</td>
-                <td>${custom_meta.class_name || ''}</td>
-                `;
-            } else if (special_client == '1741') {
-                client_td_html = `
-                <td>${custom_meta.class_name || ''}</td>
-                `;
-            } else if (special_client == '1915') {
-                client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
-            } else if (special_client == '2412') {
-                client_td_html = `
-                 <td>${custom_meta.dob || ''}</td>
-                 <td>${custom_meta.qualification || ''}</td>
-                 <td>${custom_meta.location || ''}</td>
-                `;
-            } else if (special_client == '616') {
-                client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
-            } else if (special_client == '2782') {
-                client_td_html = `
-                    <td>${custom_meta.state || ''}</td>
-                    <td>${custom_meta.city || ''}</td>
-                `;
-            } else if (special_client == '2855') {
-                client_td_html = `
-                 <td>${custom_meta.pincode || ''}</td>
-                 <td>${custom_meta.coaching_name || ''}</td>
-                `;
-            }
-        } else if (custom_signup_fields.length > 0) {
+        if (custom_signup_fields.length > 0) {
             custom_signup_fields.forEach(function (field) {
                 client_td_html += `<td>${custom_meta[field[0]] || '-'}</td>`;
             });
@@ -830,67 +610,13 @@ function getSignupReport() {
                 custom_signup_fields = temp_arr;
             }
             let csvColumnTitle = 'Name,Email,Phone,Date';
-            let special_client = $('#wlc_id').text();
-            if (special_client == '189') {
-                csvColumnTitle = csvColumnTitle + ',Branch,School / College,Course Enrolled For,qualification';
-            } else if (special_client == '256') {
-                csvColumnTitle = csvColumnTitle + ",College Name,Branch,State,Pincode";
-            } else if (special_client === '412') {
-                csvColumnTitle = csvColumnTitle + ",Course";
-            } else if (special_client == '479') {
-                csvColumnTitle = csvColumnTitle + ',Class Name,Coaching Name,Whatsapp,DOB';
-            } else if (special_client == '558') {
-                csvColumnTitle = csvColumnTitle + ',Institute Name';
-            } else if (special_client == '550') {
-                csvColumnTitle = csvColumnTitle + ',District,State';
-            } else if (special_client == '840') {
-                csvColumnTitle = csvColumnTitle + ",Father's Name, Mother's Name,Class Name";
-            } else if (special_client == '851') {
-                csvColumnTitle = csvColumnTitle + ',Income Certificate No.';
-            } else if (special_client == '882') {
-                csvColumnTitle = csvColumnTitle + ',Referral Code';
-            } else if (special_client == '886') {
-                csvColumnTitle = csvColumnTitle + ',City,Exam Name';    
-            } else if (special_client == '707') {
-                csvColumnTitle = csvColumnTitle + ',Institute Name,State';
-            } else if (special_client == '978') {
-                csvColumnTitle = csvColumnTitle + ',Exam Category';
-            } else if (special_client == '1091') {
-                csvColumnTitle = csvColumnTitle + ',State Name,City Name,Year Of Passing,Stream Of 12th';  
-            } else if (special_client == '1095') {
-                csvColumnTitle = "Name,Email,Father's Name,Mother's Name,Phone,Qualification,Experience,Parent's Occupation";
-            } else if (special_client == '1268') {
-                csvColumnTitle = csvColumnTitle + ",Partner Code,Promoter Code";
-            } else if (special_client == '1364') {
-                csvColumnTitle = csvColumnTitle + ",Qualification,City,Adhaar/PAN";
-            } else if (special_client == '1398') {
-                csvColumnTitle = csvColumnTitle + ",Coaching Code";
-            } else if (special_client == '1521') {
-                csvColumnTitle = csvColumnTitle + ",State,District,Pincode";
-            }else if (special_client == '1622') {
-                csvColumnTitle = csvColumnTitle + ",State,City,Preference"
-            } else if (special_client == '1894') {
-                csvColumnTitle = csvColumnTitle + ",Father's Name,Batch";
-            } else if (special_client == '1741') {
-                csvColumnTitle = csvColumnTitle + ',Interested Course';
-            } else if (special_client == '1915') {
-                csvColumnTitle = csvColumnTitle + ",College Name";
-            } else if (special_client == '2412') {
-                csvColumnTitle = csvColumnTitle + 'DOB,Qualification,Location';
-            } else if (special_client == '616') {
-                csvColumnTitle = csvColumnTitle + ",Institute Name";
-            } else if (special_client == '2782') {
-                csvColumnTitle = csvColumnTitle + ",State,City";
-            } else if (special_client == '2855') {
-                csvColumnTitle = csvColumnTitle + ",School / Coaching Name,Pincode";
-            } else if (custom_signup_fields.length > 0) {
+            if (custom_signup_fields.length > 0) {
                 custom_signup_fields.forEach(function (field) {
                     csvColumnTitle = csvColumnTitle+`,${field[1]}`;
                 });
             }
             let csvData = csvColumnTitle + '\n';
             data.forEach(function(row) {
-                let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1398', '1521','1622', '1894', '1741', '1915', '2412', '2782', '2855'];
                 csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
                 let meta = {};
                 let meta_ds = JSON.parse(row[4]);
@@ -899,69 +625,7 @@ function getSignupReport() {
                         meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
                     });
                 }
-                if (special_client_list.includes(special_client)) {
-                    if (special_client == '189') {
-                        csvData += `,${meta.coaching_name || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
-                    } else if (special_client == '256') {
-                        csvData += `, ${meta.school_college_name ? meta.school_college_name: ''}, ${meta.branch ? meta.branch: ''}, ${meta.state ? meta.state: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
-                    } else if (special_client === '412') {
-                        csvData += `, ${meta.course_enrolled_for ? meta.course_enrolled_for: ''}\n`;
-                    } else if (special_client == '479') {
-                        csvData += `,${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? meta.dob : ''}\n`;
-                    } else if (special_client == '558') {
-                        csvData += `,${meta.school_college_name ? meta.school_college_name : ''}\n`;
-                    } else if (special_client == '550') {
-                        csvData += `,"${meta.district ? meta.district : ''}","${meta.state ? meta.state : ''}"\n`;
-                    } else if (special_client == '707') {
-                        csvData += `,"${meta.school_college_name ? meta.school_college_name : ''}","${meta.state ? meta.state : ''}"\n`;
-                    } else if (special_client == '840') {
-                        csvData += `, ${meta.father_name || ''}, ${meta.mother_name || ''}, ${meta.class_name || ''}\n`;
-                    } else if (special_client == '851') {
-                        csvData += `,"${meta.certificate_no ? meta.certificate_no : ''}"\n`;
-                    } else if (special_client == '882') {
-                        csvData += `,"${meta.referral_code ? meta.referral_code : ''}"\n`;
-                    } else if (special_client == '886') {
-                        csvData += `,"${meta.city ? meta.city : ''}, ${meta.exam_category || ''}"\n`;     
-                    } else if (special_client == '812') {
-                        csvData += `,"${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
-                    } else if (special_client == '967') {
-                        csvData += `,"${meta.coaching_name ? meta.coaching_name : ''}"\n`;
-                    } else if (special_client == '710') {
-                        csvData += `,"${meta.state ? meta.state : ''}"\n`;
-                    } else if (special_client == '978') {
-                        csvData += `,"${meta.exam_category ? meta.exam_category : ''}"\n`;
-                    }  else if (special_client == '953') {
-                        csvData += `,"${meta.class_name ? meta.class_name : ''}\n`;
-                    } else if (special_client == '1091') {
-                        csvData += `,${meta.state || ''}, ${meta.city || ''}, ${meta.year_of_passing || ''}, ${meta.stream_of_12th || ''}\n`;     
-                    } else if (special_client == '1095') {
-                        csvData += `,"${meta.father_name || ''}, ${meta.mother_name || ''}, ${meta.qualification ? meta.qualification: ''}, ${meta.experience ? meta.experience: ''}, ${meta.parents_occupation ? meta.parents_occupation: ''},\n`;
-                    } else if (special_client == '1268') {
-                        csvData += `, ${meta.partner_code ? meta.partner_code: ''}, ${meta.promoter_code ? meta.promoter_code: ''}\n`;
-                    } else if (special_client == '1364') {
-                        csvData += `, ${meta.qualification ? meta.qualification: ''}, ${meta.city ? meta.city: ''}, ${meta.adhaar_or_pan ? meta.adhaar_or_pan: ''}\n`;
-                    } else if (special_client == '1398') {
-                        csvData += `, ${meta.coaching_code ? meta.coaching_code: ''}\n`;
-                    } else if (special_client == '1521') {
-                        csvData += `, ${meta.state ? meta.state: ''}, ${meta.district ? meta.district: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
-                    } else if (special_client == '1622') {
-                        csvData += `, ${meta.state ? meta.state: ''}, ${meta.city ? meta.city: ''}, ${meta.preference ? meta.preference: ''}\n`;
-                    } else if (special_client == '1894') {
-                        csvData += `, ${meta.father_name || ''}, ${meta.class_name || ''}\n`;
-                    } else if (special_client == '1741') {
-                        csvData += `, ${meta.class_name || ''}\n`;
-                    } else if (special_client == '1915') {
-                        csvData += `, ${meta.school_college_name ? meta.school_college_name : ''}\n`;
-                    } else if (special_client == '2412') {
-                        csvData += `, ${meta.dob ? meta.dob: ''}, ${meta.qualification ? meta.qualification: ''}, ${meta.location ? meta.location: ''}\n`;
-                    } else if (special_client == '616') {
-                        csvData += `, "${meta.school_college_name ? meta.school_college_name : ''}"\n`;
-                    } else if (special_client == '2782') {
-                        csvData += `, ${meta.state ? meta.state: ''}, ${meta.city ? meta.city: ''}\n`;
-                    } else if (special_client == '2855') {
-                        csvData += `, ${meta.coaching_name ? meta.coaching_name: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
-                    }
-                } else if (custom_signup_fields.length > 0) {
+                if (custom_signup_fields.length > 0) {
                     let data = '';
                     custom_signup_fields.forEach(function (field) {
                         data += `,${meta[field[0]] ? meta[field[0]] : ''}`;
