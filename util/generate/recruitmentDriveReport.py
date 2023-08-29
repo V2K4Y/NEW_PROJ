@@ -63,13 +63,12 @@ async def main():
                 metas = ['job_profile', 'emp_type', 'clg_name']
                 q = "SELECT meta_key, meta_value FROM eg_28_usermeta WHERE user_id = $1 AND meta_key = ANY($2::text[]);"
                 res = await connection.fetch(q, user['id'], metas)
+                data = dict()
                 for r in res:
-                    if r['meta_key'] == 'job_profile':
-                        user_info['Job Profile'] = r['meta_value']
-                    elif r['meta_key'] == 'clg_name':
-                        user_info['College Name'] = r['meta_value']
-                    elif r['meta_key'] == 'emp_type':
-                        user_info['Interested In'] = r['meta_value']
+                    data[r['meta_key']] = r['meta_value']
+                user_info['Job Profile'] = data.get('job_profile')
+                user_info['College Name'] = data.get('clg_name')
+                user_info['Interested In'] =  data.get('emp_type')
                 users_test_insight.append(user_info)
 
     with open('recruitment_report.csv', 'w') as f:
