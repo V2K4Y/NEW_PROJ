@@ -990,22 +990,31 @@ class GenericHandler(BaseHandler):
 
             course_id = int(self.get_body_argument('course_id'))
             dropbox_ebook_file_id = self.get_body_argument('dropbox_ebook_file_id')
+            request_for_download = self.get_body_argument('request_for_download', None)
 
             async with self.settings['pool'].acquire() as connection:
+                additional_join = ""
+                additional_select_q1 = ""
+                additional_select_q2 = ""
+                if request_for_download is not None:
+                    additional_join = 'INNER JOIN eg_exams AS EGE ON EGE.id = EBC.l2_id'
+                    additional_select_q1 = ', x2.l2_id, x2.l2_name'
+                    additional_select_q2 = ', EGE.id AS l2_id, EGE.exam_name AS l2_name'
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_ebook_path
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_ebook_path %s
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT CEBM.is_free IS TRUE AS is_free, CDEB.dropbox_ebook_path
+                        SELECT CEBM.is_free IS TRUE AS is_free, CDEB.dropbox_ebook_path %s
                         FROM eg_ebook_courses AS EBC
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                        %s
                         WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2 AND CDEB.dropbox_ebook_file_id = $3 AND EBC.active
                     ) AS x2;
-                    '''
+                    '''% (additional_select_q1, additional_select_q2, additional_join)
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, dropbox_ebook_file_id)
                 if db_row_dropbox_data is None:
                     return self.write_api_response("", False, "Invalid ebook and course id")
@@ -1035,6 +1044,8 @@ class GenericHandler(BaseHandler):
                         WHERE dropbox_ebook_file_id = $1;
                         '''
                     await connection.execute(q, dropbox_ebook_file_id)
+            if request_for_download is not None:
+                return self.write_api_response({"dropbox_temp_link":dropbox_temp_link, "l2_id":db_row_dropbox_data["l2_id"], "l2_name":db_row_dropbox_data["l2_name"]})
             return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_courses_with_l2_id':
