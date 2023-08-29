@@ -1265,7 +1265,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 ORDER BY qc_date DESC;
                                 ''' % self.eg_hosttable_prefix
                             qc_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
-                            if qc_status:
+                            if qc_status and self.access_level > 7:
                                 return (0, "<h1>This question is already marked as QC Passed.<br/>You should first fail the QC mentioning the issue with it then proceed to edit.</h1>")
 
                     curr_que_node['max_marks'] = max_marks

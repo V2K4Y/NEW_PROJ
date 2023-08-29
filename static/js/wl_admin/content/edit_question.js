@@ -17,6 +17,7 @@ let QUE_QP_QC_QCR_DATA = {
         'ids': []
     }
 };
+let CURRENT_USER_ACCESS_LEVEL = null;
 
 $(document).on('card_visible', function () {
     // This trigger implies that the question is getting edited
@@ -86,6 +87,7 @@ function load_body() {
                 $('body').html(resp.msg);
             } else {
                 let resp_data = resp.result.data;
+                CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
                 Q_ID = resp_data.q_id;
 
                 let qc_details = resp_data.qc_details;
@@ -538,7 +540,10 @@ function failPreviousQC(step=0) {
         <p>This question is already marked as <span class="text-success"><u>QC Passed</u></span>.</p>
         <p>You must first fail the QC mentioning the issue with it and then proceed to edit.</p>`;
     let step_0_footer = `
-        <button type="button" class="btn btn-success" onclick="failPreviousQC(1)">Mention issue and proceed editing</button>`;
+        <button type="button" class="btn btn-success" onclick="failPreviousQC(1)">Mention issue and proceed editing</button>
+        ${(verification_type === 'qc' && CURRENT_USER_ACCESS_LEVEL <= 7 || verification_type === 'qcr' && CURRENT_USER_ACCESS_LEVEL <= 6)
+            ? `<button type='button' class='btn btn-info' onclick='simplyEdit("${verification_type}")'>Simply edit</button>`
+            : ''}`;
     let step_1_body = `
         <div class="form-group row">
             <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-xs-12" style="margin: auto;">
@@ -683,9 +688,9 @@ function expandImage() {
     $('#expandedImgViewModaal').show();
 }
 
-function simplyEdit() {
-    $('#qc_id').val('');        // We remove qc_id in case of simply edit so that edited question can be submitted.
-    $('.target_que_to_edit').removeClass('qp_pass');
+function simplyEdit(status = 'qp') {
+    $('#qc_id').val('');    // We remove qc_id in case of simply edit so that edited question can be submitted.
+    $('.target_que_to_edit').removeClass(`${status}_pass`);
     $('#qc_warning_modal').modal('hide');
 }
 
