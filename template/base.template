@@ -838,6 +838,9 @@
                 }
                 if (api_response_data["ft_allow_erp"]) {
                     $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
+                    if (api_response_data['client_type'] === '2') {
+                        $('#erp_li a span').html("School");
+                    }
                     $('#erp_li').show();
                 }
                 if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
