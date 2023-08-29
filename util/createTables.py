@@ -2828,6 +2828,12 @@ Currently below are the defined feature keys:
     
     .ft_allow_app_theme_customisation
         Presence of this key represents that app theme customisation is enabled for the client.
+
+    • client_type
+        It stores the type of organization
+        values are:
+        1 : Client type is 'Institute'
+        2 : Client type is 'School'
     
     • signup_form_fields
         Presence of this key represents that customised signup fields are available for rendering.
