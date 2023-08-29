@@ -3476,6 +3476,7 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
     PRIMARY KEY(ID),
     FOREIGN KEY(ID) REFERENCES eg_tests(ID)
 );
+CREATE INDEX ON eg_temp_test_to_solve_passage_conflict(ID);
 '''
 
 '''
@@ -5324,8 +5325,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 eg_question_quality_check_tracking_indexing_q = '''
                     CREATE INDEX ON eg_%s_question_quality_check_tracking(qc_date);
                     CREATE INDEX ON eg_%s_question_quality_check_tracking(qc_review_date);
+                    CREATE INDEX ON eg_%s_question_quality_check_tracking(status);
                     '''
-                await connection.execute(eg_question_quality_check_tracking_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix))
+                await connection.execute(eg_question_quality_check_tracking_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             # Here we are indexing the columns "qp_date" and "qp_review_fail_date" only for the priviledged client to reduce the execution time.
             if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
