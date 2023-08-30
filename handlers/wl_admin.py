@@ -14499,6 +14499,7 @@ class ELibraryPackages(BaseHandler):
                     LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE EBC.origin_wl_id = $1 %s
+                    GROUP BY CDEB.ID
                     ORDER BY CDEB.date_created DESC
                     LIMIT $2 OFFSET $3;
                     ''' % mod_optional_q
@@ -14549,7 +14550,7 @@ class ELibraryPackages(BaseHandler):
                 q = '''
                     SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, EBC.course_logo_desktop, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
                     FROM eg_ebook_courses AS EBC
-                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    LEFT JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -14585,18 +14586,27 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDEB.ID, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free
+                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                    LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.id = CEBM.parent_id
                     WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2
-                    ORDER BY CEBM.popularity;
+                    ORDER BY CEBM.popularity, CDEB.date_created;
                     '''
                 db_result_ebooks = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_ebooks) == 0:
                 return self.write_api_response("", False, "Invalid course id")
             else:
-                response_ds = [[row['id'], row['ebook_name'], row['date_created'], row['is_free']] for row in db_result_ebooks]
+                response_ds, folder_details = dict(), dict()
+                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['parent_id']] for row in db_result_ebooks]
+                # Create folder_details
+                if db_result_ebooks[0]['parent_id'] is not None:
+                    # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
+                    for row in db_result_ebooks:
+                        folder_details[row['parent_id']] = row['parent_name']
+                    # Add key 'folder_details' if folders are present
+                    response_ds['folder_details'] = folder_details
                 return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':
@@ -14687,11 +14697,33 @@ class ELibraryPackages(BaseHandler):
                         RETURNING ID;
                         '''
                     ebook_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
-                    q = '''
-                        INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free)
-                        VALUES ($1, $2, $3);
+                    if len(attached_ebook_data[0]) == 2:
+                        # If only 'ebook_id' and 'is_free' is sent from front-end
+                        q = '''
+                            INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.executemany(q, [[ebook_course_id, row[0], row[1]] for row in attached_ebook_data])
+                    elif len(attached_ebook_data[0]) == 4:
                         '''
-                    await connection.executemany(q, [[ebook_course_id, row[0], row[1]] for row in attached_ebook_data])
+                        If 'ebook_id', 'is_free', 'folder_name' and 'folder_index' is sent from front-end then:
+                        Create entries in 'eg_ebook_course_classification' and replace folder names with 'parent_id' in attached_ebook_data to enable writing 'parent_id' in 'eg_ebook_course_and_ebook_mapping'
+                        '''
+                        visited_folder_indexes, db_result_parent_id_in_current_course = [], None
+                        for ebook_data in attached_ebook_data:
+                            if ebook_data[3] not in visited_folder_indexes:
+                                q = '''
+                                    INSERT INTO eg_ebook_course_classification (ebook_course_id, parent_name)
+                                    VALUES ($1, $2)
+                                    RETURNING ID;
+                                    '''
+                                db_result_parent_id_in_current_course = await connection.fetchval(q, ebook_course_id, ebook_data[2])
+                                visited_folder_indexes.append(ebook_data[3])
+                            q = '''
+                                INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free, parent_id)
+                                VALUES ($1, $2, $3, $4);
+                                '''
+                            await connection.execute(q, ebook_course_id, ebook_data[0], ebook_data[1], db_result_parent_id_in_current_course)
             return self.write_api_response(1)
 
         elif action == 'save_edited_ebook_course_details':
@@ -14748,7 +14780,7 @@ class ELibraryPackages(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'delete_ebook_course':
-            async def getOwnedEbooksUsageInCurrentCourse(connection, course_id, ebook_id):
+            async def getOwnedEbooksUsageInCurrentCourse(connection, course_id, ebook_id, parent_id):
                 '''
                 Check if the included ebook are used in any other course.
                 1. Now to do this we need to make sure that only those ebook should be checked for deletion which were owned by the domain "origin_wl_id",
@@ -14773,6 +14805,10 @@ class ELibraryPackages(BaseHandler):
                 if ebook_id is not None:
                     ebook_id_sub_query += "AND CDEB.ID = $3"
                     q_args.append(ebook_id)
+
+                if parent_id is not None:
+                    ebook_id_sub_query += "AND CEBM.parent_id = $3"
+                    q_args.append(parent_id)
 
                 q = '''
                     SELECT EBC.ID AS course_id, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, ARRAY_AGG(CEBM.ebook_id) AS ebook_ids
@@ -14808,6 +14844,12 @@ class ELibraryPackages(BaseHandler):
             if no_course_deletion_only_selected_ebook_id_to_delete is not None:
                 no_course_deletion_only_selected_ebook_id_to_delete = int(no_course_deletion_only_selected_ebook_id_to_delete)
 
+            # "parent_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick ebook ids in the course id using "getOwnedEbooksUsageInCurrentCourse()".
+            # And when "parent_id" is present, it implies that only a particular folder deletion is happening.
+            no_course_deletion_only_selected_parent_id_to_delete = self.get_body_argument("folder_id", None)
+            if no_course_deletion_only_selected_parent_id_to_delete is not None:
+                no_course_deletion_only_selected_parent_id_to_delete = int(no_course_deletion_only_selected_parent_id_to_delete)
+
             # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -14827,7 +14869,7 @@ class ELibraryPackages(BaseHandler):
                 if course_purchased_by_user:
                     return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
                 # Get course usage insight
-                ebook_usage_insight = await getOwnedEbooksUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_ebook_id_to_delete)
+                ebook_usage_insight = await getOwnedEbooksUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_ebook_id_to_delete, no_course_deletion_only_selected_parent_id_to_delete)
 
             if sub_action == "step_1_check_usage_in_other_course":
                 # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
@@ -14840,6 +14882,7 @@ class ELibraryPackages(BaseHandler):
                 Deletion is performed in 3 steps:
                     1. Delete entries from DB in below tables:
                         > eg_ebook_course_and_ebook_mapping : Relevant for both course deletion and "ebook only" deletion
+                        > eg_ebook_course_classification   : Relevant for only course deletion
                         > eg_ebook_courses_dropbox_ebooks   : Relevant for both course deletion and "ebook only" deletion
                         > eg_payment_temp_session           : Relevant for only course deletion
                         > eg_ebook_courses                  : Relevant for only course deletion
@@ -14886,9 +14929,29 @@ class ELibraryPackages(BaseHandler):
                         dropbox_move_data_from_temp_to_live_ebook_folder_access_token = await connection.fetchval(q)
                         if dropbox_move_data_from_temp_to_live_ebook_folder_access_token is None:
                             return self.write_api_response("", False, "Dropbox delete configuration not set")
+                        
+                        if no_course_deletion_only_selected_ebook_id_to_delete:
+                            # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
+                            # In the other case we can delete directly using "ebook_id". Also its ok that its not covered in the course delettion query covered in above "if".
+                            if skip_deleting_ebook_if_used_in_other_course:
+                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1 AND course_id = $2;"
+                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete, delete_course_id)
+                            else:
+                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1;"
+                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete)
+                        elif no_course_deletion_only_selected_parent_id_to_delete:
+                            '''
+                            In the below query we have intentionally used "parent_id" and "ebook_id" for following reasons:
+                                • "parent_id" is needed in "WHERE" to delete the ebook mapping for ebook that are not owned by current client.
+                                  Because if a folder included ebook uploaded by other client, then those ebook ids will not be present in "delete_ebook_ids_from_dropbox".
 
-                        # When "no_course_deletion_only_selected_ebook_id_to_delete" is None, it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
-                        if no_course_deletion_only_selected_ebook_id_to_delete is None:
+                                • "ebook_id" is needed in "WHERE" to delete the mapping from other courses where the ebook present in "delete_ebook_ids_from_dropbox" are being used.
+                                  Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_ebook_if_used_in_other_course", then those ebook ids will not be present in "delete_ebook_ids_from_dropbox"
+                            '''
+                            q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR parent_id = $2;"
+                            await connection.execute(q, delete_ebook_ids_from_dropbox, no_course_deletion_only_selected_parent_id_to_delete)
+                        # When "no_course_deletion_only_selected_ebook_id_to_delete" and no_course_deletion_only_selected_parent_id_to_delete is None , it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
+                        else:
                             '''
                             In the below query we have intentionally used "course_id" and "ebook_id" for following reasons:
                                 • "course_id" is needed in "WHERE" to delete the ebook mapping for ebook that are not owned by current client.
@@ -14899,15 +14962,6 @@ class ELibraryPackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR course_id = $2;"
                             await connection.execute(q, delete_ebook_ids_from_dropbox, delete_course_id)
-                        else:
-                            # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
-                            # In the other case we can delete directly using "ebook_id". Also its ok that its not covered in the course delettion query covered in above "if".
-                            if skip_deleting_ebook_if_used_in_other_course:
-                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1 AND course_id = $2;"
-                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete, delete_course_id)
-                            else:
-                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1;"
-                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete)
 
                         # In the below query we can directly reference using "delete_ebook_ids_from_dropbox"
                         q = '''
@@ -14923,9 +14977,23 @@ class ELibraryPackages(BaseHandler):
                             # Delete the course from "eg_ebook_courses" and allowed dependencies
                             q = "DELETE FROM eg_%s_payment_temp_session WHERE ebook_course_id = $1;" % self.eg_hosttable_prefix
                             await connection.execute(q, delete_course_id)
-                            # Finally delete the course entry from main table
-                            q = "DELETE FROM eg_ebook_courses WHERE ID = $1;"
-                            await connection.execute(q, delete_course_id)
+                            if no_course_deletion_only_selected_parent_id_to_delete is None:
+                                # Remove parent from 'eg_ebook_course_classification' for a given course
+                                q = '''
+                                    DELETE FROM eg_ebook_course_classification
+                                    WHERE ebook_course_id = $1;
+                                    '''
+                                await connection.execute(q, delete_course_id)
+                                # Finally delete the course entry from main table
+                                q = "DELETE FROM eg_ebook_courses WHERE ID = $1;"
+                                await connection.execute(q, delete_course_id)
+                            else:
+                                # Remove parent from 'eg_ebook_course_classification' for a given folder
+                                q = '''
+                                    DELETE FROM eg_ebook_course_classification
+                                    WHERE ID = $1;
+                                    '''
+                                await connection.execute(q, no_course_deletion_only_selected_parent_id_to_delete)
 
                 '''
                 STEP 2: Delete files from Dropbox if "db_result_array_dropbox_ebook_id_files_info" is not empty.
@@ -14957,7 +15025,7 @@ class ELibraryPackages(BaseHandler):
                             raise Exception("Unknown delete error error")
 
                 # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_ebook_id_to_delete"
-                if no_course_deletion_only_selected_ebook_id_to_delete is None:
+                if no_course_deletion_only_selected_ebook_id_to_delete is None and no_course_deletion_only_selected_parent_id_to_delete is None:
                     # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
                     if ebook_usage_insight[delete_course_id]['course_logo_desktop']:
                         # We are checking for existtence becasue desktop image is optional right now
@@ -14975,6 +15043,8 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             ebook_id  = int(self.get_body_argument("ebook_id"))
             is_free   = int(self.get_body_argument("is_free")) == 1
+            parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
+            parent_name = self.get_body_argument('folder_name', None)
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -14991,13 +15061,25 @@ class ELibraryPackages(BaseHandler):
                 ebook_owned_by_domain = (await connection.fetchval(q, ebook_id, self.eg_hosttable_prefix)) == 1
                 if not ebook_owned_by_domain:
                     return self.write_api_response("", False, "You don't have permissions to access this ebook.")
-                # Add ebook to the course
-                q = '''
-                    INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free)
-                    VALUES ($1, $2, $3);
-                    '''
-                await connection.execute(q, course_id, ebook_id, is_free)
-
+                async with connection.transaction():
+                    # create new folder if not exists.
+                    if parent_name and not parent_id:
+                        q = '''
+                            INSERT INTO eg_ebook_course_classification (ebook_course_id, parent_name)
+                            VALUES ($1, $2)
+                            RETURNING ID;
+                            '''
+                        parent_id = await connection.fetchval(q, course_id, parent_name)
+                    # Add ebook to the course
+                    q = '''
+                        INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free, parent_id)
+                        VALUES ($1, $2, $3, $4);
+                        '''
+                    await connection.execute(q, course_id, ebook_id, is_free, parent_id)
+            if parent_id:
+                resp = {'parent_id': parent_id}
+                return self.write_api_response(resp)
+            
             return self.write_api_response(1)
 
         elif action == "change_ebook_status_paid_or_free":
@@ -15081,5 +15163,24 @@ class ELibraryPackages(BaseHandler):
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'Something Went Wrong')
             return self.write_api_response(dropbox_temp_link)
+        
+        elif action == 'update_folder_details':
+            parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
+            parent_name = self.get_body_argument('folder_name', None)
+
+            if parent_id == None or parent_name == None:
+                return self.write_api_response("", False, "Invalid Folder ID and Folder Name Combination")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_course_classification AS CEBC 
+                        SET parent_name = $1 
+                        FROM eg_ebook_courses AS EBC 
+                        WHERE EBC.ID = CEBC.ebook_course_id AND CEBC.ID = $2 AND EBC.origin_wl_id = $3;
+                        '''
+                    await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        
         else:
             return self.write_api_response("", False, "Invalid action")

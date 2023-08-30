@@ -62,6 +62,15 @@
     .carousel-inner {
         padding-bottom: 4px;
     }
+    button.close_form {
+        padding: 0 5px 5px 5px;
+        background-color: #141313;
+        border-radius: 100%;
+        margin: -8px -25px 0 0;
+        color: #f9f9f6;
+        text-shadow: 0px 0px 0px #fff;
+        outline: none;
+    }
 </style>
 {% end %}
 
@@ -118,6 +127,12 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group row justify-content-center" id="enable_folders">
+                        <label class="col-md-3 col-form-label" for="ebook_checkbox_filter">Enable Folders <sup class="optional">optional</sup></label>
+                        <div class="col-md-6">
+                        <input type="checkbox" class="ebook_checkbox_filter" id="ebook_checkbox_filter" name="ebook_checkbox_filter" style="vertical-align: middle;">
+                        </div>
+                    </div>
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label mt-1">Choose target exam for this course <sup class="red">*</sup></label>
                         <div class="col-md-6" id="create_new_course_l2_selection">
@@ -142,6 +157,7 @@
                     </div>
                     <input type="submit" hidden>
                 </form>
+                <div id="create_ebook_course_step_1_5"></div>
                 <div id="create_ebook_course_step_2" class="create_ebook_course_step_2_items">
                 </div>
             </div>

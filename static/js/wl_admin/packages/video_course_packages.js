@@ -123,7 +123,7 @@ function updateExistingCoursesCard(page_id) {
 }
 
 function nextStepAddVideos() {
-    FOLDERS, ATTACHED_VIDEO_DS = [], {};  // Since a new course is being created so there are no videos in the current course
+    [FOLDERS, ATTACHED_VIDEO_DS] = [[], {}];  // Since a new course is being created so there are no videos in the current course
     // Check form validity
     let form_node = $("#form_create_video_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());

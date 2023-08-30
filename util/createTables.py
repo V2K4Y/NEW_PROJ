@@ -1751,6 +1751,11 @@ Important columns:
         When its value is not marked "TRUE", then by defual we assume that the ebook needs subscription to play.
     • popularity
         It decides the position of ebook in the ebook Course. Client can change the position of ebook accoriding to the course.
+    • parent_id
+      Used to reference 'eg_ebook_course_classification' in order to get details of the parents of the course E-Books.
+      Absence of a value indicates no parent is present.
+      Parent here refers to the further classification of the e-books beyond just belonging to a particular E-Book course.
+      E.g., a E-Book Course named Science could have a classification as Physics, Chemistry, and Bio for a L2 ID named Class 10.
 '''
 eg_ebook_course_and_ebook_mapping = '''
 CREATE TABLE eg_ebook_course_and_ebook_mapping (
@@ -1759,10 +1764,31 @@ CREATE TABLE eg_ebook_course_and_ebook_mapping (
     ebook_id INTEGER NOT NULL,
     is_free BOOLEAN,
     popularity INTEGER NOT NULL DEFAULT 0,
+    parent_id INTEGER,
     PRIMARY KEY (ID),
     UNIQUE(course_id, ebook_id),
     FOREIGN KEY (course_id) REFERENCES eg_ebook_courses(ID),
-    FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID)
+    FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_ebook_course_classification(ID)
+);
+'''
+
+'''
+This table ('eg_ebook_course_classification') stores the parent details of the added hierarchy level in E-Book courses:
+    • parent_name
+      Used to store the parent name of the E-Book course video which references its primary key (ID)
+    • ebook_course_id
+      Used to reference the eg_ebook_courses (ID)
+
+    Adding the 'UNIQUE(parent_name, ebook_course_id)' constraint to a TEXT column will be taxing for the DB and thus, has been avoided.
+'''
+eg_ebook_course_classification = '''
+CREATE TABLE eg_ebook_course_classification (
+    ID SERIAL NOT NULL,
+    parent_name TEXT NOT NULL,
+    ebook_course_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ebook_course_id) REFERENCES eg_ebook_courses(ID)
 );
 '''
 
