@@ -6,7 +6,7 @@ from uuid import uuid4
 from collections import OrderedDict
 
 import aiohttp, asyncio
-from dateutil import tz
+from dateutil import tz, parser
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
 
@@ -11229,6 +11229,73 @@ class LiveClasses(BaseHandler):
                         _['live_stream_id']
                     ] for _ in db_result_scheduled_classes
                 ]
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_scheduled_classes_for_calendar_view":
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+            start_date = parser.isoparse(self.get_body_argument('start_date'))
+            end_date = parser.isoparse(self.get_body_argument('end_date'))
+            async with self.settings['pool'].acquire() as connection:
+                # Get scheduled classes data
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date,
+                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, LCC.course_name, SLC.course_id, LCC.description, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    WHERE LCC.origin_wl_id = $1 AND SLC.scheduler_user_id = $3 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    ORDER BY SLC.meeting_scheduled_date DESC;
+                    ''' % self.eg_hosttable_prefix
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user, start_date, end_date)
+
+            # We are sending the response in a format list of dictionary because FullCalendar.js need this format.
+            response_ds = {
+                'scheduled_live_classes_data' : [
+                    {
+                        'slc_id' : _['id'],
+                        'title' : _['lecture_name'],
+                        'start' : _['meeting_scheduled_date'],
+                        'end' : str(_['calculated_end_date']),
+                        'duration_minutes' : _['duration_minutes'],
+                        'date_created' : _['date_created'],
+                        'dropbox_video_available' : _['dropbox_video_available'],
+                        'recording_enabled' : _['recording_enabled'],
+                        'is_schedule_active' : _['is_schedule_active'],
+                        'user_name' : _['user_name'],
+                        'subject_id' : _['subject_id'],
+                        'is_free' : _['is_free'],
+                        'recording_type' : _['recording_type'],
+                        'live_stream_id' : _['live_stream_id'],
+                        'course_name' : _['course_name'],
+                        'course_id' : _['course_id'],
+                        'description' : _['description'],
+                        'course_start_date' : _['course_start_date'],
+                        'course_end_date' : _['course_end_date']
+                    } for _ in db_result_scheduled_classes
+                ]
+            }
+            return self.write_api_response(response_ds)
+        
+        elif action == "get_schedulable_live_class_courses":
+            scheduling_date = parser.isoparse(self.get_body_argument('scheduling_date'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT id, course_name, description, course_start_date::TEXT, course_end_date::TEXT
+                    FROM eg_live_class_courses 
+                    WHERE origin_wl_id = $1 AND course_end_date > $2
+                    ORDER BY date_created DESC;
+                    '''
+                db_result_live_class_courses = await connection.fetch(q, self.eg_hosttable_prefix, scheduling_date)
+
+            response_ds = {
+                _['id'] : [
+                    _['course_name'],
+                    _['description'],
+                    _['course_start_date'],
+                    _['course_end_date'],
+                ] for _ in db_result_live_class_courses
             }
             return self.write_api_response(response_ds)
 
