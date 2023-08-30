@@ -473,7 +473,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
 					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
 					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
-					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook');
+					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook'), refreshDataEBookDescription();
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
 					if ($scope.clientWithCourse) bundle_package_names.push('Courses');
@@ -716,6 +716,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							$scope.selectedebookCoursePack.imageUrl = rawMultiTypeBundlePackage.ebook_course.filter(package => package[0] === $scope.selectedebookCoursePack.imageUrl)[3]
 						}
 						getSelectedPackageName();
+						refreshDataEBookDescription();
 					}
 					// For any Change in the Video Course select tag
 					$scope.onChangeVideoCoursePack = () => {
@@ -1037,6 +1038,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			}
 		}
 	}	 
+
+	let refreshDataEBookDescription = function() {
+		let eb_book_course_id = $scope.selectedebookCoursePack ? $scope.selectedebookCoursePack.id : $scope.bundlePackage.ebook_course[$scope.bundlePackage.ebook_course.length-1][0];
+		let result_html = `<ul style="background: #fff;padding-left: 30px;border-radius: 0 0 2% 2%;" class="tsUn_ExamLevel_first sub_package allBundle_examsTest">`;
+		for (let ebook_data in $scope.bundlePackage.ebook_course) {
+			if ($scope.bundlePackage.ebook_course[ebook_data][0] == eb_book_course_id) {
+				for (let e_book in $scope.bundlePackage.ebook_course[ebook_data][7]) {
+					result_html += `<li class="tsUn_ExamHover"><span title=${$scope.bundlePackage.ebook_course[ebook_data][7][e_book]}><i class="fa fa-check-circle" style="transform: translateY(0px);"></i>${$scope.bundlePackage.ebook_course[ebook_data][7][e_book]}</span></li>`;
+				}
+				$scope.total_ebooks = $scope.bundlePackage.ebook_course[ebook_data][7].length
+				break;
+			}
+		}
+		result_html += `</ul>`;
+		$scope.ebookDescriptionBindHtml = $sce.trustAsHtml(result_html);
+	}
 
 	let refreshData = function(html) {
 		if (!html) return;

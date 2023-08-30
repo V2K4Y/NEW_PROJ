@@ -1149,6 +1149,13 @@
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''">
 															<strong>eBook</strong>
 														</h5>
+														<div data-toggle="tooltip" title="E-Book Details">
+															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#e_book_modal_product_desc">
+																<span class="more-info-validity" style="left: 265px;">
+																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
+																</span>
+															</div>
+														</div>
 														<div style="font-size: 12px;">{{!selectedebookCoursePack.pack[1]}}</div>
 														<label for="selectedebookCoursePack" class="menu-label">
 															<select name="ebook_course_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeebookCoursePack()" ng-model="selectedebookCoursePack.id">
@@ -1165,6 +1172,19 @@
 													</div>
 													<div class="saving-container" ng-if="selectedebookCoursePack.pack[4] != selectedebookCoursePack.pack[5]">
 														<span style="color: #57bd69;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!(selectedebookCoursePack.pack[4]-selectedebookCoursePack.pack[5]).toFixed(2)}}</span>
+													</div>
+												</div>
+											</div>
+											<div class="modal fade" id="e_book_modal_product_desc" role="dialog">
+												<div class="modal-dialog modal-xl">
+													<div class="modal-content">
+														<div class="modal-header">
+															<button type="button" class="close" data-dismiss="modal">&times;</button>
+															<h4 class="modal-title"><span style="font-weight: 700;">Available Ebook{{!total_ebooks > 1 ? 's : '  : ''}}{{!total_ebooks > 1 ? total_ebooks : ''}}</span></h4>
+														</div>
+														<div class="modal-body" style="padding: 0; min-height: 8vh;">
+															<div ng-bind-html="ebookDescriptionBindHtml"></div>
+														</div>
 													</div>
 												</div>
 											</div>
