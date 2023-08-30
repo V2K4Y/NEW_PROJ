@@ -3188,3 +3188,10 @@ footer {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+@media (min-width: 768px) {
+  #e_book_modal_product_desc > .modal-dialog {
+      width: 600px;
+      margin: 30px auto;
+  }
+}
