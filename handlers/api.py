@@ -4986,10 +4986,11 @@ class PackageDetailsAjax(BaseHandler):
                 if ebco_id:
                     # Get ebook course details
                     q = '''
-                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity) AS ebook_free_status
+                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity) AS folder_names
                         FROM eg_ebook_courses AS EBC
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                        LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.ID = CEBM.parent_id
                         WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2
                         GROUP BY EBC.ID;
                         '''
@@ -5184,12 +5185,18 @@ class PackageDetailsAjax(BaseHandler):
                         [
                             db_result_ebook_course_details["dropbox_ebook_file_ids"][idx_row],
                             db_result_ebook_course_details["ebook_names"][idx_row],
-                            db_result_ebook_course_details["ebook_free_status"][idx_row]
+                            db_result_ebook_course_details["ebook_free_status"][idx_row],
+                            db_result_ebook_course_details["folder_ids"][idx_row]
                         ]
                         for idx_row in range(len(db_result_ebook_course_details["dropbox_ebook_file_ids"]))
                     ],
                     ebook_course_purchased
                 ]
+                if db_result_ebook_course_details["folder_ids"][0] is not None:
+                    # Add key 'folder_details' if folders is present
+                    response_ds['folder_details'] = dict()
+                    for idx_row in range(len(db_result_ebook_course_details["folder_ids"])):
+                        response_ds['folder_details'][db_result_ebook_course_details["folder_ids"][idx_row]] = db_result_ebook_course_details["folder_names"][idx_row]
 
             if lcco_id:
                 response_ds['live_class_course_details'] = [
