@@ -78,10 +78,47 @@
         outline: none;
         display: none;
     }
+    .fc-event{
+        cursor: pointer;
+    }
+    .event_head {
+        font-weight: 650;
+    }
+    .fc-day-future,
+    .fc-day-today {
+        cursor: pointer;
+    }
+    .fc-button {
+        background-color: #20a8d8 !important;
+        border: none !important
+    }
 </style>
 {% end %}
 
 {% block main %}
+<div class="row justify-content-center">
+    <div class="btn-group btn-group-toggle mb-3" data-toggle="buttons">
+        <label class="btn btn-primary active">
+            <input type="radio" value="normal_view" onchange="toggleScheduleLiveClassCalender(this.value)" checked> Normal View
+        </label>
+        <label class="btn btn-primary">
+            <input type="radio" value="calendar_view" onchange="toggleScheduleLiveClassCalender(this.value)"> Calendar View
+        </label>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card" id="card_live_class_course_calender" style="display: none; min-height: 100%;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Schedule Calendar</strong>
+            </div>
+            <div class="card-body">
+                <div id='calendar'></div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="row justify-content-center">
     <div class="col-12">
         <div class="card" id="card_create_new_live_class_course" style="display: none;">
@@ -303,6 +340,40 @@
         </div>
     </div>
 </div>
+<!-- Calendar View Class Details Modal -->
+<div class="modal fade" id="calendar_view_class_details_modal">
+    <div class="modal-dialog modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+                <div class="container"><form></form></div>
+            </div>
+            <div class="card-footer text-center">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Schedule New class Modal -->
+<div class="modal fade" id="calendar_view_schedule_new_class">
+    <div class="modal-dialog modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+                <div class="container">
+                    <form></form>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Attendee students modal -->
 <div class="modal fade" id="modal_student_details" tabindex="-1" role="dialog" aria-hidden="true">
@@ -486,5 +557,6 @@
 <script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
 {% end %}

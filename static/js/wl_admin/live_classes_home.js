@@ -107,7 +107,277 @@ function showScheduleNewClassCard() {
     });
 }
 
-function getAttendeeStudentData(live_class_schedule_id, lecture_name){
+function toggleScheduleLiveClassCalender(event, view_month='') {
+    if (event === 'calendar_view') {
+        $("#card_live_class_course_calender").show();
+        let calendar_element = document.getElementById('calendar');
+        let load_animation_node = $('#card_live_class_course_calender .card-body');
+        let calendar = new FullCalendar.Calendar(calendar_element, {
+            buttonText: {
+                today: 'Today'
+            },
+            loading: function( isLoading, view ) {
+                if(isLoading) {
+                    toggleLoadAnimation(load_animation_node, 'on');
+                } else {
+                    toggleLoadAnimation(load_animation_node, 'off');
+                }
+            },
+            events: function(info, successCallback) {
+                let url = "/wl_admin/live_classes";
+                let request_ds = {
+                    action: 'get_scheduled_classes_for_calendar_view',
+                    start_date: info.startStr,
+                    end_date: info.endStr
+                }
+                $.post(url, request_ds, function(response){
+                    if (response.status){
+                        successCallback(response.result.data.scheduled_live_classes_data)
+                    }
+                });
+            },
+            eventClick: function(info) {
+                let subjects_data = JSON.parse(info.event._def.extendedProps.description).subjects;
+                let html = `
+                    <div class="row" style="margin-top: 10px;">
+                        <div class="col-md-6 event_head">Course Name</div>
+                        <div class="col-md-6">${info.event._def.extendedProps.course_name}</div>
+                    </div>
+                    <div class="row" style="margin-top: 20px;">
+                        <div class="col-md-6 event_head">Duration (In minutes)</div>
+                        <div class="col-md-6">
+                            <input class="form-control live_class_duration" type="number" name="live_class_duration" value="${info.event._def.extendedProps.duration_minutes}" required disabled>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 20px;">
+                        <div class="col-md-6 event_head">Subject (Teacher)</div>
+                        <div class="col-md-6"><span class="live_class_subjects">${info.event._def.extendedProps.subject_id ? subjects_data[info.event._def.extendedProps.subject_id][0] + '<br> (' + subjects_data[info.event._def.extendedProps.subject_id][1] + ')' : '-'}</span></div>
+                    </div>
+                    <div class="row" style="margin-top: 20px;">
+                        <div class="col-md-6 event_head">Is Free</div>
+                        <div class="col-md-6"><input class="check_isfree" type="checkbox" value="1" ${info.event._def.extendedProps.is_free ? "checked" : ""} disabled onclick="changeLiveClassStatusToPaidOrFree(this, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${info.event._def.extendedProps.subject_id}')"></div>
+                    </div>
+                    <div class="row" style="margin-top: 20px;">
+                        <div class="col-md-6 event_head ">Start Date</div>
+                        <div class="col-md-6"><div class="live_class_scheduled_date">${showFormattedDate(new Date(info.event.start).toUTCString(), true)}</div></div>
+                    </div>
+                    <div class="row" style="margin-top: 20px;">
+                        <div class="col-md-6 event_head">Date Created</div>
+                        <div class="col-md-6">
+                            ${showFormattedDate(info.event._def.extendedProps.date_created, false)}
+                            <div class="small text-muted">${getTimeDifference(info.event._def.extendedProps.date_created)}</div>
+                        </div>
+                    </div>
+                    <input type="submit" style="display: none;">`;
+
+                let html_btn_schedule_action = '';
+                if (info.event._def.extendedProps.is_schedule_active) {
+                    html_btn_schedule_action = `
+                        <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}', ${info.event._def.extendedProps.recording_enabled}, ${info.event._def.extendedProps.recording_type})">
+                            <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
+                        </button>
+                        <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${info.event._def.extendedProps.slc_id})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                            <i class="fa fa-share-alt"></i>
+                        </button>`;
+                } else {
+                    html_btn_schedule_action = `
+                        <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', true)">
+                            <i class="fa fa-users"></i> <span>Attendees Details</span>
+                        </button>`;
+                }
+                let is_date_editable = false;
+                let current_date = new Date();
+                if (new Date(current_date.setHours(current_date.getHours() + 1)) <= new Date(info.event.start)) {
+                    is_date_editable = true;
+                }
+                html_btn_schedule_action += `
+                    <button class="btn btn-sm btn-warning edit_live_class_details" type="button" onclick="editLiveClassByCalendarView('${info.event._def.extendedProps.course_start_date}', '${info.event._def.extendedProps.course_end_date}', '${new Date(info.event.start).toUTCString()}', ${is_date_editable}, '${info.event._def.extendedProps.subject_id}', '${encodeDataToString(subjects_data)}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit Live Class details">
+                        <i class="fa fa-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-success save_live_class_details" type="button" onclick="saveEditedLiveClassDetailsByCalendarView(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${info.event.start}')" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
+                        <i class="fa fa-save"></i>
+                    </button>`;
+                $('#calendar_view_class_details_modal .modal-body .container form').html(html);
+                $('#calendar_view_class_details_modal .card-footer').html(html_btn_schedule_action);
+                $('#calendar_view_class_details_modal .modal-title').html(info.event._def.title);
+                $('#calendar_view_class_details_modal').modal();
+                window.onfocus = function () {
+                    toggleScheduleLiveClassCalender(event, view_month);
+                };
+            },
+            dateClick: function(info) {
+                function getComparableDate(date) {
+                    let comparable_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                    return (new Date(comparable_date));
+                }
+                if (getComparableDate(info.date) < getComparableDate(new Date())) {
+                    // Prevent selecting past dates
+                    return;
+                }
+                let info_date = new Date(info.date);
+                let scheduling_date = `${info_date.getFullYear()}-${(info_date.getMonth() + 1).toString().padStart(2, '0')}-${info_date.getDate().toString().padStart(2, '0')}T${info_date.getHours().toString().padStart(2, '0')}:${info_date.getMinutes().toString().padStart(2, '0')}:${info_date.getSeconds().toString().padStart(2, '0')}`;
+                let url = "/wl_admin/live_classes";
+                let request_ds = {
+                    action: 'get_schedulable_live_class_courses',
+                    scheduling_date: scheduling_date
+                }
+                let option_html = `<option value="" disabled selected>Select Course</option>`;
+                let course_data = '';
+                toggleLoadAnimation(load_animation_node, 'on');
+                $.post(url, request_ds, function(response){
+                    if (response.status){
+                        $.each(response.result.data, function (id, course_data) {
+                            option_html += `<option value="${id}">${course_data[0]}</option>`;
+                        });
+                        course_data = encodeDataToString(response.result.data)
+                    }
+                }).then(function () {
+                    let html = `
+                    <div class="row mb-1">
+                        <label class="col-form-label">Course <sup class="red">*</sup></label>
+                        <select class="form-control" name="course_id" onchange="onSelectCourseOperation(this.value, '${course_data}')" required>
+                            ${option_html}
+                        </select>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-form-label">Class Name <sup class="red">*</sup></label>
+                        <input class="form-control" type="text" name="lecture_name" minlength="4" required="">
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-form-label">Schedule Date <sup class="red">*</sup></label>
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" required>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-form-label">Duration (Minutes) <sup class="red">*</sup></label>
+                        <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                    </div>
+                    <div class="row mb-1" id="course_sunject" style="display: none;">
+                        <label class="col-form-label">Subject <sup class="red">*</sup></label>
+                        <select class="form-control" name="subject_id" id="subject_id">
+                        </select>
+                    </div>
+                    <div class="row mb-1 row_checkbox_recording_enabled">
+                        <label class="col-form-label">Enable Recording <sup class="optional">optional</sup></label>
+                        <div class="col mt-1">
+                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <div id="select_recording_type" style="display: none;">
+                                <label class="form-check-inline">
+                                    <input type="radio" id="screen_recording_input" name="recording_type" value="1"> &nbsp; Screen Recording
+                                </label>
+                                <br>
+                                <label class="form-check-inline">
+                                    <input type="radio" name="recording_type" value="2"> &nbsp; Camera Recording
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" hidden>`;
+                let html_btn_schedule_action = `
+                    <button class="btn btn-sm btn-success schedule_later_items" type="button" onclick="scheduleNewLiveClass(this, '${info.date}')">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp; Schedule
+                    </button>`;
+                $('#calendar_view_schedule_new_class .modal-body .container form').html(html);
+                $('#calendar_view_schedule_new_class .card-footer').html(html_btn_schedule_action);
+                $('#calendar_view_schedule_new_class .modal-title').html("Schedule New Class");
+                $('#schedule_date').val(scheduling_date);
+                toggleLoadAnimation(load_animation_node, 'off');
+                $('#calendar_view_schedule_new_class').modal();
+                }); 
+            },
+        });
+
+        calendar.changeView('dayGridMonth', new Date(view_month));
+        calendar.render();
+        $("#card_create_new_live_class_course").hide();
+        $("#card_existing_courses").hide();
+    } else {
+        $("#card_live_class_course_calender").hide();
+        $("#card_create_new_live_class_course").show();
+        $("#card_existing_courses").show();
+    }
+}
+
+function onSelectCourseOperation(course_id, course_data) {
+    let selected_couese_data = decodeStringToObject(course_data)[course_id];
+    $('#schedule_date').prop("disabled", false);
+    $("#schedule_date").attr("min", selected_couese_data[2].split(" ")[0]+ "T00:00");
+    $("#schedule_date").attr("max", selected_couese_data[3].split(" ")[0]+ "T23:59");
+    let subjects =  JSON.parse(selected_couese_data[1]).subjects;
+    if (Object.keys(subjects).length) {
+        let option_html = '<option value="" disabled="" selected="">Select Subject</option>';
+        $.each(subjects, function (id, subject_data) {
+            option_html += `<option value="${id}">${subject_data[0]} - (${subject_data[0]})</option>`;
+        });
+        $("#subject_id").html(option_html);
+        $('#subject_id').prop("required", true);
+        $("#course_sunject").show();
+    } else {
+        let option_html = '<option value="" disabled="" selected="">Select Subject</option>';
+        $("#subject_id").html(option_html);
+        $('#subject_id').prop("required", false);
+        $("#course_sunject").hide();
+    }
+}
+
+function scheduleNewLiveClass(btn_node, get_current_date) {
+    let form_node = $("#calendar_view_schedule_new_class form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    // Prevent user from scheduling the live class before current time
+    let [start_date, today_date] = [new Date($("input[name='schedule_date']").val()), new Date()];
+
+    if (start_date.getTime() < today_date.getTime()) {
+        return alert("You can't schedule a live class for a time that has already passed.");
+    }
+
+    // Create individual form data DS
+    let current_live_classes_form_data = {
+        lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
+        schedule_date: getFormattedDateWithTimezoneOffset(form_node.find("input[name='schedule_date']").val()),
+        duration_minutes: form_node.find("input[name='duration_minutes']").val()
+    };
+    // These are optional arguments in the back-end, and decision is made according to its presence. Thus are conditionally included
+    if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
+        current_live_classes_form_data['recording_enabled'] = 1;
+        current_live_classes_form_data['recording_type'] = form_node.find("input[name='recording_type']:checked").val();
+    }
+    if (form_node.find("select[name='subject_id']").val()) {
+        current_live_classes_form_data['subject_id'] = form_node.find("select[name='subject_id']").val();
+    }
+
+    // Disable the button before making API call
+    $(btn_node).prop("disabled", true);
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        'action': 'schedule_new_meeting',
+        'course_id': parseInt(form_node.find("select[name='course_id']").val()),
+        'scheduled_live_classes_form_data': JSON.stringify([current_live_classes_form_data])
+    }
+
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            $(btn_node).prop("disabled", false);
+            $('#calendar_view_schedule_new_class').modal('hide');
+            toggleScheduleLiveClassCalender("calendar_view", get_current_date);
+            alert("Class schedule successfully");
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the button after API call
+        $(btn_node).prop("disabled", false);
+    });
+}
+
+function getAttendeeStudentData(live_class_schedule_id, lecture_name, is_calendar_view=false){
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_attendee_students_data',
@@ -126,7 +396,11 @@ function getAttendeeStudentData(live_class_schedule_id, lecture_name){
             $('#modal_student_details .modal-body .container').html(html);
             $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
             $('#modal_student_details').modal();
-            $('#modal_existing_classes_in_selected_course').modal('hide');
+            if (is_calendar_view) {
+                $('#calendar_view_class_details_modal').modal('hide');
+            } else {
+                $('#modal_existing_classes_in_selected_course').modal('hide');
+            }
         } else {
             generateAlert(false, response.msg);
         }
@@ -199,6 +473,9 @@ function directGoLive() {
 }
 
 function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
+    if ($('#calendar_view_class_details_modal').is(':visible')) {
+        $('#calendar_view_class_details_modal').modal('hide');
+    }
     if (COOKIE_FOR_IPHONE !== null) {
         // Checking if opened in iPhone, then will send event to React.
         let msg_parent = {
@@ -1696,6 +1973,80 @@ function editSelectedLiveClassDetails(live_class_id, course_start_date, course_e
     }
 }
 
+function editLiveClassByCalendarView(course_start_date, course_end_date, live_class_start_date, is_date_editable, subject_id, subject_data) {
+    function getComparableDate(date, time=false) {
+        date = new Date(date);
+        let comparable_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        if (time) {
+            comparable_date += `T${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+        return (comparable_date);
+    }
+    let form_live_class = $("#calendar_view_class_details_modal .modal-body .container form");
+    form_live_class.find("input, .check_isfree").attr("disabled", false);
+    $("#calendar_view_class_details_modal .edit_live_class_details").hide();
+    $("#calendar_view_class_details_modal .save_live_class_details").show();
+    if (is_date_editable) {
+        form_live_class.find('.live_class_scheduled_date').replaceWith(`<input class="form-control" type="datetime-local" name="schedule_date" required value="${getComparableDate(live_class_start_date, true)}" min=${getComparableDate(course_start_date) + "T00:00"} max=${getComparableDate(course_end_date) + "T23:59"}>`);
+    } else {
+        form_live_class.find('.live_class_scheduled_date').replaceWith(`<span tabindex="0" data-toggle="tooltip" data-original-title="The Start Date can only be modified up to one hour before the original scheduled time"><input class="form-control" type="datetime-local" name="schedule_date" required disabled style="pointer-events: none;" value="${getComparableDate(live_class_start_date, true)}" min=${getComparableDate(course_start_date) + "T00:00"} max=${getComparableDate(course_end_date) + "T23:59"}></span>`);
+        $('[data-toggle="tooltip"]').tooltip({trigger: "hover"});
+    }
+    if (subject_id !== 'null') {
+        let select_option_html = `<option value="" disabled selected>Select Subject</option>`;
+        $.each(decodeStringToObject(subject_data), function (key, value) {
+            select_option_html += `<option value="${key}">${value[0]} - (${value[0]})</option>`;
+        });
+        form_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id" required>${select_option_html}</select>`);
+        form_live_class.find(`option[value=${subject_id}]`).prop('selected', true); 
+    }
+}
+
+function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_class_name, meeting_scheduled_date) {
+    let live_class_form_node = $(`#calendar_view_class_details_modal form`);
+    if (!live_class_form_node[0].checkValidity()) {
+        live_class_form_node.find(':submit').click();
+        return;
+    }
+    let subject_id = live_class_form_node.find("select[name='subject_id']").val();
+    let live_class_start_date = getFormattedDateWithTimezoneOffset($(live_class_form_node).find("input[name='schedule_date']").val());
+    let time_duration = live_class_form_node.find("input[name='live_class_duration']").val().trim();
+    let [start_date, today_date] = [new Date($(live_class_form_node).find("input[name='schedule_date']").val()), new Date()];
+    if ((start_date.getTime() < today_date.getTime()) && (start_date.getTime() !== new Date(meeting_scheduled_date).getTime())) {
+        return alert("You can't schedule a live class for a time that has already passed.");
+    }
+    let scheduled_date_changed = start_date.getTime() === new Date(meeting_scheduled_date).getTime() ? 0 : 1;
+
+    // Disable button to prevent repeated inputs
+    $(btn_node).attr("disabled", true);
+    let request_ds = {
+        "action": "edit_scheduled_classes",
+        "live_class_id": live_class_id,
+        "live_class_name": live_class_name,
+        "time_durations": time_duration,
+        "live_class_start_date": live_class_start_date,
+        "scheduled_date_changed": scheduled_date_changed
+    }
+    if (subject_id) {
+        request_ds['subject_id'] = subject_id
+    }
+    let url = "/wl_admin/live_classes";
+    $.post(url, request_ds, function (response) {
+        if (response.status) {
+            $('#calendar_view_class_details_modal').modal('hide');
+            toggleScheduleLiveClassCalender("calendar_view", meeting_scheduled_date);
+            alert("Successfully updated!");
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+    });
+}
+
 function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_course_name, allow_scheduling, page_id, meeting_scheduled_date) {
     let tr_live_class = $(`#tr_live_class_id_${live_class_id}`);
     let form_node = tr_live_class.parents("form");
@@ -1996,8 +2347,13 @@ function enableDisableSubjectsInCourse(element) {
 }
 
 function showHideScheduleClassModal(show) {
-    if (show)   $('#modal_existing_classes_in_selected_course').modal('show');
-    else        $('#modal_existing_classes_in_selected_course').modal('hide');
+    if ($("#card_live_class_course_calender").is(":visible")) {
+        if (show)   $('#calendar_view_class_details_modal').modal('show');
+        else        $('#calendar_view_class_details_modal').modal('hide');
+    } else {
+        if (show)   $('#modal_existing_classes_in_selected_course').modal('show');
+        else        $('#modal_existing_classes_in_selected_course').modal('hide');
+    }
 }
 
 function updateLanguage(lang_map) {
@@ -2178,6 +2534,10 @@ $('#video_player_modal').on('hidden.bs.modal', function () {
 
 $('#modal_student_details').on('hidden.bs.modal', function () {
     $('#modal_student_details button.close').trigger('click');
+});
+
+$('#calendar_view_class_details_modal').on('hidden.bs.modal', function () {
+    $('#calendar_view_class_details_modal button.close').trigger('click');
 });
 
 $('#upload_live_class_video_modal').on('hidden.bs.modal', function () {
