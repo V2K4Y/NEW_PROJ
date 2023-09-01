@@ -552,12 +552,7 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
             $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
         }
     } else if (step === 1) {
-        // General existing form checkscopy_exam_preferences_from_previous_section_
-        if (!$('#myForm')[0].checkValidity()) {
-            $('#myForm input[type="submit"]').click();
-            return;
-        }
-
+        // Open modal to select section from which to import the exam preferences
         let section_details = '';
         for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
             section_details += `
