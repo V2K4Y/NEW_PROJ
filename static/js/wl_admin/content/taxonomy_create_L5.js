@@ -346,7 +346,7 @@ function addSection() {
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Get Questions From All Exams <sup class="optional">optional</sup></label>
                     <div class="col-md-9" style="text-align:left">
-                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
+                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked onchange='showCopyExamPreferencesCheckbox(${SEC_COUNT})'>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
                 </div>
@@ -368,6 +368,17 @@ function addSection() {
                         </select>
                     </div>
                 </div>`;
+            if (SEC_COUNT > 0) {
+                html += `
+                    <div id='auto_fill_from_previous_section_${SEC_COUNT}' class='form-group row' style='display:none;'>
+                        <label class='col-md-3 col-form-label'>Copy Exam Preferences From Previous Section
+                            <sup class='optional'>optional</sup>
+                        </label>
+                        <div class='col-md-9' style='text-align:left'>
+                            <input type='checkbox' name='check_all_exam' onchange='openAutofillModal(${SEC_COUNT}, this.checked);'>
+                        </div>
+                    </div>`;
+            }
         }
             
         // Section time (optional)
@@ -456,10 +467,6 @@ function generateQuestionTagRowHtml(sec_index) {
         question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
         if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
             question_tags_header_html += addMoreL4Tags(sec_index);
-            question_tags_header_html += `
-                <button id="auto_fill_from_previous_section_${sec_index}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px; display:none;" onclick="openAutofillModal(${sec_index});">
-                    <i class="fa fa-copy"></i>&nbsp; Copy Exam Question Preference From Previous Section
-                </button>`;
         }
         available_que_in_selected_tag_heading_html = `
             <label class="col-md-1 text-center">
@@ -534,50 +541,61 @@ function generateQuestionTagRowHtml(sec_index) {
     initializeSectionalL2ExamSelect2(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`);
     initializeTopicTagSelect2(tag_id);
     $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
-
-    if (sec_index > 0 && !$(`#check_all_exam_${sec_index}`).prop('checked')) {
-        $(`#auto_fill_from_previous_section_${sec_index}`).show();
-    }
 }
 
-function openAutofillModal(sec_index) {
-    let section_details = '';
-    for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
-        section_details += `
-        <tr>
-            <td>${temp_section_count + 1}</td>
-            <td>${getSectName(temp_section_count)}</td>
-            <td>
-                <input value=${temp_section_count} name='from_sec_index' type="radio">
-            </td>
-        </tr>`;
+function openAutofillModal(sec_index, show_modal = false) {
+    // General existing form checks
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
+        return;
     }
 
-    let html = `
-        <form id='autofill_section_selection_modal_form' onsubmit='autoFillSectionDetailsIntoSection(${sec_index}); return false;'>
-            <table id='autofill_section_selection_modal_table' class='table table-bordered'>
-                <thead>
-                    <tr>
-                        <th>S.No.</th>
-                        <th>Section Name</th>
-                        <th>Select Section</th>
-                    </tr>
-                    ${section_details}
-                </thead>
-            </table>
-            <div class="d-flex justify-content-center">
-                <button class='btn btn-sm btn-primary' type='submit'> Import Question Preferences </button>
-            </div>
-        </form>`;
+    if (show_modal) {
+        let section_details = '';
+        for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
+            section_details += `
+            <tr>
+                <td>${temp_section_count + 1}</td>
+                <td>${getSectName(temp_section_count)}</td>
+                <td>
+                    <input value=${temp_section_count} name='from_sec_index' type="radio">
+                </td>
+            </tr>`;
+        }
 
-    $('#autofill_section_selection_modal_body').html(html);
-    $('#autofill_section_selection_modal').modal();
+        let html = `
+            <form id='autofill_section_selection_modal_form' onsubmit='autoFillSectionDetailsIntoSection(${sec_index}); return false;'>
+                <table id='autofill_section_selection_modal_table' class='table table-bordered'>
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Section Name</th>
+                            <th>Select Section</th>
+                        </tr>
+                        ${section_details}
+                    </thead>
+                </table>
+                <div class="d-flex justify-content-center">
+                    <button class='btn btn-sm btn-primary' type='submit'> Import Question Preferences </button>
+                </div>
+            </form>`;
+
+        $('#autofill_section_selection_modal .modal-body').html(html);
+        $('#autofill_section_selection_modal').modal();
+    }
 }
 
 function autoFillSectionDetailsIntoSection(sec_index) {
+    // General existing form checks
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
+        return;
+    }
+
     // Fills in section data from previous sections (selected by user) into the current section
     $('#add_loader').css('display', 'flex');
-    if ($('input[type=radio][name="from_sec_index"]:checked').prop('checked')) {
+    if ($('input[type="radio"][name="from_sec_index"]').prop('checked')) {
+        generateQuestionTagRowHtml(sec_index);
         from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
         for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
             if (i !== 0) $(`#add_more_L4`).trigger('click');
@@ -603,9 +621,19 @@ function autoFillSectionDetailsIntoSection(sec_index) {
             }
 
             $(`#auto_fill_from_previous_section_${sec_index}`).hide();
-            $('#add_loader').hide();
             $('#autofill_section_selection_modal').modal('hide');
         }
+    } else {
+        alert('Please select a Section to copy Exam Prefereces from.');
+    }
+    $('#add_loader').hide();
+}
+
+function showCopyExamPreferencesCheckbox(sec_index) {
+    if (sec_index > 0 && !$(`#check_all_exam_${sec_index}`).prop('checked')) {
+        $(`#auto_fill_from_previous_section_${sec_index}`).show();
+    } else {
+        $(`#auto_fill_from_previous_section_${sec_index}`).hide();
     }
 }
 
