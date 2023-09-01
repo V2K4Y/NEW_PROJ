@@ -346,7 +346,7 @@ function addSection() {
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Get Questions From All Exams <sup class="optional">optional</sup></label>
                     <div class="col-md-9" style="text-align:left">
-                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked onchange='showCopyExamPreferencesCheckbox(${SEC_COUNT})'>
+                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT})'>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
                 </div>
@@ -370,12 +370,12 @@ function addSection() {
                 </div>`;
             if (SEC_COUNT > 0) {
                 html += `
-                    <div id='auto_fill_from_previous_section_${SEC_COUNT}' class='form-group row' style='display:none;'>
+                    <div id='copy_exam_preferences_from_previous_section_${SEC_COUNT}' class='form-group row' style='display:none;'>
                         <label class='col-md-3 col-form-label'>Copy Exam Preferences From Previous Section
                             <sup class='optional'>optional</sup>
                         </label>
                         <div class='col-md-9' style='text-align:left'>
-                            <input type='checkbox' name='check_all_exam' onchange='openAutofillModal(${SEC_COUNT}, this.checked);'>
+                            <input type='checkbox' class='copy_exam_preferences_from_previous_section_checkbox' onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT}, 1);'>
                         </div>
                     </div>`;
             }
@@ -465,7 +465,8 @@ function generateQuestionTagRowHtml(sec_index) {
     if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
         let available_que_in_selected_tag_heading_html = '';
         question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
-        if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
+        // If all exams are not to be included and the funciton is called for the first time then show the level selector menu
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked') && $(`input[name="selected_levels_in_section_${sec_index}"]`).length === 0) {
             question_tags_header_html += addMoreL4Tags(sec_index);
         }
         available_que_in_selected_tag_heading_html = `
@@ -543,14 +544,20 @@ function generateQuestionTagRowHtml(sec_index) {
     $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
 }
 
-function openAutofillModal(sec_index, show_modal = false) {
-    // General existing form checks
-    if (!$('#myForm')[0].checkValidity()) {
-        $('#myForm input[type="submit"]').click();
-        return;
-    }
+function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
+    if (step === 0) {
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
+            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).show();
+        } else {
+            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
+        }
+    } else if (step === 1) {
+        // General existing form checkscopy_exam_preferences_from_previous_section_
+        if (!$('#myForm')[0].checkValidity()) {
+            $('#myForm input[type="submit"]').click();
+            return;
+        }
 
-    if (show_modal) {
         let section_details = '';
         for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
             section_details += `
@@ -558,14 +565,14 @@ function openAutofillModal(sec_index, show_modal = false) {
                 <td>${temp_section_count + 1}</td>
                 <td>${getSectName(temp_section_count)}</td>
                 <td>
-                    <input value=${temp_section_count} name='from_sec_index' type="radio">
+                    <input value=${temp_section_count} name='from_sec_index' type="radio" required>
                 </td>
             </tr>`;
         }
 
         let html = `
-            <form id='autofill_section_selection_modal_form' onsubmit='autoFillSectionDetailsIntoSection(${sec_index}); return false;'>
-                <table id='autofill_section_selection_modal_table' class='table table-bordered'>
+            <form onsubmit='copyExamPreferencesFromPreviousSection(${sec_index}, 2); return false;'>
+                <table class='table table-bordered'>
                     <thead>
                         <tr>
                             <th>S.No.</th>
@@ -580,66 +587,50 @@ function openAutofillModal(sec_index, show_modal = false) {
                 </div>
             </form>`;
 
-        $('#autofill_section_selection_modal .modal-body').html(html);
-        $('#autofill_section_selection_modal').modal();
-    }
-}
+        $('#copy_exam_preferences_from_previous_section_modal .modal-body').html(html);
+        $('#copy_exam_preferences_from_previous_section_modal').modal();
+    } else if (step === 2) {
+        // Fills in section data from previous sections (selected by user) into the current section
+        $('#add_loader').css('display', 'flex');
+        if ($('input[type="radio"][name="from_sec_index"]').prop('checked')) {
+            generateQuestionTagRowHtml(sec_index);
+            from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
+            for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
+                if (i !== 0) $(`#add_more_L4`).trigger('click');
 
-function autoFillSectionDetailsIntoSection(sec_index) {
-    // General existing form checks
-    if (!$('#myForm')[0].checkValidity()) {
-        $('#myForm input[type="submit"]').click();
-        return;
-    }
+                let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
+                let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
 
-    // Fills in section data from previous sections (selected by user) into the current section
-    $('#add_loader').css('display', 'flex');
-    if ($('input[type="radio"][name="from_sec_index"]').prop('checked')) {
-        generateQuestionTagRowHtml(sec_index);
-        from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
-        for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
-            if (i !== 0) $(`#add_more_L4`).trigger('click');
+                initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
+                    {
+                        'id': l2.val(),
+                        'text': l2[0].innerText
+                    }
+                ]);
 
-            let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
-            let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
-
-            initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
-                {
-                    'id': l2.val(),
-                    'text': l2[0].innerText
+                $(l2_exams_select_node).val(l2.val()).trigger('change');
+                $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
+                $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
+                if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
+                    $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
                 }
-            ]);
+                if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
+                    $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
+                }
 
-            $(l2_exams_select_node).val(l2.val()).trigger('change');
-            $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
-            $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
-            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
-                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
+                $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
+                $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
             }
-            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
-                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
-            }
-
-            $(`#auto_fill_from_previous_section_${sec_index}`).hide();
-            $('#autofill_section_selection_modal').modal('hide');
+        } else {
+            alert('Please select a Section to copy Exam Prefereces from.');
         }
-    } else {
-        alert('Please select a Section to copy Exam Prefereces from.');
-    }
-    $('#add_loader').hide();
-}
-
-function showCopyExamPreferencesCheckbox(sec_index) {
-    if (sec_index > 0 && !$(`#check_all_exam_${sec_index}`).prop('checked')) {
-        $(`#auto_fill_from_previous_section_${sec_index}`).show();
-    } else {
-        $(`#auto_fill_from_previous_section_${sec_index}`).hide();
+        $('#add_loader').hide();
     }
 }
 
 function addMoreL4Tags(sec_index) {
     return `<div id='add_more_l4_tags_${sec_index}' class='l4_tags_of_section_${sec_index}'>
-                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
+                <div class="form-group row que_tag_selected_l2_${sec_index}" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
                     <div class="col-md-4">
                         <div>
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 2 Exams</label>
@@ -1971,4 +1962,8 @@ function resetCardOnTaxonomyChange() {
 
 $('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {
     createMultiTestsFromBlueprint(3);
+});
+
+$('#copy_exam_preferences_from_previous_section_modal').on('hidden.bs.modal', () => {
+    $('.copy_exam_preferences_from_previous_section_checkbox').prop('checked', false);
 });
