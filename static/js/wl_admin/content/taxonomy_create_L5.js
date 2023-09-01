@@ -592,37 +592,33 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
     } else if (step === 2) {
         // Fills in section data from previous sections (selected by user) into the current section
         $('#add_loader').css('display', 'flex');
-        if ($('input[type="radio"][name="from_sec_index"]').prop('checked')) {
-            generateQuestionTagRowHtml(sec_index);
-            from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
-            for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
-                if (i !== 0) $(`#add_more_L4`).trigger('click');
+        generateQuestionTagRowHtml(sec_index);
+        from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
+        for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
+            if (i !== 0) $(`#add_more_L4`).trigger('click');
 
-                let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
-                let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
+            let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
+            let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
 
-                initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
-                    {
-                        'id': l2.val(),
-                        'text': l2[0].innerText
-                    }
-                ]);
-
-                $(l2_exams_select_node).val(l2.val()).trigger('change');
-                $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
-                $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
-                if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
-                    $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
+            initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
+                {
+                    'id': l2.val(),
+                    'text': l2[0].innerText
                 }
-                if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
-                    $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
-                }
+            ]);
 
-                $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
-                $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
+            $(l2_exams_select_node).val(l2.val()).trigger('change');
+            $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
             }
-        } else {
-            alert('Please select a Section to copy Exam Prefereces from.');
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
+            }
+
+            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
+            $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
         }
         $('#add_loader').hide();
     }
