@@ -546,6 +546,7 @@ function generateQuestionTagRowHtml(sec_index) {
 
 function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
     if (step === 0) {
+        // If users want exam level preferences then show them a checkbox enabling them to copy exam preferences from previous sections (via a modal opened in next step)
         if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
             $(`#copy_exam_preferences_from_previous_section_${sec_index}`).show();
         } else {
@@ -590,7 +591,7 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
         generateQuestionTagRowHtml(sec_index);
         from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
         for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
-            if (i !== 0) $(`#add_more_L4`).trigger('click');
+            if (i !== 0) $(`#add_more_L4`).trigger('click');    // One exam level selection row is added by default according to current flow
 
             let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
             let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
@@ -611,10 +612,9 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
             if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
                 $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
             }
-
-            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
-            $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
         }
+        $(`#copy_exam_preferences_from_previous_section_${sec_index} input[type='checkbox']`).attr('disabled', true);
+        $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
         $('#add_loader').hide();
     }
 }
