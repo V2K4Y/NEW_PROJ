@@ -375,7 +375,7 @@ function addSection() {
                             <sup class='optional'>optional</sup>
                         </label>
                         <div class='col-md-9' style='text-align:left'>
-                            <input type='checkbox' class='copy_exam_preferences_from_previous_section_checkbox' onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT}, 1);'>
+                            <input type='checkbox' onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT}, 1);'>
                         </div>
                     </div>`;
             }
@@ -545,7 +545,9 @@ function generateQuestionTagRowHtml(sec_index) {
 }
 
 function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
-    if (step === 0) {
+    if (step === -1) {
+        $(`#copy_exam_preferences_from_previous_section_${sec_index} input[type='checkbox']`).prop('checked', false);
+    } else if (step === 0) {
         // If users want exam level preferences then show them a checkbox enabling them to copy exam preferences from previous sections (via a modal opened in next step)
         if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
             $(`#copy_exam_preferences_from_previous_section_${sec_index}`).show();
@@ -584,6 +586,7 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
             </form>`;
 
         $('#copy_exam_preferences_from_previous_section_modal .modal-body').html(html);
+        $('#copy_exam_preferences_from_previous_section_modal button.close').attr('onclick', `copyExamPreferencesFromPreviousSection(${sec_index}, -1)`);
         $('#copy_exam_preferences_from_previous_section_modal').modal();
     } else if (step === 2) {
         // Fills in section data from previous sections (selected by user) into the current section
@@ -594,16 +597,14 @@ function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
             if (i !== 0) $(`#add_more_L4`).trigger('click');    // One exam level selection row is added by default according to current flow
 
             let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
-            let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
-
-            initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
+            initializeSectionalL2ExamSelect2(`#select_l2_exams_${i}_${sec_index}`, data = [
                 {
                     'id': l2.val(),
                     'text': l2[0].innerText
                 }
             ]);
 
-            $(l2_exams_select_node).val(l2.val()).trigger('change');
+            $(`#select_l2_exams_${i}_${sec_index}`).val(l2.val()).trigger('change');
             $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
             $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
             if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
@@ -1953,8 +1954,4 @@ function resetCardOnTaxonomyChange() {
 
 $('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {
     createMultiTestsFromBlueprint(3);
-});
-
-$('#copy_exam_preferences_from_previous_section_modal').on('hidden.bs.modal', () => {
-    $('.copy_exam_preferences_from_previous_section_checkbox').prop('checked', false);
 });
