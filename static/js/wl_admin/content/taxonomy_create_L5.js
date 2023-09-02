@@ -546,6 +546,7 @@ function generateQuestionTagRowHtml(sec_index) {
 
 function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
     if (step === -1) {
+        // Uncheck the checkbox responsible for enabling users to copy exam preferences from previous sections
         $(`#copy_exam_preferences_from_previous_section_${sec_index} input[type='checkbox']`).prop('checked', false);
     } else if (step === 0) {
         // If users want exam level preferences then show them a checkbox enabling them to copy exam preferences from previous sections (via a modal opened in next step)
