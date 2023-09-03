@@ -1,6 +1,7 @@
 window.onload = init;
 const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
 let PREVIOUS_NETWORK_SPEED_IN_MEGABITS = null;
+let AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
@@ -277,13 +278,56 @@ function whiteboardButtonHandler() {
 }
 
 function renderWhiteboard() {
-    // Show the whiteboard.
-    $('.whiteboard-indicator__close').css('display', 'flex');
-    $('#whiteboard_iframe').show();
+    $('#show_fullscreen_whiteboard_button').show();
+    $('#hide_fullscreen_whiteboard_button').hide();
+    if (AUTO_UPDATE_WHITEBOARD_HEIGHT) {
+        clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
+        AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+        // Hide the whiteboard.
+        $('.resizable').hide();
+    } else {
+        $('.resizable').css({'height': 'calc(100vh - 50px)', 'width': '100vw', "top": '0px'});
+        $('#moreButton').removeAttr('open');
+        AUTO_UPDATE_WHITEBOARD_HEIGHT = intervalTrigger();
+        // Show the whiteboard.
+        $('.resizable').show();
+    }
 }
 
-function closeWhiteBoard() {
+function closeWhiteBoard() {    
+    clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
+    AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
     // Hide the whiteboard.
-    $('.whiteboard-indicator__close').hide();
-    $('#whiteboard_iframe').hide();
+    $('.resizable').hide();
 }
+
+function showFullscreenWhiteboard() {
+    clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
+    AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+    $('#show_fullscreen_whiteboard_button').hide();
+    $('#hide_fullscreen_whiteboard_button').show();
+    $('.resizable').css({'height': '100vh', 'width': '100vw', "top": '0px'});
+}
+
+function intervalTrigger() {
+    return setInterval(() => {
+        let participant_video_container_height = $('div.speaker-bar-container__video-frame').length ? $('div.speaker-bar-container__video-frame').height() : 0;
+        let participants_container_width = $('#participants-ul').length ? ($('#participants-ul').width() === 396 ? $('#participants-ul').width() : 0) : 0;
+        let chat_container_width = $('div#chat-window').length ? 0 : ($('div.chat-container--normal').length ? $('div.chat-container--normal').width() : 0);
+        let estimated_width = 0;
+        if (participants_container_width) {
+            estimated_width = participants_container_width
+        } else if (chat_container_width) {
+            estimated_width = chat_container_width
+        }
+
+        if (($('#moreButton').attr('open')) || ($('#audioOptionMenu').attr('open')) || ($('#sharePermissionMenu').attr('open')) || ($('#footer-chat-button-dropdown').attr('open')) || ($('div.footer__leave-btn-container button').attr('aria-expanded') === 'true') || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.new-LT__tip-wrapper').length)) {
+            $('.resizable').hide();
+        } else {
+            $('.resizable').show();
+        }
+        $('.resizable').css('top', `${participant_video_container_height}px`);
+        $('.resizable').css({ 'height': `calc(100vh - ${participant_video_container_height}px - ${50}px)`});
+        $('.resizable').css({ 'width': `calc(100vw - ${estimated_width}px)`}); 
+    }, 1000);
+};
