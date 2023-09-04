@@ -552,8 +552,13 @@ function ebookSelectionFromExamTaggedEbookModal(encoded_data) {
     let latest_slide_index = $(`#${new_ebook_parent_container_id} .callout`).length - 1;
     let row = decodeStringToObject(encoded_data);
     let ebook_id_already_added = false;
+    let ebook_id = null;
     $.each($(`.${added_ebooks_container_class}`), function(_, ebook_callout_node) {
-        let ebook_id = parseInt($(ebook_callout_node).find("p").attr("ebook_id"));
+        if (added_ebooks_container_class === 'existing_ebook_row_in_ebook_modal') {
+            ebook_id = parseInt($(ebook_callout_node).find("input[name='course_ebook_hidden_id']").val());
+        } else {
+            ebook_id = parseInt($(ebook_callout_node).find("p").attr("ebook_id"));
+        }
         if (ebook_id === row[0]) {
             ebook_id_already_added = true;
             return false;
