@@ -203,7 +203,7 @@ function couponGroupSelect(coupongroup_id_or_type) {
             }
         })
     }
-
+    $('select[name=coupongroup_type]').siblings().remove();
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
     if (coupongroup_id_or_type === 'live_class_course') {
         let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
