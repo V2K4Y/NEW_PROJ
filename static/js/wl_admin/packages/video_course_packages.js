@@ -1069,7 +1069,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-success save_course_details cuorse_action_btn" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrVideo(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                        <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
                     </td>
@@ -1119,7 +1119,7 @@ function editSelectedCourseDetails(course_id) {
     tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
 }
 
-function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos_in_course) {
+function deleteSelectedCourseOrVideoOrFolder(btn_node, course_id, video_id, folder_id, total_videos_in_course) {
     /*
     This function does course/video deletion in 2 steps:
     > STEP 1: Do an API call to checks if the current course's videos are being used in other courses.
@@ -1136,11 +1136,6 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
         // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
         $(btn_node).tooltip("hide");
     }
-    // For cases when "video_id" is passed then "total_videos_in_course" in course is not passed intentinally and we choose to calculate it at runtime.
-    // This is so because the HTML of delet button inside the video modal list does not get updated after 1 delete operation. Hence the static count can go out of sync in such cases.
-    if (video_id !== null) {
-        total_videos_in_course = $(btn_node).parents("tbody").find("tr").length;
-    }
 
     $(btn_node).attr("disabled", true);
     // Do API call for step 1 to check if the video is being used in any other course.
@@ -1149,9 +1144,17 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
         "sub_action": "step_1_check_usage_in_other_course",
         "course_id": course_id,
     }
-    // "video_id" is an optional argument and should only be passed when its not "null"
+    // For cases when "video_id" is passed then "total_videos_in_course" in course is not passed intentinally and we choose to calculate it at runtime.
+    // This is so because the HTML of delete button inside the video modal list does not get updated after 1 delete operation. Hence the static count can go out of sync in such cases.
+    if (folder_id !== null) {
+        // "folder_id" is an optional argument and should only be passed when its not "null"
+        request_ds["folder_id"] = folder_id;
+        total_videos_in_course = $(btn_node).parents("tbody").find("tr").length;
+    }
     if (video_id !== null) {
+        // "video_id" is an optional argument and should only be passed when its not "null"
         request_ds["video_id"] = video_id;
+        total_videos_in_course = $(btn_node).parents("tbody").find("tr").length;
     }
     let url = "/wl_admin/packages/video_course_packages";
     // Adding loader while deleting videos or courses for video courses. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
@@ -1162,7 +1165,7 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
                 let course_usage_list = resp.result.data;
                 let confirm_msg, skip_deleting_video_if_used_in_other_course = true;
                 if (course_usage_list.length > 0) {
-                    confirm_msg = `${video_id !== null ? "Selected video from this course is" : "Some videos from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${video_id !== null ? "this" : "this course's"} video being used in above listed courses as well ?`;
+                    confirm_msg = `${video_id !== null ? "Selected video from this course is" : (folder_id !== null ? "Some videos from this folder are" : "Some videos from this course are")} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${video_id !== null ? "this" : (folder_id !== null ? "this folder's" : "this course's")} video being used in above listed courses as well ?`;
                     skip_deleting_video_if_used_in_other_course = !confirm(confirm_msg);
                 }
                 // Prepare "request_ds" for step 2 course deletion
@@ -1173,12 +1176,12 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
                 let final_confirmation_msg;
                 if (course_usage_list.length > 0) {
                     if (skip_deleting_video_if_used_in_other_course) {
-                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video" : "course"} but exclude deleting ${video_id !== null ? "its copies" : "the copy of its videos"} which are being used in other courses. Confirm ?`;
+                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video" : (folder_id !== null ? "folder" : "course")} but exclude deleting ${video_id !== null ? "its copies" : "the copy of its videos"} which are being used in other courses. Confirm ?`;
                     } else {
-                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video including its copies" : "course and also delete its videos that are"} being used in other courses. Confirm ?`;
+                        final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video including its copies" : (folder_id !== null ? "folder and also delete its videos that are" : "course and also delete its videos that are")} being used in other courses. Confirm ?`;
                     }
                 } else {
-                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "selected video" : (total_videos_in_course > 0 ? "course including all its videos" : "course")}. Confirm ?`;
+                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "selected video" : (total_videos_in_course > 0 ? "course including all its videos" : (folder_id !== null ? "folder" : "course"))}. Confirm ?`;
                 }
                 if (confirm(final_confirmation_msg)) {
                     request_ds["sub_action"] = "step_2_delete_course"
@@ -1198,6 +1201,17 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
                                         $(btn_node).parents("tr").remove();
                                     }
                                 }
+                                // If its a case of folder deletion then delete its entry from the video modal. For course deletions its not needed.
+                                if (folder_id !== null) {
+                                    // Hide the tooltip in general as it keeps showing even after removing element from HTML
+                                    $(btn_node).tooltip("hide");
+                                    // When only 1 video was remaining, we can hide the modal instead of focussing on deleting the entry
+                                    if ($(".eg_video_parent_folder").length === 1) {
+                                        $("#modal_existing_video_in_selected_course").modal("hide");
+                                    } else {
+                                        $(btn_node).parents("div.eg_video_parent_folder").remove();
+                                    }
+                                }
                                 // When pagination will not be available below line will become NaN
                                 let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
                                 if (isNaN(current_pagination_page_number)) {
@@ -1205,7 +1219,7 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
                                 }
                                 updateExistingCoursesCard(current_pagination_page_number);
                                 // Show friendly neighbourhood alert.
-                                alert(`${video_id !== null ? "Video" : "Course"} deleted.`);
+                                alert(`${video_id !== null ? "Video" : (folder_id !== null ? "Folder" : "Course")} deleted.`);
                             } else {
                                 alert(resp.msg);
                             }
@@ -1438,7 +1452,7 @@ function showVideosInFolder(folder_id) {
                             <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
                                 <i class="fa fa-save"></i>
                             </button>
-                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
+                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </td>
@@ -1582,12 +1596,15 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
                     </div>
                     <div class="row justify-content-center">
-                        <input class="text-center w-75 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
+                        <input class="text-center w-50 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
                         <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
                             <i class="fa fa-pencil"></i>
                         </button>
                         <button class="btn mx-1 btn-sm btn-success save_folder_name" type="button" onclick="saveEditedFolderName(${folder_details['folder_id']}, this)" data-toggle="tooltip" data-placement="top" data-original-title="Save Edited Folder Name" style="display: none;">
                             <i class="fa fa-save"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete_folder" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, null, ${folder_details['folder_id']})" data-toggle="tooltip" data-placement="top" data-original-title="Delete folder">
+                            <i class="fa fa-trash"></i>                        
                         </button>
                     </div>
                 </div>`;
@@ -1690,7 +1707,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
                                 <i class="fa fa-save"></i>
                             </button>
-                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
+                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </td>
@@ -1813,7 +1830,7 @@ function addFolderNameInVideoCourse() {    // Opens a modal to add folder name o
         <form id="new_folder_form" onsubmit='return false;'>
             <div class="b-t-1 b-r-1 b-b-1 b-l-1 p-3">
                 <div class="row form-group justify-content-center mt-3">
-                    <label class="col-md-2 col-form-label">Enter Folder Name 
+                    <label class="col-md-4 col-form-label pr-0">Enter Folder Name 
                         <sup class="red">*</sup>
                         </label>
                     <div class="col-md-5">
