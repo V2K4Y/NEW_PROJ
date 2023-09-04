@@ -93,7 +93,7 @@ async def main():
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
             WHERE SLC.meeting_scheduled_date 
-            BETWEEN NOW() + INTERVAL '10 MIN' AND NOW() + INTERVAL '11 MIN'
+            BETWEEN NOW() + INTERVAL '10 MIN' AND NOW() + INTERVAL '11 MIN' AND LCC.active IS TRUE
             GROUP BY LCC.origin_wl_id;
             '''
         db_result_notification_targets = await connection.fetch(q)
