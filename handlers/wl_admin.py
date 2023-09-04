@@ -13576,7 +13576,7 @@ class VideoCoursePackages(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'delete_video_course':
-            async def getOwnedVideosUsageInCurrentCourse(connection, course_id, video_id):
+            async def getOwnedVideosUsageInCurrentCourse(connection, course_id, video_id, parent_id):
                 '''
                 Check if the included videos are used in any other course.
                 1. Now to do this we need to make sure that only those videos should be checked for deletion which were owned by the domain "origin_wl_id",
@@ -13600,6 +13600,9 @@ class VideoCoursePackages(BaseHandler):
                 if video_id is not None:
                     video_id_sub_query += "AND CDV.ID = $3"
                     q_args.append(video_id)
+                if parent_id is not None:
+                    video_id_sub_query += "AND CVM.parent_id = $3"
+                    q_args.append(parent_id)
 
                 q = '''
                     SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_AGG(CVM.video_id) AS video_ids
@@ -13635,6 +13638,12 @@ class VideoCoursePackages(BaseHandler):
             if no_course_deletion_only_selected_video_id_to_delete is not None:
                 no_course_deletion_only_selected_video_id_to_delete = int(no_course_deletion_only_selected_video_id_to_delete)
 
+            # "parent_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick video ids in the course id using "getOwnedVideosUsageInCurrentCourse()".
+            # And when "parent_id" is present, it implies that only a particular folder deletion is happening.
+            no_course_deletion_only_selected_parent_id_to_delete = self.get_body_argument("folder_id", None)
+            if no_course_deletion_only_selected_parent_id_to_delete is not None:
+                no_course_deletion_only_selected_parent_id_to_delete = int(no_course_deletion_only_selected_parent_id_to_delete)
+
             # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -13652,9 +13661,9 @@ class VideoCoursePackages(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
                 course_purchased_by_user = await connection.fetchval(q, delete_course_id)
                 if course_purchased_by_user:
-                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+                    return self.write_api_response("", False, "This %s cannot be deleted as this course has been purchased by a user." % ("folder" if no_course_deletion_only_selected_parent_id_to_delete else "course"))
                 # Get course usage insight
-                videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_video_id_to_delete)
+                videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_video_id_to_delete, no_course_deletion_only_selected_parent_id_to_delete)
 
             if sub_action == "step_1_check_usage_in_other_course":
                 # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
@@ -13717,19 +13726,34 @@ class VideoCoursePackages(BaseHandler):
 
                         # When "no_course_deletion_only_selected_video_id_to_delete" is None, it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
                         if no_course_deletion_only_selected_video_id_to_delete is None:
-                            '''
-                            In the below query we have intentionally used "course_id" and "video_id" for following reasons:
-                                • "course_id" is needed in "WHERE" to delete the video mapping for videos that are not owned by current client.
-                                  Because if a course included videos uploaded by other client, then those video ids will not be present in "delete_video_ids_from_dropbox".
-
-                                • "video_id" is needed in "WHERE" to delete the mapping from other courses where the videos present in "delete_video_ids_from_dropbox" are being used.
-                                  Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_video_if_used_in_other_course", then those video ids will not be present in "delete_video_ids_from_dropbox"
-                            '''
-                            q = '''
-                                DELETE FROM eg_video_course_and_video_mapping 
-                                WHERE video_id = ANY($1::INT[]) OR course_id = $2;
+                            if no_course_deletion_only_selected_parent_id_to_delete is None:
                                 '''
-                            await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
+                                In the below query we have intentionally used "course_id" and "video_id" for following reasons:
+                                    • "course_id" is needed in "WHERE" to delete the video mapping for videos that are not owned by current client.
+                                    Because if a course included videos uploaded by other client, then those video ids will not be present in "delete_video_ids_from_dropbox".
+
+                                    • "video_id" is needed in "WHERE" to delete the mapping from other courses where the videos present in "delete_video_ids_from_dropbox" are being used.
+                                    Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_video_if_used_in_other_course", then those video ids will not be present in "delete_video_ids_from_dropbox"
+                                '''
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping 
+                                    WHERE video_id = ANY($1::INT[]) OR course_id = $2;
+                                    '''
+                                await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
+                            else:
+                                '''
+                                In the below query we have intentionally used "parent_id" and "video_id" for following reasons:
+                                    • "parent_id" is needed in "WHERE" to delete the video mapping for videos that are not owned by current client.
+                                    Because if a folder included videos uploaded by other client, then those video ids will not be present in "delete_video_ids_from_dropbox".
+
+                                    • "video_id" is needed in "WHERE" to delete the mapping from other courses where the videos present in "delete_video_ids_from_dropbox" are being used.
+                                    Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_video_if_used_in_other_course", then those video ids will not be present in "delete_video_ids_from_dropbox"
+                                '''
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping 
+                                    WHERE video_id = ANY($1::INT[]) OR parent_id = $2;
+                                    '''
+                                await connection.execute(q, delete_video_ids_from_dropbox, no_course_deletion_only_selected_parent_id_to_delete)
 
                             # Deleting videos from analytics table
                             q = '''
@@ -13781,19 +13805,27 @@ class VideoCoursePackages(BaseHandler):
                                 DELETE FROM eg_%s_payment_temp_session 
                                 WHERE video_course_id = $1;
                                 ''' % self.eg_hosttable_prefix
-                            await connection.execute(q, delete_course_id)
-                            # Remove parent from 'eg_course_videos_classification' for a given course
-                            q = '''
-                                DELETE FROM eg_course_videos_classification
-                                WHERE video_course_id = $1;
-                                '''
-                            await connection.execute(q, delete_course_id)
-                            # Finally delete the course entry from main table
-                            q = '''
-                                DELETE FROM eg_video_courses 
-                                WHERE ID = $1;
-                                '''
-                            await connection.execute(q, delete_course_id)
+                            if no_course_deletion_only_selected_parent_id_to_delete is None:
+                                await connection.execute(q, delete_course_id)
+                                # Remove parent from 'eg_course_videos_classification' for a given course
+                                q = '''
+                                    DELETE FROM eg_course_videos_classification
+                                    WHERE video_course_id = $1;
+                                    '''
+                                await connection.execute(q, delete_course_id)
+                                # Finally delete the course entry from main table
+                                q = '''
+                                    DELETE FROM eg_video_courses 
+                                    WHERE ID = $1;
+                                    '''
+                                await connection.execute(q, delete_course_id)
+                            else:
+                                # Remove parent from 'eg_course_videos_classification' for a given course
+                                q = '''
+                                    DELETE FROM eg_course_videos_classification
+                                    WHERE ID = $1;
+                                    '''
+                                await connection.execute(q, no_course_deletion_only_selected_parent_id_to_delete)
 
                 '''
                 STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
@@ -13832,8 +13864,8 @@ class VideoCoursePackages(BaseHandler):
                         if "error" in resp_json:
                             raise Exception("Unknown delete error")
 
-                # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_video_id_to_delete"
-                if no_course_deletion_only_selected_video_id_to_delete is None:
+                # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_video_id_to_delete" and "no_course_deletion_only_selected_parent_id_to_delete"
+                if no_course_deletion_only_selected_video_id_to_delete is None and no_course_deletion_only_selected_parent_id_to_delete is None:
                     # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
                     if videos_usage_insight[delete_course_id]['course_logo_desktop']:
                         # We are checking for existtence becasue desktop image is optional right now
@@ -14942,7 +14974,7 @@ class ELibraryPackages(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE ebook_course_id = $1;" % self.eg_hosttable_prefix
                 course_purchased_by_user = await connection.fetchval(q, delete_course_id)
                 if course_purchased_by_user:
-                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+                    return self.write_api_response("", False, "This %s cannot be deleted as it has been purchased by a user." % ("folder" if no_course_deletion_only_selected_parent_id_to_delete else "course"))
                 # Get course usage insight
                 ebook_usage_insight = await getOwnedEbooksUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_ebook_id_to_delete, no_course_deletion_only_selected_parent_id_to_delete)
 
