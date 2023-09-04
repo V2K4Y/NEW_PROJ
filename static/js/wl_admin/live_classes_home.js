@@ -113,8 +113,17 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
         let calendar_element = document.getElementById('calendar');
         let load_animation_node = $('#card_live_class_course_calender .card-body');
         let calendar = new FullCalendar.Calendar(calendar_element, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+              left: 'prev,today,next',
+              center: 'title',
+              right: 'dayGridMonth,dayGridWeek,dayGridDay'
+            },
             buttonText: {
-                today: 'Today'
+                today: 'Today',
+                dayGridMonth: 'Month',
+                dayGridWeek: 'Week',
+                dayGridDay: 'Day'
             },
             loading: function( isLoading, view ) {
                 if(isLoading) {
