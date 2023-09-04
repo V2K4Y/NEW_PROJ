@@ -90,7 +90,30 @@
     }
     .fc-button {
         background-color: #20a8d8 !important;
-        border: none !important
+        border: none !important;
+    }
+    @media(max-width: 767px){
+        .fc-toolbar.fc-header-toolbar {
+          flex-direction: column;
+        }
+        .fc-toolbar.fc-header-toolbar .fc-toolbar-chunk:nth-child(1) {
+          order: 1;
+          align-self: flex-start;
+          margin-bottom: 10px;
+        }
+        .fc-toolbar.fc-header-toolbar .fc-toolbar-chunk:nth-child(2) {
+          order: 3;
+          margin-top: 10px;
+        }
+        .fc-toolbar.fc-header-toolbar .fc-toolbar-chunk:nth-child(3) {
+            order: 2;
+            align-self: flex-end;
+            margin-top: -33px;
+        }
+        .fc-button {
+            height: 2.1em;
+            font-size: 0.75em !important;
+        }
     }
 </style>
 {% end %}
