@@ -2,6 +2,7 @@
 let LANG_MAP = {}
 let PREVIOUS_PASSAGE_DATA = null;
 let PREVIOUS_EXPLANATION_PASSAGE_DATA = null;
+let PREVIOUS_SHORT_EXPLANATION_DATA = null;
 let TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE = [];
 window.onload = init_onload();
 
@@ -281,7 +282,7 @@ function add_template_1(options_length=null) {
     }
 
     $('#add_options').html(html);
-    let t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation', '#editable-explanation-passage'];
+    let t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'];
     init_trumbowyg(t_ele);
     $(".answer").html(addAnswer(options_length));
     $('#answer').parent().show();
@@ -319,7 +320,7 @@ function add_template_3() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
 }
 
@@ -355,7 +356,7 @@ function add_template_4() {
             $('#max_ans').val($('#min_ans').val());
         }
     });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', 'editable-short-explanation'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
 }
 
@@ -375,9 +376,9 @@ function add_template_5() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans'], {'enable_fullscreen_option':true});
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans', '#editable-short-explanation'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
-}
+    }
 
 function set_template(template_type) {
     Order(template_type, 'qs_qa_template');
@@ -425,6 +426,10 @@ function updatePassageEditorFromPreviousQuestion(value) {
             $('#editable-explanation-passage').trumbowyg('html', PREVIOUS_EXPLANATION_PASSAGE_DATA);
             return;
         }
+        if (PREVIOUS_SHORT_EXPLANATION_DATA != null) {
+            $('#editable-short-explanation').trumbowyg('html', PREVIOUS_SHORT_EXPLANATION_DATA);
+            return;
+        }
         let cookies = getCookies();
         let q_no = $('#edit_q select').val();
         if(!$.isNumeric(q_no)) {
@@ -443,6 +448,10 @@ function updatePassageEditorFromPreviousQuestion(value) {
             $('#editable-passage').trumbowyg('html', resp_data.q_passage);
             PREVIOUS_EXPLANATION_PASSAGE_DATA = resp_data.sol_passage;
             $('#editable-explanation-passage').trumbowyg('html', resp_data.sol_passage);
+            if (resp_data.ans_arr.length === 3 && 'sh_exp' in resp_data.ans_arr[2]) {
+                PREVIOUS_SHORT_EXPLANATION_DATA = resp_data.ans_arr[2]['sh_exp'];
+                $('#editable-short-explanation').trumbowyg('html', resp_data.ans_arr[2]['sh_exp']);
+            }
         });
     } else {
         $('#editable-passage').trumbowyg('html', '');
@@ -451,18 +460,33 @@ function updatePassageEditorFromPreviousQuestion(value) {
 
 function showExplanationEditor(el) {
     $('.explanation_passage_container').hide();                     // Hide sol_passage editor
+    $('.short_explanation_container').hide(); 
     $('#delete_explanation_passage_btn').parent().hide();
     $('.explanation_container').show();                             // Show explanation editor
     $('.expl_button').addClass('active disabled');
     $('.expl_passage_button').removeClass('active disabled');
+    $('.short_expl_button').removeClass('active disabled');
 }
 
 function showExplanationPassageEditor(el) {
     $('.explanation_container').hide();                             // Hide explanation editor
+    $('.short_explanation_container').hide(); 
     $('.explanation_passage_container').show();                     // Show sol_passage editor
     $('.expl_button').removeClass('active disabled');
+    $('.short_expl_button').removeClass('active disabled');
     $('.expl_passage_button').addClass('active disabled');
     $('#edit_explanation_passage_btn').parent().fadeIn(500);
+}
+
+function showShortExplanationEditor() {
+    $('#editable-short-explanation').trumbowyg('enable');
+    $('.explanation_container').hide();                           // Hide explanation editor
+    $('.explanation_passage_container').hide(); 
+    $('.short_explanation_container').show();  
+    $('#delete_explanation_passage_btn').parent().hide();
+    $('.expl_button').removeClass('active disabled');
+    $('.expl_passage_button').removeClass('active disabled');
+    $('.short_expl_button').addClass('active disabled');
 }
 
 function showQuestionEditor(el) {
