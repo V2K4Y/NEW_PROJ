@@ -48,20 +48,21 @@ function load_body() {
 
     if (!WHITELABEL_PRIVILEDGE_CLIENT) {
         // Remove Explanation Passage button for non-priveledge client.
-        $('.expl_passage_button').hide();
+        $('.expl_passage_button, .short_expl_button').hide();
     }
 
     if(alreadyTrumbowyg()) {
         // Destroy
         $('#editable-passage').trumbowyg('empty');
         $('#editable-explanation-passage').trumbowyg('empty');
+        $('#editable-short-explanation').trumbowyg('empty');
         $('#editable-question').trumbowyg('empty');
         $('#editable-explanation').trumbowyg('empty');
         $('#add_options').html("");
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], {'enable_fullscreen_option':true});
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;
@@ -427,6 +428,9 @@ function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr, sol_passag
     if(sol_passage){
         $('#editable-explanation-passage').trumbowyg('html', sol_passage);            // Update explanation passage
         $('#delete_explanation_passage_btn').css('visibility', 'visible');                        // Show Delete Button if explanation passage exist
+    }
+    if (q_ans_arr.length === 3 && 'sh_exp' in q_ans_arr[2]) {
+        $('#editable-short-explanation').trumbowyg('html', q_ans_arr[2]['sh_exp']);            // Update short explanation
     }
 }
 

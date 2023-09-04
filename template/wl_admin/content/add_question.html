@@ -262,6 +262,7 @@
                                     <div class="textbox_heading">
                                         <button class="expl_button btn btn-sm btn-danger active btn-danger-inactive disabled" type="button" onclick="showExplanationEditor(this)">Explanation</button>
                                         <button class="expl_passage_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showExplanationPassageEditor(this)" style="margin: -3px;">Explanation Passage</button>
+                                        <button class="short_expl_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showShortExplanationEditor()">Short Explanation</button>
                                     </div>
                                     <div style="display: none; margin-left:-2.2em; margin-top:1.3em;">
                                         <!-- We have explicitly removed the focus of buttons as it looks bad -->
@@ -284,6 +285,9 @@
                                     </div>
                                     <div class="explanation_passage_container" style="display: none; margin-top: -7.4em;">
                                         <textarea id="editable-explanation-passage" name="sol_passage" disabled></textarea>
+                                    </div>
+                                    <div class="short_explanation_container" style="display: none;">
+                                        <textarea id="editable-short-explanation" name="short_explanation" disabled></textarea>
                                     </div>
                                 </div>
                             </div>

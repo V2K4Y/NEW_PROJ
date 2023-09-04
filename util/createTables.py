@@ -159,7 +159,8 @@ The idea of the column name in "eg_tests"
                 <question id in string format>: {
                     <lang_code>: [
                         <right option in list>,
-                        <solution string>
+                        <Explanation String>,
+                        {'sh_exp' : <Short Explanation String>}
                     ]
                 }
             }

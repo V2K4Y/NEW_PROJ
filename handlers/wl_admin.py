@@ -933,6 +933,7 @@ class AddQuestion(BaseHandler):
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
         update_question_list = self.get_body_argument('update_question_list', None)
+        short_explanation = self.get_body_argument('short_explanation', None)
         if update_question_list is not None:
             update_question_list= escape.json_decode(update_question_list)
 
@@ -1070,6 +1071,8 @@ class AddQuestion(BaseHandler):
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
                 sol_passage = replaceImage(sol_passage, filename, new_path)
+                if short_explanation:
+                    short_explanation = replaceImage(short_explanation, filename, new_path)
                 ############################
 
         # General superscript / subscript replacements
@@ -1078,6 +1081,8 @@ class AddQuestion(BaseHandler):
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
         sol_passage = replaceSupSub(sol_passage)
+        if short_explanation:
+            short_explanation = replaceSupSub(short_explanation)
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
@@ -1096,7 +1101,7 @@ class AddQuestion(BaseHandler):
                                 for update_question_l5_que_index, update_question_l5_que_node in enumerate(update_question_l5_sec_node['sec_questions']):
                                     for update_question_l5_q_id in update_question_list[str(update_question_l5_id)][update_question_l5_sec_id]:
                                         if update_question_l5_id == L5 and L5_Section == update_question_l5_sec_id and update_question_l5_que_index == q_no:
-                                            resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
+                                            resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
                                         elif update_question_l5_q_id == update_question_l5_que_node['qid']:
                                             '''
                                             The below algorithm of follows_previous can be understood very easily using the following cases:
@@ -1124,9 +1129,9 @@ class AddQuestion(BaseHandler):
                                             curr_que_pos_marks = update_question_l5_que_node['max_marks']
                                             curr_que_neg_marks = update_question_l5_que_node['neg_marks']
 
-                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage)
+                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage, short_explanation)
                 else:
-                    resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
+                    resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
 
                 if not resp[0]:
                     return self.write(resp[1])
@@ -1141,7 +1146,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, explanation_passage):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, explanation_passage, short_explanation):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -1277,6 +1282,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         curr_que_node['qd_id'] = qa_difficulty_id
 
                     answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
+                    if short_explanation:
+                        answer[sec_id][curr_que_node['qid']][lang_code].append({'sh_exp': short_explanation})
 
                     '''
                     The below algorithm of passage can be understood very easily using the following cases:
@@ -1880,11 +1887,15 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Duplicate data
                         que_dict[lg] = {'q_string': qstring, 'q_option': options}
                         ans_dict[lg] = [q_answer_array, explanation]
+                        if short_explanation:
+                            ans_dict[lg].append({'sh_exp': short_explanation})
                     else:
                         if lg == lang_code:
                             # True value for language choosen
                             que_dict[lg] = {'q_string': qstring, 'q_option': options}
                             ans_dict[lg] = [q_answer_array, explanation]
+                            if short_explanation:
+                                ans_dict[lg].append({'sh_exp': short_explanation})
                         else:
                             # Default value for rest
                             que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
