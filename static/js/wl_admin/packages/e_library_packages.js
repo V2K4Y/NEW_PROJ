@@ -661,7 +661,7 @@ function appendEbookUploadHTML(existing_course_getting_edited, folder_index=null
 
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_ebook_callout" data-last_node_data="${slide_index}" id="new_course_ebook_callout_slide_${slide_index}">
-            <button type="button" class="close close_form" onclick="removeUnwantedDivForm(${slide_index}, ${NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE})">×</button>
+            <button type="button" class="close close_form p-2" onclick="removeUnwantedDivForm(${slide_index}, ${NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE})" style="font-size: 14px">&#10005;</button>
             <form>
                 <div class="form-group row mt-1">
                     <div class="col-md-12 text-center">

@@ -2423,7 +2423,7 @@ function appendLiveClassScheduleHTML() {
 
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_card_index} px-3 pb-3" data-value="${live_class_card_index}">
-            <button type="button" class="close close_form bulk_schedule_close_button" onclick="removeSchedule(${live_class_card_index})">×</button>
+            <button type="button" class="close close_form bulk_schedule_close_button p-2" onclick="removeSchedule(${live_class_card_index})"style="font-size: 14px">&#10005;</button>
             <small class="text-muted">Schedule ${live_class_cards_count + 1}</small>
             <div class="row form-group justify-content-center">
                 <label class="col-md-3 col-form-label">Class Name <sup class="red">*</sup></label>
@@ -2482,7 +2482,7 @@ function appendLiveClassScheduleHTML() {
     $(`#card_live_classes form`).append(html);
     if (live_class_cards_count > 0) {
         $(`#checkbox_enable_live_stream`).hide();
-        $(`.bulk_schedule_close_button`).show();
+        $(`.bulk_schedule_close_button`).css("display", "flex");
     } else {
         checkAuthorizationForLiveStreamOption();
     }
