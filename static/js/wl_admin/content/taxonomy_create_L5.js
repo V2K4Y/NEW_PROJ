@@ -346,7 +346,7 @@ function addSection() {
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Get Questions From All Exams <sup class="optional">optional</sup></label>
                     <div class="col-md-9" style="text-align:left">
-                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
+                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT})'>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
                 </div>
@@ -368,6 +368,17 @@ function addSection() {
                         </select>
                     </div>
                 </div>`;
+            if (SEC_COUNT > 0) {
+                html += `
+                    <div id='copy_exam_preferences_from_previous_section_${SEC_COUNT}' class='form-group row' style='display:none;'>
+                        <label class='col-md-3 col-form-label'>Copy Exam Preferences From Previous Section
+                            <sup class='optional'>optional</sup>
+                        </label>
+                        <div class='col-md-9' style='text-align:left'>
+                            <input type='checkbox' onchange='copyExamPreferencesFromPreviousSection(${SEC_COUNT}, 1);'>
+                        </div>
+                    </div>`;
+            }
         }
             
         // Section time (optional)
@@ -533,8 +544,85 @@ function generateQuestionTagRowHtml(sec_index) {
     $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
 }
 
+function copyExamPreferencesFromPreviousSection(sec_index, step = 0) {
+    if (step === -1) {
+        // Uncheck the checkbox responsible for enabling users to copy exam preferences from previous sections
+        $(`#copy_exam_preferences_from_previous_section_${sec_index} input[type='checkbox']`).prop('checked', false);
+    } else if (step === 0) {
+        // If users want exam level preferences then show them a checkbox enabling them to copy exam preferences from previous sections (via a modal opened in next step)
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
+            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).show();
+        } else {
+            $(`#copy_exam_preferences_from_previous_section_${sec_index}`).hide();
+        }
+    } else if (step === 1) {
+        // Open modal to select section from which to import the exam preferences
+        let section_details = '';
+        for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
+            section_details += `
+            <tr>
+                <td>${temp_section_count + 1}</td>
+                <td>${getSectName(temp_section_count)}</td>
+                <td>
+                    <input value=${temp_section_count} name='from_sec_index' type="radio" required>
+                </td>
+            </tr>`;
+        }
+
+        let html = `
+            <form onsubmit='copyExamPreferencesFromPreviousSection(${sec_index}, 2); return false;'>
+                <table class='table table-bordered'>
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Section Name</th>
+                            <th>Select Section</th>
+                        </tr>
+                        ${section_details}
+                    </thead>
+                </table>
+                <div class="d-flex justify-content-center">
+                    <button class='btn btn-sm btn-primary' type='submit'> Import Question Preferences </button>
+                </div>
+            </form>`;
+
+        $('#copy_exam_preferences_from_previous_section_modal .modal-body').html(html);
+        $('#copy_exam_preferences_from_previous_section_modal button.close').attr('onclick', `copyExamPreferencesFromPreviousSection(${sec_index}, -1)`);
+        $('#copy_exam_preferences_from_previous_section_modal').modal();
+    } else if (step === 2) {
+        // Fills in section data from previous sections (selected by user) into the current section
+        $('#add_loader').css('display', 'flex');
+        generateQuestionTagRowHtml(sec_index);
+        from_sec_index = Number($('input[type="radio"][name="from_sec_index"]:checked').attr('value'));
+        for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
+            if (i !== 0) $(`#add_more_L4`).trigger('click');    // One exam level selection row is added by default according to current flow
+
+            let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
+            initializeSectionalL2ExamSelect2(`#select_l2_exams_${i}_${sec_index}`, data = [
+                {
+                    'id': l2.val(),
+                    'text': l2[0].innerText
+                }
+            ]);
+
+            $(`#select_l2_exams_${i}_${sec_index}`).val(l2.val()).trigger('change');
+            $(`#select_l3_exams_${i}_${sec_index}`).val($(`#select_l3_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            $(`#select_l4_exams_${i}_${sec_index}`).val($(`#select_l4_exams_${i}_${from_sec_index}`).val()).trigger('change');
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L2_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L2_${i}_${sec_index}"]`).click();
+            }
+            if ($(`.l4_tags_of_section_${from_sec_index} input[name="check_all_L3_${i}_${from_sec_index}"]`).prop('checked')) {
+                $(`.l4_tags_of_section_${sec_index} input[name="check_all_L3_${i}_${sec_index}"]`).click();
+            }
+        }
+        $(`#copy_exam_preferences_from_previous_section_${sec_index} input[type='checkbox']`).attr('disabled', true);
+        $('#copy_exam_preferences_from_previous_section_modal').modal('hide');
+        $('#add_loader').hide();
+    }
+}
+
 function addMoreL4Tags(sec_index) {
-    return `<div id='add_more_l4_tags_${sec_index}'>
+    return `<div id='add_more_l4_tags_${sec_index}' class='l4_tags_of_section_${sec_index}'>
                 <div class="form-group row que_tag_selected_l2_${sec_index}" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
                     <div class="col-md-4">
                         <div>
