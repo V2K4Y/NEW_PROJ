@@ -2162,7 +2162,7 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
             if (resp.status) {
                 alert("Successfully updated details!");
                 if (request_ds.hasOwnProperty('dropbox_thumbnail_file_path')){
-                    $(`img[name=video_thumbnail_${video_id}]`).prop('src', resp.result.data);
+                    $(`img[name=video_thumbnail_${video_id}]`).prop('src', getDropboxDownloadURL(resp.result.data));
                 }
                 if (WHITELABEL_PRIVILEDGE_CLIENT) {
                     $(`#que_tags_${video_id}`).attr('disabled', true);
