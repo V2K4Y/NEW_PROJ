@@ -805,7 +805,7 @@ function appendVideoUploadHTML(existing_course_getting_edited, folder_index=null
 
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" data-last_node_data="${slide_index}" id="new_course_video_callout_slide_${slide_index}">
-            <button type="button" class="close close_form" onclick="removeUnwantedDivForm(${slide_index}, ${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE})">×</button>
+        <button type="button" class="close close_form p-2" onclick="removeUnwantedDivForm(${slide_index}, ${NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE})" style="font-size: 14px">&#10005;</button>
             <form>
                 <div class="row form-group justify-content-center mt-3">
                     <label class="col-md-3 col-form-label">Video Title <sup class="red">*</sup></label>
