@@ -27,6 +27,8 @@ function init() {
     if (screen_width > 768) {
         $("#modal_add_video_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_video_upload .modal-dialog").css("max-width", "60%");
+        // We explicitly need to make the modal width 80% for WebView
+        $("#modal_existing_video_in_selected_course .modal-lg").css("max-width", "80%");
     }
     CURRENCY_SYMBOL = getCurrencySymbol();
     INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
