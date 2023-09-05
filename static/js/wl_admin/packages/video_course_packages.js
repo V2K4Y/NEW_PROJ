@@ -1102,7 +1102,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
 
 function editSelectedFolderName(edit_folder_name_icon) {
     // Enable the folder name input box
-    $(edit_folder_name_icon).siblings(`input`).attr("disabled", false);
+    $(edit_folder_name_icon).parent().siblings('.edit-folder-name-input').find('input').attr("disabled", false);
     // Hide edit folder name icon
     $(edit_folder_name_icon).hide();
     // Show save folder name icon
@@ -1249,18 +1249,18 @@ function deleteSelectedCourseOrVideoOrFolder(btn_node, course_id, video_id, fold
 }
 
 function saveEditedFolderName(folder_id, save_folder_name_icon) {
-    if ($(save_folder_name_icon).siblings(`input`).val().trim() === '') {
+    if ($(save_folder_name_icon).parent().siblings(`.edit-folder-name-input`).find('input').val().trim() === '') {
         // Return if the folder name is empty
         return alert("Folder Name Can't be Empty");
     }
     // Disable folder name input box
-    $(save_folder_name_icon).siblings(`input`).attr("disabled", true);
+    $(save_folder_name_icon).parent().siblings(`.edit-folder-name-input`).find('input').attr("disabled", true);
     
     let url = "/wl_admin/packages/video_course_packages";
     let post_ds = {
         "action": "update_folder_details",
         "folder_id": folder_id,
-        "folder_name": $(save_folder_name_icon).siblings(`input`).val()
+        "folder_name": $(save_folder_name_icon).parent().siblings(`.edit-folder-name-input`).find('input').val()
     };
     $.post(url, post_ds, function (resp) {
         if (resp.status) {
@@ -1591,21 +1591,25 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         
         $.each(folders['folder_details'], (folder_index, folder_details) => {
             html += `
-                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder">
-                    <div onclick="showVideosInFolder(${folder_details['folder_id']})">
-                        <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
-                    </div>
-                    <div class="row justify-content-center">
-                        <input class="text-center w-50 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
-                        <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
-                            <i class="fa fa-pencil"></i>
-                        </button>
-                        <button class="btn mx-1 btn-sm btn-success save_folder_name" type="button" onclick="saveEditedFolderName(${folder_details['folder_id']}, this)" data-toggle="tooltip" data-placement="top" data-original-title="Save Edited Folder Name" style="display: none;">
-                            <i class="fa fa-save"></i>
-                        </button>
-                        <button class="btn btn-sm btn-danger delete_folder" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, null, ${folder_details['folder_id']})" data-toggle="tooltip" data-placement="top" data-original-title="Delete folder">
+                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder justify-content-center">
+                    <div class="border border-secondary pt-1" style="width: 90%; border-radius: 0.3rem">
+                        <div onclick="showVideosInFolder(${folder_details['folder_id']})">
+                            <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
+                        </div>
+                        <div class="row justify-content-center edit-folder-name-input">
+                            <input class="text-center w-75 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
+                        </div>
+                        <div class="row justify-content-center py-2">
+                            <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="btn mx-1 btn-sm btn-success save_folder_name" type="button" onclick="saveEditedFolderName(${folder_details['folder_id']}, this)" data-toggle="tooltip" data-placement="top" data-original-title="Save Edited Folder Name" style="display: none;">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger delete_folder" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, null, ${folder_details['folder_id']})" data-toggle="tooltip" data-placement="top" data-original-title="Delete folder">
                             <i class="fa fa-trash"></i>                        
                         </button>
+                    </div>
                     </div>
                 </div>`;
         });
