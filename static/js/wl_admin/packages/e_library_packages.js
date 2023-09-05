@@ -24,6 +24,8 @@ function init() {
     if (screen_width > 768) {
         $("#modal_add_ebook_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_ebook_upload .modal-dialog").css("max-width", "60%");
+        // We explicitly need to make the modal width 80% for WebView
+        $("#modal_existing_ebook_in_selected_course .modal-lg").css("max-width", "80%");
     }
     CURRENCY_SYMBOL = getCurrencySymbol();
     $('.currency_box').text(CURRENCY_SYMBOL);
@@ -1174,7 +1176,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
         
         $.each(folders['folder_details'], (folder_index, folder_details) => {
             html += `
-                <div class="my-2 col-md-4 col-6 text-center folder_object eg_ebook_parent_folder justify-content-center">
+                <div class="my-2 col-md-3 col-6 text-center folder_object eg_ebook_parent_folder justify-content-center">
                     <div class="border border-secondary pt-1" style="width: 90%; border-radius: 0.3rem"> 
                         <div onclick="showEbooksInFolder(${folder_details['folder_id']})">
                             <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
