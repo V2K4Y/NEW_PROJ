@@ -1,7 +1,6 @@
-import os, re, json, html5lib
+import os, json
+from dateutil import parser
 import asyncpg, asyncio, aiohttp
-from datetime import datetime
-from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from hashlib import sha256
 
@@ -19,10 +18,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def getInshortsData(pool, max_page_count_old_data, image_path):
+async def getInshortsData(pool, image_path):
     SOURCE_NAME = 'inshorts'
-    INSORT_HOME_URL = 'https://inshorts.com/en/read'
-    INSORT_AJAX_URL = 'https://inshorts.com/en/ajax/more_news'
     INSORT_HISTORY_PATH = 'json/insort_history.json'
     INSHORTS_CATEGORIES = list()
     L0_IDS = list()
@@ -40,7 +37,7 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
             'name': _['category'].lower()
         } for _ in res_categories
     ]
-    news_data, image_data, history_data = list(), list(), dict()
+    news_data, image_data, history_data, current_data = list(), list(), dict(), dict()
 
     # Get last article details
     if os.path.exists(INSORT_HISTORY_PATH):
@@ -49,95 +46,63 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
     else:
         if not os.path.exists('json'):
             os.mkdir('json')
-
     async with aiohttp.ClientSession() as session:
         print("Completed Categories from inshorts:")
-        for single_category in INSHORTS_CATEGORIES:
-            # news_offset is required to fetch more data from a category.
-            rotation_count, news_offset, article_count = 1, None, 0
+        for current_category in INSHORTS_CATEGORIES:
+            article_count, page_number, last_article_time, current_attempt, max_attempts = 0, 1, history_data.get(current_category['name']), 0, 3
+            while page_number != 0:
+                url = 'https://inshorts.com/api/en/search/trending_topics/%s?page=%s&type=NEWS_CATEGORY' % (current_category['name'], page_number)
+                res = await session.get(url)
+                if res.status == 200:
+                    result = json.loads(await res.text())
+                    if not result['error'] and len(result['data']['news_list']):
+                        for current_article in result['data']['news_list']:
+                            if 'news_obj' in current_article:
+                                # get article date and time
+                                current_article_datetime = current_article['news_obj']['created_at']
+                                if current_category['name'] not in current_data:
+                                    current_data[current_category['name']] = current_article_datetime
+                                # break if the article already fetched
+                                if last_article_time and last_article_time <= current_article_datetime:
+                                    page_number = -1
+                                    break
+                                # Extract image url
+                                original_image_url = current_article['news_obj']['image_url'].replace('images.newsinshorts.com.edgesuite.net', 'assets.inshorts.com')
+                                image_ext = 'jpg'
+                                image_name = '%s.%s' % (sha256(original_image_url.encode()).hexdigest()[:10], image_ext)
+                                image_file_absolute_url = '%s/%s' % (image_path.replace('../../', '/'), image_name)
+                                image_data.append([original_image_url, image_name, current_category['name']])
 
-            while rotation_count > 0:
-                result = None
-
-                if rotation_count == 1:
-                    '''
-                    Get the first page data of a category
-                    '''
-                    # Get last article data from a category
-                    last_article_time = history_data.get(single_category['name'])
-                    url = '%s/%s' % (INSORT_HOME_URL, single_category['name'])
+                                # Extract title, content, date, source
+                                current_article_title = current_article['news_obj']['title']
+                                if not any(data['title'] == current_article_title for data in news_data):
+                                    current_article_info = {
+                                        'title': current_article_title,
+                                        'content': current_article['news_obj']['content'],
+                                        'image': image_file_absolute_url,
+                                        'date_created': parser.isoparse(current_article['news_obj']['position_expire_time']),
+                                        'category_id': current_category['id'],
+                                        'source_name': SOURCE_NAME,
+                                        'full_article_info': json.dumps({
+                                            'name': current_article['news_obj']['source_name'],
+                                            'link': current_article['news_obj']['source_url']
+                                        })
+                                    }
+                                    news_data.append(current_article_info)
+                                    article_count += 1
+                            page_number += 1
+                    else:
+                        page_number = 0
+                        break
+                elif current_attempt < max_attempts:
+                    current_attempt += 1
+                    print('     Attempt Made:', current_attempt, '/', max_attempts)
                     await asyncio.sleep(2)
-                    res = await session.get(url)
-                    if res.status == 200:
-                        result = await res.text()
-                        soup = BeautifulSoup(result, 'html.parser')
-                        script = soup.find_all('script')[-1].string
-                        news_offset = re.search('var min_news_id = "(.*)";', script).group(1)
-                        raw_content = soup.find('div', class_='card-stack')
-                        all_raw_articles = raw_content.find_all('div', class_='news-card')
-                        history_data[single_category['name']] = all_raw_articles[0].find('span', attrs={'itemprop': 'datePublished'})['content']
                 else:
-                    '''
-                    Load more page data of a category if required.
-                    '''
-                    url = INSORT_AJAX_URL
-                    payload = {'category':single_category['name'], 'news_offset': news_offset}
-                    res = await session.post(url, data=payload, headers={'Content-Type': 'application/x-www-form-urlencoded'})
-                    if res.status == 200:
-                        result = json.loads(await res.text())
-                        soup = BeautifulSoup(result['html'], 'html.parser')
-                        news_offset = result['min_news_id']
-                        all_raw_articles = soup.find_all('div', class_='news-card')
+                    page_number = 0
+                    break
+            print('     %s (new article count: %s)' % (current_category['name'], article_count))
 
-                if result:
-                    for single_article in all_raw_articles:
-
-                        # get article date and time
-                        raw_datetime = single_article.find('span', attrs={'itemprop': 'datePublished'})
-                        article_datetime = datetime.strptime(raw_datetime['content'], '%Y-%m-%dT%H:%M:%S.%fZ')
-
-                        # break if the article already fetched
-                        if last_article_time == raw_datetime['content']:
-                            rotation_count = -1
-                            break
-                        else:
-                            # Extract image url
-                            raw_image = single_article.find(class_='news-card-image')
-                            regex = "http.*.jpg"
-                            original_image_url = re.search(regex, raw_image['style']).group(0)
-                            image_ext = '.jpg'
-                            image_name = '%s.%s' % (sha256(original_image_url.encode()).hexdigest()[:10], image_ext)
-                            image_file_absolute_url = "%s/%s" % (image_path.replace('../../', '/'), image_name)
-                            image_data.append([original_image_url, image_name, single_category['name']])
-
-                            # Extract title, content, date, source
-                            title = single_article.find('span', attrs={'itemprop': 'headline'}).string
-                            content = single_article.find('div', attrs={'itemprop': 'articleBody'}).string
-                            full_article_source = single_article.find('a', class_='source')
-                            full_article_info = dict()
-                            if full_article_source:
-                                full_article_info = {'name': full_article_source.string, 'link': full_article_source['href']}
-                            if not any(data['title'] == title for data in news_data):                                
-                                single_article_info = {
-                                    'title': title,
-                                    'content': content,
-                                    'image': image_file_absolute_url,
-                                    'date_created': article_datetime,
-                                    'category_id': single_category['id'],
-                                    'source_name': SOURCE_NAME,
-                                    'full_article_info': json.dumps(full_article_info)
-                                }
-                                
-                                news_data.append(single_article_info)
-                                article_count += 1
-
-                rotation_count += 1
-
-                if rotation_count > max_page_count_old_data:
-                    rotation_count = -1
-
-            print('     %s (new article count: %s)' % (single_category['name'], article_count))
-        
         # Download images
         if len(image_data) > 0:
             skipped_image_count = 0
@@ -156,9 +121,11 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
 
         # Insert data into database
         if len(news_data) > 0:
-            batch_size = 100
+            print('Inserting data in DB:')
+            current_batch, batch_size = 0, 50
             for nd_idx in range(0, len(news_data), batch_size):
                 curr_batch_news_data = news_data[nd_idx : nd_idx + batch_size]
+                print('Batch in Progress: %s / %s' % (current_batch + 1, len(news_data) // batch_size + 1), end='\r')
                 async with pool.acquire() as connection:
                     async with connection.transaction():
                         for curr_news in curr_batch_news_data:
@@ -169,26 +136,26 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
                             lo_ids_with_current_news_id = [ [cn_id, x] for x in L0_IDS]
                             q = "INSERT INTO eg_current_news_l0_id_map(current_news_id, l0_id) VALUES ($1, $2);"
                             await connection.executemany(q, lo_ids_with_current_news_id)
+                current_batch += 1
             print("Articles insertion into databse complete")
         else:
             print("No new article")
 
         # Save history data
         with open(INSORT_HISTORY_PATH, 'w') as f:
-            f.write(json.dumps(history_data))
+            f.write(json.dumps(current_data)) # saving current data as history data for future reference
 
 
 
 
 async def main():
     print('-----------start------------')
-    max_page_count_old_data = 1
     image_path = '../../static/images/current_news'
     # making image directory if not exists for current affairs
     if not os.path.exists(image_path):
         os.mkdir(image_path)
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    await getInshortsData(pool, max_page_count_old_data, image_path)
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    await getInshortsData(pool, image_path)
     print('------------end-------------')
 
 
