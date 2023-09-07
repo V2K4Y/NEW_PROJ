@@ -237,6 +237,10 @@ async def dumpTestInsightData(test_ids, test_ids_to_create_random_insight, repor
                     percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2) if que['marked_correct'] > 0 else 0
                     percent_skipped = round(100 - percent_correct - percent_wrong, 2)
                 for lang in answer_data[test_id][sec_id][qid]:
+                    # There is no need of long explanations in the book, instead of long explanations we are using short explanations, due to which we are updating the long explanations with short explanations and removing the index of short explanations.
+                    if len(answer_data[test_id][sec_id][qid][lang])==3:
+                        answer_data[test_id][sec_id][qid][lang][1] = answer_data[test_id][sec_id][qid][lang][2]["sh_exp"]
+                        del answer_data[test_id][sec_id][qid][lang][2]
                     answer_data[test_id][sec_id][qid][lang].append([percent_correct, percent_skipped])
                 qno += 1
 
