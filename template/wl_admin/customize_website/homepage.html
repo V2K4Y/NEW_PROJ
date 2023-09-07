@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
 <style>
     .help-block {
         font-style: italic;
@@ -340,7 +342,9 @@
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
-<script src="{{ static_url('js/wl_admin/tinymce_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/homepage.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.26.0/plugins/fontsize/trumbowyg.fontsize.min.js"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/trumbowyg.mathml.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 {% end %}

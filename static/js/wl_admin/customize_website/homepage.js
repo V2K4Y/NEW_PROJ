@@ -242,7 +242,6 @@ function sendSliderDetails() {
 }
 
 function getBlockElement(id, title, descr, img) {
-    tinymce.remove();
     let html = `
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Title</label>
@@ -254,7 +253,7 @@ function getBlockElement(id, title, descr, img) {
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Description</label>
         <div class="col-md-10 descr">
-            <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" style="min-height: 8rem;"  onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${descr}</textarea>
+            <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
         </div>
     </div>
     <div class="form-group row">
@@ -488,19 +487,9 @@ $(window).on('scroll',function() {
     }
 
     $('.description_data').each(function(_, val) {
-        if (isInViewPort(val) && !(val.id in tinymce.editors)) {
-            // initialize textarea with tinymce if it is in viewport and not already initialized
-            initializeTinyMCE(val.id);
+        if (isInViewPort(val)) {
+            // initialize textarea with trumbowyg if it is in viewport and not already initialized
+            init_trumbowyg([`#${val.id}`], {'viewHTML': true});
         }
     });
 });
-
-function removeInlineCssFromTextOnPasteEvent(el) {
-    // Remove inline css from text-editor when paste event occur on text-editor. 
-    // Text editor will be enabled when 'toggle to editor' will be clicked
-    let pasted_text = el.clipboardData.getData('text');
-    // clean pasted_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
-    let style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
-    document.execCommand('insertText', false, style_issue_cleaned);
-    el.preventDefault();
-}
