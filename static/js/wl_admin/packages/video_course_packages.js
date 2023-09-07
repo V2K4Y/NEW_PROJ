@@ -356,7 +356,7 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
                 form_node_step_1.find("input[name='course_name']").val("");
                 form_node_step_1.find("input[name='original_price']").val("");
                 form_node_step_1.find("input[name='current_price']").val("");
-                $(`#validity_duration`).prop("required", true).val("");
+                $(`#validity_duration`).prop("required", false).val("");
                 $('#validity_duration').parent().parent().hide();
                 $("#enable_validity").prop("checked", false);
                 resetUploadedImage("course_image_mobile");
