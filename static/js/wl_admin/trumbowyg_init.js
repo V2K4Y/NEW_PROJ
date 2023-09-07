@@ -167,6 +167,10 @@ function createOption(id, custom_option) {
             hasIcon: false
         };
     }
+
+    if (custom_option.viewHTML === true){
+        create_option['btns'].push(['viewHTML']);
+    }
     return create_option;
 }
 
