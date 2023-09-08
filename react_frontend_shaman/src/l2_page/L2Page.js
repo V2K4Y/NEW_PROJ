@@ -340,6 +340,37 @@ export default class L2Page extends Component {
                             'wv_data': e.data.if_data
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    } else if (e.data.if_action === 'ios_apple_login_clicked') {
+                        // Send message to iOS that apple login has been clicked
+                        let msg_wv = {
+                            'wv_action': e.data.if_action
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                        // Add a function to global scope which the iOS can call after apple login has been clicked.
+                        window.iOSAppleSigninPostHandler = (data = null) => {
+                            if (data !== null) {
+                                // Apple authentication succeeds, so send message to Angular to store user data and for server authentication.
+                                let iframe = document.querySelector(`iframe[ev_sign="${this.ref_login_iframe.current.getAttribute('ev_sign')}"]`);
+                                if (iframe !== null) {
+                                    // Send data to AngularJS
+                                    let msg_child = {
+                                        'if_action': 'ios_apple_login_success',
+                                        'if_data': data
+                                    }
+                                    iframe.contentWindow.postMessage(msg_child, '*');
+                                }
+                            } else {
+                                // Apple authentication failed.
+                                this.errorStateHandler("Authentication Failed");
+                            }
+                        };
+                    } else if (e.data.if_action === 'get_ios_app_build_version') {
+                        // Send event to Angular JS to check app version and update UI accordingly.
+                        let msg_child = {
+                            'if_action': 'set_ios_app_build_version',
+                            'if_data': window.eg_new_app_build_version_check
+                        }
+                        this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
                     }
                 }, false);
             }

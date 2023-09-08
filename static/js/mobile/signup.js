@@ -71,7 +71,18 @@
 						$(".Ts_loginPage").show();
 						// Manually trigger changed in form's state which will inturn trigger "enableSignupButton" for signup button to look enabled
 						$scope.$apply();
-					}
+					} else if (e.data.if_action === 'set_ios_app_build_version') {
+						// Event received from React to check app build version.
+                        $scope.$apply(() => {
+                            $scope.eg_new_app_build_version_check = e.data.if_data
+                        });
+						// Send msg to parent that login page laoded.
+						let msg_parent = {
+							'if_action': 'signup_page_loaded',
+							'if_data': getUrlArgument("next")
+						}
+						parent.postMessage(msg_parent, "*");
+                    }
 				});
 			}
 		}
@@ -485,6 +496,13 @@
 			parent.postMessage(msg_parent, "*");
 		}
 
+		$scope.iosAppleLogin = function() {
+            let msg_parent = {
+                'if_action': 'ios_apple_login_clicked'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+
 		$scope.signup = function () {
 			$scope.signup_ = 1;
 			if ($scope.enabled_sms_provider) {
@@ -710,11 +728,9 @@
 				}
 				if ($scope.cookie_for_iPhone !== null) {
 					let msg_parent = {
-						'if_action': 'signup_page_loaded',
-						'if_data': getUrlArgument("next")
+						'if_action': 'get_ios_app_build_version'
 					}
-					// Calling with timeout as there was slight jerking effect coming
-					setTimeout(() => { parent.postMessage(msg_parent, "*"); }, 700);
+					parent.postMessage(msg_parent, "*");
 				}
 			});
 		}

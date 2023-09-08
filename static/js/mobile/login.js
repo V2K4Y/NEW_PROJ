@@ -46,6 +46,22 @@
                 return keyValue ? keyValue[2].replace(/"/g, '') : null;
             }
             $scope.cookie_for_iPhone = getCookie("pextn");
+            if ($scope.cookie_for_iPhone !== null) {
+                // Event received from React to check app build version.
+                window.addEventListener('message', function (e) {
+                    if (e.data.if_action === 'set_ios_app_build_version') {
+                        $scope.$apply(() => {
+                            $scope.eg_new_app_build_version_check = e.data.if_data
+                        });
+                        // Send msg to parent that login page laoded.
+                        let msg_parent = {
+                            'if_action': 'login_page_loaded',
+                            'if_data': getUrlArgument("next")
+                        }
+                        parent.postMessage(msg_parent, "*");
+                    }
+                });
+            }
         }
 
         $scope.enableLoginButton = function () {
@@ -285,6 +301,13 @@
             parent.postMessage(msg_parent, "*");
         }
 
+        $scope.iosAppleLogin = function() {
+            let msg_parent = {
+                'if_action': 'ios_apple_login_clicked'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+
         $scope.createSignup = function () {
             var url = "/signup"
             next = getUrlArgument("next");
@@ -379,8 +402,7 @@
                 }
                 if ($scope.cookie_for_iPhone !== null) {
                     let msg_parent = {
-                        'if_action': 'login_page_loaded',
-                        'if_data': getUrlArgument("next")
+                        'if_action': 'get_ios_app_build_version'
                     }
                     parent.postMessage(msg_parent, "*");
                 }
