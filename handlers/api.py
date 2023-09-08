@@ -397,12 +397,11 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     '''
     current_affairs_tag_ids = [63, 113, 126, 443, 834, 870, 2048, 2364, 2374, 2659, 2710, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597, 7026]
     # CASE: Need questions data list for "Current Affairs" type Topic-tags
-    q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
+    q_group_by_test_date_created, q_order_by_test_date_created = "", ""
     if not show_count:
         if tag_id in current_affairs_tag_ids:
-            q_group_by_test_date_created = ", ETMT.date_created"
-            q_order_by_test_date_created = "ETMT.date_created DESC, " 
-            q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
+            q_group_by_test_date_created = ", EGQTMPL.last_updated"
+            q_order_by_test_date_created = "EGQTMPL.last_updated DESC, " 
     '''
         In case of current_affairs_tag_ids 
             - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
@@ -529,7 +528,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
             SELECT %s
             FROM (
                 SELECT DISTINCT ON (EGQTMP.que_signature)
-                EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_0, EGQTMP.pid 
+                EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_0, EGQTMP.pid, EGQTMP.last_updated
                 FROM eg_global_question_tag_mapping AS EGQTMP
                 INNER JOIN (
                     SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
@@ -547,8 +546,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
             ) AS EGQTMPL
             %s
             %s
-            %s
-            ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by)
+            ''' % (q_select_column, mod_optional_q, q_group_by, q_order_by)
 
         if show_count:
             if show_next_available_passage_group_que_count:
