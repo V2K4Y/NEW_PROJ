@@ -649,11 +649,20 @@
 						console.log('Fired!!');
 					});
 					if(data.status) {
-						$(".signupLoadingPay").hide();
-						$("#hiddenFieldForLogin").val(1);
-						$(".loginbtn").hide();
-						$(".signupbtn").hide();
-						$(".myaccountbtn").show();
+						if (data.result.data === 2) {
+							let vernacularStaticTextContentData = $('[ng-controller="paymentCtrl"]').scope().vernacularStaticTextContent;
+							let scope = angular.element($('#login')).scope();
+							scope.$apply(function() {
+								scope.loginMSG = vernacularStaticTextContentData['already_logged_in'];
+								scope.signupERROR = vernacularStaticTextContentData['already_logged_in'];
+							});
+						} else {
+							$(".signupLoadingPay").hide();
+							$("#hiddenFieldForLogin").val(1);
+							$(".loginbtn").hide();
+							$(".signupbtn").hide();
+							$(".myaccountbtn").show();
+						}
 					}
 				}
 			};

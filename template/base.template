@@ -703,7 +703,17 @@
                 google_id_token = response.credential;
             var data = `from=google&id=${google_user_id}&name=${google_name}&imgURL=${google_image_url}&email=${google_email}&idToken=${google_id_token}`;
             var url = "/api/v2/auth/loginsignup/fb/go/st1";
-            
+
+            let ctrl_element;
+            let vernacularStaticTextContentData;
+
+            if ($('[ng-controller="loginCtrl"]').length > 0) {
+                ctrl_element = $('form[name="sign_in_user"] h4')
+                vernacularStaticTextContentData = $('[ng-controller="loginCtrl"]').scope().vernacularStaticTextContent;
+            } else if ($('[ng-controller="signupCtrl"]').length > 0) {
+                ctrl_element = $('form[name="sign_up_user1"] h4')
+                vernacularStaticTextContentData = $('[ng-controller="signupCtrl"]').scope().vernacularStaticTextContent;
+            }
             var xhttp = new XMLHttpRequest();
             xhttp.onreadystatechange = function() {
                 if (this.readyState == 4) {
@@ -713,7 +723,19 @@
                         google.accounts.id.disableAutoSelect();
                         let google_mo_event_name = "google_onetap";
                         if(data.status) {
-                            auth_type = data.result.data.type;
+                            if (data.result.data === 2) {
+                                if (ctrl_element) {
+                                    let scope = angular.element(ctrl_element).scope();
+                                    scope.$apply(function() {
+                                        scope.logedin = 2;
+                                        scope.error_msg = vernacularStaticTextContentData['already_logged_in'];
+                                    });
+                                } else {
+                                    alert("You can't login since live class is being hosted from this account!")
+                                }
+                            } else {
+                                auth_type = data.result.data.type;
+                            }
                             notify_mo_engage_user_login_signup(auth_type, google_mo_event_name, true);
                         }
                         else {

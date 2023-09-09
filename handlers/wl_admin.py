@@ -11398,6 +11398,11 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $1 AND host_join_time IS NULL;
                         '''
                     await connection.execute(q, live_class_schedule_id)
+                    q = '''
+                        INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))   
             return self.write_api_response(1)
 
         elif action == "update_dropbox_file_upload_data":
@@ -11517,6 +11522,11 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1;"
                     if await connection.execute(q, live_class_schedule_id):
+                        q = '''
+                            DELETE FROM eg_%s_usermeta
+                            WHERE user_id = $1 AND meta_key = 'hosting_live_class' AND meta_value = $2;
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, str(live_class_schedule_id))
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
