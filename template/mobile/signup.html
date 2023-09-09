@@ -46,6 +46,7 @@
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2" ng-submit="signup()">
+										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group has-error" ng-show="default_fields['full_name']">
 											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" placeholder="{{!default_fields['full_name'][1]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
@@ -276,6 +277,7 @@
 		let data = `&name=${profile.getName()}&email=${profile.getEmail()}&idToken=${user_data.getAuthResponse().id_token}${type === 'google' ? `&imgURL=${profile.getImageUrl()}&id=${profile.getId()}&from=google` : `&auth_code=${profile.getAuthCode()}&bundle_id=${profile.getBundleId()}&from=apple`}`
 		let url = "/api/v2/auth/loginsignup/fb/go/st1";
 		let xhttp = new XMLHttpRequest();
+		let  vernacularStaticTextContentData = $('[ng-controller="signupCtrl"]').scope().vernacularStaticTextContent;
 		xhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				let auth_type = "signup";
@@ -290,7 +292,15 @@
 						});
 					}
 					if(data.status) {
-						auth_type = data.result.data.type;
+						if (data.result.data === 2) {
+							let scope = angular.element($('form[name="sign_up_user1"] h4')).scope();
+							scope.$apply(function() {
+								scope.logedin = 2;
+								scope.error_msg = vernacularStaticTextContentData['already_logged_in'];
+							});
+						} else {
+							auth_type = data.result.data.type;
+						}
 						notify_mo_engage_user_login_signup(auth_type, type === 'google' ? 'google' : 'apple', true);
 					}
 					else {

@@ -3664,7 +3664,16 @@ class LoginHandler(BaseHandler):
             res = await connection.fetchrow(q, username.lower())
             if not res:
                 return self.write_api_response(2, True, "User doesn't exist")
+            q = '''
+                SELECT meta_value
+                FROM eg_%s_usermeta
+                WHERE user_id = $1 AND meta_key = $2;
+                ''' % self.eg_hosttable_prefix
+            is_hosting_live_class = await connection.fetchval(q, res['id'], 'hosting_live_class')
         if hpassword == res['user_pass']:
+            # Preventing user to login on another place until it's hosting live class
+            if is_hosting_live_class:
+                return self.write_api_response(3, True, "User hosting live class")
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
             # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
@@ -4565,6 +4574,11 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                                 new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             response_ds['type'] = 'signup'
                         else:
+                            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2;" % self.eg_hosttable_prefix
+                            is_hosting_live_class = await connection.fetchval(q, user_data['id'], 'hosting_live_class')
+                            # prevent user to login in another device while hosting a Live Class
+                            if is_hosting_live_class:
+                                return self.write_api_response(2, True, "User Hosting Live Class!")
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
                             self.set_header("eg_ux_id", user_data['id'])

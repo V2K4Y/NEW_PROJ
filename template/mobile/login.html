@@ -180,6 +180,7 @@
 		let data = `&name=${profile.getName()}&email=${profile.getEmail()}&idToken=${user_data.getAuthResponse().id_token}${type === 'google' ? `&imgURL=${profile.getImageUrl()}&id=${profile.getId()}&from=google` : `&auth_code=${profile.getAuthCode()}&bundle_id=${profile.getBundleId()}&from=apple`}`
 		let url = "/api/v2/auth/loginsignup/fb/go/st1";
 		let xhttp = new XMLHttpRequest();
+		let vernacularStaticTextContentData = $('[ng-controller="loginCtrl"]').scope().vernacularStaticTextContent;
 		xhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
 				let auth_type = "login";
@@ -194,7 +195,15 @@
 						});
 					}
 					if(data.status) {
-						auth_type = data.result.data.type;
+						if (data.result.data === 2) {
+							let scope = angular.element($('form[name="sign_in_user"] h4')).scope();
+							scope.$apply(function() {
+								scope.logedin = 2;
+								scope.error_msg = vernacularStaticTextContentData['already_logged_in'];
+							});
+						} else {
+							auth_type = data.result.data.type;
+						}
 						notify_mo_engage_user_login_signup(auth_type, type === 'google' ? 'google' : 'apple', true);
 					}
 					else {

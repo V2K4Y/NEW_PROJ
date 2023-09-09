@@ -79,9 +79,10 @@ async def main():
             CASE 3: When the meeting was started properly and after completing the meeting host explicitly ended the meeting.
         '''
         q = '''
-            SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_s2s_oauth_access_token, SLC.ID AS scheduled_id, SLC.zoom_meeting_id
+            SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_s2s_oauth_access_token, SLC.ID AS scheduled_id, SLC.zoom_meeting_id, LCC.origin_wl_id
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
             WHERE (last_ping_from_host IS NOT NULL AND (last_ping_from_host < $1 OR host_explicitly_ended_meeting = TRUE)) OR
                   (last_ping_from_host IS NULL AND meeting_scheduled_date < $1);
             '''
@@ -137,7 +138,13 @@ async def main():
                     '''
                 await connection.execute(q, [_['id'] for _ in db_result_errored_inactive_accounts])
                 print('>> Freed errored account id:', len(db_result_errored_inactive_accounts))
-
+            # Deleting meta key and meta value after end of the meeting for live class
+            for meeting_inactive_account in db_result_scheduled_meeting_inactive_accounts:
+                q = '''
+                    DELETE FROM eg_%s_usermeta 
+                    WHERE meta_key = 'hosting_live_class' AND meta_value = $1;
+                    ''' % meeting_inactive_account['origin_wl_id']
+                await connection.execute(q, str(meeting_inactive_account['scheduled_id']))
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)

@@ -482,6 +482,10 @@
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
 						location.reload();
+					} else if(response.data.result.data == 3) {
+						$scope.loginMSG = $scope.vernacularStaticTextContent['already_logged_in'];
+						$(".login_signup_msg").css('border-color', 'lightsalmon');
+						$(".login_signup_msg").css('background-color', 'lightsalmon');
 					}
 					else {
 						$scope.loginMSG = "Wrong credentials!";

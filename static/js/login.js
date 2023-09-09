@@ -227,6 +227,11 @@
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
                             $scope.logedin = 2;
                         }
+                        else if (data.result.data === 3) {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['already_logged_in'];
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
                         else {
                             $scope.error_msg = $scope.vernacularStaticTextContent['text_danger'];
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
