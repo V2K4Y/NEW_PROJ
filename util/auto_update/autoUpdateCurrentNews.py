@@ -3,6 +3,8 @@ from dateutil import parser
 import asyncpg, asyncio, aiohttp
 from dotenv import load_dotenv
 from hashlib import sha256
+from datetime import datetime
+import pytz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -60,12 +62,12 @@ async def getInshortsData(pool, image_path):
                             if 'news_obj' in current_article:
                                 # get article date and time
                                 current_article_datetime = current_article['news_obj']['created_at']
-                                if current_category['name'] not in current_data:
-                                    current_data[current_category['name']] = current_article_datetime
                                 # break if the article already fetched
-                                if last_article_time and last_article_time <= current_article_datetime:
+                                if last_article_time and last_article_time >= current_article_datetime:
                                     page_number = -1
                                     break
+                                if current_category['name'] not in current_data:
+                                    current_data[current_category['name']] = current_article_datetime
                                 # Extract image url
                                 original_image_url = current_article['news_obj']['image_url'].replace('images.newsinshorts.com.edgesuite.net', 'assets.inshorts.com')
                                 image_ext = 'jpg'
@@ -80,7 +82,7 @@ async def getInshortsData(pool, image_path):
                                         'title': current_article_title,
                                         'content': current_article['news_obj']['content'],
                                         'image': image_file_absolute_url,
-                                        'date_created': parser.isoparse(current_article['news_obj']['position_expire_time']),
+                                        'date_created': datetime.fromtimestamp(current_article_datetime/1000, pytz.UTC),
                                         'category_id': current_category['id'],
                                         'source_name': SOURCE_NAME,
                                         'full_article_info': json.dumps({
@@ -143,7 +145,8 @@ async def getInshortsData(pool, image_path):
 
         # Save history data
         with open(INSORT_HISTORY_PATH, 'w') as f:
-            f.write(json.dumps(current_data)) # saving current data as history data for future reference
+            history_data.update(current_data)
+            f.write(json.dumps(history_data)) # saving history data for future reference
 
 
 
