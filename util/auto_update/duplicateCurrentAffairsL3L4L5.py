@@ -228,7 +228,7 @@ async def main():
                 # Extract source L3 data ds form returned l3_source data with l2
                 l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
                 # Checking if L3 is for banking current affairs or not.
-                banking_current_affairs = True if source_l3_id == 75107 else None  
+                banking_current_affairs = True if source_l3_id == 75211 else None
                 # Get target l2s to duplicate current affairs
                 target_l2_ids_with_marking = await getTargetL2sWithMarking(connection, banking_current_affairs, optional_L0)
                 l2_ids_target = list(target_l2_ids_with_marking.keys())
