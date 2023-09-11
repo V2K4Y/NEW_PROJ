@@ -17,7 +17,8 @@ export default class ELibraryListScreenBase extends Component {
             iframe_url_cart_page: null,
             api_call_data_loading: false,
             show_api_call_error_msg: null,
-            downloaded_ebooks_ids: []
+            downloaded_ebooks_ids: [],
+            loader_text: null
         };
         this.ref_cart_page = createRef();
         if (window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5) {
@@ -77,6 +78,14 @@ export default class ELibraryListScreenBase extends Component {
 
     updateLoaderState = (loader_state) => {
         this.setState({ api_call_data_loading: loader_state });
+        // Reset the loader text state to null.
+        if (!loader_state) {
+            this.updateLoaderText(null);
+        }
+    }
+
+    updateLoaderText = (loader_text) => {
+        this.setState({ loader_text: loader_text });
     }
 
     refreshELibraryListScreen = () => {
@@ -100,7 +109,7 @@ export default class ELibraryListScreenBase extends Component {
         return (
             <div className="row">
                 {this.state.api_call_data_loading
-                    ? <Loader />
+                    ? <Loader loader_text={this.state.loader_text} />
                     : null
                 }
                 {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebooks_ids !== null
@@ -114,6 +123,7 @@ export default class ELibraryListScreenBase extends Component {
                                         elibrary_course_api_response={this.props.elibrary_course_api_response}
                                         data={data}
                                         updateLoaderState={this.updateLoaderState}
+                                        updateLoaderText={this.updateLoaderText}
                                         errorStateHandler={this.errorStateHandler}
                                         openCartPage={this.openCartPage}
                                         downloaded_ebooks_ids={this.state.downloaded_ebooks_ids}
@@ -198,6 +208,36 @@ class ELibraryCard extends Component {
     async downloadEbook(course_id, course_name, item_id, item_name) {
         // Show the loader.
         this.props.updateLoaderState(true);
+        // Update download progress percent.
+        window.downloadEbookProgress = (progress_percent) => {
+            if (progress_percent >= 100) {
+                this.props.updateLoaderText(`Downloading Complete`);
+                setTimeout(() => {
+                    this.props.updateLoaderState(false);
+                }, 2400);
+            } else {
+                // Only update the download progress in UI if diference if greater than 2400 ms. This ensures that progress percent will be shown smoothly rather than updating it again and again, which makes the UI look bad due to continuous transition.
+                if (window.last_download_update_call && (new Date()).getTime() - window.last_download_update_call < 2400) {
+                    return;
+                }
+                this.props.updateLoaderText(`Downloading: ${progress_percent}%`);
+                window.last_download_update_call = (new Date()).getTime();
+            }
+        }
+
+        // To show the error.
+        window.downloadEbookError = (error_code) => {
+            /*
+            Meaning of different "error_code":
+                1.1: JS error when calling 'downloadedEbookData' function i.e. download success function call.
+                1.2: JS error when calling 'downloadEbookProgress' function i.e. download progress function call.
+                2: Error in downloading file or in moving dwonloaded file to the location.
+                3: Invalid PDF or may be due to network.
+            */
+            this.props.errorStateHandler(`File download. Error Code ${error_code}`)
+            this.props.updateLoaderState(false);
+        }
+
         // Get the e-book url and send message to Swift to download it.
         await this.getEbookData(item_id, () => {
             // Global function which Swift can call with the relevant data of the downloaded e-book.
@@ -252,7 +292,6 @@ class ELibraryCard extends Component {
                 }
                 prepareNewNSDefaultDSAndUpdateSwift(JSON.parse(atob(elib_ns_user_default)), JSON.parse(atob(core_data)), document_file_path);
                 this.setState({ ebook_download_completed: true });
-                this.props.updateLoaderState(false);
             };
 
             /*
@@ -267,7 +306,9 @@ class ELibraryCard extends Component {
                     'item_url': this.state.download_ebook_api_response.dropbox_temp_link,
                     'ns_user_default_key': 'elib_ds',
                     'file_name': `${course_id}-${item_id.replace(':','')}-${Math.floor(10000 + Math.random() * 90000)}.pdf`,
-                    'global_function_name': 'downloadedEbookData'
+                    'download_success_function': 'downloadedEbookData',
+                    'download_progress_function': 'downloadEbookProgress',
+                    'download_error_function': 'downloadEbookError'
                 })}`
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
