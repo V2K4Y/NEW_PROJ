@@ -106,7 +106,8 @@
         "$location",
         "$timeout",
         "$rootScope",
-        function($scope, $http, $location, $timeout, $rootScope) {
+        "$q",
+        function($scope, $http, $location, $timeout, $rootScope, $q) {
             $scope.full_screen_opened = false;
             $scope.ajaxLoading = true;
             $scope.reviewed = true;
@@ -603,109 +604,156 @@
 
                         }
 
-                        //data - scorecard
-                        let scorecard = response.data.result.data.scorecard;
-                        get_attempt_eff(scorecard);
-                        $timeout(() => {
-                            let dataArray =  getFormattedTimeAnalysis($scope.secdata);
-                            
-                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
-                            
-                            var barOptions_stacked = {
-                                tooltips: {
-                                    enabled: false
-                                },
-                                hover :{
-                                    animationDuration:0
-                                },
-                                barThickness: 2,
-                                scales: {
-                                    xAxes: [{
-                                        
-                                        ticks: {
-                                            display: true,
-                                            precision: 0,
-                                            beginAtZero:true,
-                                            fontFamily: "'Nunito', sans-serif",
-                                            fontSize:11
-                                        },
-                                        scaleLabel:{
-                                            display:true
-                                        },
-                                        gridLines: {
-                                        }, 
-                                        stacked: true
-                                    }],
-                                    yAxes: [{
-                                    
-                                        gridLines: {
-                                            display:false,
-                                            color: "#fff",
-                                            zeroLineColor: "#fff",
-                                            zeroLineWidth: 0
-                                        },
-                                        ticks: {
-                                            fontFamily: "'Nunito', sans-serif",
-                                            fontSize:11
-                                        },
-                                        stacked: true
-                                    }]
-                                },
-                                legend:{
-                                    display:false,
-                                },
-                                
-                                animation: {
-                                    onComplete: function () {
-                                        var chartInstance = this.chart;
-                                        var ctx = chartInstance.ctx;
-                                        ctx.textAlign = "left";
-                                        ctx.font = "12px Nunito";
-                                        ctx.fillStyle = "#7C7C7C";
-                                        
-                                        Chart.helpers.each(this.data.datasets.forEach(function (dataset, i) {
-                                            var meta = chartInstance.controller.getDatasetMeta(i);
-                                            Chart.helpers.each(meta.data.forEach(function (bar, index) {
-                                                data = $scope.convertHMS(parseFloat(dataset.data[index] * 60));
-                                                if(i==0){
-                                                    if (parseFloat(dataset.data[index]) > 0.3)
-                                                        ctx.fillText(data, 55, bar._model.y+4);
-                                                } else {
-                                                    if (parseFloat(dataset.data[index]) > 0.3) {
-                                                        ctx.fillText(data, bar._model.x-35, bar._model.y+4);
-                                                    }
-                                                }
-                                            }),this)
-                                        }),this);
-                                    }
-                                },
-                                pointLabelFontFamily : "Quadon Extra Bold",
-                                scaleFontFamily : "Quadon Extra Bold",
+                        function getTimeAnalytics(dataItem) {
+                            let req = {
+                                method: "GET",
+                                url: `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${dataItem[7]}`,
+                                headers: {
+                                    "Content-Type": "application/json"
+                                }
                             };
                             
-                            var ctx = document.getElementById("marksChart");
-                            var myChart = new Chart(ctx, {
-                                type: 'horizontalBar',
-                                data: {
-                                    labels: dataArray[0],
-                                    
-                                    datasets: [{
-                                        data: dataArray[2].map(x => (x/60).toFixed(2)),
-                                        label: 'Time wasted',
-                                        backgroundColor: "#f19292",
-                                        barPercentage: 1
-                                    },{
-                                        data: dataArray[1].map(x => (x/60).toFixed(2)),
-                                        label: 'Time Utilised',
-                                        backgroundColor: "#baf1a1",
-                                        barPercentage: 1
-                                    }]
+                            return $http(req).then(
+                                function(response) {
+                                    let goodtime = 0;
+                                    let badtime = 0;
+                                    if (response.data.status) {
+                                        let data = response.data.result.data;
+                                        data.sec_questions.forEach((d) => {
+                                            if ((d[1] === 0) || (d[1] === 1)) {
+                                                // d[11] gives time spent; d[1] = 0/1 for wrong/correct.
+                                                // Have to iterate over all those sections for values individually.
+                                                goodtime = goodtime + d[11];
+                                            }
+                                            if (d[1] == null) {
+                                                badtime = badtime + d[11];
+                                            }
+                                        })
+                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
+                                    }
                                 },
-                            
-                                options: barOptions_stacked,
-                            });
-                        }, 500);
+                                function(error) {
+                                    console.log("Something went wrong! Please try again later!");
+                                }
+                            );
+                        };
 
+                        //data - scorecard
+                        let promise_array = [];
+                        let scorecard = response.data.result.data.scorecard;
+                        scorecard.forEach((item) => {
+                            promise_array.push(getTimeAnalytics(item));
+                        });
+                        $q.all(promise_array).then(function(_) {
+                            $timeout(() => {
+                                let dataArray =  getFormattedTimeAnalysis($scope.secdata);
+                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
+    
+                                // To clip the length of label so that time calculation fits on horizontal bar
+                                let data_clip = [];
+                                angular.forEach(dataArray[0], function(data) {
+                                    if (data.length > 12) {
+                                        data = data.slice(0,12) + '...';
+                                    }
+                                    data_clip.push(data);
+                                });
+                                // Finding length of longest section name so that the text on bar will shift according to it
+                                let max_length_section_name = data_clip.sort((a,b) => b.length - a.length)[0].length;
+                                var barOptions_stacked = {
+                                    tooltips: {
+                                        enabled: false
+                                    },
+                                    hover :{
+                                        animationDuration:0
+                                    },
+                                    barThickness: 2,
+                                    scales: {
+                                        xAxes: [{
+                                            
+                                            ticks: {
+                                                display: true,
+                                                precision: 0,
+                                                beginAtZero:true,
+                                                fontFamily: "'Nunito', sans-serif",
+                                                fontSize:11
+                                            },
+                                            scaleLabel:{
+                                                display:true
+                                            },
+                                            gridLines: {
+                                            }, 
+                                            stacked: true
+                                        }],
+                                        yAxes: [{
+                                        
+                                            gridLines: {
+                                                display:false,
+                                                color: "#fff",
+                                                zeroLineColor: "#fff",
+                                                zeroLineWidth: 0
+                                            },
+                                            ticks: {
+                                                fontFamily: "'Nunito', sans-serif",
+                                                fontSize:11
+                                            },
+                                            stacked: true
+                                        }]
+                                    },
+                                    legend:{
+                                        display:false,
+                                    },
+                                    
+                                    animation: {
+                                        onComplete: function () {
+                                            let chartInstance = this.chart;
+                                            let ctx = chartInstance.ctx;
+                                            ctx.textAlign = "left";
+                                            ctx.font = "12px Nunito";
+                                            ctx.fillStyle = "#7C7C7C";
+                                            
+                                            Chart.helpers.each(this.data.datasets.forEach(function (dataset, i) {
+                                                let meta = chartInstance.controller.getDatasetMeta(i);
+                                                Chart.helpers.each(meta.data.forEach(function (bar, index) {
+                                                    data = $scope.convertHMS(parseFloat(dataset.data[index] * 60));
+                                                    if(i==0){
+                                                        if (parseFloat(dataset.data[index]) > 0.3)
+                                                            ctx.fillText(data, (35 + ((max_length_section_name - 1) * 5)), bar._model.y+4);
+                                                    } else {
+                                                        if (parseFloat(dataset.data[index]) > 0.3) {
+                                                            ctx.fillText(data, bar._model.x-35, bar._model.y+4);
+                                                        }
+                                                    }
+                                                }),this)
+                                            }),this);
+                                        }
+                                    },
+                                    pointLabelFontFamily : "Quadon Extra Bold",
+                                    scaleFontFamily : "Quadon Extra Bold",
+                                };
+                                
+                                let ctx = document.getElementById("marksChart");
+                                let myChart = new Chart(ctx, {
+                                    type: 'horizontalBar',
+                                    data: {
+                                        labels: data_clip,
+                                        
+                                        datasets: [{
+                                            data: dataArray[2].map(x => (x/60).toFixed(2)),
+                                            label: 'Time wasted',
+                                            backgroundColor: "#f19292",
+                                            barPercentage: 1
+                                        },{
+                                            data: dataArray[1].map(x => (x/60).toFixed(2)),
+                                            label: 'Time Utilised',
+                                            backgroundColor: "#baf1a1",
+                                            barPercentage: 1
+                                        }]
+                                    },
+                                
+                                    options: barOptions_stacked
+                                });
+                            }, 500);
+                        });
 
                         // CHARTS
                         (Chart.defaults.global.defaultFontFamily = "Nunito"),
@@ -898,58 +946,6 @@
                         $scope.bestWorstSection = getMinMaxScore(scorecard);
                         $scope.fastestSection = getMinTime(scorecard);
                         $scope.slowestSection = getMaxTime(scorecard);
-
-                        function get_attempt_eff (scorecard) {
-                            scorecard.forEach( (item) => {
-                                get_time_analytics(item);
-                            })
-                        }
-            
-                        // NEW FUNCTION - 20-3-20 - time analysis
-                        function get_time_analytics (dataItem) {
-                            // $scope.ajaxLoading = true;
-                            
-                            var req = {
-                                method: "GET",
-                                url: "/api/v1/mytests/submitdata?rid=" +
-                                    location.pathname.split("/")[3] +
-                                    "&sid=" +
-                                    dataItem[7],
-            
-                                headers: {
-                                    "Content-Type": "application/json"
-                                }
-                            };
-            
-                            $http(req).then(
-                                function(response) {
-                                    let goodtime = 0;
-                                    let badtime = 0;
-                                    if (response.data.status) {
-                                        var data = response.data.result.data;
-                                        data.sec_questions.forEach((d) => {
-                                            if ((d[1] === 0) || (d[1] === 1)) {
-                                                //d[11] gives time spent; d[1] = 0/1 for wrong/correct.
-                                                //have to iterate over all those sections for values individually.
-                                                goodtime = goodtime + d[11];
-                                            }
-            
-                                            if (d[1] == null) {
-                                                badtime = badtime + d[11];
-                                            }
-                                        })
-                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
-                                    }
-                                },
-                                function(error) {
-                                    console.log("Something went wrong! Please try again later!");
-                                }
-                            );
-                            return $scope.secdata;
-                        };
-            
-                        
-
                     },
                     function(error) {
                         console.log("Something went wrong! Please try again later!");
@@ -957,7 +953,6 @@
                 );
             };
 
-            
             $scope.get_comparison_data = function(sec_name, index) {
                 $scope.comparison_data = {
                     you: $scope.your_data[sec_name],
