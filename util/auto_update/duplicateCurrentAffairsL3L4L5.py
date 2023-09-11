@@ -39,13 +39,15 @@ async def callApi(url, data, level=""):
             return None
 
 
-async def getTargetL2sWithMarking(connection):
+async def getTargetL2sWithMarking(connection, banking_current_affairs, optional_L0):
+    optional_q = "" if banking_current_affairs else "NOT"
     q = '''
-        SELECT ID, current_affairs_marking
-        FROM eg_exams
-        WHERE level = 2 AND duplicate_current_affairs;
-        '''
-    db_result_l2_ids_with_marking = await connection.fetch(q)
+        SELECT L2.ID, L2.current_affairs_marking
+        FROM eg_exams AS L2
+        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id AND %s L1.parent_id = $1
+        WHERE L2.level = 2 AND L2.duplicate_current_affairs;
+        ''' % optional_q
+    db_result_l2_ids_with_marking = await connection.fetch(q, optional_L0)
     target_l2_ids_with_marking = {_['id']: escape.json_decode(_['current_affairs_marking']) for _ in db_result_l2_ids_with_marking}
     return target_l2_ids_with_marking
 
@@ -207,7 +209,9 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    source_l3_id = 49990
+    source_l3_ids = [49990, 75211]
+    # L0(Banking) on which optional L3 is to be duplicated.
+    optional_L0 = 521
     async with pool.acquire() as connection:
         q = 'SELECT ID FROM eg_cron_services WHERE script_name = $1;'
         CRON_ID = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
@@ -216,21 +220,24 @@ async def main():
             return
 
         # L3 source assoc data
-        l2_source_assoc_data = await getL2DataDs(connection, None, source_l3_id=source_l3_id)
-        if not l2_source_assoc_data:
-            print(">>  Source data not found")
-        else:
-            # Extract source L3 data ds form returned l3_source data with l2
-            l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
-            # Get target l2s to duplicate current affairs
-            target_l2_ids_with_marking = await getTargetL2sWithMarking(connection)
-            l2_ids_target = list(target_l2_ids_with_marking.keys())
-            if not target_l2_ids_with_marking:
-                print(">>  target exams(l2s) not found")
+        for source_l3_id in source_l3_ids:
+            l2_source_assoc_data = await getL2DataDs(connection, None, source_l3_id=source_l3_id)
+            if not l2_source_assoc_data:
+                print(">>  Source data not found")
             else:
-                # Get l2s target associated(l3, l4 and l5) data ds
-                l2s_target_assoc_data_ds = await getL2DataDs(connection, l2_ids_target)
-                await duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking)
+                # Extract source L3 data ds form returned l3_source data with l2
+                l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
+                # Checking if L3 is for banking current affairs or not.
+                banking_current_affairs = True if source_l3_id == 75107 else None  
+                # Get target l2s to duplicate current affairs
+                target_l2_ids_with_marking = await getTargetL2sWithMarking(connection, banking_current_affairs, optional_L0)
+                l2_ids_target = list(target_l2_ids_with_marking.keys())
+                if not target_l2_ids_with_marking:
+                    print(">>  target exams(l2s) not found")
+                else:
+                    # Get l2s target associated(l3, l4 and l5) data ds
+                    l2s_target_assoc_data_ds = await getL2DataDs(connection, l2_ids_target)
+                    await duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking)
 
         # Update eg_cron_services_log Table
         async with connection.transaction():
