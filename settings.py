@@ -183,7 +183,7 @@ async def get_config():
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
-        'show_test_report_client_id_with_delay_time': {28: "15 DAY", 558: "1 DAY"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
+        'show_test_report_client_id_with_delay_time': {28: "15 DAY", 558: "1 DAY", 2575: "1 DAY"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
