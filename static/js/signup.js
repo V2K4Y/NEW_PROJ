@@ -318,6 +318,9 @@
 			if ('district' in $scope.default_fields) {
 				custom_fields_data['district'] = $scope.district;
 			}
+			if ($scope.show_refer_and_earn) {
+				custom_fields_data['referrer_code'] = $("input[name=referrer_code]").val();
+			}
 			if ($scope.signup_form_fields.length) {
 				$scope.signup_form_fields.forEach(function(signup_field) {
 					let value = $scope.signup_ng_model_mapping[signup_field[0]];
