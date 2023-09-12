@@ -6580,6 +6580,16 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             WHERE meta_key = $2 AND client_id = $3;
                             '''
                         await connection.execute(q, otp_verification_status, 'ft_allow_sms_provider', self.eg_hosttable_prefix)
+                    # Here adding auto_load value "true" to some given inserted meta values, so that these keys can render easily.
+                    # In future more keys can be added to this list.
+                    renderable_keys_to_update = [_[1] for _ in data if _[1] in ['seo_gtm_code', 'seo_facebook_pixel_id']]
+                    if renderable_keys_to_update:
+                        q = '''
+                            UPDATE eg_whitelabel_client_meta
+                            SET auto_load = TRUE
+                            WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, renderable_keys_to_update)
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
             self.clear_cookie(name="client_features_status", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")
