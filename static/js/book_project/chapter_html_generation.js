@@ -149,6 +149,10 @@ function prepareHTMLForPdf() {
             all_math_tags[math_index].parentNode.removeChild(all_math_tags[math_index]);
         }
     }
+    // Remove Br tag present in a html
+    removeBrTags();
+    // Remove empty tag in a html content
+    removeEmptyTags()
     // Remove tag which inside list
     removeTagsByNames();
     // Replace list[0] to list[1] pattern 
@@ -221,6 +225,55 @@ function fixImgSrc(){
     }
 }
 
+function removeBrTags() {
+    function removeBrTagsStartAndEndOfInnerHtml(html_content) {
+        // Remove br tag at the beginning and at the end of the inner html
+        let inner_html = html_content.innerHTML;
+        let cleaned_html = inner_html.replace(/\n[ ]*/g, '').replace(/^(<br>)+|(<br>)+$/g, '');
+        html_content.innerHTML = cleaned_html;
+        let child_elements = html_content.children;
+        for (let i = 0; i < child_elements.length; i++) {
+            removeBrTagsStartAndEndOfInnerHtml(child_elements[i]);
+        }
+    }
+
+    question = document.getElementsByClassName("eg_question");
+    for(let i = 0; i<question.length; i++){
+        removeBrTagsStartAndEndOfInnerHtml(question[i]);
+    }
+    option = document.getElementsByClassName("eg_option");
+    for(let i = 0; i<option.length; i++){
+        removeBrTagsStartAndEndOfInnerHtml(option[i]);
+    }
+    solution = document.getElementsByClassName("eg_solution_string");
+    for(let i = 0; i<solution.length; i++){
+        removeBrTagsStartAndEndOfInnerHtml(solution[i]);
+    }
+}
+
+function removeEmptyTags() {
+    // Remove all empty tag which i have provide in a list 
+    function removeTagBasisOfId(contentt_id) {
+        var content_div = document.getElementById(contentt_id);
+        if (!content_div) {
+            return
+        }
+        var tag_list = ['div', 'p', 'table', 'math'];
+        tag_list.forEach(function(tag_name) {
+            var tags = content_div.getElementsByTagName(tag_name);
+            for (var i = tags.length - 1; i >= 0; i--) {
+                if (tags[i].textContent.trim() === '' && tags[i].children.length === 0) {
+                    tags[i].parentNode.removeChild(tags[i]);
+                }
+            }
+        });
+    }
+    tag_list = ["eg_book_practic_contents", "eg_solution_content"];
+    for(let i = 0; i<tag_list.length; i++){
+        removeTagBasisOfId(tag_list[i]);
+    }
+}
+
 function appendQuestionNum(main_class, sub_class) {
     var eg_solution_strings = document.querySelectorAll(main_class);
     var skip_tag = ["IMG", "UL", "OL", "TABLE"];
@@ -232,10 +285,16 @@ function appendQuestionNum(main_class, sub_class) {
         var eg_sol_number = eg_solution_strings[i].querySelector(sub_class);
         if (eg_solution_strings[i].children[1] && eg_sol_number) {
             if (skip_tag.includes(eg_solution_strings[i].children[1].tagName)){
+                if (eg_solution_strings[i].children[1].tagName === "IMG") {
+                    let second_img_child = eg_solution_strings[i].children[1];
+                    let parent_container = second_img_child.parentElement;
+                    let created_br_tag = document.createElement("br");
+                    parent_container.insertBefore(created_br_tag, second_img_child);
+                }
                 continue
             }
             eg_sol_number.innerHTML = eg_sol_number.innerHTML.trim();
-            var bold_element = eg_sol_number.querySelector('b');
+            var bold_element = eg_sol_number.querySelector('.eg_sol_number b');
             if (bold_element) {
                 bold_element.innerHTML = bold_element.innerHTML.replace(/\s/g, '');
             }
