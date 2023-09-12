@@ -65,8 +65,8 @@
     <div>
         <span style="font-weight: bold; margin-right: 5px;">Choose Column:</span>
         <select id="select_column_count" onchange="init()">
-            <option value="2">Two Column</option>
             <option value="3">Three Column</option>
+            <option value="2">Two Column</option>
         </select>
     </div>
     <h2 id="tag_name"></h2>
@@ -129,30 +129,29 @@
                 'img_max_width': 2.78,
                 'two_table_width': 119.71999999999998,
                 'table_max_width': 295.67999999999995,
-                'question_max_width': 3.4,
+                'question_max_width': 3.3,
                 'option_table_width': 295.67999999999995,
-                'solution_max_width': 3.4
+                'solution_max_width': 3.3499999999999996
             },
             '3': {
-                'book_font_size': 9,
-                'width': 8.9,
-                'height': 11.65,
-                'img_max_width': 1.7799999999999996,
-                'two_table_width': 71.71999999999998,
-                'table_max_width': 199.6799999999,
-                'question_max_width': 2.3,
-                'option_table_width': 199.6799999999,
-                'solution_max_width': 2.3499999999999996
+                'book_font_size': 8.5,
+                'width': 8.4,
+                'height': 11.4,
+                'img_max_width': 1.6133333333333333,
+                'two_table_width': 63.72,
+                'table_max_width': 183.68,
+                'question_max_width': 2.1333333333333333,
+                'option_table_width': 183.68,
+                'solution_max_width': 2.183333333333333
             }
         };
         let column_wise_dimensions = column_dimensions[column_count];
         if (tag_id !== null) {
             getArticleData();
-            fixHTMLContentPresentation(column_wise_dimensions.book_font_size, column_wise_dimensions.width, column_wise_dimensions.height, column_count, column_wise_dimensions.img_max_width, parseFloat(column_wise_dimensions.two_table_width), column_wise_dimensions.table_max_width);
         }
         else {
-            renderTestData(column_wise_dimensions.question_max_width, column_wise_dimensions.option_table_width, column_wise_dimensions.solution_max_width);
-            fixHTMLContentPresentation(column_wise_dimensions.book_font_size, column_wise_dimensions.width, column_wise_dimensions.height, column_count, column_wise_dimensions.img_max_width, parseFloat(column_wise_dimensions.two_table_width), column_wise_dimensions.table_max_width);
+            $('body').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
+            renderTestData(column_dimensions[column_count], column_count);
             if (Object.keys(MathJax).length > 0) {
                 MathJax.typesetPromise();
             }
@@ -245,36 +244,36 @@
         });
     }
 
-    function renderTestData(question_max_width, option_table_width, solution_max_width) {
+    function renderTestData(column_wise_dimensions, column_count) {
         quetion_string_data = JSON.parse(sessionStorage.getItem('q_data'));
         let html = '';
         let sol_html = ''
-        let option_number = {0:"a", 1:"b", 2:"c", 3:"d", 4:"e", 5:"f", 6:""};
-        for (let qno=0; qno<quetion_string_data.sec_questions.length; qno++){
+        let option_number = { 0: "a", 1: "b", 2: "c", 3: "d", 4: "e", 5: "f", 6: "g" };
+        for (let qno = 0; qno < quetion_string_data.sec_questions.length; qno++) {
             let option_html = '';
             let quetion_passage_html = '';
             let quetion_passage_html_more_than_2 = '';
             question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
-            if (quetion_string_data.sec_questions[qno][14] != null){
+            if (quetion_string_data.sec_questions[qno][14] != null) {
                 if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
                     if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
                         quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
                     }
                     else {
                         total_qno = quetion_string_data.sec_questions[qno][0] + quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]];
-                        quetion_passage_html_more_than_2 = `<div class="quation_passage"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[qno][0]}-${total_qno-1}): </b></span>${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                        quetion_passage_html_more_than_2 = `<div class="quation_passage" style="width: ${column_wise_dimensions.question_max_width}in"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[qno][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
                     }
                     delete quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])];
                 }
             }
-            for (let opt = 0; opt<quetion_string_data.sec_questions[qno][3].length; opt++){
-                option_html  += `<tr class="opt_table_row">
+            for (let opt = 0; opt < quetion_string_data.sec_questions[qno][3].length; opt++) {
+                option_html += `<tr class="opt_table_row">
                     <td class="option_number"><p>(${option_number[opt]})</p></td>
                     <td class="option_string" style="width: 3in;"><span class="option_string_width">${quetion_string_data.sec_questions[qno][3][opt]}</span></td>
                 </tr>`;
             }
             html += `${quetion_passage_html_more_than_2}
-                <table cellpadding="0" cellspacing="0" style="width:${question_max_width}in;">
+                <table cellpadding="0" cellspacing="0" style="width:${column_wise_dimensions.question_max_width}in;">
                     <tr>
                         <td class="eg_question_number">
                             <p>${quetion_string_data.sec_questions[qno][0]}.</p>
@@ -285,7 +284,7 @@
                                 ${quetion_string_data.sec_questions[qno][2]}
                             </div>
                             <div class="eg_option">
-                                <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${option_table_width}px;">
+                                <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${column_wise_dimensions.option_table_width}px;">
                                     ${option_html}
                                 </table>
                             </div>
@@ -293,58 +292,130 @@
                     </tr>
                 </table>`;
         }
-        html = `<div id="chapter_html_content">
-                <div id="eg_book_practic_contents">
+        html = `<div id="eg_book_practic_contents">
                     <eg_chapter_data>
                         ${html}
                     </eg_chapter_data>
-                </div>
-            </div>`;
-        for (let sol=0; sol<quetion_string_data.sec_questions.length; sol++) {
+                </div>`;
+        for (let sol = 0; sol < quetion_string_data.sec_questions.length; sol++) {
             let sol_passage_html = '';
             let sol_string_html = '';
             let sol_heading_html = '';
             let sol_passage_html_more_than_2 = '';
             let answare_key = [];
             let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
-            for(let ans=0; ans<=quetion_string_data.sec_questions[sol][4].length-1; ans++){
-                answare_key.push(option_number[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
+            let option_number_arr = { 0: "A", 1: "B", 2: "C", 3: "D", 4: "E", 5: "F", 6: "G" };
+            for (let ans = 0; ans <= quetion_string_data.sec_questions[sol][4].length - 1; ans++) {
+                answare_key.push(option_number_arr[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
             }
             let answare = answare_key.join(', ');
 
-            if (quetion_string_data.sec_questions[sol][15] != null){
+            if (quetion_string_data.sec_questions[sol][15] != null) {
                 if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
                     if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
-                        sol_passage_html = `<div class="quation_passage"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]} </b></span>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        sol_passage_html = `<div class="quation_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
                     }
                     else {
                         total_qno = quetion_string_data.sec_questions[sol][0] + quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]];
-                        sol_passage_html_more_than_2 = `<div class="quation_passage"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno-1}): </b></span>${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        sol_passage_html_more_than_2 = `<div class="quation_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
                     }
                     delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
                 }
             }
-            if (quetion_string_data.sec_questions[sol][6] !=""){
-                sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
-                sol_string_html = `<div class="eg_solution_string" style="width:${solution_max_width}in; margin-bottom: 2.1mm !important;">
+            if (quetion_string_data.sec_questions[sol][6] != "") {
+                sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
+                sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
                         <span class="eg_sol_number">
                             <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
                         </span>
                         ${quetion_string_data.sec_questions[sol][6]}
                     </div>`;
             }
-            if (sol !== 0){
+            if (sol !== 0) {
                 sol_heading_html = ''
             }
             sol_html += `${sol_heading_html} ${sol_passage_html_more_than_2} ${sol_passage_html} ${sol_string_html}`
         }
-        
+
         html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`
-        if (html != ''){
-            $('#article_container').html(`<div class="chapter_class">${html}</div>`);
-        }
-        else{
-            $('#article_container').html('<h1 style="color: red; text-align:center;">Question is not available!</h1>');
+        if (html != '') {
+            final_html = `<!DOCTYPE html>
+                <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Document</title>
+                    </head>
+                    <body>
+                        <div id="math_ml_server_id"><div class="chapter_class"><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
+                        <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
+                        <script>
+                            window.onload = function() {
+                                fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width});
+                            };
+                        </scr` + `ipt>
+                    </body>
+                </html>`;
+            
+            let url = 'http://192.168.9.24:8000/get_math_jaxed_prince_pdf';
+            let request_data = {
+                html_string : final_html,
+                content_id : "math_ml_server_id",
+            };
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: request_data,
+                headers: {
+                    'Origin': ''
+                },
+                statusCode: {
+                    500: function() {
+                        $('body').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                    },
+                },
+            })
+            .done(function(response) {
+                $('body').html(`<iframe src="${response}" frameBorder="0" style="width: 100vw; height: 100vh;"></iframe>`).css("padding", "0");
+            })
+            .fail(function (jqXHR, textStatus, errorThrown) {
+                if (jqXHR.status === 500) {
+                    $('body').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                } else {
+                    html_string = `<style>
+                            ol {
+                                display:grid; 
+                                justify-content: center; 
+                                align-items: center;
+                                font-size:20px;
+                            }
+                            p {
+                                font-size:20px;
+                                margin-top:20px
+                            }
+                            img {
+                                margin-top: 10px;
+                            }
+                        </style>
+                        <h3 style="color: red; text-align:center;margin-top:50px">Please follow below mentioned steps!</h3>
+                        <ol>
+                            <li>
+                                <p>Click the Secured icon.</p>
+                                <img src="static/images/secure_icon.png">
+                            </li>
+                            <li>
+                                <p>Click On "Site settings" open in Popup.</p>
+                                <img src="static/images/site_setting.png">
+                            </li>
+                            <li>
+                                <p>Change "Insecure content" into Allow.</p>
+                                <img src="static/images/insecure_content.png">
+                            </li>
+                        </ol>`
+                    $('body').html(html_string).removeAttr('style');
+                }
+            });
         }
     }
 
