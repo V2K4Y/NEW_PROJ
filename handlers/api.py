@@ -4883,7 +4883,7 @@ class PackageDetailsAjax(BaseHandler):
         if version == '1':
             ts_pack_id = int(ts_pack_id)
 
-        elif version == '2':
+        elif version == '2' or version == '3':
             ts_pack_id = self.get_argument('ts_pack_id', None) 
             book_id = self.get_argument('book_id', None)
             pi_pack_id = self.get_argument('pi_pack_id', None)
@@ -4942,7 +4942,7 @@ class PackageDetailsAjax(BaseHandler):
                 db_result_package_ts = await connection.fetchrow(q, ts_pack_id, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % ts_pack_id)
 
-            if version == '2':
+            if version == '2' or version == '3':
                 if pi_pack_id:
                     # Get PI package details.
                     q = '''
@@ -4982,6 +4982,7 @@ class PackageDetailsAjax(BaseHandler):
                     if db_result_video_course_details is None:
                         return self.write_api_response("", False, "Invalid video course id")
                     video_course_purchased = False
+                    video_course_validity = db_result_video_course_details["validity"]
                     if self.current_user:
                         # Check if video course purchased by user
                         additional_q = ""
@@ -4995,6 +4996,15 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE video_course_id = $1 AND user_id = $2 %s;
                             ''' % (self.eg_hosttable_prefix, additional_q)
                         video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
+                        if version == '3' and video_course_purchased and video_course_validity is not None:
+                            q = '''
+                                SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                                FROM eg_%s_payment_transactions AS PT
+                                WHERE video_course_id = $2 AND user_id = $3;
+                                ''' % self.eg_hosttable_prefix
+                            video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_id, self.current_user)
+                            video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased and version == '3'.
+
                 if ebco_id:
                     # Get ebook course details
                     q = '''
@@ -5140,7 +5150,7 @@ class PackageDetailsAjax(BaseHandler):
         if version == '1':
             response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
 
-        elif version == '2':
+        elif version == '2' or version == '3':
             response_ds = dict()
             final_package_name_parts = list()   # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the cart to help people understand what was being purchased.
             if ts_pack_id:
@@ -5176,7 +5186,7 @@ class PackageDetailsAjax(BaseHandler):
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
                     video_course_purchased,
-                    db_result_video_course_details["validity"]
+                    video_course_validity
                 ]
 
                 if db_result_video_course_details["folder_ids"][0] is not None:
