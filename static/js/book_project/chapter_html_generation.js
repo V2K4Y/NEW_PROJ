@@ -318,6 +318,13 @@ function convertInchInToPixel(value_in_inch, dpi=96){
     return (value_in_inch * dpi)
 }
 
+function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel) {
+    var new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
+    var new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
+    img_node.style.width = new_image_width + "px";
+    img_node.style.height = new_image_height + "px";
+}
+
 function imageSizeReducer(pdf_width, pdf_height) {
     // Reduce the image size to to change of PDF size that's why image get Blured in PDf But not in Web
     var page_width = convertInchInToPixel(pdf_width);
@@ -328,9 +335,10 @@ function imageSizeReducer(pdf_width, pdf_height) {
         all_images[i].removeAttribute("style");
         var image_width = all_images[i].offsetWidth;
         var image_height = all_images[i].offsetHeight;
-        var new_image_width = (image_width * page_width) / 816;
-        var new_image_height = (image_height * page_height) / 1056;
-        all_images[i].style.width = new_image_width + "px";
-        all_images[i].style.height = new_image_height + "px";
+        if (image_width === 0 || image_height === 0) {
+            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height})`);
+        } else {
+            fixImageHeightWidth(all_images[i], page_width, page_height);
+        }
     }
 }
