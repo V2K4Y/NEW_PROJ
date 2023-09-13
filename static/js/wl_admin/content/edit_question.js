@@ -143,7 +143,7 @@ function load_body() {
                                     <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}" target="_blank">Open Question</a>
                                 </td>
                                 <td>
-                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled checked" : ""} data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
+                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} checked data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
                                 </td>
                             </tr>`;
                     });
