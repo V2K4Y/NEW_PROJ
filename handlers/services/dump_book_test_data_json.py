@@ -3,7 +3,7 @@ from tornado.web import escape
 from random import uniform, randint
 
 
-async def dumpTestJsonData(connection, test_id_section_map):
+async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details):
     # Function is used to create the dump of test json data
     test_json_data = dict()
     test_ids = test_id_section_map.keys()
@@ -27,53 +27,54 @@ async def dumpTestJsonData(connection, test_id_section_map):
     for row in db_result_l5_l2_data:
         l5_l2_name_map[row['l5_id']] = ((row['test_name'], row['exam_name']))
 
-    q = '''
-        SELECT L5.ID
-        FROM eg_tests as L5
-        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
-        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
-        WHERE L3T.tag_name_1 != 'Previous Year Paper' AND L5.ID = ANY($1::INT[]);
-        '''
-    db_res_non_pyp_ids = await connection.fetch(q, test_ids)
-    non_pyp_test_ids = [_['id'] for _ in db_res_non_pyp_ids]
-    pyp_test_ids = list(set(test_ids).difference(non_pyp_test_ids))
-    # PYP data of 1937 id is removed because it is an internal use only so no need of this id's data.
-    skip_L2_ids = [1937]
     prev_year_l5_sec_q_id_and_l2_name_map = dict()
-    q = '''
-        SELECT L2.exam_name AS l2_name, L5.test_name AS l5_name, EQTM.l5_id AS l5_id, EQTM.sec_id, EQTM.q_id
-        FROM eg_tests AS L5
-        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-        INNER JOIN eg_global_question_tag_mapping AS QTM ON QTM.l5_id = L5.ID
-        INNER JOIN eg_global_question_tag_mapping AS EQTM ON EQTM.que_signature = QTM.que_signature
-        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
-        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
-        INNER JOIN eg_exams as L2 ON L2.ID = L3.exam_id
-        WHERE L3T.tag_name_1 = 'Previous Year Paper' AND ETM.visibility = 9 AND L5.ID != ALL($2::INT[]) AND L5.ID != EQTM.l5_id AND EQTM.l5_id = ANY($1::INT[]) AND L2.ID != ALL($3::INT[]);
-        '''
-    db_result_book_prev_year_data = await connection.fetch(q, non_pyp_test_ids, pyp_test_ids, skip_L2_ids)
-    for row in db_result_book_prev_year_data:
-        prev_exam_year = None
-        curr_test_name, curr_test_l2_name = l5_l2_name_map[row['l5_id']]
-        if re.search('\d{4}', row['l5_name']):
-            prev_exam_year = re.search('\d{4}', row['l5_name']).group()
+    if fetching_pyp_details:
+        q = '''
+            SELECT L5.ID
+            FROM eg_tests as L5
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+            INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
+            INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
+            WHERE L3T.tag_name_1 != 'Previous Year Paper' AND L5.ID = ANY($1::INT[]);
+            '''
+        db_res_non_pyp_ids = await connection.fetch(q, test_ids)
+        non_pyp_test_ids = [_['id'] for _ in db_res_non_pyp_ids]
+        pyp_test_ids = list(set(test_ids).difference(non_pyp_test_ids))
+        # PYP data of 1937 id is removed because it is an internal use only so no need of this id's data.
+        skip_L2_ids = [1937]
+        q = '''
+            SELECT L2.exam_name AS l2_name, L5.test_name AS l5_name, EQTM.l5_id AS l5_id, EQTM.sec_id, EQTM.q_id
+            FROM eg_tests AS L5
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+            INNER JOIN eg_global_question_tag_mapping AS QTM ON QTM.l5_id = L5.ID
+            INNER JOIN eg_global_question_tag_mapping AS EQTM ON EQTM.que_signature = QTM.que_signature
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+            INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
+            INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
+            INNER JOIN eg_exams as L2 ON L2.ID = L3.exam_id
+            WHERE L3T.tag_name_1 = 'Previous Year Paper' AND ETM.visibility = 9 AND L5.ID != ALL($2::INT[]) AND L5.ID != EQTM.l5_id AND EQTM.l5_id = ANY($1::INT[]) AND L2.ID != ALL($3::INT[]);
+            '''
+        db_result_book_prev_year_data = await connection.fetch(q, non_pyp_test_ids, pyp_test_ids, skip_L2_ids)
+        for row in db_result_book_prev_year_data:
+            prev_exam_year = None
+            curr_test_name, curr_test_l2_name = l5_l2_name_map[row['l5_id']]
+            if re.search('\d{4}', row['l5_name']):
+                prev_exam_year = re.search('\d{4}', row['l5_name']).group()
 
-        if prev_exam_year is not None:
-            if row['l2_name'] == curr_test_l2_name:
-                if re.search('\d{4}', curr_test_name):
-                    if re.search('\d{4}', curr_test_name).group() == prev_exam_year:
-                        continue
-            if row['l5_id'] not in prev_year_l5_sec_q_id_and_l2_name_map:
-                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']] = dict()
-            if row['sec_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']]:
-                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']] = dict()
-            if row['q_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']]:
-                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']] = set()
-            prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']].add((row['l2_name'], prev_exam_year))
+            if prev_exam_year is not None:
+                if row['l2_name'] == curr_test_l2_name:
+                    if re.search('\d{4}', curr_test_name):
+                        if re.search('\d{4}', curr_test_name).group() == prev_exam_year:
+                            continue
+                if row['l5_id'] not in prev_year_l5_sec_q_id_and_l2_name_map:
+                    prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']] = dict()
+                if row['sec_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']]:
+                    prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']] = dict()
+                if row['q_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']]:
+                    prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']] = set()
+                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']].add((row['l2_name'], prev_exam_year))
 
     test_score_data, test_reports = await getTestScoreData(connection, test_ids)
     for test in db_result_test_data:
