@@ -254,7 +254,7 @@
             let quetion_passage_html = '';
             let quetion_passage_html_more_than_2 = '';
             question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
-            if (quetion_string_data.sec_questions[qno][14] != null) {
+            if (quetion_string_data.sec_questions[qno][14] !== null) {
                 if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
                     if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
                         quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
@@ -310,7 +310,7 @@
             }
             let answare = answare_key.join(', ');
 
-            if (quetion_string_data.sec_questions[sol][15] != null) {
+            if (quetion_string_data.sec_questions[sol][15] !== null){
                 if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
                     if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
                         sol_passage_html = `<div class="quation_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
@@ -322,13 +322,17 @@
                     delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
                 }
             }
-            if (quetion_string_data.sec_questions[sol][6] != "") {
-                sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
+            if (quetion_string_data.sec_questions[sol][6] !== "" || quetion_string_data.sec_questions[sol][19] !== null){
+                solution_string = quetion_string_data.sec_questions[sol][6]
+                if (quetion_string_data.sec_questions[sol][19] !== null){
+                    solution_string = quetion_string_data.sec_questions[sol][19]
+                }
+                sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
                 sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
                         <span class="eg_sol_number">
                             <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
                         </span>
-                        ${quetion_string_data.sec_questions[sol][6]}
+                        ${solution_string}
                     </div>`;
             }
             if (sol !== 0) {
