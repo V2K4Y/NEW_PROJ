@@ -453,10 +453,12 @@ class ManageBookOperations(BaseHandler):
                     book_id = int(book_id)
 
                     async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT COALESCE(extra_book_details::jsonb->>'print_previous_year', NULL) FROM eg_book_details WHERE ID = $1;"
+                        fetching_pyp_details = await connection.fetchval(q, book_id)
                         q = "SELECT test_id, section_name, chapter_name, supported_lang, test_sections FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
                         book_test_data_list = await connection.fetch(q, book_id)
                         test_id_section_map = {_['test_id']: _['test_sections'] for _ in book_test_data_list}
-                        book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_id_section_map)
+                        book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details)
 
                     response_ds = [[_['test_id'],_['section_name'],_['chapter_name'],book_test_json_data[_['test_id']],[_['supported_lang']]] for _ in book_test_data_list]
 
