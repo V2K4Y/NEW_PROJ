@@ -1782,7 +1782,10 @@ class TestReportSubmissionData(BaseHandler):
                     # Get question tag from question_tag_mapping retireved earlier from database
                     question_topic = question_tag_mapping.get(que['qid']) if question_tag_mapping else None
                     question_difficulty = que['qd_id'] if que.get('qd_id') else None
-                    single_question.extend([question_difficulty, question_topic])
+                    short_explanation = None
+                    if len(answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])) == 3:
+                        short_explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[2]["sh_exp"]
+                    single_question.extend([question_difficulty, question_topic, short_explanation])
                 # Update response_ds
                 response_ds['sec_questions'].append(single_question)
         # QC feature is available for only priviledge_user
