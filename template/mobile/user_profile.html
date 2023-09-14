@@ -167,7 +167,7 @@
 												</label>
 											</div>
 											<a href="javascript:void(0)" class="mtSt_addExam"
-												ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam"
+												ng-click="getL0();" onclick="$('#exam_preP_Modal').show();"
 												ng-bind="vernacularStaticTextContent['TS_MyTests'][3]"></a>
 										</div>
 									</div>
@@ -1007,9 +1007,9 @@
 			</div>
 		</div>
 		<!-- modal start -->
-		<div id="exam_preP_Modal" class="usrMT_modal" ng-show="showCOIpopup" style="display: block;">
+		<div id="exam_preP_Modal" class="usrMT_modal">
 			<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
-				<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal"
+				<span onclick="$('#exam_preP_Modal').hide();" class="usrMT_close" title="Close Modal"
 					ng-show="userData.coi.length > 0 && !show_prep">×</span>
 				<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
 					<div class="usrMT_modal-header">

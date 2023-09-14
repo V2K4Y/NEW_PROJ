@@ -84,7 +84,6 @@
         $scope.allL2 = [];
         $scope.allL2id = [];
         $scope.coiID = {coi:[]};
-        $scope.showCOIpopup = false;
         $scope.addRemCOI = [];
         $scope.show_l2 = false;
         $scope.show_l2_div = false;
@@ -532,7 +531,7 @@
                     if(!hide_coi_popup_for_clients.includes($scope.hostName)) {
                         if($scope.userData.coi.length == 0) {
                             $scope.getL0();
-                            $scope.showCOIpopup = true;
+                            $('#exam_preP_Modal').show();
                         }
                     }
                     // console.log($scope.coiID);
@@ -595,7 +594,7 @@
                     $scope.__freeMockTests = [...$scope.freeMockTests];
                    $scope.toFilt = true;
                    if($scope.coiID.coi.length == 0){
-                        $scope.showCOIpopup = true;
+                        $('#exam_preP_Modal').show();
                         $scope.getL0();
                     }
                     // $scope.getAttemptedExams(0);
