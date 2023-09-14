@@ -3,7 +3,7 @@ from tornado.web import escape
 from random import uniform, randint
 
 
-async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details):
+async def dumpTestJsonData(connection, test_id_section_map, book_extra_details):
     # Function is used to create the dump of test json data
     test_json_data = dict()
     test_ids = test_id_section_map.keys()
@@ -28,7 +28,7 @@ async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details
         l5_l2_name_map[row['l5_id']] = ((row['test_name'], row['exam_name']))
 
     prev_year_l5_sec_q_id_and_l2_name_map = dict()
-    if fetching_pyp_details:
+    if book_extra_details.get("print_previous_year"):
         q = '''
             SELECT L5.ID
             FROM eg_tests as L5
@@ -76,7 +76,6 @@ async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details
                     prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']] = set()
                 prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']].add((row['l2_name'], prev_exam_year))
 
-    test_score_data, test_reports = await getTestScoreData(connection, test_ids)
     for test in db_result_test_data:
         test_id = test['id']
         test_json_data[test_id] = dict()
@@ -90,6 +89,8 @@ async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details
                 if qdata['sec_details'][idx]['sec_id'] not in test_sections:
                     del qdata['sec_details'][idx]
         test_json_data[test_id]['qdata'] = qdata
+        if not book_extra_details.get('print_smart_answer_sheet'):
+            test_json_data[test_id]['answer'] = escape.json_decode(test['answer'])
         if test_id in prev_year_l5_sec_q_id_and_l2_name_map:
             max_prev_year_l2_name_year_list = 3     # Max number of previous year data to be displayed.
             for sec_id in prev_year_l5_sec_q_id_and_l2_name_map[test_id]:
@@ -98,14 +99,16 @@ async def dumpTestJsonData(connection, test_id_section_map, fetching_pyp_details
             test_json_data[test_id]['prev_year_data'] = prev_year_l5_sec_q_id_and_l2_name_map[test_id]
         test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 
-    test_ids_to_create_random_insight = []
-    for test_id in test_score_data:
-        if test_score_data[test_id]['valid_attempted_test_count'] < 15:
-            test_ids_to_create_random_insight.append(test_id)
-    
-    answer_data = await dumpTestInsightData(test_ids, test_ids_to_create_random_insight, test_reports, db_result_test_data)
-    for test_id in test_json_data:
-        test_json_data[test_id]['answer'] = answer_data[test_id]
+    if book_extra_details.get('print_smart_answer_sheet'):
+        test_score_data, test_reports = await getTestScoreData(connection, test_ids)
+        test_ids_to_create_random_insight = []
+        for test_id in test_score_data:
+            if test_score_data[test_id]['valid_attempted_test_count'] < 15:
+                test_ids_to_create_random_insight.append(test_id)
+
+        answer_data = await dumpTestInsightData(test_ids, test_ids_to_create_random_insight, test_reports, db_result_test_data)
+        for test_id in test_json_data:
+            test_json_data[test_id]['answer'] = answer_data[test_id]
     return test_json_data
 
 async def getTestScoreData(connection, test_ids):
