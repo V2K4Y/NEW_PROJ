@@ -1843,7 +1843,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             $(element).prop('disabled', false);
         }
     });
-    $('.modal-body').animate({scrollTop: 400});
+    $('.modal-body').animate({scrollTop: 0});
 }
 
 function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, encoded_course_name, allow_scheduling, course_start_date, course_end_date, subjects_data=null) {
