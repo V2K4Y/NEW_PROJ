@@ -2989,7 +2989,7 @@ class MyTestsProfileCard(BaseHandler):
             'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta['state'] if meta['state'] else 'Uttar Pradesh'),
             'coi'           : [x['exam_name'] for x in coi],
             "profile_image" : profile_image_url,
-            'email'         : res[0]['user_email'],
+            'email'         : '' if '@random.com' in res[0]['user_email'] else res[0]['user_email'],
             'phone_no'      : phone_no,
             'phone_verified': res[0]['phone_verified']
         }
@@ -3539,7 +3539,7 @@ class UserProfileHandler(BaseHandler):
                 'address'       : "%s, %s" % (city_or_district_name if city_or_district_name else 'Lucknow', meta_dictionary['state'] if meta_dictionary['state'] else 'Uttar Pradesh'),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
-                'email'         : user_meta[0]['user_email'],
+                'email'         : '' if '@random.com' in user_meta[0]['user_email'] else user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
                 'phone_verified': user_meta[0]['phone_verified'],
                 'referral_code': meta_dictionary.get('referral_code'),
@@ -3960,17 +3960,17 @@ class Signup_ST1(BaseHandler):
             # Sanitizing Input
             full_name = await self.sanitize_input(data["full_name"])
             mobile_no = await self.sanitize_input(data["phone"])
-            if 'email' in data:
+            if 'email' not in data or data["email"] == None or data["email"] == '':
+                '''
+                 Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
+                 And it will be done based on the pattern below.
+                '''
+                email = "%s@random.com" % mobile_no
+            else:
                 email = await self.sanitize_input(data["email"])
                 # saving email in lower format
                 email = email.lower()
-            else:
-                '''
-                Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
-                And it will be done based on the pattern below.
-                '''
-                email = "%s@random.com" % mobile_no
-
+            
             if 'password' in data:
                 password = await self.sanitize_input(data["password"])
             else:
@@ -4126,14 +4126,23 @@ class Signup_ST1(BaseHandler):
         elif action == "signup_verify_mobile":
             # Sanitizing Input
             user_name = await self.sanitize_input(self.get_body_argument("full_name"))
-            email = await self.sanitize_input(self.get_body_argument("email"))
             mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
             password = self.get_body_argument("password")
             custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
                 custom_fields_data = escape.json_decode(custom_fields_data)
-            # Save the email in lower format
-            email = email.lower()
+            
+            if 'email' not in self.request.body_arguments or self.get_body_argument("email") == None or self.get_body_argument("email") == '':
+                '''
+                 Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
+                 And it will be done based on the pattern below.
+                '''
+                email = "%s@random.com" % mobile_no
+            else:
+                email = await self.sanitize_input(self.get_body_argument("email"))
+                # saving email in lower format
+                email = email.lower()
+        
             # Hash the password
             hpassword = self.hash_password(password)
 

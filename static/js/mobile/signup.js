@@ -16,22 +16,6 @@
 		$scope.element_width = 0;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
-		$scope.client_configurations = {
-			"enabled_pathprism": $scope.hostName === "pathprism.in",
-			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
-			"enabled_gbrl_co_in": $scope.hostName === "gbrl.co.in",
-			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live",
-			"enabled_competitionskul": $scope.hostName === "competitionskul.co.in",
-			"enabled_loganpluspoint": $scope.hostName === "loganpluspoint.in",
-			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
-			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
-			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
-			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
-			"enable_assamtest": $scope.hostName === "test.assamtest.in",
-			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
-			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com",
-			"enabled_cellularacademy": $scope.hostName === "cellularacademy.com",
-		}	
 		$('body').on('client_features_status_created', function () {
 			$scope.getCurencySymbol();
 		});
@@ -49,7 +33,6 @@
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
 			$scope.getCurencySymbol();
-			$scope.getSignupFormFieldsData();
 			getVernacularTextContent(getLanguageCode());
 			$scope.get_states_cities_districts('countries');
 			delete_cookie('gram_hatt_special_user');
@@ -213,29 +196,22 @@
 			}
 		}
 
-		$scope.getSignupFormFieldsData = function () {
-			let url = '/signup?action=get_login_singup_features';
-			$.get(url, function(response) {
-				if (response.status) {
-					$scope.signup_ng_model_mapping = {};
-					let temp = [];
-					$scope.signup_form_fields = JSON.parse(response.result.data.signup_form_fields);
-					$scope.signup_form_fields.forEach(function(signup_field) {
-						if (['full_name', 'email', 'phone', 'password'].includes(signup_field[0]) || (['country', 'state', 'district', 'city'].includes(signup_field[0]) && signup_field[2] == 'default_dropdown')) {
-                            $scope.default_fields[signup_field[0]] = signup_field;
-                        } else {
-                            temp.push(signup_field);
-                        }
-						$scope.signup_ng_model_mapping[signup_field[0]] = null;
-					});
-					if ('phone' in $scope.default_fields) {
-						$scope.setCountryCode();
-					}
-					$scope.signup_form_fields = temp;
+		$scope.getSignupFormFieldsData = function (response) {
+			$scope.signup_ng_model_mapping = {};
+			let temp = [];
+			$scope.signup_form_fields = JSON.parse(response.result.data.signup_form_fields);
+			$scope.signup_form_fields.forEach(function(signup_field) {
+				if (['full_name', 'email', 'phone', 'password'].includes(signup_field[0]) || (['country', 'state', 'district', 'city'].includes(signup_field[0]) && signup_field[2] == 'default_dropdown')) {
+					$scope.default_fields[signup_field[0]] = signup_field;
+				} else {
+					temp.push(signup_field);
 				}
-			}).fail(function () {
-				alert("Server side error");
+				$scope.signup_ng_model_mapping[signup_field[0]] = null;
 			});
+			if ('phone' in $scope.default_fields) {
+				$scope.setCountryCode();
+			}
+			$scope.signup_form_fields = temp;
 		}
 
 		function userAllSignUpDetails() {
@@ -525,7 +501,7 @@
 					}
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi &&  !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy && !$scope.client_configurations.enabled_courses_bankwhizz) {
+				if ($scope.verificationType === 2) {
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'signup_otp_verification_page_loading'
@@ -708,8 +684,10 @@
             let url = '/signup?action=get_login_singup_features';
             $.get(url, function(response) {
 				if (response.status) {
+					$scope.getSignupFormFieldsData(response);
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'] === 1;
+					$scope.verificationType = response.result.data['enabled_sms_provider'];
 					// If SMS provider is enabled and the device is iPhone, then we strictly consider that SMS provider is not enbaled,
 					// because our current vendors are unable to send SMS to international phone numbers, due to which users will not be able to signup.
 					if ($scope.cookie_for_iPhone !== null && $scope.enabled_sms_provider) {

@@ -217,7 +217,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 <td>${index + 1 + (current_page - 1) * 50}</td>
                 <td>${da[0]}</td>
                 <td>${da[1]}</td>
-                <td>${da[2]}</td>
+                <td>${da[2].includes('@random.com') ? '-' : da[2]}</td>
                 <td style="min-width: 8em">${items_html}</td>
                 <td>
                     <div>${da[4]}</div>

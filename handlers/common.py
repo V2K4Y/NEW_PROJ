@@ -105,7 +105,21 @@ class Signup(BaseHandler):
                 client_features = dict()
                 for row in db_result_client_features:
                     client_features[row['meta_key']] = row['meta_value']
-                response_data['enabled_sms_provider'] =  True if client_features.get('ft_allow_sms_provider') == '2' else False
+                
+                ''' 
+                    Values assigned to 'enabled_sms_provider' for following:
+                        # If sms service proivder is enabled then '1' is sent in api response for sending OTP over Phone.
+                        # If sms service proivder is disabled and email is required then '2' is sent in api response for sending OTP over mail.
+                        # If sms service proivder is disabled and email is not required then '3' is sent in api response for signup without verification.
+                '''
+                response_data['enabled_sms_provider'] =  2
+                if client_features.get('ft_allow_sms_provider') == '2':
+                    response_data['enabled_sms_provider'] =  1
+                else:
+                    field = escape.json_decode(client_features['signup_form_fields'])
+                    if field[1][3] == False:
+                        response_data['enabled_sms_provider'] =  3
+
                 if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
                     response_data['signup_form_fields'] = client_features['signup_form_fields']
                 else:

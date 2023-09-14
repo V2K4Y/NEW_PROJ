@@ -51,12 +51,6 @@
 											<input ng-init="setWidth()" type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="{{!default_fields['full_name'][1]}}{{!default_fields['full_name'][3] ? '*' : ''}}" ng-required="default_fields['full_name'][3]" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
-											<input type="text" name="mother_name" ng-model="$parent.mother_name" value="{{!mother_name}}" autocomplete="mother_name" class="form-control" placeholder="Mother's Name*" required />
-										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed || client_configurations.enable_dishaayodhyaonline">
-											<input type="text" name="father_name" ng-model="$parent.father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
-										</div>
 										<div class="form-group has-error" id="email_field" ng-show="default_fields['email']">
 											<input type="email" name="email" ng-model="$parent.email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!default_fields['email'][1]}}{{!default_fields['email'][3] ? '*' : ''}}" ng-required="default_fields['email'][3]">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
