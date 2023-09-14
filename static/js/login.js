@@ -183,7 +183,7 @@
 				if (response.status) {
                     total_exams_count = response.result.data['total_exams'];
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'];
+                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'] === 1;
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {

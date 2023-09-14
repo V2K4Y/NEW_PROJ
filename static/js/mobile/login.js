@@ -390,7 +390,7 @@
             $http({url: url}).then(function (response) {
 				if (response.data.status) {
                     response_data = response.data.result.data.tag_line ? JSON.parse(response.data.result.data.tag_line) : {};
-                    $scope.enabled_mobile_otp = response.data.result.data['enabled_sms_provider'];
+                    $scope.enabled_mobile_otp = response.data.result.data['enabled_sms_provider'] === 1;
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {

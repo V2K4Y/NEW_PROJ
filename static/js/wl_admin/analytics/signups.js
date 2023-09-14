@@ -368,7 +368,7 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
                 <td>${data[1] ? data[1] : '-'}</td>
-                <td>${data[2]}</td>
+                <td>${data[2].includes('@random.com') ? '-' : data[2]}</td>
                 ${client_td_html}
                 <td>${data[3]}</td>
                 <td>${data[4]}</td>
