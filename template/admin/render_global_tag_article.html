@@ -5,6 +5,9 @@
 <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 <style>
+    .menu{
+        margin-bottom: 15px !important;
+    }
     .container{
         margin: 0 5%;
         width: 90%;
@@ -62,7 +65,7 @@
 
 {% block body %}
 <div class="container" style="display: flex; align-items: center; flex-direction: column;">
-    <div>
+    <div id="column_selection" style="margin-bottom: 10px;">
         <span style="font-weight: bold; margin-right: 5px;">Choose Column:</span>
         <select id="select_column_count" onchange="init()">
             <option value="3">Three Column</option>
@@ -70,10 +73,10 @@
         </select>
     </div>
     <h2 id="tag_name"></h2>
-    <div style="margin-bottom: 20px;">
+    <div id="qc_btn_container" style="margin-bottom: 20px;">
         <div id="qc_btn_container" style="text-align: center; margin-right: 4px;"></div>
     </div>
-    <div id="article_container" style="width: 7.6in;"></div>
+    <div id="article_container"></div>
     <div id="QCFailModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true"  style="display: none; opacity: unset; padding-top: 100px;">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -150,11 +153,12 @@
             getArticleData();
         }
         else {
-            $('body').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
+            $('#tag_name').remove();
+            $('#qc_btn_container').remove();
+            $('#QCFailModal').remove();
+            $('#article_container').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
+            $('#column_selection').css("display", "none");
             renderTestData(column_dimensions[column_count], column_count);
-            if (Object.keys(MathJax).length > 0) {
-                MathJax.typesetPromise();
-            }
         }
     }
     
@@ -327,7 +331,7 @@
                 if (quetion_string_data.sec_questions[sol][19] !== null){
                     solution_string = quetion_string_data.sec_questions[sol][19]
                 }
-                sol_heading_html = `<div style="text-align: center; margin-top: 6px; margin-bottom: 6px;"><img src="/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
+                sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
                 sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
                         <span class="eg_sol_number">
                             <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
@@ -376,16 +380,18 @@
                 },
                 statusCode: {
                     500: function() {
-                        $('body').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                        $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
                     },
                 },
             })
             .done(function(response) {
-                $('body').html(`<iframe src="${response}" frameBorder="0" style="width: 100vw; height: 100vh;"></iframe>`).css("padding", "0");
+                $('#article_container').html(`<iframe src="${response}" frameBorder="0" style="width: 100vw; height: 100vh;"></iframe>`).css("padding", "0");
+                $('#column_selection').css("display", "block");
+                window.scrollTo({ top: 110});
             })
             .fail(function (jqXHR, textStatus, errorThrown) {
                 if (jqXHR.status === 500) {
-                    $('body').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                    $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
                 } else {
                     html_string = `<style>
                             ol {
