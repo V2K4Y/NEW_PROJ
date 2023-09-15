@@ -34,7 +34,6 @@
             }
 			$scope.getCurencySymbol();
 			getVernacularTextContent(getLanguageCode());
-			$scope.get_states_cities_districts('countries');
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 			// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
@@ -122,7 +121,6 @@
 			$http(req).then(function(response) {
 				if (arg == "countries") {
 					$scope.allCountries = JSON.parse(JSON.stringify(response.data));
-					$scope.get_states_cities_districts('states');
 				}
 				if (arg == "states") {
 					$scope.allStates = JSON.parse(JSON.stringify(response.data));
@@ -200,18 +198,25 @@
 			$scope.signup_ng_model_mapping = {};
 			let temp = [];
 			$scope.signup_form_fields = JSON.parse(response.result.data.signup_form_fields);
-			$scope.signup_form_fields.forEach(function(signup_field) {
-				if (['full_name', 'email', 'phone', 'password'].includes(signup_field[0]) || (['country', 'state', 'district', 'city'].includes(signup_field[0]) && signup_field[2] == 'default_dropdown')) {
-					$scope.default_fields[signup_field[0]] = signup_field;
-				} else {
-					temp.push(signup_field);
+			$scope.$apply(function() {
+				$scope.signup_form_fields.forEach(function(signup_field) {
+					if (['full_name', 'email', 'phone', 'password'].includes(signup_field[0]) || (['country', 'state', 'district', 'city'].includes(signup_field[0]) && signup_field[2] == 'default_dropdown')) {
+						$scope.default_fields[signup_field[0]] = signup_field;
+					} else {
+						temp.push(signup_field);
+					}
+					$scope.signup_ng_model_mapping[signup_field[0]] = null;
+				});
+				if ('phone' in $scope.default_fields) {
+					$scope.setCountryCode();
 				}
-				$scope.signup_ng_model_mapping[signup_field[0]] = null;
+				$scope.signup_form_fields = temp;
 			});
-			if ('phone' in $scope.default_fields) {
-				$scope.setCountryCode();
+			if ('state' in $scope.default_fields || 'district' in $scope.default_fields || 'city' in $scope.default_fields) {
+				$scope.get_states_cities_districts('states');
+			} else if ('country' in $scope.default_fields) {
+				$scope.get_states_cities_districts('countries');
 			}
-			$scope.signup_form_fields = temp;
 		}
 
 		function userAllSignUpDetails() {
