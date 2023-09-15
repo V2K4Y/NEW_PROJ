@@ -1901,7 +1901,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             1. set_question_status: This block of code for Question Pass or Question Fail
             2. set_qc_status: QC Pass or QC Fail.
             3. qc_review_pass: QC review pass
-        '''        
+        '''
         headers = self.request.headers
         requested_page = headers['Referer'].split("/")[-1].split("?")[0] if 'Referer' in headers else ''    # Using to check from which page data is requested
         action = self.get_argument('action')
@@ -1919,6 +1919,21 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 lang_code = await self.sanitize_input(self.get_body_argument('lang_code'))
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
+                        # For data other than the q_id received by this API
+                        q = '''
+                            INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, auto)
+                            SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id::VARCHAR, %s, 't'
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
+                            WHERE que_signature = (
+                                SELECT que_signature
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4
+                            ) AND NOT (EGQTM.l5_id = $1 AND EGQTM.sec_id = $2 AND EGQTM.q_id = $3 AND EGQTM.lang_id = $4) AND EQQPT.status IS NOT TRUE;
+                            ''' % (self.eg_hosttable_prefix, self.current_user, self.eg_hosttable_prefix)
+                        await connection.execute(q, test_id, sec_id, q_id, int(lang_code))
+
+                        # For the q_id received by this API
                         q = '''
                             INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id) 
                             VALUES ($1, $2, $3, $4, $5) RETURNING ID;
@@ -1930,7 +1945,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     'qp_user_name': self.current_user_name
                 }
                 return self.write_api_response(return_ds)
-            
+
             elif status_type == 'fail':
                 if requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
@@ -1940,6 +1955,23 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     qp_ids = [int(qp_id)]       # This will be comes from the test report page
                 else:
                     qp_ids = list(map(int, escape.json_decode(qp_id)))       # This will be comes from the wl_admin Add Edit Question page
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ARRAY_AGG(EQQPT.ID)
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id  
+                        WHERE que_signature = (
+                            SELECT que_signature
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
+                            WHERE EQQPT.ID = $1
+                        ) AND EQQPT.status;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    qp_ids_extension = await connection.fetchval(q, qp_ids[0])
+                    if qp_ids_extension:
+                        qp_ids.extend(qp_ids_extension)
+                qp_ids = list(set(qp_ids))
 
                 qp_review_fail_comment = self.get_body_argument('qp_review_fail_comment', None)
                 qp_review_fail_screenshots_raw_file = self.request.files.get('qp_review_fail_screenshots')
@@ -1973,7 +2005,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
 
         elif action == 'set_qc_status':
             qc_type = self.get_argument('qc_type')
-            
+
             if qc_type == 'pass':
                 if self.access_level > 7:
                     return self.write_api_response("", False, "Invalid access level")
@@ -1992,6 +2024,21 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         return self.write_api_response("", False, "This question is marked as Question Failed, you should first pass the question.")
 
                     async with connection.transaction():
+                        # For data other than the q_id received by this API
+                        q = '''
+                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, auto)
+                            SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id::VARCHAR, %s, 't'
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                            WHERE que_signature = (
+                                SELECT que_signature
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4
+                            ) AND NOT (EGQTM.l5_id = $1 AND EGQTM.sec_id = $2 AND EGQTM.q_id = $3 AND EGQTM.lang_id = $4) AND EQQCT.status IS NOT TRUE;
+                            ''' % (self.eg_hosttable_prefix, self.current_user, self.eg_hosttable_prefix)
+                        await connection.execute(q, test_id, sec_id, q_id, int(lang_code))
+
+                        # For the q_id received by this API
                         q = '''
                             INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id) 
                             VALUES ($1, $2, $3, $4, $5) RETURNING ID;
@@ -2003,7 +2050,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     'qc_user_name': self.current_user_name
                 }
                 return self.write_api_response(return_ds)
-            
+
             elif qc_type == 'fail':
                 if self.access_level > 7 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
@@ -2013,6 +2060,23 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     qc_ids = [int(qc_id)]       # This will be comes from the test report page
                 else:
                     qc_ids = list(map(int, escape.json_decode(qc_id)))       # This will be comes from the wl_admin Add Edit Question page
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ARRAY_AGG(EQQPT.ID)
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_%s_question_quality_check_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id  
+                        WHERE que_signature = (
+                            SELECT que_signature
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id  
+                            WHERE EQQPT.ID = $1
+                        ) AND EQQPT.status;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    qc_ids_extension = await connection.fetchval(q, qc_ids[0])
+                    if qc_ids_extension:
+                        qc_ids.extend(qc_ids_extension)
+                qc_ids = list(set(qc_ids))
 
                 qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
                 qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
@@ -2028,7 +2092,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
                         qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
                     qc_review_fail_screenshots = escape.json_encode(qc_review_fail_screenshots)
-                
+
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
@@ -2042,7 +2106,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     'qc_review_fail_screenshots': qc_review_fail_screenshots
                 }
                 return self.write_api_response(return_ds)
-        
+
         elif action == 'set_qc_review_status':
             review_status = self.get_argument('review_status')
 
@@ -2061,14 +2125,24 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
                             SET qc_review_user_id=$1, qc_review_date=NOW() at time zone 'utc'
-                            WHERE ID=$2;
-                            ''' % self.eg_hosttable_prefix
+                            WHERE ID IN (
+                                SELECT EQQCT.ID
+                                FROM eg_global_question_tag_mapping AS EGQTM
+                                LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                                WHERE que_signature = (
+                                    SELECT que_signature
+                                    FROM eg_global_question_tag_mapping AS EGQTM
+                                    INNER JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                                    WHERE EQQCT.ID = $2
+                                ) AND EQQCT.status
+                            );
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         await connection.execute(q, self.current_user, qc_id)
                 return_ds = {
                     'qc_review_user_name': self.current_user_name
                 }
                 return self.write_api_response(return_ds)
-            
+
             elif review_status == 'fail':
                 if self.access_level > 6 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
@@ -2078,6 +2152,23 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     qc_ids = [int(qc_id)]
                 elif isinstance(qc_id, list):
                     qc_ids = list(map(int, qc_id))
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ARRAY_AGG(EQQCT.ID)
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                        WHERE que_signature = (
+                            SELECT que_signature
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                            WHERE EQQCT.ID = $1
+                        ) AND EQQCT.status;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    qc_ids_extension = await connection.fetchval(q, qc_ids[0])
+                    if qc_ids_extension:
+                        qc_ids.extend(qc_ids_extension)
+                qc_ids = list(set(qc_ids))
 
                 passed_qc_review_fail_comment = self.get_body_argument('passed_qc_review_fail_comment', None)
                 passed_qc_review_fail_screenshots_raw_file = self.request.files.get('passed_qc_review_fail_screenshots')
@@ -2092,7 +2183,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
                     passed_qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
                     passed_qc_review_fail_screenshots = escape.json_encode(passed_qc_review_fail_screenshots)
-                
+
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
