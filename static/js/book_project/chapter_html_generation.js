@@ -15,7 +15,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     optionInTwoColumnAccordingToWidthOfContent(max_option_width);
     applyStyleToAllTablesBasedOnWidths(table_max_width);
     appendAllQuestionNumber();
-    imageSizeReducer(pdf_width, pdf_height);
+    imageSizeReducer(pdf_width, pdf_height, column_count);
 }
 
 function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width) {
@@ -318,14 +318,24 @@ function convertInchInToPixel(value_in_inch, dpi=96){
     return (value_in_inch * dpi)
 }
 
-function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel) {
-    var new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
-    var new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
-    img_node.style.width = new_image_width + "px";
-    img_node.style.height = new_image_height + "px";
+function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column_count) {
+    var new_image_width, new_image_height;
+    var img_width_according_to_column_count = img_node.dataset[`book_with_${column_count}_col`];
+    if (img_width_according_to_column_count !== undefined) {
+        var img_dimensions = JSON.parse(img_width_according_to_column_count);
+        new_image_width = img_dimensions[0];
+        new_image_height = img_dimensions[1];
+        img_node.style.width = new_image_width + "px";
+        img_node.style.height = new_image_height + "px";
+    } else {
+        new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
+        new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
+        img_node.style.width = new_image_width + "px";
+        img_node.style.height = new_image_height + "px";
+    }
 }
 
-function imageSizeReducer(pdf_width, pdf_height) {
+function imageSizeReducer(pdf_width, pdf_height, column_count) {
     // Reduce the image size to to change of PDF size that's why image get Blured in PDf But not in Web
     var page_width = convertInchInToPixel(pdf_width);
     var page_height = convertInchInToPixel(pdf_height);
@@ -336,9 +346,9 @@ function imageSizeReducer(pdf_width, pdf_height) {
         var image_width = all_images[i].offsetWidth;
         var image_height = all_images[i].offsetHeight;
         if (image_width === 0 || image_height === 0) {
-            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height})`);
+            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height}, ${column_count})`);
         } else {
-            fixImageHeightWidth(all_images[i], page_width, page_height);
+            fixImageHeightWidth(all_images[i], page_width, page_height, column_count);
         }
     }
 }
