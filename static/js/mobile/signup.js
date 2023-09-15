@@ -712,7 +712,7 @@
 					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
 					// If SMS provider is enabled and the device is iPhone, then we strictly consider that SMS provider is not enbaled,
 					// because our current vendors are unable to send SMS to international phone numbers, due to which users will not be able to signup.
-					if ($scope.cookie_for_iPhone !== null && $scope.enabled_sms_provider) {
+					if ($scope.cookie_for_iPhone !== null && $scope.enabled_sms_provider && $scope.currency_symbol !== '₹') {
 						$scope.enabled_sms_provider = false;
 					}
                     if ('heading_1' in response_data){
