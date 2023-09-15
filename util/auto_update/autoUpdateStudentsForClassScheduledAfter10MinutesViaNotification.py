@@ -44,27 +44,29 @@ async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_ids,
     if not db_result_fcm_data:
         print('>>> Failed to retrieve fcm_server_key and user_fcm_token from DataBase')
         return
+
+    # Send notification via firebase
     fcm_send_url = 'https://fcm.googleapis.com/fcm/send'
+    headers = {
+        'Content-Type': 'application/json'
+    }
+    body = {
+        "notification": {
+            "title": notification_title,
+            "body": notification_body,
+        },
+        "data": {
+            # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+            "eg_notif_type": "eg_x",
+            # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+            "eg_activity_code": eg_activity_code,
+            **extra_data
+        }
+    }
+    batch_size = 1000
     async with aiohttp.ClientSession() as session:
         for fcm_data in db_result_fcm_data:
-            headers = {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer %s' % fcm_data['fcm_server_key']
-            }
-            body = {
-                "notification": {
-                    "title": notification_title,
-                    "body": notification_body,
-                },
-                "data": {
-                    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-                    "eg_notif_type": "eg_x",
-                    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-                    "eg_activity_code": eg_activity_code,
-                    **extra_data
-                }
-            }
-            batch_size = 1000
+            headers['Authorization'] = 'Bearer %s' % fcm_data['fcm_server_key']
             for batch_index in range(0, len(fcm_data['user_fcm_token']), batch_size):
                 body['registration_ids'] = fcm_data['user_fcm_token'][batch_index : batch_index + batch_size]
                 await session.post(fcm_send_url, headers=headers, data=escape.json_encode(body))
@@ -86,7 +88,7 @@ async def main():
             print(">> Script not registered in eg_cron_services")
             # Return if the cron id is not valid
             return
-        
+
         # Go via the DB to find out all classes scheduled 10-11 minutes from now
         q = '''
             SELECT LCC.origin_wl_id AS origin_wl_id, ARRAY_AGG(SLC.course_id) as course_ids, ARRAY_AGG(SLC.scheduler_user_id) as scheduler_user_ids
@@ -106,7 +108,7 @@ async def main():
         for course in db_result_notification_targets:
             coroutines_to_await.append(sendNotificationToClassroom(pool, course['origin_wl_id'], course['course_ids'], notification_title, notification_body, '1', course['scheduler_user_ids']))
         await asyncio.gather(*coroutines_to_await)
-    
+
     async with pool.acquire() as connection:
         async with connection.transaction():
             # Update the cron last run date
