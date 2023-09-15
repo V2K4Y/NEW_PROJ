@@ -116,9 +116,10 @@ class Signup(BaseHandler):
                 if client_features.get('ft_allow_sms_provider') == '2':
                     response_data['enabled_sms_provider'] =  1
                 else:
-                    field = escape.json_decode(client_features['signup_form_fields'])
-                    if field[1][3] == False:
-                        response_data['enabled_sms_provider'] =  3
+                    if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
+                        field = escape.json_decode(client_features['signup_form_fields'])
+                        if field[1][3] == False:
+                            response_data['enabled_sms_provider'] = 3
 
                 if client_features.get('signup_form_fields') and client_features.get('ft_allow_signup_customisation'):
                     response_data['signup_form_fields'] = client_features['signup_form_fields']
