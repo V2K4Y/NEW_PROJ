@@ -1947,9 +1947,6 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
             elif status_type == 'fail':
-                if requested_page != "add_question":
-                    return self.write_api_response("", False, "Invalid access level")
-
                 qp_id = self.get_body_argument('qp_id')
                 if qp_id.isnumeric():
                     qp_ids = [int(qp_id)]       # This will be comes from the test report page
@@ -2052,7 +2049,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
             elif qc_type == 'fail':
-                if self.access_level > 7 and requested_page != "add_question":
+                if self.access_level > 7:
                     return self.write_api_response("", False, "Invalid access level")
 
                 qc_id = self.get_body_argument('qc_id')
@@ -2144,7 +2141,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
             elif review_status == 'fail':
-                if self.access_level > 6 and requested_page != "add_question":
+                if self.access_level > 6:
                     return self.write_api_response("", False, "Invalid access level")
 
                 qc_id = escape.json_decode(self.get_body_argument('qc_id'))
