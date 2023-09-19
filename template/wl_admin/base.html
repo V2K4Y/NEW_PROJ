@@ -67,10 +67,13 @@
                 width: 10%;
             }
         }
+        .app-header {
+            top: 0;
+        }
     </style>
 </head>
 
-<body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
+<body class="header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
     <header class="app-header navbar {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
             <span class="navbar-toggler-icon"></span>
