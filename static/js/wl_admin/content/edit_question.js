@@ -62,7 +62,13 @@ function load_body() {
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], {'enable_fullscreen_option':true});
+        let trumbowyg_custom_options = {
+            'enable_fullscreen_option':true
+        };
+        if (WHITELABEL_PRIVILEDGE_CLIENT) {
+            trumbowyg_custom_options['image_resize_options'] = true;
+        }
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], trumbowyg_custom_options);
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;

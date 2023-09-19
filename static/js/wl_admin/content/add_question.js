@@ -195,7 +195,11 @@ function addAnotherOption() {
         </div>`;
 
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
-    init_trumbowyg([`#editable-option${newOptionID}`]);            // Update answer dropdown
+    let trumbowyg_custom_options = {};
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
+    init_trumbowyg([`#editable-option${newOptionID}`], trumbowyg_custom_options);            // Update answer dropdown
     $('.card_002 .answer select').append(`<option value="${existingOptionsLength}">OPTION ${existingOptionsLength+1}</option>`);
     $('#answer').prop("selectedIndex",-1)
     if (existingOptionsLength >= 7) {
@@ -282,8 +286,12 @@ function add_template_1(options_length=null) {
     }
 
     $('#add_options').html(html);
+    let trumbowyg_custom_options = {};
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
     let t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'];
-    init_trumbowyg(t_ele);
+    init_trumbowyg(t_ele, trumbowyg_custom_options);
     $(".answer").html(addAnswer(options_length));
     $('#answer').parent().show();
     $("#answer").prop("selectedIndex", -1);
@@ -320,7 +328,13 @@ function add_template_3() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], {'enable_fullscreen_option':true});
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option':true
+    };
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#editable-short-explanation'], trumbowyg_custom_options);
     $('#add_another_option').hide();
 }
 
@@ -356,7 +370,13 @@ function add_template_4() {
             $('#max_ans').val($('#min_ans').val());
         }
     });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', 'editable-short-explanation'], {'enable_fullscreen_option':true});
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option':true
+    };
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', 'editable-short-explanation'], trumbowyg_custom_options);
     $('#add_another_option').hide();
 }
 
@@ -376,7 +396,13 @@ function add_template_5() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans', '#editable-short-explanation'], {'enable_fullscreen_option':true});
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option':true
+    };
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans', '#editable-short-explanation'], trumbowyg_custom_options);
     $('#add_another_option').hide();
     }
 

@@ -2,6 +2,7 @@
 
 //window.onload = init_trumbowyg();
 let editor;
+let IMG_OBJ, IMG_HEIGHT, IMG_WIDTH;
 window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
 function init_trumbowyg(t_elements, custom_option={}) {
@@ -20,6 +21,14 @@ function init_trumbowyg(t_elements, custom_option={}) {
         $(elem_id).trumbowyg(createOption(elem_id, custom_option));
         $(elem_id).parent().parent().parent().fadeIn(1000);
     });
+    $('.trumbowyg-editor').on('mousedown', 'img', function() {
+        IMG_OBJ = this;
+    });
+    
+    $('.trumbowyg-editor').on('focusout', 'canvas', function() {
+        IMG_WIDTH = $(this).width() - 10;
+        IMG_HEIGHT = $(this).height() - 10;
+    });
 }
 
 function btnFunc(x) {
@@ -34,6 +43,29 @@ function getBtn(id, tt) {
         text: tt,
         param: (id + '*' + tt)
     }
+}
+
+function getBookTypeButton(id, tt) {
+    let img_size_text_mapping = {
+        "book_with_2_col": "Web/Mweb/Book with 2 column",
+        "book_with_3_col": "Book with 3 column"
+    };
+    return {
+        fn: updateSizeTag,
+        text: `<small>${img_size_text_mapping[tt]}</small>`,
+        param: (tt),
+        hasIcon: false
+    }
+}
+
+function updateSizeTag(type) {
+    $(IMG_OBJ).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    $(IMG_OBJ).css({
+        "max-width": '',
+        "max-height": '',
+        "height": '',
+        "width": ''
+    });
 }
 
 function createOption(id, custom_option) {
@@ -81,6 +113,12 @@ function createOption(id, custom_option) {
                 class: 'latex_button',
                 hasIcon: false
             },
+            image_size: {
+                dropdown : ['book_with_2_col', 'book_with_3_col'],
+                title: 'Book Type',
+                text: 'Book Type',
+                hasIcon: false
+            },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),
             theta: getBtn(id, '&theta;'),
@@ -115,7 +153,9 @@ function createOption(id, custom_option) {
             therefore: getBtn(id, '&#8756;'),
             for_all: getBtn(id, '&#8704;'),
             division: getBtn(id, '&#247;'),
-            since: getBtn(id, '&#8757;')
+            since: getBtn(id, '&#8757;'),
+            book_with_2_col: getBookTypeButton(id,'book_with_2_col'),
+            book_with_3_col: getBookTypeButton(id, 'book_with_3_col')
         },
         autogrow: false,
         semantic: {
@@ -170,6 +210,13 @@ function createOption(id, custom_option) {
 
     if (custom_option.viewHTML === true){
         create_option['btns'].push(['viewHTML']);
+    }
+    if (custom_option.image_resize_options === true){
+        create_option['btns'].push(['image_size']);
+        create_option['plugins']['resizimg'] = {
+            minSize: 64,
+            step: 2,
+        };
     }
     return create_option;
 }
