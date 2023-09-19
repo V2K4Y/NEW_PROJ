@@ -9810,25 +9810,6 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
-                video_id = int(self.get_argument('video_id'))
-                dropbox_video_file_id = self.get_argument("dropbox_video_file_id")
-                async with self.settings['pool'].acquire() as connection:
-                    if from_live_class is True:
-                        q = '''
-                            SELECT dropbox_recorded_video_id 
-                            FROM eg_zoom_scheduled_live_classes 
-                            WHERE ID = $1;
-                            '''
-                        db_val_file_id = await connection.fetchval(q, video_id)
-                    else:
-                        q = '''
-                            SELECT dropbox_video_file_id 
-                            FROM eg_video_courses_dropbox_videos 
-                            WHERE ID = $1;
-                            '''
-                        db_val_file_id = await connection.fetchval(q, video_id)
-                if db_val_file_id != dropbox_video_file_id:
-                     return self.write_api_response("", False, "Invalid video file ID")
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT meta_value
@@ -9868,6 +9849,8 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(1)
 
             elif sub_action == 'get_videos_for_conversion':
+                cutoff_date = datetime.strptime("19-09-2023 +0530", "%d-%m-%Y %z")
+
                 async def getLiveCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_live_class_ids=[]):
                     # Get all live course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
                     q = '''
@@ -9889,7 +9872,16 @@ class GenericHandler(BaseHandler):
                         '''
                     return await connection.fetch(q, clent_ids, cutoff_date, ignore_video_ids)
 
-                cutoff_date = datetime.strptime("19-06-2023 +0530", "%d-%m-%Y %z")
+                async def getLiveClassMissedRecordingData(connection, cutoff_date):
+                    q = '''
+                        SELECT SLC.ID, SLC.zoom_meeting_id, ZAP.zoom_s2s_oauth_access_token, LCC.origin_wl_id
+                        FROM eg_zoom_scheduled_live_classes AS SLC 
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
+                        WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1;
+                        '''
+                    return await connection.fetch(q, cutoff_date)
+
 
                 async with self.settings['pool'].acquire() as connection:
                     # Get clients with multi-res feature enabled for them
@@ -9915,6 +9907,9 @@ class GenericHandler(BaseHandler):
                     db_result_video_course_ios = await getVideoCoursesVideosForConversion(connection, clients_ids_with_ios_apps, cutoff_date, [_['id'] for _ in db_result_video_course_multi_res])
                     db_result_live_class_ios = await getLiveCoursesVideosForConversion(connection, clients_ids_with_ios_apps, cutoff_date, [_['id'] for _ in db_result_live_class_multi_res])
 
+                    # Get live class data for download missed recording from zoom
+                    db_result_missed_live_class_recording = await getLiveClassMissedRecordingData(connection, cutoff_date)
+
                 # Prepare DS for key "video_list_for_multi_quality"
                 video_list_for_multi_quality = []
                 for video_detail_row in db_result_video_course_multi_res:
@@ -9933,12 +9928,56 @@ class GenericHandler(BaseHandler):
                     if file_extension == '.webm':
                         video_list_for_webm_to_mp4.append([video_detail_row['id'], video_detail_row['dropbox_recorded_video_path'], video_detail_row['dropbox_recorded_video_id'], 'True'])
 
+                # Prepared DS for zoom missed recording data to recover
+                live_class_missed_recording_download_credentials_list = []
+                for zoom_credential in db_result_missed_live_class_recording:
+                    req_headers = {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer %s' % zoom_credential['zoom_s2s_oauth_access_token']
+                    }
+                    url = "https://api.zoom.us/v2/meetings/%s/recordings" % zoom_credential['zoom_meeting_id']
+                    async with aiohttp.ClientSession() as session:
+                        resp = await session.get(url, headers=req_headers)
+                        resp_json = await resp.json()
+                        if resp.status == 200:
+                            if not resp_json.get('code') and resp_json['recording_files'][-1]['status'] == 'completed':
+                                live_class_missed_recording_download_credentials_list.append([
+                                    zoom_credential['ID'], 
+                                    [_['download_url'] for _ in resp_json['recording_files']], 
+                                    resp_json['recording_files'][0]['file_extension'],
+                                    getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
                 response_ds = {
                     'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
                     'video_list_for_multi_quality': video_list_for_multi_quality,
-                    'video_list_for_webm_to_mp4': video_list_for_webm_to_mp4
+                    'video_list_for_webm_to_mp4': video_list_for_webm_to_mp4,
+                    'live_class_missed_recording_download_credentials_list': live_class_missed_recording_download_credentials_list
                 }
                 return self.write_api_response(response_ds)
+            
+            elif sub_action == 'get_zoom_oauth_access_token':
+                live_class_id = int(self.get_argument('live_class_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ZAP.zoom_s2s_oauth_access_token
+                        FROM eg_zoom_scheduled_live_classes AS SLC 
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
+                        WHERE SLC.ID = $1;
+                        '''
+                    zoom_access_token = await connection.fetchval(q, live_class_id)
+                return self.write_api_response(zoom_access_token)
+            
+            elif sub_action == 'update_zoom_auto_pulled_recording_path':
+                live_class_id = int(self.get_argument('live_class_id'))
+                dropbox_file_id = self.get_argument('dropbox_file_id')
+                dropbox_file_path = self.get_argument('dropbox_file_path')
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                        WHERE ID = $3;
+                        '''
+                    await connection.execute(q, dropbox_file_path, dropbox_file_id, live_class_id)
+                return self.write_api_response(1)
 
             else:
                 return self.write_api_response('', False, 'Invalid Request')
