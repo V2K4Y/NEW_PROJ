@@ -11615,96 +11615,6 @@ class LiveClasses(BaseHandler):
                             return self.write_api_response('', True, "Successfully removed!")
                 self.write_api_response("", False, "Something went wrong!")
 
-        elif action == 'delete_scheduled_live_class':
-            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
-                    FROM eg_zoom_scheduled_live_classes AS SLC
-                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
-                    '''
-                db_result_schedule_class_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
-                if not db_result_schedule_class_data:
-                    return self.write_api_response('', False, "Invalid Schedule!")
-                if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
-                    return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
-                if self.access_level == 7 and db_result_schedule_class_data['scheduler_user_id'] != self.current_user:
-                    return self.write_api_response('', False, "You are not authorized to delete this class!")
-                if db_result_schedule_class_data['is_meeting_active']:
-                    return self.write_api_response('', False, "You can't delete this class, class is active now!")
-
-                # Deny deletion of live class if recorded video from it is being used in video course
-                q = '''
-                    SELECT COUNT(1) 
-                    FROM eg_video_courses_dropbox_videos 
-                    WHERE linked_live_class_schedule_id = $1;
-                    '''
-                video_course_linked_with_live_class_schedule = await connection.fetchval(q, live_class_schedule_id)
-                if video_course_linked_with_live_class_schedule:
-                    return self.write_api_response('', False, "This class can't be deleted as the recording of this live class is being used in a video course.")
-
-                q = '''
-                    SELECT meta_value
-                    FROM eg_general_configurations_data
-                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
-                    '''
-                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
-                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
-                    return self.write_api_response("", False, "Dropbox delete configuration not set")
-
-                async with connection.transaction():
-                    # Deleting reference of scheduled live class if exists in attendee table.
-                    q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
-                    await connection.fetch(q, live_class_schedule_id)
-
-                    # Deleting reference of scheduled live class if exist in network data table.
-                    q = "DELETE FROM eg_scheduled_live_class_network_data WHERE zoom_schedule_id = $1;"
-                    await connection.fetch(q, live_class_schedule_id)
-
-                    q = '''
-                        DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1
-                        RETURNING dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
-                        '''
-                    db_result_array_dropbox_video_id_files_info = await connection.fetchrow(q, live_class_schedule_id)
-
-                    if len(db_result_array_dropbox_video_id_files_info):
-                        '''
-                        Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
-                        DB as the app responsible for deleting the file is folder independant.
-                        '''
-                        dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
-                        if db_result_array_dropbox_video_id_files_info['dropbox_recorded_video_path'] is not None:
-                            dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_array_dropbox_video_id_files_info['dropbox_recorded_video_path'])
-                        if db_result_array_dropbox_video_id_files_info['dropbox_video_thumbnail_path'] is not None:
-                            dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_array_dropbox_video_id_files_info['dropbox_video_thumbnail_path'])
-                        if db_result_array_dropbox_video_id_files_info['multi_quality_data'] is not None:
-                            # Delete multiple quality videos from dropbox as well if available
-                            multi_quality_data = escape.json_decode(db_result_array_dropbox_video_id_files_info["multi_quality_data"])
-                            for video_data in multi_quality_data:
-                                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
-
-                        # Delete video files and thumbnails from dropbox
-                        async with aiohttp.ClientSession() as session:
-                            url = "https://api.dropboxapi.com/2/files/delete_batch"
-                            req_headers = {
-                                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
-                            }
-                            data = {
-                                "entries": [
-                                    {
-                                        "path": file_path
-                                    }
-                                    for file_path in dropbox_files_to_delete
-                                ]
-                            }
-                            resp = await session.post(url, json=data, headers=req_headers)
-                            resp_json = await resp.json()
-                            if "error" in resp_json:
-                                raise Exception("Unknown delete error")
-            return self.write_api_response('', True, "Class Successfully Deleted!")
-        
         elif action == 'edit_scheduled_classes':
             live_class_schedule_id = int(self.get_body_argument('live_class_id'))
             live_class_name = self.get_body_argument('live_class_name')
@@ -12012,86 +11922,271 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'delete_live_class_course':
-            course_id   = int(self.get_body_argument("course_id"))
-            async with self.settings['pool'].acquire() as connection:
-                # Make sure that no-user has purchased the course.
-                q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
-                course_purchased_by_user = (await connection.fetchval(q, course_id)) >= 1
-                if course_purchased_by_user:
-                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+            async def getRecordedVideosUsageInVideoCourse(connection, course_id, scheduled_live_class_id):
+                '''
+                Check if the included live class videos are used in any video course.
+                    We don't do a check of "origin_wl_id" on table "eg_video_courses" because there can be courses created by other client where current client's videos are getting used, which we wouldn't want to miss out in the usage details.
+                    And no need to worry about the case of security because before passing "course_id" to "getOwnedVideosUsageInVideoCourse()" we have already verified that the "course_id" is owned by the current client.
 
-                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND course_name = $2 AND origin_wl_id = $3;"
-                check_default_course = await connection.fetchval(q, course_id, 'Previous scheduled classes', self.eg_hosttable_prefix)
-                if check_default_course:
-                    return self.write_api_response("", False, "You are not allowed to delete this course.")
+                Also do note that we will be directly basing our live class video delete queries from the ids received in this query.
+                Therefore be very careful while updating this query in future.
 
-                q = '''
-                    SELECT COUNT(1) FROM eg_video_courses_dropbox_videos AS VCDV
-                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = VCDV.linked_live_class_schedule_id 
-                    WHERE SLC.course_id = $1 AND VCDV.origin_wl_id = $2;
+                Disclaimer: The query was originally written to delete the Live Class course directly. Then we later modified to delete only the live class that is available in the live class course.
+                            So we added the concept of 2 variables "q_args" and "live_class_id_sub_query".
+                            We tried to include the logic in this only because it was similar to deleting the course and would prevent repeating the code.
+
+                '''
+                q_args, dropbox_video_id_sub_query = [course_id, self.eg_hosttable_prefix], '''
+                    SELECT SLC.ID
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.course_id = $1 AND LCC.origin_wl_id = $2
                     '''
-                live_class_video_used_in_video_course = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
-                if live_class_video_used_in_video_course:
-                    return self.write_api_response("", False, "This course cannot be deleted since its live class recorded videos are used in a video course.")
-
+                if scheduled_live_class_id is not None:
+                    dropbox_video_id_sub_query += " AND SLC.ID = $3"
+                    q_args.append(scheduled_live_class_id)
                 q = '''
+                    SELECT VC.ID AS course_id, VC.course_name, ARRAY_AGG(CDV.linked_live_class_schedule_id) AS scheduled_live_class_ids
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    WHERE CDV.linked_live_class_schedule_id IN (%s)
+                    GROUP BY VC.ID;
+                    ''' % dropbox_video_id_sub_query
+                db_result_video_in_courses_usage = await connection.fetch(q, *q_args)
+                videos_usage_insight = dict()
+                for video_course_data in db_result_video_in_courses_usage:
+                    videos_usage_insight[video_course_data['course_id']] = {
+                        "course_name": video_course_data['course_name'],
+                        "scheduled_live_class_ids": video_course_data['scheduled_live_class_ids']
+                    }
+                return videos_usage_insight
+            sub_action = self.get_body_argument("sub_action")
+            delete_course_id = int(self.get_body_argument("course_id"))
+            # "scheduled_live_class_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick live class ids in the course id using "getRecordedVideosUsageInVideoCourse()".
+            # And when "scheduled_live_class_id" is present, it implies that only a particular video deletion is happening.
+            no_course_deletion_only_selected_live_class_id_to_delete = self.get_body_argument("scheduled_live_class_id", None)
+            if no_course_deletion_only_selected_live_class_id_to_delete is not None:
+                no_course_deletion_only_selected_live_class_id_to_delete = int(no_course_deletion_only_selected_live_class_id_to_delete)
+            # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
+            async with self.settings['pool'].acquire() as connection:
+
+                if no_course_deletion_only_selected_live_class_id_to_delete:
+                    q = '''
+                        SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                        '''
+                    db_result_schedule_class_data = await connection.fetchrow(q, no_course_deletion_only_selected_live_class_id_to_delete, self.eg_hosttable_prefix)
+                    if not db_result_schedule_class_data:
+                        return self.write_api_response('', False, "Invalid Schedule!")
+                    if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
+                        return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+                    if self.access_level == 7 and db_result_schedule_class_data['scheduler_user_id'] != self.current_user:
+                        return self.write_api_response('', False, "You are not authorized to delete this class!")
+                    if db_result_schedule_class_data['is_meeting_active']:
+                        return self.write_api_response('', False, "You can't delete this class, class is active now!")
+                else:
+                    # Check if the course id is owned by the user. This is important from the API security point of view.
+                    q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                    course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
+                    if not course_owned_by_domain:
+                        return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
+                    # Make sure that no-user has purchased the course.
+                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
+                    course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) >= 1
+                    if course_purchased_by_user:
+                        return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+
+                    q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND course_name = $2 AND origin_wl_id = $3;"
+                    check_default_course = await connection.fetchval(q, delete_course_id, 'Previous scheduled classes', self.eg_hosttable_prefix)
+                    if check_default_course:
+                        return self.write_api_response("", False, "You are not allowed to delete this course.")
+                # Get course usage insight
+                videos_usage_insight = await getRecordedVideosUsageInVideoCourse(connection, delete_course_id, no_course_deletion_only_selected_live_class_id_to_delete)
+            if sub_action == "step_1_check_usage_in_video_course":
+                # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
+                # decisions based on the length of array being sent back in this response.
+                response_ds = [course_details['course_name'] for course_id, course_details in videos_usage_insight.items()]
+                return self.write_api_response(response_ds)
+            elif sub_action == 'step_2_delete_live_class_course':
+                '''
+                Deletion is performed in 3 steps:
+                    1. Delete entries from DB in below tables:
+                        > eg_zoom_scheduled_class_attendee_data     : Relevant for both course deletion and "live class only" deletion
+                        > eg_scheduled_live_class_network_data      : Relevant for both course deletion and "live class only" deletion
+                        > eg_zoom_scheduled_live_classes            : Relevant for both course deletion and "live class only" deletion
+                        > eg_live_class_courses                     : Relevant for only course deletion
+                        > eg_payment_temp_session                   : Relevant for only course deletion
+                        > eg_video_course_and_video_mapping         : Relevant for both course deletion and "live class only" deletion
+                        > eg_video_courses_dropbox_videos           : Relevant for both course deletion and "live class only" deletion
+
+                    2. Delete files from Dropbox. It should be noted that if recorded video was a linked video from table "eg_video_courses_dropbox_videos", we will only delete file from dropboxn if user allow and we would delete its entry from table "eg_video_courses_dropbox_videos".
+
+                    3. Remove the dumped course images on server (Relevant for only course deletion)
+
+                It is safest to delete in the above mentioned order because if you choose to delete from dropbox first and after that
+                goto the internal database to delete the entries and in case any error comes then we will end up having references for deleted videos from dropbox in our database.
+                '''
+                skip_deleting_recorded_video_if_used_in_video_course = self.get_body_argument("skip_deleting_recorded_video_if_used_in_video_course", None)
+                '''
+                It is very important to understand the idea of variable "delete_recorded_video_ids_from_dropbox":
+                    • Any id present in it will be deleted from table "eg_zoom_scheduled_live_classes" and "eg_video_courses_dropbox_videos" as well as from Dropbox, which means permanent irrecoverable deletion.
+
+                    • This is different than normal case deletions, because situations can come when we are deleting video from only table "eg_zoom_scheduled_live_classes",
+                      whereas the actual video will still remain in table "eg_video_courses_dropbox_videos" and Dropbox. This situation normally happens when the same video
+                      is being used in video courses and user chooses to delete it only from current course.
+
+                    • Its for this reason only that when we are only deleting a specific live class and recorded video (when "no_course_deletion_only_selected_live_class_id_to_delete" is not None),
+                      the selected recorded video might not necessarily be present in variable "delete_video_ids_from_dropbox", because if it occured in video course
+                      we wouldn't want to delete the actual physical copy from "eg_video_courses_dropbox_videos" and Dropbox.
+                      Therefore for such cases of explicit single live class and recorded video deleteion we rely on combination of "live_class_id" and "course_id" when deleting from table "eg_zoom_scheduled_live_classes".
+                '''
+                
+                live_class_ids_used_in_video_courses = set()
+                for video_course_id in videos_usage_insight:
+                    live_class_ids_used_in_video_courses.update(videos_usage_insight[video_course_id]['scheduled_live_class_ids'])
+
+                # STEP 1: Delete entries from database. This is relevant even when "delete_live_class_ids_from_dropbox" is empty.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
                     SELECT meta_value
                     FROM eg_general_configurations_data
                     WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
                     '''
-                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
-                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
-                    return self.write_api_response("", False, "Dropbox delete configuration not set")
+                    dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                    if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                        return self.write_api_response("", False, "Dropbox delete configuration not set")
 
-                async with connection.transaction():
-                    # Deleting reference of live class course if exist in payment temp session table.
-                    q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
-                    await connection.fetch(q, course_id)
+                    # When "no_course_deletion_only_selected_live_class_id_to_delete" is None, it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
+                    async with connection.transaction():
+                        # delete video details from video course or related tables, if "skip_deleting_recorded_video_if_used_in_video_course" is None otherwise we will remove live class ids from linked_live_class_schedule_id from table "eg_video_courses_dropbox_videos".
+                        if live_class_ids_used_in_video_courses:
+                            if skip_deleting_recorded_video_if_used_in_video_course:
+                                q = '''
+                                    UPDATE eg_video_courses_dropbox_videos
+                                    SET linked_live_class_schedule_id = NULL
+                                    WHERE linked_live_class_schedule_id = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, live_class_ids_used_in_video_courses)
+                            else:
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping AS CVM
+                                    USING eg_video_courses_dropbox_videos AS CDV
+                                    WHERE CDV.ID = CVM.video_id AND CDV.linked_live_class_schedule_id = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, live_class_ids_used_in_video_courses)
+                                
+                                # Deleting video from analytics table
+                                q = '''
+                                    DELETE FROM eg_dropbox_video_play_analytics AS DVA
+                                    USING eg_video_courses_dropbox_videos AS CDV
+                                    WHERE CDV.ID = DVA.video_id AND DVA.origin_wl_id = %s AND CDV.linked_live_class_schedule_id = ANY($1::INT[]);
+                                    ''' % self.eg_hosttable_prefix
+                                await connection.execute(q, live_class_ids_used_in_video_courses)
+                                
+                                q = '''
+                                    DELETE FROM eg_video_id_global_question_tags_mapping AS VTM
+                                    USING eg_video_courses_dropbox_videos AS CDV
+                                    WHERE CDV.ID = VTM.video_id AND CDV.linked_live_class_schedule_id = ANY($1::INT[]);
+                                    '''
+                                await connection.fetch(q, live_class_ids_used_in_video_courses)
+                                
+                                # In the below query we can directly reference using "delete_video_ids_from_dropbox"
+                                q = '''
+                                    DELETE FROM eg_video_courses_dropbox_videos
+                                    WHERE linked_live_class_schedule_id = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, live_class_ids_used_in_video_courses)
+                                
+                                # "live_class_ids_used_in_video_courses" data used to allow deleting video from drop box.
+                                live_class_ids_used_in_video_courses = set()
+                        if no_course_deletion_only_selected_live_class_id_to_delete:
+                            # Deleting reference of scheduled live class if exists in attendee table.
+                            q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
+                            await connection.execute(q, no_course_deletion_only_selected_live_class_id_to_delete)
 
-                    # Deleting reference of scheduled classes if exist in attendees data table.
-                    q = '''
-                        DELETE FROM eg_zoom_scheduled_class_attendee_data AS SCAD
-                        USING eg_zoom_scheduled_live_classes AS SLC
-                        WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
-                        '''
-                    await connection.fetch(q, course_id)
-                    
-                    # Deleting reference of scheduled classes if exist in network data table.
-                    q = '''
-                        DELETE FROM eg_scheduled_live_class_network_data AS SCAD
-                        USING eg_zoom_scheduled_live_classes AS SLC
-                        WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
-                        '''
-                    await connection.fetch(q, course_id)
+                            # Deleting reference of scheduled live class if exist in network data table.
+                            q = "DELETE FROM eg_scheduled_live_class_network_data WHERE zoom_schedule_id = $1;"
+                            await connection.execute(q, no_course_deletion_only_selected_live_class_id_to_delete)
 
-                    # Remove classes scheduled in a course.
-                    q = '''
-                        DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1
-                        RETURNING dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
-                        '''
-                    db_result_array_dropbox_video_id_files_info = await connection.fetch(q, course_id)
+                            q = '''
+                                DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1
+                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
+                                '''
+                            db_result_array_dropbox_video_id_files_info = await connection.fetch(q, no_course_deletion_only_selected_live_class_id_to_delete)
+                        else:
+                            # Deleting reference of live class course if exist in payment temp session table.
+                            q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id)
 
-                    # Finally delete the course entry from main table
-                    q = "DELETE FROM eg_live_class_courses WHERE ID = $1 AND  origin_wl_id = $2;"
-                    await connection.execute(q, course_id, self.eg_hosttable_prefix)
+                            # Deleting reference of scheduled classes if exist in attendees data table.
+                            q = '''
+                                DELETE FROM eg_zoom_scheduled_class_attendee_data AS SCAD
+                                USING eg_zoom_scheduled_live_classes AS SLC
+                                WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
+                                '''
+                            await connection.execute(q, delete_course_id)
+                            
+                            # Deleting reference of scheduled classes if exist in network data table.
+                            q = '''
+                                DELETE FROM eg_scheduled_live_class_network_data AS SCAD
+                                USING eg_zoom_scheduled_live_classes AS SLC
+                                WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
+                                '''
+                            await connection.execute(q, delete_course_id)
 
-                    if len(db_result_array_dropbox_video_id_files_info):
-                        '''
-                        Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
-                        DB as the app responsible for deleting the file is folder independant.
-                        '''
-                        dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
-                        for db_row in db_result_array_dropbox_video_id_files_info:
-                            if db_row['dropbox_recorded_video_path'] is not None:
+                            # Delete active live classes meta value data to free from prevent user login 
+                            q = '''
+                                DELETE FROM eg_%s_usermeta
+                                WHERE meta_key = 'hosting_live_class' 
+                                AND meta_value IN 
+                                    (SELECT SLC.ID::TEXT
+                                    FROM eg_zoom_scheduled_live_classes AS SLC
+                                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                                    WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id, self.eg_hosttable_prefix)
+
+
+                            # Remove classes scheduled in a course.
+                            q = '''
+                                DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1
+                                RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
+                                '''
+                            db_result_array_dropbox_video_id_files_info = await connection.fetch(q, delete_course_id)
+
+                            # Finally delete the course entry from main table
+                            q = '''
+                                DELETE FROM eg_live_class_courses 
+                                WHERE ID = $1 AND  origin_wl_id = $2
+                                RETURNING course_logo_desktop, course_logo_mobile;
+                                '''
+                            course_logo = await connection.fetchrow(q, delete_course_id, self.eg_hosttable_prefix)
+
+
+                # STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
+                if len(db_result_array_dropbox_video_id_files_info):
+                    '''
+                    Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
+                    DB as the app responsible for deleting the file is folder independant.
+                    '''
+                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    for db_row in db_result_array_dropbox_video_id_files_info:
+                        # used to prevent delete recording video if "skip_deleting_recorded_video_if_used_in_video_course" is not True.
+                        if db_row['id'] not in live_class_ids_used_in_video_courses:
+                            if db_row['dropbox_recorded_video_path']:
                                 dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_recorded_video_path'])
-                            if db_row['dropbox_video_thumbnail_path'] is not None:
+                            if db_row['dropbox_video_thumbnail_path']:
                                 dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
-                            if db_row['multi_quality_data'] is not None:
+                            if db_row['multi_quality_data']:
                                 # Delete multiple quality videos from dropbox as well if available
                                 multi_quality_data = escape.json_decode(db_row["multi_quality_data"])
                                 for video_data in multi_quality_data:
                                     dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
-
+                    if dropbox_files_to_delete:
                         # Delete video files and thumbnails from dropbox
                         async with aiohttp.ClientSession() as session:
                             url = "https://api.dropboxapi.com/2/files/delete_batch"
@@ -12110,6 +12205,15 @@ class LiveClasses(BaseHandler):
                             resp_json = await resp.json()
                             if "error" in resp_json:
                                 raise Exception("Unknown delete error")
+                    # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_live_class_id_to_delete"
+                    if no_course_deletion_only_selected_live_class_id_to_delete is None:
+                        # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
+                        if course_logo['course_logo_desktop']:
+                            # We are checking for existence becasue desktop image is optional right now
+                            course_logo_desktop = course_logo['course_logo_desktop'].lstrip("/")
+                            os.remove(course_logo_desktop)
+                        course_logo_mobile = course_logo['course_logo_mobile'].lstrip("/")
+                        os.remove(course_logo_mobile)
             return self.write_api_response(1)
 
         elif action == 'finalize_temp_uploaded_demo_video':

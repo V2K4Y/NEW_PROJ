@@ -1139,7 +1139,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </button>`;
             }
             let delete_live_class_button_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
@@ -1916,7 +1916,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 }
             }       
             let delete_scheduled_class_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger m-1 iphone_not_compatible" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                <button class="btn btn-sm btn-danger m-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
@@ -2188,87 +2188,101 @@ function editSelectedCourseDetails(course_id) {
     tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
 }
 
-function deleteSelectedLiveClassCourse(btn_node, course_id) {
+function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_class_id) {
+    /*
+    This function does course/live_class deletion in 2 steps:
+    > STEP 1: Do an API call to checks if the current course's live class videos are being used in video courses.
+              This allows making the correct decision in the next step.
+    > STEP 2: If the course had live class videos that were being used in video courses, then we ask the user if he wants those videos to
+              be deleted or not. If the course videos weren't used in any place, we directly delete the live class videos associated with the course.
+
+    Whether a "live class" or a "course" has to be deleted is decide by the argument "scheduled_live_class_id". When "scheduled_live_class_id" is "null" then its considered to be a case of course deletion.
+    And when its not "null" its considered to be a case of deleting only a video inside the course.
+    */
     function btnAfterSubmitAction() {
         // Enable the disabled button
         $(btn_node).attr("disabled", false);
         // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
         $(btn_node).tooltip("hide");
     }
-
     $(btn_node).attr("disabled", true);
-    // Do API call for step 1 to check if the video is being used in any other course.
+    // Do API call for step 1 to check if the live class recorded video is being used in any video course.
     let request_ds = {
         "action": "delete_live_class_course",
-        "course_id": course_id
-    };
+        "sub_action": "step_1_check_usage_in_video_course",
+        "course_id": course_id,
+    }
+    // "scheduled_live_class_id" is an optional argument and should only be passed when its not "null"
+    if (scheduled_live_class_id) {
+        request_ds["scheduled_live_class_id"] = scheduled_live_class_id;
+    }
     let url = "/wl_admin/live_classes";
-    if (confirm("Do you really want to delete course?")) {
-        // Adding loader while deleting live class course. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
-        $('#add_loader').css('display', 'flex');
-        $.post(url, request_ds, function (response) {
-            $('#add_loader').hide("fade", () => {
-                if (response.status) {
-                    // When pagination will not be available below line will become NaN
-                    let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
-                    if (isNaN(current_pagination_page_number)) {
-                        current_pagination_page_number = 1;
+    $('#add_loader').css('display', 'flex');
+    $.post(url, request_ds, function (resp) {
+        $('#add_loader').hide('fade', () => {
+            if (resp.status) {
+                let course_usage_list = resp.result.data;
+                let confirm_msg, skip_deleting_recorded_video_if_used_in_video_course = true;
+                if (course_usage_list.length > 0) {
+                    confirm_msg = `${scheduled_live_class_id ? "Selected live class recorded video from this course is" : "Some live class recorded videos from this course are"} being used in video courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${live_class_id ? "this" : "this course's"} recorded video being used in above listed courses as well ?`;
+                    skip_deleting_recorded_video_if_used_in_video_course = !confirm(confirm_msg);
+                }
+                // Prepare "request_ds" for step 2 course deletion
+                if (skip_deleting_recorded_video_if_used_in_video_course) {
+                    request_ds["skip_deleting_recorded_video_if_used_in_video_course"] = 1;
+                } 
+                // Take final confirmation
+                let final_confirmation_msg;
+                if (course_usage_list.length > 0) {
+                    if (skip_deleting_recorded_video_if_used_in_video_course) {
+                        final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "live class" : "course"} but exclude deleting ${live_class_id ? "its recorded video copies" : "the copy of its recorded videos"} which are being used in video courses. Confirm ?`;
+                    } else {
+                        final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "recorded video including its copies" : "course and also delete its recorded videos that are"} being used in video courses. Confirm ?`;
                     }
-                    updateExistingCoursesCard(current_pagination_page_number);
-                    // Show friendly neighbourhood alert.
-                    alert("Course deleted.");
-                    btnAfterSubmitAction();
                 } else {
-                    alert(response.msg);
+                    final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "selected live class" : "course"}. Confirm ?`;
+                }
+                if (confirm(final_confirmation_msg)) {
+                    request_ds["sub_action"] = "step_2_delete_live_class_course"
+                    $('#add_loader').css('display', 'flex');
+                    $.post(url, request_ds, function (resp) {
+                        $('#add_loader').hide('fade', () => {
+                            if (resp.status) {
+                                // When pagination will not be available below line will become NaN
+                                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                                if (isNaN(current_pagination_page_number)) {
+                                    current_pagination_page_number = 1;
+                                }
+                                updateExistingCoursesCard(current_pagination_page_number);
+                                // Show friendly neighbourhood alert.
+                                alert(`${scheduled_live_class_id ? "Live class" : "Course"} deleted.`);
+                                btnAfterSubmitAction();
+                            } else {
+                                alert(resp.msg);
+                            }
+                        });
+                    }).fail(function () {
+                        $('#add_loader').hide('fade', () => {
+                            alert("Server side error");
+                        });
+                    }).always(function () {
+                        btnAfterSubmitAction();
+                    });;
+                } else {
+                    alert("Delete operation cancelled.");
                     btnAfterSubmitAction();
                 }
-            });
-        }).fail(function () {
-            $('#add_loader').hide("fade", () => {
-                alert("Server side error");
+            } else {
+                alert(resp.msg);
                 btnAfterSubmitAction();
-            });
+            }
         });
-    } else {
-        alert("Delete operation cancelled.");
-        btnAfterSubmitAction();
-    }
-}
-
-function deleteScheduledLiveClass(btn_node, live_class_schedule_id) {
-    function btnAfterSubmitAction() {
-        // Enable the disabled button
-        $(btn_node).attr("disabled", false);
-        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
-        $(btn_node).tooltip("hide");
-    }
-
-    $(btn_node).attr("disabled", true);
-    let request_ds = {
-        "action": "delete_scheduled_live_class",
-        "live_class_schedule_id": live_class_schedule_id
-    };
-    let url = "/wl_admin/live_classes";
-    if (confirm("Do you really want to delete this class?")) {
-        // Adding loader while deleting live class. Used css() with flex in place of show() because we are using same css for both mobile and desktop.
-        $('#add_loader').css('display', 'flex');
-        $.post(url, request_ds, function (response) {
-            $('#add_loader').hide("fade", () => {
-                alert(response.msg);
-                if (!response.status) {
-                    btnAfterSubmitAction();
-                }
-            });
-        }).fail(function () {
-            $('#add_loader').hide("fade", () => {
-                alert("Server side error");
-                btnAfterSubmitAction();
-            });
+    }).fail(function () {
+        $('#add_loader').hide('fade', () => {
+            alert("Server side error");
+            btnAfterSubmitAction();
         });
-    } else {
-        alert("Delete operation cancelled.");
-        btnAfterSubmitAction();
-    }  
+    });
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
