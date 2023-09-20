@@ -23,18 +23,122 @@ body {
  font-family: 'Raleway-Regular';
  overflow-x: hidden;
 }
+.nav_main_containerr {
+  background-color: #282828;
+}
+.nav_class {
+  color: #FFF;
+  display: flex;
+}
+.nav_items {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.menu_item_name {
+  color: #FFF;
+  text-align: center;
+  font-family: 'Inter';
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+.menu_item_total_counts {
+  color: #FFF;
+  font-family: 'Inter';
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  margin-top: 2px;
+}
+.nav_class ul {
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  margin-left: auto
+}
+.nav_class ul li {
+  padding: 30px 35px;
+  list-style: none;
+}
+.nav_class ul li a {
+  color: #FFF;
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sticky_nav_container {
+  font-family: 'Inter' !important;
+  font-size: 500;
+  font-size: 14px;
+}
+.nav_class_sticky {
+  display: flex;
+  justify-content: center;
+}
+.nav_text_sticky {
+  color: #FFF;
+  text-align: center;
+  font-family: 'Inter';
+  line-height: normal;
+  font-size: 14px;
+  padding-left: 5px;
+  font-family: 'Inter' !important;
+  font-style: normal;
+  font-weight: 500;
+}
+.nav_icon_sticky {
+  width: 18%;
+}
+.nav_ul_sticky {
+  position: fixed;
+  z-index: 500;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.nav_class_sticky ul {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  background-color: #282828;
+  align-items: center;
+}
+.nav_class_sticky ul li {
+  padding: 0 10px;
+  list-style: none;
+  gap: 20px;
+}
+.nav_class_sticky ul li a {
+  color: #FFF;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nav_items_sticky {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+@media only screen and (max-width: 1180px) {
+  .menu_item_name {
+    font-size: 14px;
+  }
+  .menu_item_total_counts {
+    font-size: 17px;
+  }
+}
+.nav_icon {
+  margin-bottom: 0.5em;
+}
 .quiz_paper_attempted {
   background: #eaffa9;
   border: 1px solid #f0e7e8;
   padding: 15px 10px;
   border-radius: 5px;
   margin: 0 5px;
-}
-.exam_course_details {
-  width: 80%;
-  margin: 0px auto;
-  display: flex;
-  justify-content: center;
 }
 .exam_course_heading {
   text-align: center;
@@ -43,30 +147,8 @@ body {
   text-transform: uppercase;
   letter-spacing: 3px;
   font-weight: 700;
-}
-.tst_user_exam_nob {
-  text-align: center;
-  margin-bottom: 17px;
-}
-.tst_user_exam_seprator::before {
-  content: "";
-  display: block;
-  position: absolute;
-  z-index: 4;
-  right: 15px;
-  top: 0;
-  bottom: 0;
-  border: 1px dashed #e1e6f2;
-  border-width: 0px 0px 0px 2px;
-}
-.tst_user_exam_nob h2 {
-  color: #ef3f3f;
-  font-family: 'Raleway-semibold';
-  font-size: 39px;
-}
-.tst_user_exam_nob p {
-  color: #9fabbb;
-  font-size: 21px;
+  padding: 55px 0;
+  margin: 0px !important;
 }
 .quest_paper_tab {
   width: 100%;
@@ -2095,6 +2177,7 @@ padding: 0;
 .tsP_package {
 padding: 0 0 41px 0;
 background-color: white;
+margin-top: 30px;
 }
 .tsP_packagesLeft_point {
 width: 28%;
@@ -2806,7 +2889,7 @@ cursor: pointer;
   color: #060814;
   font-family: 'Raleway-semibold';
   font-size: 36px;
-  margin-top: 0 !important;
+  margin-top: 35px !important;
 }
 .testSunlock_text {
   font-size: 23px;
@@ -2838,33 +2921,6 @@ cursor: pointer;
      letter-spacing: 3px;
      font-weight: 700;
      color: #fff;
- }
- .tst_user_exam_seprator::before {
-  display: none;
- }
- .tst_user_exam_nob p {
-     color: #fff;
-     font-size: 20px;
-     font-family: 'Roboto Slab';
-     font-weight: bold;
- }
- .Ts_freeTest_link {
-  position: relative;
-}
-
-.tst_user_exam_nob b {
-  color: #fff;
-  font-size: 36px;
-  font-family: Roboto;
-  font-weight: 700;
-  margin: 0 0 7px 0;
-  display: block;
-  line-height: 1.1;
- }
- .tst_user_exam_nob {
-  text-align: center;
-  margin-bottom: 17px;
-  margin-top: 35px;
  }
  .test_series_signup_btn {
      background: #2AB381;
