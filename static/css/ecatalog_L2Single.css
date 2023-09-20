@@ -550,9 +550,6 @@ body {
   border-radius: 7px;
 }
 /* Video Player css*/
-.plyr__video-wrapper {
-  height: 80vh !important;
-}
 #video_player_modal .container {
   width: 100% !important;
 }
