@@ -226,6 +226,13 @@ body {
   font-family: 'Poppins';
   font-style: normal;
 }
+.live_class_card_text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 33em;
+  padding-bottom: 1px;
+}
 .live_class_on_going_class_card {
   font-family: 'Inter';
   font-style: normal;
@@ -400,6 +407,12 @@ body {
   border-radius: 30.5545px;
   overflow: hidden;
   cursor: pointer;
+  padding: 0px;
+}
+.video_course_small_card {
+  height: 280px;
+  width : 46%;
+  margin-right: 2%; 
 }
 .live_class_courses_shadow {
   background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 23%, rgba(0, 0, 0, 0.759325) 37.44%, rgba(0, 0, 0, 0.146376) 59.6%, rgba(0, 0, 0, 0) 100%);
@@ -732,6 +745,8 @@ body {
   -webkit-transform: rotate(180deg);
 }
 .modal_add_to_card {
+  border: none;
+  outline: none;
   width: 8vw;
   display: inline-block;
   text-align: center;
@@ -745,6 +760,51 @@ body {
   border: 1px solid #B40000;
   padding: 7px 0;
 }
+
+.btn_ripple {
+  animation-name: ripple;
+  animation-duration: 1.3s;
+  animation-iteration-count: infinite;
+  z-index: 500;
+}
+.btn_ripple_vdco {
+  animation-name: ripple;
+  animation-duration: 1.3s;
+  animation-iteration-count: infinite;
+  z-index: 500;
+  border-radius: 100%;
+}
+
+@keyframes ripple {
+  0% {
+      box-shadow: 0 0 0 0 rgb(237, 165, 165), 0 0 0 0 rgb(240, 161, 161);
+  }
+  80% {
+      box-shadow: 0 0 0 3px rgb(237, 165, 165), 0 0 0 0, 0 0 0 5px rgb(240, 161, 161);
+  }
+  100% {
+      box-shadow: 0 0 0 0 rgb(122, 78, 78), 0 0 0 0 rgb(175, 107, 107);
+  }
+}
+.ripple_pdf {
+  animation-name: ripple1;
+  animation-duration: 1.3s;
+  animation-iteration-count: infinite;
+  z-index: 500;
+  border-radius: 5px;
+}
+@keyframes ripple1 {
+  0% {
+      box-shadow: 0 0 0 0 rgb(172, 228, 169), 0 0 0 0 rgb(181, 228, 163);
+  }
+  80% {
+      box-shadow: 0 0 0 3px rgb(185, 243, 219), 0 0 0 0, 0 0 0 5px rgb(117, 206, 162);
+  }
+  100% {
+      box-shadow: 0 0 0 0 rgb(145, 240, 187), 0 0 0 0 rgb(127, 204, 125);
+  }
+}
+
 .modal_demo_video_container {
   display: flex;
   align-items: center;
@@ -1005,13 +1065,13 @@ body {
 } 
 /* tooltip css */
 .tooltip_top_index_zero_live_class {
-  top: 220%;
+  top: 150%;
 }
 .tooltip_top_index_not_zero {
   top: 0%;
 }
 .tooltip_top_index_zero_video_course {
-  top: 175%;
+  top: 150%;
 }
 .video_courses_tooltip_container {
   width: 321px;
@@ -1033,6 +1093,12 @@ body {
   z-index:200;
 }
 .video_courses_tooltip_message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 270px;
+}
+.video_courses_tooltip_message_pdf {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1102,6 +1168,7 @@ body {
   color: #B4241F !important;
 }
 .live_class_date {
+  width: 82px;
   font-size: 12px !important;
   display: flex;
   align-items: center;
@@ -1109,12 +1176,15 @@ body {
   font-style: normal;
   font-weight: 400;
 }
+.free_card_hover {
+  cursor: pointer;
+}
 .free_card_hover:hover {
   border-top: 1px solid #FFAEAE;
   border-bottom: 1px solid #FFAEAE;
 }
-.lock_card_hover::before,
-lock_card_hover::after {
+.free_card_hover::before,
+.free_card_hover::after {
   position: absolute !important;
   top: 0;
   background: #F9F9F9;
@@ -1125,15 +1195,38 @@ lock_card_hover::after {
   z-index: 1 !important;
   opacity: 0 !important;
 }
-.lock_card_hover:hover::before,
-lock_card_hover:hover::after {
+.free_card_hover:hover::before,
+.free_card_hover:hover::after {
   background: rgba(0, 0, 0, 0.40);
-  background-image: url('../images/l2_page/lock_icn.png');
   background-repeat: no-repeat;
   z-index: 100 !important;
   margin: auto;
   background-position: center;
   opacity: 1 !important;
+}
+.lock_card_hover::before,
+.lock_card_hover::after {
+  position: absolute !important;
+  top: 0;
+  background: rgb(0 0 0 / 2%);
+  background-image: url('../images/l2_page/lock_icn.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  content: '';
+  z-index: 1 !important;
+  opacity: 1 !important;
+  margin-bottom: 1px;
+}
+.lock_card_hover:hover::before,
+.lock_card_hover:hover::after {
+  background: rgb(0 0 0 / 2%);
+  opacity: 1;
+}
+.image_opcity_icon {
+  opacity: 0.5;
 }
 .modal_dialog_styles ::-webkit-scrollbar {
   width: 3px;
@@ -1205,9 +1298,13 @@ lock_card_hover:hover::after {
   padding-left: 3%;
   border-radius: 20px;
 }
-.add_shadow:hover {
+.video_courses_container_parent:hover .add_shadow {
   background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 39.58%, rgba(0, 0, 0, 0.15) 80.21%, rgba(0, 0, 0, 0.00) 100%);
 }
+.video_courses_course_name:hover .add_shadow{
+  background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 39.58%, rgba(0, 0, 0, 0.15) 80.21%, rgba(0, 0, 0, 0.00) 100%);
+}
+
 .video_courses_course_name {
   color: #282828;
   font-size: 20px;
@@ -1222,6 +1319,9 @@ lock_card_hover:hover::after {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 50%;
+}
+.video_courses_course_name:hover .add_shadow {
+  background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 39.58%, rgba(0, 0, 0, 0.15) 80.21%, rgba(0, 0, 0, 0.00) 100%);
 }
 .video_course_parent_small_card {
   max-width: 616px;
@@ -1252,6 +1352,12 @@ lock_card_hover:hover::after {
   border-radius: 12px;
   box-shadow: 0px 0px 16px -3px rgba(0, 0, 0, 0.15);
 }
+.video_courses_container_parent_small_card:hover .live_class_eye {
+  display: block;
+}
+.video_courses_container_parent_small_card:hover .add_shadow{
+  background: linear-gradient(360deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.76) 39.58%, rgba(0, 0, 0, 0.15) 80.21%, rgba(0, 0, 0, 0.00) 100%);
+}
 .video_courses_price_container {
   width: 30%;
   padding-bottom: 5px;
@@ -1265,7 +1371,6 @@ lock_card_hover:hover::after {
   padding-right: 20px;
 }
 .video_courses_price_container_small_card {
-  background-color: #FFFFFF;
   display: flex;
   justify-content: end;
   margin: 0 19px;
@@ -1319,7 +1424,7 @@ lock_card_hover:hover::after {
   text-align: center;
   margin-top: 8px;
 }
-.video_courses_video_container:hover .live_class_eye {
+.video_courses_container_parent:hover .live_class_eye {
   display: block;
 }
 .video_courses_total_videos {
@@ -1333,6 +1438,32 @@ lock_card_hover:hover::after {
   line-height: normal;
   display: flex;
   padding: 6px;
+}
+/* Static content popup css */
+.course_highlight {
+  color: #282828;
+  font-family: 'Poppins';
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 5px;
+}
+.course_highlight_content {
+  display: flex;
+  align-items: center;
+}
+.course_highlight_text {
+  color: #595959;
+  font-family: 'Poppins';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin: 3px 5px;
+}
+.static_img_icon {
+  height: 8.5px;
 }
 /* video courses accordion */
 .video_courses_free_video_box {
@@ -1351,7 +1482,6 @@ lock_card_hover:hover::after {
   justify-content: center;
 }
 .video_courses_inner_card_free {
-  cursor: context-menu;
   display: flex;
   padding: 6px 0px !important;
   border-radius: 0px;
@@ -1362,7 +1492,13 @@ lock_card_hover:hover::after {
 }
 .video_courses_accordion_card_purchase::before,
 .video_courses_accordion_card_purchase::after {
-  background:#FFFFFF;
+  background: rgb(0 0 0 / 2%);
+  background-image: url('../images/l2_page/lock_icn.png');
+  z-index: 100 !important;
+  margin-bottom: 1px;
+  background-position: center;
+  background-repeat: no-repeat;
+  margin-bottom: 1px;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -1370,31 +1506,24 @@ lock_card_hover:hover::after {
   right: 0;
   content: '';
   z-index: 1;
-  opacity: 0;
+  opacity: 1;
   display: inline-block;
+}
+.video_courses_accordion_card_purchase:hover::before,
+.video_courses_accordion_card_purchase:hover::after {
+  background: rgb(0 0 0 / 2%);
+  opacity: 1;
 }
 .video_courses_accordion_card_free {
   background: #F2FFF3;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  cursor: pointer;
 }
 .video_courses_accordion_card_free:hover {
   border-top: 1px solid #A3E4A8;
   border-bottom: 1px solid #A3E4A8
-}
-.video_courses_accordion_card_purchase:hover::before,
-.video_courses_accordion_card_purchase:hover::after {
-  background: rgba(0, 0, 0, 0.40);
-  background-image: url('../images/l2_page/lock_icn.png');
-  background-repeat: no-repeat;
-  z-index: 10;
-  margin: auto;
-  background-position: center;
-  opacity: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 .video_courses_card {
   border-bottom: 1px solid #E5E5E5;
@@ -1433,6 +1562,57 @@ lock_card_hover:hover::after {
   white-space: nowrap;
   max-width: 25em;
   margin: 2px 0;
+}
+/* E-Libarry css */
+.ebco_card_conatiner {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding: 0 35px;
+}
+.ebco_popup_card_free {
+  background: #F2FFF3;
+  cursor: pointer;
+}
+.ebco_popup_card_free:hover {
+  border-top: 1px solid #A3E4A8;
+  border-bottom: 1px solid #A3E4A8;
+}
+.ebco_card_parent {
+  position: relative;
+  border-radius: 8px;
+  box-shadow: -1px 1px 4px 0px rgba(0, 0, 0, 0.15);
+  margin: 10px 0 10px 0;;
+}
+.ebco_popup_card_purchase::before,
+.ebco_popup_card_purchase::after {
+  background: rgb(0 0 0 / 2%);
+  background-image: url('../images/l2_page/lock_icn.png');
+  z-index: 100 !important;
+  margin: auto;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  content: '';
+  z-index: 1;
+  opacity: 1;
+  display: inline-block;
+  border-radius: 10px;
+}
+.ebco_popup_card_purchase:hover::before,
+.ebco_popup_card_purchase:hover::after {
+  background: rgb(0 0 0 / 2%);
+  opacity: 1;
+}
+.ebco_tooltip_top_index_not_zero {
+  top: 5%;
+}
+.ebco_tooltip_top_index_zero {
+  top: 160%;
 }
 .exam_course_test_paper_name {
   width: 70%;
@@ -1548,9 +1728,6 @@ lock_card_hover:hover::after {
   background-color: #f7f7f7;
   border-radius: 5px;
   margin-top:2%;
-}
-.quiz_heading {
-  margin-top: 5em;
 }
 .quiz_name {
   display: flow-root;

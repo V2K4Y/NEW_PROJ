@@ -36,6 +36,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" integrity="sha512-5A8nwdMOWrSz20fDsjczgUidUBR8liPYU+WymTZP1lmY9G6Oc7HlZv156XqnsgNUzTyMefFTcsFH/tnJE/+xBg==" crossorigin="anonymous" />
 	
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
@@ -139,11 +140,11 @@
 		</div>
 	</div>
 	<!-- Live Class -->
-	<div  id="l2_page_live_class" style="background: linear-gradient(180deg, rgba(255, 229, 220, 0) 0%, #FFE5DC 100%); border-radius: 25px; padding-top: 60px;" ng-if="live_class_course_details.length !== 0">
+	<div  id="l2_page_live_class" style="background: linear-gradient(180deg, rgba(255, 229, 220, 0) 0%, #FFE5DC 100%); border-radius: 25px; margin-top: 60px;" ng-if="live_class_course_details.length !== 0">
 		<div class="container live_class_container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-					<div class="live_class_main_heading">LIVE CLASS COURSES</div>
+					<div class="live_class_main_heading">LIVE CLASS {{!live_class_course_details.length > 1 ? ' COURSES' : ' COURSE'}}</div>
 					<div class="live_class_underline"></div>
 					<div class="live_class_sub_heading">Real Time Learning with Our Expert Educators</div>
 				</div>
@@ -151,7 +152,7 @@
 		</div>
 		<div class="live_class_upcomming_events" ng-if="ongoing_classes.length > 0" style="background: linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, #FFFAF9 100%);">
 			<div class="container on_going_class_card_main">
-				<div class="live_class_on_going_class_heading">Ongoing Classes</div>
+				<div class="live_class_on_going_class_heading">{{!ongoing_classes.length > 1 ? 'Ongoing Classes' : 'Ongoing Class'}}</div>
 				<div class="row live_class_on_going_class_card" ng-repeat="ongoing_class in ongoing_classes" style="margin-top: 20px;">
 					<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
 						<div class="row" style="background: #F9F9F9; border-top-left-radius: 10px; border-top-right-radius: 10px;">
@@ -195,7 +196,7 @@
 			</div>
 		</div>
 		<div class="container course_container" ng-if="live_class_course_details.length > 0">
-			<div class="live_class_course_heading">Courses</div>
+			<div class="live_class_course_heading">{{!live_class_course_details.length > 1 ? 'Courses' : 'Course'}}</div>
 			<div class="mt-5">
 				<div class="video_course_container" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" style="background-image: url({{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}});" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
 					<div class="live_class_bestseller">Bestseller</div>
@@ -299,9 +300,11 @@
 									<div class="img_loading_background">
 										<img ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_top_banner" ng-src="{{!live_class_course_details_modal[3] ? live_class_course_details_modal[3] : live_class_course_details_modal[4]}}" alt="modal_top_banner" style="aspect-ratio: 3/1.5;">
 										<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner" ng-src="{{!video_courses_deatils[current_vdco_id][1][3] ? video_courses_deatils[current_vdco_id][1][3] : video_courses_deatils[current_vdco_id][1][2]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
+										<img  ng-if="current_product_in_modal === 'ebco'" class="live_class_modal_top_banner" ng-src="{{!e_library_course_details_data[current_ebco_id][0][2] ? e_library_course_details_data[current_ebco_id][0][2] : e_library_course_details_data[current_ebco_id][0][3]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
 									</div>
 									<div class="modal_left_heading" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][1]"></div>
 									<div class="modal_left_heading" ng-if="current_product_in_modal === 'lcco'" ng-bind="live_class_course_details_modal[1]"></div>
+									<div class="modal_left_heading" ng-if="current_product_in_modal === 'ebco'" ng-bind="e_library_course_details_data[current_ebco_id][0][1]"></div>
 									<p class="modal_teacher_deatils" style="padding-bottom: 2px;" ng-if="current_product_in_modal === 'lcco' && live_class_course_details_modal[2].subjects">
 										<span ng-if="getLiveClassCourseAllTeacherName(live_class_course_details_modal[2].subjects)">by</span>
 										<span ng-bind="getLiveClassCourseAllTeacherName(live_class_course_details_modal[2].subjects)" title="{{!getLiveClassCourseAllTeacherName(live_class_course_details_modal[2].subjects)}}"></span>
@@ -311,19 +314,18 @@
 											<div class="live_class_highlight_text_modal" style="background: #FFE297;">
 												<img ng-if="current_product_in_modal === 'lcco'" style="height: 13px; margin-right: 2px;" src="/static/images/l2_page/classes_icon.png" alt="classes_icon">
 												<img ng-if ="current_product_in_modal === 'vdco'" style="height: 13px; margin-right: 2px; padding-left: 6px;" src="/static/images/l2_page/video_icon_vdo_courses.png" alt="video_icon_vdo_courses">
+												<img ng-if ="current_product_in_modal === 'ebco'" style="width:10.5px; height: 12px; margin-right: 2px; margin-bottom: 1px;" src="/static/images/l2_page/pdf_icon.png" alt="pdf_icon">
 												<span ng-if="current_product_in_modal === 'lcco'" style="padding-left: 2px; padding-top: 1px;"><b ng-bind="live_class_course_details_modal[11].length" style="margin-right: 2px;"></b>{{!live_class_course_details_modal[11].length > 1 ? 'Classes' : 'Class'}}</span>
 												<div ng-if="current_product_in_modal === 'vdco'" style="padding-left: 2px; padding-top: 1px; padding-right: 6px;"><b ng-bind="video_courses_deatils[current_vdco_id][1][6].length" style="margin-right: 2px;"></b>{{!video_courses_deatils[current_vdco_id][1][6].length > 1 ? 'Videos' : 'Video'}}</div>
+												<div ng-if="current_product_in_modal === 'ebco'" style="padding-left: 2px; padding-top: 1px; padding-right: 6px;"><b ng-bind="e_library_course_details_data[current_ebco_id][0][6].length" style="margin-right: 2px;"></b>{{!e_library_course_details_data[current_ebco_id][0][6].length > 1 ? 'PDFs' : 'PDF'}}</div>
 											</div>
 											<div ng-if="current_product_in_modal === 'lcco'" class="live_class_highlight_text_modal" style="background: #07C269; margin-left: 10px; color: #FFFFFF;" ng-bind="langObj[live_class_course_details_modal[13]].fullname"></div>
 										</div>
 									</div>
 									<p ng-if="current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][8] !== null" class="video_course_modal_validity"><span style="font-weight: 700;">Validity:&nbsp;</span><span ng-bind="video_courses_deatils[current_vdco_id][1][8] + ' Days'"></span></p>
 									<p ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_batch"><span style="font-weight: 600;">Batch: </span><span ng-bind="dateConversion(live_class_course_details_modal[7])"></span> to <span ng-bind="dateConversion(live_class_course_details_modal[8])"></span></p>
-									<div class="live_class_modal_bottom_line"  ng-if="current_product_in_modal === 'lcco'"></div>
-									<div ng-if="current_product_in_modal === 'lcco'" class="live_class_free_live_class" style="margin-bottom: 4px !important; font-size: 14px !important; font-weight: 600 !important;">Description</div>
-									<p class="live_class_description_paxragraph" ng-if="current_product_in_modal === 'lcco'" ng-bind="live_class_course_details_modal[2].about"></p>
-									<div class="live_class_modal_bottom_line" ng-if="live_class_course_details_modal[10]"></div>
-									<div class="modal_demo_video_container" ng-if="live_class_course_details_modal[10]">
+									<div class="live_class_modal_bottom_line" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'"></div>
+									<div class="modal_demo_video_container" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'">
 										<div class="modal_demo_video" ng-click="playDemoVideo(live_class_course_details_modal[0], live_class_course_details_modal[1])" data-dismiss="modal">
 											<img src="/static/images/l2_page/video_player_icon.png" style="width: 20%; margin-top: 12%;" alt="video_course_icon">
 											<p class="live_class_demo_heading">View Demo</p>
@@ -333,10 +335,56 @@
 											<p ng-bind="live_class_course_details_modal[15]"></p>
 										</div>
 									</div>
-								<div class="live_class_modal_bottom_line" ng-if="live_class_course_details_modal[10]"></div>
+									<div class="live_class_modal_bottom_line"></div>
+									<div class="course_staticy_content_popup">
+										<div class="course_highlight">Course Highlights:</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'lcco'">
+											<img class="static_img_icon" src="/static/images/l2_page/top_content.png">
+											<div class="course_highlight_text">Classes Hosted by Highly Experienced Educators</div>
+										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'lcco'">
+											<img class="static_img_icon" src="/static/images/l2_page/live_icn_static.png" style="width: 8PX;">
+											<div class="course_highlight_text">Recordings of Conducted Live Classes</div>
+										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'ebco'">
+											<img class="static_img_icon" src="/static/images/l2_page/top_content.png">
+											<div class="course_highlight_text">Top-notch Content Tailored by Experts</div>
+										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
+											<img class="static_img_icon" src="/static/images/l2_page/total_duration.png">
+											<div class="course_highlight_text"><span ng-bind="timeConversionHrsAndMinsGivenInSeconds(total_videos_duration)"></span><span>Duration Videos</span></div>
+										</div>
+										<div class="course_highlight_content">
+											<img class="static_img_icon" src="/static/images/l2_page/positive_review.png">
+											<div class="course_highlight_text">100% Positive Reviews by Students</div>
+										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
+											<img class="static_img_icon" src="/static/images/l2_page/star_icon.png">
+											<div class="course_highlight_text">High Quality and Engaging Content</div>
+										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
+											<img class="static_img_icon" src="/static/images/l2_page/top_content.png">
+											<div class="course_highlight_text">Latest Syllabus Covered by Experienced Educators</div>
+										</div>
+										
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'ebco'">
+											<img class="static_img_icon" src="/static/images/l2_page/star_icon.png">
+											<div class="course_highlight_text">Updated as per the Latest Syllabus</div>
+										</div>
+										<div class="course_highlight_content" ng-if="app_available.length > 0 && current_product_in_modal === 'lcco'">
+											<img class="static_img_icon" src="/static/images/l2_page/available_app.png">
+											<div class="course_highlight_text"><span>Live Streaming also on </span><span ng-bind="app_available.join(' and ')"></span> App</div>
+										</div>
+										<div class="course_highlight_content" ng-if="app_available.length > 0 && (current_product_in_modal === 'vdco' || current_product_in_modal === 'ebco')">
+											<img class="static_img_icon" src="/static/images/l2_page/available_app.png">
+											<div class="course_highlight_text"><span>Also Available on </span><span ng-bind="app_available.join(' and ')"></span> App</div>
+										</div>
+									</div>
+									<div ng-if="current_product_in_modal === 'lcco'" class="live_class_free_live_class" style="margin: 4px 0 2px 0 !important; font-size: 14px !important; font-weight: 600 !important;">Description:</div>
+									<p class="live_class_description_paxragraph" ng-if="current_product_in_modal === 'lcco'" ng-bind="live_class_course_details_modal[2].about"></p>
 								</div>
 							</div>
-							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true">
+							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true">
 								<p class="price_add_to_cart" ng-if="(current_product_in_modal === 'lcco' && lcco_purchased !== true)" >
 									<span style="margin-right: 3px; margin-left: 3px;" ng-bind="currency_symbol + live_class_course_details_modal[5]"></span>
 									<s style="font-size: 14px !important; color:#535353" ng-bind="currency_symbol + live_class_course_details_modal[6]"></s>
@@ -345,9 +393,14 @@
 									<span style="margin-left: 3px;" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatils[current_vdco_id][1][4])"></span>
 									<s style="font-size: 14px !important; color:#535353" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatils[current_vdco_id][1][5])"></s>
 								</p>
+								<p class="price_add_to_cart" ng-if="current_product_in_modal === 'ebco' && e_library_course_details_data[current_ebco_id][0][7] !== true">
+									<span style="margin-left: 3px;" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_details_data[current_ebco_id][0][4])"></span>
+									<s ng-if="e_library_course_details_data[current_ebco_id][0][4] !== e_library_course_details_data[current_ebco_id][0][5]" style="font-size: 14px !important; color:#535353" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_details_data[current_ebco_id][0][5])"></s>
+								</p>
 								<div style="margin-left: 3%;">
-									<a ng-if="current_product_in_modal === 'lcco' && lcco_purchased !== true" class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&lcco_id={{!course_id}}" target="_self">Buy Now</a>
-									<a ng-if="current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][7] !== true" class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&vdco_id={{!video_courses_deatils[current_vdco_id][1][0]}}" target="_self">Buy Now</a>
+									<a id="buy_now_l2" ng-if="current_product_in_modal === 'lcco' && lcco_purchased !== true" class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&lcco_id={{!course_id}}" target="_self">Buy Now</a>
+									<a id="buy_now_l2" ng-if="current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][7] !== true" class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&vdco_id={{!video_courses_deatils[current_vdco_id][1][0]}}" target="_self">Buy Now</a>
+									<a id="buy_now_l2" ng-if="current_product_in_modal === 'ebco' &&  e_library_course_details_data[current_ebco_id][0][7] !== true" class="modal_add_to_card" href="/cart/exam_package/0?l2_id={{!l2_id}}&ebco_id={{!e_library_course_details_data[current_ebco_id][0][0]}}" target="_self">Buy Now</a>
 								</div>
 							</div>
 						</div>
@@ -383,7 +436,7 @@
 												</div>
 												<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5" style=" display: flex; align-items: center; justify-content: end;">
 													<button ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]" class="btn_join_class_modal" ng-click="joinClass(free_live_class_detail[4])">Join Class</button>
-													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;" ng-click="showPopupScanner(3,free_live_class_detail[4],'past classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
+													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;" ng-click="showPopupScanner(3,free_live_class_detail[4],'past classes', free_live_class_detail[8])">
 													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
 														<div style="padding: 2px 5px 2px 5px;">Starts in </div>
 														<div style="background: #FFFFFF; color: #383838; padding-right: 10px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; padding-left: 5px;">
@@ -429,28 +482,30 @@
 								<div id="collapse{{!subject_id}}" role="tabpanel" aria-labelledby="heading{{!subject_id}}" ng-class="{'panel-collapse collapse in' : subject_id !== 'null' && total_subject_in_lcco === 1, 'panel-collapse collapse' : subject_id !== 'null' && total_subject_in_lcco > 1  }">
 									<div class="panel-body" style="padding-top: 0px !important; padding-bottom: 0px !important;">
 										<div class="row" ng-repeat="paid_scheduled_class_details in paid_scheduled_class_list" style="position: relative;">
-											<div class="video_courses_tooltip_container" id="vdo_idd{{!paid_scheduled_class_details[4]}}" style="display: none;" ng-class="($index === 0 && subject_id === 'null') ? 'tooltip_top_index_zero_live_class' : 'tooltip_top_index_not_zero'">
+											<div class="video_courses_tooltip_container" id="lcco_vdo_idd{{!paid_scheduled_class_details[4]}}" style="display: none;" ng-class="($index === 0 && subject_id === 'null') ? 'tooltip_top_index_zero_live_class' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<img src="/static/images/l2_page/tooltip_arrow.png" style="margin-right: 10px;" alt="arrow">
-													<div>Click on <span style="font-weight: 700;">"Buy Now" </span> and proceed to <br/> purchase for <span style="font-weight: 600;">unlock</span> this package</div>
+													<div>Click on <span style="font-weight: 700;">"Buy Now" </span>  to  <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
-											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockLiveClassCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,paid_scheduled_class_details[5],paid_scheduled_class_details[6],paid_scheduled_class_details[7],paid_scheduled_class_details[9])" ng-mouseleave="unlockLiveClassCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,paid_scheduled_class_details[5],paid_scheduled_class_details[6],paid_scheduled_class_details[7],paid_scheduled_class_details[9])">
+											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="showPopupScannerCardLiveClass(3,paid_scheduled_class_details[4],'past classes',paid_scheduled_class_details[8],lcco_purchased,paid_scheduled_class_details[7])"  ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
 												<div class="row accordion_ans_row_odd" ng-class="{'live_class_live_card': paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9],'free_card_hover' : (lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]}" ng-style="$index%2 === 0 ? {'background': '#F9F9F9', } : {'background':'#FFFFFF'}">
-													<div style="width: 2%; margin-left: 0.5%;">
-														<img class="live_class_live_gif" src="/static/images/l2_page/live_icon.gif" alt="live_icon" ng-if="paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9]">
-													</div>
-													<div class="col-sm-10 col-md-10 col-lg-10 col-xl-10" style="display: flex; margin-left: -13px;">
-														<div class="live_class_subject_lecture_name"><span ng-bind="$index + 1"></span><span>. </span>
+													<div class="col-sm-10 col-md-10 col-lg-10 col-xl-10" style="display: flex;">
+														<div class="live_class_subject_lecture_name">
 															<div style="padding-left: 3px; padding-right: 5px;">
-																<div ng-bind="paid_scheduled_class_details[0]" title="{{!paid_scheduled_class_details[0]}}"></div>
+																<div style="display: flex;">
+																	<div  style="display: inline-block; margin-right: 2px;"><span ng-bind="$index + 1"></span><span>. </span></div>
+																	<div style="display: flex;">
+																		<div class="live_class_card_text" ng-bind="paid_scheduled_class_details[0]" title="{{!paid_scheduled_class_details[0]}}"></div>
+																	</div>
+																	<img class="live_class_live_gif" src="/static/images/l2_page/live_icon.gif" style="margin-left: 5px;" alt="live_icon" ng-if="paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9]">
+																</div>
 																<div class="live_class_ans_accordion" style="display: flex; align-items: center; padding: 0px !important; justify-content: start;">
 																	<div class="live_class_date">
 																		<img class="live_class_lecture_icons" src="static/images/l2_page/calender_icon.png" alt="calender_icon">
 																		<span ng-bind="convertDateAndTime(paid_scheduled_class_details[1])"></span>
 																	</div>
 																	<div class="live_class_right_line_modal"></div>
-																	<div class="live_class_date">
+																	<div class="live_class_date" style="width: 68px;">
 																		<img class="live_class_lecture_icons" src="static/images/l2_page/time_icon.png" alt="time_icon">
 																		<span ng-bind="timeInAMPM(paid_scheduled_class_details[1])"></span>
 																	</div>
@@ -464,12 +519,8 @@
 														</div>
 													</div>
 													<div class="col-sm-2 col-md-2 col-lg-2 col-xl-2" style="display: flex; align-items: center; justify-content: end;">
-														<img id="hand_gif{{!paid_scheduled_class_details[4]}}" ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" src="static/images/l2_page/hand_animation.gif" alt="gif" style="display: none; height: 16px; margin-right: 10px;">
-														<img ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7])" src="static/images/l2_page/play_icn.png" alt="play" style="width: 28px; height: 28px; cursor: pointer;" ng-click="showPopupScanner(3,paid_scheduled_class_details[4],'past classes')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal">
-														<img ng-if="(!lcco_purchased  && !paid_scheduled_class_details[8] && !paid_scheduled_class_details[9] && paid_scheduled_class_details[7])" src="static/images/l2_page/play_vdo_icon.png" alt="play" style="width: 28px; height: 28px;">
-														<button class="live_class_list_join_btn" ng-if="(lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" ng-click="joinClass(paid_scheduled_class_details[4])">Join</button>
-														<button class="live_class_list_join_btn" ng-if="(paid_scheduled_class_details[5] === null && paid_scheduled_class_details[6] === null && paid_scheduled_class_details[9])" style="background: #F9F9F9; color: #D7D7D7; border: 0.963px solid #D7D7D7; box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15); cursor: default;">Join</button>
-														<button class="live_class_list_join_btn" ng-if="(paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && !paid_scheduled_class_details[8] && paid_scheduled_class_details[9] && !lcco_purchased)" style="background: #A7A7A7; border: 0.963px solid #A7A7A7; box-shadow: 0px 1.9264050722122192px 3.8528101444244385px 0px rgba(0, 0, 0, 0.15); cursor: default;">Join</button>
+														<img ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (!lcco_purchased  && !paid_scheduled_class_details[8] && !paid_scheduled_class_details[9] && paid_scheduled_class_details[7])" src="static/images/l2_page/play_vdo_icon_free.png" ng-style="lcco_purchased || paid_scheduled_class_details[8] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" alt="play" style="width: 21px; height: 21px; cursor: pointer;">
+														<button class="live_class_list_join_btn" ng-style="lcco_purchased || paid_scheduled_class_details[8] ? {'opacity': '1'} : {'opacity': '0.5'}" ng-if="paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" ng-click="joinClass(paid_scheduled_class_details[4])">Join</button>
 													</div>
 												</div>
 											</div>
@@ -502,13 +553,17 @@
 										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<img src="/static/images/l2_page/tooltip_arrow.png" style="margin-right: 10px;" alt="arrow">
-													<div>Click on <span style="font-weight: 700;">"Buy Now" </span> to purchase <br/> and <span style="font-weight: 600;">unlock</span> this package</div>
+													<div>Click on <span style="font-weight: 700;">"Buy Now" </span>  to  <span style="font-weight: 600;">unlock</span> this package</div>
+												</div>
+											</div>
+											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
+												<div class="video_courses_tooltip_message_pdf" style="pointer-events: none;" disabled>
+													<div>Click on icons at right to access study material or video</div>
 												</div>
 											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
 												<div class="row live_class_free_class_bottom_card" style="background: #FFF; border-top: 1px solid #E5E5E5; position: relative;">
-													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockVideoCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7])" ng-mouseleave="unlockVideoCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7])">
+													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!video_course_accordion_details[0]}}" ng-click="showPopupScannerCard(21,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0]],'video',video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5])" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1],true)" ng-mouseleave="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1])">
 														<div class="row video_courses_inner_card_free" style="align-items: center;">
 															<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
 																<div class="img_loading_background">
@@ -523,14 +578,37 @@
 																</div>
 															</div>
 															<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3" style="display: flex; align-items: center; justify-content: end; padding-right: 0px;">
-																<img id="hand_gif{{!video_course_accordion_details[0]}}" src="static/images/l2_page/hand_animation.gif" alt="gif" style="display: none; height: 16px; margin-right: 10px;">
-																<img ng-if="(video_courses_deatils[current_vdco_id][1][7] || video_course_accordion_details[4]) && video_course_accordion_details[5]" src="/static/images/l2_page/study_material_free.png" ng-click= "showPopupScanner(23,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0],video_course_accordion_details[5][0][0]],'study material')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal" alt="study_material" style="width: 17.613px; height: 21px; margin-right: 21px; cursor: pointer;">
-																<img ng-if="(!video_course_accordion_details[4] && !video_courses_deatils[current_vdco_id][1][7]) && video_course_accordion_details[5]" src="/static/images/l2_page/study_material_icn.png" alt="study_material" style="width: 17.613px; height: 21px; margin-right: 21px;">
-																<img ng-if="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7]" src="/static/images/l2_page/play_icn.png" ng-click="showPopupScanner(21,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0]],'video')" data-dismiss="modal" data-target="#qr_scanner_popup" data-toggle="modal" alt="play_vdo_icon" style="width: 28px; height: 28px; cursor: pointer;">
-																<img ng-if="!video_courses_deatils[current_vdco_id][1][7] && !video_course_accordion_details[4]" src="/static/images/l2_page/play_vdo_icon.png" alt="play_vdo_icon" style="width: 28px; height: 28px;">
+																<img id="pdf_icon_id{{!video_course_accordion_details[0]}}" ng-if="video_course_accordion_details[5]" src="/static/images/l2_page/study_material_free.png" ng-click= "showPopupScanner(23,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0],video_course_accordion_details[5][0][0]],'study material',video_course_accordion_details[4], video_courses_deatils[current_vdco_id][1][7],false)"  alt="study_material" style="width: 17.613px; height: 21px; margin-right: 21px; cursor: pointer;">
+																<img id="ply_btn_id{{!video_course_accordion_details[0]}}" src="/static/images/l2_page/play_vdo_icon_free.png" ng-click="showPopupScanner(21,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0]],'video',video_course_accordion_details[4], video_courses_deatils[current_vdco_id][1][7])"  ng-style="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" style="width: 21px; height: 21px; cursor: pointer;">
 															</div>
 														</div>
 													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- E-Library right part card -->
+							<div ng-if="current_product_in_modal === 'ebco'" class="row ebco_card_parent" style="position: relative;" ng-repeat="e_library_course_detail_data in e_library_course_details_data[current_ebco_id][0][6]">
+								<div class="video_courses_tooltip_container" id="ebco_id{{!e_library_course_detail_data[0].split(':')[1]}}" style="display: none;" ng-class="($index === 0 ) ? 'ebco_tooltip_top_index_zero' : 'ebco_tooltip_top_index_not_zero'">
+									<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
+										<div>Click on <span style="font-weight: 700;">"Buy Now" </span> to <span style="font-weight: 600;">unlock</span> this course</div>
+									</div>
+								</div>
+								<div class="col-md-12 col-lg-12 col-xl-12" ng-click= "showPopupScanner(12,[e_library_course_details_data[current_ebco_id][0][0],e_library_course_detail_data[0]],'E-book',e_library_course_detail_data[2],e_library_course_details_data[current_ebco_id][0][7])" >
+									<div class="row live_class_free_class_bottom_card" style="height: 52px;" ng-class="e_library_course_detail_data[2] || e_library_course_details_data[current_ebco_id][0][7] ? 'ebco_popup_card_free' : 'ebco_popup_card_purchase'" ng-mouseenter="unlockCourse(e_library_course_detail_data[0].split(':')[1], e_library_course_detail_data[2], e_library_course_details_data[current_ebco_id][0][7], false, true)" ng-mouseleave="unlockCourse(e_library_course_detail_data[0].split(':')[1], e_library_course_detail_data[2], e_library_course_details_data[current_ebco_id][0][7])">
+										<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 ebco_card_conatiner">
+											<div class="row video_courses_inner_card_free" style="align-items: center; width: 100%;">
+												<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
+													<img class="ebco_thumbnail" src="/static/images/l2_page/pdf_file_icn.png">
+													<div style="display: flex; flex-direction: column; padding-left: 15px !important;padding-right: 5px !important;">
+														<div class="free_live_class_subject_name" style="max-width: 31em;" ng-bind="e_library_course_detail_data[1]"></div>
+														<div class="video_courses_free_video_box" style="max-width: 4em; margin-top: 3px; margin-bottom: 3px;" ng-if="e_library_course_detail_data[2] && !e_library_course_details_data[current_ebco_id][0][7]">Free</div>
+													</div>
+												</div>
+												<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3" style="display: flex; align-items: center; justify-content: end; padding-right: 0px;">
+													<img src="/static/images/l2_page/ebco_eye_icon.png" ng-style="e_library_course_detail_data[2] || e_library_course_details_data[current_ebco_id][0][7] ? {'opacity': '1'} : {'opacity': '0.5'}" style="width: 23.23px; height: 16px;">
 												</div>
 											</div>
 										</div>
@@ -546,14 +624,14 @@
 	<!-- Video Course -->
 	<div class="container" id="l2_page_video_course" style="margin-top: 60px; margin-bottom: 60px;" ng-if="video_courses_ids.length > 0">
 		<div class="row">
-			<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">VIDEO COURSES</div>
+			<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">VIDEO {{!video_courses_ids.length > 1 ? ' COURSES' : ' COURSE'}}</div>
 			<div class="live_class_underline"></div>
 			<div class="live_class_sub_heading">Video Lessons for Engaging & Lucid Learning</div>
 		</div>
 		<div class="row" style="margin-top: 60px;">
 			<div class="xs-12 sm-12 md-12 lg-12 text-center">
 				<div class="container">
-					<div class="row" style="padding: 0 10px; margin: 0px;" ng-if="video_courses_ids.length < 4" ng-repeat = "(vidco_id, video_courses_deatil) in video_courses_deatils">
+					<div class="row" style="padding: 0 10px; margin: 0px; margin-bottom: 40px;" ng-if="video_courses_ids.length < 4" ng-repeat = "(vidco_id, video_courses_deatil) in video_courses_deatils">
 						<div class="xs-12 sm-12 md-12 lg-12" style="max-width: 1037px; margin: auto;">
 							<div class="row" style="display: flex; margin: 0px;">
 								<div class="xs-6 sm-6 md-6 lg-6 video_courses_course_name" ng-bind="video_courses_deatil[1][1]" title="{{!video_courses_deatil[1][1]}}" style="width: 50%; margin-bottom: -6px; box-shadow: -7px -7px 18px -10px rgba(0, 0, 0, 0.15); z-index: 10; border-radius: 40px 139px 0px 0px; background-color: #FFFFFF;"></div>
@@ -630,6 +708,105 @@
 											<div class="video_courses_discount_price" style="display: flex; align-items: center; font-size: 16px; padding-right: 12px; padding-bottom: 8px; padding-top: 10px;">
 												<img src="/static/images/l2_page/purchaed_icn.png" alt="purchaed_icn" style="margin-right:5px; width: 14px;height: 14px;">
 												Purchased
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- E-Libarray of L2 Page -->
+	<div style="background: #F5F5F5; padding-top: 60px; padding-bottom: 60px;" ng-if="e_library_course_details.length > 0">
+		<div class="container" id="l2_page_e_library">
+			<div class="row">
+				<div class="xs-12 sm-12 md-12 lg-12 text-center live_class_main_heading">E-LIBRARY</div>
+				<div class="live_class_underline"></div>
+				<div class="live_class_sub_heading">Learn On The Move with 1000+ E-Books</div>
+			</div>
+			<div class="row" style="margin-top: 60px;">
+				<div class="xs-12 sm-12 md-12 lg-12 text-center">
+					<div class="container">
+						<div class="row" style="padding: 0 10px; margin-bottom: 40px;" ng-if="e_library_course_details.length < 4" ng-repeat="(ebco_id, e_library_course_detail) in e_library_course_details_data">
+							<div class="xs-12 sm-12 md-12 lg-12" style="max-width: 1037px; margin: auto;">
+								<div class="row" style="display: flex; margin: 0px;">
+									<div class="xs-6 sm-6 md-6 lg-6 video_courses_course_name" ng-bind="e_library_course_detail[0][1]"  style="width: 50%; margin-bottom: -6px; box-shadow: -7px -7px 18px -10px rgba(0, 0, 0, 0.15); z-index: 10; border-radius: 40px 139px 0px 0px; background-color: #FFFFFF;"></div>
+									<div class="xs-6 sm-6 md-6 lg-6" style="width: 50%;"></div>
+								</div>
+								<div class="row video_courses_container_parent" ng-click="getDetailsELibraryData(e_library_course_detail[0][0], true)" data-toggle="modal" data-target="#live_class_details_modal" data-toggle="modal" data-target="#live_class_details_modal">
+									<div class="xs-12 sm-12 md-12 lg-12">
+										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container" style="background-image: url({{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}});">
+												<div class="add_shadow">
+													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+													<div class="video_courses_total_videos ">
+														<img style="width:10.5px; height: 14px;" src="/static/images/l2_page/pdf_icon.png" alt="pdf_icon">
+														<span style="margin:0 5px; font-weight: 600;" ng-bind="e_library_course_detail[0][6].length"></span>{{!e_library_course_detail[0][6].length > 1 ? 'PDFs' : 'PDF'}}
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="row" style="display: flex; margin: 0px;">
+									<div class="xs-8 sm-8 md-8 lg-8" style="width: 70%;">
+									</div>
+									<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!e_library_course_detail[0][7]">
+										<div class="video_courses_discount_price" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][4])"></div>
+										<s ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]" class="video_courses_price" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][5])"></s>
+										<div class="video_course_discount_percent_btn" ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]">
+											<span ng-bind="((100 * (e_library_course_detail[0][5] - e_library_course_detail[0][4]) / e_library_course_detail[0][5]) | number: 0)"></span>% OFF
+										</div>
+									</div>
+									<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="e_library_course_detail[0][7]">
+										<div class="video_courses_discount_price" style="display: flex; align-items: center; font-size: 16px;">
+											<img src="/static/images/l2_page/purchaed_icn.png" alt="purchaed_icn" style="margin-right:5px; width: 14px;height: 14px;">
+											Purchased
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row" ng-if="e_library_course_details.length > 3">
+							<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 video_course_parent_small_card" ng-repeat="(ebco_id, e_library_course_detail) in e_library_course_details_data">
+								<div class="row video_courses_container_parent_small_card" ng-click="getDetailsELibraryData(e_library_course_detail[0][0], true)" data-toggle="modal" data-target="#live_class_details_modal" data-toggle="modal" data-target="#live_class_details_modal">
+									<div class="xs-12 sm-12 md-12 lg-12">
+										<div class="row" style="margin: 0 -10px !important;">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_course_name_small_card" ng-bind="e_library_course_detail[0][1]" title="{{!e_library_course_detail[0][1]}}" style="margin: 0 10px !important;"></div>
+										</div>
+										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card" style="background-image: url({{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}});">
+												<div class="add_shadow" style="border-radius: 12px;">
+													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
+													<div class="video_courses_total_videos">
+														<img style="width:10.5px; height: 14px;" src="/static/images/l2_page/pdf_icon.png" alt="pdf_icon">
+														<span style="margin:0 5px; font-weight: 600;" ng-bind="e_library_course_detail[0][6].length"></span>{{!e_library_course_detail[0][6].length > 1 ? 'PDFs' : 'PDF'}}
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="row"  >
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!e_library_course_detail[0][7]">
+												<div class="row" style="width: 100%;">
+													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;">
+														<div class="video_course_discount_percent_btn video_course_discount_percent_btn_small_card" ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]">
+															<span ng-bind="((100 * (e_library_course_detail[0][5] - e_library_course_detail[0][4]) / e_library_course_detail[0][5]) | number: 0)"></span>% OFF
+														</div>
+													</div>
+													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="display: flex; justify-content: end; padding-right: 32px;">
+														<div class="video_courses_discount_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][4])"></div>
+														<s ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]" class="video_courses_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][5])"></s>
+													</div>
+												</div>
+											</div>
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="e_library_course_detail[0][7]">
+												<div class="video_courses_discount_price" style="display: flex; align-items: center; font-size: 16px; padding-right: 12px; padding-bottom: 8px; padding-top: 10px;">
+													<img src="/static/images/l2_page/purchaed_icn.png" alt="purchaed_icn" style="margin-right:5px; width: 14px;height: 14px;">
+													Purchased
+												</div>
 											</div>
 										</div>
 									</div>

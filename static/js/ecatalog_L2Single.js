@@ -67,6 +67,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('body').on('client_features_status_created', function() {
 		$scope.getCurencySymbol();
 	});
+	$('body').on('client_meta_created', function() {
+		$scope.getClientCookieMetaData();
+	});
 	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
@@ -182,6 +185,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.free_live_class_data = [];
 	$scope.video_courses_ids = [];
 	$scope.video_courses_deatils = {};
+	$scope.client_meta_data = {};
+	$scope.e_library_course_details = [];
+	$scope.e_library_course_details_data = {};
+	$scope.app_available = [];
 
 	$scope.live_class_timer = {};
 	$scope.qrcode = new QRCode("qrcode");
@@ -208,13 +215,29 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.getCurencySymbol = function() {
 		let features_cookie = $.cookie('client_features_status');
+
 		if(features_cookie != null) {
 			let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
 			$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+
+			if(features_cookie_data.hasOwnProperty('ft_ios_app_created')) {
+				$scope.app_available.push('iOS');
+			}
+		}
+	}
+
+	$scope.getClientCookieMetaData = function() {
+		let client_meta_cookie = $.cookie('client_meta');
+		if (client_meta_cookie) {
+			$scope.client_meta_data = JSON.parse(decodeURIComponent(client_meta_cookie));
+			if ($scope.client_meta_data['android_main_app_url'] !== '') {
+				$scope.app_available.push('Android');
+			}
 		}
 	}
 
 	$scope.load = function() {
+		$scope.getClientCookieMetaData();
 		$scope.getCurencySymbol();
 		getVernacularTextContent(getLanguageCode());
 		$scope.language_code = getLanguageCode();
@@ -224,8 +247,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let promise2 = $scope.showVideoCourses().then(function (_) { return _; });
 		let promise3 = $scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all").then(function (_) { return _; });
 		let promise4 = $scope.loadDesc().then(function (_) { return _; }); 
+		let promise5 = $scope.getELibraryCourseDetails().then(function (_) { return _; });
 
-		$q.all([promise1, promise2, promise3, promise4]).then(function (_) {
+		$q.all([promise1, promise2, promise3, promise4, promise5]).then(function (_) {
 			$timeout(function() {
 				$scope.setSideBarPosition();
 			}, 1000);
@@ -242,7 +266,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
 		let left_right_min_max_height = {
 			'lcco' : [15, 22],
-			'vdco' : [25, 32]
+			'vdco' : [25, 32],
+			'ebco' : [25, 32]
 		};
 		// Fix min and max height of left and right part of live class or video course or e-library modal
 		let modal_slider_right = window.innerHeight - (left_right_min_max_height[product_type][0]/100)*window.innerHeight;
@@ -255,6 +280,52 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.preventDefaultPropertyScrollTop = function(event) {
 		event.preventDefault();
+	}
+
+	$scope.getELibraryCourseDetails = function() {
+		let req = {
+			method: 'POST',
+			url: '/api/v2/android/generic_handler',
+			data: $.param({
+				action: 'get_ebook_courses_with_l2_id',
+				l2_id: $scope.l2_id
+			}),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		};
+		return $http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				$scope.e_library_course_details = data.result.data;
+				
+				$scope.e_library_course_details.forEach((item) => {
+					$scope.getDetailsELibraryData(item[0]);
+				})
+			}
+		},
+		function (error) {
+			console.log("Something went wrong! Please try again later......!");
+		});
+	}
+
+	$scope.getDetailsELibraryData = function(ebco_id, overflow_y = false) {
+		if(overflow_y) {
+			document.body.style.overflowY = 'hidden';
+		}
+		$scope.setPopupLeftRightPartMinMaxHeight('ebco');
+		$scope.current_product_in_modal = 'ebco';
+		$scope.current_ebco_id = ebco_id;
+		let req = {
+			url: `/api/v2/cart/exam_package/0?ebco_id=${ebco_id}`
+		};
+		$http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details];
+			}
+		},
+		function (error) {
+			console.log("Something went wrong! Please try again later......!");
+		});
 	}
 
 	$scope.showVideoCourses = function () {
@@ -300,8 +371,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.current_product_in_modal = 'vdco';
 		$scope.current_vdco_id = vdco_id;
 		$scope.video_course_accordion_data = {};
+		$scope.total_videos_duration = 0;
 
 		$scope.video_courses_deatils[vdco_id][1][6].forEach(video_course_data => {
+			$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]
 			if (!(video_course_data[6] in $scope.video_course_accordion_data)) {
 				$scope.video_course_accordion_data[video_course_data[6]] = [];
 			}
@@ -309,6 +382,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 		$scope.total_folder_in_vdco = $scope.video_courses_deatils[vdco_id][0] !== undefined ? Object.values($scope.video_courses_deatils[vdco_id][0]).length : 0;
 	}
+
+	$scope.timeConversionHrsAndMinsGivenInSeconds = function (given_time_in_seconds) {
+		let splitted_time = new Date(given_time_in_seconds * 1000).toISOString().substr(11, 8).split(':');
+		let given_time = '';
+		if (splitted_time[0] > 0) {
+			given_time += `${parseInt(splitted_time[0])}hr${splitted_time[0] > 1 ? 's' : ''} `;
+		}
+		if (splitted_time[1] > 0) {
+			given_time += `${parseInt(splitted_time[1])}min${splitted_time[1] > 1 ? 's' : ''} `;
+		}
+		return given_time;
+	};
+
 
 	$scope.getDropboxDownloadURL = function (original_dropbox_url) {
 		// Manipulate Dropbox thumbnail URL to replace 'www' with 'dl'
@@ -328,13 +414,33 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 	}
 
-	$scope.unlockVideoCourse = function(vc_id,check_free_status,vc_purchase) {
-		if(!check_free_status && !vc_purchase) {
-			$(`#vdo_idd${vc_id}`).toggle();
+	$scope.unlockCourse = function(co_id,check_free_status,co_purchase, pdf_avail, mouseup_cond) {
+		if(!check_free_status && !co_purchase) {
+			$(`#lcco_vdo_idd${co_id}`).toggle();
+			$(`#vdo_idd${co_id}`).toggle();
+			$(`#ebco_id${co_id}`).toggle();
+
+			if(mouseup_cond) {
+				$('#buy_now_l2').addClass('btn_ripple');
+			} else {
+				$('#buy_now_l2').removeClass('btn_ripple');
+			}
 		}
-		// Show hand gif
-		if(check_free_status || vc_purchase) {
-			$(`#hand_gif${vc_id}`).toggle();
+
+		if(check_free_status || co_purchase) {
+			if(pdf_avail) {
+				$(`#vdo_id_pdf${co_id}`).toggle();
+				$(`#vdo_card${co_id}`).css("cursor", "default");
+
+				if(mouseup_cond) {
+					$(`#ply_btn_id${co_id}`).addClass('btn_ripple_vdco');
+					$(`#pdf_icon_id${co_id}`).addClass('ripple_pdf');
+				} else {
+					$(`#ply_btn_id${co_id}`).removeClass('btn_ripple_vdco');
+					$(`#pdf_icon_id${co_id}`).removeClass('ripple_pdf');
+				}
+			}
+			
 		}
 	}
 
@@ -458,13 +564,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
-	$scope.showPopupScanner = function(act_code,act_data,app_feature) {
-		// Hide scroller
-		document.body.style.overflowY = 'hidden';
-		let data = { "act_code": act_code, "act_data": act_data };
-		// Make another qr code for scanner, if user already downloaded the app then play the past free class or play the free video or view the free study material and if user already not downloaded the app then redirecting the app store.
-		$scope.qrcode.makeCode(`${location.origin}/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`); 
-		$scope.app_feature_name = app_feature;
+	$scope.showPopupScanner = function(act_code, act_data, app_feature, check_free_Status, check_paid_status) {
+		if(check_free_Status || check_paid_status) {
+			document.body.style.overflowY = 'hidden';
+			let data = { "act_code": act_code, "act_data": act_data };
+			// Make another qr code for scanner, if user already downloaded the app then play the past free class or play the free video or view the free study material and if user already not downloaded the app then redirecting the app store.
+			$scope.qrcode.makeCode(`${location.origin}/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`); 
+			$scope.app_feature_name = app_feature;
+			$('#live_class_details_modal').modal('hide');
+			$('#qr_scanner_popup').modal('show');
+		}
+	}
+	
+	$scope.showPopupScannerCard = function(act_code, act_data, app_feature, check_free_Status, check_paid_status, pdf_status) {
+		if(!pdf_status) {
+			$scope.showPopupScanner(act_code, act_data, app_feature, check_free_Status, check_paid_status)
+		}
+	}
+
+	$scope.showPopupScannerCardLiveClass = function(act_code, act_data, app_feature, check_free_Status, check_paid_status, recording_avail) {
+		if(recording_avail) {
+			$scope.showPopupScanner(act_code, act_data, app_feature, check_free_Status, check_paid_status)
+		}
 	}
 
 	$scope.addScrollerCloseModal = function() {
@@ -519,19 +640,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	
 	$scope.addCommaInCurrency = function (price) {
+		if(price === undefined){
+			return;
+		}
 		if ($scope.currency_symbol == '₹') {
 			return (price).toLocaleString('en-IN');
 		} else {
 			return (price).toLocaleString('en-US');
-		}
-	}
-
-	$scope.unlockLiveClassCourse = function(lcc_id,check_free_status,lcco_purchased,zoom_id,zoom_pass, recording_avail,zoom_account_id) {
-		if(!lcco_purchased && !check_free_status) {
-			$(`#vdo_idd${lcc_id}`).toggle();
-		}
-		if( ((lcco_purchased || check_free_status) && recording_avail) || (lcco_purchased || check_free_status) && zoom_account_id !== null && zoom_id && zoom_pass !== null) {
-			$(`#hand_gif${lcc_id}`).toggle();
 		}
 	}
 
