@@ -1561,12 +1561,22 @@ lock_card_hover:hover::after {
   font-weight: 700;
   margin: 0px;
 }
-.quiz_heading a {
-  text-decoration: none;
-  font-size: 30px;
-  font-weight: 600;
-  color: #be4e4c;
-  padding-left: 35px;
+.quize_free_icon {
+  height: 36px;
+  display: flex;
+  padding: 1px 10px;
+  border-radius: 5px;
+  background: #07C269;
+  color: #FFF;
+  text-align: center;
+  font-family: 'Inter';
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: 1.68px;
+  margin-top: 17px;
+  margin-left: 12px;
 }
 .quiz_title_body {
   margin-bottom: 30px;
