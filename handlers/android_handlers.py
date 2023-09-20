@@ -1079,9 +1079,6 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_courses_with_l2_id':
-            if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
-
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''

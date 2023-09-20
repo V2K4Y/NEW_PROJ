@@ -891,6 +891,9 @@
 
         function updateClientMetaVisibilility(api_response_data) {
             if (api_response_data != null) {
+                $(document).ready(function () {
+                    $('body').trigger('client_meta_created');
+                });
                 if (api_response_data['custom_header_color_code']) {
                     $("#Tst_Fixed_navbar").css({
                         'background-color': api_response_data['custom_header_color_code'],
