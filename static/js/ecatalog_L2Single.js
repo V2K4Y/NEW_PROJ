@@ -229,8 +229,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.getClientCookieMetaData = function() {
 		let client_meta_cookie = $.cookie('client_meta');
-		if (client_meta_cookie) {
-			$scope.client_meta_data = JSON.parse(decodeURIComponent(client_meta_cookie));
+		if (client_meta_cookie !== undefined && client_meta_cookie !== null) {
+			$scope.client_meta_data = JSON.parse(client_meta_cookie);
 			if ($scope.client_meta_data['android_main_app_url'] !== '') {
 				$scope.app_available.push('Android');
 			}
