@@ -9942,7 +9942,7 @@ class GenericHandler(BaseHandler):
                         if resp.status == 200:
                             if not resp_json.get('code') and resp_json['recording_files'][-1]['status'] == 'completed':
                                 live_class_missed_recording_download_credentials_list.append([
-                                    zoom_credential['ID'], 
+                                    zoom_credential['id'], 
                                     [_['download_url'] for _ in resp_json['recording_files']], 
                                     resp_json['recording_files'][0]['file_extension'],
                                     getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
