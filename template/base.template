@@ -176,7 +176,7 @@
 
             {% if not r_data.get('hide_header_menu_and_popup')  %}
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
-            <div class="Ts_headerFull_W">
+            <div class="Ts_headerFull_W" id="desktop_navbar_height">
                 <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">

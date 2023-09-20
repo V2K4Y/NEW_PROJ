@@ -99,7 +99,7 @@
 		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
 	</div>
 	<!-- breadcrumb start -->
-	<div class="TSeries_Breadcrumb">
+	<div class="TSeries_Breadcrumb" id="TSeries_Breadcrumb_l2">
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
@@ -114,27 +114,129 @@
 		</div>
 	</div>
 	<!-- breadcrumb end -->
-	<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') 100% 100%">
+	<div id="TS_head_bg_l2" class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') 100% 100%">
 		<div class="container">
 			<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
-			<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details && exam_stat.test_and_quizes > 0">
-				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
-					<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-					<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][0] : vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section">Tests and Quizzes</p>
-					<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="!show_quizes_section">Test Available</p>
-				</div>
-				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator" ng-if="!client_features_configurations.hide_test_taken_students_count && exam_stat.tests_taken">
-					<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
-					<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][1] : vernacularStaticTextContent["block_1_text"][1]'>Tests Taken</p>
-				</div>
-				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob" ng-if="!client_features_configurations.hide_test_taken_students_count && exam_stat.students">
-					<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
-					<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'>Students</p>
+		</div>
+	</div>
+	<!-- Sticky menu part -->
+	<div class="nav_main_containerr" id="navbar_l2_page" ng-show="total_product_in_l2 > 2">
+		<div class="container">
+			<div class="row" style="display: flex; justify-content: center;">
+				<div class="col-12 nav_class">
+					<ul class="nav_ul" style="position: relative;">
+						<li ng-if="live_class_course_details.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_live_class')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/live_class.svg') }}" alt="live_class">
+									<div class="menu_item_name">{{!live_class_course_details.length > 1 ? 'Live Classes' : 'Live Class'}}</div>
+									<div class="menu_item_total_counts" ng-bind="live_class_course_details.length"></div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="video_courses_ids.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_video_course')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/video_courses.svg') }}" alt="video_courses">
+									<div class="menu_item_name">{{!video_courses_ids.length > 1 ? 'Video Courses' : 'Video Course'}}</div>
+									<div class="menu_item_total_counts" ng-bind="video_courses_ids.length"></div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="e_library_course_details.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_e_library')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/e-library.svg') }}" alt="video_courses">
+									<div class="menu_item_name">E-Library</div>
+									<div class="menu_item_total_counts" ng-bind="e_library_course_details.length"></div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="show_quizes_section">
+							<a ng-click="scrollToDivNav('quiz_cointaoner')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/quizes.svg') }}" alt="quizes">
+									<div class="menu_item_name">{{!all_test.quizes.length > 1 ? 'Quizzes' : 'Quize'}}</div>
+									<div class="menu_item_total_counts" ng-bind="all_test.quizes.length"></div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="bundlePackage.ts_package_bundle_id">
+							<a ng-click="scrollToDivNav('testseries_container')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/online_test.svg') }}" alt="online_test">
+									<div class="menu_item_name">Test Series</div>
+									<div class="menu_item_total_counts" ng-bind="all_test.tests_available"></div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="about_exam_data.length > 0">
+							<a ng-click="scrollToDivNav('about')">
+								<div class="nav_items">
+									<img class="nav_icon" src="{{ static_url('images/l2_page/exam_info.svg') }}" alt="exam_info">
+									<div class="menu_item_name">Exam Info</div>
+								</div>
+							</a>
+						</li>
+					</ul>
 				</div>
 			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-					<button class="btn btn-primary center-block test_series_signup_btn ng-binding" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind="vernacularStaticTextContent[start_test_button_key]" ng-if="vernacularStaticTextContent[start_test_button_key]"></button>
+		</div>
+	</div>
+	<div id="sticky_navbar" class="sticky_nav_container" style="display: none;" ng-show="total_product_in_l2 > 2">
+		<div class="container ml-3 mr-3" id="l2_nav_menu">
+			<div class="row l2_sticky_nav">
+				<div class="col-12 nav_class_sticky" id="l2_nav_stickyy" style="display: flex; justify-content: center;">
+					<ul class="nav_ul_sticky" id="sticky_navbar_l2_page">
+						<li ng-if="live_class_course_details.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_live_class')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/live_class.svg') }}" alt="live_class">
+									<div class="nav_text_sticky">{{!live_class_course_details.length > 1 ? 'Live Classes' : 'Live Class'}}</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="video_courses_ids.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_video_course')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/video_courses.svg') }}" alt="video_courses">
+									<div class="nav_text_sticky">{{!video_courses_ids.length > 1 ? 'Video Courses' : 'Video Course'}}</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="e_library_course_details.length > 0">
+							<a ng-click="scrollToDivNav('l2_page_e_library')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/e-library.svg') }}" alt="video_courses">
+									<div class="nav_text_sticky">E-Library</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="show_quizes_section">
+							<a ng-click="scrollToDivNav('quiz_cointaoner')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/quizes.svg') }}" alt="quizes">
+									<div class="nav_text_sticky">{{!all_test.quizes.length > 1 ? 'Quizzes' : 'Quize'}}</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="bundlePackage.ts_package_bundle_id">
+							<a ng-click="scrollToDivNav('testseries_container')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/online_test.svg') }}" alt="online_test">
+									<div class="nav_text_sticky">Test Series</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="about_exam_data.length > 0">
+							<a ng-click="scrollToDivNav('about')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/exam_info.svg') }}" alt="exam_info">
+									<div class="nav_text_sticky">Exam Info</div>
+								</div>
+							</a>
+						</li>
+					</ul>
 				</div>
 			</div>
 		</div>
@@ -1481,6 +1583,17 @@
 <div hidden id="L1_id">{{ data['L1_id'] }}</div>
 <div hidden id="L1_url">{{ data['L1_url'] }}</div>
 <script type="text/javascript">
+
+$(window).scroll(function () {
+	if ($(this).scrollTop() > 180) {
+		$('.sticky_nav_container').css('display','block');
+		$('.nav_main_containerr').css('display','none');
+	} else {
+		$('.sticky_nav_container').css('display','none')
+		$('.nav_main_containerr').css('display','block');
+	}
+});
+
 jQuery(document).ready(function($){
 	var title = document.getElementById('L2_name').textContent;
 	var brand_name = document.getElementById('brand_name').textContent;

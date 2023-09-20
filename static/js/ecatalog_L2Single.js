@@ -185,6 +185,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.free_live_class_data = [];
 	$scope.video_courses_ids = [];
 	$scope.video_courses_deatils = {};
+	$scope.total_product_in_l2 = 0;
 	$scope.client_meta_data = {};
 	$scope.e_library_course_details = [];
 	$scope.e_library_course_details_data = {};
@@ -261,6 +262,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
 			}
 		}
+		// This variable is used to find out dynamic height of desktop nav menu.
+		let desktop_nav_menu_offset_height = document.getElementById('desktop_navbar_height').offsetHeight;
+		// This is used to set margin top dynamically according to nav menu height in the l2 page sticky nav.
+		document.getElementById("sticky_navbar_l2_page").style.top = desktop_nav_menu_offset_height + 'px';
 	}
 	
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
@@ -335,6 +340,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return $http(req).then(function (response) {
 			let data = response.data;
 			if (data.status) {
+				let app_fetaure_status = data.result.data;
+				if (app_fetaure_status.ft_allow_live_classes) {
+					$scope.total_product_in_l2++;
+				}
+				if (app_fetaure_status.video_course_ids.length > 0) {
+					$scope.total_product_in_l2++;
+				}
+				if (app_fetaure_status.ft_allow_e_library > 0) {
+					$scope.total_product_in_l2++;
+				}
+				if (app_fetaure_status.ft_show_quizes) {
+					$scope.total_product_in_l2++;
+				}
+				if (app_fetaure_status.tests_available) {
+					$scope.total_product_in_l2++;
+				}
+
 				$scope.video_courses_ids = data.result.data.video_course_ids;
 				data.result.data.video_course_ids.forEach((vdco_id) => {
 					let req = {
@@ -699,6 +721,27 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}).fail(function() {
 			alert("Server side error!");
 		});
+	}
+
+	$scope.scrollToDivNav = function(id) {
+		// L2 page nav bar click to scroll related to this id
+		let offset_height_header = 0;
+		let sticky_navbar_height = 0;
+		let offset_top = 0;
+		let tS_head_bg_l2 = 0;
+		let test_series_breadcrumb_l2 = 0;
+
+		offset_height_header = document.getElementById('Tst_Fixed_navbar').offsetHeight;
+		offset_top = $(`#${id}`).offset().top;
+
+		if($('#sticky_navbar:visible').length === 0) {
+			test_series_breadcrumb_l2 = document.getElementById('TSeries_Breadcrumb_l2').offsetHeight;
+			tS_head_bg_l2 = document.getElementById('TS_head_bg_l2').offsetHeight + 13;
+		}else {
+			sticky_navbar_height =document.getElementById('sticky_navbar_l2_page').offsetHeight;
+		}
+
+		$('html,body').animate({scrollTop: offset_top - (offset_height_header + sticky_navbar_height + tS_head_bg_l2 + test_series_breadcrumb_l2)},'slow');
 	}
 
 	$scope.langLoad = function() {
@@ -1487,6 +1530,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				});
 			}
 			$scope.about_exam_data = response.data.page_data;
+			if ($scope.about_exam_data.length > 0) {
+				$scope.total_product_in_l2++;
+			}
 			getArticleDataMappingWithId();
 			if (response.data.page_title) {
 		        $('title').text(response.data.page_title);
@@ -1510,13 +1556,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
+			let offset_height_header = document.getElementById('Tst_Fixed_navbar').offsetHeight;
+			let nav_l2_page = document.getElementById('navbar_l2_page').offsetHeight;
+
 			$(window).scroll(function(evt) {
-				let y = $(this).scrollTop() + 62;
+				let y = $(this).scrollTop() + offset_height_header + nav_l2_page;
 				if (y > $scope.top) {
 					if (y < $scope.maxY) {
 						$('#sidebar').addClass('fixed').removeAttr('style');
 					} else {
-						
 						$('#sidebar').removeClass('fixed').css({
 							position: 'absolute',
 							top: ($scope.maxY - $scope.top) + 'px'
