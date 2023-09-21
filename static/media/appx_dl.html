@@ -23,7 +23,12 @@
             url = "/api/v1/generic_handler?action=get_ios_app_url";
             os = "iOS";
         } else {
-            url = "/api/v1/generic_handler?action=get_android_app_url";
+            let q_args = new URLSearchParams(window.location.search)
+            if (q_args.get('l2_id')) {
+                url = "/api/v1/generic_handler?action=get_android_app_url&l2_id="+(q_args.get('l2_id').toString());
+            } else {
+                url = "/api/v1/generic_handler?action=get_android_app_url";
+            }
             os = "Android";
         }
         function displayMessage (os) {
