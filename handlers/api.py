@@ -9721,27 +9721,11 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(db_result_questions_data)
 
         elif action == "get_android_app_url":
-            
-            async def getAndroidMainAppUrl(connection):
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'android_main_app_url';"
-                return await connection.fetchval(q, self.eg_hosttable_prefix)
-
-            l2_id = self.get_argument('l2_id', None)
             async with self.settings['pool'].acquire() as connection:
-                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                    if l2_id is not None:
-                        q = 'SELECT package_name FROM eg_android_app_packages WHERE origin_wl_id = $1 AND l2_id = $2 AND unpublished IS NOT TRUE;'
-                        l2_based_privileged_app_package = await connection.fetchval(q, self.eg_hosttable_prefix, int(l2_id))
-                        if l2_based_privileged_app_package is not None:
-                            android_app_url = 'https://play.google.com/store/apps/details?id=%s' % l2_based_privileged_app_package
-                        else:
-                            android_app_url = await getAndroidMainAppUrl(connection)
-                    else:
-                        android_app_url = await getAndroidMainAppUrl(connection)
-                else:
-                    android_app_url = await getAndroidMainAppUrl(connection)
-            if android_app_url:
-                return self.write_api_response(android_app_url)
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'android_main_app_url';"
+                android_main_app_url = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if android_main_app_url:
+                return self.write_api_response(android_main_app_url)
             else:
                 return self.write_api_response("", False, "Playstore app URL not set")
         
