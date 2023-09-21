@@ -2566,3 +2566,12 @@ $('#calendar_view_class_details_modal').on('hidden.bs.modal', function () {
 $('#upload_live_class_video_modal').on('hidden.bs.modal', function () {
     $('#upload_live_class_video_modal button.close').trigger('click');
 });
+// Filter coursers on "enter" keypress by selecting Existing Live Class Courses modal search
+$('.filter_courses').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        updateExistingCoursesCard(1);           // Call the custom filter handler
+        e.preventDefault();                     // Prevent default behaviour
+        return false;
+    }
+});

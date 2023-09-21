@@ -2891,3 +2891,12 @@ $('#modal_video_analytics').on('show.bs.modal', function () {
 }).on('hide.bs.modal', function () {
     $('body').removeClass('fix-scroll')
 });
+// Filter coursers on "enter" keypress by selecting Existing Video Courses modal search
+$('.filter_courses').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        updateExistingCoursesCard(1);           // Call the custom filter handler
+        e.preventDefault();                     // Prevent default behaviour
+        return false;
+    }
+});
