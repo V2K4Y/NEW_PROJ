@@ -321,7 +321,7 @@ function intervalTrigger() {
             estimated_width = chat_container_width
         }
 
-        if (($('#moreButton').attr('open')) || ($('#audioOptionMenu').attr('open')) || ($('#sharePermissionMenu').attr('open')) || ($('#footer-chat-button-dropdown').attr('open')) || ($('div.footer__leave-btn-container button').attr('aria-expanded') === 'true') || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.new-LT__tip-wrapper').length)) {
+        if (($('#moreButton').attr('open')) || ($('#audioOptionMenu').attr('open')) || ($('#videoOptionMenu').attr('open')) || ($('#sharePermissionMenu').attr('open')) || ($('#footer-chat-button-dropdown').attr('open')) || ($('div.footer__leave-btn-container button').attr('aria-expanded') === 'true') || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.new-LT__tip-wrapper').length)) {
             $('.resizable').hide();
         } else {
             $('.resizable').show();
