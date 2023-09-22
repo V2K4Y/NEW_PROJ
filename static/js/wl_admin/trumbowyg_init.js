@@ -60,6 +60,7 @@ function getBookTypeButton(id, tt) {
 
 function updateSizeTag(type) {
     $(IMG_OBJ).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    $(IMG_OBJ).removeAttr('width').removeAttr('height');
     $(IMG_OBJ).css({
         "max-width": '',
         "max-height": '',
