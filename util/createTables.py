@@ -4981,9 +4981,11 @@ Columns:
             > 3 : Reset Password
             > 4 : Both Email_id and Phone no.
             > 5 : Access Level
-
-    • event_id : Represents ID of perticular test or exam
+        >> 6: For enabling T+2
+            
+    • event_id : Represents ID of current event.
         >> In the case of bulk import event_id will be 0 if we import all exams.
+        >> In case of enabling T+2 event_id will be the id of the newly created relationship.
     • event_meta : It is a dictionary that will store additional information related to the event.
     • date_created : The time at which the user perform any activity at the test
 '''
