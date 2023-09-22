@@ -1,4 +1,4 @@
-function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, column_count, img_max_width, max_option_width, table_max_width) {
+function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, column_count, img_max_width, max_option_width, table_max_width, column_width) {
     /*
     book_font_size       : Font Size of PDFs content.
     pdf_width            : Width of created PDFs.
@@ -7,6 +7,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     img_max_width        : Max width of image which render in PDFs Contents.
     max_option_width     : If option width of the content is greater than this width than options are render in one column otherwise two column.
     table_max_width      : If table width of the content is greater than this width than apply text wrapping
+    column_width         : Width of the page column
     */
     insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width);
     addFontSizeAndFamilyInHindiAndEnglishText("eg_book_practic_contents", (parseFloat(book_font_size)-0.5));
@@ -15,7 +16,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     optionInTwoColumnAccordingToWidthOfContent(max_option_width);
     applyStyleToAllTablesBasedOnWidths(table_max_width);
     appendAllQuestionNumber();
-    imageSizeReducer(pdf_width, pdf_height, column_count);
+    imageSizeReducer(pdf_width, pdf_height, column_count, column_width);
 }
 
 function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width) {
@@ -318,7 +319,7 @@ function convertInchInToPixel(value_in_inch, dpi=96){
     return (value_in_inch * dpi)
 }
 
-function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column_count) {
+function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column_count, column_width) {
     var new_image_width, new_image_height;
     var img_width_according_to_column_count = img_node.dataset[`book_with_${column_count}_col`];
     if (img_width_according_to_column_count !== undefined) {
@@ -327,8 +328,9 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
         new_image_height = img_dimensions[1];
         img_node.style.width = new_image_width + "px";
         img_node.style.height = new_image_height + "px";
-        img_node.style.setProperty("max-width", new_image_width + "px", "important");
-        img_node.style.setProperty("max-height", new_image_height + "px", "important");
+        if (img_node.closest('.eg_solution_string') !== null) {
+            img_node.style.setProperty("max-width", column_width + "in", "important");
+        }
     } else {
         new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
         new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
@@ -337,7 +339,7 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
     }
 }
 
-function imageSizeReducer(pdf_width, pdf_height, column_count) {
+function imageSizeReducer(pdf_width, pdf_height, column_count, column_width) {
     // Reduce the image size to to change of PDF size that's why image get Blured in PDf But not in Web
     var page_width = convertInchInToPixel(pdf_width);
     var page_height = convertInchInToPixel(pdf_height);
@@ -348,9 +350,9 @@ function imageSizeReducer(pdf_width, pdf_height, column_count) {
         var image_width = all_images[i].offsetWidth;
         var image_height = all_images[i].offsetHeight;
         if (image_width === 0 || image_height === 0) {
-            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height}, ${column_count})`);
+            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height}, ${column_count}, ${column_width})`);
         } else {
-            fixImageHeightWidth(all_images[i], page_width, page_height, column_count);
+            fixImageHeightWidth(all_images[i], page_width, page_height, column_count, column_width);
         }
     }
 }

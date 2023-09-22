@@ -134,7 +134,8 @@
                 'table_max_width': 295.67999999999995,
                 'question_max_width': 3.3,
                 'option_table_width': 295.67999999999995,
-                'solution_max_width': 3.3499999999999996
+                'solution_max_width': 3.3499999999999996,
+                'column_width': 3.3
             },
             '3': {
                 'book_font_size': 8.5,
@@ -145,7 +146,8 @@
                 'table_max_width': 183.68,
                 'question_max_width': 2.1333333333333333,
                 'option_table_width': 183.68,
-                'solution_max_width': 2.183333333333333
+                'solution_max_width': 2.183333333333333,
+                'column_width': 2.1333333333333333
             }
         };
         let column_wise_dimensions = column_dimensions[column_count];
@@ -360,7 +362,7 @@
                         <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
                         <script>
                             window.onload = function() {
-                                fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width});
+                                fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width});
                             };
                         </scr` + `ipt>
                     </body>
