@@ -195,7 +195,9 @@ function addAnotherOption() {
         </div>`;
 
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
-    let trumbowyg_custom_options = {};
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option': true
+    };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
     }
@@ -286,7 +288,9 @@ function add_template_1(options_length=null) {
     }
 
     $('#add_options').html(html);
-    let trumbowyg_custom_options = {};
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option': true
+    };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
     }
