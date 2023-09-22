@@ -5,6 +5,8 @@ var STATE_ID_NAME_MAP = {};
 
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+let intl_tel_input;
+let currency_symbol = '₹';
 
 window.onload = init();
 
@@ -29,6 +31,29 @@ function init() {
         document.getElementById("user_course").selectedIndex = -1;
     }
     addInstituteField();
+    currency_symbol = getCurrencySymbol();
+    if (currency_symbol === '₹') {
+        intl_tel_input = window.intlTelInput($('#user_phone')[0], {
+        onlyCountries: ["IN"],
+        allowDropdown: false,
+        autoPlaceholder: "off",
+        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
+        });
+        $('.iti__flag-container').remove();
+    } else {
+        $('#import_user_modal_href a').attr('href', '/static/demo-files/import-global-user-demo-file.csv');
+        intl_tel_input = window.intlTelInput($('#user_phone')[0], {
+        initialCountry: "auto",
+        autoPlaceholder: "off",
+        geoIpLookup: function (callback) {
+            $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+                let country_code = (resp && resp.country) ? resp.country : "IN";
+                callback(country_code);
+            });
+        },
+        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
+        });
+    }
 }
 
 function addInstituteField() {
@@ -254,8 +279,8 @@ function createUser() {
     }
     delete data['user_branch_custom'];
     // Phone length validation
-    if(data.user_phone.length != 10) {
-        generateAlert(false, "Phone number should have 10 digits !");
+    if(!intl_tel_input.isValidNumber()) {
+        generateAlert(false, "Phone number is invalid");
         return;
     }
     // Phone all digit validation
@@ -263,6 +288,13 @@ function createUser() {
         generateAlert(false, "Phone number should only contain digits !");
         return;
     }
+
+    let country_data = intl_tel_input.getSelectedCountryData();
+    let country_code = country_data.dialCode;
+    if (country_code !== '91') {
+        data['country_code'] = country_code;
+    }
+   
     // Post Data
     var url = '/api/v1/wl_admin/classroom_assist/create_user?action=insert_single_user';
     $.post(url, data).done(function(resp) {
@@ -330,27 +362,35 @@ function importUsers() {
                 }
                 // Remove header of the file
                 data.shift();
-
+                let index = 0;
                 data.forEach(element => {
                     if (element.length < 9) {
                         return;
                     }
-                    let name = element[0],
-                        email = (element[1].trim()).toLowerCase(),
-                        phone = element[2].trim(),
-                        password = element[3],
-                        branch = element[4],
-                        school_college = element[5],
-                        course = element[6],
-                        qualification = element[7],
-                        coupon_group_code = element[8];
+                    index = 0;
+                    let name = element[index];
+                    let email = (element[index + 1].trim()).toLowerCase();
+                    let country_code = '';
+                    if (currency_symbol !== '₹') {
+                        index += 1
+                        if (element[index + 1] !== '91') {
+                            country_code = element[index + 1];
+                        }
+                    }
+                    let phone = element[index + 2].trim(),
+                        password = element[index + 3],
+                        branch = element[index + 4],
+                        school_college = element[index + 5],
+                        course = element[index + 6],
+                        qualification = element[index + 7],
+                        coupon_group_code = element[index + 8];
                     // [Name, Email, Phone, Password, Branch, School / College, Course, Qualification]
                     if (!verifyUserData('email', email)) {
                         let msg = "Invalid email!"
                         pre_inserting_error.push([...element, msg]);
                         return;
                     }
-                    if (!verifyUserData('phone', phone)) {
+                    if (country_code == '91' && !verifyUserData('phone', phone)) {
                         let msg = "Invalid phone!"
                         pre_inserting_error.push([...element, msg]);
                         return;
@@ -361,7 +401,8 @@ function importUsers() {
                         return;
                     }
                     refreshed_data.push(
-                        [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code]
+                        country_code ? [name, email, country_code, phone, password, branch, school_college, course, qualification, coupon_group_code] : 
+                                       [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code]
                     );
                 });
                 if (pre_inserting_error.length > 0) {
@@ -399,20 +440,24 @@ function importUsers() {
 }
 
 function generateInvalidDataTable(error_data) {
+    let error_data_length = error_data[0].length;
     let html = ``;
+    let index = 0;
     error_data.forEach(element => {
+        index = error_data_length === 11 ? 1 : 0;
         html += `
             <tr>
                 <td>${element[0]}</td>
                 <td>${element[1]}</td>
-                <td>${element[2]}</td>
-                <td>${element[3]}</td>
-                <td>${element[4]}</td>
-                <td>${element[5]}</td>
-                <td>${element[6]}</td>
-                <td>${element[7]}</td>
-                <td>${element[8]}</td>
-                <td>${element[9]}</td>
+                ${error_data_length === 11 ? `<td>${element[index + 1]}</td>` : ''}
+                <td>${element[index + 2]}</td>
+                <td>${element[index + 3]}</td>
+                <td>${element[index + 4]}</td>
+                <td>${element[index + 5]}</td>
+                <td>${element[index + 6]}</td>
+                <td>${element[index + 7]}</td>
+                <td>${element[index + 8]}</td>
+                <td>${element[index + 9]}</td>
             </tr>
         `;
     });
@@ -422,6 +467,7 @@ function generateInvalidDataTable(error_data) {
             <tr>
                 <td>Name</td>
                 <td>Email</td>
+                ${error_data_length === 11 ? `<td>Country Code</td>` : ''}
                 <td>Phone</td>
                 <td>Password</td>
                 <td>Branch</td>
