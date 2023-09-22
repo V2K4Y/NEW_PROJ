@@ -327,6 +327,8 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
         new_image_height = img_dimensions[1];
         img_node.style.width = new_image_width + "px";
         img_node.style.height = new_image_height + "px";
+        img_node.style.setProperty("max-width", new_image_width + "px", "important");
+        img_node.style.setProperty("max-height", new_image_height + "px", "important");
     } else {
         new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
         new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
