@@ -218,6 +218,24 @@ function createOption(id, custom_option) {
             minSize: 64,
             step: 2,
         };
+        $('.trumbowyg-editor').on('mouseover', 'img', function() {
+            let data = this.dataset;
+            if (data !== undefined) {
+                let img_size_text_mapping = {
+                    "book_with_2_col": "Web/Mweb/Book with 2 column",
+                    "book_with_3_col": "Book with 3 column"
+                };
+                let dimension_hint_list = [];
+                for(key in data) {
+                    let dimensions = JSON.parse(data[key]);
+                    dimension_hint_list.push(`${img_size_text_mapping[key]}: ${dimensions[0]} X ${dimensions[1]}`);
+                }
+                $(this).attr('title', dimension_hint_list.join('\n'));
+            }
+        });
+        $('.trumbowyg-editor').on('mouseout', 'img', function() {
+            $(this).removeAttr('title');
+        });
     }
     return create_option;
 }
