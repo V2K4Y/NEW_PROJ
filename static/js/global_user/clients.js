@@ -1540,7 +1540,7 @@ function tabClientRevenueRelationship() {
                     <div class="form-group row justify-content-center text-center">
                         <label class="col-lg-2 col-form-label">
                             <div><strong>Revenue Share %</strong></div>
-                            <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
+                            <div class="small text-muted">Percentage of selling price client will receive from EduGorilla</div>
                         </label>
                         <div class="col-md-6">
                             <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
@@ -1562,6 +1562,41 @@ function tabClientRevenueRelationship() {
     $.getJSON(url, function(resp) {
         let html = "";
         if(resp.status) {
+            html += `
+            <div class="card" style="">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>Revenue Sharing Details</strong>
+                </div>
+                <div class="card-body" id="revenue_sharing_details">
+                    <form class="form-horizontal">
+                        <div class="form-group row justify-content-center text-center">
+                            <label class="col-lg-2 col-form-label">
+                                <div><strong>${resp.result.data.account_id.substring(0, 4) === 'acct_' ? 'Stripe' : 'Razorpay'} Account Id</strong></div>
+                            </label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" disabled="" placeholder="${resp.result.data.account_id}">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center text-center">
+                            <label class="col-lg-2 col-form-label">
+                                <div><strong>Enabled On</strong></div>
+                            </label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" disabled="" placeholder="${showFormattedDate(resp.result.data.date_created)}">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center text-center">
+                            <label class="col-lg-2 col-form-label">
+                                <div><strong>Enabled By</strong></div>
+                            </label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" disabled="" placeholder="${resp.result.data.global_user_name ? resp.result.data.global_user_name : '--:--'}">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>`;
             let revenue_relationship = {
                 'model_code': resp.result.data['revenue_relationship_model_code'],
                 'model_breakdown': JSON.parse(resp.result.data['revenue_relationship_breakdown'])
@@ -1892,7 +1927,7 @@ function showFormattedDate(date, date_in_utc = true) {
     if(date_in_utc) {
         date = getStandardDate(date);
     }
-    let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 

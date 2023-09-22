@@ -354,11 +354,18 @@ class Clients(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # fetch current revenue sharing 
                 q = '''
-                    SELECT revenue_relationship_model_code, revenue_relationship_breakdown, date_created::TEXT
+                    SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, date_created::TEXT, account_id
                     FROM eg_affiliate_client_revenue_relationship
                     WHERE origin_wl_id=$1 AND currently_active=true;
                     '''
                 db_result = await connection.fetchrow(q, client_id)
+                # fetch the details of the global user who enabled T+2 for the client.
+                q = '''
+                    SELECT event_meta
+                    FROM eg_generic_event_tracking
+                    WHERE event_id = $1;
+                    '''
+                global_user_name = await connection.fetchval(q, db_result['id'])
                 # fetch upcoming revenue sharing 
                 q = '''
                     SELECT meta_value
@@ -378,6 +385,8 @@ class Clients(GlobalUser_BaseHandler):
                         consumed_cap_limit = total_transactions if total_transactions else 0
             if db_result:
                 response_ds = dict(db_result)
+                if global_user_name:
+                    response_ds['global_user_name'] = global_user_name
                 # when cap limit allowed for the client
                 if db_result_upcoming_revenue_sharing:
                     response_upcoming_revenue_sharing = dict(db_result_upcoming_revenue_sharing)
@@ -932,9 +941,11 @@ class Clients(GlobalUser_BaseHandler):
                 if not plan_already_active :
                     q = '''
                         INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
-                        VALUES($1, $2, $3, $4, $5);
+                        VALUES($1, $2, $3, $4, $5) RETURNING ID;
                         '''
-                    await connection.execute(q, origin_wl_id, account_id, revenue_model_ds['model_code'] if not allow_cap_limit else RS_2['model_code'], escape.json_encode(revenue_model_ds['model_breakdown'] if not allow_cap_limit else 100), True)
+                    relationship_id = await connection.fetchval(q, origin_wl_id, account_id, revenue_model_ds['model_code'] if not allow_cap_limit else RS_2['model_code'], escape.json_encode(revenue_model_ds['model_breakdown'] if not allow_cap_limit else 100), True)
+                    q = "INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
+                    await connection.execute(q, origin_wl_id, self.current_user, 6, relationship_id, self.current_user_name)
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
