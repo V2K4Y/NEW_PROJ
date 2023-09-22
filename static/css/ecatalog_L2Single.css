@@ -1147,13 +1147,13 @@ body {
 } 
 /* tooltip css */
 .tooltip_top_index_zero_live_class {
-  top: 150%;
+  top: 155%;
 }
 .tooltip_top_index_not_zero {
-  top: 0%;
+  top: -2%;
 }
 .tooltip_top_index_zero_video_course {
-  top: 150%;
+  top: 155%;
 }
 .video_courses_tooltip_container {
   width: 321px;
@@ -1691,10 +1691,10 @@ body {
   opacity: 1;
 }
 .ebco_tooltip_top_index_not_zero {
-  top: 5%;
+  top: -5%;
 }
 .ebco_tooltip_top_index_zero {
-  top: 160%;
+  top: 165%;
 }
 .exam_course_test_paper_name {
   width: 70%;
