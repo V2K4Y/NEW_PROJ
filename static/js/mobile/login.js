@@ -2,6 +2,7 @@
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
         $scope.autofill = null;
+        $scope.international_no = false;
         $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -29,7 +30,6 @@
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
-            $scope.international_no = false;
             $scope.o_data = {};
             var phone = 0;
             var otp_data = '';
@@ -99,14 +99,13 @@
 
             $scope.checkIntCharInput = function (username) {
                 const username_is_numeric = !isNaN(username);
+                $scope.username = $scope.autofill ? $scope.autofill : username;
                 if (username_is_numeric && !$scope.autofill) {
                     $("#phone_no").show().val(username).prop('required', true).attr('title', $scope.vernacularStaticTextContent['tooltip_text']);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
-                    checkUsernameForNumericCases(username);
                     $("#phone_no").focus();
                 } else {
-                    $scope.username = $scope.autofill ? $scope.autofill : username;
                     $("#email_id").show().val($scope.username);
                     $("input[name='password']").val('');
                     $("#phone_no").hide().prop('required', false);
@@ -115,19 +114,11 @@
                 }
             }
         }
-
-        function checkUsernameForNumericCases(username) {
-            // Here we hide the '+' symbol because we want save phone no. without '+' symbol.
-            username = $scope.intl_tel_input.getNumber().toString().substring(1);
-            if (username.toString().substring(0, 2) === '91') { 
-                // If selected country is India then we only save mobile number without country code.
-                $scope.username = username.toString().substring(2);
-                $scope.international_no = false;
-            } else {
-                // If selected country is not India then we save mobile number with country code.
-                $scope.username = username;
-                $scope.international_no = true;
-            }
+        
+        function checkInternationalNumber() {
+            let country_data = $scope.intl_tel_input.getSelectedCountryData();
+            $scope.country_code = country_data.dialCode;
+            $scope.international_no = $scope.country_code === '91' ? false : true;
         }
 
         function initialiseCountryCodeDropdown(phone_no_input) {
@@ -164,6 +155,12 @@
                 $scope.sl = 1;
                 $scope.logedin = 0;
                 var f_data = {"username": $scope.username, "password": $scope.password};
+                if ($scope.currency_symbol !== '₹') {
+                    checkInternationalNumber();
+                }
+                if ($scope.country_code) {
+                    f_data['country_code'] = $scope.country_code;
+                }
                 var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
                 $http(req).then(function(response){
                     $scope.sl = 0;
@@ -211,13 +208,13 @@
                 data['email'] = $scope.verification_data;
             } else {
                 if ($scope.currency_symbol !== '₹') {
-                    checkUsernameForNumericCases($scope.intl_tel_input);
-                    data['phone'] = $scope.username;
-                    data['international_no'] = $scope.international_no;
-                } else {
-                    data['phone'] = $scope.verification_data;
-                    data['international_no'] = false;
+                    checkInternationalNumber();
                 }
+                data['phone'] = $scope.verification_data;
+                if ($scope.country_code) {
+                    data['country_code'] = $scope.country_code;
+                }
+                data['international_no'] = $scope.international_no;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -281,7 +278,13 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                checkUsernameForNumericCases($scope.intl_tel_input);
+                if ($scope.currency_symbol !== '₹') {
+                    checkInternationalNumber();
+                }
+                data['phone'] = $scope.verification_data;
+                if ($scope.country_code) {
+                    data['country_code'] = $scope.country_code;
+                }
                 data['international_no'] = $scope.international_no;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};

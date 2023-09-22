@@ -14,6 +14,7 @@
 		$scope.signup_form_fields = {};
 		$scope.default_fields = {};
 		$scope.element_width = 0;
+		$scope.country_code = '';
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function () {
@@ -106,12 +107,6 @@
 					if (!$scope.intl_tel_input.isValidNumber()) {
 						$scope.invalid_phone_msg = $scope.vernacularStaticTextContent['validation_text'][2];
 					}
-				}
-				// We hide '+' symbol from international phone input.
-				$scope.phone_no = $scope.intl_tel_input.getNumber().toString().substring(1);
-				if ($scope.phone_no.toString().substring(0, 2) === '91') {
-					// If selected country is India then we only save phone number without country code.
-					$scope.phone_no = $scope.phone_no.toString().substring(2);
 				}
 			}
 		}
@@ -227,6 +222,9 @@
 				'password':$scope.password,
 				'conf_pass':$scope.confirm_password
 			};
+			if ($scope.country_code && $scope.country_code !== '91') {
+				signup_data['country_code'] = $scope.country_code
+			}
 			let custom_fields_data = {};
 			if ('country' in $scope.default_fields) {
 				custom_fields_data['country'] = $scope.country.text;
@@ -489,7 +487,12 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.enabled_sms_provider) {
+			$scope.phone_no = $("#phone_no").val();
+			
+			let country_data = $scope.intl_tel_input.getSelectedCountryData();
+			$scope.country_code = country_data.dialCode;
+		
+			if ($scope.enabled_sms_provider && $scope.country_code === '91') {
 				if ($scope.cookie_for_iPhone !== null) {
 					let msg_parent = {
 						'if_action': 'signup_otp_verification_page_loading'
@@ -506,7 +509,7 @@
 					}
 				});
 			} else {
-				if ($scope.verificationType === 2) {
+				if ($scope.default_fields['email'][3]) {
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'signup_otp_verification_page_loading'
@@ -592,24 +595,30 @@
 
 		// function for check all required fields are properly filled or not and password and confirm_password are same to enable the signup button  
 		$scope.enableSignupButton = function(){
-			let enable_signup = true;
-			$(':input[required]:visible').each(function(){
-				if(!$(this).val()) {
-					enable_signup = false;
+			let enable_signup = false;
+			if ('phone' in $scope.default_fields && $scope.phone_no) {
+				if ($scope.intl_tel_input.isValidNumber()) {
+					enable_signup = true;
+				} else {
 					return false;
-				}
-			});
-			if ('phone' in $scope.default_fields && !$scope.hostName === 'recruitment.edugorilla.com') {
-				if (!$scope.intl_tel_input.isValidNumber()) {
-					enable_signup = false;
 				}
 			}
 			if ($scope.signup_ === 1){
-				enable_signup = false
+				return false;
 			}
-			if ($scope.password !== $scope.confirm_password){
-				enable_signup = false
+			
+			if ($scope.password && $scope.confirm_password) {
+				if ($scope.password === $scope.confirm_password){
+					enable_signup = true;
+				} else {
+					return false;
+				}
 			}
+			$(':input[required]:visible').each(function(){
+				if(!$(this).val()) {
+					return false;
+				}
+			});
 			return enable_signup;
 		}
 

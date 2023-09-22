@@ -3744,13 +3744,21 @@ class LoginHandler(BaseHandler):
         data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
+        country_code = await self.sanitize_input(data.get('country_code'))
+        additional_q, args = "", [username.lower()]
+        if country_code:
+            additional_q = ' AND phone_country_code = $2'
+            if int(country_code) != 91:
+                args.append(country_code)
+            else:
+                additional_q = ' AND phone_country_code IS NULL'
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT ID, user_name, access_level, user_pass
                 FROM eg_%s_users
-                WHERE user_phone = $1 OR user_email = $1;
-                ''' % self.eg_hosttable_prefix
-            res = await connection.fetchrow(q, username.lower())
+                WHERE user_phone = $1%s OR user_email = $1;
+                ''' % (self.eg_hosttable_prefix, additional_q)
+            res = await connection.fetchrow(q, *args)
             if not res:
                 return self.write_api_response(2, True, "User doesn't exist")
             q = '''
@@ -3910,14 +3918,21 @@ class ForgotPassword_ST1(BaseHandler):
         # Set default values so that both the "verification_type" work properly
         email = ""
         mobile_no = verification_type_value = await self.sanitize_input(data["phone"])
+        country_code = await self.sanitize_input(data.get('country_code'))
+        additional_q, args = "", [mobile_no]
+        if country_code:
+            additional_q = ' AND phone_country_code = $2'
+            if int(country_code) != 91:
+                args.append(country_code)
+            else:
+                additional_q = ' AND phone_country_code IS NULL'
         verification_type = "user_phone"
-        
         international_no = data.get('international_no')
         if international_no is not None:
             if international_no:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT user_email FROM eg_%s_users WHERE user_phone = $1" % self.eg_hosttable_prefix
-                    db_result_user_email = await connection.fetchval(q, mobile_no) 
+                    q = "SELECT user_email FROM eg_%s_users WHERE user_phone = $1%s" % (self.eg_hosttable_prefix, additional_q)
+                    db_result_user_email = await connection.fetchval(q, *args) 
                 if db_result_user_email:
                     data['email'] = db_result_user_email
                 else:
@@ -4048,6 +4063,14 @@ class Signup_ST1(BaseHandler):
             # Sanitizing Input
             full_name = await self.sanitize_input(data["full_name"])
             mobile_no = await self.sanitize_input(data["phone"])
+            
+            if 'country_code' in data:
+                country_code = await self.sanitize_input(data['country_code'])
+                if int(country_code) == 91:
+                    country_code = None
+            else:
+                country_code = None
+
             if 'email' not in data or data["email"] == None or data["email"] == '':
                 '''
                  Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
@@ -4109,12 +4132,20 @@ class Signup_ST1(BaseHandler):
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
                         # Normal signups
-                        q = '''
-                            INSERT INTO eg_%s_signup_temp_session
-                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        if country_code:
+                            q = '''
+                                INSERT INTO eg_%s_signup_temp_session
+                                    (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, phone_country_code)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
+                        else:
+                            q = '''
+                                INSERT INTO eg_%s_signup_temp_session
+                                    (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
                         # Sending OTP / verification link to phone & email
                         msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
@@ -4131,7 +4162,7 @@ class Signup_ST1(BaseHandler):
 
                     elif version == '2':
                         ip_address = getIPAddress(self.request.headers)
-                        new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data)
+                        new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data, country_code = country_code)
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
                         # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
@@ -4143,6 +4174,11 @@ class Signup_ST1(BaseHandler):
             user_name = await self.sanitize_input(self.get_body_argument("full_name"))
             email = await self.sanitize_input(self.get_body_argument("email"))
             mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            country_code = self.get_body_argument("country_code", None)
+            if country_code:
+                country_code = await self.sanitize_input(country_code)
+                if int(country_code) == 91:
+                    country_code = None
             password = self.get_body_argument("password")
             custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
@@ -4171,13 +4207,22 @@ class Signup_ST1(BaseHandler):
                         return self.write_api_response("", False, "Mobile Number already registered with user.")
 
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                    q = '''
-                        INSERT INTO eg_%s_signup_temp_session
-                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-                        RETURNING ID;
-                        ''' % self.eg_hosttable_prefix
-                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
+                    if country_code:
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta, phone_country_code)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data), country_code)
+                    else:
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
             # Send the OTP mail
@@ -4197,7 +4242,7 @@ class Signup_ST1(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, token)
+                res = dict(await connection.fetchrow(q, token))
                 if not res:
                     return self.write_api_response("", False, "Invalid auth data.")
 
@@ -4206,8 +4251,7 @@ class Signup_ST1(BaseHandler):
 
                 ip_address = getIPAddress(self.request.headers)
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False, custom_fields_data=escape.json_decode(res['custom_usermeta']))
-
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False, custom_fields_data=escape.json_decode(res['custom_usermeta']), country_code = res.get('phone_country_code'))
             self.auth_data_delete(mode=2)
             return self.write_api_response(1)
 
@@ -4215,6 +4259,11 @@ class Signup_ST1(BaseHandler):
             # Sanitizing Input
             user_name = await self.sanitize_input(self.get_body_argument("full_name"))
             mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            country_code = self.get_body_argument("country_code", None)
+            if country_code:
+                country_code = await self.sanitize_input(country_code)
+                if int(country_code) == 91:
+                    country_code = None
             password = self.get_body_argument("password")
             custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
@@ -4253,13 +4302,22 @@ class Signup_ST1(BaseHandler):
                         return self.write_api_response("", False, "Mobile Number already registered with user.")
 
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                    q = '''
-                        INSERT INTO eg_%s_signup_temp_session
-                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-                        RETURNING ID;
-                        ''' % self.eg_hosttable_prefix
-                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
+                    if country_code:
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta, phone_country_code)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data), country_code)
+                    else:
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
             msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
@@ -4281,7 +4339,7 @@ class Signup_ST1(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, token)
+                res =  dict(await connection.fetchrow(q, token))
                 if not res:
                     return self.write_api_response("", False, "Invalid auth data.")
 
@@ -4293,7 +4351,7 @@ class Signup_ST1(BaseHandler):
                     'xda_device_id' : res['xda_device_id'],
                     'android_app_package_version_id' : res['android_app_package_version_id']
                 }
-                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=escape.json_decode(res['custom_usermeta']))
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=escape.json_decode(res['custom_usermeta']), country_code=res.get('phone_country_code'))
                 self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
 
             self.auth_data_delete(mode=2)

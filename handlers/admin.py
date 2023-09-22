@@ -2458,6 +2458,19 @@ class ajaxToggleFeature(BaseHandler):
                                 WHERE origin_wl_id = $2;
                                 '''
                             await connection.execute(q, currency_exchange_rate, wc_id)
+
+                            q = '''
+                                ALTER TABLE eg_%s_signup_temp_session
+                                ADD COLUMN phone_country_code VARCHAR(4) DEFAULT NULL;
+                                ''' % wc_id
+                            await connection.execute(q)
+                            
+                            q = '''
+                                ALTER TABLE eg_%s_users
+                                ADD COLUMN phone_country_code VARCHAR(4) DEFAULT NULL;
+                                ''' % wc_id
+                            await connection.execute(q)
+
                         elif feature_name == 'ft_stripe_enabled':
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)

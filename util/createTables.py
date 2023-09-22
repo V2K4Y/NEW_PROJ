@@ -600,6 +600,10 @@ CREATE TABLE eg_%s_classroom_assistance_open_tests (
 '''
     • custom_usermeta
         Used to store DS of custom user data such as coaching name, DOB, father's name, school name, collage name, etc
+
+    • phone_country_code
+        Here we are not adding phone_country_code column, because this column is for only International clients.
+        This column will be added at the time of enabling International currency
 '''
 
 eg_signup_temp_session = '''
@@ -638,6 +642,10 @@ For user-management
         We need this because a user's intended exam cannot always be figured out directly from source of signup,
         when the user signs up from Website, Main App. Hence we need a metric in which we can do analysis based on
         exam given. This column gets updatd by the utility: ""
+
+    • phone_country_code
+        Here we are not adding phone_country_code column, because this column is for only International clients.
+        This column will be added at the time of enabling International currency
 '''
 eg_users = '''
 CREATE TABLE eg_%s_users (

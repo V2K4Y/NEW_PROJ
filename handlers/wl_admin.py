@@ -5349,6 +5349,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             user_phone = await self.sanitize_input(self.get_body_argument('user_phone'))
             user_email = await self.sanitize_input(self.get_body_argument('user_email'))
             user_pass = await self.sanitize_input(self.get_body_argument('user_password'))
+            country_code = await self.sanitize_input(self.get_body_argument('country_code', None))
             # Below are optional fields, and should follow a constant default value convention
             # so that we can later figure out automatically and notify users to update.
             # The convention of the vaues are strictky the same as used in 'createTables.py'. Even 'api.py' should tally with that convention.
@@ -5388,8 +5389,6 @@ class ajaxClassroomCreateUser(BaseHandler):
             # Currently we need to ensure that all users created from ERP should have minimum 10 digit phone number.
             # As I don't know what side-effect it will have for non-ERP cases, I am conditionally ensuring only for ERP cases.
             is_req_erp = bool(int(self.get_body_argument('is_req_erp', 0)))
-            if is_req_erp and len(user_phone) != 10:
-                return self.write_api_response("", False, 'Phone number should have 10 digits.')
 
             optional_q = []; optional_q_args = []
             for idx, (key, value) in enumerate(user_meta_key_value_pair.items()):
@@ -5397,6 +5396,12 @@ class ajaxClassroomCreateUser(BaseHandler):
                 optional_q_args.append(value)
 
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                international_client = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix)
+
+                if international_client is None and is_req_erp and len(user_phone) != 10:
+                    return self.write_api_response("", False, 'Phone number should have 10 digits.')
+
                 async with connection.transaction():
                     # Phone Check
                     q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
@@ -5412,11 +5417,19 @@ class ajaxClassroomCreateUser(BaseHandler):
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                     # Insert into eg_users
                     if is_erp_teacher:
-                        q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        if country_code:
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
+                        else:
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     else:
-                        q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        if country_code:
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
+                        else:
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
 
                     optional_q = ', '.join(optional_q).format(uid)
                     # Insert into eg_usermeta
@@ -5460,18 +5473,24 @@ class ajaxClassroomCreateUser(BaseHandler):
                 return self.write_api_response("", False, "Empty file!")
             
             error_data = []
-            aggregate_all_user_emails, aggregate_all_user_phones, aggregate_all_coupon_group_ids = [], [], {}
+            aggregate_all_user_emails, aggregate_all_user_phones, aggregate_all_coupon_group_ids, index, country_code = [], [], {}, 0, ''
+            data_length = len(data[0])
             for single_user in data:
                 # sanitize all inputs
-                user_name = await self.sanitize_input(single_user[0])
-                user_email = await self.sanitize_input(single_user[1].lower())
-                user_phone = await sanitizePhoneNo(single_user[2])
-                user_pass = await self.sanitize_input(single_user[3])
-                coaching_name = await self.sanitize_input(single_user[4])
-                school_college_name = await self.sanitize_input(single_user[5])
-                course_enrolled_for = await self.sanitize_input(single_user[6])
-                qualification = await self.sanitize_input(single_user[7])
-                coupon_group_code = await self.sanitize_input(single_user[8])
+                user_name = await self.sanitize_input(single_user[index + 0])
+                user_email = await self.sanitize_input(single_user[index + 1].lower())
+                
+                if data_length == 10:
+                    index += 1
+                    country_code = await self.sanitize_input(single_user[index + 1])
+                
+                user_phone = await sanitizePhoneNo(single_user[index + 2])
+                user_pass = await self.sanitize_input(single_user[index + 3])
+                coaching_name = await self.sanitize_input(single_user[index + 4])
+                school_college_name = await self.sanitize_input(single_user[index + 5])
+                course_enrolled_for = await self.sanitize_input(single_user[index + 6])
+                qualification = await self.sanitize_input(single_user[index + 7])
+                coupon_group_code = await self.sanitize_input(single_user[index + 8])
 
                 # Validating email & phone no & coupon group code
                 if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', user_email):
@@ -5488,7 +5507,14 @@ class ajaxClassroomCreateUser(BaseHandler):
                     continue
 
                 # Save the validated data
-                single_user[0], single_user[1], single_user[2], single_user[3], single_user[4], single_user[5], single_user[6], single_user[7], single_user[8] = user_name, user_email, user_phone, user_pass, coaching_name, school_college_name, course_enrolled_for, qualification, coupon_group_code
+                index = 0
+                single_user[0], single_user[1] = user_name, user_email
+                
+                if country_code:
+                    index += 1
+                    single_user[index + 1] = country_code
+
+                single_user[index + 2], single_user[index + 3], single_user[index + 4], single_user[index + 5], single_user[index + 6], single_user[index + 7], single_user[index + 8] = user_phone, user_pass, coaching_name, school_college_name, course_enrolled_for, qualification, coupon_group_code
                 # Aggregating the valid email & phone no to check if that email or phone no already is in database or not
                 aggregate_all_user_emails.append(user_email)
                 aggregate_all_user_phones.append(user_phone)
@@ -5550,24 +5576,35 @@ class ajaxClassroomCreateUser(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                    index = 0
                     for single_user in data:
                         user_name = single_user[0]
                         user_email = single_user[1]
-                        user_phone = single_user[2]
-                        user_pass = single_user[3]
+                        if data_length == 10:
+                            index += 1
+                            country_code = single_user[index + 1]
+                        user_phone = single_user[index + 2]
+                        user_pass = single_user[index + 3]
                         hpassword = self.hash_password(user_pass)
-                        coaching_name = single_user[4]
-                        school_college_name = single_user[5]
-                        course_enrolled_for = single_user[6]
-                        qualification = single_user[7]
-                        coupon_group_code = single_user[8]
+                        coaching_name = single_user[index + 4]
+                        school_college_name = single_user[index + 5]
+                        course_enrolled_for = single_user[index + 6]
+                        qualification = single_user[index + 7]
+                        coupon_group_code = single_user[index + 8]
                         
                         # Insert into eg_users
-                        q = '''
-                            INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;
-                            ''' % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        if country_code:
+                            q = '''
+                                INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_country_code)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;
+                                ''' % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
+                        else:
+                            q = '''
+                                INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;
+                                ''' % self.eg_hosttable_prefix
+                            uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         # Insert into eg_usermeta
                         q = '''
                             INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
@@ -14451,6 +14488,7 @@ class ERP(BaseHandler):
             user_name  = self.get_body_argument('user_name')
             user_phone = self.get_body_argument('user_phone')
             user_email = self.get_body_argument('user_email')
+            country_code = self.get_body_argument('country_code', None)
 
             # Sanitize emails
             old_user_email = old_user_email.strip().lower()
@@ -14460,10 +14498,13 @@ class ERP(BaseHandler):
 
             # Sanitize phone number
             user_phone = await sanitizePhoneNo(user_phone)
-            if not user_phone or len(user_phone) != 10:
-                return self.write_api_response("", False, "Invalid phone number")
 
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                international_client = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix)
+                if international_client is None and (not user_phone or len(user_phone) != 10):
+                    return self.write_api_response("", False, "Invalid phone number")
+
                 # Check if current user id can be obtained using the "old_user_email"
                 q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
                 user_id = await connection.fetchval(q, old_user_email)
@@ -14481,10 +14522,16 @@ class ERP(BaseHandler):
                         return self.write_api_response("", False, "Email is already used for another user!")
                     elif db_result_user_details['user_phone'] == user_phone:
                         return self.write_api_response("", False, "Phone no is already used for another user!")
+
                 # Update user details and logout the user if loggedin so that existing session having old details get removed from DB and client devices
                 async with connection.transaction():
-                    q = 'UPDATE eg_%s_users SET user_name = $1, user_phone = $2, user_email = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
-                    await connection.execute(q, user_name, user_phone, user_email, user_id)
+                    additional_q = ''
+                    arguments_list = [user_name, user_phone, user_email, user_id]
+                    if country_code:
+                        additional_q = ', phone_country_code = $5'
+                        arguments_list.append(country_code)
+                    q = 'UPDATE eg_%s_users SET user_name = $1, user_phone = $2, user_email = $3%s WHERE ID = $4;' % (self.eg_hosttable_prefix, additional_q)
+                    await connection.execute(q, *arguments_list)
                     q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, user_id)
             return self.write_api_response(1)
