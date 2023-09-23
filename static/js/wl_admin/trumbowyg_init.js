@@ -226,9 +226,11 @@ function createOption(id, custom_option) {
                     "book_with_3_col": "Book with 3 column"
                 };
                 let dimension_hint_list = [];
-                for(key in data) {
-                    let dimensions = JSON.parse(data[key]);
-                    dimension_hint_list.push(`${img_size_text_mapping[key]}: ${dimensions[0]} X ${dimensions[1]}`);
+                for(key in img_size_text_mapping) {
+                    if (key in data) {
+                        let dimensions = JSON.parse(data[key]);
+                        dimension_hint_list.push(`${img_size_text_mapping[key]}: ${dimensions[0]} X ${dimensions[1]}`);
+                    }
                 }
                 $(this).attr('title', dimension_hint_list.join('\n'));
             }
