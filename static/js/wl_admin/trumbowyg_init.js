@@ -23,6 +23,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
+        $(this).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
@@ -67,6 +68,7 @@ function updateSizeTag(type) {
         "height": '',
         "width": ''
     });
+    $(IMG_OBJ).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
 
 function createOption(id, custom_option) {
@@ -118,6 +120,7 @@ function createOption(id, custom_option) {
                 dropdown : ['book_with_2_col', 'book_with_3_col'],
                 title: 'Book Type',
                 text: 'Book Type',
+                class: 'book_type',
                 hasIcon: false
             },
             sum: getBtn(id, '&Sum;'),
@@ -214,10 +217,23 @@ function createOption(id, custom_option) {
     }
     if (custom_option.image_resize_options === true){
         create_option['btns'].push(['image_size']);
+        create_option['btns'].push(['setBookTypeImageDimension']);
+
+        create_option['btnsDef']['setBookTypeImageDimension'] = {
+            fn: function() {
+                $('#set_dimension_modal_container').modal('show');
+            },
+            title: 'Set Image Dimension',
+            text: '<i class="fa fa-compress"></i>',
+            class: 'set_book_type_image_dimension',
+            hasIcon: false
+        },
+
         create_option['plugins']['resizimg'] = {
             minSize: 64,
             step: 2,
         };
+
         $('.trumbowyg-editor').on('mouseover', 'img', function() {
             let data = this.dataset;
             if (data !== undefined) {
@@ -236,6 +252,12 @@ function createOption(id, custom_option) {
         $('.trumbowyg-editor').on('mouseout', 'img', function() {
             $(this).removeAttr('title');
         });
+        $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
+            $(this).find('select').prop("selectedIndex", -1);
+            $(this).find("input").val('');
+        });
+        $('.set_book_type_image_dimension, .book_type').parent().hide();
+        $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1)
     }
     return create_option;
 }
@@ -340,6 +362,33 @@ function submitLatexInput() {
     $('#latex_modal_container').modal('hide');
 }
 
+function setBookTypeImageDimension() {
+    IMG_HEIGHT = parseInt($('#dimension_height').val());
+    IMG_WIDTH = parseInt($('#dimension_width').val());
+    if ((IMG_HEIGHT && IMG_WIDTH && $('#book_type').val()) && (IMG_HEIGHT > 0 && IMG_WIDTH > 0)){
+        updateSizeTag($('#book_type').val());
+        $('#set_dimension_modal_container').modal('toggle');
+    } else {
+        alert("Please fill all values and it should be greater than 0.");
+        $('#dimension_height').val('');
+        $('#dimension_width').val('');
+    }
+}
+
+function fillBookTypeImageDimension(type) {
+    let image_height_width = IMG_OBJ.dataset[type];
+    if (image_height_width === undefined) {
+        $('#dimension_height').val('');
+        $('#dimension_width').val('');
+        return;
+    }
+    image_height_width = JSON.parse(image_height_width);
+    if (image_height_width) {
+        $('#dimension_height').val(image_height_width[0]);
+        $('#dimension_width').val(image_height_width[1]);
+    }
+}
+
 function submitCustomizedItemInput(){
     // Get input container id in which the text has to be routed
     let triggerer_trumbowyg_id = $('#customItem_modal_container .triggerer_trumbowyg_id').html();
@@ -417,6 +466,41 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                     </div>
                     <!-- Stores the ID of the trumbowyg container that triggered it. This will be later used to route text into the correct container -->
                     <div style="display: none;" class="triggerer_trumbowyg_id"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Set Dimension Moadl -->
+        <div class="modal fade" id="set_dimension_modal_container" tabindex="-1" style="display: none; opacity: unset;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Set Image Dimension</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-3">
+                        <div class="form-group row">
+                            <label class="col-form-label col-sm-3"> Book Type : </label>
+                            <select id="book_type" class="form-control col-md-8" onchange="fillBookTypeImageDimension(this.value)">
+                                <option value='book_with_2_col'> Web/Mweb/Book with 2 column </option>
+                                <option value='book_with_3_col'> Book with 3 column</option>
+                            </select>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-form-label col-sm-3"> Width : </label>
+                            <input type="number" id="dimension_width" class="form-control col-md-8" name="width" min='1' class="form-control">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-form-label col-sm-3"> Height : </label>
+                            <input type="number" id="dimension_height" class="form-control col-md-8" name="height" min='1' class="form-control">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="setBookTypeImageDimension()">Set Dimension</button>
+                    </div>
                 </div>
             </div>
         </div>
