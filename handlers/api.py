@@ -5188,7 +5188,6 @@ class PackageDetailsAjax(BaseHandler):
                         ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
 
                 if lcco_id:
-                    minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
                     # Get live class course details
                     q = '''
                         SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url, LCC.lang_code,
@@ -5203,7 +5202,7 @@ class PackageDetailsAjax(BaseHandler):
                                     SLC.zoom_meeting_password,
                                     SLC.dropbox_recorded_video_id IS NOT NULL,
                                     SLC.is_free IS NOT NULL,
-                                    ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL),
+                                    (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))),
                                     SLC.live_stream_id
                                 ) ORDER BY SLC.meeting_scheduled_date DESC
                             ) AS scheduled_class_data
@@ -5212,7 +5211,7 @@ class PackageDetailsAjax(BaseHandler):
                         WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2 AND LCC.active
                         GROUP BY LCC.ID;
                         '''
-                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
+                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix)
                     if db_result_live_class_course_details is None:
                         return self.write_api_response("", False, "Invalid live class course id")
                     # The loop is to replace live_stream_id with live_stream_url
@@ -10184,13 +10183,11 @@ class GenericHandler(BaseHandler):
                 1. If the value of table column "zoom_account_id" of that schedule in not NULL.
                     This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
 
-                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
-                    This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
-                    considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" along with the "duration_minutes" of the meeting is greater than current time.
+                    This situation implies that the schedule's last moment belongs to a future time which is yet to come.
 
             Note: Same logic has been used when schedules are being retuned in admin user in "wl_admin.py" class "LiveClasses" for action "get_scheduled_classes_data"
             '''
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             # When "date" body argument is not passed in request, then default behaviour is to send schedules from today's date only.
             # Also do note that, all time calculations are done in context of IST (Indian Standard Time)
@@ -10205,7 +10202,7 @@ class GenericHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id,
-                           ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                           (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                            SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            EU.user_name AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -10213,11 +10210,11 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host, schedule_date_start, schedule_date_end)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end)
             response_ds = [
                 [
                     _['lecture_name'],
@@ -10239,19 +10236,18 @@ class GenericHandler(BaseHandler):
             schedule_date_start = self.get_body_argument("start_date") + " 00:00:00 +0530"
             schedule_date_end = self.get_body_argument("end_date") + " 23:59:59 +0530"
             schedule_date_start, schedule_date_end = datetime.strptime(schedule_date_start, "%Y-%m-%d %H:%M:%S %z"), datetime.strptime(schedule_date_end, "%Y-%m-%d %H:%M:%S %z")
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.meeting_scheduled_date::TEXT, ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
+                    SELECT SLC.meeting_scheduled_date::TEXT, (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
-                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5 AND (PT.user_id IS NOT NULL OR SLC.is_free)
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host, schedule_date_start, schedule_date_end)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end)
             response_ds = [
                 [
                     _['meeting_scheduled_date'],
