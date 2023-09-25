@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
-                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
@@ -554,27 +554,21 @@ class ClassroomAssistEditUser(BaseHandler):
 
         if action == "student_ajax_search":
             keyword = self.get_argument('search_text')
+            additional_users = await getDefaultUsers(self)
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ID, user_name, user_email, user_phone, access_level::INT
                     FROM eg_%s_users
-                    WHERE (user_email = $1 OR user_phone = $1) AND user_email != 'admin2@testseries.com'
+                    WHERE (user_email = $1 OR user_phone = $1) AND NOT user_email = ANY($2::TEXT[])
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
-                db_result_user_list = await connection.fetch(q, keyword)
+                db_result_user_list = await connection.fetch(q, keyword, additional_users)
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
                 sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
-                q = '''
-                    SELECT meta_value
-                    FROM eg_general_configurations_data
-                    WHERE meta_key = $1;
-                    '''
-                additional_users_data = await connection.fetchval(q, 'additional_users')
-                additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
                 q = '''
                     SELECT COUNT(1)
                     FROM eg_%s_users
@@ -8976,6 +8970,11 @@ class PaymentAnalytics(BaseHandler):
         ###################################################
         optional_q, optional_q_args = [], []
 
+        # Removing default users from query result
+        optional_q.append('NOT EU.user_email = ANY($%s::TEXT[])' % str(len(optional_q) + len(optional_q_args) + 1))
+        additional_users = await getDefaultUsers(self)
+        optional_q_args.append(additional_users)
+
         # CASE: Date
         if from_date:
             q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
@@ -9289,6 +9288,10 @@ class SignupsAnalytics(BaseHandler):
         optional_q_args = []
         # CASE: User Info
         optional_username_sub_q = []
+        optional_q.append('NOT U.user_email = ANY($%s::TEXT[])' % str(len(optional_q) + len(optional_username_sub_q) + 1))
+        additional_users = await getDefaultUsers(self)
+        optional_q_args.append(additional_users)
+        
         if user_info:
             if user_info.isdigit():
                 q = 'U.user_phone = $%s' % str(len(optional_q) + 1)
@@ -9473,7 +9476,7 @@ class SignupsAnalytics(BaseHandler):
                         WHERE user_id = ANY($1::int[]) AND meta_key = ANY($2::TEXT[])
                         GROUP BY user_id
                     ) AS EUM ON EUM.user_id = U.ID
-                    WHERE U.ID = ANY($1::int[])
+                    WHERE U.ID = ANY($1::int[]) AND NOT user_email = ANY($3::TEXT[])
                     ORDER BY U.ID DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
@@ -9486,7 +9489,8 @@ class SignupsAnalytics(BaseHandler):
                 count = res[0]['total_row_count'] if res else 0
                 user_ids = list(map(lambda user: user['id'], res))
                 # Get user data, attempted tests and packages purchased
-                res = await connection.fetch(q_data, user_ids, custom_meta_keys)
+                additional_users =  await getDefaultUsers(self)
+                res = await connection.fetch(q_data, user_ids, custom_meta_keys, additional_users)
                 # Get custom signup fields 
                 custom_signup_fields_result = await connection.fetchval(q_custom_signup_fields, self.eg_hosttable_prefix, 'signup_form_fields')
             
