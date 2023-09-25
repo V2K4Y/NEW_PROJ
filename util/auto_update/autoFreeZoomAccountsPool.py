@@ -51,7 +51,7 @@ async def main():
     CRON_ID = None
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-    MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
+    MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST = 900
     datetime_minimum_without_host = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
 
     MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW'))
@@ -83,8 +83,8 @@ async def main():
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-            WHERE (last_ping_from_host IS NOT NULL AND (last_ping_from_host < $1 OR host_explicitly_ended_meeting = TRUE)) OR
-                  (last_ping_from_host IS NULL AND meeting_scheduled_date < $1);
+            WHERE (last_ping_from_host IS NOT NULL AND (last_ping_from_host < $1 OR host_explicitly_ended_meeting))
+                OR (last_ping_from_host IS NULL AND meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL < NOW());
             '''
         db_result_scheduled_meeting_inactive_accounts = await connection.fetch(q, datetime_minimum_without_host)
 

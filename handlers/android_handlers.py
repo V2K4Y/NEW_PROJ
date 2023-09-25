@@ -1095,7 +1095,6 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_live_class_courses_with_l2_id':
             l2_id = int(self.get_body_argument('l2_id'))
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1112,10 +1111,10 @@ class GenericHandler(BaseHandler):
                 # Version 1 should be removed after pushing the force update.
                 additional_select_q = ""
                 if version == "1":
-                    additional_select_q = ", ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active"
+                    additional_select_q = ", (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active"
                     additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
                 else:
-                    additional_where_q = " AND ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL)"
+                    additional_where_q = " AND (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW())))"
 
                 q = '''
                     SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
@@ -1123,12 +1122,12 @@ class GenericHandler(BaseHandler):
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $4
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                     WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
                     GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
-                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user)
+                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
 
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
@@ -1177,7 +1176,6 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User not logged in")
 
             course_id = int(self.get_body_argument('course_id'))
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1189,16 +1187,16 @@ class GenericHandler(BaseHandler):
 
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count, SLC.live_stream_id,
-                        ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
+                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $4
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.ID = $1 AND LCC.origin_wl_id = $3
+                    WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2
                     GROUP BY SLC.ID
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes_in_course = await connection.fetch(q, course_id, minimum_allowed_scheduled_time_without_host, self.eg_hosttable_prefix, self.current_user)
+                db_result_scheduled_classes_in_course = await connection.fetch(q, course_id, self.eg_hosttable_prefix, self.current_user)
 
             scheduled_classes_in_course = []
             for course_scheduled_class in db_result_scheduled_classes_in_course:

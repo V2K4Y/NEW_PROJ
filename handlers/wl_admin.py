@@ -10738,9 +10738,6 @@ class LiveClasses(BaseHandler):
               While assigning a zoom account it does below checks:
                 1. Check if live class feature is enabled
                 2. Check if the quota is available to schedule a new meeting
-                3. Check if the schedule isn't older than "minimum_allowed_scheduled_time_without_host" (which is calculated using env variable "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST").
-                   The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
-                   Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
 
             • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "lecture_name" and "recording_enabled".
               In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
@@ -10876,7 +10873,8 @@ class LiveClasses(BaseHandler):
                         }
                     else:
                         q = '''
-                            SELECT SLC.course_id AS course_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
+                            SELECT SLC.course_id AS course_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER,
+                                (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active
                             FROM eg_zoom_scheduled_live_classes AS SLC
                             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                             WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
@@ -10886,8 +10884,7 @@ class LiveClasses(BaseHandler):
                             msg = "Invalid schedule_id"
                             return False, msg, None
 
-                        minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
-                        if db_result_schedule_details['meeting_scheduled_date'] < minimum_allowed_scheduled_time_without_host:
+                        if not db_result_schedule_details['is_schedule_active']:
                             msg = "Cannot start meeting as the schedule has expired"
                             return False, msg, None
 
@@ -11248,16 +11245,14 @@ class LiveClasses(BaseHandler):
                 1. If the value of table column "zoom_account_id" of that schedule in not NULL.
                     This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
 
-                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
-                    This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
-                    considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" along with the "duration_minutes" of the meeting is greater than current time.
+                    This situation implies that the schedule's last moment belongs to a future time which is yet to come.
 
                 3. If the value of "host_explicitly_ended_meeting" is null.
                     This situation implies that the meeting is not ended by the host and hence we consider meeting as active.
 
             Note: Same logic has been used when schedules are being retuned to general user in "api.py" class "GenericHandler" for action "get_scheduled_live_classes_for_user" in
             '''
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT description, course_start_date::TEXT, course_end_date::TEXT FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
@@ -11266,16 +11261,16 @@ class LiveClasses(BaseHandler):
                 # Get scheduled classes data
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id,
-                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
+                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2
                     ORDER BY meeting_scheduled_date DESC
-                    LIMIT $4 OFFSET $5;
+                    LIMIT $3 OFFSET $4;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id, max_rows_per_page, offset)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, course_id, max_rows_per_page, offset)
 
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
@@ -11304,22 +11299,21 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "get_scheduled_classes_for_calendar_view":
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
             start_date = parser.isoparse(self.get_body_argument('start_date'))
             end_date = parser.isoparse(self.get_body_argument('end_date'))
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date,
-                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, LCC.course_name, SLC.course_id, LCC.description, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND SLC.scheduler_user_id = $3 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND SLC.scheduler_user_id = $2 AND SLC.meeting_scheduled_date BETWEEN $3 AND $4
                     ORDER BY SLC.meeting_scheduled_date DESC;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, self.current_user, start_date, end_date)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, start_date, end_date)
 
             # We are sending the response in a format list of dictionary because FullCalendar.js need this format.
             response_ds = {
@@ -11860,7 +11854,6 @@ class LiveClasses(BaseHandler):
 
         elif action == "get_course_details":
             course_id = int(self.get_body_argument('course_id'))
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT description FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
@@ -11869,15 +11862,15 @@ class LiveClasses(BaseHandler):
                 # Get scheduled classes data
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
-                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
+                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2
                     ORDER BY date_created DESC;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
 
             response_ds = {
                 'course_description': course_description,
