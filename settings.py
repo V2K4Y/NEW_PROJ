@@ -1899,3 +1899,15 @@ def getLiveStreamURLFromId(live_stream_id, schedule_time, fqdn, duration_minutes
         return "%s/static/media/live_class_play_on_youtube_live_stream.html?digest=" % fqdn + base64.b64encode(escape.json_encode(live_stream_id).encode("utf-8")).decode("utf-8"), True
     else:
         return None, False
+
+# this will return addtional users list, which is created at time of creating portal.
+async def getDefaultUsers(self):
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+        SELECT meta_value
+        FROM eg_general_configurations_data
+        WHERE meta_key = $1;
+        '''
+        additional_users_data = await connection.fetchval(q, 'additional_users')
+    additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+    return additional_users
