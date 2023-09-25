@@ -262,7 +262,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     </div>
                     <div class="row mb-1" id="course_sunject" style="display: none;">
                         <label class="col-form-label">Subject <sup class="red">*</sup></label>
-                        <select class="form-control" name="subject_id" id="subject_id">
+                        <select class="form-control" name="subject_id_calender_view" id="subject_id_calender_view">
                         </select>
                     </div>
                     <div class="row mb-1 row_checkbox_recording_enabled">
@@ -320,13 +320,13 @@ function onSelectCourseOperation(course_id, course_data) {
         $.each(subjects, function (id, subject_data) {
             option_html += `<option value="${id}">${subject_data[0]} - (${subject_data[0]})</option>`;
         });
-        $("#subject_id").html(option_html);
-        $('#subject_id').prop("required", true);
+        $("#subject_id_calender_view").html(option_html);
+        $('#subject_id_calender_view').prop("required", true);
         $("#course_sunject").show();
     } else {
         let option_html = '<option value="" disabled="" selected="">Select Subject</option>';
-        $("#subject_id").html(option_html);
-        $('#subject_id').prop("required", false);
+        $("#subject_id_calender_view").html(option_html);
+        $('#subject_id_calender_view').prop("required", false);
         $("#course_sunject").hide();
     }
 }
@@ -356,8 +356,8 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
         current_live_classes_form_data['recording_enabled'] = 1;
         current_live_classes_form_data['recording_type'] = form_node.find("input[name='recording_type']:checked").val();
     }
-    if (form_node.find("select[name='subject_id']").val()) {
-        current_live_classes_form_data['subject_id'] = form_node.find("select[name='subject_id']").val();
+    if (form_node.find("select[name='subject_id_calender_view']").val()) {
+        current_live_classes_form_data['subject_id'] = form_node.find("select[name='subject_id_calender_view']").val();
     }
 
     // Disable the button before making API call
@@ -2006,7 +2006,7 @@ function editLiveClassByCalendarView(course_start_date, course_end_date, live_cl
         $.each(decodeStringToObject(subject_data), function (key, value) {
             select_option_html += `<option value="${key}">${value[0]} - (${value[0]})</option>`;
         });
-        form_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id" required>${select_option_html}</select>`);
+        form_live_class.find('.live_class_subjects').replaceWith(`<select class="form-control" name="subject_id_calender_view" required>${select_option_html}</select>`);
         form_live_class.find(`option[value=${subject_id}]`).prop('selected', true); 
     }
 }
@@ -2017,7 +2017,7 @@ function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_
         live_class_form_node.find(':submit').click();
         return;
     }
-    let subject_id = live_class_form_node.find("select[name='subject_id']").val();
+    let subject_id = live_class_form_node.find("select[name='subject_id_calender_view']").val();
     let live_class_start_date = getFormattedDateWithTimezoneOffset($(live_class_form_node).find("input[name='schedule_date']").val());
     let time_duration = live_class_form_node.find("input[name='live_class_duration']").val().trim();
     let [start_date, today_date] = [new Date($(live_class_form_node).find("input[name='schedule_date']").val()), new Date()];
