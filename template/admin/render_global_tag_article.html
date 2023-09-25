@@ -319,11 +319,11 @@
             if (quetion_string_data.sec_questions[sol][15] !== null){
                 if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
                     if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
-                        sol_passage_html = `<div class="quation_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        sol_passage_html = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
                     }
                     else {
                         total_qno = quetion_string_data.sec_questions[sol][0] + quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]];
-                        sol_passage_html_more_than_2 = `<div class="quation_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        sol_passage_html_more_than_2 = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
                     }
                     delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
                 }
