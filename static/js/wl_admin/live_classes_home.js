@@ -2566,6 +2566,8 @@ $('#calendar_view_class_details_modal').on('hidden.bs.modal', function () {
 $('#upload_live_class_video_modal').on('hidden.bs.modal', function () {
     $('#upload_live_class_video_modal button.close').trigger('click');
 });
+// On page load, auto scroll it to top.
+$("html, body").animate({ scrollTop: 0 }, "slow");
 // Filter coursers on "enter" keypress by selecting Existing Live Class Courses modal search
 $('.filter_courses').on('keypress', function(e) {
     var keyCode = e.keyCode || e.which;

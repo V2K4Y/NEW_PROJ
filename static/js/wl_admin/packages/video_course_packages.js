@@ -2891,6 +2891,8 @@ $('#modal_video_analytics').on('show.bs.modal', function () {
 }).on('hide.bs.modal', function () {
     $('body').removeClass('fix-scroll')
 });
+// On page load, auto scroll it to top.
+$("html, body").animate({ scrollTop: 0 }, "slow");
 // Filter coursers on "enter" keypress by selecting Existing Video Courses modal search
 $('.filter_courses').on('keypress', function(e) {
     var keyCode = e.keyCode || e.which;
