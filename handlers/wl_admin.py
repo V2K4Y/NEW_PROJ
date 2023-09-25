@@ -556,13 +556,20 @@ class ClassroomAssistEditUser(BaseHandler):
             keyword = self.get_argument('search_text')
             additional_users = await getDefaultUsers(self)
             async with self.settings['pool'].acquire() as connection:
+                if keyword == 'admin':
+                    where_condition = 'access_level != $1'
+                    query_param = 9
+                else:
+                    where_condition = "(user_email = $1 OR user_phone = $1) "
+                    query_param = keyword
+
                 q = '''
                     SELECT ID, user_name, user_email, user_phone, access_level::INT
                     FROM eg_%s_users
-                    WHERE (user_email = $1 OR user_phone = $1) AND NOT user_email = ANY($2::TEXT[])
+                    WHERE %s AND NOT user_email = ANY($2::TEXT[])
                     ORDER BY ID;
-                    ''' % self.eg_hosttable_prefix
-                db_result_user_list = await connection.fetch(q, keyword, additional_users)
+                    ''' % (self.eg_hosttable_prefix, where_condition)
+                db_result_user_list = await connection.fetch(q, query_param, additional_users)
                 q = '''
                     SELECT meta_value
                     FROM eg_whitelabel_client_features
