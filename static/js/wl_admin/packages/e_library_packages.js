@@ -1939,6 +1939,8 @@ $('#modal_new_ebook_upload').on('hide.bs.modal', function (e) {
         $("#modal_existing_ebook_in_selected_course").modal("show");
     }
 });
+// On page load, auto scroll it to top.
+$("html, body").animate({ scrollTop: 0 }, "slow");
 // Filter coursers on "enter" keypress by selecting Existing ebook Courses modal search
 $('.filter_courses').on('keypress', function(e) {
     var keyCode = e.keyCode || e.which;
