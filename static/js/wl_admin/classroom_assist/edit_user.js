@@ -10,6 +10,16 @@ let VALUE_UPDATE_STATE = {
     'access_level': 0
 }
 
+window.onload = init();
+
+function init () {
+    let url_params = new URLSearchParams(window.location.search);
+    if (url_params.get('redirect') && url_params.get('redirect') === 'source') {
+        fillSearchTable('admin');
+    }
+    window.history.replaceState('', '', window.location.href.split('?')[0]);
+}
+
 function searchOnEnterKey(event) {
    event.keyCode === 13 ? fillSearchTable() : '';
 }
@@ -24,8 +34,11 @@ function checkDataState(element) {
     $('#updateEmailPhone').prop('disabled', Object.values(VALUE_UPDATE_STATE).includes(1) ? false : true);
 }
 
-function fillSearchTable() {
+function fillSearchTable(search_type = null) {
     let email_or_phone_no = $('#search_txt').val();
+    if (search_type === 'admin') {
+        email_or_phone_no = search_type;
+    }
     SEARCH_TEXT = email_or_phone_no;
     if (XHR) {
         //kill the previous request
