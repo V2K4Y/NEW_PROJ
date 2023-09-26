@@ -285,7 +285,9 @@
 					let data = JSON.parse(xhttp.responseText);
 					// Hide the loader
 					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-					if (type === 'google' && gapi.auth2) {
+					const cookie_for_iPhone = getCookieValueByName("pextn");
+					// This code shouldn't be executed in iOS until Google social login of Web & iOS is not unified.
+					if (!cookie_for_iPhone && type === 'google' && gapi.auth2) {
 						var auth2 = gapi.auth2.getAuthInstance();
 						auth2.signOut().then(function () {
 							console.log('Fired!!');
