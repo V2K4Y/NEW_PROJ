@@ -2791,6 +2791,9 @@ Currently below are the defined feature keys:
     • ft_ios_google_login
         Google social login credentials for iOS app. Idea is similar to that of meta key "social_login_google_cl_id"
         kept in table "eg_whitelabel_client_meta", but for python app server memory efficiency reasons kept in this table.
+        Get the client id from Google Cloud Console.
+        e.g. client_id: 178888265475-j5cr2jhjuafd6fm3tv4hfurhjk7959ak.apps.googleusercontent.com
+        Then, the value of key "ft_ios_google_login" to save in DB will be- 178888265475-j5cr2jhjuafd6fm3tv4hfurhjk7959ak
 
     • ft_ios_app_created
         Presence of this key will imply that client has an iOS app created.
