@@ -76,7 +76,7 @@ function fillSearchTable(search_type = null) {
                         <th class="text-center">Phone No.</th>
                         <th class="text-center">Role  
                         <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-3">
-                        <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
+                        <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="Click to see full documentation of user role"></i>
                         </a></th>
                         <th class="text-center">Action</th>
                     </thead>
@@ -104,7 +104,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
             <th class="text-center">
                 <span> Role
                     <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
-                    <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="See full documentation of user role"></i>
+                    <i class="fa fa-info-circle fa-lg" data-toggle="tooltip" data-placement="top" title="Click to see full documentation of user role"></i>
                     </a>
                 </span>
             </th>
