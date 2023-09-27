@@ -781,6 +781,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					if ($scope.is_priveledged_client) { 
 						$scope.exam_faq_data = JSON.parse($scope.all_test.faqs);
+						if ($scope.exam_faq_data !== null ) {
+							$scope.total_product_in_l2++;
+						}
 						$scope.show_article_individually = $scope.all_test.show_article_individually;
 					}
 					$scope.quizes=$scope.all_test.quizes;
