@@ -597,10 +597,12 @@
 		$scope.enableSignupButton = function(){
 			let enable_signup = false;
 			if ('phone' in $scope.default_fields && $scope.phone_no) {
-				if ($scope.intl_tel_input.isValidNumber()) {
-					enable_signup = true;
-				} else {
+				if ($scope.currency_symbol === '₹' && $scope.phone_no.length !== 10) {
 					return false;
+				} else if (!$scope.intl_tel_input.isValidNumber() && $scope.currency_symbol !== '₹') {
+					return false;
+				} else {
+					enable_signup = true;
 				}
 			}
 			if ($scope.signup_ === 1){
@@ -615,8 +617,8 @@
 				}
 			}
 			$(':input[required]:visible').each(function(){
-				if(!$(this).val()) {
-					return false;
+				if(!$(this).val().trim()) {
+					enable_signup = false;
 				}
 			});
 			return enable_signup;
