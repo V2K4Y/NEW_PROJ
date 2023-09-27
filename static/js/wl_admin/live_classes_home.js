@@ -252,10 +252,36 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         <label class="col-form-label">Class Name <sup class="red">*</sup></label>
                         <input class="form-control" type="text" name="lecture_name" minlength="4" required="">
                     </div>
+                    <div class="row mb-1 repeat_schedule_class">
+                        <label class="col-form-label">Repeat Weekly <sup class="optional">optional</sup></label>
+                        <div class="col mt-1">
+                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                <input class="switch-input" type="checkbox" name="checkbox_enable_repeat" onchange="selectRepeatClass(this, true)">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row mb-1" id="choose_weekdays_calender_view" style="display: none;">
+                        <label class="col-form-label">Days To Repeat <sup class="red">*</sup></label>
+                        <select class="form-control selectpicker_calender_view show-tick select-all" multiple data-width="100%" data-done-button="true" data-container="body" data-actions-box="true">
+                            <option value=0>Monday</option>
+                            <option value=1>Tuesday</option>
+                            <option value=2>Wednesday</option>
+                            <option value=3>Thusday</option>
+                            <option value=4>Friday</option>
+                            <option value=5>Saturday</option>
+                            <option value=6>Sunday</option>
+                        </select>
+                        <small class="text-muted">The classes will be scheduled as per the Start Date's time.</small>
+                    </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Schedule Date <sup class="red">*</sup></label>
                         <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" required>
-                    </div>
+                    </div>   
+                    <div class="row mb-1" style="display: none;">
+                        <label class="col-form-label">End Date <sup class="red">*</sup></label>
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="end_date" id="end_date">
+                    </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Duration (Minutes) <sup class="red">*</sup></label>
                         <input class="form-control" type="number" min="1" name="duration_minutes" required>
@@ -284,11 +310,12 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         </div>
                     </div>
                     <input type="submit" hidden>`;
-                let html_btn_schedule_action = `
+                    let html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success schedule_later_items" type="button" onclick="scheduleNewLiveClass(this, '${info.date}')">
                         <i class="fa fa-dot-circle-o"></i>&nbsp; Schedule
                     </button>`;
                 $('#calendar_view_schedule_new_class .modal-body .container form').html(html);
+                initializeSelectPicker(true); 
                 $('#calendar_view_schedule_new_class .card-footer').html(html_btn_schedule_action);
                 $('#calendar_view_schedule_new_class .modal-title').html("Schedule New Class");
                 $('#schedule_date').val(scheduling_date);
@@ -312,8 +339,8 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
 function onSelectCourseOperation(course_id, course_data) {
     let selected_couese_data = decodeStringToObject(course_data)[course_id];
     $('#schedule_date').prop("disabled", false);
-    $("#schedule_date").attr("min", selected_couese_data[2].split(" ")[0]+ "T00:00");
-    $("#schedule_date").attr("max", selected_couese_data[3].split(" ")[0]+ "T23:59");
+    $("#schedule_date, #end_date").attr("min", selected_couese_data[2].split(" ")[0]+ "T00:00");
+    $("#schedule_date, #end_date").attr("max", selected_couese_data[3].split(" ")[0]+ "T23:59");
     let subjects =  JSON.parse(selected_couese_data[1]).subjects;
     if (Object.keys(subjects).length) {
         let option_html = '<option value="" disabled="" selected="">Select Subject</option>';
@@ -340,9 +367,16 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
 
     // Prevent user from scheduling the live class before current time
     let [start_date, today_date] = [new Date($("input[name='schedule_date']").val()), new Date()];
+    let course_id = parseInt(form_node.find("select[name='course_id']").val());
+    let total_schedule_live_classes_count = 0;
 
     if (start_date.getTime() < today_date.getTime()) {
         return alert("You can't schedule a live class for a time that has already passed.");
+    }
+    if ($('.repeat_schedule_class input').prop('checked')) {
+        if (new Date($('#end_date').val()) < start_date) {
+            return alert("The end date cannot precede the start date.");
+        }
     }
 
     // Create individual form data DS
@@ -359,13 +393,35 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
     if (form_node.find("select[name='subject_id_calender_view']").val()) {
         current_live_classes_form_data['subject_id'] = form_node.find("select[name='subject_id_calender_view']").val();
     }
+    if (form_node.find("input[name='checkbox_enable_repeat']").is(':checked')) {
+        current_live_classes_form_data['end_date'] = getFormattedDateWithTimezoneOffset(form_node.find("input[name='end_date']").val());
+        let selectedValues = [];    
+        $("#choose_weekdays_calender_view :selected").each(function(){
+            let weekday_value = parseInt($(this).val());
+            total_schedule_live_classes_count += getWeekdaysBetweenDates(current_live_classes_form_data['schedule_date'], current_live_classes_form_data['end_date'], weekday_value)
+            selectedValues.push(weekday_value);
+        });
+        current_live_classes_form_data['weekly_schedule_live_class_days'] = selectedValues;
+    }
+
+    if (total_schedule_live_classes_count) {
+        // confirm before schedule with total number of classes to be schedule on weekly basis.
+        let schedule_time = new Date(current_live_classes_form_data['schedule_date']).toLocaleString('en-us',{timeStyle:'short'});
+         if (!confirm(`Total ${total_schedule_live_classes_count} classes will be scheduled at ${schedule_time}. Confirm?`)) {
+            $('#calendar_view_schedule_new_class').modal('hide');
+            return alert("Schedule live class operation cancelled.");
+         }
+    } else if ($('.repeat_schedule_class input').prop('checked')) {
+        // No API call on empty total_schedule_live_classes_count.
+        return alert("No valid schedules available for the selected days");
+    }
 
     // Disable the button before making API call
     $(btn_node).prop("disabled", true);
     let url = "/wl_admin/live_classes";
     let request_ds = {
         'action': 'schedule_new_meeting',
-        'course_id': parseInt(form_node.find("select[name='course_id']").val()),
+        'course_id': course_id,
         'scheduled_live_classes_form_data': JSON.stringify([current_live_classes_form_data])
     }
 
@@ -374,7 +430,6 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
             $(btn_node).prop("disabled", false);
             $('#calendar_view_schedule_new_class').modal('hide');
             toggleScheduleLiveClassCalender("calendar_view", get_current_date);
-            alert("Class schedule successfully");
         } else {
             alert(resp.msg);
         }
@@ -385,6 +440,21 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
         $(btn_node).prop("disabled", false);
     });
 }
+
+function getWeekdaysBetweenDates(start_date, end_date, weekday) {
+    // Function used to get number of weekdays between dates.
+    let weekday_count = 0;
+    start_date = new Date(start_date);
+    end_date = new Date(end_date);
+    // Shift to next of required days. Added 1 offset since python and JS handle the weekdays diffrently.
+    start_date.setDate(start_date.getDate() + (weekday + 1 - start_date.getDay() + 7) % 7);
+    // While less than end date, add dates to result array
+    while (start_date < end_date) {
+        weekday_count += 1;
+        start_date.setDate(start_date.getDate() + 7);
+    }
+    return weekday_count;
+  }
 
 function getAttendeeStudentData(live_class_schedule_id, lecture_name, is_calendar_view=false){
     let url = "/wl_admin/live_classes";
@@ -571,7 +641,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     
     $('#checkbox_live_stream').prop("checked", false);
     selectLiveStreamMode($('#checkbox_live_stream'));
-    let [scheduled_live_classes_form_data, scheduled_for_past] = [[], false];
+    let [scheduled_live_classes_form_data, scheduled_for_past, total_schedule_live_classes_count] = [[], false, 0];
     $('#card_live_classes form').children().each((live_class_schedule_sub_form_index, live_class_schedule_sub_form) => {
         if (scheduled_for_past) return;    // Even if multiple classes were scheduled for past return from function
 
@@ -580,6 +650,12 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         if (start_date.getTime() < today_date.getTime()) {
             scheduled_for_past = true;
             return alert("You can't schedule a live class for a time that has already passed.");
+        }
+        if ($('.repeat_schedule_class input').prop('checked')) {
+            let end_date = new Date($('#card_live_classes').find("input[name='end_date']").val());
+            if (end_date < start_date) {
+                return alert("The end date cannot precede the start date.");
+            }
         }
 
         // Create individual form data DS
@@ -594,6 +670,16 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
             current_live_classes_form_data['recording_enabled'] = 1;
             current_live_classes_form_data['recording_type'] = $(live_class_schedule_sub_form).find("input[name='recording_type_" + live_class_schedule_sub_form_index + "']:checked").val();
 
+        }
+        if ($(live_class_schedule_sub_form).find("input[name='checkbox_enable_repeat']").is(':checked')) {
+            let selectedValues = [];    
+            current_live_classes_form_data['end_date'] = getFormattedDateWithTimezoneOffset($(live_class_schedule_sub_form).find("input[name='end_date']").val());
+            $("#choose_weekdays :selected").each(function(){
+                let weekday_value = parseInt($(this).val());
+                total_schedule_live_classes_count += getWeekdaysBetweenDates(current_live_classes_form_data['schedule_date'], current_live_classes_form_data['end_date'], weekday_value)
+                selectedValues.push(weekday_value);
+            });
+            current_live_classes_form_data['weekly_schedule_live_class_days'] = selectedValues;
         }
         if ($(live_class_schedule_sub_form).find("select[name='subject_id']").val()) {
             current_live_classes_form_data['subject_id'] = $(live_class_schedule_sub_form).find("select[name='subject_id']").val();
@@ -617,6 +703,19 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
         appendLiveClassScheduleHTML();
         return;
+    }
+
+    if (total_schedule_live_classes_count) {
+        let schedule_time = new Date(scheduled_live_classes_form_data[0]['schedule_date']).toLocaleString('en-us',{timeStyle:'short'});
+        if (!confirm(`Total ${total_schedule_live_classes_count} classes will be scheduled At ${schedule_time}. Confirm?`)) {
+            // Empty the pre-filled fields
+            form_node.html('');
+            appendLiveClassScheduleHTML();
+            return alert("Schedule live class operation cancelled.");
+        }
+   } else if ($('.repeat_schedule_class input').prop('checked')) {
+        // No API call on empty total_schedule_live_classes_count.
+        return alert("No valid schedules available for the selected days");
     }
     // Disable the button before making API call
     $(btn_node).prop("disabled", true);
@@ -793,14 +892,40 @@ function selectRecordingType(enable_recording_toggle_button_reference) {
     }
 }
 
+function selectRepeatClass(enable_repeat_toggle_button_reference, check_calender_view = false) {
+    let calendar_view_element = check_calender_view ? $('#choose_weekdays_calender_view') : $('#choose_weekdays');
+    if ($(enable_repeat_toggle_button_reference).prop('checked')) {
+        calendar_view_element.find('select').prop('required', true);
+        calendar_view_element.next().find('label').html(`Start Date <sup class="red">*</sup>`);
+        if (!check_calender_view) {
+            $('.add_more_classes_button, #checkbox_enable_live_stream, .schedule_card_number').hide();
+            $('#choose_weekdays').parent().find('div').first().css('padding-top', '21px');
+        }
+        calendar_view_element.show();
+        calendar_view_element.next().next().find('input').prop('required', true);
+        calendar_view_element.next().next().show();
+    } else {
+        calendar_view_element.find('select').prop('required', false);
+        calendar_view_element.next().find('label').html(`Schedule Date <sup class="red">*</sup>`);
+        if (!check_calender_view) {
+            $('.add_more_classes_button, .schedule_card_number').show();
+            checkAuthorizationForLiveStreamOption();
+            $('#choose_weekdays').parent().find('div').css('padding-top', 0);
+        }
+        calendar_view_element.hide();
+        calendar_view_element.next().next().find('input').prop('required', false);
+        calendar_view_element.next().next().hide();
+    }
+}
+
 function selectLiveStreamMode(obj) {
     if($(obj).prop('checked')) {
         $('#live_stream_url').show();
-        $('.row_checkbox_recording_enabled,.add_more_classes_button').hide();
+        $('.row_checkbox_recording_enabled,.add_more_classes_button,.repeat_schedule_class').hide();
         $("input[name='live_stream_url'").attr("required", true);
     } else {
         $('#live_stream_url').hide();
-        $('.add_more_classes_button').show();
+        $('.add_more_classes_button,.repeat_schedule_class').show();
         $("input[name='live_stream_url'").attr("required", false);
         if (CHECK_RECORDING_FEATURE_ENABLED) {
             $('.row_checkbox_recording_enabled').show();
@@ -1751,21 +1876,21 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     }
     $.post(url, request_ds, function (response) {
         if (response.status) {
+            let json_data = response.result.data;
+            let course_start_date = json_data.course_start_date.split(" ")[0];
+            let course_end_date = json_data.course_end_date.split(" ")[0];
             if (allow_scheduling) {
-                $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}', true)`);
+                $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}')`);
                 $('#card_live_classes').show();
             } else {
                 $('#card_live_classes').hide();
             }
             let subject_node = $('select[name=subject_id]');
-            let json_data = response.result.data;
-            let course_start_date = json_data.course_start_date.split(" ")[0];
-            let course_end_date = json_data.course_end_date.split(" ")[0];
             let course_description = JSON.parse(json_data.course_description);
             let subjects_data = course_description.subjects;
             let schedule_class_html = '';
             let pagination_html = '';
-            $("input[name=schedule_date]").prop({
+            $("input[name=schedule_date], input[name='end_date']").prop({
                 'min': course_start_date + "T00:00",
                 'max': course_end_date + "T23:59"
             });
@@ -2431,7 +2556,7 @@ function appendLiveClassScheduleHTML() {
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 live_class_${live_class_card_index} px-3 pb-3" data-value="${live_class_card_index}">
             <button type="button" class="close close_form bulk_schedule_close_button p-2" onclick="removeSchedule(${live_class_card_index})"style="font-size: 14px">&#10005;</button>
-            <small class="text-muted">Schedule ${live_class_cards_count + 1}</small>
+            <small class="text-muted schedule_card_number">Schedule ${live_class_cards_count + 1}</small>
             <div class="row form-group justify-content-center">
                 <label class="col-md-3 col-form-label">Class Name <sup class="red">*</sup></label>
                 <div class="col-md-6">
@@ -2472,10 +2597,40 @@ function appendLiveClassScheduleHTML() {
                     </div>
                 </div>
             </div>` : ''}
+            <div class="row form-group justify-content-center mb-0 repeat_schedule_class">
+                <label class="col-md-3 col-form-label">Repeat Weekly <sup class="optional">optional</sup></label>
+                <div class="col-md-6 mt-1">
+                    <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                        <input class="switch-input" type="checkbox" name="checkbox_enable_repeat" onchange="selectRepeatClass(this)">
+                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center" id="choose_weekdays" style="display:none;">
+                <label class="col-md-3 col-form-label">Days To Repeat <sup class="red">*</sup></label>
+                <div class="col-md-6 select-days">
+                    <select class="selectpicker show-tick select-all" multiple data-width="100%" data-done-button="true" data-container="body" data-actions-box="true">
+                        <option value=0>Monday</option>
+                        <option value=1>Tuesday</option>
+                        <option value=2>Wednesday</option>
+                        <option value=3>Thusday</option>
+                        <option value=4>Friday</option>
+                        <option value=5>Saturday</option>
+                        <option value=6>Sunday</option>
+                    </select>
+                    <small class="text-muted">The classes will be scheduled as per the Start Date's time</small>
+                </div>
+            </div>
             <div class="row form-group justify-content-center schedule_later_items">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
                     <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" required>
+                </div>
+            </div>
+            <div class="row form-group justify-content-center schedule_later_items" style="display:none;">
+                <label class="col-md-3 col-form-label">End Date <sup class="red">*</sup></label>
+                <div class="col-md-6">
+                    <input class="form-control iphone_date_time_css end_date" type="datetime-local" name="end_date">
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items mb-0">
@@ -2487,12 +2642,44 @@ function appendLiveClassScheduleHTML() {
             <input type="submit" hidden>
         </div>`;
     $(`#card_live_classes form`).append(html);
+    // Initiating the selectpicker for weekly schedule options.
+    initializeSelectPicker(); 
     if (live_class_cards_count > 0) {
-        $(`#checkbox_enable_live_stream`).hide();
+        $(`#checkbox_enable_live_stream, .repeat_schedule_class`).hide();
         $(`.bulk_schedule_close_button`).css("display", "flex");
     } else {
         checkAuthorizationForLiveStreamOption();
+        $('.repeat_schedule_class').show();
     }
+}
+
+function initializeSelectPicker(check_calender_view = false) {
+    let select_picker_element;
+    if (check_calender_view) {
+        select_picker_element = $('.selectpicker_calender_view');
+    } else {
+        select_picker_element = $('.selectpicker');
+    }
+    // Initialize bootstrap selectpicker select to each select dropdown
+    select_picker_element.selectpicker({
+        noneSelectedText: 'Select days'
+    });
+    // When select dropdown show add two button for "apply" and "close" at the end
+    select_picker_element.on('shown.bs.select', function() {
+        $( ".bs-donebutton" ).html(`
+            <div class="btn-group btn-block">
+                <button type="button" class="btn btn-sm btn-light btn-bs-apply">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-close">Close</button>
+            </div>`
+        );
+    });
+
+    select_picker_element.on('hide.bs.select', function(e, target_event) {
+        if(target_event.clickEvent != null && $(target_event.clickEvent.target).hasClass('btn-bs-apply')) {
+            // update dropdown and save changes to Select column
+            $(this).triggerNative('change');
+        }
+    });
 }
 
 function removeSchedule(live_class_card_index) {
@@ -2500,6 +2687,7 @@ function removeSchedule(live_class_card_index) {
     if ($('#card_live_classes .callout.callout-info').length === 1) {
         $(`.bulk_schedule_close_button`).hide();
         checkAuthorizationForLiveStreamOption();
+        $('.repeat_schedule_class').show();
     }
     $('#card_live_classes .callout.callout-info small.text-muted').each(function(index,element){
         $(element).text(`Schedule ${index + 1}`);
