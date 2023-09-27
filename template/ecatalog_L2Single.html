@@ -178,6 +178,14 @@
 								</div>
 							</a>
 						</li>
+						<li ng-if="exam_faq_data.length > 0">
+							<a ng-click="scrollToDivNav('exam_faq')">
+								<div class="nav_items">
+									<img class="nav_icon" style="width: 80%;" src="{{ static_url('images/l2_page/faqs.svg') }}" alt="exam_info">
+									<div class="menu_item_name">FAQs</div>
+								</div>
+							</a>
+						</li>
 					</ul>
 				</div>
 			</div>
@@ -233,6 +241,14 @@
 								<div class="nav_items_sticky">
 									<img class="nav_icon_sticky" src="{{ static_url('images/l2_page/exam_info.svg') }}" alt="exam_info">
 									<div class="nav_text_sticky">Exam Info</div>
+								</div>
+							</a>
+						</li>
+						<li ng-if="exam_faq_data.length > 0">
+							<a ng-click="scrollToDivNav('exam_faq')">
+								<div class="nav_items_sticky">
+									<img class="nav_icon_sticky" style="width: 20%;" src="{{ static_url('images/l2_page/faqs.svg') }}" alt="exam_info">
+									<div class="nav_text_sticky">FAQs</div>
 								</div>
 							</a>
 						</li>
