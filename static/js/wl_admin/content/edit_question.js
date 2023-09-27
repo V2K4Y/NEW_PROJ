@@ -49,6 +49,7 @@ function load_body() {
     if (!WHITELABEL_PRIVILEDGE_CLIENT) {
         // Remove Explanation Passage button for non-priveledge client.
         $('.expl_passage_button, .short_expl_button').hide();
+        $('#question_view').hide();
     }
 
     if(alreadyTrumbowyg()) {
@@ -723,4 +724,92 @@ function validateQCvalidatePassage() {
         $('#qc_warning_modal').modal();
         return false;
     }
+}
+
+function getCurrentQuestionView() {
+    let passage_str = '', explanation_str = '', sh_ex_str = '', sol_passage_str = '', option_str = '', answer_str = '', options = [];
+    let i = 0;
+    let question_template = $('#qa_template').val();
+    let data = {
+        passage : $('#editable-passage').val(),
+        question : $('#editable-question').val(),
+        explanation : $('#editable-explanation').val(),
+        sol_passage : $('#editable-explanation-passage').val(),
+        sh_exp : $('#editable-short-explanation').val(),
+    }
+    $('.single_option textarea').each(function(_, data) {
+        options.push($(data).val());
+    }); 
+    if (question_template === '1') {
+        if ($('#answer').val() !== undefined) {
+            answer_str =  parseInt($('#answer').val()) + 1 ;
+        }
+    } else if (question_template === '2') {
+        answer_str = $('#answer').val().map((item) => (parseInt(item) + 1)).join(', ');
+    } else if (question_template === '3') {
+        options = ['True', 'False'];
+        if ($('#trueCheck').prop('checked')) {
+            answer_str = '1';
+        } else if ($('#falseCheck').prop('checked')) {
+            answer_str = '0';
+        }
+    } else if (question_template === '4') {
+        answer_str = $('#allow_range').prop('checked') ? `${$('#min_ans').val()} - ${$('#max_ans').val()}` : $('#min_ans').val(); 
+    } else if (question_template === '5') {
+        if ($('#ans').val() !== undefined) {
+            answer_str = $('#ans').val();
+        }
+    }
+    if (options.length > 0) {
+        $.each(options, function (_, opt) {
+            option_str += `<li>${opt}</li>`;
+        });
+        option_str = `<div><b style="font-size: larger">Options:</b></div><ol>${option_str}</ol>`;
+    }
+    if ((data.passage + data.question + data.explanation + data.sh_exp + data.sol_passage + option_str + answer_str).length <= 0) {
+        generateAlert(false, "Enter the data first");
+        return;
+    }
+
+    if (data.passage) {
+        passage_str = `<div><b style="font-size: larger">Passage:</b></div><div>${data.passage}</div>`
+    }
+    if (data.explanation) {
+        explanation_str = `<div><b style="font-size: larger">Explanation:</b></div><div>${data.explanation}</div>`
+    }
+    if (data.sh_exp) {
+        sh_ex_str = `<div><b style="font-size: larger">Short Explanation:</b></div><div>${data.sh_exp}</div>`
+    }
+    if (data.sol_passage) {
+        sol_passage_str = `<div><b style="font-size: larger">Explanation Passage:</b></div><div>${data.sol_passage}</div>`
+    }
+
+    let html = `
+        <div>
+            ${passage_str}
+            <div><b style="font-size: larger">Question:</b></div>
+            <div>${data.question}</div><br>
+            ${option_str}
+        </div>
+        <div><b style="font-size: larger">Answer:</b></div>
+        <div>${answer_str}</div>
+        <br>
+        <div>
+        ${sol_passage_str}
+        <br>
+        ${explanation_str}
+        <br>
+        ${sh_ex_str}
+        </div>
+        <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    `
+    openNewWindowWithHTML(html);
+}
+
+function openNewWindowWithHTML(htmlContent) {
+    let  newWindow = window.open('', '_blank');
+    newWindow.document.open();
+    newWindow.document.write(`<html><head><title>Question Preview</title></head><body>${htmlContent}</body></html>`);
+    newWindow.document.write(`<script>setTimeout(function(){document.head.innerHTML += '${$('link[rel="icon"]')[0].outerHTML}'}, 200)</script>`);
+    newWindow.document.close();
 }
