@@ -502,21 +502,27 @@ class GenericHandler(BaseHandler):
 
             if not self.current_user:
                 return self.write_api_response("", False, "User not logged in")
-            meta_keys_array = ['zoom_android_sdk_key', 'zoom_android_sdk_secret']
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT meta_key, meta_value
-                    FROM eg_general_configurations_data
-                    WHERE meta_key = ANY($1::TEXT[]);
+                    SELECT ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                    WHERE LCC.origin_wl_id = $1 AND SLC.zoom_account_id IS NOT NULL;
                     '''
-                db_result_data = await connection.fetch(q, meta_keys_array)
-            if len(db_result_data) != len(meta_keys_array):
-                return self.write_api_response("", False, "Zoom SDK credentials not set on server")
-            else:
-                response_ds = {_['meta_key']: _['meta_value'] for _ in db_result_data}
-                jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
-                response_ds['jwt_token'] = jwt_token
-                return self.write_api_response(response_ds)
+                db_result_active_account = await connection.fetchrow(q, self.eg_hosttable_prefix)
+
+            if db_result_active_account is None:
+                return self.write_api_response("", False, "Please wait for host to join the meeting")
+
+            response_ds = {
+                'zoom_android_sdk_key': db_result_active_account['zoom_sdk_client_id'],
+                'zoom_android_sdk_secret': db_result_active_account['zoom_sdk_client_secret']
+            }
+            jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
+            response_ds['jwt_token'] = jwt_token
+            return self.write_api_response(response_ds)
 
         elif action == 'get_meeting_autorenew_time':
             # TODO: Remove this action once force update has been pushed. This action has been depreceated in favor of action "get_meeting_autorenew_time_and_zoom_host_id"
