@@ -11145,7 +11145,7 @@ class LiveClasses(BaseHandler):
             # Converting DS from list of objects to list of list
             scheduled_live_classes_data_list = []
             for cur_live_class_data in scheduled_live_classes_data:
-                scheduled_live_classes_data_list.append([
+                schedule_live_class_data = [
                     self.current_user,
                     cur_live_class_data.get('lecture_name'),
                     datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z"),
@@ -11155,7 +11155,20 @@ class LiveClasses(BaseHandler):
                     course_id,
                     cur_live_class_data.get('subject_id'),
                     cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None
-                ])
+                ]
+                # Required to schedule multiple classes if weekly schedule live class available.
+                if cur_live_class_data.get('weekly_schedule_live_class_days'):
+                    for weekday in cur_live_class_data.get('weekly_schedule_live_class_days'):
+                        schedule_date = datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z")
+                        days_to_get_next_week_day = (weekday - schedule_date.weekday() + 7) % 7 
+                        next_schedule_date = schedule_date + timedelta(days=days_to_get_next_week_day)
+                        end_date = datetime.strptime(cur_live_class_data.get('end_date'), "%Y-%m-%dT%H:%M%z")
+                        while end_date > next_schedule_date:
+                            schedule_live_class_data[2] = next_schedule_date
+                            scheduled_live_classes_data_list.append(schedule_live_class_data.copy())
+                            next_schedule_date += timedelta(days=7)
+                else:
+                    scheduled_live_classes_data_list.append(schedule_live_class_data)
 
             # Update DB with scheduled classes
             async with self.settings['pool'].acquire() as connection:
@@ -11186,19 +11199,19 @@ class LiveClasses(BaseHandler):
 
                     subject = 'Alert! Live Class Scheduled'
                     class_no = 'Class has'
-                    if len(scheduled_live_classes_data) > 1:
+                    if len(scheduled_live_classes_data_list) > 1:
                         subject = 'Alert! Live Classes Scheduled'
                         class_no = 'Classes have'
 
                     scheduled_live_classes = ''
                     index = 1
-                    for cur_live_class_data in scheduled_live_classes_data:
-                        scheduled_live_classes = scheduled_live_classes + '''
+                    for cur_live_class_data in scheduled_live_classes_data_list:
+                        scheduled_live_classes += '''
                             <tr>
                                 <td>%s</td>
                                 <td>%s</td>
                                 <td>%s</td>
-                            </tr>''' % (index, cur_live_class_data.get('lecture_name'), datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z").strftime("%d %B %Y, %I:%M %p"))
+                            </tr>''' % (index, cur_live_class_data[1], cur_live_class_data[2].strftime("%d %B %Y, %I:%M %p"))
                         index += 1
 
                     for live_class_user_detail in db_result_live_class_user_details:
