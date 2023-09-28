@@ -428,14 +428,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 	}
 
-	$scope.addCommaInCurrency = function (price) {
-		if ($scope.currency_symbol == '₹') {
-			return (price).toLocaleString('en-IN');
-		} else {
-			return (price).toLocaleString('en-US');
-		}
-	}
-
 	$scope.unlockCourse = function(co_id,check_free_status,co_purchase, pdf_avail, mouseup_cond) {
 		if(!check_free_status && !co_purchase) {
 			$(`#lcco_vdo_idd${co_id}`).toggle();
@@ -665,7 +657,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if(price === undefined){
 			return;
 		}
-		if ($scope.currency_symbol == '₹') {
+		if ($scope.currency_symbol === '₹') {
 			return (price).toLocaleString('en-IN');
 		} else {
 			return (price).toLocaleString('en-US');
