@@ -284,7 +284,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Duration (Minutes) <sup class="red">*</sup></label>
-                        <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                        <input class="form-control" type="number" min="1" max='1800' name="duration_minutes" required>
                     </div>
                     <div class="row mb-1" id="course_sunject" style="display: none;">
                         <label class="col-form-label">Subject <sup class="red">*</sup></label>
@@ -2636,7 +2636,7 @@ function appendLiveClassScheduleHTML() {
             <div class="row form-group justify-content-center schedule_later_items mb-0">
                 <label class="col-md-3 col-form-label">Duration (minutes) <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                    <input class="form-control" type="number" min="1" max='1800' name="duration_minutes" required>
                 </div>
             </div>
             <input type="submit" hidden>
