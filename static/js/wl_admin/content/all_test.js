@@ -203,8 +203,6 @@ function generateTableHTML(filter_data, total_affected_questions) {
             `;
         }
         
-        let check_que_duplication_html = ''
-        if (WHITELABEL_PRIVILEDGE_CLIENT) check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`;
         let l5_tick_html = `
             <div style="display:none;" class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
@@ -212,16 +210,19 @@ function generateTableHTML(filter_data, total_affected_questions) {
             </div>`;
         // Add test ediy history button for whitelabel client
         let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'test_edit_history');">Test Edit History</button>`;
-        let question_delete_history_button = '';
-        if (WHITELABEL_PRIVILEDGE_CLIENT) question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`;
+        let [question_delete_history_button, check_que_duplication_html, render_test_report_page_html] = ['', '', ''];
 
-        if (WHITELABEL_PRIVILEDGE_CLIENT){
+        if (WHITELABEL_PRIVILEDGE_CLIENT) {
             // Add question pass history button for whitelabel client
             question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
             qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
             qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
             if (!da[19]) l5_test_qc_pass_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>`;
             delete_test_buttton = "";
+            check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`;
+            question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`;
+            // Used to show the button in dropdown menu for internal test report
+            render_test_report_page_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="showTestReport(${da[22]});">Render Test Report</button>`;
         }
 
         html += `
@@ -266,7 +267,8 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             <i class="icons cui-options font-xl"></i>
                         </button>
                         <div class="dropdown-menu">
-                            <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            ${render_test_report_page_html}
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render Test Application</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
@@ -584,6 +586,17 @@ function renderTest(l5_id) {
     // Render Test in new tab
     var url = `/testapp/${l5_id}?render=test_mode`;
     window.open(url, '_blank');
+}
+
+// ###################################### RENDER TEST REPORT FOR INTERNAL TEAM ############################
+
+function showTestReport(latest_report_id) {
+    // Render latest test report in new tab for internal team
+    if (latest_report_id) {
+        window.open(`/my_report/0/${latest_report_id}?render=test_report`, '_blank');
+    } else {
+        generateAlert(false, 'There are no test reports for this test. Please go via Render Test Application and submission of the test to land on test report');
+    }
 }
 
 // ##################################### EVENT LISTENERS ##############################################
