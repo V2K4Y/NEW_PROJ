@@ -23,7 +23,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
-        $(this).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().show();
+        $(this).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
@@ -218,6 +218,7 @@ function createOption(id, custom_option) {
     if (custom_option.image_resize_options === true){
         create_option['btns'].push(['image_size']);
         create_option['btns'].push(['setBookTypeImageDimension']);
+        create_option['btns'].push(['imageImprovement']);
 
         create_option['btnsDef']['setBookTypeImageDimension'] = {
             fn: function() {
@@ -226,6 +227,16 @@ function createOption(id, custom_option) {
             title: 'Set Image Dimension',
             text: '<i class="fa fa-compress"></i>',
             class: 'set_book_type_image_dimension',
+            hasIcon: false
+        },
+
+        create_option['btnsDef']['imageImprovement'] = {
+            fn: function() {
+                $('#image_improvement_modal_container').modal('show');
+            },
+            title: 'Improve Image Quality',
+            text: '<i class="fa fa-adjust"></i>',
+            class: 'improve_image_quality',
             hasIcon: false
         },
 
@@ -257,12 +268,48 @@ function createOption(id, custom_option) {
         $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
             $(this).find('select').prop("selectedIndex", -1);
             $(this).find("input").val('');
+            hideFeatures();
         });
-        $('.set_book_type_image_dimension, .book_type').parent().hide();
-        $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1)
+        hideFeatures();
+        $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1);
     }
     return create_option;
 }
+
+function hideFeatures() {
+    $('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().hide();
+}
+
+function saveFilesInAttachments() {
+    let base64_data = $('#improved_image img').attr('src');
+    let image_extension = base64_data.split(';')[0].split('/')[1];
+    base64_data = base64_data.replace(/^data:image\/\w+;base64,/, '');
+    
+    // Decode the Base64 data into binary data
+    let binary_data = atob(base64_data);
+
+    // Convert binary data to an array buffer
+    let array_buffer = new ArrayBuffer(binary_data.length);
+    let uint8_array = new Uint8Array(array_buffer);
+    for (let i = 0; i < binary_data.length; i++) {
+        uint8_array[i] = binary_data.charCodeAt(i);
+    }
+    // Create a Blob from the array buffer with the specified MIME type
+    let blob = new Blob([array_buffer], { type: image_extension });
+    if (blob) {
+        let file_name = $(IMG_OBJ).attr('src').split('/').pop().split('.')[0];
+        let file = new File([blob], file_name, { type: blob.type });
+        let container = new DataTransfer();
+        container.items.add(file);
+        $('#file')[0].files = container.files;
+        $(IMG_OBJ).replaceWith(`{{${file_name}.${image_extension}}}`);
+        $('#image_improvement_modal_container').modal('toggle');
+        $('#btn_add_img').prop('disabled', true);
+        $('#btn_add_img').attr({'data-toggle' : 'tooltip', 'data-original-title' : 'You have recently utilized the Image Improvement feature, which has temporarily disabled this button. You can add from here after submitting the improved image.'});
+        $('#btn_add_img').tooltip();
+    }
+}
+
 
 function cleanHtmlAndMakeTableResponsive(html) {
     /*
@@ -429,6 +476,59 @@ $('#latex_modal_container').on('shown.bs.modal', function () {
     $('#latex_modal_container textarea').focus();
 });
 
+$('#image_improvement_modal_container').on('shown.bs.modal', function () {
+    $('#current_image').html(`<img src='${$(IMG_OBJ).attr('src')}' class='img-fluid'>`);
+    let image_url = $(IMG_OBJ).attr('src');
+    if (image_url.split('/')[0] === 'static') {
+        image_url = `${window.location.hostname}/${image_url}`;
+    }
+    // conversion base64
+    let base64_image_string = '';
+    let img = new Image();
+    let image_extension = image_url.split('/').pop().split('.')[1];
+    if (image_extension === 'jpg') {
+        image_extension = 'jpeg';
+    }
+    img.src = $(IMG_OBJ).attr('src');
+    img.crossOrigin = "anonymous";
+    img.onerror = function() {
+        $('#improved_image').removeClass('img_loading_background');
+        $('#image_improvement_modal_container').modal('toggle');
+        alert("External image issue: Please download and upload the image for improvement");
+    };
+    img.onload = function() {
+        let canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        let ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        base64_image_string = canvas.toDataURL(`image/${image_extension}`, 0.8);
+        getImprovedImage(base64_image_string);
+    };
+});
+
+function getImprovedImage(base64_image_string) {
+    let url = 'http://192.168.9.24:8000/get_optimized_image';
+    let data = {'base64_image' : base64_image_string}
+    $.post(url, data).done((response) => {
+        if (response) {
+            $('#improved_image').html(`<img src='${response}' class='img-fluid'>`);
+        } else {
+            alert('Something went wrong.');
+        }
+    }).fail(() => {
+        alert('Something went wrong.');
+    }).always(function () {
+        $('#improved_image').removeClass('img_loading_background');
+    });
+}
+
+$('#image_improvement_modal_container').on('hidden.bs.modal', function () {
+    $('#current_image').html('');
+    $('#improved_image').html('');
+    hideFeatures();
+});
+
 function renderMathEditorModalAndLatexModalAndCustomItems(){
     // This function is used to add the "Math Editor Modal" and "Latex Modal" html in body.
     let html = `
@@ -502,6 +602,45 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                         <button type="button" class="btn btn-primary" onclick="setBookTypeImageDimension()">Set Dimension</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Improve Image Quality Modal -->
+        <div class="modal fade" id="image_improvement_modal_container" tabindex="-1" style="display: none; opacity: unset; width:100%;">
+            <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Improve Image Quality</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0.5rem">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="text-center font-weight-bold mb-1"> Current Image </div>
+                                </div>
+                                <div class="col-md-6">
+                                <div class="text-center font-weight-bold mb-1"> Improved Image </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6" style="min-height:350px; display:flex; flex-direction: column; align-items: center; border: 1px solid grey; justify-content: center;">
+                                    <div id="current_image" class="text-center mt-1">
+                                    </div>
+                                </div>
+                                <div class="col-md-6" style="min-height:350px; display:flex; flex-direction: column; align-items: center; border: 1px solid grey; justify-content: center;">
+                                    <div id="improved_image" class="text-center mt-1 img_loading_background"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer mt-2">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="saveFilesInAttachments()">Save Improved Image</button>
                     </div>
                 </div>
             </div>
