@@ -554,6 +554,7 @@ class ClassroomAssistEditUser(BaseHandler):
 
         if action == "student_ajax_search":
             keyword = self.get_argument('search_text')
+            currency_symbol = self.get_argument('currency_symbol', None)
             additional_users = await getDefaultUsers(self)
             async with self.settings['pool'].acquire() as connection:
                 if keyword == 'admin':
@@ -563,12 +564,15 @@ class ClassroomAssistEditUser(BaseHandler):
                     where_condition = "(user_email = $1 OR user_phone = $1) "
                     query_param = keyword
 
+                country_code_field = ''
+                if currency_symbol:
+                    country_code_field = ', phone_country_code'
                 q = '''
-                    SELECT ID, user_name, user_email, user_phone, access_level::INT
+                    SELECT ID, user_name, user_email, user_phone, access_level::INT %s
                     FROM eg_%s_users
                     WHERE %s AND NOT user_email = ANY($2::TEXT[])
                     ORDER BY ID;
-                    ''' % (self.eg_hosttable_prefix, where_condition)
+                    ''' % (country_code_field, self.eg_hosttable_prefix, where_condition)
                 db_result_user_list = await connection.fetch(q, query_param, additional_users)
                 q = '''
                     SELECT meta_value
@@ -582,7 +586,7 @@ class ClassroomAssistEditUser(BaseHandler):
                     WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
                     ''' % self.eg_hosttable_prefix
                 sub_admin_count = await connection.fetchval(q, additional_users)
-            user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
+            user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level'], _['phone_country_code'] if currency_symbol else None] for _ in db_result_user_list ]
             response_ds = {
                 'user_details' : user_details
             }
@@ -600,6 +604,7 @@ class ClassroomAssistEditUser(BaseHandler):
             user_email = self.get_body_argument('user_email')
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
+            country_code = self.get_body_argument('country_code', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
             events_dict = {
                 1 : "Updated Email",
@@ -663,9 +668,15 @@ class ClassroomAssistEditUser(BaseHandler):
                         if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
                             access_level = details['access_level']
 
+                query_ars = [user_email, user_phone, access_level, user_id]
+                country_code_query = ''
+                if country_code:
+                    country_code_query = ', phone_country_code = $5'
+                    query_ars.append(country_code)
+
                 async with connection.transaction():
-                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
-                    await connection.execute(q, user_email, user_phone, access_level, user_id)
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 %s WHERE ID = $4;' % (self.eg_hosttable_prefix, country_code_query)
+                    await connection.execute(q, *query_ars)
                     
                     q = 'DELETE FROM eg_%s_login_session WHERE user_id = $1;' % self.eg_hosttable_prefix
                     await connection.execute(q, user_id)
