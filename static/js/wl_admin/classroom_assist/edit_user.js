@@ -4,13 +4,17 @@ let XHR = null;
 let SEARCH_TEXT = null;
 let CURRENT_USER_ACCESS_LEVEL = null;
 let USER_OLD_VALUE = {};
+let intl_tel_input;
+let currency_symbol = '₹';
 let VALUE_UPDATE_STATE = {
     'user_email': 0,
     'user_phone': 0,
     'access_level': 0
 }
 
-window.onload = init();
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init () {
     let url_params = new URLSearchParams(window.location.search);
@@ -18,6 +22,7 @@ function init () {
         fillSearchTable('admin');
     }
     window.history.replaceState('', '', window.location.href.split('?')[0]);
+    currency_symbol = getCurrencySymbol();
 }
 
 function searchOnEnterKey(event) {
@@ -45,7 +50,8 @@ function fillSearchTable(search_type = null) {
         XHR.abort();
     }
     $('#student_suggestions').html("<b>Loading......</b>").fadeIn();
-    let url = `/wl_admin/classroom_assist/edit_user?action=student_ajax_search&search_text=${email_or_phone_no}`;
+    let currency_symbol_param = currency_symbol !== '₹' ? `&currency_symbol=${currency_symbol}` : '';
+    let url = `/wl_admin/classroom_assist/edit_user?action=student_ajax_search&search_text=${email_or_phone_no}${currency_symbol_param}`;
     XHR = $.getJSON(url, function(resp) {
         let html = "";
         // Object to map access levels of users to respective Roles 
@@ -59,13 +65,14 @@ function fillSearchTable(search_type = null) {
             CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
             let sub_admin_remaining_count = 'sub_admin_access_role_remaining_count' in resp.result.data ? resp.result.data.sub_admin_access_role_remaining_count : 0;
             $.each(resp.result.data.user_details, function(idx, student) {
+                let country_code = student[5] ? `+${student[5]}` : "+91";
                 html += `
                     <tr>
                         <td class="text-center">${(student[1])}</td>
                         <td class="text-center">${(student[2])}</td>
-                        <td class="text-center">${(student[3]==null ? 'N/A':student[3])}</td>
+                        <td class="text-center">${(student[3] === null ? 'N/A' : currency_symbol !== '₹' ? `${country_code}-${student[3]}` : student[3])}</td>
                         <td class="text-center">${roles[student[4]] == undefined ? '-' : roles[student[4]]}</td>
-                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count});"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
+                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count}, '${(country_code)}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
             });
             html = `
@@ -92,13 +99,13 @@ function fillSearchTable(search_type = null) {
 
 }
 
-function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count) {
+function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count, country_code) {
     USER_OLD_VALUE = {
         'current_email' : user_email,
         'current_phone' : user_phone,
         'current_access_role': access_level
     }
-    user_phone = user_phone == null ? '' : user_phone;
+    user_phone = user_phone == null ? '' : currency_symbol !== '₹' ? `${country_code}${user_phone}` : user_phone;
     let access_role_html = `
         <tr id="user_role">
             <th class="text-center">
@@ -154,6 +161,30 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
     $('#details').html(html).fadeIn();
     $(`#access_level option[value=${access_level}]`).prop('selected', true);
     $('[data-toggle="tooltip"]').tooltip();
+    if (currency_symbol === '₹') {
+        intl_tel_input = window.intlTelInput($('#user_phone')[0], {
+            initialCountry: "IN",
+            allowDropdown: false,
+            autoPlaceholder: "off",
+            formatOnDisplay: false,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
+        });
+        $('.iti__flag-container').remove();
+    } else {
+        intl_tel_input = window.intlTelInput($('#user_phone')[0], {
+            initialCountry: "auto",
+            autoPlaceholder: "off",
+            formatOnDisplay: false,
+            separateDialCode: true,
+            geoIpLookup: function (callback) {
+                $.get('https://ipinfo.io', function () {}, "jsonp").always(function (resp) {
+                    let country_code = (resp && resp.country) ? resp.country : "IN";
+                    callback(country_code);
+                });
+            },
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
+        });
+    }
 }
 
 function submitAction(user_id) {
@@ -165,7 +196,7 @@ function submitAction(user_id) {
     }
     let url = '/wl_admin/classroom_assist/edit_user?action=update_email_phone';
     let user_email = $("#user_email").val();
-    let user_phone = $("#user_phone").val();
+    let user_phone = $("#user_phone").val().replaceAll(" ",'');
     let access_level = $("#access_level").val();
     $("#updateEmailPhone").prop('disabled', true);
     let data = {
@@ -174,6 +205,15 @@ function submitAction(user_id) {
         'user_phone': user_phone,
         'access_level': access_level
     };
+
+    if (user_phone !== USER_OLD_VALUE['current_phone'] && !intl_tel_input.isValidNumber()) {
+        generateAlert(false, "Phone number is invalid");
+        return;
+    }
+    let country_code = intl_tel_input.getSelectedCountryData().dialCode;
+    if (country_code !== '91') {
+        data['country_code'] = country_code;
+    }
     $.post(url, data, function(response) {
         if (response.status) {
             if (access_level && USER_OLD_VALUE['current_access_role'] !== access_level) {
