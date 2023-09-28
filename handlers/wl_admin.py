@@ -7878,6 +7878,15 @@ class ContentAllTest(BaseHandler):
             response_ds['total_question_count'] = q_data_res[0]['total_question_count'] if q_data_res else 0
 
             for db_row in q_data_res:
+                latest_test_report_id = None
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT MAX(ID)
+                            FROM eg_%s_user_report
+                            WHERE test_id = $1;
+                            ''' % self.eg_hosttable_prefix
+                        latest_test_report_id = await connection.fetchval(q, db_row['l5_id'])
                 sect_data = escape.json_decode(db_row['sect_data'])
                 marks = 0
                 total_questions = 0
@@ -7890,7 +7899,8 @@ class ContentAllTest(BaseHandler):
                     db_row['l0_id'], db_row['l1_id'], db_row['l2_id'], db_row['l3_id'], db_row['l4_id'], db_row['l5_id'],
                     db_row['l0_name'], db_row['l1_name'], db_row['l2_name'], db_row['l3_name'], db_row['l4_name'], db_row['l5_name'],
                     db_row['visibility'], db_row['date_created'], db_row['duration'], marks, db_row['lang_supported'], db_row['test_free'],
-                    int(db_row['qc_completed']), db_row['test_qc_pass'], int(db_row['qc_review_completed']), total_questions
+                    int(db_row['qc_completed']), db_row['test_qc_pass'], int(db_row['qc_review_completed']), total_questions,
+                    latest_test_report_id
                 ])
 
             self.write_api_response(response_ds)
