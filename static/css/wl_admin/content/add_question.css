@@ -46,6 +46,14 @@
     min-height: 50px;
 }
 
+.img_loading_background {
+    min-height: 4em;
+    background: url('/static/images/wl_admin/iphone-spinner.gif');
+    background-position: center;
+    background-repeat: no-repeat;
+    min-width: 3em;
+  }
+  
 .animated_long {
   animation-duration: 2s;
 }
