@@ -5167,7 +5167,7 @@ class PackageDetailsAjax(BaseHandler):
                 if ebco_id:
                     # Get ebook course details
                     q = '''
-                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity) AS folder_names
+                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names
                         FROM eg_ebook_courses AS EBC
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
