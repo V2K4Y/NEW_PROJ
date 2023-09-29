@@ -2553,9 +2553,6 @@ class ajaxToggleFeature(BaseHandler):
                 await broadcastUpdate(self.settings['log'], wc_id, 'disable_client_portal')
             elif feature_name == 'show_exam_menu':
                 await createMenuJson(self.settings['pool'], wc_id)
-            elif feature_name == 'ft_allow_package':
-                data = {'check_stat': [-1, None], 'all_active_count': 1, 'single_active_check_passed': True}    # Data is prepared to import all the packages for the client.
-                await chain_subscribe(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], wc_id, data)
 
             # Return response
             self.write_api_response(1)
