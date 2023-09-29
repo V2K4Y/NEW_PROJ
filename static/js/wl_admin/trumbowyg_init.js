@@ -230,7 +230,7 @@ function createOption(id, custom_option) {
         },
 
         create_option['plugins']['resizimg'] = {
-            minSize: 64,
+            minSize: 30,
             step: 2,
         };
 
