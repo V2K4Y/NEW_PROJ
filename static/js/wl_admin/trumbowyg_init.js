@@ -60,7 +60,16 @@ function getBookTypeButton(id, tt) {
 }
 
 function updateSizeTag(type) {
-    $(IMG_OBJ).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    let column_image_dimensions = {
+        'book_with_2_col': {
+            'img_max_width': 2.78,
+            'column_width': 3.3
+        },
+        'book_with_3_col': {
+            'img_max_width': 1.6133333333333333,
+            'column_width': 2.1333333333333333
+        }
+    }
     $(IMG_OBJ).removeAttr('width').removeAttr('height');
     $(IMG_OBJ).css({
         "max-width": '',
@@ -68,6 +77,15 @@ function updateSizeTag(type) {
         "height": '',
         "width": ''
     });
+    let textarea_id = $(IMG_OBJ).closest('.trumbowyg-editor').next().attr('name');
+    if (['passage', 'question', 'options'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['img_max_width'] * 96)) {
+        alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['img_max_width'] * 96)}px`);
+        return;
+    } else if (['explanation', 'sol_passage', 'short_explanation', 'ans'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['column_width'] * 96)) {
+        alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['column_width'] * 96)}px`);
+        return;
+    }
+    $(IMG_OBJ).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
     $(IMG_OBJ).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
 
@@ -433,8 +451,8 @@ function fillBookTypeImageDimension(type) {
     }
     image_height_width = JSON.parse(image_height_width);
     if (image_height_width) {
-        $('#dimension_height').val(image_height_width[0]);
-        $('#dimension_width').val(image_height_width[1]);
+        $('#dimension_height').val(image_height_width[1]);
+        $('#dimension_width').val(image_height_width[0]);
     }
 }
 
