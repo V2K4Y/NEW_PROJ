@@ -17,6 +17,10 @@ function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
     updateGlobalLangMap();
+
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        addImageHighlightingInEditor();
+    }
 }
 
 // One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
@@ -207,6 +211,28 @@ function addAnotherOption() {
     if (existingOptionsLength >= 7) {
         $('#add_another_option').hide();                                                    // Hide `Add 5th Option` button
     }
+}
+
+function addImageHighlightingInEditor() {
+    let image_highlighting = `
+        <style>
+            /* Image highlighting*/
+            .trumbowyg-editor img {
+                display: inline-block;
+                font-size: 18px;
+                color: #333;
+                border: 2px dashed transparent;
+                transition: border 1s ease;
+                animation: border-pulse 1s ease-in-out infinite;
+            }
+            /* Define the pulsing animation */
+            @keyframes border-pulse {
+                0% {
+                    border-color: #f00;
+                }
+            }
+        </style>`;
+    $('head').append(image_highlighting);
 }
 
 function showQuestionLoadModal() {
