@@ -378,35 +378,63 @@ export default class L2Page extends Component {
     }
 
     verifyLoginAndOpenNext() {
-        let url = "/api/v2/userprofile?action=myaccount";
-        egAPICall(url, null).always((_, __, xhr) => {
-            let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
-            // If user is not logged, then open the login modal
-            if (logged_in === false) {
-                this.user_data.email = null;
-                this.user_data.name = null;
-                this.user_data.level = null;
-                this.toggleLoginModal();
-            } else {
-                // Save user's email, name and level, if login is successfull, as we will be using it later
-                this.user_data.email = xhr.responseJSON.result.data.email;
-                this.user_data.name = xhr.responseJSON.result.data.name;
-                this.user_data.level = xhr.responseJSON.result.user.level;
-                // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
-                let eg_coi_selection_data = this.getCOISavedInCookie();
-                if (eg_coi_selection_data !== null) {
-                    // Update state
-                    this.setState({ is_eg_coi_set: true });
-                    // Show the modal
-                    this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
-                } else {
-                    // Send user to COI page
-                    this.setState({ is_eg_coi_set: false }, () => {
-                        this.ref_add_more_exam_page1.current.toggleModal();
-                    });
-                }
+        const nonLoggedInCallback = () => {
+            // This Function will be called when user not logged in.
+            this.user_data.email = null;
+            this.user_data.name = null;
+            this.user_data.level = null;
+            this.toggleLoginModal();
+        }
+
+        // Condition to check whether the app is opened for the first time or not.
+        if (getCookie('eg_fto') !== "1") {
+            // Control here implies that the app is being opened for the first time. Hence we navigate to login page directly.
+            nonLoggedInCallback();
+            // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
+            // Setting the cookie to differentiate that app opened for the first time or not.
+            setCookie('eg_fto', 1, 10);
+            // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
+            let msg_wv = {
+                'wv_action': 'react_page_loaded'
             }
-        });
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            let url = "/api/v2/userprofile?action=myaccount";
+            egAPICall(url, null).always((_, __, xhr) => {
+                // If xhr.getResponseHeader is undefined then will return the control from here.
+                if (xhr.getResponseHeader === undefined) {
+                    return;
+                }
+                let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
+                // If user is not logged, then open the login modal
+                if (logged_in === false) {
+                    nonLoggedInCallback();
+                } else {
+                    // Save user's email, name and level, if login is successfull, as we will be using it later
+                    this.user_data.email = xhr.responseJSON.result.data.email;
+                    this.user_data.name = xhr.responseJSON.result.data.name;
+                    this.user_data.level = xhr.responseJSON.result.user.level;
+                    // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
+                    let eg_coi_selection_data = this.getCOISavedInCookie();
+                    if (eg_coi_selection_data !== null) {
+                        // Update state
+                        this.setState({ is_eg_coi_set: true });
+                        // Show the modal
+                        this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                    } else {
+                        // Send user to COI page
+                        this.setState({ is_eg_coi_set: false }, () => {
+                            this.ref_add_more_exam_page1.current.toggleModal();
+                        });
+                    }
+                }
+                // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
+                let msg_wv = {
+                    'wv_action': 'react_page_loaded'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            });
+        }
     }
 
     async updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady) {

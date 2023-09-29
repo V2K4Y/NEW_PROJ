@@ -113,10 +113,10 @@ export const error_dialog_button = {
     color: 'black'
 }
 
-export function setCookie(cookie_name, cookie_data) {
-    // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
+export function setCookie(cookie_name, cookie_data, cookie_expire_year_count = 1) {
+    // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year by default, because without expiry, the cookie becomes a session cookie.
     let date = new Date();
-    date.setTime(date.getTime() + (1000 * 60 * 60 * 24 * 365));
+    date.setTime(date.getTime() + (1000 * 60 * 60 * 24 * 365 * cookie_expire_year_count));
     let cookie = `${cookie_name}=${cookie_data}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}`;
     if (window.location.protocol === 'https:') {
         // Use 'secure' keyword only when server is 'HTTPS'
