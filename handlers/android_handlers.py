@@ -631,7 +631,7 @@ class GenericHandler(BaseHandler):
                 else:
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
                         return self.write_api_response("", False, "Meeting credentials not available")
-                    if self.x_device_auth_mech == 'header_based':
+                    if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
                         def generateJWTToken(api_key, api_secret):
                             payload = {
                                 "appKey": api_key,
