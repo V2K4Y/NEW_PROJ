@@ -134,11 +134,11 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         let lecture_name = decodeStringToObject(encoded_video_or_lecture_name);
         let html = `<video>${src_html}</video>`;
         if (showBackdropOnEgVideoPlayer()) {
-            setTimeout(function(){
+            setTimeout(() => {
                 let video_player_logo_img = $('.navbar-brand-full').prop("src");
                 //using higher index z-index:10 to place the img on the top of plyr and video.
                 let html = `
-                    <div class="container" style="position: absolute;top: 0.2%;left: 0.2%;z-index:10;">
+                    <div class="container position-absolute mw-100 pt-3" style="z-index:10;">
                         <div class="row">
                             <div class="col-4 col-md-3 col-lg-2 text-right ml-auto">
                                 <img src="${video_player_logo_img}" id="video_player_logo_img" class="img-fluid" alt="logo_img"/>
@@ -146,7 +146,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                         </div>
                     </div>`;
                 $('.plyr__video-wrapper').after(html);
-            },100);
+            }, 100);
         }
         $("#video_player_modal .modal-body").html(html);
         VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal .modal-body video")[0], {
@@ -156,7 +156,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         });
         // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
         // Also it makes more sense to open video in full screen mobile view compared to desktop view
-        if(SCREEN_WIDTH <= 768) {
+        if (SCREEN_WIDTH <= 768) {
             // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
             $("#video_player_modal .modal-dialog").css("max-width", "100%");
             // Trigger full-screen by default
