@@ -7,7 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
-import { HOSTED_URL } from './../Constant';
+import { HOSTED_URL, setCookie } from './../Constant';
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -17,11 +17,8 @@ function getCookie(key) {
 class SliderLayoutMaster extends Component {
     openApplication = () => {
         // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
-        // "pextn" cookie is to tell AngularJS to update UI as per iPhone, and "eg_fto" is used to differentiate app first open.
-        const cookies_to_set = { 'pextn': 1, 'eg_fto': 1 }
-        for (const [key, value] of Object.entries(cookies_to_set)) {
-            document.cookie = `${key}=${value}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365 * 10).toGMTString()}`;
-        }
+        // "pextn" cookie is to tell AngularJS to update UI as per iPhone.
+        setCookie('pextn', 1, 10);
         // Navigate to root page
         this.props.navigate(`${HOSTED_URL}/l2_page`);
     }
@@ -64,6 +61,14 @@ function SliderLayout(props) {
             navigate(`${HOSTED_URL}/l2_page`);
         } else {
             setShow(true);
+            setTimeout(() => {
+                // When opened for the first time, then sending this event to Swift is necessary otherwise LaunchScreenView will not get hide. 
+                // "setTimeout" has been used to avoid the blank whitescreen which is coming, as slider json is taking some time to get render in UI.
+                let msg_wv = {
+                    'wv_action': 'react_page_loaded'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            }, 800);
         }
     }, [navigate]);
 
