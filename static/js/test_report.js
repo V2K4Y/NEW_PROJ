@@ -1177,9 +1177,15 @@
     
             $scope.get_details_analytics = function(sec_id, index_id) {
                 $scope.ajaxLoading = true;
-                let report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
                 let q_args = new URLSearchParams(window.location.search);
-                report_data_url += q_args.get('view') === 'solution' ? '&view=solution' : '';
+                let data = {};
+                if (q_args.get('view')) {
+                    data['view'] = q_args.get('view');
+                }
+                if (q_args.get('selected_language')) {
+                    data['selected_language'] = q_args.get('selected_language');
+                }
+                let report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}&${new URLSearchParams(data).toString()}`;
                 let req = {
                     method: "GET",
                     url: report_data_url,
