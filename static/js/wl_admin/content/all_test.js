@@ -64,7 +64,7 @@ function updateTestsTable(page_id=1) {
         var promise = new Promise(resolve => {
             $.getJSON('/static/json/languages_map.json', function(json_data) {
                 for(var key in json_data) {
-                    LANG_MAP[key] = json_data[key]['symbol'];
+                    LANG_MAP[key] = [json_data[key]['symbol'], json_data[key]['fullname']];
                 }
                 resolve();
             });
@@ -181,12 +181,19 @@ function generateTableHTML(filter_data, total_affected_questions) {
         var lang_list = JSON.parse(da[16]);
         // Sort languages by key so that ordering of languages remain same for different test
         lang_list = lang_list.sort();
-        lang_list = lang_list.map(lang_id => LANG_MAP[lang_id]);
+        lang_list = lang_list.map(lang_id => [lang_id, LANG_MAP[lang_id]]);
         // Set value to use for duplicate questions csv filename
         $("#que_duplicate_l3_name").val(da[9]);
         var lang_html = "";
+        let lang_button = "";
         $.each(lang_list, function(_, lang_symbol) {
-            lang_html += `<span class="lang_style">${lang_symbol}</span>`;
+            if(lang_symbol[1] !== undefined){
+                lang_html += `<span class="lang_style">${lang_symbol[1][0]}</span>`;
+                lang_button += `<button class="btn dropdown-item" onclick="showTestReport(${da[22]}, ${lang_symbol[0]})">${lang_symbol[1][1]}</button>`
+            } else {
+                lang_html += `<span class="lang_style">${lang_symbol}</span>`;
+                lang_button += `<button class="btn dropdown-item" onclick="showTestReport(${da[22]}, ${lang_symbol[0]})">${lang_symbol}</button>`
+            }
         });
 
         let qc_tick_html = "", qcr_tick_html = "";
@@ -222,7 +229,11 @@ function generateTableHTML(filter_data, total_affected_questions) {
             check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`;
             question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`;
             // Used to show the button in dropdown menu for internal test report
-            render_test_report_page_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="showTestReport(${da[22]});">Render Test Report</button>`;
+            render_test_report_page_html = `
+                <button class="btn dropdown-item btn-dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true">Render Test Report</button>
+                <div class="dropdown-menu">
+                    ${lang_button}
+                </div>`;
         }
 
         html += `
@@ -266,7 +277,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                         <button type="button" class="btn btn-square btn-light" data-toggle="dropdown">
                             <i class="icons cui-options font-xl"></i>
                         </button>
-                        <div class="dropdown-menu">
+                        <div class="dropdown-menu dropleft">
                             ${render_test_report_page_html}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render Test Application</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
@@ -590,10 +601,10 @@ function renderTest(l5_id) {
 
 // ###################################### RENDER TEST REPORT FOR INTERNAL TEAM ############################
 
-function showTestReport(latest_report_id) {
+function showTestReport(latest_report_id, lang_key) {
     // Render latest test report in new tab for internal team
     if (latest_report_id) {
-        window.open(`/my_report/0/${latest_report_id}?render=test_mode&view=solution`, '_blank');
+        window.open(`/my_report/0/${latest_report_id}?render=test_mode&view=solution&selected_language=${lang_key}`, '_blank');
     } else {
         generateAlert(false, 'There are no test reports for this test. Please go via Render Test Application and submission of the test to land on test report');
     }

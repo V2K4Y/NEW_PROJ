@@ -1633,7 +1633,8 @@ class TestReportSubmissionData(BaseHandler):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
         priviledge_user = self.access_level < 9
-        view = self.get_argument('view', None)
+        view = self.get_argument('view', None)                                  # This view variable is used to directly render test report in solution view.
+        selected_language = self.get_argument('selected_language', None)        # This variable is used to directly render test report in the selected language.
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
@@ -1741,6 +1742,7 @@ class TestReportSubmissionData(BaseHandler):
                   Hence get is extensively used with proper return types
                 '''
                 current_question_language = default_language
+                # Bypassing the user_input condition when rendering Test Report directly since it's not needed in that case.
                 if rep.get(que['qid']) and view != 'solution':
                     answer_status  = rep[que['qid']][0]
                     qtmpl = que['qtmpl']
@@ -1753,6 +1755,9 @@ class TestReportSubmissionData(BaseHandler):
                     bookmark       = True if len(rep[que['qid']]) == 6 and rep[que['qid']][5] == 1 else False
                     fname          = que['que'][current_question_language].get('fname', None)
                 else:
+                    # Updating the current_question_language when the report is rendered in the selected_language.
+                    if selected_language is not None:
+                        current_question_language = selected_language
                     answer_status  = None
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
