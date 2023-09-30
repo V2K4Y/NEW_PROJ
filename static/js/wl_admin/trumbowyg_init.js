@@ -2,6 +2,7 @@
 
 //window.onload = init_trumbowyg();
 let editor;
+let img_container_for_data_transfer = undefined;
 let IMG_OBJ, IMG_HEIGHT, IMG_WIDTH;
 window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
@@ -317,9 +318,11 @@ function saveFilesInAttachments() {
     if (blob) {
         let file_name = $(IMG_OBJ).attr('src').split('/').pop().split('.')[0];
         let file = new File([blob], file_name, { type: blob.type });
-        let container = new DataTransfer();
-        container.items.add(file);
-        $('#file')[0].files = container.files;
+        if (img_container_for_data_transfer === undefined) {
+            img_container_for_data_transfer = new DataTransfer()
+        }
+        img_container_for_data_transfer.items.add(file);
+        $('#file')[0].files = img_container_for_data_transfer.files;
         $(IMG_OBJ).replaceWith(`{{${file_name}.${image_extension}}}`);
         $('#image_improvement_modal_container').modal('toggle');
         $('#btn_add_img').prop('disabled', true);
