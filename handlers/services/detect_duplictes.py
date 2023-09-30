@@ -29,7 +29,7 @@ def initResources():
 
     # We are using "HTML2Text" instead of other libraries like "BeautifulSoup" because it is faster than them
     h2t = html2text.HTML2Text()
-    h2t.ignore_images, h2t.ignore_links = True, True
+    h2t.ignore_images, h2t.ignore_links = False, True
     RESOURCSES['h2t'] = h2t
 
     table_punctaion_remove = str.maketrans('', '', string.punctuation)
