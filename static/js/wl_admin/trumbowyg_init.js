@@ -302,6 +302,7 @@ function hideFeatures() {
 function saveFilesInAttachments() {
     let base64_data = $('#improved_image img').attr('src');
     let image_extension = base64_data.split(';')[0].split('/')[1];
+    let file_name = $(IMG_OBJ).attr('src').split('/').pop();
     base64_data = base64_data.replace(/^data:image\/\w+;base64,/, '');
     
     // Decode the Base64 data into binary data
@@ -316,14 +317,14 @@ function saveFilesInAttachments() {
     // Create a Blob from the array buffer with the specified MIME type
     let blob = new Blob([array_buffer], { type: image_extension });
     if (blob) {
-        let file_name = $(IMG_OBJ).attr('src').split('/').pop().split('.')[0];
         let file = new File([blob], file_name, { type: blob.type });
         if (img_container_for_data_transfer === undefined) {
             img_container_for_data_transfer = new DataTransfer()
         }
         img_container_for_data_transfer.items.add(file);
         $('#file')[0].files = img_container_for_data_transfer.files;
-        $(IMG_OBJ).replaceWith(`{{${file_name}.${image_extension}}}`);
+        $(IMG_OBJ).replaceWith(`{{${file_name}}}`);
+        $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
         $('#image_improvement_modal_container').modal('toggle');
         $('#btn_add_img').prop('disabled', true);
         $('#btn_add_img').attr({'data-toggle' : 'tooltip', 'data-original-title' : 'You have recently utilized the Image Improvement feature, which has temporarily disabled this button. You can add from here after submitting the improved image.'});

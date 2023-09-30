@@ -803,7 +803,43 @@ function getCurrentQuestionView() {
         </div>
         <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     `
-    openNewWindowWithHTML(html);
+
+    function replaceShortcodeWithBase64Image(html) {
+        return new Promise(async (resolve) => {
+            let files = $('#file')[0].files;
+            if (files.length) {
+                for (let i = 0; i < files.length; ++i) {
+                    let reader = new FileReader();
+                    let file = files[i];
+                    reader.onload = function(event) {
+                        let image_html = `<img src='${event.target.result}' class='img-fluid'>`;
+                        let regex_pattern = new RegExp(`{{(.*?)}}`, "g");
+                        let shortcode_list = html.match(regex_pattern, image_html);
+                        if (shortcode_list) {
+                            shortcode_list.forEach((lookup_value) => {
+                                if (lookup_value.includes(file.name)) {
+                                    html = html.replace(lookup_value, image_html);
+                                }
+                            });
+                        }
+                        if (i === $('#file')[0].files.length - 1) {
+                            resolve(html);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                resolve(html);
+            }
+        });
+    }
+    
+    async function openWindowWithUpdatedHtml(html) {
+        let modifiedhtml = await replaceShortcodeWithBase64Image(html);
+        openNewWindowWithHTML(modifiedhtml);
+    }
+
+    openWindowWithUpdatedHtml(html);
 }
 
 function openNewWindowWithHTML(htmlContent) {
