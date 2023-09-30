@@ -24,7 +24,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
-        $(this).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().show();
+        $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
