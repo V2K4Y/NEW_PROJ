@@ -103,7 +103,7 @@ def getHashedString(que_node, answer, que_data, lang_key, sec_node):
             '''
             correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
             processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
-        processed_que = preprocessText(que_data['q_string']) + processed_correct_option
+        processed_que = preprocessText(que_data['q_string']) + processed_correct_option + que_node['qtmpl'] + len(que_data['q_option'])
     return getStringHash(processed_que)
 
 
