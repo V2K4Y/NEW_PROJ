@@ -1633,7 +1633,7 @@ class TestReportSubmissionData(BaseHandler):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
         priviledge_user = self.access_level < 9
-        render = self.get_argument('render', None)
+        view = self.get_argument('view', None)
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
@@ -1741,7 +1741,7 @@ class TestReportSubmissionData(BaseHandler):
                   Hence get is extensively used with proper return types
                 '''
                 current_question_language = default_language
-                if rep.get(que['qid']) and render != 'test_report':
+                if rep.get(que['qid']) and view != 'solution':
                     answer_status  = rep[que['qid']][0]
                     qtmpl = que['qtmpl']
                     orig_ans_arr = rep[que['qid']][1]

@@ -593,7 +593,7 @@ function renderTest(l5_id) {
 function showTestReport(latest_report_id) {
     // Render latest test report in new tab for internal team
     if (latest_report_id) {
-        window.open(`/my_report/0/${latest_report_id}?render=test_report`, '_blank');
+        window.open(`/my_report/0/${latest_report_id}?render=test_mode&view=solution`, '_blank');
     } else {
         generateAlert(false, 'There are no test reports for this test. Please go via Render Test Application and submission of the test to land on test report');
     }
