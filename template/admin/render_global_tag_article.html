@@ -575,7 +575,7 @@
         });
     }
     function refreshContent() {
-        let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${urlParams.get('sid')}`;
+        let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${urlParams.get('sid')}&selected_language=${urlParams.get('lang_code')}&view=solution`;
         $.get(url).done(function(response) {
             if (response.status) {
                 let data = response.result.data;

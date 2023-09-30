@@ -590,7 +590,7 @@
                     "sol_passage_no":sol_passage_no
                 });
                 sessionStorage.setItem("q_data", json_data);
-                let url = `/admin/global_tagging?action=render_global_tag_article&view_type=chapter_view&rid=${location.pathname.split("/")[3]}&sid=${$scope.sec_id}`;
+                let url = `/admin/global_tagging?action=render_global_tag_article&view_type=chapter_view&rid=${location.pathname.split("/")[3]}&sid=${$scope.sec_id}&lang_code=${(new URLSearchParams(window.location.search).get('selected_language'))}`;
                 window.open(url, '_blank');
             };
 
