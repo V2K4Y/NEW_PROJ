@@ -302,7 +302,7 @@ function hideFeatures() {
 function saveFilesInAttachments() {
     let base64_data = $('#improved_image img').attr('src');
     let image_extension = base64_data.split(';')[0].split('/')[1];
-    let file_name = $(IMG_OBJ).attr('src').split('/').pop();
+    let file_name = getTrumbowygFileName(image_extension);
     base64_data = base64_data.replace(/^data:image\/\w+;base64,/, '');
     
     // Decode the Base64 data into binary data
@@ -332,6 +332,9 @@ function saveFilesInAttachments() {
     }
 }
 
+function getTrumbowygFileName(extension) {
+    return `${Date.now().toString()}${Date.now().toString()}.${extension}`;
+}
 
 function cleanHtmlAndMakeTableResponsive(html) {
     /*
@@ -501,32 +504,36 @@ $('#latex_modal_container').on('shown.bs.modal', function () {
 $('#image_improvement_modal_container').on('shown.bs.modal', function () {
     $('#current_image').html(`<img src='${$(IMG_OBJ).attr('src')}' class='img-fluid'>`);
     let image_url = $(IMG_OBJ).attr('src');
-    if (image_url.split('/')[0] === 'static') {
-        image_url = `${window.location.hostname}/${image_url}`;
+    if(image_url.slice(0,10) == 'data:image') {
+        getImprovedImage(image_url);
+    } else {
+        if (image_url.slice(0,6) === 'static') {
+            image_url = `${window.location.hostname}/${image_url}`;
+        }
+        // conversion base64
+        let base64_image_string = '';
+        let img = new Image();
+        let image_extension = image_url.split('/').pop().split('.')[1];
+        if (image_extension === 'jpg') {
+            image_extension = 'jpeg';
+        }
+        img.src = $(IMG_OBJ).attr('src');
+        img.crossOrigin = "anonymous";
+        img.onerror = function() {
+            $('#improved_image').removeClass('img_loading_background');
+            $('#image_improvement_modal_container').modal('toggle');
+            alert("External image issue: Please download and upload the image for improvement");
+        };
+        img.onload = function() {
+            let canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+            let ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            base64_image_string = canvas.toDataURL(`image/${image_extension}`, 0.8);
+            getImprovedImage(base64_image_string);
+        };
     }
-    // conversion base64
-    let base64_image_string = '';
-    let img = new Image();
-    let image_extension = image_url.split('/').pop().split('.')[1];
-    if (image_extension === 'jpg') {
-        image_extension = 'jpeg';
-    }
-    img.src = $(IMG_OBJ).attr('src');
-    img.crossOrigin = "anonymous";
-    img.onerror = function() {
-        $('#improved_image').removeClass('img_loading_background');
-        $('#image_improvement_modal_container').modal('toggle');
-        alert("External image issue: Please download and upload the image for improvement");
-    };
-    img.onload = function() {
-        let canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
-        let ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        base64_image_string = canvas.toDataURL(`image/${image_extension}`, 0.8);
-        getImprovedImage(base64_image_string);
-    };
 });
 
 function getImprovedImage(base64_image_string) {
