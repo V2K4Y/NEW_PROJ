@@ -71,6 +71,7 @@
             <option value="3">Three Column</option>
             <option value="2">Two Column</option>
         </select>
+        <button id="refresh_button" onclick="refreshContent()" style="display: none;">Refresh Preview</button>
     </div>
     <h2 id="tag_name"></h2>
     <div id="qc_btn_container" style="margin-bottom: 20px;">
@@ -161,6 +162,9 @@
             $('#article_container').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
             $('#column_selection').css("display", "none");
             renderTestData(column_dimensions[column_count], column_count);
+        }
+        if (urlParams.get('view_type') === 'chapter_view') {
+            $('#refresh_button').show();
         }
     }
     
@@ -567,6 +571,55 @@
             },
             error: function (xhr, status, err) {
                 alert("Somethinhg went wrong");
+            }
+        });
+    }
+    function refreshContent() {
+        let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${urlParams.get('sid')}`;
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let data = response.result.data;
+                let qno_passage_no = {};
+                let sol_passage_no = {};
+                if (data.passages) {
+                    for (let i=0; i< data.sec_questions.length; i++) {
+                        if (!data.sec_questions[i][14]) {
+                            continue
+                        }
+                        if(data.passages.hasOwnProperty(data.sec_questions[i][14])) {
+                            if (qno_passage_no.hasOwnProperty(data.sec_questions[i][14])) {
+                                qno_passage_no[data.sec_questions[i][14]]++;
+                            }
+                            else{
+                                qno_passage_no[data.sec_questions[i][14]] = 1;
+                            }
+                        }
+                    }
+                }
+                if (data.sec_questions_sol_passage) {
+                    for (let i=0; i< data.sec_questions.length; i++) {
+                        if (!data.sec_questions[i][15]) {
+                            continue
+                        }
+                        if(data.sec_questions_sol_passage.hasOwnProperty(data.sec_questions[i][15])) {
+                            if (sol_passage_no.hasOwnProperty(data.sec_questions[i][15])) {
+                                sol_passage_no[data.sec_questions[i][15]]++;
+                            }
+                            else{
+                                sol_passage_no[data.sec_questions[i][15]] = 1;
+                            }
+                        }
+                    }
+                }
+                let json_data = {
+                    "sec_questions": data.sec_questions.sort((a, b) => a[0] - b[0]),
+                    "passage": data.passages,
+                    "sol_passage": data.sol_passage,
+                    "qno_passage_no":qno_passage_no,
+                    "sol_passage_no":sol_passage_no
+                }
+                sessionStorage.setItem("q_data", JSON.stringify(json_data));
+                init();
             }
         });
     }
