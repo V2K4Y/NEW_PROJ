@@ -1085,7 +1085,7 @@
                 ).then(() => {
                     // If the page is opened from Render Test Report button in all_tests page on wl_admin then directly show 'view Solution' page
                     let q_args = new URLSearchParams(window.location.search);
-                    if ('test_report' === q_args.get('render')) {
+                    if (q_args.get('view') === 'solution') {
                         $scope.toogle_div('close');
                     }
                 });
@@ -1179,7 +1179,7 @@
                 $scope.ajaxLoading = true;
                 let report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
                 let q_args = new URLSearchParams(window.location.search);
-                report_data_url += 'test_report' === q_args.get('render') ? '&render=test_report' : '';
+                report_data_url += q_args.get('view') === 'solution' ? '&view=solution' : '';
                 let req = {
                     method: "GET",
                     url: report_data_url,
