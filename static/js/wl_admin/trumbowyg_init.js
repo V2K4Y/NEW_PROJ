@@ -3,6 +3,7 @@
 //window.onload = init_trumbowyg();
 let editor;
 let img_container_for_data_transfer = undefined;
+let trumbowyg_image_cropper = undefined;
 let IMG_OBJ, IMG_HEIGHT, IMG_WIDTH;
 window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
@@ -24,7 +25,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
-        $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().show();
+        $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality, .crop_image_quality').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
@@ -238,6 +239,7 @@ function createOption(id, custom_option) {
         create_option['btns'].push(['image_size']);
         create_option['btns'].push(['setBookTypeImageDimension']);
         create_option['btns'].push(['imageImprovement']);
+        create_option['btns'].push(['imageCrop']);
 
         create_option['btnsDef']['setBookTypeImageDimension'] = {
             fn: function() {
@@ -256,6 +258,16 @@ function createOption(id, custom_option) {
             title: 'Improve Image Quality',
             text: '<i class="fa fa-adjust"></i>',
             class: 'improve_image_quality',
+            hasIcon: false
+        },
+
+        create_option['btnsDef']['imageCrop'] = {
+            fn: function() {
+                $('#image_crop_modal_container').modal('show');
+            },
+            title: 'Crop Image',
+            text: '<i class="fa fa-crop"></i>',
+            class: 'crop_image_quality',
             hasIcon: false
         },
 
@@ -296,11 +308,10 @@ function createOption(id, custom_option) {
 }
 
 function hideFeatures() {
-    $('.set_book_type_image_dimension, .book_type, .improve_image_quality').parent().hide();
+    $('.set_book_type_image_dimension, .book_type, .improve_image_quality, .crop_image_quality').parent().hide();
 }
 
-function saveFilesInAttachments() {
-    let base64_data = $('#improved_image img').attr('src');
+function saveFilesInAttachments(base64_data, container_name) {
     let image_extension = base64_data.split(';')[0].split('/')[1];
     let file_name = getTrumbowygFileName(image_extension);
     base64_data = base64_data.replace(/^data:image\/\w+;base64,/, '');
@@ -325,9 +336,9 @@ function saveFilesInAttachments() {
         $('#file')[0].files = img_container_for_data_transfer.files;
         $(IMG_OBJ).replaceWith(`{{${file_name}}}`);
         $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
-        $('#image_improvement_modal_container').modal('toggle');
+        $(`#${container_name}`).modal('toggle');
         $('#btn_add_img').prop('disabled', true);
-        $('#btn_add_img').attr({'data-toggle' : 'tooltip', 'data-original-title' : 'You have recently utilized the Image Improvement feature, which has temporarily disabled this button. You can add from here after submitting the improved image.'});
+        $('#btn_add_img').attr({'data-toggle' : 'tooltip', 'data-original-title' : 'You have recently utilized the Image Editing features, which has temporarily disabled this button. You can add from here after submitting the improved image.'});
         $('#btn_add_img').tooltip();
     }
 }
@@ -536,6 +547,39 @@ $('#image_improvement_modal_container').on('shown.bs.modal', function () {
     }
 });
 
+$('#image_crop_modal_container').on('shown.bs.modal', function () {
+    $('#crop_image').html(`<img src='${$(IMG_OBJ).attr('src')}' class='img-fluid'>`);
+    let trumbowyg_image = $('#crop_image img')[0];
+
+    trumbowyg_image_cropper = new Cropper(trumbowyg_image, {
+        zoomable: false
+    });
+    trumbowyg_image.addEventListener('ready', function () {
+        let cropper_img_data = trumbowyg_image_cropper.getImageData();
+        trumbowyg_image_cropper.setCropBoxData(
+            {
+                'left':0,
+                'top':0,
+                'width':cropper_img_data.width,
+                'height':cropper_img_data.height
+            }
+        );
+    });
+});
+
+function saveCropedImage() {
+    let  croppedCanvas = trumbowyg_image_cropper.getCroppedCanvas();
+    saveFilesInAttachments(croppedCanvas.toDataURL(), 'image_crop_modal_container');
+}
+
+$('#image_crop_modal_container').on('hidden.bs.modal', function () {
+    hideFeatures();
+});
+
+function saveImprovedImage() {
+    saveFilesInAttachments($('#improved_image img').attr('src'), 'image_improvement_modal_container');
+}
+
 function getImprovedImage(base64_image_string) {
     let url = 'http://192.168.9.24:8000/get_optimized_image';
     let data = {'base64_image' : base64_image_string}
@@ -669,7 +713,35 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                     </div>
                     <div class="modal-footer mt-2">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-primary" onclick="saveFilesInAttachments()">Save Improved Image</button>
+                        <button type="button" class="btn btn-primary" onclick="saveImprovedImage()">Save Improved Image</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crop Image Modal -->
+        <div class="modal fade" id="image_crop_modal_container" tabindex="-1" style="display: none; opacity: unset; width:100%;">
+            <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Crop Image</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0.5rem">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-12" style="min-height:350px; display:flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <div id="crop_image" class="text-center mt-1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer mt-2">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="saveCropedImage()">Save Cropped Image</button>
                     </div>
                 </div>
             </div>
