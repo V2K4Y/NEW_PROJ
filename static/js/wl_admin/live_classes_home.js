@@ -2717,7 +2717,8 @@ function triggerVideoPlayerModalClose(show_previous_modal=true) {
 }
 
 function checkAuthorizationForLiveStreamOption() {
-    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online', 'successformula.in.net', 'studentzones.in', 'truthsuccess.com', 'practice.meandmath.com'].includes(location.hostname)) {
+    // Ensure that the domains listed here correspond to the clients' registered domains.
+    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online', 'successformula.in.net', 'studentzones.in', 'truthsuccess.com', 'practice.meandmath.com', 'www.victoryvita.in.net'].includes(location.hostname)) {
         $(`#checkbox_enable_live_stream`).show();
     } else {
         $(`#checkbox_enable_live_stream`).remove();
