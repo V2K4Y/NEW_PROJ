@@ -12048,7 +12048,7 @@ class LiveClasses(BaseHandler):
 
                 if no_course_deletion_only_selected_live_class_id_to_delete:
                     q = '''
-                        SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, ((SLC.zoom_account_id IS NOT NULL OR SLC.live_stream_id IS NOT NULL) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
+                        SELECT SCAD.attendee_user_id, SLC.is_free, SLC.scheduler_user_id, (SLC.zoom_account_id IS NOT NULL AND SLC.host_explicitly_ended_meeting IS NULL) AS is_meeting_active
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
@@ -12192,6 +12192,14 @@ class LiveClasses(BaseHandler):
                                 RETURNING ID, dropbox_recorded_video_path, dropbox_video_thumbnail_path, multi_quality_data;
                                 '''
                             db_result_array_dropbox_video_id_files_info = await connection.fetch(q, no_course_deletion_only_selected_live_class_id_to_delete)
+
+                            # Delete active live class meta value data to free from prevent user login 
+                            q = '''
+                                DELETE FROM eg_%s_usermeta
+                                WHERE meta_key = 'hosting_live_class' 
+                                AND meta_value = $1;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, str(no_course_deletion_only_selected_live_class_id_to_delete))
                         else:
                             # Deleting reference of live class course if exist in payment temp session table.
                             q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
