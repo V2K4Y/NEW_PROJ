@@ -1022,6 +1022,14 @@ function deleteSelectedCourseOrEbookOrFolder(btn_node, course_id, ebook_id, fold
                                 }
                                 // If its a case of folder deletion then delete its entry from the ebook modal. For course deletions its not needed.
                                 if (folder_id !== null) {
+                                    $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
+                                        $.each(folder_details['ebook_details'], (ebook_index, ebook_details) => {
+                                            if (ebook_details[0] === ebook_id) {
+                                                folder_details['ebook_details'].splice(ebook_index, 1);
+                                                return false;
+                                            }
+                                        });
+                                    })
                                     // Hide the tooltip in general as it keeps showing even after removing element from HTML
                                     $(btn_node).tooltip("hide");
                                     // When only 1 ebook was remaining, we can hide the modal instead of focussing on deleting the entry

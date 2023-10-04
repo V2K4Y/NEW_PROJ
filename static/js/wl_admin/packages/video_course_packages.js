@@ -1205,6 +1205,14 @@ function deleteSelectedCourseOrVideoOrFolder(btn_node, course_id, video_id, fold
                                 }
                                 // If its a case of folder deletion then delete its entry from the video modal. For course deletions its not needed.
                                 if (folder_id !== null) {
+                                    $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
+                                        $.each(folder_details['video_details'], (video_index, video_details) => {
+                                            if (video_details[0] === video_id) {
+                                                folder_details['video_details'].splice(video_index, 1);
+                                                return false;
+                                            }
+                                        });
+                                    });
                                     // Hide the tooltip in general as it keeps showing even after removing element from HTML
                                     $(btn_node).tooltip("hide");
                                     // When only 1 video was remaining, we can hide the modal instead of focussing on deleting the entry
