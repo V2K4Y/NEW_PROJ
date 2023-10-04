@@ -61,7 +61,8 @@ function getBookTypeButton(id, tt) {
     }
 }
 
-function updateSizeTag(type) {
+function updateSizeTag(type, image_obj = null) {
+    image_obj = image_obj ? image_obj : IMG_OBJ;
     let column_image_dimensions = {
         'book_with_2_col': {
             'img_max_width': 2.78,
@@ -72,14 +73,14 @@ function updateSizeTag(type) {
             'column_width': 2.1333333333333333
         }
     }
-    $(IMG_OBJ).removeAttr('width').removeAttr('height');
-    $(IMG_OBJ).css({
+    $(image_obj).removeAttr('width').removeAttr('height');
+    $(image_obj).css({
         "max-width": '',
         "max-height": '',
         "height": '',
         "width": ''
     });
-    let textarea_id = $(IMG_OBJ).closest('.trumbowyg-editor').next().attr('name');
+    let textarea_id = $(image_obj).closest('.trumbowyg-editor').next().attr('name');
     if (['passage', 'question', 'options'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['img_max_width'] * 96)) {
         alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['img_max_width'] * 96)}px`);
         return;
@@ -87,8 +88,8 @@ function updateSizeTag(type) {
         alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['column_width'] * 96)}px`);
         return;
     }
-    $(IMG_OBJ).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
-    $(IMG_OBJ).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
+    $(image_obj).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
 
 function createOption(id, custom_option) {
@@ -299,6 +300,7 @@ function createOption(id, custom_option) {
         $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
             $(this).find('select').prop("selectedIndex", -1);
             $(this).find("input").val('');
+            $(this).find('.set_dimension_checkbox').remove();
             hideFeatures();
         });
         hideFeatures();
@@ -451,7 +453,13 @@ function setBookTypeImageDimension() {
     IMG_HEIGHT = parseInt($('#dimension_height').val());
     IMG_WIDTH = parseInt($('#dimension_width').val());
     if ((IMG_HEIGHT && IMG_WIDTH && $('#book_type').val()) && (IMG_HEIGHT > 0 && IMG_WIDTH > 0)){
-        updateSizeTag($('#book_type').val());
+        if ($('.set_dimension_checkbox input').prop('checked')) {
+            $('.single_option img').each((index, image_obj) => {
+                updateSizeTag($('#book_type').val(), image_obj);
+            })
+        } else {
+            updateSizeTag($('#book_type').val(), IMG_OBJ);
+        }
         $('#set_dimension_modal_container').modal('toggle');
     } else {
         alert("Please fill all values and it should be greater than 0.");
@@ -510,6 +518,22 @@ function submitCustomizedItemInput(){
 $('#latex_modal_container').on('shown.bs.modal', function () {
     // Event listener to automatically highlight the cursor in the text-area
     $('#latex_modal_container textarea').focus();
+});
+
+$('#set_dimension_modal_container').on('shown.bs.modal', function () {
+    if ($(IMG_OBJ).closest('.single_option').length) {
+        let checkbox_html = `
+            <div class="form-group row set_dimension_checkbox mt-2" style="margin-bottom: 0px;">
+                <label class="col-form-label col-sm-4">For All Options:</label>
+                <div class="col-md-8 pl-0">
+                    <input id="set_dimension_checkbox" class="mt-2" name="set_dimension_checkbox" type="checkbox">
+                    <div class="small text-muted"> Set dimensions for all images present in all options.</div>
+                </div>
+               
+            </div>
+        `;
+        $('#set_dimension_modal_container .modal-body').append(checkbox_html);
+    }
 });
 
 $('#image_improvement_modal_container').on('shown.bs.modal', function () {
@@ -655,20 +679,20 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body p-3">
+                    <div class="modal-body p-4">
                         <div class="form-group row">
-                            <label class="col-form-label col-sm-3"> Book Type : </label>
+                            <label class="col-form-label col-sm-4"> Book Type: </label>
                             <select id="book_type" class="form-control col-md-8" onchange="fillBookTypeImageDimension(this.value)">
                                 <option value='book_with_2_col'> Web/Mweb/Book with 2 column </option>
                                 <option value='book_with_3_col'> Book with 3 column</option>
                             </select>
                         </div>
                         <div class="form-group row">
-                            <label class="col-form-label col-sm-3"> Width : </label>
+                            <label class="col-form-label col-sm-4"> Width: </label>
                             <input type="number" id="dimension_width" class="form-control col-md-8" name="width" min='1' class="form-control">
                         </div>
                         <div class="form-group row">
-                            <label class="col-form-label col-sm-3"> Height : </label>
+                            <label class="col-form-label col-sm-4"> Height: </label>
                             <input type="number" id="dimension_height" class="form-control col-md-8" name="height" min='1' class="form-control">
                         </div>
                     </div>
