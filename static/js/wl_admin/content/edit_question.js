@@ -727,8 +727,7 @@ function validateQCvalidatePassage() {
 }
 
 function getCurrentQuestionView() {
-    let passage_str = '', explanation_str = '', sh_ex_str = '', sol_passage_str = '', option_str = '', answer_str = '', options = [];
-    let i = 0;
+    let option_str = [], answer_str = '', options = [], passage = null, is_passage = null, sec_questions = [], sol_passage = null, is_sol_passage = null, sh_exp=null, qno_passage_no={}, sol_passage_no={};
     let question_template = $('#qa_template').val();
     let data = {
         passage : $('#editable-passage').val(),
@@ -736,16 +735,18 @@ function getCurrentQuestionView() {
         explanation : $('#editable-explanation').val(),
         sol_passage : $('#editable-explanation-passage').val(),
         sh_exp : $('#editable-short-explanation').val(),
+        lang_code : $('#lang_code').val(),
+        q_no : parseInt($('#hidden_q_no').val())+1
     }
     $('.single_option textarea').each(function(_, data) {
         options.push($(data).val());
     }); 
     if (question_template === '1') {
         if ($('#answer').val() !== undefined) {
-            answer_str =  parseInt($('#answer').val()) + 1 ;
+            answer_str =  parseInt($('#answer').val());
         }
     } else if (question_template === '2') {
-        answer_str = $('#answer').val().map((item) => (parseInt(item) + 1)).join(', ');
+        answer_str = $('#answer').val().map((item) => parseInt(item)).join(', ');
     } else if (question_template === '3') {
         options = ['True', 'False'];
         if ($('#trueCheck').prop('checked')) {
@@ -762,9 +763,8 @@ function getCurrentQuestionView() {
     }
     if (options.length > 0) {
         $.each(options, function (_, opt) {
-            option_str += `<li>${opt}</li>`;
+            option_str.push(opt);
         });
-        option_str = `<div><b style="font-size: larger">Options:</b></div><ol>${option_str}</ol>`;
     }
     if ((data.passage + data.question + data.explanation + data.sh_exp + data.sol_passage + option_str + answer_str).length <= 0) {
         generateAlert(false, "Enter the data first");
@@ -772,80 +772,44 @@ function getCurrentQuestionView() {
     }
 
     if (data.passage) {
-        passage_str = `<div><b style="font-size: larger">Passage:</b></div><div>${data.passage}</div>`
+        // Here we have added hardcoded pasage id because in this page not getting passage id and there is not any side effect with only one question.
+        passage = {
+            "1": {}
+        };
+        passage["1"][data.lang_code] = data.passage;
+        qno_passage_no['1'] = 1;
+        is_passage = "1";
     }
-    if (data.explanation) {
-        explanation_str = `<div><b style="font-size: larger">Explanation:</b></div><div>${data.explanation}</div>`
-    }
-    if (data.sh_exp) {
-        sh_ex_str = `<div><b style="font-size: larger">Short Explanation:</b></div><div>${data.sh_exp}</div>`
-    }
+
     if (data.sol_passage) {
-        sol_passage_str = `<div><b style="font-size: larger">Explanation Passage:</b></div><div>${data.sol_passage}</div>`
+        // Here we have added hardcoded sol_pasage id because in this page not getting sol_passage id and there is not any side effect with only one question.
+        sol_passage = {
+            "1": {}
+        };
+        sol_passage["1"][data.lang_code] = data.sol_passage;
+        sol_passage_no['1'] = 1;
+        is_sol_passage = "1";
     }
 
-    let html = `
-        <div>
-            ${passage_str}
-            <div><b style="font-size: larger">Question:</b></div>
-            <div>${data.question}</div><br>
-            ${option_str}
-        </div>
-        <div><b style="font-size: larger">Answer:</b></div>
-        <div>${answer_str}</div>
-        <br>
-        <div>
-        ${sol_passage_str}
-        <br>
-        ${explanation_str}
-        <br>
-        ${sh_ex_str}
-        </div>
-        <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    `
-
-    function replaceShortcodeWithBase64Image(html) {
-        return new Promise(async (resolve) => {
-            let files = $('#file')[0].files;
-            if (files.length) {
-                for (let i = 0; i < files.length; ++i) {
-                    let reader = new FileReader();
-                    let file = files[i];
-                    reader.onload = function(event) {
-                        let image_html = `<img src='${event.target.result}' class='img-fluid'>`;
-                        let regex_pattern = new RegExp(`{{(.*?)}}`, "g");
-                        let shortcode_list = html.match(regex_pattern, image_html);
-                        if (shortcode_list) {
-                            shortcode_list.forEach((lookup_value) => {
-                                if (lookup_value.includes(file.name)) {
-                                    html = html.replace(lookup_value, image_html);
-                                }
-                            });
-                        }
-                        if (i === $('#file')[0].files.length - 1) {
-                            resolve(html);
-                        }
-                    };
-                    reader.readAsDataURL(file);
-                }
-            } else {
-                resolve(html);
-            }
-        });
-    }
-    
-    async function openWindowWithUpdatedHtml(html) {
-        let modifiedhtml = await replaceShortcodeWithBase64Image(html);
-        openNewWindowWithHTML(modifiedhtml);
+    if (data.sh_exp) {
+        sh_exp = data.sh_exp;
     }
 
-    openWindowWithUpdatedHtml(html);
+    sec_questions.push([data.q_no, null, data.question, option_str, [answer_str], null, data.explanation, null, null, null, null, null, null, data.lang_code, is_passage, is_sol_passage, false, null, 'English', sh_exp]);
+
+    let json_data = JSON.stringify({
+        "passage" : passage,
+        "sec_questions" : sec_questions,
+        "sol_passage" : sol_passage,
+        "qno_passage_no": qno_passage_no,
+        "sol_passage_no": sol_passage_no
+    });
+    sessionStorage.setItem("q_data", json_data);
+    $("#preview_iframe").attr("src", "/admin/global_tagging?action=render_global_tag_article&book_web_view=true");
+    $('#preview_question').modal('show');
 }
 
-function openNewWindowWithHTML(htmlContent) {
-    let  newWindow = window.open('', '_blank');
-    newWindow.document.open();
-    newWindow.document.write(`<html><head><title>Question Preview</title></head><body>${htmlContent}</body></html>`);
-    newWindow.document.write(`<script>setTimeout(function(){document.head.innerHTML += '${$('link[rel="icon"]')[0].outerHTML}'}, 200)</script>`);
-    newWindow.document.close();
+function closePreviewModal() {
+    $("#preview_iframe").attr("src", "");
+    $('#preview_question').modal('hide');
 }

@@ -319,7 +319,7 @@
                         <div class="card-footer text-center">
                             <input type="hidden" name="update_question_list" value="">
                             <button class="btn btn-sm btn-primary" id="question_view" type="button" onclick="getCurrentQuestionView();">
-                                <i class="fa fa-eye"></i>&nbsp;Current Question Preview
+                                <i class="fa fa-eye"></i>&nbsp;Question Book Preview
                             </button>
                             <button class="btn btn-sm btn-primary" type="button" onclick="showDuplicateQuestionsListModal('submit');">
                                 <i class="fa fa-dot-circle-o"></i> Submit
@@ -430,6 +430,24 @@
     <span class="close" onclick="$('#expandedImgViewModaal').hide();">&times;</span>
     <img class="modal-content" id="imgExpanded">
     <div id="caption"></div>
+</div>
+
+<div class="modal fade" id="preview_question" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-primary" style="height: 90vh;">
+            <div class="modal-header bg-primary" style="transform: translate(0.3px, -1px);">
+                <h5 class="modal-title">Question Book Preview</h5>
+                <button type="button" class="close" aria-label="Close"  onclick="closePreviewModal();">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 700px;">
+                <div id="question_data" style="width: 100%; height: 100%;">
+                    <iframe id="preview_iframe" style="width: 100%; height: 100%;" src="" frameborder="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->
