@@ -646,7 +646,7 @@
                             <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['no_show'][0] + ' |'"></span>
                             <div class="NwQs_ExamName_scroll">
                                 <div ng-repeat="section in report_data.scorecard track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[section[7]] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
-                                    <button class="NwQs_Exname" title="{{!section[0]}}" ng-init="section_count=0" ng-click="get_sec_details(section_count + $index)" ng-class="($index===0)?'first_section':''" ng-class="($index==current_sec)?'active':''" >
+                                    <button class="NwQs_Exname" title="{{!section[0]}}" ng-init="section_count=0" ng-click="get_sec_details(section_count + $index)" ng-class="($index==current_sec)?'active':''">
                                         <span ng-bind="section[0]"></span>
                                     </button>
                                 </div>
