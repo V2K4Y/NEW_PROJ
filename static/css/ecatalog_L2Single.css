@@ -22,6 +22,11 @@
 body {
  font-family: 'Raleway-Regular';
  overflow-x: hidden;
+ overflow-y: hidden;
+}
+/* Base loader animation */
+#ajax_loading_base { 
+  display: block;
 }
 .nav_main_containerr {
   background-color: #282828;

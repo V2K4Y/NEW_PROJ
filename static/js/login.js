@@ -196,6 +196,7 @@
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
 				}
+				removeBaseLoader();
 			});
         }
 

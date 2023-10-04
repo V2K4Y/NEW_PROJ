@@ -1,3 +1,20 @@
+/* Base loader animation */
+#ajax_loading_base {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #25343cea;
+    backdrop-filter: blur(80px);
+    z-index: 9999;
+    margin: auto;
+    top: 0;
+    text-align: center;
+}
+#ajax_loading_base img {
+    width: 4%;
+    margin-top: 25%;
+}
 /* test_series_common.css -> start */
 .tst_successApp_detail {
 	padding: 67px 0 67px 0;
@@ -3924,7 +3941,6 @@ div.our-partners > a > span {
       width: 10%;
       margin-top: 25%;
   }
-  
   .TsH_Navigation {
       box-shadow: 0 2px 4px rgba(0,0,0,.1);
       border: none;

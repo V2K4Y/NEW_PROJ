@@ -162,6 +162,7 @@
                     $(`#question-count`).remove();
                     $(`#test-count`).remove();
                 }
+                removeBaseLoader();
             });
         };
 
@@ -389,7 +390,6 @@
                                     });
                                 }
                             });
-                            $(".update_loading").fadeOut(1000);
                         }
                         resolve(1);
                     },
