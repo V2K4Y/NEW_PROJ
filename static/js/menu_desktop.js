@@ -435,7 +435,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                     if(e.key == "ArrowDown"){
                         if(all_li.length > active_li.index() + 1) {
                             if (active_li.offset().top > 400) {
-                                $(".TsH_examSearch_list").scrollTop($(".TsH_examSearch_list").scrollTop() + active_li.height());
+                                $(".TsH_Exam_nameList").scrollTop($(".TsH_Exam_nameList").scrollTop() + active_li.height());
                             }
                             active_li.removeClass("li_active");
                             active_li.next().addClass("li_active");
@@ -444,7 +444,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                     else {
                         if(active_li.index() > 0) {
                             if (active_li.offset().top <= 80) {
-                                $(".TsH_examSearch_list").scrollTop($(".TsH_examSearch_list").scrollTop() - active_li.height());
+                                $(".TsH_Exam_nameList").scrollTop($(".TsH_Exam_nameList").scrollTop() - active_li.height());
                             }
                             active_li.removeClass("li_active");
                             active_li.prev().addClass("li_active");
