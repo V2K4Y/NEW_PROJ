@@ -11250,7 +11250,7 @@
             },
             handleDesktopCapture: function(e) {
                 let msg_parent = {
-                    'if_action': 'start_recording'
+                    'if_action': 'start_recording_screen'
                 }
                 parent.parent.postMessage(msg_parent, "*");
                 window.eg_media_stream = e;
@@ -11273,7 +11273,7 @@
             handleVideoCapture: function(e) {
                 var t = this;
                 let msg_parent = {
-                    'if_action': 'start_recording'
+                    'if_action': 'start_recording_camera'
                 };
                 parent.parent.postMessage(msg_parent, "*");
                 window.eg_video_stream = e;
@@ -11459,19 +11459,24 @@
                 this.currentactive != e && (this.currentactive = e, A.default.CurrentSSRC = this.currentactive, A.default.decoderinworklet ? A.default.AudioNode && A.default.AudioNode.postCMD("currentSSRC", A.default.CurrentSSRC) : m.Notify_Audio_Thread_CurrentSSRC(A.default.CurrentSSRC))
             },
             Notify_MeidaSDK: (N = (0, d.default)(s.default.mark(function e(t, a) {
-                if (t === 4 || t === 31) {
+                if (t === 4) {
                     let msg_parent = {
-                        'if_action': 'stop_recording'
+                        'if_action': 'stop_recording_camera'
+                    };
+                    parent.parent.postMessage(msg_parent, "*");
+                } else if (t === 31) {
+                    let msg_parent = {
+                        'if_action': 'stop_recording_screen'
                     };
                     parent.parent.postMessage(msg_parent, "*");
                 } else if (t === 32){
                     let msg_parent = {
-                        'if_action': 'pause_recording'
+                        'if_action': 'pause_recording_screen'
                     };
                     parent.parent.postMessage(msg_parent, "*");
                 } else if (t === 33){
                     let msg_parent = {
-                        'if_action': 'start_recording'
+                        'if_action': 'start_recording_screen'
                     };
                     parent.parent.postMessage(msg_parent, "*");
                 } else if (t === 8){
@@ -12564,7 +12569,7 @@
                                 break
                             }
                             let msg_parent = {
-                                'if_action': 'pause_recording'
+                                'if_action': 'pause_recording_screen'
                             };
                             parent.parent.postMessage(msg_parent, "*");
                             this.desktopSharingSend = !1, this.StopSharingCapture(), this.isSupportVideoShare ? m.Update_Sharing_Video_Encode_Status({
