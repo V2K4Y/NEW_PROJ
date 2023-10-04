@@ -7,9 +7,9 @@
         <!-- This style tag is added to hide the record button, pause and stop recording buttons and the alert which notifies the user that this meeting is being recorded provided by zoom.
             It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK. -->
         <style>
-            /* This CSS is used to hide Stop recording button provided by zoom as it will be of no significance to us and also create multiple cloud recordings for a meeting */
-            button[aria-label="Stop Recording"],
+            button[aria-label="Record"],
             div[aria-label="This meeting is being recorded"],
+            .footer-button-pause-stop-recording,
             /* This CSS used to hide the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
             .meeting-info-container--left-side,
             /* This CSS used to Hide the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
@@ -34,9 +34,7 @@
                 display: none !important;
             }
 
-            .whiteboard-in-dropdown,
-            .dropdown_recording_divider,
-            .dropdown_recording_button {
+            .whiteboard-in-dropdown {
                 display: block !important;
             }
 
@@ -44,9 +42,7 @@
                 div.footer__button-wrap {
                     display: block !important;
                 }
-                .whiteboard-in-dropdown,
-                .dropdown_recording_divider,
-                .dropdown_recording_button {
+                .whiteboard-in-dropdown {
                 display: none !important;
                 }
             }
