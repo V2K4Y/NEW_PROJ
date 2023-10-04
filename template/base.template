@@ -406,6 +406,9 @@
     {% end %}
     </header>
     <content>
+        <div id="ajax_loading_base">
+            <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
+        </div>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
             <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
         </div>
@@ -648,6 +651,12 @@
 
             $('#phoneMenu').tooltip(); // Initializing tooltip for Mail
         });
+
+        function removeBaseLoader() {
+            $("#ajax_loading_base").fadeOut(function() {
+                $('body').css('overflow-y', 'auto');
+            });
+        }
 
         function get_cookie(name){
             return document.cookie.split(';').some(c => {

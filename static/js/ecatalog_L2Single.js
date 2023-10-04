@@ -125,7 +125,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
-	$scope.ajaxLoading = true;
+	$scope.ajaxLoading = false;
 	$scope.noPackMsg = "";
 	let current_subdata_id = 0;
 	$scope.FirstElement = [];
@@ -1298,13 +1298,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					// For disable the package wait animation after loading unlocktest. 
 					$scope.package_loader_animation = false;
+					removeBaseLoader();
 				}, 1000);
 			}
 			else {
 				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
+				removeBaseLoader();
 			}
-			
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");

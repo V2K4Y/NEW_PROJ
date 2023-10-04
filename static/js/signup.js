@@ -174,6 +174,7 @@
 					$scope.setCountryCode();
 				}
 				$scope.signup_form_fields = temp;
+				removeBaseLoader();
 			});
 			if ('state' in $scope.default_fields || 'district' in $scope.default_fields || 'city' in $scope.default_fields) {
 				$scope.get_states_cities_districts('states');
@@ -272,6 +273,7 @@
 					$('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
 					$('#heading_1').html($scope.vernacularStaticTextContent['hello']);
 					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
+					removeBaseLoader();
 				}
 			});
         }

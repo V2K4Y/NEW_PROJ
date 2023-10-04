@@ -1,7 +1,13 @@
 html {
   scroll-behavior: smooth;
 }
-
+body { 
+  overflow-y: hidden;
+}
+/* Base loader animation */
+#ajax_loading_base {
+  display: block;
+}
 .New_homePage{
     font-family: 'Roboto';
 }
@@ -1297,19 +1303,6 @@ h3.tst_banner_text {
    color: #fff;
    background: #EA691C;
 }
-
-/* Loading animation */
-.update_loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.update_loading img {
-  width: 4%;
-  vertical-align: middle;
-  margin: 0;
-}
-
 /*Partners CSSSprites*/
 .bg-youngtutorials {
     width: 103px; height: 103px;
