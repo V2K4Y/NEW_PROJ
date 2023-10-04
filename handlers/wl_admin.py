@@ -8354,10 +8354,9 @@ class ajaxPackages(BaseHandler):
                         _['validity'],
                         _['pack_orig_price'],
                         _['pack_curr_price'],
-                        # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1873, 1926, 1951, 2145, 2499, 3056, 3290] else _['min_curr_price'],
-                        _['l5_nonfree_tests_allowed'
-                    ]
+                        # For some client's having special agreements, we are allowing minimum price to be 10 or 30% higher
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1873, 1926, 1951, 2145, 2499, 3056, 3290] else int(_['min_curr_price'] + _['min_curr_price'] * 0.3) if self.eg_hosttable_prefix in [1851] else _['min_curr_price'],
+                        _['l5_nonfree_tests_allowed']
                 ] for _ in res]
             response_ds['total_no_of_packages'] = res[0]['pack_count'] if res else 0
             response_ds['enabled_pack_type'] = [_['pack_type'] for _ in db_pack_type if _['pack_type'] in ['PT_1', 'PT_2', 'PT_4']]
