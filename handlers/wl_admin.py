@@ -10768,7 +10768,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, recording_type=None):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -10791,6 +10791,7 @@ class LiveClasses(BaseHandler):
                     'host_email': String,
                     'start_url': String,
                     'recording_enabled': True / None,
+                    'recording_type': 1/2 or None,
                     'lecture_name': String,
                     'zoom_account_email': String,
                     'zoom_account_password': String,
@@ -10822,7 +10823,7 @@ class LiveClasses(BaseHandler):
                         '''
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled, SLC.recording_type::INTEGER,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
@@ -10843,12 +10844,12 @@ class LiveClasses(BaseHandler):
                             'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
                             'start_url': db_result_zoom_assigned_schedule_details['zoom_meeting_start_url'],
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
+                            'recording_type': db_result_zoom_assigned_schedule_details['recording_type'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
                             'zoom_account_email': db_result_zoom_assigned_schedule_details['zoom_account_email'],
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
                             'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
-                            'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret'],
-                            'recording_enabled_at_website_level': recording_enabled_at_website_level
+                            'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret']
                         }
                         return True, None, meeting_details
 
@@ -10892,11 +10893,11 @@ class LiveClasses(BaseHandler):
                             return False, msg, None
                         meeting_schedule_date = getCurrentTime()
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, course_id, lecture_name, meeting_scheduled_date, recording_enabled)
-                            VALUES($1, $2, $3, $4, $5, $6)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, course_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
+                            VALUES($1, $2, $3, $4, $5, $6, $7)
                             RETURNING ID;
                             '''
-                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, course_id, lecture_name, meeting_schedule_date, recording_enabled)
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, course_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
                         # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
                         db_result_schedule_details = {
                             'course_id': course_id,
@@ -10904,6 +10905,7 @@ class LiveClasses(BaseHandler):
                             'meeting_scheduled_date': meeting_schedule_date,
                             'duration_minutes': None,
                             'recording_enabled': recording_enabled,
+                            'recording_type': recording_type,
                         }
                     else:
                         q = '''
@@ -11022,13 +11024,13 @@ class LiveClasses(BaseHandler):
                 'host_email': resp_json['host_email'],
                 'start_url': resp_json['start_url'],
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
+                'recording_type': db_result_schedule_details['recording_type'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
                 'course_id': db_result_schedule_details['course_id'],
                 'zoom_account_email': db_result_zoom_account['zoom_account_email'],
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
-                'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret'],
-                'recording_enabled_at_website_level': recording_enabled_at_website_level
+                'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret']
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -11104,12 +11106,14 @@ class LiveClasses(BaseHandler):
                 # Control here implies that we are directly going live
                 lecture_name = self.get_body_argument("lecture_name")
                 recording_enabled = self.get_body_argument("recording_enabled", None)
+                recording_type = self.get_body_argument("recording_type", None)
 
                 # Format procured data
                 recording_enabled = True if recording_enabled is not None else None
+                recording_type = int(recording_type) if recording_type is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, recording_type)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
@@ -11131,10 +11135,9 @@ class LiveClasses(BaseHandler):
                 'course_id': meeting_details['course_id'],
                 'lecture_name': meeting_details['lecture_name'],
                 'recording_enabled': meeting_details['recording_enabled'],
+                'recording_type': meeting_details['recording_type'],
                 'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
-                'role': role,
-                'user_name': self.current_user_name,
-                'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level')
+                'role': role
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
@@ -11172,6 +11175,8 @@ class LiveClasses(BaseHandler):
                     cur_live_class_data.get('lecture_name'),
                     datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z"),
                     int(cur_live_class_data.get('duration_minutes')) if cur_live_class_data.get('duration_minutes') else None,
+                    True if cur_live_class_data.get('recording_enabled') else None,
+                    int(cur_live_class_data['recording_type']) if cur_live_class_data.get('recording_type') else None,
                     course_id,
                     cur_live_class_data.get('subject_id'),
                     cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None
@@ -11194,8 +11199,8 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, course_id, subject_id, live_stream_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id, live_stream_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
                         '''
                     await connection.executemany(q, scheduled_live_classes_data_list)
 
@@ -11335,6 +11340,7 @@ class LiveClasses(BaseHandler):
                         _['user_name'],
                         _['subject_id'],
                         _['is_free'],
+                        _['recording_type'],
                         _['live_stream_id']
                     ] for _ in db_result_scheduled_classes
                 ]
@@ -11369,10 +11375,12 @@ class LiveClasses(BaseHandler):
                         'duration_minutes' : _['duration_minutes'],
                         'date_created' : _['date_created'],
                         'dropbox_video_available' : _['dropbox_video_available'],
+                        'recording_enabled' : _['recording_enabled'],
                         'is_schedule_active' : _['is_schedule_active'],
                         'user_name' : _['user_name'],
                         'subject_id' : _['subject_id'],
                         'is_free' : _['is_free'],
+                        'recording_type' : _['recording_type'],
                         'live_stream_id' : _['live_stream_id'],
                         'course_name' : _['course_name'],
                         'course_id' : _['course_id'],
@@ -11404,6 +11412,16 @@ class LiveClasses(BaseHandler):
                 ] for _ in db_result_live_class_courses
             }
             return self.write_api_response(response_ds)
+
+        elif action == "check_if_recording_feature_enabled":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
+                    '''
+                recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write_api_response(recording_enabled_at_website_level)
 
         elif action == "get_temp_dropbox_upload_config":
             async with self.settings['pool'].acquire() as connection:

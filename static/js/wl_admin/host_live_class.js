@@ -18,16 +18,9 @@ let AUDIO_CONTEXT = null;
 let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
+let RECORDING_STOP_COUNTER = null;
 let UPLOAD_FAILURE_COUNTER = null;
 let CHUNKS = [];
-
-let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of the streams. True indicating that the recording is going on while False shows that it has been stopped.
-    meeting: false,
-    camera: false,
-    screen: false
-};
-let USER_NAME = null;
-let CANVAS_VIDEO_TRACKS = null; // Used for holding canvas video tracks placed in DOM for audio only recording
 
 async function init() {
     // Here we check this condition because firefox and safari do not support wakeLock.
@@ -42,180 +35,51 @@ async function init() {
     let url_for_iframe = getIframeURLFromOriginal(url);
     $("body iframe").attr("src", url_for_iframe);
     let url_ds = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
-    
+
     // Set iFrame message event listener
     let event_method = window.addEventListener ? "addEventListener" : "attachEvent";
     let eventer = window[event_method];
     let message_event = event_method == "attachEvent" ? "onmessage" : "message";
     eventer(message_event, function (e) {
-        if (STREAM_RECORDING_STATUS.meeting) {
-            let track_settings = null;
-            if (['start_recording_screen', 'start_recording_camera', 'record_anything_everything'].includes(e.data.if_action) && url_ds.recording_enabled_at_website_level) {
-                // Audio Source selection
-                if (window[0].eg_media_stream && window[0].eg_media_stream.active && window[0].eg_media_stream.getAudioTracks()[0]) {   // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
-                    SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
-                    if (MIC_AUDIO_NODE) {
-                        MIC_AUDIO_NODE.disconnect();
-                    }
-                    SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-                } else {
-                    if (SYSTEM_AUDIO_NODE) {
-                        SYSTEM_AUDIO_NODE.disconnect();
-                    }
-                    MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-                }
-                EG_MEDIA_STREAMS.audio_stream = AUDIO_DESTINATION_NODE.stream;
-
-                // Video Source selection
-                if (window[0].eg_media_stream && window[0].eg_media_stream.active && window[0].eg_video_stream && window[0].eg_video_stream.active) {   // Record both camera and screen in a single frame
-                    STREAM_RECORDING_STATUS.camera = STREAM_RECORDING_STATUS.screen = true;
-                    let screen_updated_tracks = [...window[0].eg_media_stream.getVideoTracks()];
-                    let camera_updated_tracks = [...window[0].eg_video_stream.getVideoTracks()];    
-                    if (window[0].eg_media_stream.getAudioTracks()[0]) {    // Add system audio along with the screen recording
-                        screen_updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                    } else {    // Add mic audio along with the camera recording
-                        camera_updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                    }
-                    let [camera_stream, screen_stream] = [new MediaStream(camera_updated_tracks), new MediaStream(screen_updated_tracks)];
-                    screen_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-                    // Painting canvas to make camera stream play at lower right of the screen
-                    [screen_stream.width, screen_stream.height, camera_stream.width, camera_stream.height] = [track_settings.width, track_settings.height, track_settings.width / 5, track_settings.height / 5];
-                    screen_stream.fullcanvas = true;
-                    [camera_stream.top, camera_stream.left] = [screen_stream.height - camera_stream.height, screen_stream.width - camera_stream.width]
-                    let multiple_stream_array = [camera_stream, screen_stream];
-                    EG_MEDIA_STREAMS.media_stream = multiple_stream_array;  // Pass updated combined stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams(multiple_stream_array);   // Reset video stream to the frame
-                } else if (window[0].eg_media_stream || window[0].eg_video_stream) {   // Record either camera or screen
-                    let updated_tracks;
-                    if (window[0].eg_media_stream && window[0].eg_media_stream.active) {    // Record Screen
-                        STREAM_RECORDING_STATUS.screen = true;
-                        updated_tracks = [...window[0].eg_media_stream.getVideoTracks()];
-                    } else if (window[0].eg_video_stream && window[0].eg_video_stream.active) { // Record Camera
-                        STREAM_RECORDING_STATUS.camera = true;
-                        updated_tracks = [...window[0].eg_video_stream.getVideoTracks()];
-                    } else if (document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()) {  // Audio only recording with canvas
-                        updated_tracks = CANVAS_VIDEO_TRACKS;
-                    }
-                    updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                    let updated_media_stream = new MediaStream(updated_tracks);
-                    updated_media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-                    [updated_media_stream.width, updated_media_stream.height] = [track_settings.width, track_settings.height];
-                    EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
-                } else if (document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()) {  // Audio only recording with canvas
-                    let updated_tracks = CANVAS_VIDEO_TRACKS;
-                    updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                    let updated_media_stream = new MediaStream(updated_tracks);
-                    updated_media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-                    [updated_media_stream.width, updated_media_stream.height] = [track_settings.width, track_settings.height];
-                    EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
-                } else {    // For redundancy, if everything goes wrong
-                    return;
-                }
-                if (EG_MEDIA_STREAMS.current_timestamp === null) {  // This is to check that both camera and screen recording was stopped
-                    EG_MEDIA_STREAMS.current_timestamp = Date.now();
-                    EG_MEDIA_STREAMS.media_recorder.resume();
-                }
-            } else if (e.data.if_action == 'meeting_error') {
-                if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                    // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
-                    EG_MEDIA_STREAMS.media_recorder.resume();
-                    // Stop the recording
-                    EG_MEDIA_STREAMS.media_recorder.stop(function (e) {
-                        const blob = new Blob(CHUNKS, { type: 'video/webm' });
-                        CHUNKS = [];
-                        if (EG_MEDIA_STREAMS.current_timestamp) {
-                            EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                        }
-                        let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-                        downloadVideoLocally(blob, video_duration_seconds);
-                    });
-                    // Stop the media streams
-                    EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
-                        track.stop();
-                    });
-                }
-            } else if (e.data.if_action == 'stop_recording_camera') {
-                STREAM_RECORDING_STATUS.camera = false;
-                if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    if (EG_MEDIA_STREAMS.current_timestamp !== null && !(STREAM_RECORDING_STATUS.camera || STREAM_RECORDING_STATUS.screen)) {
-                        EG_MEDIA_STREAMS.media_recorder.pause();
-                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                        EG_MEDIA_STREAMS.current_timestamp = null;
-                    }
-                    if (window[0].eg_media_stream && window[0].eg_media_stream.active) {    // Record Screen
-                        STREAM_RECORDING_STATUS.screen = true;
-                        let updated_tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()];
-                        let updated_media_stream = new MediaStream(updated_tracks);
-                        updated_media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-                        [updated_media_stream.width, updated_media_stream.height] = [track_settings.width, track_settings.height];
-                        EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    } else if (document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()) {  // Audio only recording with canvas
-                        let updated_tracks = CANVAS_VIDEO_TRACKS;
-                        updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                        let updated_media_stream = new MediaStream(updated_tracks);
-                        EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    }
-                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
-                }
-            } else if (e.data.if_action == 'stop_recording_screen' || e.data.if_action == 'pause_recording_screen') {
-                STREAM_RECORDING_STATUS.screen = false;
-                if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    if (EG_MEDIA_STREAMS.current_timestamp !== null && !(STREAM_RECORDING_STATUS.camera || STREAM_RECORDING_STATUS.screen)) {
-                        EG_MEDIA_STREAMS.media_recorder.pause();
-                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                        EG_MEDIA_STREAMS.current_timestamp = null;
-                    }
-                    if (window[0].eg_video_stream && window[0].eg_video_stream.active) {    // Record Camera
-                        STREAM_RECORDING_STATUS.camera = true;
-                        let updated_tracks = [...window[0].eg_video_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()];
-                        let updated_media_stream = new MediaStream(updated_tracks);
-                        updated_media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-                        [updated_media_stream.width, updated_media_stream.height] = [track_settings.width, track_settings.height];
-                        EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    } else if (document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()) {  // Audio only recording with canvas
-                        let updated_tracks = CANVAS_VIDEO_TRACKS;
-                        updated_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-                        let updated_media_stream = new MediaStream(updated_tracks);
-                        EG_MEDIA_STREAMS.media_stream = updated_media_stream;   // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
-                    }
-                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams([EG_MEDIA_STREAMS.media_stream]); // Reset video stream to the frame
-                }
-            } else if (e.data.if_action == 'mute_audio') {
-                if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = false;
-                    });
-                }
-            } else if (e.data.if_action == 'unmute_audio') {
-                if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = true;
-                    });
-                }
-            } else if (e.data.if_action == 'join_system_audio') {
-                if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    // When join system audio, disconnect to mic audio node connect to system audio node.
-                    MIC_AUDIO_NODE.disconnect();
-                    SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-                    // Enabling audio tracks here because mute audio is always triggred before joining system audion which disables audio tracks.
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = true;
-                    });
-                }
-            } else if (e.data.if_action == 'leave_system_audio') {
-                if (EG_MEDIA_STREAMS.media_stream !== null) {   // When leave system audio, disconnect to system audio node connect to mic audio node.
-                    SYSTEM_AUDIO_NODE.disconnect();
-                    MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-                }
-            }
-        }
         if (e.data.if_action == 'meeting_autorenew_reload_iframe') {
             $("body iframe").attr("src", getIframeURLFromOriginal(e.data.if_data));
+        } else if (e.data.if_action == 'start_recording' && url_ds.recording_enabled) {
+            // Before starting to record, we are doing extra checks that recording was not already going on.
+            // Such a situation can arise, when the current live session gets renewed.
+            if (EG_MEDIA_STREAMS.media_recorder == null) {
+                if (DROPBOX_VARS.access_token === null) {
+                    updateDropboxConfig(function () {
+                        egRecordingStart(url_ds['recording_type']);
+                    });
+                } else {
+                    // There won't be a situation when control will come to below line based on existing user-journey, yet it is written for robustness sake.
+                    egRecordingStart(url_ds['recording_type']);
+                }
+            } else {
+                if (RECORDING_STOP_COUNTER !== null) {
+                    let updated_tracks;
+                    if (window[0].eg_media_stream && url_ds['recording_type'] === 1) {
+                        // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
+                        if (window[0].eg_media_stream.getAudioTracks()[0]) {
+                            // If sharing system audio, update system audio node.
+                            SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
+                        }
+                        updated_tracks = [...window[0].eg_media_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()];
+                    } else if (window[0].eg_video_stream && url_ds['recording_type'] === 2) {
+                        updated_tracks = [...window[0].eg_video_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()];
+                    } else {
+                        return;
+                    }
+                    let updated_stream = new MediaStream(updated_tracks);
+                    EG_MEDIA_STREAMS.media_stream = updated_stream;
+                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams(updated_stream);
+                }
+                EG_MEDIA_STREAMS.media_recorder.resume();
+                EG_MEDIA_STREAMS.current_timestamp = Date.now();
+            }
         } else if (e.data.if_action == 'meeting_ended') {
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
-            if (role === "1") {
+            if(role === "1") {
                 // For a host, end mending is multi-step process
                 classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
                     if (resp.status) {
@@ -243,31 +107,74 @@ async function init() {
             } else {
                 alert("Invalid role provided");
             }
+        } else if (e.data.if_action == 'meeting_error') {
+            if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
+                EG_MEDIA_STREAMS.media_recorder.resume();
+                // Stop the recording
+                EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+                    const blob = new Blob(CHUNKS, { type: "video/webm" });
+                    CHUNKS = [];
+                    if (EG_MEDIA_STREAMS.current_timestamp) {
+                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                    }
+                    let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+                    downloadVideoLocally(blob, video_duration_seconds);
+                });
+                // Stop the media streams
+                EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
+                    track.stop();
+                }); 
+            }
+        } else if (e.data.if_action == 'stop_recording') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_recorder.pause();
+                RECORDING_STOP_COUNTER += 1;
+                if (EG_MEDIA_STREAMS.current_timestamp !== null) {
+                    EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                    EG_MEDIA_STREAMS.current_timestamp = null;
+                }
+            }
+        } else if (e.data.if_action == 'pause_recording') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                if(EG_MEDIA_STREAMS.media_recorder.state !== "paused") {
+                    EG_MEDIA_STREAMS.media_recorder.pause();
+                    if (EG_MEDIA_STREAMS.current_timestamp !== null) {
+                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                        EG_MEDIA_STREAMS.current_timestamp = null;
+                    }
+                }
+            }
+        } else if (e.data.if_action == 'mute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = false;
+                }); 
+            }
+        }  else if (e.data.if_action == 'unmute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = true;
+                });
+            }
+        }  else if (e.data.if_action == 'join_system_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                // When join system audio, disconnect to mic audio node connect to system audio node.
+                MIC_AUDIO_NODE.disconnect();
+                SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+                // Enabling audio tracks here because mute audio is always triggred before joining system audion which disables audio tracks.
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = true;
+                });
+            }
+        }  else if (e.data.if_action == 'leave_system_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                // When leave system audio, disconnect to system audio node connect to mic audio node.
+                SYSTEM_AUDIO_NODE.disconnect();
+                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+            }
         } else if (e.data.if_action == 'meeting_explicitly_ended_by_user') {
             removeEventListenerOnBeforeUnload();
-        } else if (e.data.if_action && e.data.if_action.set_user_name) {
-            USER_NAME = e.data.if_action.set_user_name;
-        } else if (e.data.if_action == 'start_recording_meeting') {
-            STREAM_RECORDING_STATUS.meeting = true;
-            // Before starting to record, we are doing extra checks that recording was not already going on.
-            // Such a situation can arise, when the current live session gets renewed.
-            if (EG_MEDIA_STREAMS.media_recorder === null && DROPBOX_VARS.access_token === null) {
-                updateDropboxConfig(() => egRecordingStart());
-            } else {
-                let msg_parent = {  // Fake action to induce running of the same code again
-                    'if_action': 'record_anything_everything'
-                };
-                parent.postMessage(msg_parent, '*');
-                EG_MEDIA_STREAMS.media_recorder.resume();
-                EG_MEDIA_STREAMS.current_timestamp = Date.now();
-            }
-        } else if (e.data.if_action == 'pause_recording_meeting') {
-            STREAM_RECORDING_STATUS.meeting = false;
-            if (EG_MEDIA_STREAMS.media_stream !== null && EG_MEDIA_STREAMS.current_timestamp !== null) {
-                EG_MEDIA_STREAMS.media_recorder.pause();
-                EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                EG_MEDIA_STREAMS.current_timestamp = null;
-            }
         }
     }, false);
 }
@@ -303,89 +210,50 @@ function updatePageTitle() {
     $("title").html(JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['lecture_name']);
 }
 
-async function egRecordingStart() {
-    const canvas2d = document.createElement('canvas');
-    canvas2d.setAttribute('id', 'user_canvas_to_go_with_audio');
-    canvas2d.style.display = 'none';
-    canvas2d.width = window.screen.width;
-    canvas2d.height = window.screen.height;
-
-    (document.body || document.documentElement).appendChild(canvas2d);
-
-    const ctx = canvas2d.getContext('2d');
-    ctx.fillStyle = 'black';
-    ctx.fillRect(0, 0, canvas2d.width, canvas2d.height);
-    ctx.font = '10vmin Arial';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'white';
-    ctx.fillText(USER_NAME, canvas2d.width / 2, canvas2d.height / 2);
-    let track_settings = null;
-    CANVAS_VIDEO_TRACKS = [...document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()]
-
-    async function getRecordingStream() {
-        // Audio Source selection
-        AUDIO_CONTEXT = new AudioContext(); // Using audio context here, since we have to handle system audio and mic audio both.
-        MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_audio_stream);
-        AUDIO_DESTINATION_NODE = AUDIO_CONTEXT.createMediaStreamDestination();
-        if (window[0].eg_media_stream && window[0].eg_media_stream.getAudioTracks()[0]) {
-            // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
-            SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
-            SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+async function egRecordingStart(recording_type) {
+    async function getRecordingStream(recording_type){
+        if (recording_type === 1){
+            // Using audio context here, since we have to handle system audio and mic audio both.
+            AUDIO_CONTEXT = new AudioContext();
+            MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_audio_stream);
+            AUDIO_DESTINATION_NODE = AUDIO_CONTEXT.createMediaStreamDestination();
+            if (window[0].eg_media_stream.getAudioTracks()[0]) {
+                // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
+                SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
+                SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+            } else {
+                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+            }
+            EG_MEDIA_STREAMS.audio_stream = AUDIO_DESTINATION_NODE.stream;
+            let tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()]
+            return new MediaStream(tracks);
         } else {
-            MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-        }
-        EG_MEDIA_STREAMS.audio_stream = AUDIO_DESTINATION_NODE.stream;
-
-        // Video Source selection
-        if (window[0].eg_media_stream && window[0].eg_video_stream) {   // Record both camera and screen in a single frame
-            STREAM_RECORDING_STATUS.camera = STREAM_RECORDING_STATUS.screen = true;
-            let screen_tracks = [...window[0].eg_media_stream.getVideoTracks()];
-            let camera_tracks = [...window[0].eg_video_stream.getVideoTracks()];
-            if (window[0].eg_media_stream.getAudioTracks()[0]) {    // Add system audio along with the screen recording
-                screen_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-            } else {    // Add mic audio along with the camera recording
-                camera_tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-            }
-            let [camera_stream, screen_stream] = [new MediaStream(camera_tracks), new MediaStream(screen_tracks)];
-            screen_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-            // Painting canvas to make camera stream play at lower right of the screen
-            [screen_stream.width, screen_stream.height, camera_stream.width, camera_stream.height] = [track_settings.width, track_settings.height, track_settings.width / 5, track_settings.height / 5];
-            screen_stream.fullcanvas = true;
-            [camera_stream.top, camera_stream.left] = [screen_stream.height - camera_stream.height, screen_stream.width - camera_stream.width]
-            let multiple_stream_array = [camera_stream, screen_stream];
-            return multiple_stream_array
-        } else if (window[0].eg_media_stream || window[0].eg_video_stream) {    // Record either camera or screen
-            let tracks;
-            if (window[0].eg_media_stream) {    // Record Screen
-                STREAM_RECORDING_STATUS.screen = true;
-                tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()];
-            } else if (window[0].eg_video_stream) { // Record Camera
-                STREAM_RECORDING_STATUS.camera = true;
-                tracks = [...window[0].eg_video_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()];
-            }
-            EG_MEDIA_STREAMS.media_stream = new MediaStream(tracks);
-            EG_MEDIA_STREAMS.media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-            return [EG_MEDIA_STREAMS.media_stream]
-        } else if (document.getElementById('user_canvas_to_go_with_audio').captureStream().getVideoTracks()) {  // Audio only recording with canvas
-            let tracks = CANVAS_VIDEO_TRACKS;
-            tracks.push(...AUDIO_DESTINATION_NODE.stream.getAudioTracks());
-            EG_MEDIA_STREAMS.media_stream = new MediaStream(tracks);
-            EG_MEDIA_STREAMS.media_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-            return [EG_MEDIA_STREAMS.media_stream]
+            let tracks = [...window[0].eg_video_stream.getVideoTracks(), ...window[0].eg_audio_stream.getAudioTracks()]
+            EG_MEDIA_STREAMS.audio_stream = window[0].eg_audio_stream;
+            return new MediaStream(tracks);
         }
     }
-    let streams_array = await getRecordingStream();
+    let track_settings = null;
+    // Access the camera and microphone
+    let media_stream = await getRecordingStream(recording_type);
+    EG_MEDIA_STREAMS.media_stream = media_stream;
+    // Created array of streams to be passed to MultiStreamRecorder.
+    let streams_array = [media_stream];
+    media_stream.getVideoTracks().forEach((track) => {
+        track_settings = track.getSettings();
+    });
     // Create a new MediaRecorder instance. We prefer "webm" with "vp9" codec as it has better compression than "mp4" with "H.264" codec thereby reducing the bandwidth requirements.
     // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
     let constraints = {
         mimeType: "video/webm;codecs=vp9",
         frameInterval: track_settings.frameRate,
-        video: {
-            width: track_settings.width,
+        video: { 
+            width: track_settings.width, 
             height: track_settings.height
         },
         timeSlice: 10000,   // Timeslice prameter decides the interval at which blob chunks will be available to ondataavailable function.
-        ondataavailable: (data) => {    // Concatenating intervals based blob chunks.
+        // Concatenating intervals based blob chunks.
+        ondataavailable: function(data){
             if (data.size > 0) {
                 CHUNKS.push(data);
             }
@@ -401,8 +269,8 @@ function egRecordingStop() {
     // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
     EG_MEDIA_STREAMS.media_recorder.resume();
     // Stop the recording
-    EG_MEDIA_STREAMS.media_recorder.stop(() => {
-        const blob = new Blob(CHUNKS, { type: 'video/webm' });
+    EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+        const blob = new Blob(CHUNKS, { type: "video/webm" });
         CHUNKS = [];
         if (EG_MEDIA_STREAMS.current_timestamp) {
             EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
@@ -413,6 +281,10 @@ function egRecordingStop() {
             downloadVideoLocally(blob, video_duration_seconds);
         }
         uploadFileToDropBox(blob, video_duration_seconds, true);
+    });
+    // Stop the media streams
+    EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
+        track.stop();
     });
 }
 
@@ -481,7 +353,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // We are providing the download button explicitly for the client 'thevyasa.com'
         if (window.location.hostname === 'thevyasa.com') {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
-            $("#download_button").click(function () {
+            $("#download_button").click(function() {
                 downloadVideoLocally(original_video_blob, video_duration_seconds);
             });
         // We are providing the feature to auto download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.

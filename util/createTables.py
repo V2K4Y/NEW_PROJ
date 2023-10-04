@@ -968,6 +968,11 @@ Columns details:
     • recording_enabled
         When its value is True, then the recording of zoom schedule starts automatically during the session
 
+    • recording_type
+        It is used to store the type of recording when recording is enabled.
+            1: "Screen Recording"
+            2: "Camera Recording"
+
     • dropbox_recorded_video_path
         The path of the uploaded video inside the Dropbox cloud. Its only available once the user has uploaded the video from the wl_admin.
 
@@ -1010,6 +1015,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     zoom_meeting_password TEXT,
     zoom_meeting_host_email VARCHAR(255),
     recording_enabled BOOLEAN DEFAULT NULL,
+    recording_type NUMERIC(1),
     dropbox_recorded_video_path TEXT,
     dropbox_recorded_video_id TEXT,
     dropbox_video_thumbnail_path TEXT,
