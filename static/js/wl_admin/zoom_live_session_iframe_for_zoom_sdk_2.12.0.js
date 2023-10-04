@@ -40,6 +40,8 @@ function zoomJoinMeet() {
             egServiceAudioAutoJoin();
             // Place the listener to detect explicit meeting end by user
             meetingExplicitlyEnded();
+            // Send user name to be set in the canvas
+            setUserNameInCanvas();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
             if (ZOOM_URL_DS.role === "1") {
                 // Update server of the join time of the host.
@@ -53,12 +55,8 @@ function zoomJoinMeet() {
                 setInterval(() => {
                     egHostPingService("update_host_last_ping");
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
-                // Send signal to start recording, if it was enabled for the schedule
-                if (ZOOM_URL_DS.recording_enabled) {
-                    // Added to enable the zoom cloud recording feature. 
-                    ZoomMtg.record({
-                        record: true
-                    });
+                if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
+                    addStartRecordingButton();
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
@@ -331,3 +329,88 @@ function intervalTrigger() {
         $('.resizable').css({ 'width': `calc(100vw - ${estimated_width}px)`}); 
     }, 1000);
 };
+
+function setUserNameInCanvas() {
+    let msg_parent = {
+        if_action: {
+            set_user_name: ZOOM_URL_DS.user_name
+        }
+    };
+    parent.postMessage(msg_parent, '*');
+}
+
+function startRecording() {
+    // For Desktop view
+    $('div[feature-type="record"]').hide();
+    $('button[aria-label="Resume Recording"]').attr('onClick', 'pauseRecording()');
+    $('div[feature-type="pasue-stop-record"]').show();
+    // For Mobile view
+    $('li.dropdown_recording_button a').html('Pause Recording').attr('onClick', 'pauseRecording()').attr('aria-label', 'Pause Recording');
+    let msg_parent = {
+        'if_action': 'start_recording_meeting'
+    };
+    parent.postMessage(msg_parent, '*');
+}
+
+function pauseRecording() {
+    // For Desktop view
+    $('div[feature-type="pasue-stop-record"]').hide();
+    $('button[aria-label="Record"]').attr('onClick', 'startRecording()');
+    $('div[feature-type="record"]').show();
+    // For Mobile view
+    $('li.dropdown_recording_button a').html('Record').attr('onClick', 'startRecording()').attr('aria-label', 'Record');
+    let msg_parent = {
+        'if_action': 'pause_recording_meeting'
+    };
+    parent.postMessage(msg_parent, '*');
+}
+
+function addStartRecordingButton() {
+    let record_button = $('button[aria-label="Record"]');
+    let pause_recording_button = $('button[aria-label="Pause Recording"]');
+    if (!(record_button.length || pause_recording_button.length)) {    // Add custom record button if not provided by Zoom (This will be the case for Free Pools).
+        let html = `
+            <div feature-type="record" style="position: relative; display: none;">
+                <div class="footer-record-button">
+                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Record">
+                        <div class="footer-button-base__img-layer">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Zm1.5 0c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Zm-10 7a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" fill="#fff" fill-opacity="0.62"></path>
+                            </svg>
+                        </div>
+                        <span class="footer-button-base__button-label">Record</span>
+                    </button>
+                </div>
+            </div>
+            <div feature-type="pasue-stop-record" style="position: relative; display: none;">
+                <div class="footer-button-pause-stop-recording">
+                    <button type="button" class="footer-button-base__button ax-outline" aria-label="Resume Recording">
+                        <div class="footer-button-base__img-layer">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M4 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H4Zm4 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-7Zm6 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-7Z" fill="#fff" fill-opacity="0.62"></path>
+                            </svg>
+                        </div>
+                        <span class="footer-button-base__button-label">Pause</span>
+                    </button>
+                </div>
+            </div>`;
+
+        let dropdown_html = `
+            <li role="presentation" class="dropdown_recording_button" style='display: none;'>
+                <a aria-label="Record" role="menuitem" tabindex="-1" href="#">Record</a>
+            </li>
+            <div class="common-ui-component__dropdown-divider dropdown_recording_divider"></div>`;
+
+        if ($('button[aria-label="Record"]')) {  // For desktop view if the button is present then attach the buttons
+            $('div[feature-type="chat"]').after(html);
+            $('div[feature-type="record"]').show();
+        }
+        if (!$('a[aria-label="Record"]').length) {
+            $('ul.more-button__pop-menu').prepend(dropdown_html);   // For mobile view attach the buttons
+        }
+    }
+    setTimeout(() => {  // Attach onClick event listener functions for recording and pausing
+        // For Desktop view, Mobile view
+        $('button[aria-label="Record"], a[aria-label="Record"]').attr('onClick', 'startRecording()');
+    }, 500);
+}
