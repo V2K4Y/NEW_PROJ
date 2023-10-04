@@ -107,8 +107,8 @@
 
 {% block footer %}
 <script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
+<script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="{{ static_url('js/book_project/chapter_html_generation.js') }}"></script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script>
     const urlParams = new URLSearchParams(window.location.search);
     const tag_id = urlParams.get('tag_id') !== null ? parseInt(atob(urlParams.get('tag_id'))) : null;
@@ -161,7 +161,7 @@
             $('#QCFailModal').remove();
             $('#article_container').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
             $('#column_selection').css("display", "none");
-            renderTestData(column_dimensions[column_count], column_count);
+            renderTestData(column_dimensions[column_count], column_count, urlParams.get('book_web_view'));
         }
         if (urlParams.get('view_type') === 'chapter_view') {
             $('#refresh_button').show();
@@ -254,7 +254,7 @@
         });
     }
 
-    function renderTestData(column_wise_dimensions, column_count) {
+    function renderTestData(column_wise_dimensions, column_count, book_web_preview) {
         quetion_string_data = JSON.parse(sessionStorage.getItem('q_data'));
         let html = '';
         let sol_html = ''
@@ -353,85 +353,102 @@
 
         html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`
         if (html != '') {
-            final_html = `<!DOCTYPE html>
-                <html lang="en">
-                    <head>
-                        <meta charset="UTF-8">
-                        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                        <title>Document</title>
-                    </head>
-                    <body>
-                        <div id="math_ml_server_id"><div class="chapter_class"><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
-                        <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
-                        <script>
-                            window.onload = function() {
-                                fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width});
-                            };
-                        </scr` + `ipt>
-                    </body>
-                </html>`;
-            
-            let url = 'http://192.168.9.24:8000/get_math_jaxed_prince_pdf';
-            let request_data = {
-                html_string : final_html,
-                content_id : "math_ml_server_id",
-            };
-            $.ajax({
-                url: url,
-                type: 'POST',
-                data: request_data,
-                headers: {
-                    'Origin': ''
-                },
-                statusCode: {
-                    500: function() {
-                        $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
-                    },
-                },
-            })
-            .done(function(response) {
-                $('#article_container').html(`<iframe src="${response}" frameBorder="0" style="width: 100vw; height: 100vh;"></iframe>`).css("padding", "0");
+            if (book_web_preview) {
+                final_html = `<div style="display: flex; align-items: center; flex-direction: column;">
+                        <div class="chapter_class" style="width: 7.2in;"><div id="chapter_html_content">
+                            ${html}
+                        </div>
+                    </div>`;
+                $('#article_container').html(final_html).css("padding", "10px")
                 $('#column_selection').css("display", "block");
-                window.scrollTo({ top: 110});
-            })
-            .fail(function (jqXHR, textStatus, errorThrown) {
-                if (jqXHR.status === 500) {
-                    $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
-                } else {
-                    html_string = `<style>
-                            ol {
-                                display:grid; 
-                                justify-content: center; 
-                                align-items: center;
-                                font-size:20px;
-                            }
-                            p {
-                                font-size:20px;
-                                margin-top:20px
-                            }
-                            img {
-                                margin-top: 10px;
-                            }
-                        </style>
-                        <h3 style="color: red; text-align:center;margin-top:50px">Please follow below mentioned steps!</h3>
-                        <ol>
-                            <li>
-                                <p>Click the Secured icon.</p>
-                                <img src="static/images/secure_icon.png">
-                            </li>
-                            <li>
-                                <p>Click On "Site settings" open in Popup.</p>
-                                <img src="static/images/site_setting.png">
-                            </li>
-                            <li>
-                                <p>Change "Insecure content" into Allow.</p>
-                                <img src="static/images/insecure_content.png">
-                            </li>
-                        </ol>`
-                    $('body').html(html_string).removeAttr('style');
+                if (Object.keys(MathJax).length > 0) {
+                    MathJax.typesetPromise();
                 }
-            });
+                fixHTMLContentPresentation(column_wise_dimensions.book_font_size, column_wise_dimensions.width, column_wise_dimensions.height, column_count, column_wise_dimensions.img_max_width, parseFloat(column_wise_dimensions.two_table_width), column_wise_dimensions.table_max_width, column_wise_dimensions.column_width);
+                $("header").remove();
+                $("body").css('padding-top', 0)
+            }
+            else {
+                final_html = `<!DOCTYPE html>
+                    <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta http-equiv="X-UA-Compatible" content="IE=edge">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>Document</title>
+                        </head>
+                        <body>
+                            <div id="math_ml_server_id"><div class="chapter_class"><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
+                            <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
+                            <script>
+                                window.onload = function() {
+                                    fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width});
+                                };
+                            </scr` + `ipt>
+                        </body>
+                    </html>`;
+                
+                let url = 'http://192.168.9.24:8000/get_math_jaxed_prince_pdf';
+                let request_data = {
+                    html_string : final_html,
+                    content_id : "math_ml_server_id",
+                };
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: request_data,
+                    headers: {
+                        'Origin': ''
+                    },
+                    statusCode: {
+                        500: function() {
+                            $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                        },
+                    },
+                })
+                .done(function(response) {
+                    $('#article_container').html(`<iframe src="${response}" frameBorder="0" style="width: 100vw; height: 100vh;"></iframe>`).css("padding", "0");
+                    $('#column_selection').css("display", "block");
+                    window.scrollTo({ top: 110});
+                })
+                .fail(function (jqXHR, textStatus, errorThrown) {
+                    if (jqXHR.status === 500) {
+                        $('#article_container').html('<h1 style="color: red; text-align:center;">Please switch to correct office network as local server is not reachable!</h1>').css("padding", "0");
+                    } else {
+                        html_string = `<style>
+                                ol {
+                                    display:grid; 
+                                    justify-content: center; 
+                                    align-items: center;
+                                    font-size:20px;
+                                }
+                                p {
+                                    font-size:20px;
+                                    margin-top:20px
+                                }
+                                img {
+                                    margin-top: 10px;
+                                }
+                            </style>
+                            <h3 style="color: red; text-align:center;margin-top:50px">Please follow below mentioned steps!</h3>
+                            <ol>
+                                <li>
+                                    <p>Click the Secured icon.</p>
+                                    <img src="static/images/secure_icon.png">
+                                </li>
+                                <li>
+                                    <p>Click On "Site settings" open in Popup.</p>
+                                    <img src="static/images/site_setting.png">
+                                </li>
+                                <li>
+                                    <p>Change "Insecure content" into Allow.</p>
+                                    <img src="static/images/insecure_content.png">
+                                </li>
+                            </ol>`
+                        $('body').html(html_string).removeAttr('style');
+                    }
+                });
+            }
         }
     }
 
