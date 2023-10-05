@@ -71,7 +71,6 @@
             <option value="3">Three Column</option>
             <option value="2">Two Column</option>
         </select>
-        <button id="refresh_button" onclick="refreshContent()" style="display: none;">Refresh Preview</button>
     </div>
     <h2 id="tag_name"></h2>
     <div id="qc_btn_container" style="margin-bottom: 20px;">
@@ -161,10 +160,14 @@
             $('#QCFailModal').remove();
             $('#article_container').html("<div style='position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);'><img src='/static/images/gif/loading.gif'></img></div>").css("padding", "0");
             $('#column_selection').css("display", "none");
-            renderTestData(column_dimensions[column_count], column_count, urlParams.get('book_web_view'));
+            if (!sessionStorage.getItem('q_data')) {
+                refreshContent(column_dimensions[column_count], column_count, urlParams.get('book_web_view'));
+            } else {
+                renderTestData(column_dimensions[column_count], column_count, urlParams.get('book_web_view'));
+            }
         }
         if (urlParams.get('view_type') === 'chapter_view') {
-            $('#refresh_button').show();
+            sessionStorage.removeItem('q_data');
         }
     }
     
@@ -591,7 +594,8 @@
             }
         });
     }
-    function refreshContent() {
+    
+    function refreshContent(column_dimensions, column_count, book_web_view) {
         let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${urlParams.get('sid')}&selected_language=${urlParams.get('lang_code')}&view=solution`;
         $.get(url).done(function(response) {
             if (response.status) {
@@ -636,7 +640,7 @@
                     "sol_passage_no":sol_passage_no
                 }
                 sessionStorage.setItem("q_data", JSON.stringify(json_data));
-                init();
+                renderTestData(column_dimensions, column_count, book_web_view);
             }
         });
     }
