@@ -31,6 +31,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
         IMG_WIDTH = $(this).width() - 10;
         IMG_HEIGHT = $(this).height() - 10;
+        hideFeatures();
     });
 }
 
@@ -301,7 +302,6 @@ function createOption(id, custom_option) {
             $(this).find('select').prop("selectedIndex", -1);
             $(this).find("input").val('');
             $(this).find('.set_dimension_checkbox').remove();
-            hideFeatures();
         });
         hideFeatures();
         $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1);
@@ -596,10 +596,6 @@ function saveCropedImage() {
     saveFilesInAttachments(croppedCanvas.toDataURL(), 'image_crop_modal_container');
 }
 
-$('#image_crop_modal_container').on('hidden.bs.modal', function () {
-    hideFeatures();
-});
-
 function saveImprovedImage() {
     saveFilesInAttachments($('#improved_image img').attr('src'), 'image_improvement_modal_container');
 }
@@ -623,7 +619,6 @@ function getImprovedImage(base64_image_string) {
 $('#image_improvement_modal_container').on('hidden.bs.modal', function () {
     $('#current_image').html('');
     $('#improved_image').html('');
-    hideFeatures();
 });
 
 function renderMathEditorModalAndLatexModalAndCustomItems(){
