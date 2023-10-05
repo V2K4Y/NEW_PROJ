@@ -726,15 +726,45 @@ function validateQCvalidatePassage() {
     }
 }
 
-function getCurrentQuestionView() {
+async function getCurrentQuestionView() {
+    async function replaceShortcodeWithBase64Image(html) {
+        return new Promise(async (resolve) => {
+            let files = $('#file')[0].files;
+            if (files.length) {
+                for (let i = 0; i < files.length; ++i) {
+                    let reader = new FileReader();
+                    let file = files[i];
+                    reader.onload = function(event) {
+                        let image_html = `<img src='${event.target.result}' class='img-fluid'>`;
+                        let regex_pattern = new RegExp(`{{(.*?)}}`, "g");
+                        let shortcode_list = html.match(regex_pattern, image_html);
+                        if (shortcode_list) {
+                            shortcode_list.forEach((lookup_value) => {
+                                if (lookup_value.includes(file.name)) {
+                                    html = html.replace(lookup_value, image_html);
+                                }
+                            });
+                        }
+                        if (i === $('#file')[0].files.length - 1) {
+                            resolve(html);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                resolve(html);
+            }
+        });
+    }
+
     let option_str = [], answer_str = '', options = [], passage = null, is_passage = null, sec_questions = [], sol_passage = null, is_sol_passage = null, sh_exp=null, qno_passage_no={}, sol_passage_no={};
     let question_template = $('#qa_template').val();
     let data = {
-        passage : $('#editable-passage').val(),
-        question : $('#editable-question').val(),
-        explanation : $('#editable-explanation').val(),
-        sol_passage : $('#editable-explanation-passage').val(),
-        sh_exp : $('#editable-short-explanation').val(),
+        passage : await replaceShortcodeWithBase64Image(($('#editable-passage').val())).then((result) => {return result}),
+        question : await replaceShortcodeWithBase64Image(($('#editable-question').val())).then((result) => {return result}),
+        explanation : await replaceShortcodeWithBase64Image(($('#editable-explanation').val())).then((result) => {return result}),
+        sol_passage : await replaceShortcodeWithBase64Image(($('#editable-explanation-passage').val())).then((result) => {return result}),
+        sh_exp : await replaceShortcodeWithBase64Image(($('#editable-short-explanation').val())).then((result) => {return result}),
         lang_code : $('#lang_code').val(),
         q_no : parseInt($('#hidden_q_no').val())+1
     }
@@ -761,10 +791,10 @@ function getCurrentQuestionView() {
             answer_str = $('#ans').val();
         }
     }
-    if (options.length > 0) {
-        $.each(options, function (_, opt) {
-            option_str.push(opt);
-        });
+
+    for (let i = 0; i < options.length; i++) {
+        let opt_data = await replaceShortcodeWithBase64Image(options[i]).then((result) => {return result});
+        option_str.push(opt_data);
     }
     if ((data.passage + data.question + data.explanation + data.sh_exp + data.sol_passage + option_str + answer_str).length <= 0) {
         generateAlert(false, "Enter the data first");
