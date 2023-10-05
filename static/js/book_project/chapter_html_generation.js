@@ -13,10 +13,10 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     addFontSizeAndFamilyInHindiAndEnglishText("eg_book_practic_contents", (parseFloat(book_font_size)-0.5));
     addFontSizeAndFamilyInHindiAndEnglishText("eg_solution_content", (parseFloat(book_font_size)-0.5));
     prepareHTMLForPdf();
-    optionInTwoColumnAccordingToWidthOfContent(max_option_width);
+    imageSizeReducer(pdf_width, pdf_height, column_count, column_width);
     applyStyleToAllTablesBasedOnWidths(table_max_width);
     appendAllQuestionNumber();
-    imageSizeReducer(pdf_width, pdf_height, column_count, column_width);
+    optionInTwoColumnAccordingToWidthOfContent(max_option_width);
 }
 
 function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, img_max_width) {
@@ -108,7 +108,7 @@ function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
                 (string_width_elements[opt_width].closest('td')).setAttribute('colspan', '3')
                 continue;
             }
-            var option_width = string_width_elements[opt_width].offsetWidth;
+            var option_width = string_width_elements[opt_width].getBoundingClientRect().width;
             opt_width_list.push(option_width);
         }
         var quetions_options_max_width = Math.max.apply(null, opt_width_list);
