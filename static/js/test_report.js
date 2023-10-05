@@ -537,10 +537,28 @@
             };
             
             $scope.renderSingleQuestionDataInBookFormat = function() {
+                let qno_passage_no = {}, sol_passage_no = {};
+                if ($scope.show_data_passages){
+                    if ($scope.show_single_data[14]){
+                        if($scope.show_data_passages.hasOwnProperty($scope.show_single_data[14]))
+                        {
+                            qno_passage_no[$scope.show_single_data[14]] = 1;
+                        }
+                    }
+                }
+                if ($scope.show_data_sol_passage){
+                    if ($scope.show_single_data[15]){
+                        if($scope.show_data_sol_passage.hasOwnProperty($scope.show_single_data[15])) {
+                            sol_passage_no[$scope.show_single_data[15]] = 1;
+                        }
+                    }
+                }
                 let json_data = JSON.stringify({
                     "passage": $scope.show_data_passages,
                     "sec_questions": [$scope.show_single_data],
                     "sol_passage":$scope.show_data_sol_passage,
+                    "qno_passage_no":qno_passage_no,
+                    "sol_passage_no":sol_passage_no
                 });
                 sessionStorage.setItem("q_data", json_data);
                 let url = `/admin/global_tagging?action=render_global_tag_article`;
