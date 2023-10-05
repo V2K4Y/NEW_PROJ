@@ -90,6 +90,7 @@ function updateSizeTag(type, image_obj = null) {
         return;
     }
     $(image_obj).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
     $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
 
