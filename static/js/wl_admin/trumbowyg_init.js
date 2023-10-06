@@ -74,13 +74,6 @@ function updateSizeTag(type, image_obj = null) {
             'column_width': 2.1333333333333333
         }
     }
-    $(image_obj).removeAttr('width').removeAttr('height');
-    $(image_obj).css({
-        "max-width": '',
-        "max-height": '',
-        "height": '',
-        "width": ''
-    });
     let textarea_id = $(image_obj).closest('.trumbowyg-editor').next().attr('name');
     if (['passage', 'question', 'options'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['img_max_width'] * 96)) {
         alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['img_max_width'] * 96)}px`);
@@ -90,6 +83,23 @@ function updateSizeTag(type, image_obj = null) {
         return;
     }
     $(image_obj).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    let img_css_property_ds = {
+        "max-width": '',
+        "max-height": '',
+        "width": '',
+        "height": ''
+    }
+    if (image_obj.dataset.book_with_2_col !== undefined) {
+        let col_2_img_dimensions = JSON.parse(image_obj.dataset.book_with_2_col);
+        img_css_property_ds = {
+            "max-width": col_2_img_dimensions[0],
+            "max-height": col_2_img_dimensions[1],
+            "width": col_2_img_dimensions[0],
+            "height": col_2_img_dimensions[1]
+        };
+    }
+    $(image_obj).removeAttr('width').removeAttr('height');
+    $(image_obj).css(img_css_property_ds);
     $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
     $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
