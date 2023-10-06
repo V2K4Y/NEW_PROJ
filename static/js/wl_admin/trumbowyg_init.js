@@ -25,13 +25,18 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
-        $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .book_type, .improve_image_quality, .crop_image_quality').parent().show();
+        $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .improve_image_quality, .crop_image_quality').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
         IMG_WIDTH = $(this).width() - 10;
         IMG_HEIGHT = $(this).height() - 10;
+        $($('.set_book_type_image_dimension')[0]).trigger('mousedown');
         hideFeatures();
+    });
+
+    $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
+        updateImageTagAttribute(IMG_OBJ);
     });
 }
 
@@ -83,6 +88,12 @@ function updateSizeTag(type, image_obj = null) {
         return;
     }
     $(image_obj).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
+    updateImageTagAttribute(image_obj);
+    $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
+    $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension').parent().hide();
+}
+
+function updateImageTagAttribute(image_obj) {
     let img_css_property_ds = {
         "max-width": '',
         "max-height": '',
@@ -100,8 +111,6 @@ function updateSizeTag(type, image_obj = null) {
     }
     $(image_obj).removeAttr('width').removeAttr('height');
     $(image_obj).css(img_css_property_ds);
-    $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
-    $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension, .book_type').parent().hide();
 }
 
 function createOption(id, custom_option) {
@@ -147,13 +156,6 @@ function createOption(id, custom_option) {
                 title: 'Input LaTeX',
                 text: '<span>T<sub>E</sub>X</span>',
                 class: 'latex_button',
-                hasIcon: false
-            },
-            image_size: {
-                dropdown : ['book_with_2_col', 'book_with_3_col'],
-                title: 'Book Type',
-                text: 'Book Type',
-                class: 'book_type',
                 hasIcon: false
             },
             sum: getBtn(id, '&Sum;'),
@@ -322,7 +324,7 @@ function createOption(id, custom_option) {
 }
 
 function hideFeatures() {
-    $('.set_book_type_image_dimension, .book_type, .improve_image_quality, .crop_image_quality').parent().hide();
+    $('.set_book_type_image_dimension, .improve_image_quality, .crop_image_quality').parent().hide();
 }
 
 function saveFilesInAttachments(base64_data, container_name) {
