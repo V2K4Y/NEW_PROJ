@@ -312,7 +312,8 @@ function createOption(id, custom_option) {
         $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
             $(this).find('select').prop("selectedIndex", -1);
             $(this).find("input").val('');
-            $(this).find('.set_dimension_checkbox').remove();
+            $(this).find('.set_dimension_checkbox, .set_2_col_dimension_checkbox').remove();
+            $('#dimension_width, #dimension_height').parent().show();
         });
         hideFeatures();
         $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1);
@@ -461,35 +462,62 @@ function submitLatexInput() {
 }
 
 function setBookTypeImageDimension() {
-    IMG_HEIGHT = parseInt($('#dimension_height').val());
-    IMG_WIDTH = parseInt($('#dimension_width').val());
+    if ($('#set_2_col_dimension_checkbox').prop('checked')) {
+        $(IMG_OBJ).removeData($('#book_type').val());
+    }
+    let validation_check = false;
     if ((IMG_HEIGHT && IMG_WIDTH && $('#book_type').val()) && (IMG_HEIGHT > 0 && IMG_WIDTH > 0)){
-        if ($('.set_dimension_checkbox input').prop('checked')) {
+        if (!$('#set_2_col_dimension_checkbox').prop('checked')) {
+            IMG_HEIGHT = parseInt($('#dimension_height').val());
+            IMG_WIDTH = parseInt($('#dimension_width').val());
+        }
+        if($('.set_dimension_checkbox input').prop('checked') || $('#set_2_col_dimension_checkbox').prop('checked')) {
+            $('.single_option').each((index, single_option_obj) => {
+                if($(single_option_obj).find('img').length <= 0 || $(single_option_obj).find('img').length >= 2) {
+                    alert('All options must contain only one image.')
+                    validation_check = true;
+                    return false;
+                }
+                if ($(single_option_obj).find('p').text().trim().length > 0) {
+                    alert('All options must contains only images text is not allowed.')
+                    validation_check = true;
+                    return false;
+                }
+            });
+            if (validation_check) {
+                $('#set_dimension_modal_container').modal('toggle');
+                return;
+            }
             $('.single_option img').each((index, image_obj) => {
                 updateSizeTag($('#book_type').val(), image_obj);
-            })
+            });
         } else {
             updateSizeTag($('#book_type').val(), IMG_OBJ);
         }
-        $('#set_dimension_modal_container').modal('toggle');
     } else {
         alert("Please fill all values and it should be greater than 0.");
         $('#dimension_height').val('');
         $('#dimension_width').val('');
     }
+    $('#set_dimension_modal_container').modal('toggle');
 }
 
 function fillBookTypeImageDimension(type) {
     let image_height_width = IMG_OBJ.dataset[type];
     if (image_height_width === undefined) {
-        $('#dimension_height').val('');
-        $('#dimension_width').val('');
+        $('#dimension_width').val($(IMG_OBJ).width());
+        $('#dimension_height').val($(IMG_OBJ).height());
         return;
     }
     image_height_width = JSON.parse(image_height_width);
     if (image_height_width) {
-        $('#dimension_height').val(image_height_width[1]);
-        $('#dimension_width').val(image_height_width[0]);
+        let dimension_height = image_height_width[1];
+        let dimension_width = image_height_width[0];
+        $('#dimension_height').val(dimension_height);
+        $('#dimension_width').val(dimension_width);
+        if (dimension_width/dimension_height !== $(IMG_OBJ).width()/$(IMG_OBJ).height()) {
+            $('#maintain_aspect_ratio_checkbox').prop('checked', false);
+        }
     }
 }
 
@@ -526,6 +554,16 @@ function submitCustomizedItemInput(){
     $('#customItem_modal_container').modal('hide');
 }
 
+function maintainTrumbowygAspectRatioWidth(target_width) {
+    let aspect_ratio = $(IMG_OBJ).width() / $(IMG_OBJ).height();
+    return parseInt(target_width / aspect_ratio);
+}
+
+function maintainTrumbowygAspectRatioHeight(target_height) {
+    let aspect_ratio = $(IMG_OBJ).width() / $(IMG_OBJ).height();
+    return parseInt(target_height * aspect_ratio);
+}
+
 $('#latex_modal_container').on('shown.bs.modal', function () {
     // Event listener to automatically highlight the cursor in the text-area
     $('#latex_modal_container textarea').focus();
@@ -534,17 +572,27 @@ $('#latex_modal_container').on('shown.bs.modal', function () {
 $('#set_dimension_modal_container').on('shown.bs.modal', function () {
     if ($(IMG_OBJ).closest('.single_option').length) {
         let checkbox_html = `
-            <div class="form-group row set_dimension_checkbox mt-2" style="margin-bottom: 0px;">
-                <label class="col-form-label col-sm-4">For All Options:</label>
-                <div class="col-md-8 pl-0">
-                    <input id="set_dimension_checkbox" class="mt-2" name="set_dimension_checkbox" type="checkbox">
-                    <div class="small text-muted"> Set dimensions for all images present in all options.</div>
-                </div>
-               
+        <div class="form-group row set_dimension_checkbox mt-2" style="margin-bottom: 0px;">
+            <label class="col-form-label col-sm-5">For All Options:</label>
+            <div class="col-md-7 pl-0">
+                <input id="set_dimension_checkbox" class="mt-2" name="set_dimension_checkbox" type="checkbox">
+                <div class="small text-muted"> Set dimensions for all images present in all options.</div>
             </div>
+        </div>
+        <div class="form-group row set_2_col_dimension_checkbox mt-2" style="margin-bottom: 0px;">
+            <label class="col-form-label col-sm-5">Autoset For 2 Col Options:</label>
+            <div class="col-md-7 pl-0">
+                <input id="set_2_col_dimension_checkbox" class="mt-2" name="set_2_col_dimension_checkbox" onchange="setDimensionsFor2colOption(this)" type="checkbox">
+                <div class="small text-muted">Auto set dimensions for 2 coloum options. For this please insert a single image into each of the options, without including any accompanying text.</div>
+            </div>
+        </div>
         `;
-        $('#set_dimension_modal_container .modal-body').append(checkbox_html);
+        $('#set_dimension_modal_container .modal-body .container').append(checkbox_html);
     }
+    $('#dimension_width').val($(IMG_OBJ).width());
+    $('#dimension_height').val($(IMG_OBJ).height());
+    $('#aspect_ratio_checkbox_div').show();
+    $('#maintain_aspect_ratio_checkbox').prop('checked', true);
 });
 
 $('#image_improvement_modal_container').on('shown.bs.modal', function () {
@@ -632,6 +680,60 @@ $('#image_improvement_modal_container').on('hidden.bs.modal', function () {
     $('#improved_image').html('');
 });
 
+function setDimensionsFor2colOption(obj) {
+    let dimension_for_2_col_options = {
+        'book_with_2_col': {
+            'max_width': 119.718,
+        },
+        'book_with_3_col': {
+            'max_width': 63.7,
+        }
+    }
+    if($(obj).prop('checked')) {
+        if ($('#book_type').val()) {
+            $('#dimension_width, #dimension_height').parent().hide();
+            $('.set_dimension_checkbox').hide();
+            $('#aspect_ratio_checkbox_div').hide();
+            $('#set_dimension_checkbox').prop('checked', false);
+            $('#maintain_aspect_ratio_checkbox').prop('checked', false);
+            $('#dimension_width, #dimension_height').val('');
+            let aspect_ratio = $(IMG_OBJ).height() / $(IMG_OBJ).width();
+            IMG_WIDTH = dimension_for_2_col_options[$('#book_type').val()].max_width;
+            IMG_HEIGHT = aspect_ratio * IMG_WIDTH;
+        } else {
+            $(obj).prop('checked', false);
+            alert("Please select book type.");
+        }
+    } else {
+        $('#dimension_width, #dimension_height').parent().show();
+        $('.set_dimension_checkbox').show();
+        $('#aspect_ratio_checkbox_div').show();
+        $('#maintain_aspect_ratio_checkbox').prop('checked', true);
+        fillBookTypeImageDimension($('#book_type').val());
+    }
+}
+
+function maintainTrumbowygImageRatioHeight() {
+    if ($('#maintain_aspect_ratio_checkbox').is(':checked')) {
+        let target_width = maintainTrumbowygAspectRatioHeight($('#dimension_height').val());
+        $('#dimension_width').val(target_width);
+    }
+}
+
+function maintainTrumbowygImageRatioWidth() {
+    if ($('#maintain_aspect_ratio_checkbox').is(':checked')) {
+        let target_height = maintainTrumbowygAspectRatioWidth($('#dimension_width').val());
+        $('#dimension_height').val(target_height);
+    }
+}
+
+function maintainTrumbowygImageAspectRatioCheckbox() {
+    if ($('#maintain_aspect_ratio_checkbox').is(':checked')) {
+        $('#dimension_width').val($(IMG_OBJ).width());
+        $('#dimension_height').val($(IMG_OBJ).height());
+    }
+}
+
 function renderMathEditorModalAndLatexModalAndCustomItems(){
     // This function is used to add the "Math Editor Modal" and "Latex Modal" html in body.
     let html = `
@@ -686,20 +788,27 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                         </button>
                     </div>
                     <div class="modal-body p-4">
-                        <div class="form-group row">
-                            <label class="col-form-label col-sm-4"> Book Type: </label>
-                            <select id="book_type" class="form-control col-md-8" onchange="fillBookTypeImageDimension(this.value)">
-                                <option value='book_with_2_col'> Web/Mweb/Book with 2 column </option>
-                                <option value='book_with_3_col'> Book with 3 column</option>
-                            </select>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-form-label col-sm-4"> Width: </label>
-                            <input type="number" id="dimension_width" class="form-control col-md-8" name="width" min='1' class="form-control">
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-form-label col-sm-4"> Height: </label>
-                            <input type="number" id="dimension_height" class="form-control col-md-8" name="height" min='1' class="form-control">
+                        <div class="container">
+                            <div class="form-group row">
+                                <label class="col-form-label col-sm-5"> Book Type: </label>
+                                <select id="book_type" class="form-control col-md-7" onchange="fillBookTypeImageDimension(this.value)">
+                                    <option value='book_with_2_col'> Web/Mweb/Book with 2 column </option>
+                                    <option value='book_with_3_col'> Book with 3 column</option>
+                                </select>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-form-label col-sm-5"> Width: </label>
+                                <input type="number" id="dimension_width" oninput="maintainTrumbowygImageRatioWidth()" class="form-control col-md-7" name="width" min='1' class="form-control">
+                            </div>
+                            <div class="form-group row mb-1">
+                                <label class="col-form-label col-sm-5"> Height: </label>
+                                <input type="number" id="dimension_height" oninput="maintainTrumbowygImageRatioHeight()" class="form-control col-md-7" name="height" min='1' class="form-control">
+                            </div>
+                            <div class="form-group row" id="aspect_ratio_checkbox_div" style="margin-bottom: 0px;">
+                                <div class="col-sm-5"></div>
+                                <input id="maintain_aspect_ratio_checkbox" onchange="maintainTrumbowygImageAspectRatioCheckbox()" type="checkbox" name="maintain_aspect_ratio_checkbox" checked>
+                                <label for="maintain_aspect_ratio_checkbox" class="col-form-label col-sm-6 py-0" style="padding-left: 3px;">Maintain Aspect Ratio</label>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
