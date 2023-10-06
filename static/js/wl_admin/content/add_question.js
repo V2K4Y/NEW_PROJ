@@ -221,14 +221,14 @@ function addImageHighlightingInEditor() {
                 display: inline-block;
                 font-size: 18px;
                 color: #333;
-                border: 2px dashed transparent;
-                transition: border 1s ease;
-                animation: border-pulse 1s ease-in-out infinite;
+                outline: 2px dashed transparent;
+                transition: outline 1s ease;
+                animation: outline-pulse 1s ease-in-out infinite;
             }
             /* Define the pulsing animation */
-            @keyframes border-pulse {
+            @keyframes outline-pulse {
                 0% {
-                    border-color: #f00;
+                    outline-color: #f00;
                 }
             }
         </style>`;
