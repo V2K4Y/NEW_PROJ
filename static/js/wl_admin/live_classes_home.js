@@ -1199,8 +1199,10 @@ function resetExistingCoursesFilters() {
     }
     updateNextTaxonomyDropdownLevels("existing_courses", -1, null);
     $("#card_existing_courses input[name='course_name'], input[name=course_image_mobile]").val("");
+    $("#card_existing_courses input[name='course_name'], input[name=course_image_desktop]").val("");
     $('#form_create_live_class_course').trigger("reset");
     $('input[name=course_image_mobile]').parent().show();
+    $('input[name=course_image_desktop]').parent().show();
     $('.preview_image_container').hide();
     $('#total_duration').html('0 days');
     $("#subjects_table").parent().hide();
