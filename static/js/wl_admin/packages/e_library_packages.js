@@ -1405,6 +1405,7 @@ function showEbooksInFolder(folder_id) {
     $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
         if (folder_details['folder_id'] === folder_id) {
             $("#modal_existing_ebook_in_selected_course .modal-body").html(getEbooksListHTML(folder_details['ebook_details'], FOLDERS['course_id'], FOLDERS['encoded_course_name'], folder_details['ebook_details'].length, folder_details['folder_id']));
+            $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
             $(".go_back_button_in_folder").show();
             return;
         }
