@@ -1362,6 +1362,7 @@ function showVideosInFolder(folder_id) {
     $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
         if (folder_details['folder_id'] === folder_id) {
             $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(folder_details['video_details']));
+            $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
             initializeTopicTagSelect2('.tags_input');
             return;
         }
