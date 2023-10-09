@@ -19,8 +19,24 @@ function init_trumbowyg(t_elements, custom_option={}) {
     */
     initializeTrumbowygCleanPastePlugin();
     // initialize trumbowyg elements
-    $.each(t_elements, function(_, elem_id) {
-        $(elem_id).trumbowyg(createOption(elem_id, custom_option));
+    $.each(t_elements, function (_, elem_id) {
+        $(elem_id).trumbowyg(createOption(elem_id, custom_option)).on('tbwchange ', function () {
+            addUpdateTooltipOnTrumbowygEditorContentImages();
+        }).on('tbwopenfullscreen', function () {
+            $('.trumbowyg-fullscreen img').each((_, img_node) => {
+                $(`#${$(img_node).attr('aria-describedby')}`).addClass('fullscreen_tooltip');
+            });
+        }).on('tbwclosefullscreen', function () {
+            $('.tooltip').removeClass('fullscreen_tooltip');
+        }).on('tbwinit', function() {
+            let target_node = $(elem_id).parent().parent()[0];
+            (new MutationObserver((mutations ) => mutations.forEach((mutation) => {
+                addUpdateTooltipOnTrumbowygEditorContentImages();
+            }))).observe(target_node, {
+                attributesList: ["style"], // Only the "style" attribute
+                attributeOldValue: true,   // Report also the oldValue
+            });
+        });
         $(elem_id).parent().parent().parent().fadeIn(1000);
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
@@ -39,6 +55,156 @@ function init_trumbowyg(t_elements, custom_option={}) {
         updateImageTagAttribute(IMG_OBJ);
     });
 }
+
+function addUpdateTooltipOnTrumbowygEditorContentImages() {
+    // Handler for adding tooltip on image.
+    function isInViewport(el) {
+        if ($(el).parents(".trumbowyg-fullscreen").length === 1) {
+            return true;
+        }
+        // Checking if particular element is in viewport or not.
+        let top = el.offsetTop;
+        let left = el.offsetLeft;
+        let width = el.offsetWidth;
+        let height = el.offsetHeight;
+
+        while(el.offsetParent) {
+            el = el.offsetParent;
+            top += el.offsetTop;
+            left += el.offsetLeft;
+        }
+        return (top < (window.pageYOffset + window.innerHeight) && left < (window.pageXOffset + window.innerWidth) && (top + height) > window.pageYOffset && (left + width) > window.pageXOffset);
+    }
+
+    function isToolTipInitialized(element_node) {
+        // Checking if tooltip initialized.
+        if ($(element_node).attr('aria-describedby') && document.getElementById($(element_node).attr('aria-describedby'))) {
+            return true;
+        }
+        return false;
+    }
+
+    function addImageDimensionTooltip(img_node) {
+        function initializeTooltip(element_node, text, remove_callback=null) {
+            function onRemove(element, callback) {
+                let parent = element.parentNode;
+                const option_parent_node = $(element).parents('.single_option')[0];
+
+                if (!parent) throw new Error("The node must already be attached");
+
+                let obs = new MutationObserver(mutations => {
+                    for (let mutation of mutations) {
+                        for (let el of mutation.removedNodes) {
+                            if ((el === element) || (option_parent_node && el === option_parent_node)) {
+                                obs.disconnect();
+                                callback();
+                            }
+                        }
+                    }
+                });
+                obs.observe(parent, {
+                    childList: true
+                });
+                if (option_parent_node) {
+                    obs.observe(option_parent_node.parentNode, {
+                        childList: true
+                    });
+                }
+            }
+            $(element_node).attr('data-toggle', 'tooltip').attr('title', text).attr('data-trigger', 'manual').attr('data-placement', 'right');
+            $(element_node).on('shown.bs.tooltip', function () {
+                let element_tooltip_id_selector = `#${$(element_node).attr('aria-describedby')}`;
+                console.log(`Added tooltip ${element_node.tagName}: ${element_tooltip_id_selector}`);
+                onRemove(element_node, () => {
+                    console.log(`Remove tooltip ${element_node.tagName}: ${element_tooltip_id_selector}`);
+                    $(element_tooltip_id_selector).remove();
+                    if (remove_callback) {
+                        remove_callback();
+                    }
+                });
+                if ($(element_node).parents(".trumbowyg-fullscreen").length === 1) {
+                    $(element_tooltip_id_selector).addClass('fullscreen_tooltip');
+                }
+            }).tooltip("show"); 
+        }
+    
+        function getTooltipData(element_node) {
+            let tooltip_data_items = [`Current dimension: ${element_node.width} X ${element_node.height}`];
+            if (element_node.tagName === 'CANVAS') {
+                let height = element_node.height;
+                let width = element_node.width;
+                if (element_node.style.height) {
+                    height = parseInt(element_node.style.height.split("px")[0]);
+                    width = parseInt((height / element_node.height) * element_node.width);
+                }
+                tooltip_data_items = [`Current dimension: ${width - 10} X ${height - 10}`];
+                for (let data_tag of ['book_with_2_col', 'book_with_3_col']) {
+                    if (IMG_OBJ.dataset[data_tag]) {
+                        if (element_node.dataset[data_tag] !== IMG_OBJ.dataset[data_tag]) {
+                            element_node.dataset[data_tag] = IMG_OBJ.dataset[data_tag];
+                        }
+                    }
+                }
+            }
+            if (element_node.dataset.book_with_3_col) {
+                let data = JSON.parse(element_node.dataset.book_with_3_col);
+                tooltip_data_items.push(`Book with 3 column: ${data[0]} X ${data[1]}`);
+            }
+            if (element_node.dataset.book_with_2_col) {
+                let data = JSON.parse(element_node.dataset.book_with_2_col);
+                tooltip_data_items.push(`Web/Mweb/Book with 2 column: ${data[0]} X ${data[1]}`);
+            }
+            return tooltip_data_items.join('\n');
+        }
+    
+        function updateTooltipData(element_node) {
+            // Updating tooltip data.
+            $(`#${$(element_node).attr('aria-describedby')} .tooltip-inner`).text(getTooltipData(element_node));
+        }
+    
+        function main(element_node) {
+            initializeTooltip(element_node, getTooltipData(element_node), () => {
+                $('canvas').each((_, canvas_node) => {
+                    if(canvas_node.id && canvas_node.id.includes("trumbowyg-resizimg")) {
+                        initializeTooltip(canvas_node, getTooltipData(canvas_node), addUpdateTooltipOnTrumbowygEditorContentImages);
+                        (new MutationObserver((m) => [...m].forEach(() => {
+                            console.log("Canvas resized");
+                            updateTooltipData(canvas_node);
+                        }))).observe(canvas_node, {
+                            attributesList: ["style"], // Only the "style" attribute
+                            attributeOldValue: true,   // Report also the oldValue
+                        });
+                    }
+                });
+            });
+        }
+    
+        if (img_node.height === 0) {
+            img_node.onload = () => { main(img_node) }
+        } else {
+            main(img_node);
+        }
+    }
+
+    if (!WHITELABEL_PRIVILEDGE_CLIENT) return;
+
+    $('.trumbowyg-editor img').each((_, img_node) => {
+        if (isInViewport(img_node)) {
+            if (!isToolTipInitialized(img_node)) {
+                addImageDimensionTooltip(img_node);
+            } else {
+                $(img_node).tooltip("update");
+            }
+        } else {
+            if (isToolTipInitialized(img_node)) {
+                console.log("tooltip removed for image:", img_node);
+                $(img_node).tooltip('dispose').removeAttr('data-toggle');
+            }
+        }
+    });
+}
+
+$(window).on('scroll', addUpdateTooltipOnTrumbowygEditorContentImages);
 
 function btnFunc(x) {
     x = x.split('*');
@@ -196,7 +362,7 @@ function createOption(id, custom_option) {
             book_with_2_col: getBookTypeButton(id,'book_with_2_col'),
             book_with_3_col: getBookTypeButton(id, 'book_with_3_col')
         },
-        autogrow: false,
+        autogrow: true,
         semantic: {
             // trumbowyg replaces <div> tag by <p> tag for semantic purpose but sometimes it is important to use div as a block level element
             // because <p> tag cannot include anyother block level element. For e.g. <table> cannot be nested inside a <p> tag as both are block level element
@@ -290,27 +456,6 @@ function createOption(id, custom_option) {
             minSize: 30,
             step: 2,
         };
-
-        $('.trumbowyg-editor').on('mouseover', 'img', function() {
-            let data = this.dataset;
-            if (data !== undefined) {
-                let img_size_text_mapping = {
-                    "book_with_2_col": "Web/Mweb/Book with 2 column",
-                    "book_with_3_col": "Book with 3 column"
-                };
-                let dimension_hint_list = [];
-                for(key in img_size_text_mapping) {
-                    if (key in data) {
-                        let dimensions = JSON.parse(data[key]);
-                        dimension_hint_list.push(`${img_size_text_mapping[key]}: ${dimensions[0]} X ${dimensions[1]}`);
-                    }
-                }
-                $(this).attr('title', dimension_hint_list.join('\n'));
-            }
-        });
-        $('.trumbowyg-editor').on('mouseout', 'img', function() {
-            $(this).removeAttr('title');
-        });
         $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
             $(this).find('select').prop("selectedIndex", -1);
             $(this).find("input").val('');
