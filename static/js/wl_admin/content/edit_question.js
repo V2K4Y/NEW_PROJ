@@ -268,6 +268,10 @@ function toggleQuestionSelectionAtDuplicateQuestionsList(){
 }
 
 function showDuplicateQuestionsListModal(submit_type) {
+    $('.trumbowyg-editor img').each((_, img_node) => {
+        $(img_node).removeAttr('data-trigger').removeAttr('aria-describedby').removeAttr('data-original-title').removeAttr('title').removeAttr('data-toggle').removeAttr('data-placement');
+    });
+    $('.tooltip').remove();
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         if (DUPLICATE_QUE_DATA_LIST.length > 1) {
             $("#duplicate_question_list button").attr("onclick", `modalQuestionsAction('${submit_type}');`);

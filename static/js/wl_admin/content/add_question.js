@@ -630,6 +630,7 @@ function deleteOption(e) {
         // Remove current option
         $(e).parent().parent().parent().fadeOut('slow', function() {
             $(this).remove();
+            addUpdateTooltipOnTrumbowygEditorContentImages();
             // $(e).parent().parent().parent().remove('slow');
             let allOptions = $("#add_options .single_option");
             // Update option number for remaining
