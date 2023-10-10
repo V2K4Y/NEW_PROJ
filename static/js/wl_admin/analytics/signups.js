@@ -103,7 +103,7 @@ function loadGraphData() {
 
 //################################ USER SIGNUP TABLE ########################################
 
-function loadTableData(page_id = 1, delete_event = false) {
+function loadTableData(page_id = 1, delete_event = false, is_pagination = false) {
     /*
     Loads data for student detail table
         STEP 1: Generate request DS based on values from current filter
@@ -142,7 +142,7 @@ function loadTableData(page_id = 1, delete_event = false) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="loadTableData(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="loadTableData(${data}, false, false);" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -169,7 +169,9 @@ function loadTableData(page_id = 1, delete_event = false) {
         }
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeTo(500, 1);                                            // Fade-in card
-        window.scrollTo(0, 500);
+        if (is_pagination) {
+            window.scrollTo(0, 500);
+        }
     });
 }
 
