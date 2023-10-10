@@ -2492,13 +2492,14 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
                         if feature_name in  ['pg_no_paytm', 'pg_no_razorpay']:
-                            q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
-                            for row in db_result_client_feature:
-                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing' and feature_name == 'pg_no_paytm':
-                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
-                                if row['meta_key'] == 'ft_allow_international_currency':
-                                    return self.write_api_response("", False, "%s payment gateway can't be enabled.\nInternational currency is enabled for the client" % feature_name.replace('pg_no_', '').capitalize())
+                            if feature_name == 'pg_no_paytm':
+                                q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                                db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
+                                for row in db_result_client_feature:
+                                    if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                        return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                                    if row['meta_key'] == 'ft_allow_international_currency':
+                                        return self.write_api_response("", False, "Paytm payment gateway can't be enabled.\nInternational currency is enabled for the client")
                             payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         
