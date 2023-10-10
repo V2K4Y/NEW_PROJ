@@ -554,8 +554,8 @@ class ClassroomAssistEditUser(BaseHandler):
 
         if action == "student_ajax_search":
             keyword = self.get_argument('search_text')
-            currency_symbol = self.get_argument('currency_symbol', None)
             additional_users = await getDefaultUsers(self)
+            response_ds = dict()
             async with self.settings['pool'].acquire() as connection:
                 if keyword == 'admin':
                     where_condition = 'access_level != $1'
@@ -564,8 +564,18 @@ class ClassroomAssistEditUser(BaseHandler):
                     where_condition = "(user_email = $1 OR user_phone = $1) "
                     query_param = keyword
 
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_client_features = await connection.fetch(q, ['ft_allow_sub_admin_access', 'signup_form_fields', 'ft_allow_international_currency'], self.eg_hosttable_prefix)
+                client_features = dict()
+                if db_result_client_features:
+                    client_features = {row['meta_key'] : row['meta_value'] for row in db_result_client_features}
+
                 country_code_field = ''
-                if currency_symbol:
+                if 'ft_allow_international_currency' in client_features:
                     country_code_field = ', phone_country_code'
                 q = '''
                     SELECT ID, user_name, user_email, user_phone, access_level::INT %s
@@ -574,25 +584,46 @@ class ClassroomAssistEditUser(BaseHandler):
                     ORDER BY ID;
                     ''' % (country_code_field, self.eg_hosttable_prefix, where_condition)
                 db_result_user_list = await connection.fetch(q, query_param, additional_users)
+                if not db_result_user_list:
+                    response_ds['user_details'] = []
+                    return self.write_api_response(response_ds)
+
+                if client_features.get('ft_allow_sub_admin_access'):
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_users
+                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        ''' % self.eg_hosttable_prefix
+                    sub_admin_count = await connection.fetchval(q, additional_users)
+                    # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                    response_ds['sub_admin_access_role_remaining_count'] = int(client_features['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+
+                if client_features.get('signup_form_fields'):
+                    response_ds['signup_form_fields'] = client_features['signup_form_fields']
+                else:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                    signup_fields_keys_data = await connection.fetchval(q,'default_signup_form_fields')
+                    response_ds['signup_form_fields'] = signup_fields_keys_data
+                
+                user_details, user_ids, user_meta = [], [], dict()
+                for row in db_result_user_list:
+                    user_details.append([row['id'], row['user_name'], row['user_email'], row['user_phone'], row['access_level'], row['phone_country_code'] if 'ft_allow_international_currency' in client_features else None])
+                    user_ids.append(row['id'])
+
                 q = '''
-                    SELECT meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 AND client_id = $2;
-                    '''
-                sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
-                q = '''
-                    SELECT COUNT(1)
-                    FROM eg_%s_users
-                    WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                    SELECT meta_key, meta_value, user_id
+                    FROM eg_%s_usermeta
+                    WHERE user_id =  ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]);
                     ''' % self.eg_hosttable_prefix
-                sub_admin_count = await connection.fetchval(q, additional_users)
-            user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level'], _['phone_country_code'] if currency_symbol else None] for _ in db_result_user_list ]
-            response_ds = {
-                'user_details' : user_details
-            }
-            if sub_admin_access_role_count:
-                # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
-                response_ds['sub_admin_access_role_remaining_count'] = int(sub_admin_access_role_count) + 1 - sub_admin_count
+                db_result_user_meta = await connection.fetch(q, user_ids, [_[0] for _ in escape.json_decode(response_ds['signup_form_fields'])])
+
+                for row in db_result_user_meta:
+                    if row['user_id'] not in user_meta:
+                        user_meta[row['user_id']] = dict()
+                    user_meta[row['user_id']][row['meta_key']] = row['meta_value']
+
+            response_ds['user_details'] = user_details
+            response_ds['user_meta'] = user_meta
             return self.write_api_response(response_ds)
 
     @userAccessByRole
@@ -602,9 +633,11 @@ class ClassroomAssistEditUser(BaseHandler):
         if action == 'update_email_phone':
             user_id = int(self.get_body_argument('user_id'))
             user_email = self.get_body_argument('user_email')
+            user_name = self.get_body_argument('user_name')
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
             country_code = self.get_body_argument('country_code', None)
+            custom_fields = self.get_body_argument('custom_fields', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
             events_dict = {
                 1 : "Updated Email",
@@ -651,13 +684,7 @@ class ClassroomAssistEditUser(BaseHandler):
                             WHERE meta_key = $1 AND client_id = $2;
                             '''
                         sub_admin_access_role_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
-                        q = '''
-                            SELECT meta_value
-                            FROM eg_general_configurations_data
-                            WHERE meta_key = $1;
-                            '''
-                        additional_users_data = await connection.fetchval(q, 'additional_users')
-                        additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
+                        additional_users = await getDefaultUsers(self)
                         q = '''
                             SELECT COUNT(1)
                             FROM eg_%s_users
@@ -668,18 +695,27 @@ class ClassroomAssistEditUser(BaseHandler):
                         if sub_admin_access_role_count and int(sub_admin_access_role_count) - sub_admin_count + 1 <= 0:
                             access_level = details['access_level']
 
-                query_ars = [user_email, user_phone, access_level, user_id]
+                query_ars = [user_email, user_phone, access_level, user_id, user_name]
                 country_code_query = ''
                 if country_code:
-                    country_code_query = ', phone_country_code = $5'
-                    query_ars.append(country_code)
+                    country_code_query = ', phone_country_code = $6'
+                    query_ars.append(country_code if country_code != '91' else None)
 
                 async with connection.transaction():
-                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 %s WHERE ID = $4;' % (self.eg_hosttable_prefix, country_code_query)
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3, user_name = $5 %s WHERE ID = $4;' % (self.eg_hosttable_prefix, country_code_query)
                     await connection.execute(q, *query_ars)
                     
                     q = 'DELETE FROM eg_%s_login_session WHERE user_id = $1;' % self.eg_hosttable_prefix
                     await connection.execute(q, user_id)
+
+                    if custom_fields:
+                        custom_fields = escape.json_decode(custom_fields)
+                        user_meta_data = [[user_id, key, custom_fields[key]] for key in custom_fields]
+                        # Delete operation is performed as a unique constraint is not present in the table due to the fact that it is not possible to update the existing meta key for the user. So by deleting and inserting again, we are maintaining the uniqueness of the meta_key.
+                        q = "DELETE FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = ANY($2::TEXT[]);" % self.eg_hosttable_prefix
+                        await connection.execute(q, user_id, [meta[1] for meta in user_meta_data])
+                        q = "INSERT INTO eg_%s_usermeta(user_id, meta_key, meta_value) VALUES ($1, $2, $3)" % self.eg_hosttable_prefix
+                        await connection.executemany(q, user_meta_data)
 
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                         q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
