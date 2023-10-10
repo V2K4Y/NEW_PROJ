@@ -32,7 +32,6 @@ function zoomJoinMeet() {
         meetingNumber: ZOOM_URL_DS.zoom_meeting_id,
         userName: ZOOM_URL_DS.user_name,
         sdkKey: ZOOM_URL_DS.zoom_sdk_client_id,
-        userEmail: "",
         passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
             // Start service that enables auto-joining host's audio.
