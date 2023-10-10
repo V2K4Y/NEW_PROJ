@@ -5,6 +5,7 @@ let editor;
 let img_container_for_data_transfer = undefined;
 let trumbowyg_image_cropper = undefined;
 let IMG_OBJ, IMG_HEIGHT, IMG_WIDTH;
+let INIT_IMG_HEIGHT, INIT_IMG_WIDTH;
 window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
 function init_trumbowyg(t_elements, custom_option={}) {
@@ -41,13 +42,18 @@ function init_trumbowyg(t_elements, custom_option={}) {
     });
     $('.trumbowyg-editor').on('mousedown', 'img', function() {
         IMG_OBJ = this;
+        INIT_IMG_WIDTH = $(this).width();
+        INIT_IMG_HEIGHT = $(this).height();
         $(IMG_OBJ).closest('.trumbowyg-box').parent().find('.set_book_type_image_dimension, .improve_image_quality, .crop_image_quality').parent().show();
     });
     
     $('.trumbowyg-editor').on('focusout', 'canvas', function() {
         IMG_WIDTH = $(this).width() - 10;
         IMG_HEIGHT = $(this).height() - 10;
-        $($('.set_book_type_image_dimension')[0]).trigger('mousedown');
+
+        if (IMG_HEIGHT !== INIT_IMG_HEIGHT || IMG_WIDTH !== INIT_IMG_WIDTH)  {
+            $($('.set_book_type_image_dimension')[0]).trigger('mousedown');
+        }
         hideFeatures();
     });
 
