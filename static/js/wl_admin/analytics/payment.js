@@ -47,7 +47,7 @@ function showProductFilter() {
     $("select[name=purchased_product]").parent().show();
 }
 
-function updatePaymentTable(page_id=1) {
+function updatePaymentTable(page_id=1, is_pagination = false) {
     var url = "/wl_admin/analytics/payment?action=get_table_data";
     // Aggregate DS
     var request_ds = generateRequestDS();
@@ -70,7 +70,7 @@ function updatePaymentTable(page_id=1) {
                         html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                     } else {
                         html_footer += `
-                            <li onclick="updatePaymentTable(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <li onclick="updatePaymentTable(${data}, false);" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                                 <a class="page-link">${data}</a>
                             </li>`;
                     }
@@ -93,7 +93,9 @@ function updatePaymentTable(page_id=1) {
         $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         $('#card_transactions_table').fadeTo(400, 1);                                   // Fade-in card
         $('[data-toggle="tooltip"]').tooltip();                                         // Enable toggle tips for coupon code display
-        window.scrollTo(0, 600);
+        if (is_pagination) {
+            window.scrollTo(0, 600);
+        }
     });
 }
 
