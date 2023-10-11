@@ -211,7 +211,7 @@
 
             let checkRightButton = function () {
                 $timeout(function(){
-                    let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+                    let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].offsetWidth;
                     if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
                         $(".right-NwQs_paddle").css('display', 'block');
                     }
