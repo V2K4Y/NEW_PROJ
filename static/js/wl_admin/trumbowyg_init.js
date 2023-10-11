@@ -804,11 +804,13 @@ $('#image_crop_modal_container').on('shown.bs.modal', function () {
 });
 
 function saveCropedImage() {
+    showDimensionRemoveAlert();
     let  croppedCanvas = trumbowyg_image_cropper.getCroppedCanvas();
     saveFilesInAttachments(croppedCanvas.toDataURL(), 'image_crop_modal_container');
 }
 
 function saveImprovedImage() {
+    showDimensionRemoveAlert();
     saveFilesInAttachments($('#improved_image img').attr('src'), 'image_improvement_modal_container');
 }
 
@@ -1187,5 +1189,20 @@ function generateTableHtml() {
         $(".article_table").html(table_html);
     } else{
         return;
+    }
+}
+
+function showDimensionRemoveAlert() {
+    if (IMG_OBJ.dataset['book_with_2_col'] || IMG_OBJ.dataset['book_with_3_col']) {
+        let message = "Saved dimensions will be removed after updation in image:";
+        if (IMG_OBJ.dataset['book_with_2_col']) {
+            let dimensions = JSON.parse(IMG_OBJ.dataset['book_with_2_col']);
+            message += `\n● Web/Mweb/Book with 2 column: ${dimensions[0]} X ${dimensions[1]}`;
+        }
+        if (IMG_OBJ.dataset['book_with_3_col']) {
+            let dimensions = JSON.parse(IMG_OBJ.dataset['book_with_3_col']);
+            message += `\n● Book with 3 column: ${dimensions[0]} X ${dimensions[1]}`;
+        }
+        alert(message);
     }
 }
