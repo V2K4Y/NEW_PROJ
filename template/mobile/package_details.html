@@ -152,7 +152,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.vdco_package[1]}}" ng-bind="package.vdco_package[1]"></p>
-									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="'Validity ' + package.vdco_package[8] + ' days'"></p>
+									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="'Validity ' + package.vdco_package[8] + (package.vdco_package[8] === 1 ?' Day' : ' Days')"></p>
 									<p class="TS_pkgDesText">Video Course</p>
 								</span>
 								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.vdco_package[4]"></span></span>
