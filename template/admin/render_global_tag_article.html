@@ -367,7 +367,7 @@
                 if (Object.keys(MathJax).length > 0) {
                     MathJax.typesetPromise();
                 }
-                fixHTMLContentPresentation(column_wise_dimensions.book_font_size, column_wise_dimensions.width, column_wise_dimensions.height, column_count, column_wise_dimensions.img_max_width, parseFloat(column_wise_dimensions.two_table_width), column_wise_dimensions.table_max_width, column_wise_dimensions.column_width);
+                fixHTMLContentPresentation(column_wise_dimensions.book_font_size, column_wise_dimensions.width, column_wise_dimensions.height, column_count, column_wise_dimensions.img_max_width, parseFloat(column_wise_dimensions.two_table_width), column_wise_dimensions.table_max_width, column_wise_dimensions.column_width, column_wise_dimensions.option_table_width);
                 $("header").remove();
                 $("body").css('padding-top', 0)
             }
@@ -385,7 +385,7 @@
                             <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
                             <script>
                                 window.onload = function() {
-                                    fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width});
+                                    fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width}, ${column_wise_dimensions.option_table_width});
                                 };
                             </scr` + `ipt>
                         </body>
