@@ -767,7 +767,8 @@ $('#image_improvement_modal_container').on('shown.bs.modal', function () {
         img.src = $(IMG_OBJ).attr('src');
         img.crossOrigin = "anonymous";
         img.onerror = function() {
-            $('#improved_image').removeClass('img_loading_background');
+            $('#improved_image1').removeClass('img_loading_background');
+            $('#improved_image2').removeClass('img_loading_background');
             $('#image_improvement_modal_container').modal('toggle');
             alert("External image issue: Please download and upload the image for improvement");
         };
@@ -810,8 +811,27 @@ function saveCropedImage() {
 }
 
 function saveImprovedImage() {
-    showDimensionRemoveAlert();
-    saveFilesInAttachments($('#improved_image img').attr('src'), 'image_improvement_modal_container');
+    if ($('#improved_image1').hasClass('selected_image') || $('#improved_image2').hasClass('selected_image')) {
+        showDimensionRemoveAlert();
+        saveFilesInAttachments($('.selected_image img').attr('src'), 'image_improvement_modal_container');
+    } else {
+        alert("Please Select a improved image.")
+    }
+}
+
+function selectImprovedImage(image_id) {
+    if (image_id === 'improved_image1') {
+        $('#improved_image1').css('border', '2px solid red');
+        $('#improved_image2').css('border', 'none');
+        $('#improved_image1').addClass('selected_image');
+        $('#improved_image2').removeClass('selected_image');
+    }
+    if (image_id === 'improved_image2') {
+        $('#improved_image2').css('border', '2px solid red');
+        $('#improved_image1').css('border', 'none');
+        $('#improved_image2').addClass('selected_image');
+        $('#improved_image1').removeClass('selected_image');
+    }
 }
 
 function getImprovedImage(base64_image_string) {
@@ -819,20 +839,23 @@ function getImprovedImage(base64_image_string) {
     let data = {'base64_image' : base64_image_string}
     $.post(url, data).done((response) => {
         if (response) {
-            $('#improved_image').html(`<img src='${response}' class='img-fluid'>`);
+            $('#improved_image1').html(`<img src='${response[0]}' class='img-fluid'>`);
+            $('#improved_image2').html(`<img src='${response[1]}' class='img-fluid'>`);
         } else {
             alert('Something went wrong.');
         }
     }).fail(() => {
         alert('Something went wrong.');
     }).always(function () {
-        $('#improved_image').removeClass('img_loading_background');
+        $('#improved_image1').removeClass('img_loading_background');
+        $('#improved_image2').removeClass('img_loading_background');
     });
 }
 
 $('#image_improvement_modal_container').on('hidden.bs.modal', function () {
     $('#current_image').html('');
-    $('#improved_image').html('');
+    $('#improved_image1').html('');
+    $('#improved_image2').html('');
 });
 
 function setDimensionsFor2colOption(obj) {
@@ -999,8 +1022,14 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                                     <div id="current_image" class="text-center mt-1">
                                     </div>
                                 </div>
-                                <div class="col-md-6" style="min-height:350px; display:flex; flex-direction: column; align-items: center; border: 1px solid grey; justify-content: center;">
-                                    <div id="improved_image" class="text-center mt-1 img_loading_background"></div>
+                                <div class="col-md-6" style="min-height:350px; flex-direction: column; align-items: center; border: 1px solid grey; justify-content: center;">
+                                    <div class="row justify-content-center">
+                                        <div id="improved_image1" onclick="selectImprovedImage('improved_image1')" class="text-center mt-1 img_loading_background"></div>
+                                    </div>
+                                    <hr>
+                                    <div class="row justify-content-center">
+                                        <div id="improved_image2" onclick="selectImprovedImage('improved_image2')" class="text-center mt-1 img_loading_background"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
