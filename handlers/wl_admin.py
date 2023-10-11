@@ -14330,8 +14330,8 @@ class VideoCoursePackages(BaseHandler):
                     return self.write_api_response("", False, "Not allowed to reorder as this course is not owned by you.")
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_video_course_and_video_mapping SET popularity = $1 WHERE video_id = $2;
-                        '''
+                        UPDATE eg_video_course_and_video_mapping SET popularity = $1 WHERE video_id = $2 AND course_id = %s;
+                        ''' % course_id
                     await connection.executemany(q, videos_ids_order)
             return self.write_api_response("", True, "Successfully Updated!")
 
@@ -15516,8 +15516,8 @@ class ELibraryPackages(BaseHandler):
                     return self.write_api_response("", False, "Not allowed to reorder as this course is not owned by you.")
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_ebook_course_and_ebook_mapping SET popularity = $1 WHERE ebook_id = $2;
-                        '''
+                        UPDATE eg_ebook_course_and_ebook_mapping SET popularity = $1 WHERE ebook_id = $2 AND course_id = %s;
+                        ''' % course_id
                     await connection.executemany(q, ebooks_ids_order)
             return self.write_api_response("", True, "Successfully Updated!")
 
