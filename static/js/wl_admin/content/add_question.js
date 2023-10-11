@@ -13,8 +13,8 @@ function init_onload() {
                 LANG_MAP[key] = json_data[key]['fullname'];
         });
     }
-
-    updateL0('L5_Section');
+    let no_dropdown_case = true;
+    updateL0('L5_Section', no_dropdown_case);
     $('.card_001').fadeIn(500);
     updateGlobalLangMap();
 

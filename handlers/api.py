@@ -10061,6 +10061,43 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
+        elif action == 'get_taxonomy_data':
+            if self.access_level != 9:
+                L5_id = self.get_argument('L5_id')
+                allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L3.ID AS l3_id, COALESCE(LL3.section_name, L3.section_name) AS l3_name,
+                        L4.ID AS l4_id, COALESCE(LL4.section_name, L4.section_name) AS l4_name, L5.ID AS l5_id, L5.test_name AS l5_name 
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                        INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                        INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.id
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        WHERE L5.ID = $1 AND ETM.origin_wl_id = ANY($2::int[]);
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_taxonomy_data = await connection.fetchrow(q, int(L5_id), allowed_origin_ids)
+                
+                taxonomy_data = dict()
+                if db_result_taxonomy_data:
+                    taxonomy_data = {
+                        '/admin/updateAjaxL0' : [[db_result_taxonomy_data['l0_id'], db_result_taxonomy_data['l0_name']]], 
+                        '/admin/updateAjaxL1?L0_id=%s' % db_result_taxonomy_data['l0_id'] : [[db_result_taxonomy_data['l1_id'], db_result_taxonomy_data['l1_name']]],
+                        '/admin/updateAjaxL2?L1_id=%s' % db_result_taxonomy_data['l1_id'] : [[db_result_taxonomy_data['l2_id'], db_result_taxonomy_data['l2_name']]],
+                        '/admin/updateAjaxL3?L2_id=%s' % db_result_taxonomy_data['l2_id'] : [[db_result_taxonomy_data['l3_id'], db_result_taxonomy_data['l3_name']]],
+                        '/admin/updateAjaxL4?L3_id=%s' % db_result_taxonomy_data['l3_id'] : [[db_result_taxonomy_data['l4_id'], db_result_taxonomy_data['l4_name']]],
+                        '/admin/updateAjaxL5?L4_id=%s' % db_result_taxonomy_data['l4_id'] : [[db_result_taxonomy_data['l5_id'], db_result_taxonomy_data['l5_name']]]
+                        }
+                return self.write_api_response(escape.json_encode(taxonomy_data))
+            else:
+               return self.write_api_response('', False, 'Unauthorised Request')
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

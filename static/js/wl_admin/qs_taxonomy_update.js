@@ -24,6 +24,7 @@ Based on it, 2 behavioural changes happen in the below code:
        to trigger its logic.
 */
 LAST_TAXONOMY_ID = null;
+let LEVEL_DATA_URL_MAPPING = {};
 
 function ajax(url, id, callback) {
     // No need to call if the ID is not present. It can happen when some other JS is trying to use it and not all ids are present.
@@ -33,51 +34,87 @@ function ajax(url, id, callback) {
     var xmlhttp = new XMLHttpRequest();
     xmlhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
-            var myArr = JSON.parse(this.responseText);
-            var options = "";
-            for (var idx = 0; idx < myArr.length; ++idx) {
-                child = myArr[idx];
-                options += `<option value="${child[0]}"> ${child[1]}</option>`;
-            }
-            obj = document.getElementById(id);
-            obj.innerHTML = options;
-
-            console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
-            c_val = getCookies()["qs_" + id];
-            if (c_val) {
-                obj.value = c_val;
-            } else {
-                obj.selectedIndex = -1;
-            }
-
-            /*
-            Dispatch custom event below, but only after updating the select value is updated above.
-            It should be triggered after update because when any other script detects the event "taxonomy_dropdown_updated", they would expect that the select is also updated.
-
-            This is useful in following scenarios:
-                >> Because the dropdown is updated by JS, its easy to hook any action with the update of any level.
-                   Otherwise it would require MutationObserver to detect changes in DOM
-            */
-           var event = new Event('taxonomy_dropdown_updated');
-           obj.dispatchEvent(event);
-
-            // Invoke callback if attached
-            if (callback) {
-                chain(id);
+            if (this.responseText) {
+                apiResponseHandler(JSON.parse(this.responseText));
             }
         }
     }
-    xmlhttp.open("GET", url, true);
-    xmlhttp.send();
+
+    function apiResponseHandler(response_text) {
+        let myArr = response_text;
+        var options = "";
+        for (var idx = 0; idx < myArr.length; ++idx) {
+            child = myArr[idx];
+            options += `<option value="${child[0]}"> ${child[1]}</option>`;
+        }
+        obj = document.getElementById(id);
+        obj.innerHTML = options;
+    
+        console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
+        c_val = getCookies()["qs_" + id];
+        if (c_val) {
+            obj.value = c_val;
+        } else {
+            obj.selectedIndex = -1;
+        }
+        /*
+        Dispatch custom event below, but only after updating the select value is updated above.
+        It should be triggered after update because when any other script detects the event "taxonomy_dropdown_updated", they would expect that the select is also updated.
+    
+        This is useful in following scenarios:
+            >> Because the dropdown is updated by JS, its easy to hook any action with the update of any level.
+                Otherwise it would require MutationObserver to detect changes in DOM
+        */
+        var event = new Event('taxonomy_dropdown_updated');
+        obj.dispatchEvent(event);
+    
+        // Invoke callback if attached
+        if (callback) {
+            chain(id);
+        }
+    }
+
+    let local_cache_data = LEVEL_DATA_URL_MAPPING[url];
+    if (!local_cache_data) {
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+    } else {
+        apiResponseHandler(local_cache_data);
+    }
     return true;
 }
-function updateL0(lti) {
-    // Update global
-    LAST_TAXONOMY_ID = lti;
-    // Start chain callbacks
-    var url = "/admin/updateAjaxL0";
-    ajax(url, "L0", true);
+
+function saveLocalCacheData(call_back) {
+    let url = '/api/v1/generic_handler';
+    let data = {
+        'action' : 'get_taxonomy_data',
+        'L5_id' : getCookies()["qs_L5"]
+    }
+    $.get(url, data, (response) => {
+        if (response.result.data) {
+            LEVEL_DATA_URL_MAPPING = JSON.parse(response.result.data)
+            call_back();
+        } else {
+            alert('Something went wrong.')
+        }
+    });
+   
 }
+
+function updateL0(lti, no_dropdown_case=false, cache_updated=false) {
+    if (no_dropdown_case && !cache_updated) {
+        saveLocalCacheData(() => {
+            updateL0(lti, no_dropdown_case, true);
+        });
+    } else {
+        // Update global
+        LAST_TAXONOMY_ID = lti;
+        // Start chain callbacks
+        var url = "/admin/updateAjaxL0";
+        ajax(url, "L0", true);
+    }
+}
+
 function updateL1(callback = false) {
     L0_id = document.getElementById("L0").value;
     if (!L0_id)
