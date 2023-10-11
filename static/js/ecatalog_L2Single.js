@@ -838,6 +838,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$scope.check_l5_zero();
 					$scope.sub_data.L4 = temp;
+				} else {
+					removeBaseLoader();
 				}
 				$scope.ajaxLoading = false;
 			}
