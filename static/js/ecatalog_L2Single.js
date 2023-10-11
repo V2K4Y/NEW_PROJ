@@ -130,8 +130,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	let current_subdata_id = 0;
 	$scope.FirstElement = [];
 	$scope.main_min_height = "";
-	$scope.top = "";
-	$scope.footTop = "";
+	$scope.top = 0;
+	$scope.footTop = 0;
 	$scope.maxY = "";
 	$scope.maxDiscount = 0;
 	$scope.ft_allow_package_l5_test_limit = false;
@@ -1551,8 +1551,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 	$scope.setSideBarPosition = function (aa=null) {
 		$timeout(function() {
-			$scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
-			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			if ($('#sidebar').length) {
+				$scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
+			}
+			if ($('#footer').length) {
+				$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			}
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			let offset_height_header = document.getElementById('Tst_Fixed_navbar').offsetHeight;
 			let nav_l2_page = document.getElementById('navbar_l2_page').offsetHeight;
@@ -1582,7 +1586,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 	$scope.updateCord = function () {
 		$timeout(function(arg = null) {
-			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			if ($('#footer').length) {
+				$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			}
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			if(arg != null) {
 				let y = $(this).scrollTop();
