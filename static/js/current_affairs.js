@@ -135,6 +135,7 @@
                             });
                             let final_ul = `<ul class="pagination pagination-md justify-content-center"> ${html_footer} </ul>`
                             $('#page_f').html(final_ul);
+                            removeBaseLoader();
                         }
                     },
                     function(error) {

@@ -1,3 +1,10 @@
+body {
+    overflow-y: hidden;
+  }
+  /* Base loader animation */
+  #ajax_loading_base {
+    display: block;
+  }
 .desktop_news_view_page {
     padding-top: 25px;
 }
