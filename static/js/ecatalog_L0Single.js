@@ -4,7 +4,6 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 	$scope.allData = [];
 	$scope.showData = {};
 	$scope.currentIndex = 0;
-	$scope.ajaxLoading = true;
 	$scope.whitelabel_priviledge_client = WHITELABEL_PRIVILEDGE_CLIENT;
 
 	$scope.load = function () {
@@ -21,7 +20,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 			if (data.status) {
 				$scope.allData = data.result.data;
 				$rootScope.root_user_data = data.result.user;
-				$scope.ajaxLoading = false;				
+				removeBaseLoader();
 				angular.element('footer').slideDown(500);
 			}
 		},
