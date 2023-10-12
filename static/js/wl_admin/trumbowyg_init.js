@@ -27,6 +27,8 @@ function init_trumbowyg(t_elements, custom_option={}) {
             $('.trumbowyg-fullscreen img').each((_, img_node) => {
                 $(`#${$(img_node).attr('aria-describedby')}`).addClass('fullscreen_tooltip');
             });
+            $(elem_id).siblings('.trumbowyg-button-pane').removeClass('trumbowyg_sticky_button_pane').css('width', '');
+            $('.trumbowyg-editor').css('margin-top', '');
         }).on('tbwclosefullscreen', function () {
             $('.tooltip').removeClass('fullscreen_tooltip');
         }).on('tbwinit', function() {
@@ -60,6 +62,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
     $('#set_dimension_modal_container').on('hidden.bs.modal', function () {
         updateImageTagAttribute(IMG_OBJ);
     });
+    makeToolbarStickyAtTop();
 }
 
 function addUpdateTooltipOnTrumbowygEditorContentImages() {
@@ -1234,4 +1237,29 @@ function showDimensionRemoveAlert() {
         }
         alert(message);
     }
+}
+
+function makeToolbarStickyAtTop() {
+    let style = `
+        <style>
+            .trumbowyg_sticky_button_pane {
+                position: fixed;
+                top: 55px;
+                z-index: 1100;
+            }
+        </style>`;
+    $('head').append(style);
+
+    $(window).on('scroll', () => {
+        $('.trumbowyg-box').each((_, el) => {
+            // If the scrolltop is greater than editors top and less than editors bottom and fullscreen is not opened.
+            if ($(el).offset().top < $(window).scrollTop() + $('.app-header').height() && $(el).offset().top + el.clientHeight > $(window).scrollTop() + $('.app-header').height() && !$(el).hasClass("trumbowyg-fullscreen")) {
+                $(el).find('.trumbowyg-button-pane').addClass('trumbowyg_sticky_button_pane').css('width', el.clientWidth);
+                $(el).find('.trumbowyg-editor').css('margin-top', `${$(el).find('.trumbowyg-button-pane').height()}px`);
+            } else {
+                $(el).find('.trumbowyg-button-pane').removeClass('trumbowyg_sticky_button_pane').css('width', '');
+                $(el).find('.trumbowyg-editor').css('margin-top', '');
+            } 
+        });
+    });
 }
