@@ -52,7 +52,7 @@ function init_trumbowyg(t_elements, custom_option={}) {
         IMG_HEIGHT = $(this).height() - 10;
 
         if (IMG_HEIGHT !== INIT_IMG_HEIGHT || IMG_WIDTH !== INIT_IMG_WIDTH)  {
-            $($('.set_book_type_image_dimension')[0]).trigger('mousedown');
+            $($(this).closest('.trumbowyg-box').find('.set_book_type_image_dimension')).trigger('mousedown');
         }
         hideFeatures();
     });
