@@ -74,7 +74,7 @@
         $scope.langData = [];
         $scope.profileUPdateResult = "";
         $scope.is_success = false;
-        $scope.ajaxLoading = true;
+        $scope.ajaxLoading = false;
         $scope.toLoad = {'test':false,'quiz':false};
         $scope.expireMsg = [];
         $scope.old_pass = $scope.new_pass = $scope.new_conf_pass = null;
@@ -540,6 +540,7 @@
                     if (callback !== null) {
                         callback();
                     }
+                    removeBaseLoader();
                 }
                 // $scope.ajaxLoading = false;
             }, function(error){
