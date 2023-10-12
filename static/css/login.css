@@ -5,6 +5,7 @@ body {
 /* Base loader animation */
 #ajax_loading_base {
   display: block;
+  z-index: 10000;
 }
 #login_banner {
     background: url('../images/bg-img.jpg') no-repeat fixed;
