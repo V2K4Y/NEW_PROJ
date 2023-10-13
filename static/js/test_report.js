@@ -536,29 +536,39 @@
                 window.open(url, '_blank');
             };
 
-            $scope.renderEditQuestion = async function() {
-                let l5_id = $scope.report_data.test_details.tid;
+            $scope.setCookieForQuestionEdit = function () {
+                function setCookie(cookie_name, cookie_data, validity_seconds) {
+                    let date = new Date();
+                    date.setTime(date.getTime() + (validity_seconds * 1000));
+                    // A cookie value cannot contain semicolons, commas, or spaces. For this reason, we are using "encodeURIComponent" before saving.
+                    document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/wl_admin/content; domain=${window.location.hostname}; secure`;
+                }
+
                 setCookie(`qs_L5_Section`, $scope.sec_id, 600);
+                setCookie(`qs_L5`, $scope.report_data.test_details.tid, 600);
+                setCookie(`qs_lang_code`, $scope.show_single_data[13], 600);
+                for (let key in $scope.current_l5_taxonomy_data) {
+                    current_l5_taxonomy_data_key = key.split(`?`)[1];
+                    if (current_l5_taxonomy_data_key === undefined) {
+                        continue;
+                    }
+                    let qs_data = `${current_l5_taxonomy_data_key.replace('_id', '')}`.split(`=`);
+                    setCookie(`qs_${qs_data[0]}`, qs_data[1], 600);
+                }
+                window.open(`/wl_admin/content/add_question?q_no=${$scope.show_single_data[0]}`);
+            }
+
+            $scope.renderEditQuestion = async function() {
                 if ($scope.current_l5_taxonomy_data === undefined) {
-                    setCookie(`qs_L5`, l5_id, 600);
-                    setCookie(`qs_lang_code`, $scope.show_single_data[13], 600);
-                    let url = `/api/v1/generic_handler?action=get_taxonomy_data&L5_id=${l5_id}`;
+                    let url = `/api/v1/generic_handler?action=get_taxonomy_data&L5_id=${$scope.report_data.test_details.tid}`;
                     await $http.get(url).then(function(response) {
                         if (response.data.status) {
                             $scope.current_l5_taxonomy_data = JSON.parse(response.data.result.data);
-                            for (let key in $scope.current_l5_taxonomy_data) {
-                                current_l5_taxonomy_data_key = key.split(`?`)[1];
-                                if (current_l5_taxonomy_data_key === undefined) {
-                                    continue;
-                                }
-                                let qs_data = `${current_l5_taxonomy_data_key.replace('_id', '')}`.split(`=`);
-                                setCookie(`qs_${qs_data[0]}`, qs_data[1], 600);
-                            }
-                            window.open(`/wl_admin/content/add_question?q_no=${$scope.show_single_data[0]}`);
+                            $scope.setCookieForQuestionEdit();
                         }
                     });
                 } else {
-                    window.open(`/wl_admin/content/add_question?q_no=${$scope.show_single_data[0]}`);
+                    $scope.setCookieForQuestionEdit();
                 }
             }
             
