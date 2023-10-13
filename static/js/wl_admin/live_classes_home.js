@@ -2544,6 +2544,7 @@ function appendLiveClassScheduleHTML() {
     let live_class_cards_count = $('#card_live_classes .callout.callout-info').length;
     let live_class_card_index = 0;
     let form_node = $("#card_live_classes form");
+    let course_start_date, course_end_date;
     if (!form_node[0].checkValidity()) {
         form_node.find('input[type="submit"]').click();
         return;
@@ -2551,6 +2552,8 @@ function appendLiveClassScheduleHTML() {
     // It is used to allot live_class_card_index in sequential manner.
     if (live_class_cards_count !== 0) {
         live_class_card_index = parseInt($(`#card_live_classes .callout.callout-info`).last().data("value")) + 1;
+        course_start_date = $(`#card_live_classes .callout.callout-info .live_class_schedule_date input`).attr('min');
+        course_end_date = $(`#card_live_classes .callout.callout-info .live_class_schedule_date input`).attr('max');
     }
     let subject_node = $('select[name=subject_id]')[0];
     let subject_avail_in_course = subject_node && subject_node.children.length > 0;
@@ -2623,10 +2626,10 @@ function appendLiveClassScheduleHTML() {
                     <small class="text-muted">The classes will be scheduled as per the Start Date's time</small>
                 </div>
             </div>
-            <div class="row form-group justify-content-center schedule_later_items">
+            <div class="row form-group justify-content-center schedule_later_items live_class_schedule_date">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" required>
+                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" min="${course_start_date ? course_start_date: ''}" max="${course_end_date ? course_end_date : ''}" required>
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items" style="display:none;">
