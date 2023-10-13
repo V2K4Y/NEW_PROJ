@@ -756,6 +756,11 @@
                                                     </span>
                                                     <span ng-bind="vernacularStaticTextContent['no_show'][4]"></span>
                                                 </div>
+                                                <div ng-if="is_priveledged_client && root_user_data.level < 9 && show_single_data.length > 0 && test_mode" style="margin-top: 4px;" class="NwQsExplore_modal" ng-click="renderEditQuestion()">
+                                                    <span class="icon_nob_cirle">
+                                                        <i class="fas fa-edit"></i> Edit
+                                                    </span>
+                                                </div>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
                                                     <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
