@@ -160,13 +160,12 @@ async def main():
                         # Update Title from Exam table
                         q = "UPDATE eg_exams SET seo_page_title = $2 WHERE ID = $1;"
                         await connection.executemany(q, final_seo_page_title_of_l2)
-                        
-                if len(empty_l2_exam_ids):
-                    async with connection.transaction():
-                        # Removing empty exams from subscription table
-                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
-                        await connection.execute(q, empty_l2_exam_ids)
 
+                # List used to store all empty exams ids to delete from subscription table
+                empty_exam_ids_to_delete = []
+                if empty_l2_exam_ids:
+                    empty_exam_ids_to_delete.extend(empty_l2_exam_ids)
+                        
                 q = '''
                     SELECT ARRAY_AGG(ID)
                     FROM eg_%s_exam_subscription
@@ -180,11 +179,8 @@ async def main():
                     ''' % (client['id'], client['id'])
                 empty_l1_exam_ids = await connection.fetchval(q)
 
-                if empty_l1_exam_ids is not None:
-                    async with connection.transaction():
-                        # Removing empty exams from subscription table
-                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
-                        await connection.execute(q, empty_l1_exam_ids)
+                if empty_l1_exam_ids:
+                    empty_exam_ids_to_delete.extend(empty_l1_exam_ids)
 
                 q = '''
                     SELECT ARRAY_AGG(ID)
@@ -198,12 +194,22 @@ async def main():
                     ) AND LEVEL = 0;
                     ''' % (client['id'], client['id'])
                 empty_l0_exam_ids = await connection.fetchval(q)
+                
+                if empty_l0_exam_ids:
+                    empty_exam_ids_to_delete.extend(empty_l0_exam_ids)
 
-                if empty_l0_exam_ids is not None:
+                if empty_exam_ids_to_delete:
                     async with connection.transaction():
                         # Removing empty exams from subscription table
-                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
-                        await connection.execute(q, empty_l0_exam_ids)
+                        q = '''
+                            DELETE FROM eg_%s_exam_subscription 
+                            WHERE ID IN (
+                                SELECT DISTINCT (ID)
+                                FROM eg_exams
+                                WHERE ID = ANY($1::INT[]) AND date_created < NOW() - INTERVAL '5 DAY'
+                            );
+                            ''' % client['id']
+                        await connection.execute(q, empty_exam_ids_to_delete)
 
                 print(">>> Updated exam visibility for %s." % client['domain'])
 
