@@ -9942,7 +9942,6 @@ class GenericHandler(BaseHandler):
                     return await connection.fetch(q, clent_ids, cutoff_date, ignore_live_class_ids)
 
                 async def getVideoCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_video_ids=[]):
-                    print('>> video:', clent_ids, cutoff_date, ignore_video_ids)
                     # Get all video course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
                     q = '''
                         SELECT ID, dropbox_video_path, dropbox_video_file_id
