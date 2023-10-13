@@ -1253,7 +1253,7 @@ function makeToolbarStickyAtTop() {
     $(window).on('scroll', () => {
         $('.trumbowyg-box').each((_, el) => {
             // If the scrolltop is greater than editors top and less than editors bottom and fullscreen is not opened.
-            if ($(el).offset().top < $(window).scrollTop() + $('.app-header').height() && $(el).offset().top + el.clientHeight > $(window).scrollTop() + $('.app-header').height() && !$(el).hasClass("trumbowyg-fullscreen")) {
+            if ($(el).offset().top < $(window).scrollTop() + $('.app-header').height() && $(el).offset().top + el.clientHeight > $(window).scrollTop() + $('.app-header').height() + $(el).find('.trumbowyg-button-pane').height() && !$(el).hasClass("trumbowyg-fullscreen")) {
                 $(el).find('.trumbowyg-button-pane').addClass('trumbowyg_sticky_button_pane').css('width', el.clientWidth);
                 $(el).find('.trumbowyg-editor').css('margin-top', `${$(el).find('.trumbowyg-button-pane').height()}px`);
             } else {
