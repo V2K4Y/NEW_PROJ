@@ -63,6 +63,18 @@ function init_trumbowyg(t_elements, custom_option={}) {
         updateImageTagAttribute(IMG_OBJ);
     });
     makeToolbarStickyAtTop();
+    appendCssForCustomOptions(custom_option);
+}
+
+function appendCssForCustomOptions(custom_option) {
+    let custom_css = '';
+    if (custom_option.insert_table_option === true) {
+        custom_css += `
+            table, tr, td {
+                border : dotted 1px lightgray;
+            }`;
+    }
+    $('head').append(`<style>${custom_css}</style>`);
 }
 
 function addUpdateTooltipOnTrumbowygEditorContentImages() {
@@ -422,6 +434,20 @@ function createOption(id, custom_option) {
         };
     }
 
+    if (custom_option.insert_table_option === true){
+        create_option['btns'].push(['insertTable']);
+        create_option['btnsDef']['insertTable'] = {
+            fn: function() {
+              $('#insert_table_modal_container .triggerer_trumbowyg_id').html(id);
+              $('#insert_table_modal_container').modal('toggle');
+            },
+            title: 'Insert Table',
+            text: '<i class="fa fa-table" aria-hidden="true"></i>',
+            class: 'insert_table_button',
+            hasIcon: false
+        };
+    }
+
     if (custom_option.viewHTML === true){
         create_option['btns'].push(['viewHTML']);
     }
@@ -529,7 +555,9 @@ function cleanHtmlAndMakeTableResponsive(html) {
     // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    if(!html.match(/insert_table/g)) {
+        html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    }
 
     /* STEP 2 - Make table responsive */
     // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
@@ -1045,6 +1073,102 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
             </div>
         </div>
 
+        <!--Insert Table Modal -->
+        <div class="modal fade" id="insert_table_modal_container" tabindex="-1" style="display: none; opacity: unset; width:100%;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Insert Table</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form onsubmit="insertTableInEditor(event)" id="table_data_form">
+                        <div class="modal-body">
+                            <div class="container-fluid">
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Row<span style="color:red;">*</span>:
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="table_row_input" class="form-control" min='1' max='50' oninput="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}" required>
+                                    </div>
+                                </div>
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Column<span style="color:red;">*</span>:
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="table_col_input" class="form-control" min='1' max='50' oninput="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}" required>
+                                    </div>
+                                </div>
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Width (px):
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="table_width_input" class="form-control" min='1' max='500' oninput="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}">
+                                    </div>
+                                </div>
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Cell Padding (px):
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="table_cell_padding_input" value="5" class="form-control" min='0' max='10' oninput="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}">
+                                    </div>
+                                </div>
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Text Alignment:
+                                    </div>
+                                    <div class="col-md-8">
+                                        <select id="table_text_align_input" class="form-control" onchange="tablePreview()">
+                                            <option value="left">Left</option>
+                                            <option value="right">Right</option>
+                                            <option value="center" selected>Center</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row form-group">
+                                    <div class="col-md-4">
+                                        Border:
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="switch-sm switch-label switch-pill switch-primary  mb-0">
+                                            <input  type="checkbox" checked class="switch-input" id="table_border_input" onchange="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="row form-group" style="margin-bottom:0px;">
+                                    <div class="col-md-4">
+                                        First Row Grey:
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="switch-sm switch-label switch-pill switch-primary">
+                                            <input  type="checkbox" class="switch-input" id="table_row_bg_color_input" onchange="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <div class="small text-muted">Background color of first row becomes grey.</div>
+                                    </div>
+                                </div>
+                                <div style="display: none;" class="triggerer_trumbowyg_id"></div>
+                            </div>
+                            <div class="preview_table text-center mt-1" style="overflow:auto; display:none !important; align-items:center; flex-direction: column;">
+                                <h6 class="diaplay:block;">Table Preview</h6>
+                                <div id="display_table"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Insert</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- Crop Image Modal -->
         <div class="modal fade" id="image_crop_modal_container" tabindex="-1" style="display: none; opacity: unset; width:100%;">
             <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -1223,6 +1347,47 @@ function generateTableHtml() {
         return;
     }
 }
+
+function tablePreview() {
+    $('.preview_table').removeClass('p-2').hide();
+    if($("#table_row_input").val() && $("#table_col_input").val()) {
+        $('.preview_table').css('display', 'flex').addClass('p-2');
+        $('#display_table').html(generateTable());
+    }
+}
+
+function generateTable() {
+    let table_row = $("#table_row_input").val();
+    let table_column = $("#table_col_input").val();
+    let border = $("#table_border_input").prop('checked') ? 'solid black 1px' : '';
+    let table_html = "";
+    if(table_row && table_column){
+        let table_column_html = "";
+        for (let i = 0; i < table_row; i++){
+            let table_row_html = "";
+            for (let j = 0; j < table_column; j++){
+                table_row_html += `<td style="padding:${$('#table_cell_padding_input').val()}px;border:${border};text-align: ${$('#table_text_align_input').val()};">&nbsp;</td>`;
+            }
+            table_column_html += `<tr style="border:${border}; background-color:${$('#table_row_bg_color_input').prop('checked') && i == 0 ? '#D0D0D0' : ''};"> ${table_row_html} </tr>`;
+        }
+        table_html += `<table class="insert_table" style="width:${$("#table_width_input").val()}px; border:${border}">${table_column_html}</table>`;
+    }
+    return table_html;
+}
+
+function insertTableInEditor(event) {
+    event.preventDefault();
+    let table_html = generateTable();
+    let triggerer_trumbowyg_id = $('#insert_table_modal_container .triggerer_trumbowyg_id').html();
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    $(triggerer_trumbowyg_id).trumbowyg('html', current_html + table_html);
+    $('#insert_table_modal_container').modal('toggle');
+}
+
+$('#insert_table_modal_container').on('hidden.bs.modal', function () {
+    $(`#table_data_form`).trigger('reset');
+    tablePreview();
+});
 
 function showDimensionRemoveAlert() {
     if (IMG_OBJ.dataset['book_with_2_col'] || IMG_OBJ.dataset['book_with_3_col']) {
