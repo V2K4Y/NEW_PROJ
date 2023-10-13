@@ -1625,7 +1625,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
 
                     else:
-                        prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = 0, None, None
+                        prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = -1, None, None
                         curr_group_code, curr_group_passage_id, curr_group_sol_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid'), curr_que_node.get('spid')
                         if curr_q_no > 0:
                             prev_que_node = section['sec_questions'][curr_q_no-1]
