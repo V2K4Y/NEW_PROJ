@@ -535,6 +535,32 @@
                 var url = `/wl_admin/content/activity_history?page_name=test_edit_history&test_id=${test_id}&test_name=${test_name}&sec_id=${sec_id}&q_id=${q_id}`;
                 window.open(url, '_blank');
             };
+
+            $scope.renderEditQuestion = async function() {
+                let l5_id = $scope.report_data.test_details.tid;
+                setCookie(`qs_L5_Section`, $scope.sec_id, 600);
+                if ($scope.current_l5_taxonomy_data === undefined) {
+                    setCookie(`qs_L5`, l5_id, 600);
+                    setCookie(`qs_lang_code`, $scope.show_single_data[13], 600);
+                    let url = `/api/v1/generic_handler?action=get_taxonomy_data&L5_id=${l5_id}`;
+                    await $http.get(url).then(function(response) {
+                        if (response.data.status) {
+                            $scope.current_l5_taxonomy_data = JSON.parse(response.data.result.data);
+                            for (let key in $scope.current_l5_taxonomy_data) {
+                                current_l5_taxonomy_data_key = key.split(`?`)[1];
+                                if (current_l5_taxonomy_data_key === undefined) {
+                                    continue;
+                                }
+                                let qs_data = `${current_l5_taxonomy_data_key.replace('_id', '')}`.split(`=`);
+                                setCookie(`qs_${qs_data[0]}`, qs_data[1], 600);
+                            }
+                            window.open(`/wl_admin/content/add_question?q_no=${$scope.show_single_data[0]}`);
+                        }
+                    });
+                } else {
+                    window.open(`/wl_admin/content/add_question?q_no=${$scope.show_single_data[0]}`);
+                }
+            }
             
             $scope.renderSingleQuestionDataInBookFormat = function() {
                 let qno_passage_no = {}, sol_passage_no = {};
