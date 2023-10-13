@@ -1097,6 +1097,13 @@ function submitCourseDetails(btn_node) {
     form_data.append('enable_disable_subjects', $("input[name=enable_disable_subjects]").val());
     form_data.append('action','add_new_live_class_course');
 
+    let start_date = new Date($("input[name=start_date]").val());
+    let end_date = new Date($("input[name=end_date]").val());
+    end_date.setHours(23, 59, 59);                                        // Course will be end at the end of the day.
+
+    form_data.set('start_date', start_date.toISOString());
+    form_data.set('end_date', end_date.toISOString());
+
     let url = "/wl_admin/live_classes";
     $.ajax({
         url: url,
