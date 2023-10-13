@@ -1147,9 +1147,9 @@ class AddQuestion(BaseHandler):
                             update_question_l5_sec_id = update_question_l5_sec_node['sec_id']
                             if update_question_l5_sec_id in update_question_list[str(update_question_l5_id)]:
                                 for update_question_l5_que_index, update_question_l5_que_node in enumerate(update_question_l5_sec_node['sec_questions']):
-                                    for update_question_l5_q_id, lang_id in update_question_list[str(update_question_l5_id)][update_question_l5_sec_id]:
+                                    for update_question_l5_q_id in update_question_list[str(update_question_l5_id)][update_question_l5_sec_id]:
                                         if update_question_l5_id == L5 and L5_Section == update_question_l5_sec_id and update_question_l5_que_index == q_no:
-                                            resp = await addUpdateQuestion(self, L5, L5_Section, str(lang_id), follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
+                                            resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
                                         elif update_question_l5_q_id == update_question_l5_que_node['qid']:
                                             '''
                                             The below algorithm of follows_previous can be understood very easily using the following cases:
