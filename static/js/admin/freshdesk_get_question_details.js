@@ -60,11 +60,6 @@ function init() {
         });
         $('#lang_dropdown').html(html);
 
-        // Select the language dictate by the url params
-        if (getUrlArgument('lang_id')) {
-            $('#lang_dropdown').val(getUrlArgument('lang_id')).trigger('change');
-        }
-
         // Update question data in HTML
         updateQuestionDetailsOfSelectedLanguage();
 

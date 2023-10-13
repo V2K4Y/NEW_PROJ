@@ -146,12 +146,11 @@ function load_body() {
                                 <td>
                                     ${qp_qc_msg_html}
                                 </td>
-                                <td>${LANG_MAP[row_que[14]]}</td>
                                 <td>
-                                    <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}&lang_id=${row_que[14]}" target="_blank">Open Question</a>
+                                    <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}" target="_blank">Open Question</a>
                                 </td>
                                 <td>
-                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} checked data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" data-lang_id="${row_que[14]}"/>
+                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} checked data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
                                 </td>
                             </tr>`;
                     });
@@ -163,7 +162,6 @@ function load_body() {
                                     <th class="align-middle">S. No.</th>
                                     <th class="align-middle">Question Location</th>
                                     <th class="align-middle" style="padding-right:25px; padding-left:25px;">QP / QC Status</th>
-                                    <th class="align-middle">Language</th>
                                     <th class="align-middle">Question Link</th>
                                     <th class="align-middle"><input class="btn btn-block btn-secondary" value="Toggle" type="button" onclick="toggleQuestionSelectionAtDuplicateQuestionsList()"/></th>
                                 </tr>
@@ -327,14 +325,14 @@ function submitForm(submit_type) {
     $.each($('.target_que_to_edit:checked'), function (index, elem) {
         let l5_id = $(elem).data('l5_id');
         let sec_id = $(elem).data('sec_id');
-        let [q_id, lang_id] = [$(elem).data('q_id'), $(elem).data('lang_id')];
+        let q_id = $(elem).data('q_id');
         if (!update_question_list[l5_id]) {
             update_question_list[l5_id] = {};
         }
         if (!update_question_list[l5_id][sec_id]) {
             update_question_list[l5_id][sec_id] = [];
         }
-        update_question_list[l5_id][sec_id].push([q_id, lang_id]);
+        update_question_list[l5_id][sec_id].push(q_id);
     });
     
     $.each($('.target_que_to_edit.qp_pass:checked'), function (index, elem) {
