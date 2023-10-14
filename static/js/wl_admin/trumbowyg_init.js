@@ -578,7 +578,22 @@ function initializeTrumbowygCleanPastePlugin() {
                     trumbowyg.pasteHandlers.push(function () {
                         setTimeout(function () {
                             try {
+                                /*
+                                On pasting in the editor cursor was going to the starting of the content because complete html is pasting again after cleaning so we applied a hacky approach and
+                                what we are doing is that we are adding an id to the last focused node(pasted element) before cleaning of the HTML content so that we can take that element after cleaning and
+                                can set the cursor after that element.
+                                */
+                                trumbowyg.doc.getSelection().focusNode.parentNode.id = "last_focused_node";
+                                // Cleaning HTML content.
                                 trumbowyg.$ed.html(cleanHtmlAndMakeTableResponsive(trumbowyg.$ed.html()));
+                                // Removing id after cleaning.
+                                let last_focus_node = document.getElementById("last_focused_node");
+                                last_focus_node.removeAttribute('id');
+                                let range = trumbowyg.doc.createRange();
+                                range.setStartAfter(last_focus_node);
+                                range.setEndAfter(last_focus_node);
+                                trumbowyg.doc.getSelection().removeAllRanges();
+                                trumbowyg.doc.getSelection().addRange(range);
                             } catch (c) {
                             }
                         }, 0);
