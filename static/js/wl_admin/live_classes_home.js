@@ -107,6 +107,18 @@ function showScheduleNewClassCard() {
     });
 }
 
+function getFormattedDateForDateInput(date = null) {
+    // Function used to convert date into input date field format.
+    if (date) {
+        date = new Date(date);
+    } else {
+        // Empty date will considered as a current date
+        date = new Date();
+    }
+
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`
+}
+
 function toggleScheduleLiveClassCalender(event, view_month='') {
     if (event === 'calendar_view') {
         $("#card_live_class_course_calender").show();
@@ -232,6 +244,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 }
                 let option_html = `<option value="" disabled selected>Select Course</option>`;
                 let course_data = '';
+                let formatted_current_date = getFormattedDateForDateInput();
                 toggleLoadAnimation(load_animation_node, 'on');
                 $.post(url, request_ds, function(response){
                     if (response.status){
@@ -276,11 +289,11 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Schedule Date <sup class="red">*</sup></label>
-                        <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" required>
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" id="schedule_date" min="${formatted_current_date}" required>
                     </div>   
                     <div class="row mb-1" style="display: none;">
                         <label class="col-form-label">End Date <sup class="red">*</sup></label>
-                        <input class="form-control iphone_date_time_css" type="datetime-local" name="end_date" id="end_date">
+                        <input class="form-control iphone_date_time_css" type="datetime-local" name="end_date" id="end_date" min="${formatted_current_date}">
                     </div> 
                     <div class="row mb-1">
                         <label class="col-form-label">Duration (Minutes) <sup class="red">*</sup></label>
@@ -337,11 +350,13 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
 }
 
 function onSelectCourseOperation(course_id, course_data) {
-    let selected_couese_data = decodeStringToObject(course_data)[course_id];
+    let selected_course_data = decodeStringToObject(course_data)[course_id];
     $('#schedule_date').prop("disabled", false);
-    $("#schedule_date, #end_date").attr("min", selected_couese_data[2].split(" ")[0]+ "T00:00");
-    $("#schedule_date, #end_date").attr("max", selected_couese_data[3].split(" ")[0]+ "T23:59");
-    let subjects =  JSON.parse(selected_couese_data[1]).subjects;
+    if (new Date(selected_course_data[2]) > new Date()) {
+        $("#schedule_date, #end_date").attr("min", selected_course_data[2].split(" ")[0]+ "T00:00");
+    }
+    $("#schedule_date, #end_date").attr("max", selected_course_data[3].split(" ")[0]+ "T23:59");
+    let subjects =  JSON.parse(selected_course_data[1]).subjects;
     if (Object.keys(subjects).length) {
         let option_html = '<option value="" disabled="" selected="">Select Subject</option>';
         $.each(subjects, function (id, subject_data) {
@@ -1900,9 +1915,13 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
             let schedule_class_html = '';
             let pagination_html = '';
             $("input[name=schedule_date], input[name='end_date']").prop({
-                'min': course_start_date + "T00:00",
                 'max': course_end_date + "T23:59"
             });
+            if (new Date(course_start_date) > new Date()) {
+                $("input[name=schedule_date], input[name='end_date']").prop({
+                    'min': course_start_date + "T00:00"
+                });
+            }
 
             if (Object.keys(subjects_data).length !== 0) {
                 if(subject_reset) {
@@ -2551,7 +2570,8 @@ function appendLiveClassScheduleHTML() {
     let live_class_cards_count = $('#card_live_classes .callout.callout-info').length;
     let live_class_card_index = 0;
     let form_node = $("#card_live_classes form");
-    let course_start_date, course_end_date;
+    let course_end_date;
+    let course_start_date = getFormattedDateForDateInput();
     if (!form_node[0].checkValidity()) {
         form_node.find('input[type="submit"]').click();
         return;
@@ -2636,13 +2656,13 @@ function appendLiveClassScheduleHTML() {
             <div class="row form-group justify-content-center schedule_later_items live_class_schedule_date">
                 <label class="col-md-3 col-form-label">Schedule Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" min="${course_start_date ? course_start_date: ''}" max="${course_end_date ? course_end_date : ''}" required>
+                    <input class="form-control iphone_date_time_css" type="datetime-local" name="schedule_date" min="${course_start_date}" max="${course_end_date ? course_end_date : ''}" required>
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items" style="display:none;">
                 <label class="col-md-3 col-form-label">End Date <sup class="red">*</sup></label>
                 <div class="col-md-6">
-                    <input class="form-control iphone_date_time_css end_date" type="datetime-local" name="end_date">
+                    <input class="form-control iphone_date_time_css end_date" type="datetime-local" name="end_date"  min="${course_start_date}" max="${course_end_date ? course_end_date : ''}">
                 </div>
             </div>
             <div class="row form-group justify-content-center schedule_later_items mb-0">
