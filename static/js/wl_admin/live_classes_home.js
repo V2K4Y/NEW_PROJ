@@ -115,7 +115,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
         let calendar = new FullCalendar.Calendar(calendar_element, {
             initialView: 'dayGridMonth',
             headerToolbar: {
-              left: 'prev,today,next',
+              left: 'prev,next today',
               center: 'title',
               right: 'dayGridMonth,dayGridWeek,dayGridDay'
             },
