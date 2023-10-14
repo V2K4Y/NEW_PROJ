@@ -201,7 +201,6 @@ function addAnotherOption() {
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
-        'insert_table_option': true
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -317,7 +316,6 @@ function add_template_1(options_length=null) {
     $('#add_options').html(html);
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
-        'insert_table_option': true
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -362,7 +360,6 @@ function add_template_3() {
     $(".answer").html(html);
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
-        'insert_table_option': true
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -405,7 +402,6 @@ function add_template_4() {
     });
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
-        'insert_table_option': true
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -432,7 +428,6 @@ function add_template_5() {
     $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
-        'insert_table_option': true
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
