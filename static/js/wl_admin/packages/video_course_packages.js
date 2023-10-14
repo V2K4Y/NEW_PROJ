@@ -2358,9 +2358,11 @@ function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
                 alert(resp.msg);
             }
             toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+            hideBaseLoader();
         }).fail(function () {
             alert("Server side error");
             toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+            hideBaseLoader();
         });
     }
 
@@ -2390,29 +2392,35 @@ function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
                             } else {
                                 alert(resp.msg);
                                 toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                                hideBaseLoader();
                             }
                         }).fail(function () {
                             alert("Server side error");
                             toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                            hideBaseLoader();
                         });
                     }).catch(function (error) {
                         console.log(error);
                         alert("Error uploading thumbnail");
                         toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                        hideBaseLoader();
                     });
                 });
             } else {
                 alert(resp.msg);
                 toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                hideBaseLoader();
             }
         }).fail(function () {
             alert("Server side error");
             toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+            hideBaseLoader();
         });
 
     }
 
     toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "on");
+    showBaseLoader();
     // DS of below "row" is described in function "getLiveClassVideoDataHTML", because its actually originating from there.
     let row = decodeStringToObject(encoded_data);
     let live_class_schedule_id = row[0], video_thumbnail_preview_url = row[4];
@@ -2842,6 +2850,16 @@ function toggleOptionalSection() {
     if ($(`#enable_validity`).is(":checked")) {
         $(`#validity_duration`).prop("required", true);
     }
+}
+
+// The function used to show the full screen loader placed at base.html.
+function showBaseLoader() {
+    $('#add_loader').css('display', 'flex');
+}
+
+// The function used to hide the full screen loader placed at base.html.
+function hideBaseLoader() {
+    $('#add_loader').hide();
 }
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
