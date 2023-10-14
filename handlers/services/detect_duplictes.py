@@ -90,9 +90,18 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
     return resp
 
 def getHashedString(que_node, answer, que_data, lang_key, sec_node):
+    processed_que = ''
+    if 'pid' in que_node:
+        pid = que_node['pid']
+        passages = sec_node.get('passages')
+        if passages is not None:
+            passage_node = passages.get(pid)
+            if passage_node:
+                processed_que += preprocessText(passage_node[lang_key])
+
     if que_node['qtmpl'] in [4, 5]:
         # These are subjective questions and don't have options
-        processed_que = preprocessText(que_data['q_string'])
+        processed_que += preprocessText(que_data['q_string'])
     else:
         # Here we are concat the question string and correct option string to find duplicate questions
         processed_correct_option = ''
@@ -103,7 +112,7 @@ def getHashedString(que_node, answer, que_data, lang_key, sec_node):
             '''
             correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
             processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
-        processed_que = '%s%s%s%s' % (preprocessText(que_data['q_string']), processed_correct_option, que_node['qtmpl'], len(que_data['q_option']))
+        processed_que += '%s%s%s%s' % (preprocessText(que_data['q_string']), processed_correct_option, que_node['qtmpl'], len(que_data['q_option']))
     return getStringHash(processed_que)
 
 
