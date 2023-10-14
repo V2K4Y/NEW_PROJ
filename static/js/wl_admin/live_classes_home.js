@@ -155,7 +155,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     <div class="row" style="margin-top: 20px;">
                         <div class="col-md-6 event_head">Duration (In minutes)</div>
                         <div class="col-md-6">
-                            <input class="form-control live_class_duration" type="number" name="live_class_duration" value="${info.event._def.extendedProps.duration_minutes}" required disabled>
+                            <input class="form-control live_class_duration" type="number" name="live_class_duration" value="${info.event._def.extendedProps.duration_minutes}" min="1" max='1800' required disabled>
                         </div>
                     </div>
                     <div class="row" style="margin-top: 20px;">
@@ -2055,7 +2055,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </td>
                     <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
-                    <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}" required disabled>` : '-'}</td>
+                    <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}"  min="1" max='1800' required disabled>` : '-'}</td>
                     <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
