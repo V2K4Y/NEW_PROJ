@@ -1,9 +1,7 @@
-import os, string, sys
+import os, sys
 from dotenv import load_dotenv
 import asyncpg, asyncio
 from tornado.web import escape
-import html2text
-from hashlib import sha256
 from datetime import datetime
 from dateutil import tz
 
@@ -30,44 +28,48 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
     async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = "SELECT ID FROM eg_cron_services WHERE script_name = $1;"
-            CRON_ID = await connection.fetchval(q, 'autoUpdateColumnQueSignature.py')
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = $1;"
+        CRON_ID = await connection.fetchval(q, 'autoUpdateColumnQueSignature.py')
 
-            q = "SELECT MAX(date_created) FROM eg_cron_services_log WHERE cron_id = $1;"
-            last_updated_date = await connection.fetchval(q, CRON_ID)
+        q = "SELECT MAX(date_created) FROM eg_cron_services_log WHERE cron_id = $1;"
+        last_updated_date = await connection.fetchval(q, CRON_ID)
 
+        q = '''
+            SELECT DISTINCT l5_id
+            FROM eg_global_question_tag_mapping
+            WHERE last_updated >= $1;
+            '''
+        test_ids = await connection.fetch(q, last_updated_date)
+
+    batch_size = 10
+    for id_index in range(0, len(test_ids), batch_size):
+        curr_batch_test_ids = [_['l5_id'] for _ in test_ids[id_index : id_index + batch_size]]
+        async with pool.acquire() as connection:
             q = '''
-                SELECT DISTINCT l5_id
-                FROM eg_global_question_tag_mapping
-                WHERE last_updated >= $1;
+                SELECT id, qdata, answer
+                FROM eg_tests
+                WHERE id = ANY($1::INT[]);
                 '''
-            test_ids = await connection.fetch(q, last_updated_date)
+            test_data = await connection.fetch(q, curr_batch_test_ids)
 
-            batch_size = 50
-            for id_index in range(0, len(test_ids), batch_size):
-                curr_batch_test_ids = [_['l5_id'] for _ in test_ids[id_index : id_index + batch_size]]
-                q = '''
-                    SELECT id, qdata, answer
-                    FROM eg_tests
-                    WHERE id = ANY($1::INT[]);
-                    '''
-                test_data = await connection.fetch(q, curr_batch_test_ids)
-
-                hashed_questions_data = list()
-                for data in test_data:
-                    l5_id = data['id']
-                    qdata = escape.json_decode(data['qdata'])
-                    answer = escape.json_decode(data['answer'])
-                    for sec_node in qdata['sec_details']:
-                        sec_id = sec_node['sec_id']
-                        for que_node in sec_node['sec_questions']:
-                            q_id = que_node['qid']
-                            for lang_key, que_data in que_node['que'].items():
+            hashed_questions_data = list()
+            for data in test_data:
+                l5_id = data['id']
+                qdata = escape.json_decode(data['qdata'])
+                answer = escape.json_decode(data['answer'])
+                for sec_node in qdata['sec_details']:
+                    sec_id = sec_node['sec_id']
+                    for que_node in sec_node['sec_questions']:
+                        q_id = que_node['qid']
+                        for lang_key, que_data in que_node['que'].items():
+                            try:
                                 que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)
                                 hashed_questions_data.append([l5_id, sec_id, q_id, int(lang_key), que_hash])
+                            except KeyError:
+                                continue
 
-                print(">>> Updating que_signature")
+            print('>>> Updating que_signature for Batch: %s / %s' % (id_index // batch_size + 1, len(test_ids) // batch_size + 1))
+            async with connection.transaction():
                 q = '''
                     UPDATE eg_global_question_tag_mapping
                     SET que_signature = $5
