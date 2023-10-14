@@ -65,7 +65,6 @@ function load_body() {
     } else {
         let trumbowyg_custom_options = {
             'enable_fullscreen_option': true,
-            'insert_table_option': true
         };
         if (WHITELABEL_PRIVILEDGE_CLIENT) {
             trumbowyg_custom_options['image_resize_options'] = true;

@@ -63,18 +63,6 @@ function init_trumbowyg(t_elements, custom_option={}) {
         updateImageTagAttribute(IMG_OBJ);
     });
     makeToolbarStickyAtTop();
-    appendCssForCustomOptions(custom_option);
-}
-
-function appendCssForCustomOptions(custom_option) {
-    let custom_css = '';
-    if (custom_option.insert_table_option === true) {
-        custom_css += `
-            table, tr, td {
-                border : dotted 1px lightgray;
-            }`;
-    }
-    $('head').append(`<style>${custom_css}</style>`);
 }
 
 function addUpdateTooltipOnTrumbowygEditorContentImages() {
@@ -311,7 +299,8 @@ function createOption(id, custom_option) {
             ['removeformat'],
             ['mathml'],
             ['latexInput'],
-            ['link']
+            ['link'],
+            ['insertTable']
         ],
         plugins: {
         },
@@ -344,6 +333,16 @@ function createOption(id, custom_option) {
                 text: '<span>T<sub>E</sub>X</span>',
                 class: 'latex_button',
                 hasIcon: false
+            },
+            insertTable: {
+                fn: function() {
+                    $('#insert_table_modal_container .triggerer_trumbowyg_id').html(id);
+                    $('#insert_table_modal_container').modal('toggle');
+                  },
+                  title: 'Insert Table',
+                  text: '<i class="fa fa-table" aria-hidden="true"></i>',
+                  class: 'insert_table_button',
+                  hasIcon: false
             },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),
@@ -430,20 +429,6 @@ function createOption(id, custom_option) {
             title: 'Customized Article Items',
             text: '<span><i class="fa fa-plus-square fa-lg" aria-hidden="true"></i></span>',
             class: 'customItem_button',
-            hasIcon: false
-        };
-    }
-
-    if (custom_option.insert_table_option === true){
-        create_option['btns'].push(['insertTable']);
-        create_option['btnsDef']['insertTable'] = {
-            fn: function() {
-              $('#insert_table_modal_container .triggerer_trumbowyg_id').html(id);
-              $('#insert_table_modal_container').modal('toggle');
-            },
-            title: 'Insert Table',
-            text: '<i class="fa fa-table" aria-hidden="true"></i>',
-            class: 'insert_table_button',
             hasIcon: false
         };
     }
@@ -1089,6 +1074,11 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
         </div>
 
         <!--Insert Table Modal -->
+        <style>
+            .eg_it tr td {
+                border : dotted 1px lightgray;
+            }
+        </style>
         <div class="modal fade" id="insert_table_modal_container" tabindex="-1" style="display: none; opacity: unset; width:100%;">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
@@ -1364,7 +1354,10 @@ function generateTableHtml() {
 }
 
 function tablePreview() {
+    // Here we are hiding preview table and removing class if we do not have row and col value.
     $('.preview_table').removeClass('p-2').hide();
+
+    // Showing table preview 
     if($("#table_row_input").val() && $("#table_col_input").val()) {
         $('.preview_table').css('display', 'flex').addClass('p-2');
         $('#display_table').html(generateTable());
@@ -1385,7 +1378,7 @@ function generateTable() {
             }
             table_column_html += `<tr style="border:${border}; background-color:${$('#table_row_bg_color_input').prop('checked') && i == 0 ? '#D0D0D0' : ''};"> ${table_row_html} </tr>`;
         }
-        table_html += `<table class="insert_table" style="width:${$("#table_width_input").val()}px; border:${border}">${table_column_html}</table>`;
+        table_html += `<table class="eg_it" style="width:${$("#table_width_input").val()}px; border:${border}">${table_column_html}</table>`;
     }
     return table_html;
 }
