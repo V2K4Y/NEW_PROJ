@@ -7207,25 +7207,54 @@ class ImportFromEduGorilla(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
+                    # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
+                    excluded_l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927]
+                    '''
+                    Skip below domains as of now:
+                        1. chowdhuryacademy.in  : 370
+                    '''
+                    skip_origin_wl_ids = [370]
+
+                    optional_q, optional_q_args = '', []
+                    if self.eg_hosttable_prefix not in skip_origin_wl_ids:
+                        optional_q = 'AND L2.ID != ANY($2::INT[])'
+                        optional_q_args.append(excluded_l2_ids)
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
                         FROM eg_exams AS L2
                         LEFT JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                        WHERE parent_id=$1 AND L2.level=2
+                        WHERE parent_id=$1 AND L2.level=2 %s
                         ORDER BY L2.popularity, L2.exam_name;
-                        ''' % self.eg_hosttable_prefix
-                    db_result = await connection.fetch(q, int(L1_id))
+                        ''' % (self.eg_hosttable_prefix, optional_q)
+                    db_result = await connection.fetch(q, int(L1_id), *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
+                    # Below 2 l3 ids corresponds to Sectional tests data that were no organized properly.
+                    # At the moment we cannot delete it because some students have bought it at client portals.
+                    # Hence we are continuously making sure that no-one can buy it any more by removing it.
+                    excluded_l3_ids = [33803, 14680]
+                    # Below l3_id needs to be deleted but has tests that got used in book's project. Hence it needs to be notified to them and then can be deleted
+                    excluded_l3_ids.extend([14556, 3311, 3299, 3316, 19332, 19332, 44295, 44251, 44203, 44183, 44329])
+                    '''
+                    Skip below domains as of now:
+                        1. onlinetest.bscacademy.com
+                    They specifically got packages made for the exam
+                    '''
+                    skip_origin_wl_ids = [69]
+
+                    optional_q, optional_q_args = '', []
+                    if self.eg_hosttable_prefix not in skip_origin_wl_ids:
+                        optional_q = 'AND L3.ID != ANY($3::INT[])'
+                        optional_q_args.append(excluded_l3_ids)
                     q = '''
                         SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
                         FROM eg_sections AS L3
                         LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
-                        WHERE L3.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L3.level=3
+                        WHERE L3.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L3.level=3 %s
                         ORDER BY L3.popularity, L3.section_name;
-                        ''' % self.eg_hosttable_prefix
-                    db_result = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                        ''' % (self.eg_hosttable_prefix, optional_q)
+                    db_result = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix], *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
