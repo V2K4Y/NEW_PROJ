@@ -11233,7 +11233,7 @@ class LiveClasses(BaseHandler):
             scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
 
             # Converting DS from list of objects to list of list
-            scheduled_live_classes_data_list = []
+            scheduled_live_classes_data_list, scheduled_week_days = [], set()
             for cur_live_class_data in scheduled_live_classes_data:
                 schedule_live_class_data = [
                     self.current_user,
@@ -11254,6 +11254,7 @@ class LiveClasses(BaseHandler):
                         next_schedule_date = schedule_date + timedelta(days=days_to_get_next_week_day)
                         end_date = datetime.strptime(cur_live_class_data.get('end_date'), "%Y-%m-%dT%H:%M%z")
                         while end_date > next_schedule_date:
+                            scheduled_week_days.add(weekday)
                             schedule_live_class_data[2] = next_schedule_date
                             scheduled_live_classes_data_list.append(schedule_live_class_data.copy())
                             next_schedule_date += timedelta(days=7)
@@ -11280,9 +11281,10 @@ class LiveClasses(BaseHandler):
                 if check_email_provider_configuration:
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT EGPT.user_id, EU.user_name
+                            SELECT EGPT.user_id, EU.user_name, LCC.description, LCC.course_name
                             FROM eg_%s_payment_transactions AS EGPT
                             INNER JOIN eg_%s_users AS EU ON EU.ID = EGPT.user_id
+                            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = EGPT.live_class_course_id
                             WHERE EGPT.live_class_course_id = $1;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         db_result_live_class_user_details = await connection.fetch(q, course_id)
@@ -11293,38 +11295,78 @@ class LiveClasses(BaseHandler):
                         subject = 'Alert! Live Classes Scheduled'
                         class_no = 'Classes have'
 
-                    scheduled_live_classes = ''
+                    scheduled_live_classes, serial_element, subject_and_teacher_element, day_header, subject_data = '', '', '', '', ''
                     index = 1
-                    for cur_live_class_data in scheduled_live_classes_data_list:
+                    weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                    if db_result_live_class_user_details:
+                        subject_data = escape.json_decode(db_result_live_class_user_details[0]['description'])['subjects']
+                    for cur_live_class_data in scheduled_live_classes_data:
+                        schedule_date = datetime.strptime(cur_live_class_data.get('schedule_date'), "%Y-%m-%dT%H:%M%z")
+                        if len(scheduled_live_classes_data) > 1:
+                            serial_element = '<td>%s</td>' % index
+                        if subject_data:
+                            subject_name, teacher_name = subject_data[cur_live_class_data['subject_id']]
+                            subject_and_teacher_element = '''
+                                <td>%s</td>
+                                <td>%s</td>
+                                ''' % (subject_name, teacher_name)
+                        if scheduled_week_days:
+                            day_header = '''
+                                <th style="white-space:nowrap; background-color:#DDDDE3;">Time Period</th>
+                                <th style="white-space:nowrap; background-color:#DDDDE3;">Weekdays</th>
+                                '''
+                            schedule_end_date = datetime.strptime(cur_live_class_data.get('end_date'), "%Y-%m-%dT%H:%M%z").strftime("%d %b %Y")
+                            scheduled_week_days = list(scheduled_week_days)
+                            if len(scheduled_week_days) == 7:
+                                weekdays_string = 'Everyday'
+                            else:
+                                weekdays_string = weekdays[scheduled_week_days[0]]
+                                for weekday_index in range(1,len(scheduled_week_days)):
+                                    weekdays_string += ', %s' % weekdays[scheduled_week_days[weekday_index]]
+                            date_element = '''
+                                <td>%s to %s</td>
+                                <td>%s</td>
+                                ''' % (schedule_date.strftime("%d %b %Y"), schedule_end_date, weekdays_string)
+                        else:
+                            day_header = '<th style="white-space:nowrap; background-color:#DDDDE3;">Schedule Date</th>'
+                            date_element = '<td>%s</td>' % schedule_date.strftime("%d %b %Y")
                         scheduled_live_classes += '''
                             <tr>
+                                %s
                                 <td>%s</td>
+                                %s
+                                %s
                                 <td>%s</td>
-                                <td>%s</td>
-                            </tr>''' % (index, cur_live_class_data[1], cur_live_class_data[2].strftime("%d %B %Y, %I:%M %p"))
+                            </tr>''' % (serial_element, cur_live_class_data.get('lecture_name'), subject_and_teacher_element, date_element, schedule_date.strftime("%I:%M %p"))
                         index += 1
 
                     for live_class_user_detail in db_result_live_class_user_details:
+                        serial_header = '<th style="white-space:nowrap; background-color:#DDDDE3;">S.No.</th>' if serial_element else ''
+                        subject_and_teacher_header = '<th style="white-space:nowrap; background-color:#DDDDE3;">Subject</th><th style="white-space:nowrap; background-color:#DDDDE3;">Teacher</th>' if subject_and_teacher_element else ''
                         body = '''
                             <p>Dear %s,</p><br>
                             <p>We hope this email finds you well.</p>
-                            <p>We are excited to inform you that the following Live %s been scheduled:</p><br>
-                            <table border="1" cellspacing="0" cellpadding="5">
+                            <p>We are pleased to inform you that Live %s been scheduled in the Course "%s".</p>
+                            <p> Please find the details below:</p><br>
+                            <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
                                 <thead>
                                     <tr>
-                                        <th>S.No.</th>
-                                        <th>Class Name</th>
-                                        <th>Scheduled Date</th>
+                                        %s
+                                        <th style="white-space:nowrap; background-color:#DDDDE3;">Class Name</th>
+                                        %s
+                                        %s
+                                        <th style="white-space:nowrap; background-color:#DDDDE3;">Time</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     %s
                                 </tbody>
                             </table><br>
-                            <p>Happy Learning!</p>
+                            <p>Please mark your calendars and ensure that you are ready to join the session at the specified time. Your mentor is looking forward to engaging with you and facilitating an enriching learning experience.</p>
+                            <br>
                             <p>Best Regards,</p>
                             <p>%s Team</p>
-                            ''' % (live_class_user_detail['user_name'], class_no, scheduled_live_classes, self.eg_hosttable_meta['name_brand'])
+                            ''' % (live_class_user_detail['user_name'], class_no, live_class_user_detail['course_name'], serial_header, subject_and_teacher_header, day_header, scheduled_live_classes, self.eg_hosttable_meta['name_brand'])
 
                         ds_userdetails = {
                             'generic_mail_subject': subject,
