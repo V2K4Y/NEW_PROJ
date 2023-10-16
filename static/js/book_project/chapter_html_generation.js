@@ -329,6 +329,9 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
         new_image_height = img_dimensions[1];
         img_node.style.width = new_image_width + "px";
         img_node.style.height = new_image_height + "px";
+        if (new_image_width > column_width) {
+            img_node.style.height = "auto";
+        }
         if (img_node.closest('.eg_solution_string') !== null || img_node.closest('.sol_passage') !== null) {
             img_node.style.setProperty("max-width", column_width + "in", "important");
         }
