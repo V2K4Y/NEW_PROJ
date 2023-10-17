@@ -749,6 +749,12 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
             form_node.html('');
             showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
             appendLiveClassScheduleHTML();
+            // When pagination will not be available below line will become NaN
+            let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+            if (isNaN(current_pagination_page_number)) {
+                current_pagination_page_number = 1;
+            }
+            updateExistingCoursesCard(current_pagination_page_number);
         } else {
             alert(resp.msg);
         }
