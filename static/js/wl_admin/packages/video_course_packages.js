@@ -749,6 +749,12 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
             } else {
                 showVideosInSelectedCourse($("#modal_existing_video_in_selected_course")[0], course_id, total_videos_in_course + 1, encoded_course_name);
             }
+            // When pagination will not be available below line will become NaN
+            let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+            if (isNaN(current_pagination_page_number)) {
+                current_pagination_page_number = 1;
+            }
+            updateExistingCoursesCard(current_pagination_page_number);
         } else {
             alert(resp.msg);
         }
