@@ -2370,7 +2370,7 @@ function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_cla
                 let course_usage_list = resp.result.data;
                 let confirm_msg, skip_deleting_recorded_video_if_used_in_video_course = true;
                 if (course_usage_list.length > 0) {
-                    confirm_msg = `${scheduled_live_class_id ? "Selected live class recorded video from this course is" : "Some live class recorded videos from this course are"} being used in video courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${live_class_id ? "this" : "this course's"} recorded video being used in above listed courses as well ?`;
+                    confirm_msg = `${scheduled_live_class_id ? "Selected live class recorded video from this course is" : "Some live class recorded videos from this course are"} being used in video courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${scheduled_live_class_id ? "this" : "this course's"} recorded video being used in above listed courses as well ?`;
                     skip_deleting_recorded_video_if_used_in_video_course = !confirm(confirm_msg);
                 }
                 // Prepare "request_ds" for step 2 course deletion
@@ -2381,7 +2381,7 @@ function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_cla
                 let final_confirmation_msg;
                 if (course_usage_list.length > 0) {
                     if (skip_deleting_recorded_video_if_used_in_video_course) {
-                        final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "live class" : "course"} but exclude deleting ${live_class_id ? "its recorded video copies" : "the copy of its recorded videos"} which are being used in video courses. Confirm ?`;
+                        final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "live class" : "course"} but exclude deleting ${scheduled_live_class_id ? "its recorded video copies" : "the copy of its recorded videos"} which are being used in video courses. Confirm ?`;
                     } else {
                         final_confirmation_msg = `You have chosen to delete the ${scheduled_live_class_id ? "recorded video including its copies" : "course and also delete its recorded videos that are"} being used in video courses. Confirm ?`;
                     }
