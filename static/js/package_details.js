@@ -356,7 +356,6 @@
 						}
 						parent.postMessage(msg_parent, "*");
 					}
-					removeBaseLoader();
 				} else {
 					console.log(response.data.msg);
 				}
