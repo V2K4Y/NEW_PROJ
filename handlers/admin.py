@@ -1872,9 +1872,9 @@ class UpdateAjaxL5(BaseHandler):
                     allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                     
                     if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
-                        # If test has sol_passage then we are not allowing those test to non priviledged client.
-                        q = 'ETM.has_sol_passage IS FALSE'
-                        optional_q.append(q);
+                        # If test has sol_passage and it is unpublished then we are not allowing those test to non priviledged client.
+                        q = 'ETM.has_sol_passage IS FALSE AND ETM.visibility = 9'
+                        optional_q.append(q)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
