@@ -102,7 +102,7 @@ function getTaxonomyLevels(level4=false) {
             `;
 
         form_html += `
-        <form>
+        <form class = "add_new_category_form">
             <div class="form-group row justify-content-center">
                 <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name <sup class="red">*</sup></label>
                 <div class="col-md-6">
@@ -116,7 +116,7 @@ function getTaxonomyLevels(level4=false) {
     }
     else{
         form_html += `
-        <form>
+        <form class = "add_new_category_form">
             <div class="form-group row justify-content-center">
                 <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name <sup class="red">*</sup></label>
                 <div class="col-md-6">
@@ -191,6 +191,10 @@ function submit() {
         data = JSON.stringify(data);
         $.post( "/wl_admin/content/add_categories", data).done(function(resp) {
             if(resp.status) {
+                $('#step_2 .add_new_category_form')[0].reset();
+                if ($('#step_2 .add_new_category_form .question_tags')[0] !== undefined) {
+                    $('#step_2 .add_new_category_form .question_tags').val('').trigger('change')
+                }
                 alertUpdate(1, resp.msg);
             } else {
                 alertUpdate(0, resp.msg);
