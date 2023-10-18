@@ -10018,7 +10018,7 @@ class GenericHandler(BaseHandler):
                         resp = await session.get(url, headers=req_headers)
                         resp_json = await resp.json()
                         if resp.status == 200:
-                            if not resp_json.get('code') and resp_json['recording_files'][-1]['status'] == 'completed':
+                            if not resp_json.get('code') and resp_json.get('recording_files') and resp_json['recording_files'][-1]['status'] == 'completed':
                                 live_class_missed_recording_download_credentials_list.append([
                                     zoom_credential['id'], 
                                     [_['download_url'] for _ in resp_json['recording_files']], 
