@@ -199,25 +199,25 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             Packages to be excluded. This column is helpful in cases when we need all the 'priviledged_client_package' excluding one.
             Hence instead of mentioning all, we go with a list of exclusions.
     '''
-
+    default_test_series_packages = [
+        [937, 1005],                    # Normal L0, Mega Packages
+        [1018, 1018],                   # Mega package 90 days
+        [1270, 1272],                   # Prestigious 90 days
+        [1488, 1490],                   # Normal L0
+        [2157, 2159],                   # Packages for new L0 Finance
+        [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
+        [11884, 11887],                 # Newly created packages for L0 "License"
+        [11888, 11891],                 # Newly created packages for L0 "Online Test"
+        *np_6_month_package_range,
+        [3807, 3807],                   # Mega Pack 6 month
+        [11900, 11900]                   # Premium Packages with 1 day validity
+    ]
     package_owners = {
         # EduGorilla (priviledged client)
         1:  {
             'allow_only_owned_packs': True,
             'exclude_packages': [],
-            'package_owned_ranges': [
-                    [937, 1005],                    # Normal L0, Mega Packages
-                    [1018, 1018],                   # Mega package 90 days
-                    [1270, 1272],                   # Prestigious 90 days
-                    [1488, 1490],                   # Normal L0
-                    [2157, 2159],                   # Packages for new L0 Finance
-                    [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
-                    [11884, 11887],                 # Newly created packages for L0 "License"
-                    [11888, 11891],                 # Newly created packages for L0 "Online Test"
-                    *np_6_month_package_range,
-                    [3807, 3807],                   # Mega Pack 6 month
-                    [11900, 11900]                   # Premium Packages with 1 day validity
-            ]
+            'package_owned_ranges': default_test_series_packages
         },
         # Kendrika
         40: {
@@ -305,7 +305,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                         package_owners[row['client_id']]['exclude_packages'] = excluded_packages
                 package_owners[row['client_id']]['allow_only_owned_packs'] = meta_value['allow_only_owned_packs']
     priviledge_client_id = 1
-    priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
+    priviledge_client_packages = getRange(default_test_series_packages)
     async with pool.acquire() as connection:
         async with connection.transaction():
             ##############################################################################################################################
