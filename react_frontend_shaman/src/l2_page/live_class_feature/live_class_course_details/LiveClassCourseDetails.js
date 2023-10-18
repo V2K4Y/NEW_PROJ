@@ -122,7 +122,8 @@ export default class LiveClassCourseDetails extends Component {
         // API call for zoom sdk credentials
         let opt_req_parameters = {
             data: {
-                'action': 'get_zoom_sdk_initialization_credentials'
+                'action': 'get_renewed_zoom_meeting_credentials',
+                'live_class_schedule_id': live_class_schedule_id
             },
             method: 'POST'
         };
