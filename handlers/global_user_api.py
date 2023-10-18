@@ -562,7 +562,7 @@ class Clients(GlobalUser_BaseHandler):
                     SELECT EC.coupon_code, ECG.validity::INTEGER
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
-                    WHERE EC.batch_id=$1;
+                    WHERE EC.batch_id=$1 AND EC.activation_count < EC.total_issueable;
                     ''' % client_id
                 res = await connection.fetch(q, batch_id)
             response_ds = [(_['coupon_code'], _['validity']) for _ in res]

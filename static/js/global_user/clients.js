@@ -1268,41 +1268,31 @@ function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupo
     $.get(url, async function(resp) {
         if(resp.status) {
             let json_data = resp.result.data;
-            // We have choosen a batch of 1000 because after that due to increased canvas size PDF generation starts creating issue by getting blank.
-            let per_page_max_rows = 1000, splitted_batch_number = 1;
+            // Taken the batch size of 10000 to avoid any corruption in file.
+            let per_page_max_rows = 10000, splitted_batch_number = 1;
             for(let st_idx = 0; st_idx < json_data.length; st_idx += per_page_max_rows) {
                 let end_idx = Math.min(json_data.length, st_idx + per_page_max_rows);
                 let curr_batch_data = json_data.slice(st_idx, end_idx);
-                let table_html = "", table_body_html = "";
+                let csv_data = "S. No.,Coupon Code,Validity(Days)\n";
                 $.each(curr_batch_data, function(idx, row) {
-                    table_body_html += `
-                        <tr style="text-align: center;">
-                            <td style="border: 1px solid black;">${(splitted_batch_number-1)*per_page_max_rows + (idx+1)}</td>
-                            <td style="border: 1px solid black;">${row[0]}</td>
-                            <td style="border: 1px solid black;">${row[1]}</td>
-                        </tr>`
+                    csv_data += `${(splitted_batch_number-1)*per_page_max_rows + (idx+1)},${row[0]},${row[1]}\n`;
                 });
-                table_html = `
-                    <table style="min-width: 100%;">
-                        <thead>
-                            <tr style="text-align: center;">
-                                <th style="border: 1px solid black;">S. No.</th>
-                                <th style="border: 1px solid black;">Coupon Code</th>
-                                <th style="border: 1px solid black;">Validity(Days)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${table_body_html}
-                        </tbody>
-                    </table>`;
                 // When there is a possibility of multiple batch, then keep batch name in file name, otheriwse no need to complicate the name.
-                let pdf_file_name;
+                let file_name;
                 if(json_data.length/per_page_max_rows < 1) {
-                    pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.pdf`;
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;
                 } else {
-                    pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days - Batch ${splitted_batch_number}`+`.pdf`;
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days - Batch ${splitted_batch_number}`+`.csv`;
                 }
-                await exportHTMLToPDF(table_html, pdf_file_name);
+                // Check if the element is already in DOM
+                if (!document.getElementById("csvHiddenLink")) {
+                    $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+                }
+                let hiddenElement = document.getElementById("csvHiddenLink");
+                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_data);           // Add the string formated coupon data into the href in encoded URI format
+                hiddenElement.target = '_blank';
+                hiddenElement.download = file_name;                                                  // File name
+                hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
                 splitted_batch_number += 1;
             }
             $(btn_node).prop('disabled', false);
@@ -1312,17 +1302,6 @@ function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupo
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });
-}
-
-async function exportHTMLToPDF(table_html, pdf_file_name) {
-    let pdf_data = {
-        margin: 1,
-        filename: pdf_file_name,
-        html2canvas: {scale: 2},
-        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
-        pagebreak: {mode: 'avoid-all'}    // Added to fix issue in table at the end of every page.
-    };
-    return html2pdf().from(table_html).set(pdf_data).save();
 }
 
 function manualAllotCouponFormSubmit() {
