@@ -1206,6 +1206,9 @@ function deleteSelectedCourseOrVideoOrFolder(btn_node, course_id, video_id, fold
                                     if (total_videos_in_course === 1) {
                                         $("#modal_existing_video_in_selected_course").modal("hide");
                                     } else {
+                                        if (total_videos_in_course === 2) {
+                                            $('#btn_reorder_videos').remove();
+                                        }
                                         $(btn_node).parents("tr").remove();
                                     }
                                 }
@@ -1504,6 +1507,15 @@ function showVideosInFolder(folder_id) {
                     </div>
                 </div>`;
         }
+
+        let reordering_btn = `
+            <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
+                <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
+            </button>
+            <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${FOLDERS.course_id})" style="display: none;">
+                <i class="fa fa-save"></i>&nbsp; Save Videos Order
+            </button>`;
+
         html += `
             <div id="add_video_in_existing_course_videos_modal">
             </div>
@@ -1517,12 +1529,8 @@ function showVideosInFolder(folder_id) {
                 <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS.course_id}, ${FOLDERS.folder_details.length}, '${FOLDERS.encoded_course_name}', ${folder_id})" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
-                <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
-                    <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
-                </button>
-                <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${FOLDERS.course_id})" style="display: none;">
-                    <i class="fa fa-save"></i>&nbsp; Save Videos Order
-                </button>
+                ${dataset.length > 1 ? reordering_btn : ''}
+                
             </div>`;
         return html;
     }
@@ -1763,6 +1771,15 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     </div>
                 </div>`;
         }
+
+        let reordering_btn = `
+            <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
+                <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
+            </button>
+            <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${course_id})" style="display: none;">
+                <i class="fa fa-save"></i>&nbsp; Save Videos Order
+            </button>`;
+
         html += `
             <div id="add_video_in_existing_course_videos_modal">
             </div>
@@ -1773,12 +1790,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Video
                 </button>
-                <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
-                    <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
-                </button>
-                <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${course_id})" style="display: none;">
-                    <i class="fa fa-save"></i>&nbsp; Save Videos Order
-                </button>
+                ${dataset.length > 1 ? reordering_btn : ''}
             </div>`;
         return html;
     }

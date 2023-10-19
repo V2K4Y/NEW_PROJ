@@ -1023,6 +1023,9 @@ function deleteSelectedCourseOrEbookOrFolder(btn_node, course_id, ebook_id, fold
                                     if (total_ebooks_in_course === 1) {
                                         $("#modal_existing_ebook_in_selected_course").modal("hide");
                                     } else {
+                                        if (total_ebooks_in_course > 1) {
+                                            $('#btn_reorder_ebooks').remove();
+                                        }
                                         $(btn_node).parents("tr").remove();
                                     }
                                 }
@@ -1308,6 +1311,14 @@ function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
     }
     ATTACHED_EBOOK_DS['folder_name'] = $('#new_folder_form').find("input[name='folder_name']").val().trim();
 
+    let reordering_btn = `
+        <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_ebooks" onclick="allowEbookReordering()">
+            <i class="fa fa-refresh"></i>&nbsp; Reorder Ebooks
+        </button>
+        <button class="btn btn-sm btn-success" id="btn_save_ebooks_order" type="button" onclick="saveReorderedEbooks(this, ${course_id})" style="display: none;">
+            <i class="fa fa-save"></i>&nbsp; Save Ebooks Order
+        </button>`;
+
     let html = `
         <div id="add_ebook_in_existing_course_ebooks_modal"></div>
         <div class="text-center">
@@ -1317,12 +1328,7 @@ function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
             <button class="btn btn-sm btn-success" id="btn_add_ebook_in_existing_course_ebooks_modal_save_and_add_new" type="button" onclick="addEbookToExistingCourseAndAppendUploadHTML(this, ${course_id}, 0, '${encoded_course_name}')" style="display: none;">
                 <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Ebook
             </button>
-            <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_ebooks" onclick="allowEbookReordering()">
-                <i class="fa fa-refresh"></i>&nbsp; Reorder Ebooks
-            </button>
-            <button class="btn btn-sm btn-success" id="btn_save_ebooks_order" type="button" onclick="saveReorderedEbooks(this, ${course_id})" style="display: none;">
-                <i class="fa fa-save"></i>&nbsp; Save Ebooks Order
-            </button>
+            ${dataset.length > 1 ? reordering_btn : ''}
         </div>`;
 
     $("#modal_existing_ebook_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
@@ -1392,6 +1398,15 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 </div>
             </div>`;
     }
+
+    let reordering_btn = `
+        <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_ebooks" onclick="allowEbookReordering()">
+            <i class="fa fa-refresh"></i>&nbsp; Reorder Ebooks
+        </button>
+        <button class="btn btn-sm btn-success" id="btn_save_ebooks_order" type="button" onclick="saveReorderedEbooks(this, ${course_id})" style="display: none;">
+            <i class="fa fa-save"></i>&nbsp; Save Ebooks Order
+        </button>`;
+
     html += `
         <div id="add_ebook_in_existing_course_ebooks_modal">
         </div>
@@ -1405,12 +1420,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
             <button class="btn btn-sm btn-success" id="btn_add_ebook_in_existing_course_ebooks_modal_save_and_add_new" type="button" onclick="addEbookToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_ebooks_in_course}, '${encoded_course_name}', ${folder_id})" style="display: none;">
                 <i class="fa fa-plus-circle"></i>&nbsp; Save & Add New Ebook
             </button>
-            <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_ebooks" onclick="allowEbookReordering()">
-                <i class="fa fa-refresh"></i>&nbsp; Reorder Ebooks
-            </button>
-            <button class="btn btn-sm btn-success" id="btn_save_ebooks_order" type="button" onclick="saveReorderedEbooks(this, ${course_id})" style="display: none;">
-                <i class="fa fa-save"></i>&nbsp; Save Ebooks Order
-            </button>
+            ${dataset.length > 1 ? reordering_btn : ''}
         </div>`;
     return html;
 }
