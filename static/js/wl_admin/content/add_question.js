@@ -238,6 +238,7 @@ function addImageHighlightingInEditor() {
 function showQuestionLoadModal() {
     // Before showing the modal make sure that language is selected
     if($('#lang_code').find(":selected").val()) {
+        $('#lang_code_to_load_que_data').html($('#lang_code').html());
         $('#dangerModal').modal("show");
     } else {
         alert("Choose a language first !");
@@ -246,8 +247,15 @@ function showQuestionLoadModal() {
 
 function modalSubmitAction() {
     let cookies = getCookies();
-    let q_no = $('#dangerModal select').find(":selected").val();
-    let lang_code = cookies['qs_lang_code'] || $('#lang_code').val();
+    let q_no = $('#que_no_to_load_que_data').find(":selected").val();
+    let lang_code = $('#lang_code_to_load_que_data').find(":selected").val();
+
+    // If the question number and lang_code of the current question and question from where data is to be loaded are same then there will be no need of API call, so return and hide the modal.
+    if (q_no === $('#edit_q select').find(':selected').val() && $('#lang_code').val() === $('#lang_code_to_load_que_data').val()) {
+        alert("Question number and language are the same as the current question.\nPlease choose a different language or question number.");
+        return;
+    }
+
     let request_ds = {
         'q_no': q_no,
         'qs_L2': cookies['qs_L2'],
@@ -489,7 +497,7 @@ function updatePassageEditorFromPreviousQuestion(value) {
         let cookies = getCookies();
         let q_no = $('#edit_q select').val();
         if(!$.isNumeric(q_no)) {
-            q_no = $('#dangerModal select option:last-child').val();
+            q_no = $('#que_no_to_load_que_data option:last-child').val();
         } else {
             q_no = parseInt(q_no) - 1;
         }

@@ -198,7 +198,7 @@ function updateL5_SectionMarksCallback(data) {
         // As per the convention, the number which is sent to backend will follow the index rule of starting from 0
         html += `<option value="${q_no-1}">${q_no}</option>`;
     }
-    $('#dangerModal select').html(html);
+    $('#que_no_to_load_que_data').html(html);
 }
 // Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
 function customSectionAjax(url, call_back) {
