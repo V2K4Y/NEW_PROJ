@@ -544,7 +544,7 @@ function add_edit_q(last_q_no) {
         html_modal_select += `<option value="${q_no-1}">${q_no}</option>`;
     }
     $('#edit_q select').html(html);                         // Update question edit dropdown
-    $('#dangerModal select').html(html_modal_select);       // Update load question modal
+    $('#que_no_to_load_que_data').html(html_modal_select);       // Update load question modal
 }
 
 function failPreviousQC(step=0) {
