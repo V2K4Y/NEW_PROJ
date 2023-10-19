@@ -1468,6 +1468,7 @@ function allowEbookReordering(){
     $("#modal_existing_ebook_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
     // Allow reordering of rows in table by drag and drop mechanism
     $("#modal_existing_ebook_in_selected_course .table tbody").sortable({
+        disabled: false,
         items: "tr",
         appendTo: "parent",
         helper: "clone"
@@ -1475,7 +1476,6 @@ function allowEbookReordering(){
     $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").hide();
     $("#btn_save_ebooks_order").show();
     // Adding these to bypass the issue when user wants to reorder again.
-    $("#modal_existing_ebook_in_selected_course tr").removeClass("nodrag nodrop");
     $("#modal_existing_ebook_in_selected_course tr").prop("style","cursor: move;");
 }
 
@@ -1512,7 +1512,7 @@ function saveReorderedEbooks(element, course_id) {
             $(element).hide();
             $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").show();
             // Added to disable drag and drop functionality from the table.
-            $("#modal_existing_ebook_in_selected_course tr").addClass("nodrag nodrop");
+            $("#modal_existing_ebook_in_selected_course .table tbody").sortable({disabled: true});
             $("#modal_existing_ebook_in_selected_course tr").prop("style", "cursor: default;");
         } else {
             alert(response.msg);
