@@ -1902,6 +1902,7 @@ function allowVideoReordering(){
     $("#modal_existing_video_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
     // Allow reordering of rows in the table using jquery-ui js.
     $("#modal_existing_video_in_selected_course .table tbody").sortable({
+        disabled: false,
         items: "tr",
         appendTo: "parent",
         helper: "clone"
@@ -1910,7 +1911,6 @@ function allowVideoReordering(){
     $("#btn_save_videos_order").show();
 
     // Adding these to bypass the issue when user wants to reorder again.
-    $("#modal_existing_video_in_selected_course tr").removeClass("nodrag nodrop");
     $("#modal_existing_video_in_selected_course tr").prop("style","cursor: move;");
 }
 
@@ -1948,7 +1948,7 @@ function saveReorderedVideos(element, course_id) {
             $("#btn_add_video_in_existing_course_videos_modal_add_new, #btn_reorder_videos").show();
             $("#modal_existing_video_in_selected_course table td").children().prop('disabled', false);
             // Added to disable drag and drop functionality from the table.
-            $("#modal_existing_video_in_selected_course tr").addClass("nodrag nodrop");
+            $("#modal_existing_video_in_selected_course .table tbody").sortable({disabled: true});
             $("#modal_existing_video_in_selected_course tr").prop("style", "cursor: default;");
         } else {
             alert(response.msg);
