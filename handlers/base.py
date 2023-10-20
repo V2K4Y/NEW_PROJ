@@ -109,7 +109,8 @@ USER_LEVEL_7 = {
         ('DeleteQuestion', {'get', 'post'}),
         ('SingleTestReport', {'get', 'post'}),
         ('VideoCoursePackages', {'get', 'post'}),
-        ('ELibraryPackages', {'get', 'post'})
+        ('ELibraryPackages', {'get', 'post'}),
+        ('ERP', {'get', 'post'})
     ], *list(USER_LEVEL_8['handlers.wl_admin'].items()),
        *[('ContentAllTest', {'get', 'post'})]]),    
     'handlers.admin': {
@@ -138,8 +139,7 @@ USER_LEVEL_6 = {
         ('BookAnalytics', {'get'}),
         ('TestSeriesPrintKit', {'get'}),
         ('L2ExamSummary', {'get'}),
-        ('FreeTestUserDetails', {'get'}),
-        ('ERP', {'get', 'post'})
+        ('FreeTestUserDetails', {'get'})
     ], *list(USER_LEVEL_7['handlers.wl_admin'].items()),
        *[('ClassroomAssistEditUser', {'get','post'})]]),
     'handlers.admin': {

@@ -5473,10 +5473,10 @@ class ajaxClassroomCreateUser(BaseHandler):
                     if is_erp_teacher:
                         if country_code:
                             q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 7, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], country_code)
                         else:
                             q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
-                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                            uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 7, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     else:
                         if country_code:
                             q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_country_code) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
