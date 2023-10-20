@@ -1,3 +1,4 @@
+// After any modifications to this file, please ensure the revised version is shared with the Android team for inclusion as assets for offline video playback.
 let VIDEO_PLAYER_INSTANCE = null;
 
 function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_name='', called_from_android_web_view=false) {
