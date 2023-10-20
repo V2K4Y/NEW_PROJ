@@ -2089,6 +2089,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         L2_id = await connection.fetchval(q, L5_id)
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
+                            if not duplicate_into_other and language_id != lang_code:
+                                continue
                             q = '''
                                 INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option, order_sign_idx_0)
                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
