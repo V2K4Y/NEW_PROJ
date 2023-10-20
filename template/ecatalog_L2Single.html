@@ -1573,16 +1573,16 @@
 						</div>
 						<div class="tsUn_KeyInfo">
 							<ul>
-								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][3]'></span></li>
+								<li ng-if="is_priveledged_client"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][3]'></span></li>
 								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][0] : vernacularStaticTextContent["block_4_text"][4]'></span></li>
 								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][1] : vernacularStaticTextContent["block_4_text"][5]'></span></li>
 							</ul>
 						</div>
 						<div class="tsUn_KeyInfo">
 							<ul>
-								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][6]'></span></li>
 								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][2] : vernacularStaticTextContent["block_4_text"][7]'></span></li>
-								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][8]'></span></li>
+								<li ng-if="is_priveledged_client"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][8]'></span></li>
+								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][6]'></span></li>
 							</ul>
 						</div>
 					</div>
