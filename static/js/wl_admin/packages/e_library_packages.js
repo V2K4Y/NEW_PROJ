@@ -1520,6 +1520,7 @@ function saveReorderedEbooks(element, course_id) {
                 })
             });
             $(element).hide();
+            $("#modal_existing_ebook_in_selected_course table td").children().prop('disabled', false);    // enabling input elements inside the table.
             $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").show();
             // Added to disable drag and drop functionality from the table.
             $("#modal_existing_ebook_in_selected_course .table tbody").sortable({disabled: true});
