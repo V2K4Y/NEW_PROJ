@@ -802,11 +802,11 @@ async def userTestAccessEligibility(self, test_id):
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
-        # If the test is owned by the client domain, and user has access level  <= 7, allow access.
+        # If the test is owned by the client domain, and user has access level  <= 8, allow access.
         # These are elevated users like admin and content publishers
-        q = "SELECT COUNT(1) FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2;"
-        test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
-        if test_owner_domain and self.access_level <= 8:
+        q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID=$1;"
+        origin_wl_id = await connection.fetchval(q, test_id)
+        if origin_wl_id in [self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id']] and self.access_level <= 8:
             return (True, "", "")
         ##############################################################################
         # If interval to show test report or reattempt is added for the client in "show_test_report_client_id_with_delay_time". Then user is not able to attempt test if it satisfied bellow condition.

@@ -201,7 +201,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             questions += val.get('mx_que_attempt') or val['q_count']
             marks += val['max_marks']
         # Generate test element and decide visibility
-        if package_bought or lr['test_free']:
+        if package_bought or lr['test_free'] or (self.current_user is not None and self.access_level <= 8):
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
             tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
         else:
