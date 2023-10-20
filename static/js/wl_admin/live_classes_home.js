@@ -2036,13 +2036,13 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 // Control here implies that there is already a recording available for this class
                 let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
                 html_btn_recording_and_delete = `
-                    &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                    <i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
                     ${delete_button_html}`;
             }
             if (row[6] && row[7]) {
                 // Control here implies that this schedule had recording option enabled
                 // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                html_btn_recording_and_delete = `<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
             }
             if (!row[12]) {
                 if (row[7]) {
@@ -2063,7 +2063,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </button>`;
                     if (!row[5]) {
                         // Neither 'dropbox_video_available' nor 'is_schedule_active' exist, implying that meeting ended but no recorded video is available
-                        html_btn_recording_and_delete += `&nbsp;&nbsp;<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
+                        html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
                     }
                 }
             }       
@@ -2076,7 +2076,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td style="padding-top:25px;">
                         <input class="form-control mb-2 scheduled_live_class_name" type="text" name="live_class_name" value="${row[1]}" required disabled>
-                        <span>(${row[8]})</span><span>${html_btn_recording_and_delete}</span>
+                        <span>(${row[8]})</span><div class="mx-1" style="display:inline-block;">${html_btn_recording_and_delete}</div>
                     </td>
                     <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
