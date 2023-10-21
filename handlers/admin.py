@@ -2694,7 +2694,7 @@ class OpenFreshdeskTickets(BaseHandler):
 
 class L2AppNotReleased(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         
