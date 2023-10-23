@@ -540,18 +540,36 @@ function cleanHtmlAndMakeTableResponsive(html) {
     // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    if(!html.match(/insert_table/g)) {
-        html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
-    }
 
-    /* STEP 2 - Make table responsive */
-    // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
-    // So for it to generalize in cases when already present, we are removing by default.
-    html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
-    // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
-    // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
-    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
-    return html;
+    if (typeof(html) === 'object') {
+        $(html).find('*').each(function () {
+            if (!$(this).hasClass('eg_it') && $(this).parents('.eg_it').length == 0) {
+                $(this).removeAttr('style');
+            }
+
+            /* STEP 2 - Make table responsive */
+            // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
+            // So for it to generalize in cases when already present, we are removing by default.
+            // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
+            // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
+            if ($(this).hasClass('eg_it')) {
+                let table_responsive_html = `
+                    <div class="table-responsive"></div>`;
+                $(table_responsive_html).insertBefore($(this));
+                $(this).prev().html($(this));
+            }
+        });
+    } else {
+        html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+        /* STEP 2 - Make table responsive */
+        // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
+        // So for it to generalize in cases when already present, we are removing by default.
+        html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
+        // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
+        // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
+        html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
+        return html;
+    }
 }
 
 function initializeTrumbowygCleanPastePlugin() {
@@ -570,7 +588,7 @@ function initializeTrumbowygCleanPastePlugin() {
                                 */
                                 trumbowyg.doc.getSelection().focusNode.parentNode.id = "last_focused_node";
                                 // Cleaning HTML content.
-                                trumbowyg.$ed.html(cleanHtmlAndMakeTableResponsive(trumbowyg.$ed.html()));
+                                cleanHtmlAndMakeTableResponsive(trumbowyg.$ed);
                                 // Removing id after cleaning.
                                 let last_focus_node = document.getElementById("last_focused_node");
                                 last_focus_node.removeAttribute('id');
