@@ -108,10 +108,10 @@ function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
         var string_width_elements = main_content_element.getElementsByClassName('option_string_width');
         var opt_width_list = [];
         if (i === 98) {
-            var width_of_2_digit_option_number = main_content_element.parentElement.parentElement.previousElementSibling.offsetWidth
+            var width_of_2_digit_option_number = main_content_element.parentElement.parentElement.previousElementSibling.getBoundingClientRect().width
         }
         if (i >= 99) {
-            var difference_of_option_width = main_content_element.parentElement.parentElement.previousElementSibling.offsetWidth - width_of_2_digit_option_number
+            var difference_of_option_width = main_content_element.parentElement.parentElement.previousElementSibling.getBoundingClientRect().width - width_of_2_digit_option_number
             main_content_element.style.width = (parseFloat(main_content_element.style.width) - difference_of_option_width) + 'px'
         }
         for (var opt_width = 0; opt_width < string_width_elements.length; opt_width++) {
@@ -186,7 +186,7 @@ function applyStyleToTablesBasedOnWidths(class_name, table_max_width){
         for (var table_index = 0; table_index < container.length; table_index++){
             var tables = container[table_index].getElementsByTagName('table');
             for (var index = 0; index < tables.length; index++) {
-                if (tables[index].offsetWidth > table_max_width) {
+                if (tables[index].getBoundingClientRect().width > table_max_width) {
                     tables[index].setAttribute('style', 'word-break: break-all !important;');
                 }
             }
@@ -346,8 +346,8 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
             img_node.style.setProperty("max-width", column_width + "in", "important");
         }
     } else {
-        new_image_width = (img_node.offsetWidth * pdf_width_pixel) / 816;
-        new_image_height = (img_node.offsetHeight * pdf_height_pixel) / 1056;
+        new_image_width = (img_node.getBoundingClientRect().width * pdf_width_pixel) / 816;
+        new_image_height = (img_node.getBoundingClientRect().height * pdf_height_pixel) / 1056;
         img_node.style.width = new_image_width + "px";
         img_node.style.height = new_image_height + "px";
     }
@@ -361,8 +361,8 @@ function imageSizeReducer(pdf_width, pdf_height, column_count, column_width) {
     for (var i = 0; i < all_images.length; i++) {
         all_images[i].removeAttribute("class");
         all_images[i].removeAttribute("style");
-        var image_width = all_images[i].offsetWidth;
-        var image_height = all_images[i].offsetHeight;
+        var image_width = all_images[i].getBoundingClientRect().width;
+        var image_height = all_images[i].getBoundingClientRect().height;
         if (image_width === 0 || image_height === 0) {
             all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height}, ${column_count}, ${column_width})`);
         } else {
