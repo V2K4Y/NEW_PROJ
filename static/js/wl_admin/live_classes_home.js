@@ -1684,7 +1684,7 @@ function finalizeTempUploadedDemoVideo(btn_node, course_id) {
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             alert("Successfully added!");
-            let dropbox_video_thumbnail_preview_url = resp.result.data;
+            let dropbox_video_thumbnail_preview_url = getDropboxDownloadURL(resp.result.data);
             let course_name = $(`#tr_existing_course_id_${course_id}`).find('input[name=course_name]').val();
             let html_img = `<img src="${dropbox_video_thumbnail_preview_url}" name="video_thumbnail_${course_id}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${course_id}, '${encodeDataToString(course_name)}')" title="Click to play video" thumbnail_video_id="${course_id}"/>`;
             $(`#tr_existing_course_id_${course_id}`).find('.img_loading_background').show().html(html_img);
