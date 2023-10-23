@@ -6202,8 +6202,6 @@ class ajaxOffers(BaseHandler):
                 image_desktop_file_handle = self.request.files['offer_image_desktop'][0]
 
             # Argument sanitization and consistency assurance
-            if target_url:
-                target_url = await self.sanitize_input(target_url)
             if package_id:
                 package_id = int(package_id)
             if book_package_id:
