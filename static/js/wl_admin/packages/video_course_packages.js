@@ -1871,8 +1871,11 @@ function addFolderNameInVideoCourse() {    // Opens a modal to add folder name o
                     </div>
                 </div>
                 <div class="row form-group justify-content-center mt-3">
+                    <button class="btn btn-sm btn-primary mr-2" type="button" onclick="showVideosInSelectedCourse(this, ${FOLDERS['course_id']}, 1, '${FOLDERS['encoded_course_name']}')">
+                        <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Back</span>
+                    </button>
                     <button type="submit" class="btn btn-sm btn-primary" onClick='showModalToUploadVideoInFolder(${FOLDERS['course_id']}, "${FOLDERS['encoded_course_name']}")'>
-                       Next <i class="fa fa-arrow-right"></i>
+                       Next&nbsp;&nbsp;<i class="fa fa-arrow-right"></i>
                     </button>
                 </div>
             </div>
