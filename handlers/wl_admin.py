@@ -2375,6 +2375,7 @@ class TaxonomyCreateL5(BaseHandler):
                 tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
                 selected_levels_in_section = self.get_body_arguments('selected_levels_in_section_%s' % (sect_index))
                 question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids = list(), list(), list()
+                disable_shuffling = self.get_body_argument('disable_shuffling_%s' % sect_index, None) == '1'
 
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
                 if len(tag_ids_in_section) == 0:
@@ -2425,6 +2426,9 @@ class TaxonomyCreateL5(BaseHandler):
                 if enable_optional_sec:
                     non_compulsory = self.get_body_argument('non_compulsory_%s' % (sect_index), None) == "1"
                     section_configuration[sect_index]['non_compulsory'] = non_compulsory
+
+                if disable_shuffling:
+                    section_configuration[sect_index]['disable_shuffling'] = disable_shuffling
 
                 section_configuration[sect_index]['sect_name'] = sect_name
                 section_configuration[sect_index]['pos_marks_list'] = pos_marks_list

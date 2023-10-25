@@ -395,12 +395,13 @@ function addSection() {
             text_visible = `Mark as Non-Compulsory`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
         }
-        if(MODE === null) {
-            // Show shuffling only if test creation mode is old one.
-            input_name = `disable_shuffling_${SEC_COUNT}`;
-            text_visible = `Disable Shuffling`;
-            html += getInputBox(input_name, text_visible, '', 'checkbox');
-        } else {
+
+        // Show shuffling only if test creation mode is old one.
+        input_name = `disable_shuffling_${SEC_COUNT}`;
+        text_visible = `Disable Shuffling`;
+        html += getInputBox(input_name, text_visible, '', 'checkbox');
+
+        if(MODE !== null) {
             // Add Topic button
             html += `
                 <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="generateQuestionTagRowHtml(${SEC_COUNT});">
@@ -1655,6 +1656,9 @@ function genrateSectionDataHtmlForTestConfiguration() {
 
             $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
             $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
+            if (sec_details.disable_shuffling) {
+                $(`#disable_shuffling_${current_sec_index}`).trigger('click');
+            }
             if (test_sec_timing) {
                 let sec_time = selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] !== undefined ? selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] : (sec_details.sec_time / 60);
                 $(`#sec_time_${current_sec_index}`).val(sec_time).trigger('change');
