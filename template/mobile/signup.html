@@ -1,7 +1,25 @@
 {% extends base.template %}
 
 {% block head %}
-	<title>Signup &#8211; {{ r_data['name_brand'] }}</title>
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>Unlock Success: Sign Up for Exam Prep at EduGorilla</title>
+	<meta name="description" content="Your success story begins with us. Join EduGorilla today and experience superior exam preparation through our comprehensive study materials."/>
+	<meta name="classification" content="Your success story begins with us. Join EduGorilla today and experience superior exam preparation through our comprehensive study materials."/>
+	<meta property="og:title" content="Unlock Success: Sign Up for Exam Prep at EduGorilla"/>
+	<meta property="og:description" content="Your success story begins with us. Join EduGorilla today and experience superior exam preparation through our comprehensive study materials."/>
+	
+	<meta name="twitter:title" content="Unlock Success: Sign Up for Exam Prep at EduGorilla"/>
+	<meta name="twitter:description" content="Your success story begins with us. Join EduGorilla today and experience superior exam preparation through our comprehensive study materials."/>
+	{% else %}
+	<title>Enroll in Top-Notch Exam - Join {{ r_data['name_brand'] }} Today!</title>
+	<meta name="description" content="Unlock your full potential with {{ r_data['name_brand'] }}. Sign up now to access premium study material and take a significant step towards your academic aspirations."/>
+	<meta name="classification" content="Unlock your full potential with {{ r_data['name_brand'] }}. Sign up now to access premium study material and take a significant step towards your academic aspirations."/>
+	<meta property="og:title" content="Enroll in Top-Notch Exam - Join {{ r_data['name_brand'] }} Today!"/>
+	<meta property="og:description" content="Unlock your full potential with {{ r_data['name_brand'] }}. Sign up now to access premium study material and take a significant step towards your academic aspirations."/>
+	
+	<meta name="twitter:title" content="Enroll in Top-Notch Exam - Join {{ r_data['name_brand'] }} Today!"/>
+	<meta name="twitter:description" content="Unlock your full potential with {{ r_data['name_brand'] }}. Sign up now to access premium study material and take a significant step towards your academic aspirations."/>
+	{% end %}
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
