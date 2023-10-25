@@ -906,11 +906,10 @@ ul.mobQS_quest_ans_click {
 }
 .mobQS_report_submit {
   margin-right: 3%;
+  text-align: center;
 }
 .mobQS_report_submit button {
-  display: block;
-  margin-right: auto !important;
-  margin-left: auto !important;
+  display: inline-block;
   background: #bc1f18;
   border: 1px solid #bc1f18;
   border-radius: 5px;
