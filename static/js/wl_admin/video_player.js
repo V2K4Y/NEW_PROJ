@@ -139,7 +139,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
                 let video_player_logo_img = $('.navbar-brand-full').prop("src");
                 //using higher index z-index:10 to place the img on the top of plyr and video.
                 let html = `
-                    <div class="container position-absolute mw-100 pt-3" style="z-index:10;">
+                    <div class="container mw-100 pt-3" style="z-index:10; position: absolute;">
                         <div class="row">
                             <div class="col-4 col-md-3 col-lg-2 text-right ml-auto">
                                 <img src="${video_player_logo_img}" id="video_player_logo_img" class="img-fluid" alt="logo_img"/>
