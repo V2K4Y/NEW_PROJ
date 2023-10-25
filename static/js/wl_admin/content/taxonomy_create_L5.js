@@ -482,7 +482,7 @@ function generateQuestionTagRowHtml(sec_index) {
                 <i class="fa fa-plus"></i>&nbsp; Add More L4
             </button>
             <div class="form-group row que_tag_row" id="que_tag_header">
-                <label class="col-md-2 text-center">
+                <label class="col-md-3 text-center">
                     <div>
                         <b>Tag names</b>
                     </div>
@@ -497,9 +497,9 @@ function generateQuestionTagRowHtml(sec_index) {
                         <b>Total Options</b>
                     </div>
                 </label>
-                <label class="col-md-2 text-center">
+                <label class="col-md-1 text-center">
                     <div>
-                        <b>Difficulty level</b>
+                        <b>Difficulty</b>
                     </div>
                 </label>
                 ${available_que_in_selected_tag_heading_html}
@@ -914,7 +914,7 @@ function addInputFieldsInTagRow(sec_index) {
 
     let tag_row_html = `
         <div class="form-group row que_tag_row" id="que_tag_div_${QUE_TAG_COUNT}">
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags', sec_index, QUE_TAG_COUNT)}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}', ${sec_index});" required  ${disable_tag_name_attr}></select>
             </div>
             <div class="col-md-2">
@@ -923,7 +923,7 @@ function addInputFieldsInTagRow(sec_index) {
             <div class="col-md-1">
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index}, false, true);"></select>
             </div>
             ${available_que_in_selected_tag_input_field_html}
