@@ -1,7 +1,25 @@
 {% extends base.template %}
 
 {% block head %}
-	<title>Login &#8211; {{ r_data['name_brand'] }}</title>
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>Login to EduGorilla | Access Your Exam Prep Account</title>
+	<meta name="description" content="Securely login to your EduGorilla account and unlock a treasure trove of exam preparation materials."/>
+	<meta name="classification" content="Securely login to your EduGorilla account and unlock a treasure trove of exam preparation materials."/>
+	<meta property="og:title" content="Login to EduGorilla | Access Your Exam Prep Account"/>
+	<meta property="og:description" content="Securely login to your EduGorilla account and unlock a treasure trove of exam preparation materials."/>
+	
+	<meta name="twitter:title" content="Login to EduGorilla | Access Your Exam Prep Account"/>
+	<meta name="twitter:description" content="Securely login to your EduGorilla account and unlock a treasure trove of exam preparation materials."/>
+	{% else %}
+	<title>Login to Your Exam Prep Portal &#8211; {{ r_data['name_brand'] }}</title>
+	<meta name="description" content="Welcome back to {{ r_data['name_brand'] }}. Log in to explore a world of resources designed to help you succeed."/>
+	<meta name="classification" content="Welcome back to {{ r_data['name_brand'] }}. Log in to explore a world of resources designed to help you succeed."/>
+	<meta property="og:title" content="Login to Your Exam Prep Portal &#8211; {{ r_data['name_brand'] }}"/>
+	<meta property="og:description" content="Welcome back to {{ r_data['name_brand'] }}. Log in to explore a world of resources designed to help you succeed."/>
+	
+	<meta name="twitter:title" content="Login to Your Exam Prep Portal &#8211; {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:description" content="Welcome back to {{ r_data['name_brand'] }}. Log in to explore a world of resources designed to help you succeed."/>
+	{% end %}
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
