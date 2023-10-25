@@ -42,11 +42,10 @@ async def updateTransactions(pool):
                 q = '''
                     SELECT ID, amount, date_created, extra_order_data
                     FROM eg_%s_payment_transactions
-                    WHERE ID > (
+                    WHERE ID > COALESCE((
                         SELECT MAX(local_primary_key)
                         FROM all_wl_client_payment_transactions
-                        WHERE origin_wl_id = $1
-                    ) AND amount > 0;
+                        WHERE origin_wl_id = $1), 0) AND amount > 0;
                     ''' % wlc['id']
                 db_result_transaction_data = await connection.fetch(q, wlc['id'])
 
