@@ -884,7 +884,7 @@ function selectImprovedImage(image_id) {
 }
 
 function getImprovedImage(base64_image_string) {
-    let url = 'http://192.168.9.24:8000/get_optimized_image';
+    let url = 'http://192.168.9.21:8000/get_optimized_image';
     let data = {'base64_image' : base64_image_string}
     $.post(url, data).done((response) => {
         if (response) {
