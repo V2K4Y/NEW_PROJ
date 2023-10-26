@@ -67,7 +67,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 
 	$('body').on('client_features_status_created', function() {
-		$scope.getCurencySymbol();
+		$scope.currency_symbol = getCurrencySymbol();
 	});
 	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
@@ -221,17 +221,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('.stars-active').css("width", `${$scope.rating * 20}%`);
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
-		
-	$scope.getCurencySymbol = function() {
-		let features_cookie = $.cookie('client_features_status');
-		if(features_cookie != null) {
-			let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-			$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-		}
-	}
 
 	$scope.load = function() {
-		$scope.getCurencySymbol();
+		$scope.currency_symbol = getCurrencySymbol();
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();

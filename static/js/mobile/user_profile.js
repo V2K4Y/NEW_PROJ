@@ -88,19 +88,11 @@
         $scope.username_required_msg = false;
 
         $('body').on('client_features_status_created', function() {
-            $scope.getCurencySymbol();
+            $scope.currency_symbol = getCurrencySymbol();
         });
 
-        $scope.getCurencySymbol = function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-            }
-        }
-
         $scope.load = function(){
-            $scope.getCurencySymbol();
+            $scope.currency_symbol = getCurrencySymbol();
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getLangs();

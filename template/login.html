@@ -292,9 +292,9 @@
 		// Return null if not found
 		return null;
 	}
-	cookie_data = JSON.parse(getCookieValueByName('client_features_status'))
-    if (cookie_data !== null) {
-        if (cookie_data['ft_disable_signup']) {
+    let client_feature_data = JSON.parse(localstorage.getItem('client_features_status'));
+    if (client_feature_data !== null) {
+        if (client_feature_data['ft_disable_signup']) {
             $("#login_page_signup_button").hide();
         }
     }

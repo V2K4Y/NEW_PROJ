@@ -65,7 +65,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return $sce.trustAsHtml(html);
 	}
 	$('body').on('client_features_status_created', function() {
-		$scope.getCurencySymbol();
+		$scope.currency_symbol = getCurrencySymbol();
+		$scope.getAppCreatedStatus();
 	});
 	$('body').on('client_meta_created', function() {
 		$scope.getClientCookieMetaData();
@@ -214,14 +215,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
 
-	$scope.getCurencySymbol = function() {
-		let features_cookie = $.cookie('client_features_status');
-
-		if(features_cookie != null) {
-			let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-			$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-
-			if(features_cookie_data.hasOwnProperty('ft_ios_app_created')) {
+	$scope.getAppCreatedStatus = function() {
+		let features_value = localStorage.getItem('client_features_status');
+		if(features_value != null) {
+			let features_value_data = JSON.parse(features_value);
+			if(features_value_data.hasOwnProperty('ft_ios_app_created')) {
 				$scope.app_available.push('iOS');
 			}
 		}
@@ -239,7 +237,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.load = function() {
 		$scope.getClientCookieMetaData();
-		$scope.getCurencySymbol();
+		$scope.currency_symbol = getCurrencySymbol();
+		$scope.getAppCreatedStatus();
 		getVernacularTextContent(getLanguageCode());
 		$scope.language_code = getLanguageCode();
 		$scope.langLoad();

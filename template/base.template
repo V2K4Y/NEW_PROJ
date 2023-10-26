@@ -688,7 +688,7 @@
         });
     </script>
     <script>
-        getClientFeatureDataForCookie();
+        getClientFeatureDataForLocalStorage();
         getClientMetaCookie();
         let url_all_params = new URLSearchParams(window.location.search);
 
@@ -812,17 +812,18 @@
             document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
         }
 
-        function getClientFeatureDataForCookie() {
-            let features_cookie_value = getCookieValueByName('client_features_status');
-            if(features_cookie_value != null) {
-                let api_response_data = JSON.parse(features_cookie_value);
+        function getClientFeatureDataForLocalStorage() {
+            let meta_cookie_value = getCookieValueByName('client_meta');
+            if(meta_cookie_value != null) {
+                let client_features_value = getLocalStorageByName('client_features_status');
+                let api_response_data = JSON.parse(client_features_value);
                 updateFeatureVisibilility(api_response_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_website_features_status";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
-                        setCookie('client_features_status', JSON.stringify(api_response_data), 600);
+                        localStorage.setItem('client_features_status', JSON.stringify(api_response_data));
                         updateFeatureVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
@@ -1128,6 +1129,15 @@
 
         Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
+
+        function getCurrencySymbol() {
+            let client_features_value = localStorage.getItem('client_features_status');
+            if (client_features_value !== null) {
+                let features_value_data = JSON.parse(client_features_value);
+                return 'currency_symbol' in features_value_data ? features_value_data['currency_symbol'] : '₹';
+            }
+            return '₹';
+        }
 	</script>
     <script>
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc

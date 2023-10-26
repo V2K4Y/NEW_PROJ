@@ -20,7 +20,7 @@
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		// We are using a convention of taking package values as null when they are not available. After fetching the packages, those which are not available will be equated to null.
 		$('body').on('client_features_status_created', function() {
-			$scope.getCurencySymbol();
+			$scope.currency_symbol = getCurrencySymbol();
 		});
 		$scope.package = {
 			ts_package: null,
@@ -95,15 +95,8 @@
 		}
 		$scope.cookie_for_iPhone = getCookie("pextn");
 
-		$scope.getCurencySymbol = function() {
-			let features_cookie = $.cookie('client_features_status');
-			if(features_cookie != null) {
-				let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-				$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-			}
-		}
 		$scope.load = function () {
-			$scope.getCurencySymbol();
+			$scope.currency_symbol = getCurrencySymbol();
 			getVernacularTextContent(getLanguageCode())
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,

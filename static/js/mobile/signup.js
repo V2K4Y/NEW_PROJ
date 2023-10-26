@@ -18,22 +18,14 @@
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function () {
-			$scope.getCurencySymbol();
+			$scope.currency_symbol = getCurrencySymbol();
 		});
-
-		$scope.getCurencySymbol = function () {
-			let features_cookie = $.cookie('client_features_status');
-			if (features_cookie != null) {
-				let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-				$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-			}
-		}
 
 		$scope.load = function() {
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
-			$scope.getCurencySymbol();
+			$scope.currency_symbol = getCurrencySymbol();
 			getVernacularTextContent(getLanguageCode());
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
