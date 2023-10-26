@@ -771,7 +771,7 @@
 
     </script>
     <script>
-        getClientFeatureDataForCookie();
+        getClientFeatureDataForLocalStorage();
         getClientMetaCookie();
         
         function parseJwt (token) {
@@ -890,17 +890,18 @@
             document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
         }
 
-        function getClientFeatureDataForCookie() {
-            let features_cookie_value = getCookieValueByName('client_features_status');
-            if(features_cookie_value != null) {
-                let api_response_data = JSON.parse(features_cookie_value);
+        function getClientFeatureDataForLocalStorage() {
+            let meta_cookie_value = getCookieValueByName('client_meta');
+            if (meta_cookie_value != null) {
+                let client_features_value = localStorage.getItem('client_features_status');
+                let api_response_data = JSON.parse(client_features_value);
                 updateFeatureVisibilility(api_response_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_website_features_status";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
-                        setCookie('client_features_status', JSON.stringify(api_response_data), 600);
+                        localStorage.setItem('client_features_status', JSON.stringify(api_response_data));
                         updateFeatureVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
@@ -1194,7 +1195,7 @@
                     return;
                 }
             }
-            if (JSON.parse($.cookie("client_features_status"))['show_whatsapp_contact']) {
+            if (JSON.parse(localStorage.getItem("client_features_status"))['show_whatsapp_contact']) {
                 window.open(`https://wa.me/${phone_no}`, '_blank');
             } else {
                 location.href = `tel:${phone_no}`;
@@ -1207,6 +1208,15 @@
         // Inject UI fixes style tags relevant for iPhone
         if (getCookieValueByName("pextn") !== null) {
             document.head.insertAdjacentHTML("beforeend", '<style>::-webkit-scrollbar { display: none; } * { -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: none; } </style>');
+        }
+
+        function getCurrencySymbol() {
+            let client_features_value = localStorage.getItem('client_features_status');
+            if (client_features_value !== null) {
+                let features_value_data = JSON.parse(client_features_value);
+                return 'currency_symbol' in features_value_data ? features_value_data['currency_symbol'] : '₹';
+            }
+            return '₹';
         }
 	</script>
     <script>

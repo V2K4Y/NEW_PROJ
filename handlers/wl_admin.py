@@ -6682,7 +6682,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, renderable_keys_to_update)
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-            self.clear_cookie(name="client_features_status", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
+            self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")
 
         elif action == 'test_email_service':
@@ -13288,7 +13288,7 @@ class CustomizeWebPages(BaseHandler):
                             q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
 
                         if await connection.execute(q, *arguements_list):
-                            self.clear_cookie("client_features_status")
+                            self.clear_cookie("client_meta")
                             return self.write_api_response("", True, "Successfully Updated!")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
             

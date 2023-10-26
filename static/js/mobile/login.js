@@ -5,7 +5,7 @@
         $scope.international_no = false;
         $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $('body').on('client_features_status_created', function() {
-            $scope.getCurencySymbol();
+            $scope.currency_symbol = getCurrencySymbol();
         });
         $scope.load = function () {
             $scope.loadder();
@@ -14,18 +14,11 @@
                 $scope.autofill = url.searchParams.get('email');
             }
         }
-        $scope.getCurencySymbol = function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-            }
-        }
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
-            $scope.getCurencySymbol();
+            $scope.currency_symbol = getCurrencySymbol();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';

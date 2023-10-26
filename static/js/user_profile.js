@@ -112,13 +112,13 @@
         });
 
         $scope.updateProfileProperty = function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
-                if ('ft_ios_app_created' in  features_cookie_data && features_cookie_data['ft_ios_app_created']){
+            let features_value = localStorage.getItem('client_features_status');
+            if(features_value != null) {
+                let features_value_data = JSON.parse(decodeURIComponent(features_value));
+                $scope.currency_symbol = 'currency_symbol' in features_value_data ? features_value_data['currency_symbol'] : '₹';
+                if ('ft_ios_app_created' in  features_value_data && features_value_data['ft_ios_app_created']){
                     $('#app_url_container, #ios_app_download').show();
-                    $('#ios_app_download').attr('href', features_cookie_data["ft_ios_app_created"]);
+                    $('#ios_app_download').attr('href', features_value_data["ft_ios_app_created"]);
                 }
             }
             let meta_cookie = $.cookie('client_meta');
