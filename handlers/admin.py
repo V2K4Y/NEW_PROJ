@@ -2101,6 +2101,8 @@ class updateAjaxQuePreload(BaseHandler):
                                             FROM eg_tests AS ET
                                             INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
                                             INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                                            LEFT JOIN eg_l3_tag_name_mapping AS L3TNP ON L3TNP.l3_id = L3.ID
+                                            LEFT JOIN eg_l3_tags AS L3T ON L3T.ID = L3TNP.l3_tag_id
                                             INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                                             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
@@ -2108,7 +2110,7 @@ class updateAjaxQuePreload(BaseHandler):
                                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                                             LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
                                             LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
-                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2;
+                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND L3T.tag_name_1 != 'Previous Year Paper';
                                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                                         db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'])
                                         if db_result_duplicate_que_data_list:
