@@ -153,6 +153,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal .modal-body video")[0], {
             'title': lecture_name,
             'duration': api_response_data.duration_seconds,
+            'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay', 'fullscreen'],
             'quality': { default: 360 }
         });
         // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
