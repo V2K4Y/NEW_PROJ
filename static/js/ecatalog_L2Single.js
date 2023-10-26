@@ -578,6 +578,78 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
+	$scope.playLiveClassVideo = function(course_id, class_name) {
+		// Hide scroller
+		document.body.style.overflow = 'hidden';
+		$scope.package_loader_animation = true;
+		let req = {
+			method: 'POST',
+			url: '/api/v2/android/generic_handler',
+			data: $.param({
+				action: 'get_dropbox_recorded_video_play_url',
+				live_class_schedule_id: course_id
+			}),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		};
+		$http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
+				updateEgVideoPlayerHTML(digest, encodeDataToString(class_name));
+				$scope.package_loader_animation = false;
+				$('#video_player_modal').modal('show');
+				$('#header_logo_img').addClass('navbar-brand-full');
+				$('#live_class_details_modal').modal('hide');
+			}
+			else {
+				$scope.package_loader_animation = false;
+				alert(data.msg);
+			}
+		},
+		function (error) {
+			$scope.package_loader_animation = false;
+			alert("Something went wrong! Please try again later......!");
+			$('#live_class_details_modal').modal('show');
+			console.log("Something went wrong! Please try again later......!");
+		});
+	}
+
+	$scope.playVideoCourseVideo = function(course_id, video_id, video_name) {
+		// Hide scroller
+		document.body.style.overflow = 'hidden';
+		$scope.package_loader_animation = true;
+		let req = {
+			method: 'POST',
+			url: '/api/v2/android/generic_handler',
+			data: $.param( {
+				action : 'get_video_course_selected_video_play_url',
+				course_id : course_id,
+				video_id : video_id
+			}),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		};
+		$http(req).then(function (response) {
+			let data = response.data;
+			if (data.status) {
+				let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
+				updateEgVideoPlayerHTML(digest, encodeDataToString(video_name));
+				$scope.package_loader_animation = false;
+				$('#video_player_modal').modal('show');
+				$('#header_logo_img').addClass('navbar-brand-full');
+				$('#live_class_details_modal').modal('hide');
+			}
+			else {
+				$scope.package_loader_animation = false;
+				alert(data.msg);
+			}
+		},
+		function (error) {
+			$scope.package_loader_animation = false;
+			alert("Something went wrong! Please try again later......!");
+			console.log("Something went wrong! Please try again later......!");
+		});
+	}
+
 	$scope.showPopupScanner = function(act_code, act_data, app_feature, check_free_Status, check_paid_status) {
 		if(check_free_Status || check_paid_status) {
 			document.body.style.overflowY = 'hidden';
