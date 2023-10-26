@@ -216,8 +216,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # EduGorilla (priviledged client)
         1:  {
             'allow_only_owned_packs': True,
-            'exclude_packages': [],
-            'package_owned_ranges': default_test_series_packages
+            'exclude_packages': [7910], # Exclude premium package with 6 month validity
+            'package_owned_ranges': [
+                *premium_packages,
+                [12437, 12437]          # Premium package with 5 years validity
+            ]
         },
         # Kendrika
         40: {
@@ -304,7 +307,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     else:
                         package_owners[row['client_id']]['exclude_packages'] = excluded_packages
                 package_owners[row['client_id']]['allow_only_owned_packs'] = meta_value['allow_only_owned_packs']
-    priviledge_client_id = 1
+
     priviledge_client_packages = getRange(default_test_series_packages)
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -339,10 +342,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 else:
                     allowed_packages = priviledge_client_packages
 
-                # If its the "priviledge_client" then append packages that are exclusively needed by it
-                if wlc['id'] == priviledge_client_id:
-                    allowed_packages.extend(exclusive_priviledged_client_packages)
-                    allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     '''
