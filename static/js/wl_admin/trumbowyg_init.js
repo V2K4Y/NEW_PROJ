@@ -257,15 +257,16 @@ function updateSizeTag(type, image_obj = null) {
     let textarea_id = $(image_obj).closest('.trumbowyg-editor').next().attr('name');
     if (['passage', 'question', 'options'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['img_max_width'] * 96)) {
         alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['img_max_width'] * 96)}px`);
-        return;
+        return false;
     } else if (['explanation', 'sol_passage', 'short_explanation', 'ans'].includes(textarea_id) && IMG_WIDTH > (column_image_dimensions[type]['column_width'] * 96)) {
         alert(`Maximum image width should be ${Math.trunc(column_image_dimensions[type]['column_width'] * 96)}px`);
-        return;
+        return false;
     }
     $(image_obj).attr(`data-${type}`, JSON.stringify([IMG_WIDTH,IMG_HEIGHT]));
     updateImageTagAttribute(image_obj);
     $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
     $(image_obj).parent().closest('div').parent().find('.set_book_type_image_dimension').parent().hide();
+    return true;
 }
 
 function updateImageTagAttribute(image_obj) {
@@ -667,7 +668,7 @@ function setBookTypeImageDimension() {
     if ($('#set_2_col_dimension_checkbox').prop('checked')) {
         $(IMG_OBJ).removeData($('#book_type').val());
     }
-    let validation_check = false;
+    let modal_close = false;
     if ((IMG_HEIGHT && IMG_WIDTH && $('#book_type').val()) && (IMG_HEIGHT > 0 && IMG_WIDTH > 0)){
         if (!$('#set_2_col_dimension_checkbox').prop('checked')) {
             IMG_HEIGHT = parseInt($('#dimension_height').val());
@@ -677,31 +678,32 @@ function setBookTypeImageDimension() {
             $('.single_option').each((index, single_option_obj) => {
                 if($(single_option_obj).find('img').length <= 0 || $(single_option_obj).find('img').length >= 2) {
                     alert('All options must contain only one image.')
-                    validation_check = true;
+                    modal_close = true;
                     return false;
                 }
                 if ($(single_option_obj).find('p').text().trim().length > 0) {
                     alert('All options must contains only images text is not allowed.')
-                    validation_check = true;
+                    modal_close = true;
                     return false;
                 }
             });
-            if (validation_check) {
-                $('#set_dimension_modal_container').modal('toggle');
-                return;
+            if (!modal_close) {
+                $('.single_option img').each((index, image_obj) => {
+                    modal_close = updateSizeTag($('#book_type').val(), image_obj);
+                });
             }
-            $('.single_option img').each((index, image_obj) => {
-                updateSizeTag($('#book_type').val(), image_obj);
-            });
         } else {
-            updateSizeTag($('#book_type').val(), IMG_OBJ);
+            modal_close = updateSizeTag($('#book_type').val(), IMG_OBJ);
         }
     } else {
         alert("Please fill all values and it should be greater than 0.");
         $('#dimension_height').val('');
         $('#dimension_width').val('');
     }
-    $('#set_dimension_modal_container').modal('toggle');
+    if (modal_close) {
+        $('#set_dimension_modal_container').modal('toggle');
+        return;
+    }
 }
 
 function fillBookTypeImageDimension(type) {
