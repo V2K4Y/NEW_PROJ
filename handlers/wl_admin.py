@@ -36,7 +36,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         # usm_cceg      : User Metric Current Count EduGorilla
         # show_actv_key : Show Activation Key
         'meta': ('homepage_title'),
-        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
+        'masthead': ('background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img'),
         'custom_header': ('header_background_color', 'footer_background_color')
@@ -13173,6 +13173,8 @@ class CustomizeWebPages(BaseHandler):
                     else:
                         val = self.get_body_argument('%s_%s' % (sub_action, key))
                     data[key] = val
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    data['tagline'] = self.get_body_argument('masthead_tagline')
                 # Update DB
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
