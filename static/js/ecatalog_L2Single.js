@@ -649,6 +649,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
+	$scope.triggerVideoPlayerModalClose = function () {
+		let video_player = $('#video_container video');
+		if (video_player.length) {
+			video_player[0].pause();
+			let source_element = video_player.find('source');
+			if (source_element.length) {
+				source_element.attr('src', '');
+			}
+		}
+	}
+	
 	$scope.showPopupScanner = function(act_code, act_data, app_feature, check_free_Status, check_paid_status) {
 		if(check_free_Status || check_paid_status) {
 			document.body.style.overflowY = 'hidden';
