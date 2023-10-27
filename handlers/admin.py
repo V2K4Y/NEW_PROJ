@@ -131,6 +131,20 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
             '''
         await connection.execute(q, new_l5_id, source_l5_id)
 
+        q = '''
+            SELECT exam_id FROM eg_sections WHERE ID = $1 AND level = 4;
+            '''
+        new_l2_id = await connection.fetchval(q, new_l4_id)
+     
+        q = '''
+            INSERT INTO eg_l2_id_global_question_tags_mapping(que_tag_id, l2_id)
+                SELECT DISTINCT ON (que_topic_id) que_topic_id, $2 FROM eg_global_question_tag_mapping
+                WHERE l5_id = $1 AND que_topic_id NOT IN (
+                    SELECT que_tag_id FROM eg_l2_id_global_question_tags_mapping WHERE l2_id = $2
+                );
+            '''
+        await connection.execute(q, source_l5_id, new_l2_id)
+
     return new_l5_id
 
 
