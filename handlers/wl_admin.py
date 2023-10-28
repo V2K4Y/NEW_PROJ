@@ -127,7 +127,7 @@ class ImportFromDoc(BaseHandler):
  
             response = {
                 "all_imports": all_imports,
-                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
+                "upload_max_file_size": 15360 if self.eg_hosttable_prefix in [3059] else float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
             }
             return self.write_api_response(response)
 
