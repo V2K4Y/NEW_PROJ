@@ -802,6 +802,7 @@ async function getCurrentQuestionView() {
         let opt_data = await replaceShortcodeWithBase64Image(options[i]).then((result) => {return result});
         option_str.push(opt_data);
     }
+    
     if ((data.passage + data.question + data.explanation + data.sh_exp + data.sol_passage + option_str + answer_str).length <= 0) {
         generateAlert(false, "Enter the data first");
         return;

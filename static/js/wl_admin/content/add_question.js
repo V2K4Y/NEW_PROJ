@@ -20,6 +20,7 @@ function init_onload() {
 
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         addImageHighlightingInEditor();
+        $('#btn_add_img').hide();
     }
 }
 

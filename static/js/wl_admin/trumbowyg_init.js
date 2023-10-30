@@ -6,7 +6,7 @@ let img_container_for_data_transfer = undefined;
 let trumbowyg_image_cropper = undefined;
 let IMG_OBJ, IMG_HEIGHT, IMG_WIDTH;
 let INIT_IMG_HEIGHT, INIT_IMG_WIDTH;
-window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
+window.onload = renderTrumbowygCustomModalsAndImportScript();
 
 function init_trumbowyg(t_elements, custom_option={}) {
     /*
@@ -63,6 +63,10 @@ function init_trumbowyg(t_elements, custom_option={}) {
         updateImageTagAttribute(IMG_OBJ);
     });
     makeToolbarStickyAtTop();
+    $('.trumbowyg-base64-button').on('click', () => {
+        $('.trumbowyg-modal-box .trumbowyg-modal-title').html('Upload Image');
+        $('.trumbowyg-modal-box').find('input[name=alt]').parent().hide();
+    });
 }
 
 function addUpdateTooltipOnTrumbowygEditorContentImages() {
@@ -301,7 +305,8 @@ function createOption(id, custom_option) {
             ['mathml'],
             ['latexInput'],
             ['link'],
-            ['insertTable']
+            ['insertTable'],
+            ['base64']
         ],
         plugins: {
         },
@@ -344,6 +349,11 @@ function createOption(id, custom_option) {
                   text: '<i class="fa fa-table" aria-hidden="true"></i>',
                   class: 'insert_table_button',
                   hasIcon: false
+            },
+            base64: {
+                title: 'Upload image',
+                text: '<i class="fa fa-picture-o" aria-hidden="true"></i>',
+                hasIcon: false
             },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),
@@ -493,36 +503,10 @@ function hideFeatures() {
     $('.set_book_type_image_dimension, .improve_image_quality, .crop_image_quality').parent().hide();
 }
 
-function saveFilesInAttachments(base64_data, container_name) {
-    let image_extension = base64_data.split(';')[0].split('/')[1];
-    let file_name = getTrumbowygFileName(image_extension);
-    base64_data = base64_data.replace(/^data:image\/\w+;base64,/, '');
-    
-    // Decode the Base64 data into binary data
-    let binary_data = atob(base64_data);
-
-    // Convert binary data to an array buffer
-    let array_buffer = new ArrayBuffer(binary_data.length);
-    let uint8_array = new Uint8Array(array_buffer);
-    for (let i = 0; i < binary_data.length; i++) {
-        uint8_array[i] = binary_data.charCodeAt(i);
-    }
-    // Create a Blob from the array buffer with the specified MIME type
-    let blob = new Blob([array_buffer], { type: image_extension });
-    if (blob) {
-        let file = new File([blob], file_name, { type: blob.type });
-        if (img_container_for_data_transfer === undefined) {
-            img_container_for_data_transfer = new DataTransfer()
-        }
-        img_container_for_data_transfer.items.add(file);
-        $('#file')[0].files = img_container_for_data_transfer.files;
-        $(IMG_OBJ).replaceWith(`{{${file_name}}}`);
-        $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
-        $(`#${container_name}`).modal('toggle');
-        $('#btn_add_img').prop('disabled', true);
-        $('#btn_add_img').attr({'data-toggle' : 'tooltip', 'data-original-title' : 'You have recently utilized the Image Editing features, which has temporarily disabled this button. You can add from here after submitting the improved image.'});
-        $('#btn_add_img').tooltip();
-    }
+function updateImageFilesData(base64_data, container_name) {
+    $(IMG_OBJ).attr('src', base64_data)
+    $('.trumbowyg-editor').trigger('keyup'); // keyup is required because editor does not detect the replacement of image with shortcode.
+    $(`#${container_name}`).modal('toggle');
 }
 
 function getTrumbowygFileName(extension) {
@@ -856,15 +840,13 @@ $('#image_crop_modal_container').on('shown.bs.modal', function () {
 });
 
 function saveCropedImage() {
-    showDimensionRemoveAlert();
     let  croppedCanvas = trumbowyg_image_cropper.getCroppedCanvas();
-    saveFilesInAttachments(croppedCanvas.toDataURL(), 'image_crop_modal_container');
+    updateImageFilesData(croppedCanvas.toDataURL(), 'image_crop_modal_container');
 }
 
 function saveImprovedImage() {
     if ($('#improved_image1').hasClass('selected_image') || $('#improved_image2').hasClass('selected_image')) {
-        showDimensionRemoveAlert();
-        saveFilesInAttachments($('.selected_image img').attr('src'), 'image_improvement_modal_container');
+        updateImageFilesData($('.selected_image img').attr('src'), 'image_improvement_modal_container');
     } else {
         alert("Please Select a improved image.")
     }
@@ -963,8 +945,17 @@ function maintainTrumbowygImageAspectRatioCheckbox() {
     }
 }
 
-function renderMathEditorModalAndLatexModalAndCustomItems(){
-    // This function is used to add the "Math Editor Modal" and "Latex Modal" html in body.
+function renderTrumbowygCustomModalsAndImportScript(){
+    /* 
+    Adding below mentioned modals in the body
+        1- Mathml Modal
+        2- Latex Modal
+        3- Set dimension Modal
+        4- Improve Image Quality Modal
+        5- Insert Table Modal
+        6- Crop Image Modal
+        7- Customized Items Modal
+    */
     let html = `
         <div id="mathEditorCointainerDiv" class="modal fade docs-example-modal-lg" style="display: none; opacity: unset;">
             <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -1283,8 +1274,19 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                 </div>
             </div>
         </div>`;
- 
     $('body').append(html);
+
+    // Adding script and style for image upload plugin.
+    let style = `
+        <style>
+            .trumbowyg-modal-box label input {
+                line-height: 16px;
+                padding: 2px 7px;
+            }
+        </style>`;
+    $('head').append(style);
+
+    $('body').append(`<script src="${location.origin}/static/js/wl_admin/custom_node_modules/trumbowyg.base64.js"></script>`);
  
     editor = com.wiris.jsEditor.JsEditor.newInstance({
         'language': 'en'
@@ -1416,21 +1418,6 @@ $('#insert_table_modal_container').on('hidden.bs.modal', function () {
     $(`#table_data_form`).trigger('reset');
     tablePreview();
 });
-
-function showDimensionRemoveAlert() {
-    if (IMG_OBJ.dataset['book_with_2_col'] || IMG_OBJ.dataset['book_with_3_col']) {
-        let message = "Saved dimensions will be removed after updation in image:";
-        if (IMG_OBJ.dataset['book_with_2_col']) {
-            let dimensions = JSON.parse(IMG_OBJ.dataset['book_with_2_col']);
-            message += `\n● Web/Mweb/Book with 2 column: ${dimensions[0]} X ${dimensions[1]}`;
-        }
-        if (IMG_OBJ.dataset['book_with_3_col']) {
-            let dimensions = JSON.parse(IMG_OBJ.dataset['book_with_3_col']);
-            message += `\n● Book with 3 column: ${dimensions[0]} X ${dimensions[1]}`;
-        }
-        alert(message);
-    }
-}
 
 function makeToolbarStickyAtTop() {
     let style = `
