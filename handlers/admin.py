@@ -2124,9 +2124,9 @@ class updateAjaxQuePreload(BaseHandler):
                                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                                             LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
                                             LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
-                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND L3T.tag_name_1 != 'Previous Year Paper';
+                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND ((EGQTM.l5_id = $3 AND EGQTM.sec_id = $4 AND EGQTM.q_id = $5) OR L3T.tag_name_1 != 'Previous Year Paper');
                                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'])
+                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], L5_id, L5_Section, que_node['qid'])
                                         if db_result_duplicate_que_data_list:
                                             q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id'], _['qc_review_user_id'], _['lang_id']] for _ in db_result_duplicate_que_data_list]
 
