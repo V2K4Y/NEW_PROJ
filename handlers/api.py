@@ -6684,6 +6684,7 @@ async def phonePePrePayment(self, txnid, final_package_name, final_amount, user)
     payload = {
         "merchantId": merchant_id,
         "merchantTransactionId": txnid,
+        "merchantUserId" : '%s_%s' % (user['id'], user['user_name'].replace(' ', '')),
         "amount": int(final_amount * 100),
         "callbackUrl": "%s/payment/webhook/5c5294562b90a/phonepe" % self.eg_hosttable_meta['fqdn'],
         "deviceContext": {"deviceOS": "ANDROID"},
