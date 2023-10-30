@@ -9,6 +9,7 @@ import aiohttp, asyncio
 from dateutil import tz, parser
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
+from bs4 import BeautifulSoup
 
 from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
@@ -975,8 +976,8 @@ class AddQuestion(BaseHandler):
         q_no = self.get_body_argument('q_no', None)
         edit_next = self.get_body_argument('edit_next', None)
         duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
-        follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
+        follows_previous = self.get_body_argument('follows_previous', None)
         qa_template = int(self.get_body_argument('qa_template'))
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
@@ -1092,16 +1093,41 @@ class AddQuestion(BaseHandler):
                 neg_marks = int(neg_marks)
         except:
             return self.write("<h1>Incorrect Question Marking QuestionSubmit()</h1>")
+        
+        def convertBase64ImageIntoImageFileOfImageTag(html_string):
+            soup = BeautifulSoup(html_string, "html.parser")
+            for img in soup.find_all('img'):
+                if img['src'].startswith("data:image/"):
+                    dump_path = "%s/%s/qdump/%s" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix, getFileHash(L1))
+                    if not os.path.exists(dump_path):
+                        os.makedirs(dump_path)
+                    ext = ".%s" % img['src'].split(';')[0].split('/')[1]
+                    new_filename = getFileHash(img['src'] + ext)
+                    new_path = "%s/%s" % (dump_path, new_filename)
+                    image_data = base64.b64decode(img['src'].split(',')[1])
+                    with open(new_path, "wb") as f:
+                        f.write(image_data)
+                    img['src'] = new_path
+            return str(soup)
+
+        def getFileHash(x):
+            if isinstance(x, str):
+                fname, ext = os.path.splitext(x)
+                fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
+                ext = ext.lower()
+                return fname+ext
+            raise IndexError
+
+        qstring = convertBase64ImageIntoImageFileOfImageTag(qstring)
+        passage = convertBase64ImageIntoImageFileOfImageTag(passage)
+        qstring = convertBase64ImageIntoImageFileOfImageTag(qstring)
+        options = [convertBase64ImageIntoImageFileOfImageTag(opt) for opt in options]
+        explanation = convertBase64ImageIntoImageFileOfImageTag(explanation)
+        sol_passage = convertBase64ImageIntoImageFileOfImageTag(sol_passage)
+        if short_explanation:
+            short_explanation = convertBase64ImageIntoImageFileOfImageTag(short_explanation)
 
         if files:
-            def getFileHash(x):
-                if isinstance(x, str):
-                    fname, ext = os.path.splitext(x)
-                    fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
-                    ext = ext.lower()
-                    return fname+ext
-                raise IndexError
-
             dump_path = "%s/%s/qdump/%s" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix, getFileHash(L1))
             if not os.path.exists(dump_path):
                 os.makedirs(dump_path)
