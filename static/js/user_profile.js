@@ -106,6 +106,7 @@
         $scope.city_required_msg = false;
         $scope.username_required_msg = false;
         $scope.other_user_email = '';
+        $scope.client_without_testseries = location.host === 'www.prodigytech.in';
         
         $('body').on('client_features_status_created', function() {
             $scope.updateProfileProperty();
