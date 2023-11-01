@@ -992,19 +992,21 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material, x2.validity
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material, x2.validity, x2.l2_id, x2.l2_name
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT CVM.is_free IS TRUE AS is_free, CDV.study_material, VC.validity
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.study_material, VC.validity, L2.id AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        INNER JOIN eg_exams AS L2 ON L2.id = VC.l2_id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
                     ) AS x2;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
                 if db_row_dropbox_data is None:
                     return self.write_api_response("", False, "Invalid video and course id")
@@ -1034,7 +1036,13 @@ class GenericHandler(BaseHandler):
             dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
             if not dropbox_temp_link:
                 return self.write_api_response('', False, 'Something Went Wrong')
-            return self.write_api_response(dropbox_temp_link)
+            return self.write_api_response(
+                {
+                    "dropbox_temp_link" : dropbox_temp_link, 
+                    "l2_id" : db_row_dropbox_data["l2_id"], 
+                    "l2_name" : db_row_dropbox_data["l2_name"]
+                }
+            )
 
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
