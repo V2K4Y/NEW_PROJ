@@ -1,8 +1,7 @@
-import csv
 import os
-from dotenv import load_dotenv
 import asyncpg
 import asyncio
+from dotenv import load_dotenv
 from tornado.web import escape
 
 
@@ -31,8 +30,10 @@ async def main():
             '''
         test_ids = await connection.fetch(q)
 
-    batch_size, list_of_invalid_option_data_question = 10, []
+    batch_size = 10
     for id_index in range(0, len(test_ids), batch_size):
+        print('>> Updating total_option count for Batch: %s / %s' % (id_index // batch_size + 1, len(test_ids) // batch_size + 1))
+        current_batch_list_of_invalid_option_data_question = []
         current_batch_test_ids = [_['l5_id'] for _ in test_ids[id_index: id_index + batch_size]]
 
         async with pool.acquire() as connection:
@@ -42,11 +43,11 @@ async def main():
                 WHERE l5_id = ANY($1::INT[])
                 GROUP BY l5_id;
                 '''
-            db_resutl_path_and_option_count_against_l5_id = await connection.fetch(q, current_batch_test_ids)
+            db_result_path_and_option_count_against_l5_id = await connection.fetch(q, current_batch_test_ids)
 
-            if db_resutl_path_and_option_count_against_l5_id:
+            if db_result_path_and_option_count_against_l5_id:
                 curr_batch_question_path_and_option_count_against_l5_ids = {
-                    _['l5_id']: _['question_location_and_total_option'] for _ in db_resutl_path_and_option_count_against_l5_id
+                    _['l5_id']: _['question_location_and_total_option'] for _ in db_result_path_and_option_count_against_l5_id
                 }
 
                 q = '''
@@ -54,9 +55,9 @@ async def main():
                     FROM eg_tests
                     WHERE ID = ANY($1::INT[]);
                     '''
-                test_data = await connection.fetch(q, current_batch_test_ids)
+                db_result_test_data = await connection.fetch(q, current_batch_test_ids)
 
-                for data in test_data:
+                for data in db_result_test_data:
                     l5_id = data['id']
                     if l5_id not in curr_batch_question_path_and_option_count_against_l5_ids.keys():
                         continue
@@ -74,16 +75,19 @@ async def main():
                                             # Some old tests have 'NULL' saved in DB
                                             continue
                                         if path_and_option_count[0] == sec_id and path_and_option_count[1] == q_id and path_and_option_count[2] == lang_key and int(path_and_option_count[3]) != len(que_data['q_option']):
-                                            list_of_invalid_option_data_question.append((l5_id, sec_id, q_id, lang_key, len(que_data['q_option']), path_and_option_count[3]))
+                                            current_batch_list_of_invalid_option_data_question.append([int(l5_id), sec_id, q_id, int(lang_key), len(que_data['q_option'])])
                                 except KeyError:
                                     continue
 
-        print('>>> Validating total_option count for Batch: %s / %s' % (id_index // batch_size + 1, len(test_ids) // batch_size + 1))
-    with open("Questions_with_invalid_question_option_count_data.csv", 'w') as csv_file:
-        csv_file_writer = csv.writer(csv_file, lineterminator='\n')
-        csv_file_writer.writerow(('l5_id', 'sec_id', 'q_id', 'lang_id', 'total_option_count_in_qdata', 'total_option_count_in_mapping'))
-        csv_file_writer.writerows(list_of_invalid_option_data_question)
-    print('>>> Data Validated and result is in "Questions_with_invalid_question_option_count_data.csv"')
+                if current_batch_list_of_invalid_option_data_question:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_global_question_tag_mapping
+                            SET total_option = $5
+                            WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4;
+                            '''
+                        await connection.executemany(q, current_batch_list_of_invalid_option_data_question)
+    print('>>> Total Option data updated in "eg_global_question_tag_mapping"')
 
 
 if __name__ == '__main__':
