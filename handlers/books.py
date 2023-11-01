@@ -455,12 +455,12 @@ class ManageBookOperations(BaseHandler):
                     async with self.settings['pool'].acquire() as connection:
                         q = "SELECT extra_book_details FROM eg_book_details WHERE ID = $1;"
                         book_extra_details = await connection.fetchval(q, book_id)
-                        q = "SELECT test_id, section_name, chapter_name, supported_lang, test_sections FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
+                        q = "SELECT test_id, section_name, chapter_name, supported_lang, test_sections, extra_chapter_details FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
                         book_test_data_list = await connection.fetch(q, book_id)
                         test_id_section_map = {_['test_id']: _['test_sections'] for _ in book_test_data_list}
                         book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_id_section_map, escape.json_decode(book_extra_details))
 
-                    response_ds = [[_['test_id'],_['section_name'],_['chapter_name'],book_test_json_data[_['test_id']],[_['supported_lang']]] for _ in book_test_data_list]
+                    response_ds = [[_['test_id'],_['section_name'],_['chapter_name'],book_test_json_data[_['test_id']],[_['supported_lang']], _['extra_chapter_details']] for _ in book_test_data_list]
 
                     return self.write_api_response(response_ds)
 
@@ -509,7 +509,7 @@ class ManageBookOperations(BaseHandler):
                     response_ds = dict()
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT EBD.ID AS chapter_id, L4.parent_id as l3_id, %s, EBD.section_name, EBD.test_id, L5.test_name AS orig_l5_name, EBD.chapter_name AS book_l5_name, EBD.generate_status, EBD.test_sections
+                            SELECT EBD.ID AS chapter_id, L4.parent_id as l3_id, %s, EBD.section_name, EBD.test_id, L5.test_name AS orig_l5_name, EBD.chapter_name AS book_l5_name, EBD.generate_status, EBD.test_sections, EBD.extra_chapter_details
                             FROM eg_book_data AS EBD
                             INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -528,7 +528,8 @@ class ManageBookOperations(BaseHandler):
                             'orig_l5_name': test_data_row['orig_l5_name'],
                             'book_l5_name': test_data_row['book_l5_name'],
                             'generate_status': test_data_row['generate_status'],
-                            'selected_test_sections': test_data_row['test_sections']
+                            'selected_test_sections': test_data_row['test_sections'],
+                            'extra_chapter_details': test_data_row['extra_chapter_details']
                         }
                         if book_type == 1:
                             records['orig_l3_name'] = test_data_row['orig_l3_name']
@@ -761,8 +762,8 @@ class ManageBookOperations(BaseHandler):
                         q = "DELETE FROM eg_book_data WHERE book_id = $1;"
                         await connection.execute(q, book_id)
                         q = '''
-                            INSERT INTO eg_book_data (book_id, section_name, test_id, chapter_name, generate_status, supported_lang, test_sections, chapter_serial)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                            INSERT INTO eg_book_data (book_id, section_name, test_id, chapter_name, generate_status, supported_lang, test_sections, chapter_serial, extra_chapter_details)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                             ON CONFLICT(book_id, test_id) DO UPDATE
                             SET section_name = $2, chapter_name = $4, generate_status = $5;
                             '''
