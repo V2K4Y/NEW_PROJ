@@ -8176,13 +8176,13 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, ETN.display_name, COALESCE(EES.image_url, EE.image_url) AS image_url
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, CASE WHEN EES.exam_name IS NULL THEN ETN.display_name END AS display_name, COALESCE(EES.image_url, EE.image_url) AS image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                     LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
                     WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3)
-                    ORDER BY EE.level DESC
+                    ORDER BY EE.level DESC;
                     ''' % (self.eg_hosttable_prefix)
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
             '''
