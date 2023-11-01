@@ -4726,6 +4726,10 @@ Stores the qdata, answer, test_insight, test_score_data
                                     <section_test_id>,
                                     <section_test_id>,...
                                 ]
+    • extra_chapter_details : Store custom header for selected chapters.
+        {
+            custom_chapter_first_page_header : "custom_chapter_first_page_header_url";
+        }
 '''
 eg_book_data = '''
 CREATE TABLE eg_book_data(
@@ -4739,6 +4743,7 @@ CREATE TABLE eg_book_data(
     supported_lang INTEGER NOT NULL,
     chapter_serial INTEGER NOT NULL,
     test_sections JSON,
+    extra_chapter_details JSON,
     UNIQUE (book_id, test_id),
     PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
