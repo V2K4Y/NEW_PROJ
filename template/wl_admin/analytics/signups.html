@@ -5,6 +5,8 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 {% end %}
 
 {% block main %}
@@ -142,9 +144,23 @@
     </div>
   </div>
 </div>
+<!-- Edit User Modal-->
+<div class="modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="edituser">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content" style="margin-top: 115px;">
+            <div class="modal-header">
+                <h4 class="modal-title" >Edit User</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="card-body" id="user_details" style="display: none; padding-bottom: 0px;">
+                <div class="form-group row justify-content-center" id="details" style="display:none"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Alert -->
-<div class="egAlertTop justify-content-center" style="display: none;">
+<div class="egAlertTop justify-content-center" style="display: none;z-index: 9999;">
     <div class="alert alert-dismissible fade show" role="alert">
         <strong></strong>
         <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
@@ -167,4 +183,5 @@
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/analytics/signups.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/classroom_assist/edit_user.js') }}"></script>
 {% end %}

@@ -122,18 +122,23 @@ function loadTableData(page_id = 1, delete_event = false, is_pagination = false)
         var html_table = "", html_footer = "";
         let custom_signup_fields = "";
         if ('custom_signup_form_fields' in json_data) {
+            loadDefaultDropdown(json_data['custom_signup_form_fields']);
             custom_signup_fields = JSON.parse(json_data['custom_signup_form_fields']);
             let temp_arr  = [];
             for (let key in custom_signup_fields) {
-                if (!['full_name', 'email', 'phone', 'password', 'country'].includes(custom_signup_fields[key][0])) {
+                if (!['full_name', 'phone', 'password'].includes(custom_signup_fields[key][0])) {
                     temp_arr.push(custom_signup_fields[key])
                 }
             }
             custom_signup_fields = temp_arr;
         }
+        let remaining_sub_admin_count = 0
+        if ('remaining_sub_admin_count' in json_data) {
+            remaining_sub_admin_count = json_data['remaining_sub_admin_count']
+        }
         if (json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id, custom_signup_fields);
+            html_table = generateTableHTML(json_data['paged_results'], page_id, custom_signup_fields, remaining_sub_admin_count);
             // Update pagination numbers with correct URLs
             var no_of_pages = Math.ceil(json_data['count'] / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -331,12 +336,17 @@ function toggleLineShow(dataset_index) {
     $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
 }
 
-function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
+function generateTableHTML(filter_data, page_id = 1, all_custom_signup_fields, remaining_sub_admin_count) {
     function getXDADeviceName(device_name, package_name) {
         if(package_name == '-') package_name = "unknown_android";
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
-
+    let custom_signup_fields = [];
+    $.each(all_custom_signup_fields, function(_, field) {
+        if (field[0] !== 'email') {
+            custom_signup_fields.push(field);
+        }
+    });
     let additional_html = '';
     if (custom_signup_fields.length) {
         custom_signup_fields.forEach(function (field) {
@@ -365,11 +375,14 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
             'web_desktop' : 'Web Desktop',
             'web_mobile' : 'Web Mobile'
         }
+        let country_code = data[11] ? `+${data[11]}` : "+91";
+        let edit_button = `<button class="btn btn-sm btn-warning m-1" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details" onclick="fillDetails('${data[6]}', '${data[0]}', '${data[2]}', '${data[1]}', '${data[10]}', '${remaining_sub_admin_count}', '${country_code}', ${JSON.stringify(custom_meta).replaceAll('"',"'")}, ${JSON.stringify(all_custom_signup_fields).replaceAll('"',"'")});$('#edituser').modal();$('#edit_back_button').remove();">
+        <i class="fa fa-pencil"></i></button>`;
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
-                <td>${data[1] ? data[1] : '-'}</td>
+                <td>${(data[1] === null ? '-' : currency_symbol !== '₹' ? `${country_code}-${data[1]}` : data[1])}</td>
                 <td>${data[2].includes('@random.com') ? '-' : data[2]}</td>
                 ${client_td_html}
                 <td>${data[3]}</td>
@@ -384,7 +397,8 @@ function generateTableHTML(filter_data, page_id = 1, custom_signup_fields) {
                     </button>
                 </td>
                 <td>
-                    <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
+                    ${!WHITELABEL_PRIVILEDGE_CLIENT ? edit_button : ''}
+                    <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
                         <i class="fa fa-trash"></i>
                     </button>
                 </td>

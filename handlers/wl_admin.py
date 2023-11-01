@@ -639,7 +639,11 @@ class ClassroomAssistEditUser(BaseHandler):
             access_level = self.get_body_argument('access_level', None)
             country_code = self.get_body_argument('country_code', None)
             custom_fields = self.get_body_argument('custom_fields', None)
+            remove_fields = self.get_body_argument('remove_fields', None)
             update_type = 4  # Default email_id, phone_no and access level is updated
+            if not user_email:
+                user_email = "%s@random.com" % user_phone
+
             events_dict = {
                 1 : "Updated Email",
                 2 : "Updated Phone no.",
@@ -711,10 +715,11 @@ class ClassroomAssistEditUser(BaseHandler):
 
                     if custom_fields:
                         custom_fields = escape.json_decode(custom_fields)
+                        remove_fields = escape.json_decode(remove_fields)
                         user_meta_data = [[user_id, key, custom_fields[key]] for key in custom_fields]
                         # Delete operation is performed as a unique constraint is not present in the table due to the fact that it is not possible to update the existing meta key for the user. So by deleting and inserting again, we are maintaining the uniqueness of the meta_key.
                         q = "DELETE FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = ANY($2::TEXT[]);" % self.eg_hosttable_prefix
-                        await connection.execute(q, user_id, [meta[1] for meta in user_meta_data])
+                        await connection.execute(q, user_id, [meta[1] for meta in user_meta_data] + remove_fields)
                         q = "INSERT INTO eg_%s_usermeta(user_id, meta_key, meta_value) VALUES ($1, $2, $3)" % self.eg_hosttable_prefix
                         await connection.executemany(q, user_meta_data)
 
@@ -732,35 +737,30 @@ class ClassroomAssistEditUser(BaseHandler):
             random_character_list = [random.choice(possible_characters) for i in range(pwd_length)]
             password = "".join(random_character_list)
             hpassword = self.hash_password(password)      # Hash the password before updating in Database
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                verification_mode = "user_phone"
-            else:
-                verification_mode = "user_email"
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'SELECT %s FROM eg_%s_users WHERE ID = $1;' % (verification_mode, self.eg_hosttable_prefix)
-                    user_data = await connection.fetchval(q, user_id)
+                    q = 'SELECT user_email, user_phone FROM eg_%s_users WHERE ID = $1;' % self.eg_hosttable_prefix
+                    user_data = await connection.fetchrow(q, user_id)
                     if user_data is None:
                         return self.write_api_response("", False, "User doesn't exist.")
 
                     q = "UPDATE eg_%s_users SET user_pass = $1 WHERE ID = $2;" % self.eg_hosttable_prefix
                     await connection.execute(q, hpassword, user_id)
 
-                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
-                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : "Updated Password"}))
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : "Updated Password"}))
+            if '@random.com' in user_data['user_email']:
                 msg_args_ds = {'password': password, 'name_brand': self.eg_hosttable_meta['name_brand'], "site_url": self.eg_hosttable_meta['fqdn']}
-                await sendSMS(self.settings['pool'], user_data, m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
-                message_sent_to = "Mobile Number"
+                await sendSMS(self.settings['pool'], user_data['user_phone'], m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+                message_sent_to = "mobile number"
             else:
                 ds_userdetails = {
                     'user_id': user_id,
                     'user_password': password
                 }
                 await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "RESET_PASSWORD", "USER", ds_userdetails)
-                message_sent_to = "Email ID"
+                message_sent_to = "email id"
             self.settings['log'].info(" >> Password Sent to registered %s." % message_sent_to)
             return self.write_api_response("", True, message_sent_to)
 
@@ -9566,6 +9566,27 @@ class SignupsAnalytics(BaseHandler):
             custom_meta_keys = await getSupportedCustomFieldsInUserSignUp(self)
 
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_client_features = await connection.fetch(q, ['ft_allow_sub_admin_access', 'signup_form_fields', 'ft_allow_international_currency'], self.eg_hosttable_prefix)
+                client_features = dict()
+                if db_result_client_features:
+                    client_features = {row['meta_key'] : row['meta_value'] for row in db_result_client_features}
+
+                if client_features.get('ft_allow_sub_admin_access'):
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_users
+                        WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
+                        ''' % self.eg_hosttable_prefix
+                    sub_admin_count = await connection.fetchval(q, additional_users)
+                    # Here we are adding 1 to the given sub_admin_role_count beacause one admin role is given to every client at the time of onboarding.
+                    remaining_sub_admin_count = int(client_features['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+
+                country_code_field = 'U.phone_country_code, ' if client_features.get('ft_allow_international_currency') else ''
                 # Below query is written to first extract the users in current page of pagination,
                 # so that "GROUP BY" is done on a small subset of users in query "q_data" for calculating "packages purchased" and "test attempted".
                 # Here we are using Window function of postgresql to calculate total number of rows in a single query
@@ -9581,7 +9602,7 @@ class SignupsAnalytics(BaseHandler):
                     ORDER BY U.id DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, extra_join_query, mod_optional_q, 50, offset)
                 q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name, EUM.custom_meta, COUNT(1) OVER() AS count_all
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.access_level::INT, %s U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name, EUM.custom_meta, COUNT(1) OVER() AS count_all
                     FROM eg_%s_users AS U
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID = U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = U.android_app_package_version_id
@@ -9606,12 +9627,8 @@ class SignupsAnalytics(BaseHandler):
                     ) AS EUM ON EUM.user_id = U.ID
                     WHERE U.ID = ANY($1::int[]) AND NOT user_email = ANY($3::TEXT[])
                     ORDER BY U.ID DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (country_code_field, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
-                q_custom_signup_fields = '''
-                    SELECT meta_value from eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
-                    '''
                 # Get user ids in this page first, so that "GROUP BY" can be done optimally
                 res = await connection.fetch(q_user_ids, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
@@ -9620,14 +9637,15 @@ class SignupsAnalytics(BaseHandler):
                 additional_users =  await getDefaultUsers(self)
                 res = await connection.fetch(q_data, user_ids, custom_meta_keys, additional_users)
                 # Get custom signup fields 
-                custom_signup_fields_result = await connection.fetchval(q_custom_signup_fields, self.eg_hosttable_prefix, 'signup_form_fields')
             
             DS = dict()
-            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name'], _['custom_meta']) for _ in res]
+            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name'], _['custom_meta'], _['access_level'], _['phone_country_code'] if client_features.get('ft_allow_international_currency') else None) for _ in res]
             DS['count'] = count
-            
-            if custom_signup_fields_result:
-                DS['custom_signup_form_fields'] = custom_signup_fields_result
+
+            if client_features.get('signup_form_fields'):
+                DS['custom_signup_form_fields'] = client_features['signup_form_fields']
+            if client_features.get('ft_allow_sub_admin_access'):
+                DS['remaining_sub_admin_count'] = remaining_sub_admin_count
             
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)

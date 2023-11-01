@@ -63,6 +63,33 @@ function loadCityDistrict(key, obj=null) {
         $(`#${key}`).append(`<option value="" selected="true" disabled style="display:none;"> </option>`);
     }
 }
+
+function loadDefaultDropdown(signup_form_fields) {
+    $.each(JSON.parse(signup_form_fields), function(_, field) {
+        let json_url = {
+            'country' : '/static/json/countries.json',
+            'state' : '/static/json/states.json',
+            'district' : '/static/json/districts.json',
+            'city': '/static/json/cities.json'
+        };
+        if (['country', 'state', 'city', 'district'].includes(field[0])) {
+            $.getJSON(json_url[field[0]], function(resp) {
+                if (field[0] === "country") {
+                    countries = resp;
+                } else if (field[0] === "state") {
+                    $.each(resp, function(_, val) {
+                        states[val.name] = val.id
+                    });
+                } else if (field[0] === "city") {
+                    cities = resp;
+                } else if (field[0] === "district") {
+                    districts = resp;
+                }
+            });
+        }
+    });
+}
+
 function fillSearchTable(search_type = null) {
     let email_or_phone_no = $('#search_txt').val();
     if (search_type === 'admin') {
@@ -86,27 +113,7 @@ function fillSearchTable(search_type = null) {
         };
         if(resp.result.data.user_details.length > 0) {
             let signup_form_fields = resp.result.data.signup_form_fields.replaceAll('"',"'");
-            $.each(JSON.parse(resp.result.data.signup_form_fields), function(_, field) {
-                let json_url = {
-                    'country' : '/static/json/countries.json',
-                    'state' : '/static/json/states.json',
-                    'district' : '/static/json/districts.json',
-                    'city': '/static/json/cities.json'
-                };
-                $.getJSON(json_url[field[0]], function(resp) {
-                    if (field[0] === "country") {
-                        countries = resp;
-                    } else if (field[0] === "state") {
-                        $.each(resp, function(_, val) {
-                            states[val.name] = val.id
-                        });
-                    } else if (field[0] === "city") {
-                        cities = resp;
-                    } else if (field[0] === "district") {
-                        districts = resp;
-                    }
-                });
-            });
+            loadDefaultDropdown(resp.result.data.signup_form_fields);
             CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
             let sub_admin_remaining_count = 'sub_admin_access_role_remaining_count' in resp.result.data ? resp.result.data.sub_admin_access_role_remaining_count : 0;
             $.each(resp.result.data.user_details, function(idx, student) {
@@ -152,13 +159,19 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
         'current_access_role': access_level
     }
     let custom_form_html = '';
+    let email_props;
     $.each(signup_form_fields, function(_, field) {
+        if (field[0] === 'email') {
+            email_props = field;
+        }
         if (!['full_name', 'email', 'phone', 'password'].includes(field[0])) {
             let field_html = '';
             let field_value = field[0] in user_meta ? user_meta[field[0]] : '';
             if (field[2] === 'text') {
                 field_html = `<input class="form-control" type="text" id="${field[0]}" value="${field_value}" onkeyup="checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}>`;
             } else if (field[2] === 'date') {
+                let dateParts = field_value.split('/');
+                field_value = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
                 field_html = `<input class="form-control" type="date" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${field_value}');" onclick="this.showPicker();" ${field[3] ? 'required' : ''}>`;
             } else if (field[2] === 'dropdown') {
                 let dropdown_value = !(field[0] in user_meta) ? `<option value="" selected="true" disabled style="display:none;"> </option>` : '';
@@ -228,8 +241,8 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                     <td><input class="form-control" type="text" id="user_name" value="${user_name}" onkeyup="checkDataState(this, '${user_name}');" required></td>
                 </tr>
                 <tr>
-                    <th class="text-center"><span>Email*</b></th>
-                    <td><input class="form-control"  type="text" id="user_email" value="${user_email}" onkeyup="checkDataState(this, '${user_email}');" required></td>
+                    <th class="text-center"><span>Email${email_props[3] ? '*' : ''}</b></th>
+                    <td><input class="form-control"  type="text" id="user_email" value="${user_email.includes('@random.com') ? '' : user_email}" onkeyup="checkDataState(this, '${user_email}');" ${email_props[3] ? 'required' : ''}></td>
                 </tr>
                 <tr>
                     <th class="text-center"><span>Phone*</b></th>
@@ -243,7 +256,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                 ${custom_form_html}
             </table>
             <div class="text-center pt-1">
-                <button type="button" class="btn btn-sm btn-warning" onclick="backAction()"><i class="fa fa-arrow-left"></i>&nbsp;Back</button>
+                <button type="button" class="btn btn-sm btn-warning" id="edit_back_button" onclick="backAction()"><i class="fa fa-arrow-left"></i>&nbsp;Back</button>
                 <button type="button" class="btn btn-sm btn-primary mr-4" id="updateEmailPhone" onclick="submitAction('${user_id}')" disabled><i class="fa fa-dot-circle-o"></i>&nbsp;Submit</button>
                 <input type="submit" hidden>
             </div>
@@ -286,6 +299,10 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
             setTimeout(() => {loadCityDistrict(key, {'value' : val});}, 0);
         }
     });
+    $('.iti').css({'display': 'block'});
+    $('#user_phone').on("countrychange", function() {
+        checkDataState({'value': country_code.slice(1)}, intl_tel_input.getSelectedCountryData().dialCode);
+    });
 }
 
 function submitAction(user_id) {
@@ -317,17 +334,32 @@ function submitAction(user_id) {
     if (currency_symbol !== '₹') {
         data['country_code'] = country_code;
     }
+    let remove_field = [];
     let custom_fields = {};
     $.each($(".custom_fields td").children(), function(_, field) {
-        if (field.value) {
-            custom_fields[field.id] = field.value;
+        let value = field.value;
+        if (value) {
+            if (field.type ==='date') {
+                let date = new Date(value);
+                if (date.toString() === "Invalid Date") {
+                    generateAlert(false, "Invalid Date");
+                    return;
+                }
+                let isoDate = date.toISOString().split('T')[0];
+                date = new Date(isoDate);
+                value = date.toLocaleDateString('en-GB');
+            }
+            custom_fields[field.id] = value;
+        } else {
+            remove_field.push(field.id)
         }
     });
     if (Object.keys(custom_fields).length > 0) {
         data['custom_fields'] = JSON.stringify(custom_fields);
     }
+    data['remove_fields'] = JSON.stringify(remove_field);
     $.post(url, data, function(response) {
-        if (response.status) {
+        if (response.status && response.code === 200) {
             if (access_level && USER_OLD_VALUE['current_access_role'] !== access_level) {
                 success_message = "Success! Sub admin role will be updated on user's admin panel after 10 minutes"
             }
@@ -335,7 +367,12 @@ function submitAction(user_id) {
             USER_OLD_VALUE['current_phone'] = user_phone;
             USER_OLD_VALUE['current_access_role'] = access_level;
             $('#updateEmailPhone').prop('disabled', true);
-            backAction();
+            if (window.location.href.includes('signup')) {
+                $('#edituser').modal('hide');
+                loadTableData();
+            } else {
+                backAction();
+            }
             generateAlert(response.status, success_message);
         }
         else {
