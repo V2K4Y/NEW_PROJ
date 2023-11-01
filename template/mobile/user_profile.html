@@ -78,19 +78,19 @@
 
 			<div  ng-if="!cookie_for_iPhone" class="Tmt_bottomFixed" id="btm_navbar"  >
 				<ul class="TSfb_tabList">
-					<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"
+					<li class="Ts_bottomTab TSfbLink_Mtest" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"
 						ng-click="showFilter = true;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"
+					<li class="Ts_bottomTab TSfbLink_MAttempted" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_AttemptTests')"
 						ng-click="showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></span>
 					</li>
-					<li class="Ts_bottomTab TSfbLink_upExam" onclick="openActivity(event, 'Upcoming_exam')"
+					<li class="Ts_bottomTab TSfbLink_upExam" ng-if="!client_without_testseries" onclick="openActivity(event, 'Upcoming_exam')"
 						ng-click="getSchedule(); showFilter = false;">
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
@@ -1210,8 +1210,12 @@
 		// Open ordeer history after buying a package.
 		$("#open_package_info")[0].click();
 	} else {
-		// Get the element with id="defaultOpen" and click on it
-		$("#defaultOpen")[0].click();
+		// Get the element with id="defaultOpen" and click on it if client is not prodigytech.in
+		if (location.host === 'www.prodigytech.in') {
+			$('.TSfbLink_Maccount')[0].click();
+		} else {
+			$("#defaultOpen")[0].click();
+		}
 	}
 
 	//modal
