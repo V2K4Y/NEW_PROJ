@@ -2030,6 +2030,7 @@ function uploadStudyMaterialFileToDropBox(element, video_id){
                 <div id="progress_bar"></div>
             </div>`;
         $("#overall_file_upload_progress_area").html(html);
+        $('#modal_existing_video_in_selected_course').hide();
         $("#modal_new_video_upload").modal("show");
         $("#overall_file_upload_progress_area h2").html("Checking file and initializing upload.");
         updateTempDropBoxConfigVariable(function() {
@@ -2055,6 +2056,7 @@ function uploadStudyMaterialFileToDropBox(element, video_id){
                         $("#overall_file_upload_progress_area").html(html).show();
                         setTimeout(() => {
                             $("#modal_new_video_upload").modal("hide");
+                            $('#modal_existing_video_in_selected_course').show();
                             $(`button[name=btn_submit_study_material_${video_id}]`).tooltip({
                                 trigger: 'manual'
                             }).tooltip('show');
