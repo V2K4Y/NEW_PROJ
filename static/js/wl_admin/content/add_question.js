@@ -267,10 +267,10 @@ function modalSubmitAction() {
 
     let url = `/admin/updateAjaxQuePreload`;
     $.getJSON(url, request_ds, function (resp) {
-        if(resp.status) {
+        if (resp.status) {
             let data = resp.result.data;
             // Updating question template
-            set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr, data.sol_passage);
+            set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr, data.sol_passage, data.qa_topic_id, data.qa_difficulty_id, data.max_marks, data.neg_marks);
             if (data.q_passage) $('#edit_passage_btn').trigger('click');
             if (data.sol_passage) $('#edit_explanation_passage_btn').trigger('click');
         }

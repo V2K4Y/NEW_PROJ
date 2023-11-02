@@ -415,36 +415,40 @@ function submitForm(submit_type) {
 
 }
 
-function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr, sol_passage) {
+function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr, sol_passage, qa_topic_id = null, qa_difficulty_id = null, max_marks = null, neg_marks = null) {
     $('#qa_template').val(qtmpl);
-    updateQuestionAndExplanation(q_passage, q_string, ans_arr, sol_passage);
-    if( qtmpl == 1 ) {
+    updateAddEditQuestionFormData(q_passage, q_string, ans_arr, sol_passage, qa_topic_id, qa_difficulty_id, max_marks, neg_marks);
+    if (qtmpl == 1) {
         edit_update_template_1(q_option, ans_arr);
-    } else if( qtmpl == 2 ) {
+    } else if (qtmpl == 2) {
         edit_update_template_2(q_option, ans_arr);
-    } else if( qtmpl == 3 ) {
+    } else if (qtmpl == 3) {
         edit_update_template_3(ans_arr);
-    } else if( qtmpl == 4 ) {
+    } else if (qtmpl == 4) {
         edit_update_template_4(ans_arr);
-    } else if( qtmpl == 5 ) {
+    } else if (qtmpl == 5) {
         edit_update_template_5(ans_arr);
     }
 }
 
-function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr, sol_passage) {
+function updateAddEditQuestionFormData(q_passage, q_string, q_ans_arr, sol_passage, qa_topic_id, qa_difficulty_id, max_marks, neg_marks) {
     $('#editable-question').trumbowyg('html', q_string);                // Update question string
     $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);         // Update question explanation
-    if(q_passage) {
+    if (q_passage) {
         $('#editable-passage').trumbowyg('html', q_passage);            // Update question passage
         $('#delete_passage_btn').fadeTo(500, 1);                        // Show Delete Button if passage exist
     }
-    if(sol_passage){
+    if (sol_passage) {
         $('#editable-explanation-passage').trumbowyg('html', sol_passage);            // Update explanation passage
         $('#delete_explanation_passage_btn').css('visibility', 'visible');                        // Show Delete Button if explanation passage exist
     }
     if (q_ans_arr.length === 3 && 'sh_exp' in q_ans_arr[2]) {
         $('#editable-short-explanation').trumbowyg('html', q_ans_arr[2]['sh_exp']);            // Update short explanation
     }
+    if (qa_topic_id !== null) $('#qa_topic_id').val(qa_topic_id).trigger('change');
+    if (qa_difficulty_id !== null) $('#qa_difficulty_id').val(qa_difficulty_id).trigger('change');
+    if (max_marks !== null) $('#max_marks').val(max_marks).trigger('change');
+    if (neg_marks !== null) $('#neg_marks').val(neg_marks).trigger('change');
 }
 
 function update_slug(slug_arr, marks) {
