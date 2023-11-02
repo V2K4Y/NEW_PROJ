@@ -166,8 +166,8 @@ function loadTableData(page_id = 1, delete_event = false, is_pagination = false)
                 </div>`;
         }
         $('#student_table').html(html_table);                                               // Update table
+        $('[data-toggle="tooltip"]').tooltip();
         if (delete_event) {
-            $('[data-toggle="tooltip"]').tooltip();
             $('.signups_loader').css('display', 'none');
             $('body').css('overflow','auto');
             generateAlert(true, "Successfully deleted and User's transaction (if any) will be moved to the current admin account");
@@ -376,7 +376,7 @@ function generateTableHTML(filter_data, page_id = 1, all_custom_signup_fields, r
             'web_mobile' : 'Web Mobile'
         }
         let country_code = data[11] ? `+${data[11]}` : "+91";
-        let edit_button = `<button class="btn btn-sm btn-warning m-1" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details" onclick="fillDetails('${data[6]}', '${data[0]}', '${data[2]}', '${data[1]}', '${data[10]}', '${remaining_sub_admin_count}', '${country_code}', ${JSON.stringify(custom_meta).replaceAll('"',"'")}, ${JSON.stringify(all_custom_signup_fields).replaceAll('"',"'")});$('#edituser').modal();$('#edit_back_button').remove();">
+        let edit_button = `<button class="btn btn-sm btn-warning m-1" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Edit user details" onclick="fillDetails('${data[6]}', '${data[0]}', '${data[2]}', '${data[1]}', '${data[10]}', '${remaining_sub_admin_count}', '${country_code}', ${JSON.stringify(custom_meta).replaceAll('"',"'")}, ${JSON.stringify(all_custom_signup_fields).replaceAll('"',"'")});$('#edituser').modal();$('#edit_back_button').remove();">
         <i class="fa fa-pencil"></i></button>`;
         html += `
             <tr>
@@ -398,7 +398,7 @@ function generateTableHTML(filter_data, page_id = 1, all_custom_signup_fields, r
                 </td>
                 <td>
                     ${!WHITELABEL_PRIVILEDGE_CLIENT ? edit_button : ''}
-                    <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
+                    <button class="btn btn-sm btn-danger m-1" id="delete_button_${data[6]}" type="button" onclick="deleteUser(${data[6]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete user">
                         <i class="fa fa-trash"></i>
                     </button>
                 </td>
@@ -522,7 +522,6 @@ function deleteUser(user_id) {
     if (confirm('On confirmation all the data (test report, purchased packages, etc.) related to this user will be deleted.')) {
         $('.signups_loader').css('display', 'flex');
         $('body').css('overflow','hidden');
-        $('[data-toggle="tooltip"]').tooltip('hide').tooltip('disable');
         let data = {'user_id' : user_id};
         let url = ` /api/v1/generic_handler?action=delete_user&sub_action=admin_request`;
         $.post(url, data).done(function (response) {
@@ -541,6 +540,7 @@ function deleteUser(user_id) {
             generateAlert(false, "Something went wrong");
         });
     }
+    $('.tooltip').not($(`#delete_button_${user_id}`)).hide();
 }
 
 function resetFilters() {
