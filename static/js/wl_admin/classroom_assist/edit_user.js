@@ -242,7 +242,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                 </tr>
                 <tr>
                     <th class="text-center"><span>Email${email_props[3] ? '*' : ''}</b></th>
-                    <td><input class="form-control"  type="text" id="user_email" value="${user_email.includes('@random.com') ? '' : user_email}" onkeyup="checkDataState(this, '${user_email}');" ${email_props[3] ? 'required' : ''}></td>
+                    <td><input class="form-control" type="email" id="user_email" value="${user_email.includes('@random.com') ? '' : user_email}" onkeyup="checkDataState(this, '${user_email}');" ${email_props[3] ? 'required' : ''}></td>
                 </tr>
                 <tr>
                     <th class="text-center"><span>Phone*</b></th>
@@ -251,7 +251,10 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                 ${(sub_admin_remaining_count > 0 || parseInt(access_level) !== 9) ? access_role_html : ''}
                 <tr>
                     <th class="text-center"><span>Password</th></td>
-                    <td class="align-middle"><button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button></td>
+                    <td class="align-middle">
+                        <button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button><br>
+                        <span class="text-muted">A new password will be sent to the user ${email_props[3] ? 'email' : ''}</span>
+                    </td>
                 </tr>
                 ${custom_form_html}
             </table>
@@ -326,7 +329,7 @@ function submitAction(user_id) {
         'access_level': access_level
     };
 
-    if (user_phone !== USER_OLD_VALUE['current_phone'] && !intl_tel_input.isValidNumber()) {
+    if (!intl_tel_input.isValidNumber()) {
         generateAlert(false, "Phone number is invalid");
         return;
     }
