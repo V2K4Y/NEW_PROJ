@@ -271,6 +271,8 @@ function modalSubmitAction() {
             let data = resp.result.data;
             // Updating question template
             set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr, data.sol_passage);
+            if (data.q_passage) $('#edit_passage_btn').trigger('click');
+            if (data.sol_passage) $('#edit_explanation_passage_btn').trigger('click');
         }
     });
     $('#dangerModal').modal("hide");
