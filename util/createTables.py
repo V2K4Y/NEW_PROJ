@@ -325,6 +325,8 @@ CREATE TABLE eg_test_meta (
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
+CREATE INDEX ON eg_test_meta(origin_wl_id);
+CREATE INDEX ON eg_test_meta(visibility);
 '''
 
 
@@ -2588,6 +2590,7 @@ CREATE TABLE eg_whitelabel_client_meta (
     UNIQUE(client_id, meta_key)
 );
 CREATE INDEX ON eg_whitelabel_client_meta(client_id);
+CREATE INDEX ON eg_whitelabel_client_meta(meta_key);
 '''
 
 '''
@@ -3675,6 +3678,8 @@ CREATE TABLE eg_quiz_meta (
     FOREIGN KEY (ID) REFERENCES eg_quizes(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
+CREATE INDEX ON eg_quiz_meta(origin_wl_id);
+CREATE INDEX ON eg_quiz_meta(date_created);
 '''
 
 '''
@@ -5366,6 +5371,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 eg_question_input_analytics_indexing_q = '''
                     CREATE INDEX ON eg_%s_question_input_analytics(user_id);
                     CREATE INDEX ON eg_%s_question_input_analytics(test_id);
+                    CREATE INDEX ON eg_%s_question_input_analytics(date_created);
                     '''
                 await connection.execute(eg_question_input_analytics_indexing_q % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
