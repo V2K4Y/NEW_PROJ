@@ -30,7 +30,7 @@ function updateNewDiscountCouponCard() {
     $('#create_discount_coupon').fadeTo(500, 1);
     if (location.host === 'g9learning.com') {
         $("input[name='percent_discount']").attr('max', 99);
-    } else if (['edu.unomp.com', 'meritbodhi.com', 'sarkarijobfindtest.com', 'netpetest.com', 'mockwale.com'].includes(location.host)) {
+    } else if (['edu.unomp.com', 'meritbodhi.com', 'sarkarijobfindtest.com', 'netpetest.com'].includes(location.host)) {
         $("input[name='percent_discount']").attr('max', 100);
     }
 }
