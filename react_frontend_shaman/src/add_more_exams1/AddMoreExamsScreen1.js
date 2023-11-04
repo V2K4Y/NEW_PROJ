@@ -5,7 +5,9 @@ import { Card, Modal } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { RiCheckboxCircleFill } from "react-icons/ri";
+import { HiSearch } from "react-icons/hi";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
+import SearchExams from '../search_exams/SearchExams';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -16,7 +18,8 @@ export class AddMoreExamsScreen1 extends Component {
             all_exams_data: [],
             popular_exams_data: [],
             show_modal: false,
-            api_call_data_loading: false
+            api_call_data_loading: false,
+            show_search_component: false
         }
         this.add_more_exam_page2_ref = createRef();
     }
@@ -122,17 +125,21 @@ export class AddMoreExamsScreen1 extends Component {
         this.openL2PageCommonScreen1Screen2(l2_id, l2_name);
     }
 
+    showHideSearchModal(is_show_search_component) {
+        // To show or hide the search modal.
+        this.setState({ show_search_component: is_show_search_component });
+    }
+
     render() {
         return (
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
                         {this.state.api_call_data_loading ? <Loader /> : null}
-                        {
-                            this.props.hide_cross_from_header
-                                ? <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>Choose your exam</Modal.Header>
-                                : <Modal.Header closeButton className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>Choose your exam</Modal.Header>
-                        }
+                        <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>
+                            <span>Choose your exam</span>
+                            <HiSearch style={{ width: '25px', height: '25px' }} onClick={() => this.showHideSearchModal(true)}/>
+                        </Modal.Header>
                         <Modal.Body>
                             <div className="text-center">
                                 <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
@@ -183,6 +190,10 @@ export class AddMoreExamsScreen1 extends Component {
                         </div>
                     </Modal>
                     <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>
+                    {this.state.show_search_component
+                        ? <SearchExams showHideSearchModal={(is_show_search_component) => this.showHideSearchModal(is_show_search_component)} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}/>
+                        : null
+                    }
                 </div>
             </div>
         )

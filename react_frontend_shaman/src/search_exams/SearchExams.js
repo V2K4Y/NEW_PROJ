@@ -1,0 +1,161 @@
+import { Component, createRef } from 'react';
+import styles from './SearchExams.module.css';
+import { Card, Modal } from 'react-bootstrap';
+import { egAPICall, BASE_URL } from '../Constant';
+import { MdArrowBackIosNew } from "react-icons/md";
+import { IoMdClose } from "react-icons/io";
+import search_exam from './blank_search_exam.svg';
+import ErrorHandling from '../general_components/ErrorHandling';
+
+export default class SearchExams extends Component {
+    constructor(props) {
+        super(props)
+
+        this.state = {
+            search_text: '',
+            searched_exam_data: [],
+            selected_l2_id: null,
+            selected_l2_name: null,
+            show_api_call_error_msg: null,
+            modal_body_search_text: "Start searching for your Exam"
+        };
+        this.input_element = createRef();
+    }
+
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
+    }
+
+    handleInputChange(event) {
+        // Will be called each and every time whenever search input changes.
+        // Reset the l2 id and name state if not null. This is required to hide the 'Start preparing' button. It's a case when user already selected the exam and then start searching for other exam.
+        if (this.state.selected_l2_id !== null && this.state.selected_l2_name !== null) {
+            this.setState({
+                selected_l2_id: null,
+                selected_l2_name: null
+            });
+        }
+        // Here we are first checking whether the input field is empty or not. If empty then reset the 'search_text'.
+        if (event.target.value !== '') {
+            this.setState({
+                search_text: event.target.value
+            }, async () => {
+                // We will call the api and show the searched results only when the entered string length is 3 or greater.
+                if (this.state.search_text.length >= 3) {
+                    let opt_req_parameters = {
+                        data: JSON.stringify({
+                            'keyword': this.state.search_text
+                        }),
+                        method: 'POST'
+                    }
+                    // API call for exams search
+                    let url = '/api/v1/ecatalog/examajaxsearch';
+                    let resp = await egAPICall(url, null, null, opt_req_parameters);
+                    if (resp.status) {
+                        this.setState({ searched_exam_data: resp.result.data }, () => {
+                            // If string not matched with any exam, then we will update the text accordingly.
+                            if (this.state.searched_exam_data.length === 0) {
+                                this.setState({ modal_body_search_text: "Oops! Wrong exam name, please try again" });
+                            }
+                        })
+                    } else {
+                        // To show the error message.
+                        this.errorStateHandler(resp.msg);
+                    }
+                } else {
+                    // Here we are again setting the default text because in case when user entered the string which didn't get matched and after that entered some other text, then message of the body should also gets update.
+                    this.setState({ modal_body_search_text: "Start searching for your Exam" });
+                }
+            });
+        } else {
+            // Reset 'search_text'.
+            this.setState({ search_text: '' });
+        }
+    }
+
+    clearInputText() {
+        // Will be called when cross button is clicked to reset the state.
+        this.setState({
+            search_text: '',
+            searched_exam_data: [],
+            selected_l2_id: null,
+            selected_l2_name: null
+        });
+    }
+
+    toggleL2Exams = (l2_id, l2_name) => {
+        // Called when exam is selected to set the l2 id and name.
+        this.setState({
+            selected_l2_id: l2_id,
+            selected_l2_name: l2_name
+        });
+    }
+
+    async openL2Page() {
+        // Open the L2 page
+        await this.props.openL2PageCommonScreen1Screen2(this.state.selected_l2_id, this.state.selected_l2_name);
+        // Close the current modal
+        this.props.showHideSearchModal(false)
+    }
+
+    componentDidMount() {
+        // To focus the search input element as soon as thhis component rendered.
+        if (this.input_element.current) {
+            this.input_element.current.focus();
+        }
+    }
+
+    render() {
+        return (
+            <>
+                <Modal show={true} fullscreen={true}>
+                    <Modal.Header className={styles.search_header} style={{ justifyContent: 'unset', borderBottomLeftRadius: this.state.searched_exam_data.length !== 0 ? '0px' : '28px' }}>
+                        <MdArrowBackIosNew onClick={() => this.props.showHideSearchModal(false)} />
+                        <input id="search_exam" ref={this.input_element} type='search' placeholder='Search Exam (ex. SSC CGL)' style={{ width: '100%', outline: 'none' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
+                        {this.state.search_text !== '' ? <IoMdClose onClick={() => this.clearInputText()} style={{ width: '25px', height: '25px', opacity: '0.6' }} /> : null}
+                    </Modal.Header>
+                    <Modal.Body>
+                        {this.state.searched_exam_data.length !== 0
+                            ? this.state.searched_exam_data.map((data, idx) => {
+                                return (
+                                    <Card className={styles.search_data_cards} key={`l2_exams${idx}`} onClick={() => this.toggleL2Exams(parseInt(data.url.split('/')[2]), data.name)}>
+                                        <Card.Body className={styles.card_body}>
+                                            <div className="row">
+                                                <div className={`col-2 ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
+                                                    <img className={`text-center ${styles.search_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data.image_url}`} alt='img'></img>
+                                                </div>
+                                                <div className="col-10 d-flex align-items-center">
+                                                    <div className={styles.search_data_cards_examname} style={{ fontWeight: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '600' : '' }}>{data.name}</div>
+                                                </div>
+                                            </div>
+                                        </Card.Body>
+                                    </Card>
+                                )
+                            })
+                            : <div className='h-100 d-flex'>
+                                <div className='m-auto'>
+                                    <img src={search_exam} alt="search_exam" style={{ width: '320px' }} />
+                                    <div className='text-center' style={{ fontWeight: '600' }}>{this.state.modal_body_search_text}</div>
+                                </div>
+                            </div>
+                        }
+                    </Modal.Body>
+                    {this.state.selected_l2_id !== null
+                        ? <div className={styles.select_exams_button_container}>
+                            <button className={styles.select_exams_button} onClick={() => this.openL2Page()}>
+                                Start preparing for {this.state.selected_l2_name}
+                            </button>
+                        </div>
+                        : null
+                    }
+                </Modal>
+                {this.state.show_api_call_error_msg !== null
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
+            </>
+        )
+    }
+}
