@@ -983,9 +983,10 @@ class AddQuestion(BaseHandler):
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
         update_question_list = self.get_body_argument('update_question_list', None)
         short_explanation = self.get_body_argument('short_explanation', None)
+        # index at which to insert the new question in sec_questions list of qdata
+        insert_que_at = int(self.get_body_argument('insert_que_at')) if self.get_body_argument('insert_que_at', None) else None
         if update_question_list is not None:
             update_question_list= escape.json_decode(update_question_list)
-
         '''
         "edit_delete_passage" and "edit_delete_explanation_passage" can be in following states:
             a. None     - No change to passage state
@@ -1175,8 +1176,10 @@ class AddQuestion(BaseHandler):
                                 for update_question_l5_que_index, update_question_l5_que_node in enumerate(update_question_l5_sec_node['sec_questions']):
                                     for update_question_l5_q_id, lang_id in update_question_list[str(update_question_l5_id)][update_question_l5_sec_id]:
                                         if update_question_l5_id == L5 and L5_Section == update_question_l5_sec_id and update_question_l5_que_index == q_no:
-                                            resp = await addUpdateQuestion(self, L5, L5_Section, str(lang_id), follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
+                                            # For current question being received alone in the update_question_list
+                                            resp = await addUpdateQuestion(self, L5, L5_Section, str(lang_id), follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation, insert_que_at)
                                         elif update_question_l5_q_id == update_question_l5_que_node['qid']:
+                                            # For duplicate questions
                                             '''
                                             The below algorithm of follows_previous can be understood very easily using the following cases:
                                                 I. update_question_l5_que_index == 0
@@ -1206,7 +1209,8 @@ class AddQuestion(BaseHandler):
 
                                             resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous_for_duplicate_question, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage, short_explanation)
                 else:
-                    resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation)
+                    # For current question without the update_question_list
+                    resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage, short_explanation, insert_que_at)
 
                 if not resp[0]:
                     return self.write(resp[1])
@@ -1221,7 +1225,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, explanation_passage, short_explanation):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, explanation_passage, short_explanation, insert_que_at=None):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -1231,15 +1235,14 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                    (this is dealt beautifully by the admin option: "edit_question_continuity_data")
     '''
 
-    q = '''
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
         SELECT ET.qdata, ET.answer, ET.sect_data, ET.sol_passage, ETM.lang_supported, ETM.has_passage, ETM.has_sol_passage, ETM.total_question_count
         FROM eg_tests AS ET
         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
         WHERE ET.ID = $1
         '''
-    async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            res = await connection.fetchrow(q, L5_id)
+        res = await connection.fetchrow(q, L5_id)
 
     ##########################
     qdata = escape.json_decode(res['qdata'])
@@ -1978,24 +1981,78 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ans_dict[lg] = [[0 for _ in options], ""]
 
                 # Update question DS
-                section['sec_questions'].append({
+                current_que_node_to_add = {
                     'qid': new_q_id,
+                    'que': que_dict,
                     'order_sign': order_sign,
                     'max_marks': max_marks,
                     'neg_marks': neg_marks,
-                    'que': que_dict,
                     'qtmpl': qa_template
-                })
+                }
 
-                if qa_difficulty_id is not None:
-                    section['sec_questions'][-1]['qd_id'] = qa_difficulty_id
+                if insert_que_at is not None:
+                    # if the question is to be inserted at a particular index
+                    update_group_index, previous_question_index, next_question_index = False, insert_que_at - 1, insert_que_at
+                    previous_question_pid = section['sec_questions'][previous_question_index].get('pid')
+                    next_question_pid = section['sec_questions'][next_question_index].get('pid')
+                    if None not in (previous_question_pid, next_question_pid) and previous_question_pid == next_question_pid:
+                        # if belongs to the same group
+                        current_que_node_to_add['pid'] = section['sec_questions'][previous_question_index]['pid']   # copy pid from the last question
+                        current_que_node_to_add['order_sign'][1] = section['sec_questions'][previous_question_index]['order_sign'][1]   # copy order sign from the last question
+                    else:
+                        update_group_index = True
+                        # if doesn't belong to the same group
+                        if new_q_passage_id is not None:
+                            # generate and update with a new passage id
+                            current_que_node_to_add['pid'] = new_q_passage_id
+                            appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
+                        current_que_node_to_add['order_sign'][1] = section['sec_questions'][next_question_index]['order_sign'][1]   # copy order sign of the question whose position the questions is about to take
 
-                if new_sol_passage_id is not None:
-                    section['sec_questions'][-1]['spid'] = new_sol_passage_id
-                
-                if new_q_passage_id is not None:
-                    section['sec_questions'][-1]['pid'] = new_q_passage_id
-                    appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
+                    list_to_update_order_index_0_in_tag_mapping = []
+                    for index, cur_q_node in enumerate(section['sec_questions']):
+                        # scoot other question forward
+                        if index < insert_que_at:
+                            continue
+                        # update both index 0 and 1 to scoot the questions to a new group but keeping them together as a group
+                        cur_q_node['order_sign'][0] += 1
+                        list_to_update_order_index_0_in_tag_mapping.append([
+                            L5_id,
+                            L5_Section,
+                            cur_q_node['qid'],
+                            cur_q_node['order_sign'][0] # updated order_sign_index_0    
+                        ])
+                        if update_group_index:
+                            cur_q_node['order_sign'][1] += 1
+
+                    current_que_node_to_add['order_sign'][0] = insert_que_at  # index 0 is the index at which the question is to be inserted
+
+                    previous_question_spid = section['sec_questions'][previous_question_index].get('spid')
+                    next_question_spid = section['sec_questions'][next_question_index].get('spid')
+                    if None not in (previous_question_spid, next_question_spid) and previous_question_spid == next_question_spid:
+                        # if it has the same solution passage
+                        current_que_node_to_add['spid'] = section['sec_questions'][previous_question_index]['spid']
+                    elif new_sol_passage_id is not None:
+                        # if it doesn't have the same solution passage
+                        current_que_node_to_add['spid'] = new_sol_passage_id
+
+                    if qa_difficulty_id is not None:
+                        # add question difficulty to the current question
+                        current_que_node_to_add['qd_id'] = qa_difficulty_id
+
+                    section['sec_questions'].insert(insert_que_at, current_que_node_to_add) # insert the question at the desired index
+                else:
+                    # if the question is simply to be addded to the section
+                    section['sec_questions'].append(current_que_node_to_add)
+
+                    if qa_difficulty_id is not None:
+                        section['sec_questions'][-1]['qd_id'] = qa_difficulty_id
+
+                    if new_sol_passage_id is not None:
+                        section['sec_questions'][-1]['spid'] = new_sol_passage_id
+                    
+                    if new_q_passage_id is not None:
+                        section['sec_questions'][-1]['pid'] = new_q_passage_id
+                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
 
                 # Update answer DS
                 answer[sec_id][new_q_id] = ans_dict
@@ -2102,8 +2159,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         cur_order_sign_idx_0 = section['sec_questions'][curr_q_no]['order_sign'][0]
                     else:
                         # Get the newly inserted question id (as its newly added it will come on last)
-                        curr_q_id = section['sec_questions'][-1]['qid']
-                        cur_order_sign_idx_0 = section['sec_questions'][-1]['order_sign'][0]
+                        if insert_que_at is not None:
+                            curr_q_id = section['sec_questions'][insert_que_at]['qid']
+                            cur_order_sign_idx_0 = section['sec_questions'][insert_que_at]['order_sign'][0]
+                        else:
+                            curr_q_id = section['sec_questions'][-1]['qid']
+                            cur_order_sign_idx_0 = section['sec_questions'][-1]['order_sign'][0]
                     # If topic id is used update the last_date_used column in l2_tag_mapping table.
                     if qa_topic_id is not None:
                         q = '''
@@ -2124,6 +2185,13 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 '''
                             await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array), cur_order_sign_idx_0)
 
+                        if curr_q_no is None and insert_que_at is not None:
+                            q = '''
+                                UPDATE eg_global_question_tag_mapping
+                                SET order_sign_idx_0 = $4
+                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
+                                '''
+                            await connection.executemany(q, list_to_update_order_index_0_in_tag_mapping)
                     # Updating question difficulty id and passage id in eg_global_question_tag_mapping
                     q = '''
                         UPDATE eg_global_question_tag_mapping
