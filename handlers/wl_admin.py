@@ -11465,7 +11465,7 @@ class LiveClasses(BaseHandler):
 
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id, SLC.last_ping_from_host::TEXT,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -11497,11 +11497,30 @@ class LiveClasses(BaseHandler):
                         _['subject_id'],
                         _['is_free'],
                         _['recording_type'],
-                        _['live_stream_id']
+                        _['live_stream_id'],
+                        _['last_ping_from_host']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
             return self.write_api_response(response_ds)
+
+        elif action == "get_scheduled_live_class_network_data":
+            scheduled_live_class_id = int(self.get_body_argument('scheduled_live_class_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Get scheduled classes network data
+                q = '''
+                    SELECT updated_connection_speed_in_megabits::TEXT, date_created::TEXT FROM eg_scheduled_live_class_network_data
+                    WHERE zoom_schedule_id = $1
+                    ORDER BY date_created ASC;
+                    '''
+                db_result_scheduled_classes_network_data = await connection.fetch(q, scheduled_live_class_id)
+                response_ds = [
+                    [
+                        _['updated_connection_speed_in_megabits'],
+                        _['date_created']
+                    ] for _ in db_result_scheduled_classes_network_data
+                ]
+                return self.write_api_response(response_ds)
 
         elif action == "get_scheduled_classes_for_calendar_view":
             start_date = parser.isoparse(self.get_body_argument('start_date'))
@@ -11509,7 +11528,7 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.recording_type::INT, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date, SLC.last_ping_from_host::TEXT,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, LCC.course_name, SLC.course_id, LCC.description, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -11542,7 +11561,8 @@ class LiveClasses(BaseHandler):
                         'course_id' : _['course_id'],
                         'description' : _['description'],
                         'course_start_date' : _['course_start_date'],
-                        'course_end_date' : _['course_end_date']
+                        'course_end_date' : _['course_end_date'],
+                        'last_ping_from_host' : _['last_ping_from_host']
                     } for _ in db_result_scheduled_classes
                 ]
             }

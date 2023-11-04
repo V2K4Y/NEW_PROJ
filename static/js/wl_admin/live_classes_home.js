@@ -13,6 +13,7 @@ let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let CURRENCY_SYMBOL = '₹';
 let CHECK_RECORDING_FEATURE_ENABLED = false;
+let NETWORK_GRAPH = null;
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -192,6 +193,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     <input type="submit" style="display: none;">`;
 
                 let html_btn_schedule_action = '';
+                let html_btn_network_data = '';
                 if (info.event._def.extendedProps.is_schedule_active) {
                     html_btn_schedule_action = `
                         <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}', ${info.event._def.extendedProps.recording_enabled}, ${info.event._def.extendedProps.recording_type})">
@@ -202,8 +204,12 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         </button>`;
                 } else {
                     html_btn_schedule_action = `
-                        <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', true)">
-                            <i class="fa fa-users"></i> <span>Attendees Details</span>
+                        <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
+                            <i class="fa fa-users"></i>
+                        </button>`;
+                    html_btn_network_data = `
+                        <button class="btn btn-sm btn-success" type="button" onclick="getScheduledLiveClassNetworkData(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${encodeDataToString(info.event._def.extendedProps.last_ping_from_host)}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
+                            <i class="fa fa-signal"></i>
                         </button>`;
                 }
                 let is_date_editable = false;
@@ -219,7 +225,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         <i class="fa fa-save"></i>
                     </button>`;
                 $('#calendar_view_class_details_modal .modal-body .container form').html(html);
-                $('#calendar_view_class_details_modal .card-footer').html(html_btn_schedule_action);
+                $('#calendar_view_class_details_modal .card-footer').html(html_btn_schedule_action+html_btn_network_data);
                 $('#calendar_view_class_details_modal .modal-title').html(info.event._def.title);
                 $('#calendar_view_class_details_modal').modal();
                 window.onfocus = function () {
@@ -347,6 +353,68 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
         $("#card_create_new_live_class_course").show();
         $("#card_existing_courses").show();
     }
+}
+
+function createNetworkGraph(network_graph_ds) {
+    if (NETWORK_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        NETWORK_GRAPH.destroy();
+    }
+
+    if(!network_graph_ds['date'].length) {
+        // Handler No data case
+        $('#card_network_graph .canvasAreaWrapper').hide();
+        $('#card_network_graph .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_network_graph').fadeIn();      // Show canvas
+    $('#card_network_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_network_graph .no_data').hide();                  // Hide no-data message
+    $('.canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
+
+    let ctx = $('#card_network_graph canvas');
+    // Prepare chart
+    NETWORK_GRAPH = new Chart(ctx, {
+        responsive: true,
+        type: 'line', // Change the chart type to 'line'
+        data: {
+            labels: network_graph_ds['date'],
+            datasets: [{
+                label: 'Connection Speed',
+                data: network_graph_ds['connection_speed'],
+                borderWidth: 1,
+                borderColor: 'blue', // Set the line color
+                fill: false // Ensure the area under the line is not filled
+            }]
+        },
+        options: {
+            legend: {
+                onClick: (e) => e.stopPropagation()
+            },
+            scales: {
+                yAxes: [{
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Connection Speed (mb/s)',
+                    }
+                }],
+            },
+            tooltips: {
+                mode: 'index',
+                intersect: false,
+                callbacks: {
+                    label: (item, data) => {
+                        return `${data.datasets[0].label}: ${item.yLabel} mb/s`;
+                    }
+                }
+            },
+        },
+    });
 }
 
 function onSelectCourseOperation(course_id, course_data) {
@@ -501,6 +569,76 @@ function getAttendeeStudentData(live_class_schedule_id, lecture_name, is_calenda
     }).fail(function(){
         alert("Server side error");
     })
+}
+
+function getScheduledLiveClassNetworkData(element, live_class_schedule_id, lecture_name, last_ping_from_host, is_calendar_view=false){
+    $(element).prop('disabled', true);
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_scheduled_live_class_network_data',
+        scheduled_live_class_id: live_class_schedule_id
+    };
+    let network_graph_ds = {
+        'connection_speed': [],
+        'date': [],
+    };
+    $.post(url, request_ds, function(response){
+        if (response.status){
+            let network_data = response.result.data;
+            let html = "";
+            if (network_data.length){
+                html = generateNetworkDataTableHtml(network_data);
+                $.each(network_data, function(_, data) {
+                    network_graph_ds['connection_speed'].push(data[0]);
+                    network_graph_ds['date'].push(getTimeStringFromDate(data[1]));
+                });
+                if (network_graph_ds['connection_speed'].length === 1 || (network_graph_ds['date'][network_graph_ds['date'].length - 1] !== getTimeStringFromDate(decodeStringToObject(last_ping_from_host)))) {
+                    network_graph_ds['connection_speed'].push(network_graph_ds['connection_speed'][network_graph_ds['connection_speed'].length - 1]);
+                    network_graph_ds['date'].push(getTimeStringFromDate(decodeStringToObject(last_ping_from_host)));
+                }
+            } else {
+                $('#modal_student_details .modal-body .container').html("No record available");
+            }
+            createNetworkGraph(network_graph_ds);
+            $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
+            $('#modal_student_details').modal();
+            if (is_calendar_view) {
+                $('#calendar_view_class_details_modal').modal('hide');
+            } else {
+                $('#modal_existing_classes_in_selected_course').modal('hide');
+            }
+        } else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function(){
+        alert("Server side error");
+    }).always(function () {
+        $(element).prop('disabled', false);
+    });
+}
+
+function generateNetworkDataTableHtml(class_network_data) {
+    let table_html = ``;
+    $.each(class_network_data, function (index, network_data) {
+        table_html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${network_data[0]}</td>
+                <td>${showFormattedDate(network_data[1], true)}</td>
+            </tr>`;
+    });
+    table_html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Connection Speed in Megabits</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>${table_html}</tbody>
+        </table>`;
+    return table_html;
 }
 
 function generateAttendeeStudentsTableHtml(attendees_data) {
@@ -847,6 +985,12 @@ function showFormattedDate(date, include_time = false) {
         Object.assign(options, { hour: 'numeric', minute: 'numeric', hour12: true });
     }
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeStringFromDate(date) {
+    date = getStandardDate(date);
+    let options = { hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleTimeString("en-US", options);
 }
 
 function getTimeDifference(date, time_difference_only=false) {
@@ -2018,7 +2162,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 11: recording_type
                 12: live_stream_id
             `
-            let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url] = ['','',''];
+            let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data] = ['', '', '', ''];
             let is_date_editable = false;
             let current_date = new Date();
             if (new Date(current_date.setHours(current_date.getHours() + 1)) <= new Date(row[2])) {
@@ -2026,10 +2170,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
             }
             let formated_start_date = `${new Date(row[2]).getFullYear()}-${String(new Date(row[2]).getMonth() + 1).padStart(2,'0')}-${String(new Date(row[2]).getDate()).padStart(2,'0')}T${String(new Date(row[2]).getHours()).padStart(2,'0')}:${String(new Date(row[2]).getMinutes()).padStart(2,'0')}`
             let html_btn_live_class_edit_details = `
-                <button class="btn btn-sm btn-warning edit_live_class_details" type="button" onclick="editSelectedLiveClassDetails(${row[0]}, '${course_start_date}', '${course_end_date}', '${formated_start_date}', ${is_date_editable}, '${row[9]}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit Live Class details">
+                <button class="btn btn-sm btn-warning edit_live_class_details mt-1" type="button" onclick="editSelectedLiveClassDetails(${row[0]}, '${course_start_date}', '${course_end_date}', '${formated_start_date}', ${is_date_editable}, '${row[9]}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit Live Class details">
                     <i class="fa fa-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-success save_live_class_details" type="button" onclick="saveEditedLiveClassDetails(this, ${row[0]}, ${course_id}, '${encoded_course_name}', ${allow_scheduling}, ${page_id}, '${row[2]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
+                <button class="btn btn-sm btn-success save_live_class_details mt-1" type="button" onclick="saveEditedLiveClassDetails(this, ${row[0]}, ${course_id}, '${encoded_course_name}', ${allow_scheduling}, ${page_id}, '${row[2]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
                     <i class="fa fa-save"></i>
                 </button>`;
             if (row[5]) {
@@ -2048,19 +2192,23 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 if (row[7]) {
                     // Control here implies that class isn't over
                     html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[11]})">
+                    <button class="btn btn-sm btn-primary mt-1" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[11]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                     // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
                     html_btn_share_url = `
-                    <button class="btn btn-sm btn-success ml-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                    <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
                 } else {
                     html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
-                        <i class="fa fa-users"></i> <span>Attendees Details</span>
-                    </button>`;
+                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
+                            <i class="fa fa-users"></i>
+                        </button>`;
+                    html_btn_network_data = `
+                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getScheduledLiveClassNetworkData(this, ${row[0]}, '${row[1]}', '${encodeDataToString(row[13])}')" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
+                            <i class="fa fa-signal"></i>
+                        </button>`;
                     if (!row[5]) {
                         // Neither 'dropbox_video_available' nor 'is_schedule_active' exist, implying that meeting ended but no recorded video is available
                         html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
@@ -2068,7 +2216,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 }
             }       
             let delete_scheduled_class_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger m-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                <button class="btn btn-sm btn-danger iphone_not_compatible mt-1" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
@@ -2091,6 +2239,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                         ${html_btn_share_url}
                         ${delete_scheduled_class_html}
                         ${html_btn_live_class_edit_details}
+                        ${html_btn_network_data}
                     </td>
                 </tr>`
         });
@@ -2522,6 +2671,8 @@ function enableDisableSubjectsInCourse(element) {
 }
 
 function showHideScheduleClassModal(show) {
+    $('#card_network_graph').hide();
+    $('#modal_student_details .modal-body .container').html("");
     if ($("#card_live_class_course_calender").is(":visible")) {
         if (show)   $('#calendar_view_class_details_modal').modal('show');
         else        $('#calendar_view_class_details_modal').modal('hide');
