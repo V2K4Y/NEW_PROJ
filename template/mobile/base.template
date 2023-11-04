@@ -1124,6 +1124,15 @@
                         }
                     }
                 }).fail(function(error) {
+                    if (getCookieValueByName("pextn") !== null) {
+                        // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                        let msg_parent = {
+                            'if_action': 'login_failed',
+                            'if_data': `Error HTTP Status: ${error.status}`
+                        }
+                        parent.postMessage(msg_parent, "*");
+                        return;
+                    }
                     Moengage.track_event(auth_type, {
                         'type': "failed",
                         'custom_platform': isMobile() ? "mweb" : "web",
@@ -1137,6 +1146,15 @@
                 });
             }
             else {
+                if (getCookieValueByName("pextn") !== null) {
+                    // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                    let msg_parent = {
+                        'if_action': 'login_failed',
+                        'if_data': error_msg
+                    }
+                    parent.postMessage(msg_parent, "*");
+                    return;
+                }
                 Moengage.track_event(auth_type, {
                     'type': "failed",
                     'custom_platform': isMobile() ? "mweb" : "web",
