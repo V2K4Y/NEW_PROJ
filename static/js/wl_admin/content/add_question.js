@@ -20,6 +20,9 @@ function init_onload() {
 
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         addImageHighlightingInEditor();
+        if ($('#hidden_q_no').val() === undefined) {
+            $('#insert_que_at_button').show();                                                                                    // Show button to insert question at desired position
+        }
         $('#btn_add_img').hide();
     }
 }
@@ -75,6 +78,7 @@ function init_ontrigger(data) {
     objUpdate("lang_code", data.lang_supported);    // Update language choosen
 
     $('#displayed_q_no').html(data.curr_que);       // Update displayed question number
+    addQuestionPosition(data.curr_que)
     add_edit_q(data.curr_que); 
     $('#btn_add_exp span').html(`Add Explanation`)  // Updating Add Explanation Button for new questions.
     $('#btn_add_exp').show();
@@ -706,4 +710,12 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function addQuestionPosition(last_q_no) { // Add dropdown options to the Insert Question At select menu
+    let html = `<option disabled selected>Question Postion</option>`;
+    for (let q_no = 1; q_no < last_q_no; q_no++) {
+        html += `<option value="${q_no - 1}">${q_no}</option>`;
+    }
+    $('select[name="insert_que_at"').html(html);    // Update question edit dropdown
 }
