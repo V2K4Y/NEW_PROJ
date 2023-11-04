@@ -876,7 +876,7 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
             <label class="col-md-3 col-form-label">Preview</label>
             <div class="col-md-6">
                 <div class="img_loading_background" style="max-width: 20%";>
-                    <img src="${video_thumbnail_preview_url}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
+                    <img src="${getDropboxDownloadURL(video_thumbnail_preview_url)}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
                 </div>
                 <div class="small text-muted">Click on image to play video</div>
             </div>
