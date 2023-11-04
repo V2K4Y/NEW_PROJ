@@ -330,6 +330,8 @@
 				else {
 					let error_msg = `Error HTTP Status: ${this.status}`;
 					notify_mo_engage_user_login_signup(auth_type, type === 'google' ? 'google' : 'apple', false, error_msg);
+					// Hide the loader
+					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
 				}
 			}
 		};

@@ -347,7 +347,7 @@ export default class L2Page extends Component {
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                         // Add a function to global scope which the iOS can call after apple login has been clicked.
-                        window.iOSAppleSigninPostHandler = (data = null) => {
+                        window.iOSAppleSigninPostHandler = (data = null, error_code = null) => {
                             if (data !== null) {
                                 // Apple authentication succeeds, so send message to Angular to store user data and for server authentication.
                                 let iframe = document.querySelector(`iframe[ev_sign="${this.ref_login_iframe.current.getAttribute('ev_sign')}"]`);
@@ -361,7 +361,21 @@ export default class L2Page extends Component {
                                 }
                             } else {
                                 // Apple authentication failed.
-                                this.errorStateHandler("Authentication Failed");
+                                /*
+                                Error Codes-
+                                    1001 - User cancelled the Apple Login attempt.
+                                    1000 - As of now, we are observing this in below mentioned cases:
+                                        - When user will be redirected to first login to their device with Apple ID.
+                                        - When "Sign In With Apple" is not configured with bundle id.
+                                        - When newtwork disconnects in between Apple Login Authorization
+                                    We are not showing error message for these two error codes as there are many cases which is indistinguishable for error code 1000 and most frequently encountered one is, when apple id is not configured in users's device. So showing error in that case is not required.
+                                    Also, there is no point of showing error dialog when user cancelled the login attempt on it's own.
+                                    For all other cases, a general error message will be displayed.
+                                */
+                                if (error_code === 1001 || error_code === 1000) {
+                                    return;
+                                }
+                                this.errorStateHandler("The authorization attempt has failed.");
                             }
                         };
                     } else if (e.data.if_action === 'get_ios_app_build_version') {
@@ -371,6 +385,9 @@ export default class L2Page extends Component {
                             'if_data': window.eg_new_app_build_version_check
                         }
                         this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
+                    } else if (e.data.if_action === 'login_failed') {
+                        // Display error dialog in case of server side validation failed for Apple and Google Login.
+                        this.errorStateHandler(e.data.if_data);
                     }
                 }, false);
             }
