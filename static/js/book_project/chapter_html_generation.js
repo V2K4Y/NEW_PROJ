@@ -30,33 +30,33 @@ function addFontSizeAndFamilyInHindiAndEnglishText(content_id, book_font_size) {
     var text_nodes = getTextNodes(div_element);
     for (var i = 0; i < text_nodes.length; i++) {
         var text_node = text_nodes[i];
-        if (!isDescendantOfMathTag(text_node)) {
-            var text = text_node.nodeValue.trim();
-            if (text !== "") {
-                var words = text.split(/\s+/);
-                var fragment = document.createDocumentFragment();
-                words.forEach(function (word, i) {
-                    if (i===0) {
-                        fragment.appendChild(document.createTextNode(" "));
-                    }
-                    if (containsHindi(word)) {
-                        var span_element = document.createElement("span");
-                        span_element.style.fontFamily = "Nirmala UI";
-                        span_element.style.fontSize = book_font_size + "pt";
-                        span_element.appendChild(document.createTextNode(word));
-                        fragment.appendChild(span_element);
-                    } else if (containsCherokeeCharacters(word)) {
-                        var span_element = document.createElement("span");
-                        span_element.style.fontFamily = "Plantagenet Cherokee";
-                        span_element.appendChild(document.createTextNode(word));
-                        fragment.appendChild(span_element);
-                    } else {
-                        fragment.appendChild(document.createTextNode(word));
-                    }
+        var text = text_node.nodeValue.trim();
+        if (text !== "") {
+            var words = text.split(/\s+/);
+            var fragment = document.createDocumentFragment();
+            words.forEach(function (word, i) {
+                if (i===0) {
                     fragment.appendChild(document.createTextNode(" "));
-                });
-                text_node.parentNode.replaceChild(fragment, text_node);
-            }
+                }
+                if (containsHindi(word)) {
+                    var span_element = document.createElement("span");
+                    span_element.style.fontFamily = "Nirmala UI";
+                    if (!isDescendantOfMathTag(text_node)) {
+                        span_element.style.fontSize = book_font_size + "pt";
+                    }
+                    span_element.appendChild(document.createTextNode(word));
+                    fragment.appendChild(span_element);
+                } else if (containsCherokeeCharacters(word)) {
+                    var span_element = document.createElement("span");
+                    span_element.style.fontFamily = "Plantagenet Cherokee";
+                    span_element.appendChild(document.createTextNode(word));
+                    fragment.appendChild(span_element);
+                } else {
+                    fragment.appendChild(document.createTextNode(word));
+                }
+                fragment.appendChild(document.createTextNode(" "));
+            });
+            text_node.parentNode.replaceChild(fragment, text_node);
         }
     }
 }
