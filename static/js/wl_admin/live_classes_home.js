@@ -2878,7 +2878,7 @@ function removeSchedule(live_class_card_index) {
         checkAuthorizationForLiveStreamOption();
         $('.repeat_schedule_class').show();
     }
-    $('#card_live_classes .callout.callout-info small.text-muted').each(function(index,element){
+    $('#card_live_classes .callout.callout-info .schedule_card_number').each(function(index,element){
         $(element).text(`Schedule ${index + 1}`);
     });
 }
