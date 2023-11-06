@@ -3,6 +3,7 @@
 let LANG_MAP;
 let ARTICLE_DATA = '';
 let TAG_ID_AUTO_SAVING_ARTICLE;
+let ARTICLE_PDF_PATH;
 window.onload = init;
 
 
@@ -183,6 +184,8 @@ function renderGlobalTagArticle(tag_id) {
 }
 
 function showArticleEditer(){
+    $('#article_textarea').val("")
+    $('#article_textarea').trumbowyg('html', "");
     $('#article_textarea').val(ARTICLE_DATA);
     $('#article_textarea').trumbowyg('html', ARTICLE_DATA);
     init_trumbowyg(['#article_textarea'], {'global_tagging_customized_option':true, 'fontsize':true});
@@ -238,21 +241,35 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     TAG_ID_AUTO_SAVING_ARTICLE = tag_id;
     $('#add_tag_step').hide();
     let article_card_html = `
-        <div class="row">
-            <div class="col-sm-12">
-                <label for="article_lang">Language</label>
-                <select id="article_lang" onchange="getAndShowArticleDataInEditor(${tag_id});">
-                    <option value="1" selected>English</option>
-                    <option value="2">हिन्दी</option>
-                </select>
+        <div class="col-sm-12">
+            <label for="article_lang">Language</label>
+            <select id="article_lang" onchange="getAndShowArticleDataInEditor(${tag_id});">
+                <option value="1" selected>English</option>
+                <option value="2">हिन्दी</option>
+            </select>
+        </div>
+        <div class="col-sm-12">
+            <ul class="nav nav-tabs" id="primary_tablist">
+                <input type="hidden" id="article_ui">
+                <li class="nav-item active" onclick="getToEditorUI()" id="editor_view">
+                    <a class="nav-link active show" id="tab1-tab" data-toggle="tab" href="#tab1" role="tab" aria-controls="tab1" aria-selected="true">Editor Article</a>
+                </li>
+                <li class="nav-item" onclick="getToPdfUI()" id="pdf_view">
+                    <a class="nav-link" id="tab2-tab" data-toggle="tab" href="#tab2" role="tab" aria-controls="tab2" aria-selected="false">PDF Article</a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-sm-12 tab-content">
+            <div class="col-sm-12" style="margin-bottom: 25px;margin-top: 15px;">
+                <button type="button" data-toggle="modal" class="article_text_area" data-target="#import_long_artical_docx-modal" style="margin-top:10px; text-align:center;">Import From Docx</button>
+                <button type="button" onclick="renderGlobalTagArticle(${tag_id});" class="article_text_area" style="margin-top:10px; text-align:center;">Render Article</button>
+                <button type="button" data-toggle="modal" onclick="renderPdfUploader(${tag_id});" class="article_pdf_area" style="margin-top:10px; text-align:center;">Import From PDF</button>
+                <span id="add_pdf_link"></span>
             </div>
-            <div class="col-sm-12">
-                <button type="button" data-toggle="modal" data-target="#import_long_artical_docx-modal" style="margin-top:20px; text-align:center;">Import From Docx</button>
-                <button type="button" onclick="renderGlobalTagArticle(${tag_id});" style="margin-top:20px; text-align:center;">Render Article</button>
-            </div>
-            <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
+            <div class="col-sm-12 article_text_area" style="padding: 0 50px; text-align: left;margin: -17px auto;">
                 <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
             </div>
+            <div class="col-sm-12" id="uploaded_pdf_file"></div>
             <div class="col-sm-12" style="display: none;">
                 <div class="attachments">
                     <input type="file" name="attachments" onchange="showAddedFiles()" id="file" style="margin-left: 40%" multiple/>
@@ -260,16 +277,20 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
                 </div>
             </div>
             <div class="col-sm-12">
-                <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>
-                <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>
-                <button id="btn_add_img" type="button" onclick="addFileAction(this);">Add Images</button>
+                <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:10px;margin-bottom:10px; text-align:center;">Back</button>
+                <button type="button" onclick="submitArticleData(${tag_id})" class="article_text_area" style="margin-bottom:10px;margin-top:10px; text-align:center;">Submit</button>
+                <button id="btn_add_img" class="article_text_area" type="button" onclick="addFileAction(this);">Add Images</button>
             </div>
+            
             <div class="col-sm-12" id="save_article_msg"><p>Saving...</p></div>
         </div>
         `;
     // Change heading message of Page.
     $('#header_msg').html(`${article_is_null ? 'Add' : 'Edit'} Article for tag '${tag_name}'`);
     $('#add_article_step').append(article_card_html);
+    $('#uploaded_pdf_file').html("");
+    $('#add_pdf_link').html("");
+    $('.article_pdf_area').hide();
     if (!article_is_null) {
         // Get article data if it is not null.
         getAndShowArticleDataInEditor(tag_id);
@@ -283,6 +304,25 @@ function getAndShowArticleDataInEditor(tag_id) {
     $.get(url, function(resp) {
         if(resp.status) {
             ARTICLE_DATA = resp.result.data.article_data;
+            ARTICLE_PDF_PATH = resp.result.data.article_pdf_file;
+            if (ARTICLE_PDF_PATH) {
+                if ($('#article_ui').val()) {
+                    $('.article_pdf_area').show();
+                    $('.article_text_area').hide();
+                    $('#uploaded_pdf_file').html("");
+                    $('#add_pdf_link').html("");
+                    if (JSON.parse(ARTICLE_PDF_PATH)[lang_id]){
+                        let html = `<iframe src="${JSON.parse(ARTICLE_PDF_PATH)[lang_id]}" width="1000" height="600"></iframe>`;
+                        $('#uploaded_pdf_file').html(html);
+                        $('#add_pdf_link').html(`<button type="button"><a href="${JSON.parse(ARTICLE_PDF_PATH)[lang_id]}" style="margin-top:10px; text-align:center;color: black;text-decoration: none;" target="_blank">Fullscreen PDF</a></button>`)
+                    }
+                }
+                else {
+                    $('.article_pdf_area').hide();
+                    $('#add_pdf_link').html("");
+                    $('.article_text_area').show();
+                }
+            }
         }
         else {
             alert(resp.msg);
@@ -294,13 +334,16 @@ function getAndShowArticleDataInEditor(tag_id) {
 function submitArticleData(tag_id, auto_submit=false) {
     let url = `/admin/global_tagging?action=save_article_data`;
     let formData = new FormData();
+    if (ARTICLE_PDF_PATH === null || ARTICLE_PDF_PATH === undefined){
+        ARTICLE_PDF_PATH = null
+    }
     let article_data = $('#article_textarea').val();
     let article_lang = $('#article_lang').val();
     if(!article_data) {
         alert('Please enter article data.');
         return;
     };
-    $("#save_article_msg").css("visibility", "visible");
+    $("#save_article_msg").css("display", "block");
     formData.append('tag_id', tag_id);
     formData.append('article_lang', article_lang);
     formData.append('article_data', article_data);
@@ -322,10 +365,10 @@ function submitArticleData(tag_id, auto_submit=false) {
             } else {
                 alert(resp.msg);
             }
-            $("#save_article_msg").css("visibility", "hidden");
+            $("#save_article_msg").css("display", "none");
         }
     }).fail(function () {
-        $("#save_article_msg").css("visibility", "hidden");
+        $("#save_article_msg").css("display", "none");
         clearInterval(autoSavingArticle);
         alert('Server Side Error, Please try again later!');
     });
@@ -406,6 +449,11 @@ function showPrevInterfaceForAddQuestionTag() {
     $('#add_article_step, #delete_tag_step').html('');
     $('#question_locations, #question_location_footer').html('');
     $('#add_tag_step').show();
+    $('#uploaded_pdf_file').html("");
+    $('#add_pdf_link').html("");
+    $('#article_ui').val(null);
+    $('.article_pdf_area').hide();
+    ARTICLE_PDF_PATH = null;
 }
 
 function submitDelete(duplicate_tag_id) {
@@ -538,6 +586,72 @@ $('#import_long_artical_docx_form').on('submit', function(event) {
         }
     });
 });
+
+function renderPdfUploader(tag_id) {
+    $('#import_long_artical_pdf-modal').modal('show');
+    $('#tag_id').val(tag_id);
+}
+
+function submitImportLongArticalPdfForm() {
+    $('#import_long_artical_pdf_submit').click();
+}
+
+$('#import_long_artical_pdf_form').on('submit', function(event) {
+    event.preventDefault();
+    let formData = new FormData($('#import_long_artical_pdf_form')[0]);
+    let article_lang = $('#article_lang').val();
+    formData.append('article_lang', article_lang);
+
+    let url = "/admin/global_tagging?action=save_article_pdf";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            if(resp.status) {
+                alert('Article Updated Successfully!');
+            } else {
+                alert(resp.msg);
+            }
+            $('#import_long_artical_pdf-modal').modal('hide');
+            $('#import_long_artical_pdf_form').trigger("reset");
+            getAndShowArticleDataInEditor($('#tag_id').val())
+        }
+    }).fail(function () {
+        alert('Server Side Error, Please try again later!');
+    });
+});
+
+function getToEditorUI() {
+    $('.article_text_area').show();
+    $('.article_pdf_area').hide();
+    $('#add_pdf_link').html("");
+    $('#uploaded_pdf_file').html("");
+    $('#article_ui').val(null);
+    $('#pdf_view').removeClass('active');
+    $('#editor_view').addClass('active');
+}
+
+function getToPdfUI() {
+    $('.article_pdf_area').show();
+    $('.article_text_area').hide();
+    $('#add_pdf_link').html("");
+    $('#uploaded_pdf_file').html("");
+    $('#article_ui').val(true);
+    $('#editor_view').removeClass('active');
+    $('#pdf_view').addClass('active');
+    if (ARTICLE_PDF_PATH) {
+        let lang_id = $('#article_lang').val() ? $('#article_lang').val() : 1;
+        if (JSON.parse(ARTICLE_PDF_PATH)[lang_id]){
+            let html = `<iframe src="${JSON.parse(ARTICLE_PDF_PATH)[lang_id]}" width="1000" height="600"></iframe>`;
+            $('#uploaded_pdf_file').html(html);
+            $('#add_pdf_link').html(`<button type="button"><a href="${JSON.parse(ARTICLE_PDF_PATH)[lang_id]}" style="margin-top:10px; text-align:center;color: black;text-decoration: none;" target="_blank">Fullscreen PDF</a></button>`)
+        }
+    }
+}
 
 function getQuestionsLocation(tag_id, lang_id, page_id=1) {
     $('#add_tag_step').hide();

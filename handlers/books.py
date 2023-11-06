@@ -543,18 +543,27 @@ class ManageBookOperations(BaseHandler):
                 This action is used to get the list of topic ids which are used in that L5
                 '''
                 l5_id = int(self.get_argument('l5_id'))
+                lang_id = self.get_argument('lang_id')
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT EGQTM.que_topic_id, EGQT.tag_name FROM eg_global_question_tag_mapping AS EGQTM
+                        SELECT COUNT(DISTINCT EGQTM.que_topic_id) AS total_tag_in_l5, (ARRAY_AGG(( EGQTM.que_topic_id, EGQT.tag_name, (EGQT.article_data_%s IS NOT NULL), (EGQT.article_pdf_file IS NOT NULL) )))[1] AS topic_data
+                        FROM eg_global_question_tag_mapping AS EGQTM
                         INNER JOIN eg_global_question_tags AS EGQT ON EGQT.ID = EGQTM.que_topic_id
                         WHERE l5_id = $1
-                        GROUP BY EGQTM.que_topic_id, EGQT.tag_name;
-                        '''
-                    db_result_topic_ids = await connection.fetch(q, l5_id)
+                        GROUP BY l5_id;
+                        ''' % lang_id
+                    db_result_topic_details = await connection.fetchrow(q, l5_id)
 
                 response_ds = dict()
-                for _ in db_result_topic_ids:
-                    response_ds[_['que_topic_id']] = _['tag_name']
+                if not db_result_topic_details:
+                    return self.write_api_response('', False, 'You can not select this Test because this test have not any topic.')
+
+                if db_result_topic_details['total_tag_in_l5'] > 1:
+                    return self.write_api_response('', False, 'You can not select this Test because this test covers more than 1 topic.')
+
+                response_ds = {
+                    db_result_topic_details['topic_data'][0]: db_result_topic_details['topic_data'][1:]
+                }
 
                 return self.write_api_response(response_ds)
 
@@ -563,14 +572,31 @@ class ManageBookOperations(BaseHandler):
                 This action is used to get the article of any topic id
                 '''
                 tag_id = int(self.get_argument('tag_id'))
-                lang_id = int(self.get_argument('lang_id'))
-                async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
-                    db_result_article_data = await connection.fetchrow(q, tag_id)
+                lang_id = self.get_argument('lang_id')
+                article_type = self.get_argument('article_type')
                 response_ds = dict()
-                if db_result_article_data != None:
+                async with self.settings['pool'].acquire() as connection:
+                    # article_type deside that article is in form of pdf or article data if article in form of pdf than it value is 1 other wise 0
+                    if article_type == '1':
+                        q = "SELECT tag_name, article_pdf_file FROM eg_global_question_tags WHERE ID = $1;"
+                    else:
+                        q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" %  lang_id
+                    db_result_article_data = await connection.fetchrow(q, tag_id)
+                
+                if db_result_article_data == None:
+                    return self.write_api_response(response_ds)
+                
+                if article_type == '1':
+                    response_ds['tag_name'] = db_result_article_data['tag_name']
+                    response_ds['article_pdf_file'] = None
+                    if db_result_article_data['article_pdf_file']:
+                        articl_pdf_url = escape.json_decode(db_result_article_data['article_pdf_file']).get(lang_id)
+                        if articl_pdf_url:
+                            response_ds['article_pdf_file'] = "%s/%s" % (self.eg_hosttable_meta['fqdn'], escape.json_decode(db_result_article_data['article_pdf_file'])[lang_id])
+                else:
                     response_ds['tag_name'] = db_result_article_data['tag_name']
                     response_ds['article_data'] = db_result_article_data['article_data']
+                    
                 return self.write_api_response(response_ds)
 
             elif action == 'get_l3_tags':
