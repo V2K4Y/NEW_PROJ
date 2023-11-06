@@ -1282,7 +1282,7 @@ function addNewFolderInEbookCourse() {  // Add folder on the front end
 
 function addFolderNameInEbookCourse() {    // Opens a modal to add folder name of the folder
     let  html = `
-        <form id="new_folder_form" onsubmit='return false;'>
+        <form id="new_folder_form">
             <div class="b-t-1 b-r-1 b-b-1 b-l-1 p-3">
                 <div class="row form-group justify-content-center mt-3">
                     <label class="col-md-4 col-form-label pr-0">Enter Folder Name 
@@ -1296,11 +1296,12 @@ function addFolderNameInEbookCourse() {    // Opens a modal to add folder name o
                     <button class="btn btn-sm btn-primary mr-2" type="button" onclick="showEbooksInSelectedCourse(${$("#add_ebook_in_existing_course_ebooks_modal")[0]}, ${FOLDERS['course_id']}, 1, '${FOLDERS['encoded_course_name']}')">
                         <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Back</span>
                     </button>
-                    <button type="submit" class="btn btn-sm btn-primary" onClick='showModalToUploadEbookInFolder(${FOLDERS['course_id']}, "${FOLDERS['encoded_course_name']}")'>
+                    <button class="btn btn-sm btn-primary" onClick='showModalToUploadEbookInFolder(${FOLDERS['course_id']}, "${FOLDERS['encoded_course_name']}")'>
                        Next&nbsp;&nbsp;<i class="fa fa-arrow-right"></i>
                     </button>
                 </div>
             </div>
+            <input type="submit" hidden>
         </form>`;
     $("#modal_existing_ebook_in_selected_course .modal-title").html('New Folder');
     $("#modal_existing_ebook_in_selected_course .modal-body").html(html);
@@ -1309,7 +1310,7 @@ function addFolderNameInEbookCourse() {    // Opens a modal to add folder name o
 
 function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
     if (!$('#new_folder_form')[0].checkValidity()) {
-        $('#new_folder_form').find(':submit').click();
+        $('#new_folder_form').find('input[type="submit"]').click();
         return;
     }
     ATTACHED_EBOOK_DS['folder_name'] = $('#new_folder_form').find("input[name='folder_name']").val().trim();
