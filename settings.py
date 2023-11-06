@@ -68,7 +68,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'dropbox_course_ebook': 'dropbox_uploaded_ebook',
     'ebook_course_images': 'ebook_course_images',
     'live_class_course_images': 'live_class_course_images',
-    'current_news': 'current_news'
+    'current_news': 'current_news',
+    'global_question_tag_article_pdf': 'global_question_tag_article_pdf'
 }
 
 def getDropboxAppsBasePaths():

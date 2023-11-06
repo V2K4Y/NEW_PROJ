@@ -12,6 +12,7 @@ import aiohttp
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
+from uuid import uuid4
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
@@ -4203,7 +4204,7 @@ class GlobalTagging(BaseHandler):
             
             # Get article data for given tag id from eg_global_question_tags table
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
+                q = "SELECT tag_name, article_data_%s AS article_data, article_pdf_file FROM eg_global_question_tags WHERE ID = $1;" % lang_id
                 db_result_article_data = await connection.fetchrow(q, tag_id)
 
                 q = '''
@@ -4221,6 +4222,7 @@ class GlobalTagging(BaseHandler):
             if db_result_article_data != None:
                 response_ds['tag_name'] = db_result_article_data['tag_name']
                 response_ds['article_data'] = db_result_article_data['article_data']
+                response_ds['article_pdf_file'] = db_result_article_data['article_pdf_file']
 
             quality_checked_q_ids = dict()
             if db_result_article_qc_data != None:
@@ -4435,6 +4437,44 @@ class GlobalTagging(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_global_question_tags SET article_data_%s = $1 WHERE ID = $2;" % article_lang
                     await connection.execute(q, article_data, tag_id)
+                    # Add Record of Article Add/Edit history
+                    q = "INSERT INTO eg_tracking_global_question_tags_article (tag_id, user_id) VALUES ($1, $2);"
+                    await connection.execute(q, tag_id, self.current_user)
+            return self.write_api_response(1)
+
+        elif action == 'save_article_pdf':
+            tag_id = int(self.get_body_argument('tag_id'))
+            article_lang = self.get_body_argument('article_lang')
+            
+            if int(article_lang) not in SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE:
+                return self.write_api_response("", False, "Language not supported")
+
+            # Get Article PDF
+            article_pdf = self.request.files.get('article_pdf')
+            if not article_pdf:
+                return self.write_api_response("", False, "Upload the article PDF")
+            
+            if article_pdf:
+                q = "SELECT article_pdf_file FROM eg_global_question_tags WHERE ID = $1;"
+                async with self.settings['pool'].acquire() as connection:
+                    article_pdf_file = await connection.fetchval(q, tag_id)
+
+                article_pdf_file = escape.json_decode(article_pdf_file) if article_pdf_file else dict()
+
+                dump_path = getWhitelabelClientMediaLocation('global_question_tag_article_pdf', self.eg_hosttable_prefix)
+                if not os.path.exists(dump_path):
+                    os.makedirs(dump_path)
+                article_pdf_file_path = '%s/%s_%s_%s.pdf' % (dump_path, uuid4().hex, tag_id, article_lang)
+                with open(article_pdf_file_path, 'wb') as f:
+                    f.write(article_pdf[0]['body'])
+                    
+                article_pdf_file[article_lang] = article_pdf_file_path
+                article_pdf_path = escape.json_encode(article_pdf_file)
+            # Update the article data in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_global_question_tags SET article_pdf_file = $1 WHERE ID = $2;"
+                    await connection.execute(q, article_pdf_path, tag_id)
                     # Add Record of Article Add/Edit history
                     q = "INSERT INTO eg_tracking_global_question_tags_article (tag_id, user_id) VALUES ($1, $2);"
                     await connection.execute(q, tag_id, self.current_user)

@@ -3533,6 +3533,12 @@ Holds all topic tags.
     • date_created                  : Date the tag was created
     • article_data_1                : Article data in English for the tag
     • article_data_2                : Article data in Hindi for the tag
+    • article_pdf_file              : This key to store the location of article pdf which is json formate according to the article language
+        {
+            'language': "Location of pdf url"
+            '1': 'static/.../1_1.pdf'
+            '2': 'static/.../1_2.pdf'
+        }
 '''
 eg_global_question_tags = '''
 CREATE TABLE eg_global_question_tags (
@@ -3543,6 +3549,7 @@ CREATE TABLE eg_global_question_tags (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     article_data_1 TEXT,
     article_data_2 TEXT,
+    article_pdf_file JSON,
     PRIMARY KEY(ID),
     UNIQUE (tag_name)
 );
@@ -4733,7 +4740,8 @@ Stores the qdata, answer, test_insight, test_score_data
                                 ]
     • extra_chapter_details : Store custom header for selected chapters.
         {
-            custom_chapter_first_page_header : "custom_chapter_first_page_header_url";
+            custom_chapter_first_page_header : "custom_chapter_first_page_header_url",
+            article_type                     : "Store value 1 if artical pdf selected otherwise key not exist"
         }
 '''
 eg_book_data = '''
