@@ -166,9 +166,6 @@
                 renderTestData(column_dimensions[column_count], column_count, urlParams.get('book_web_view'));
             }
         }
-        if (urlParams.get('view_type') === 'chapter_view') {
-            sessionStorage.removeItem('q_data');
-        }
     }
     
     function submitQcPass(status) {
@@ -259,6 +256,9 @@
 
     function renderTestData(column_wise_dimensions, column_count, book_web_preview) {
         quetion_string_data = JSON.parse(sessionStorage.getItem('q_data'));
+        if (urlParams.get('view_type') === 'chapter_view') {
+            sessionStorage.removeItem('q_data');
+        }
         console.log(quetion_string_data)
         let html = '';
         let sol_html = ''
