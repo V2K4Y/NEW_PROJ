@@ -75,13 +75,13 @@ export class Coi extends Component {
                         <Modal.Body className={styles.modal_margin_bottom}>
                             {this.state.myprofile_data.map((data, idx) => {
                                 return (
-                                    <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])} key={`coi_${idx}`}>
+                                    <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])} key={`coi_${idx}`} style={{ border: data[0] !== this.props.l2_id ? '0px' : '1px solid  rgb(228, 29, 29)' }}>
                                         <Card.Body>
-                                            <div className="row">
-                                                <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
+                                            <div className="row m-0">
+                                                <div className={`col-2 m-auto ${styles.coi_data_cards_img_container}`}>
                                                     <CardImages image_src={`${BASE_URL}${data[3]}`} />
                                                 </div>
-                                                <div className="col-10 d-flex align-items-center">
+                                                <div className="col-10 d-flex align-items-center pe-0">
                                                     <span className={styles.coi_data_cards_examname}>{data[1]}</span>
                                                     {data[0] !== this.props.l2_id ?
                                                         <img style={{ marginLeft: "auto", width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>

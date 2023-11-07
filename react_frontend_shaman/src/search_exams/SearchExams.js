@@ -122,9 +122,9 @@ export default class SearchExams extends Component {
                             ? this.state.searched_exam_data.map((data, idx) => {
                                 return (
                                     <Card className={styles.search_data_cards} key={`l2_exams${idx}`} onClick={() => this.toggleL2Exams(parseInt(data.url.split('/')[2]), data.name)}>
-                                        <Card.Body className={styles.card_body}>
-                                            <div className="row">
-                                                <div className={`col-2 ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
+                                        <Card.Body>
+                                            <div className="row m-0">
+                                                <div className={`col-2 m-auto ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
                                                     <CardImages image_src={`${BASE_URL}${data.image_url}`} />
                                                 </div>
                                                 <div className="col-10 d-flex align-items-center">
