@@ -4,7 +4,8 @@ import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import minus_icon from '../assests/minus_icon.svg';
+import minus_icon from '../assests/minus_icon.jpg';
+import CardImages from '../general_components/CardImage';
 
 export class Coi extends Component {
     constructor(props) {
@@ -78,12 +79,12 @@ export class Coi extends Component {
                                         <Card.Body>
                                             <div className="row">
                                                 <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
-                                                    <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
+                                                    <CardImages image_src={`${BASE_URL}${data[3]}`} />
                                                 </div>
                                                 <div className="col-10 d-flex align-items-center">
                                                     <span className={styles.coi_data_cards_examname}>{data[1]}</span>
                                                     {data[0] !== this.props.l2_id ?
-                                                        <img style={{ marginLeft: "auto" }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img' width={"6%"}></img>
+                                                        <img style={{ marginLeft: "auto", width: '14.5px', height: '14.5px' }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img'></img>
                                                         : null
                                                     }
                                                 </div>

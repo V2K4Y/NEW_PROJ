@@ -8,6 +8,7 @@ import { RiCheckboxCircleFill } from "react-icons/ri";
 import { HiSearch } from "react-icons/hi";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
 import SearchExams from '../search_exams/SearchExams';
+import CardImages from '../general_components/CardImage';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -154,8 +155,8 @@ export class AddMoreExamsScreen1 extends Component {
                                                 <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(idx)} id={`card_${idx}`} key={`popular_exams${idx}`}>
                                                     <RiCheckboxCircleFill id={`card_tick_${idx}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
                                                     <div className="choose_exam_cards_content">
-                                                        <div className="choose_popular_exam_cards_img_container">
-                                                            <img className="choose_popular_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image}`} alt='img'></img>
+                                                        <div className="exam_cards_img_container">
+                                                            <CardImages image_src={`${BASE_URL}${data.image}`} />
                                                         </div>
                                                         <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${idx}`}>{data.name}</div>
                                                     </div>
@@ -170,8 +171,8 @@ export class AddMoreExamsScreen1 extends Component {
                                             return (
                                                 <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key={`all_exams${idx}`}>
                                                     <div className="choose_exam_cards_content" >
-                                                        <div className="choose_all_exam_cards_img_container">
-                                                            <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image_url}`} alt='img'></img>
+                                                        <div className="exam_cards_img_container">
+                                                            <CardImages image_src={`${BASE_URL}${data.image_url}`} />
                                                         </div>
                                                         <div className="choose_popular_cards_exam_name">{data.name}</div>
                                                     </div>

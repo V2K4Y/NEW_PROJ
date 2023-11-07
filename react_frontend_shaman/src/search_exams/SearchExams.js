@@ -6,6 +6,7 @@ import { MdArrowBackIosNew } from "react-icons/md";
 import { IoMdClose } from "react-icons/io";
 import search_exam from './blank_search_exam.svg';
 import ErrorHandling from '../general_components/ErrorHandling';
+import CardImages from '../general_components/CardImage';
 
 export default class SearchExams extends Component {
     constructor(props) {
@@ -124,7 +125,7 @@ export default class SearchExams extends Component {
                                         <Card.Body className={styles.card_body}>
                                             <div className="row">
                                                 <div className={`col-2 ${styles.search_data_cards_img_container}`} style={{ border: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '1px solid red' : '1px solid #897c7c' }}>
-                                                    <img className={`text-center ${styles.search_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data.image_url}`} alt='img'></img>
+                                                    <CardImages image_src={`${BASE_URL}${data.image_url}`} />
                                                 </div>
                                                 <div className="col-10 d-flex align-items-center">
                                                     <div className={styles.search_data_cards_examname} style={{ fontWeight: this.state.selected_l2_id === parseInt(data.url.split('/')[2]) && this.state.selected_l2_name === data.name ? '600' : '' }}>{data.name}</div>

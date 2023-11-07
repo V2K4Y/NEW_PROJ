@@ -4,6 +4,7 @@ import { Modal, Accordion, Card } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from "react-icons/md";
+import CardImages from '../general_components/CardImage';
 
 export class AddMoreExamsScreen2 extends Component {
     constructor(props) {
@@ -95,7 +96,7 @@ export class AddMoreExamsScreen2 extends Component {
                                                             <Card.Body className={styles.l1_card_body}>
                                                                 <div className="row">
                                                                     <div className={`col-2 ${styles.l2_data_cards_img_container}`}  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
-                                                                        <img className={`text-center ${styles.l2_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data_l2[3]}`} alt='img'></img>
+                                                                        <CardImages image_src={`${BASE_URL}${data_l2[3]}`} />
                                                                     </div>
                                                                     <div className="col-10 d-flex align-items-center">
                                                                         <div className={styles.l2_data_cards_examname} style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
