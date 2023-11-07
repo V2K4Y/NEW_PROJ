@@ -2005,8 +2005,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         if new_q_passage_id is not None:
                             # generate and update with a new passage id
                             current_que_node_to_add['pid'] = new_q_passage_id
-                            appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
                         current_que_node_to_add['order_sign'][1] = section['sec_questions'][next_question_index]['order_sign'][1]   # copy order sign of the question whose position the questions is about to take
+
+                    if 'pid' in current_que_node_to_add:
+                        # if pid is added in the current question by the above code then set it to be updated in global mapping too
+                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], current_que_node_to_add['qid'], qa_difficulty_id, current_que_node_to_add['pid'])
 
                     list_to_update_order_index_0_in_tag_mapping = []
                     for index, cur_q_node in enumerate(section['sec_questions']):
