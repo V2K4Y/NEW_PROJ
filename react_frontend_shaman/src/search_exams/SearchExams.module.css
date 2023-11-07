@@ -7,13 +7,9 @@
 
 .search_data_cards {
     margin-bottom: 12px;
-    padding: 6px 10px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-    border-radius: 10px !important;
-}
-
-.card_body {
-    padding: 9.5px !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    border: 0px !important;
+    border-radius: 23px !important;
 }
 
 .search_data_cards_img_container {
@@ -28,7 +24,7 @@
 .search_data_cards_examname {
     font-family: poppins;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .select_exams_button_container {

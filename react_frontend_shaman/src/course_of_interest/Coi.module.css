@@ -3,9 +3,8 @@
 
 .coi_data_cards {
     margin-bottom: 3.5%;
-    padding: 2% 3%;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-    border-radius: 10px !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 23px !important;
 }
 
 .coi_data_cards_img_container {
@@ -21,7 +20,7 @@
 .coi_data_cards_examname {
     font-family: poppins;
     font-weight: 400;
-    font-size: 0.9em;
+    font-size: 13px;
 }
 
 .coi_modal_header {
