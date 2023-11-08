@@ -10384,6 +10384,7 @@ class GenericHandler(BaseHandler):
         elif action == 'multi_test_creation_from_tibet':
             mode = self.get_body_argument('mode')
             test_name_list = self.get_body_arguments('test_name_list')
+            l4_id_list = self.get_body_arguments('l4_id_list')
             if self.access_level > 8 or self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] or not len(test_name_list) or mode not in ['test_by_question_topic']:
                 return self.write_api_response('', False, 'Invalid Request')
 
@@ -10394,6 +10395,7 @@ class GenericHandler(BaseHandler):
                         if 'create_blueprint' in form_data_dict and idx_test > 0:
                             form_data_dict.pop('create_blueprint')
                         form_data_dict['test_name'] = test_name
+                        form_data_dict['L4'] = l4_id_list[idx_test]
                         # Do API call and create test
                         test_creation_url = '%s/wl_admin/content/add_test' % getenv('HOME_URL')
                         async with session.post(test_creation_url, data=form_data_dict) as resp:
