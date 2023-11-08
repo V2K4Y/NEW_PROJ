@@ -10,6 +10,8 @@ let NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE = false;
 let CURRENCY_SYMBOL = '₹';
 let ATTACHED_EBOOK_DS = {};
 let FOLDERS = [];
+let EBCO_BASE_PRICE = 0;
+let INTERNATIONAL_CURRENCY = false;
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -28,6 +30,7 @@ function init() {
         $("#modal_existing_ebook_in_selected_course .modal-lg").css("max-width", "80%");
     }
     CURRENCY_SYMBOL = getCurrencySymbol();
+    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
     $('.currency_box').text(CURRENCY_SYMBOL);
 
     // Initialize the carousel
@@ -86,6 +89,9 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
+            EBCO_BASE_PRICE = INTERNATIONAL_CURRENCY ? 1 : json_data.ebco_base_price;
+            $("input[name='current_price']").attr("min", EBCO_BASE_PRICE);
+            $("input[name='original_price']").attr("min", EBCO_BASE_PRICE);
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
@@ -122,7 +128,7 @@ function nextStepAddEbook() {
     let form_node = $("#form_create_ebook_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
     let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
-    form_node.find("input[name='original_price']").attr("min", curr_price);
+    form_node.find("input[name='original_price']").attr("min", EBCO_BASE_PRICE);
     form_node.find("input[name='current_price']").attr("max", orig_price);
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -843,10 +849,10 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="orig_price" min="${EBCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="curr_price" min="${EBCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
                     <td style="max-width:120px;">
@@ -1091,7 +1097,7 @@ function saveEditedCourseDetails(btn_node, course_id) {
     let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
     let is_active = tr_handle.find("input[name='active']").is(":checked");
     // Validate input
-    tr_handle.find("input[name='orig_price']").attr("min", curr_price);
+    tr_handle.find("input[name='orig_price']").attr("min", EBCO_BASE_PRICE);
     tr_handle.find("input[name='curr_price']").attr("max", orig_price);
     let form_node = tr_handle.parents("form");
     if (!form_node[0].checkValidity()) {

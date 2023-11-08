@@ -778,6 +778,17 @@ class Clients(GlobalUser_BaseHandler):
                 currency_id = await connection.fetchval(q, 'ft_allow_international_currency', origin_wl_id)
                 if currency_id:
                     ask_percentage_for_base_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+
+                q = '''
+                    SELECT COUNT(1) FROM eg_tracking_whitelabel_allowed_features_toggle
+                    WHERE origin_wl_id = $1 AND feature_key = $2 AND date_created <= $3 AND activity_type = $4;
+                    '''
+                is_ft_allow_e_library_before_july = await connection.fetchval(q, origin_wl_id, 'ft_allow_e_library', datetime.strptime("2023-07-31 23:59:59 +0000", "%Y-%m-%d %H:%M:%S %z"), 1)
+                if is_ft_allow_e_library_before_july:
+                    e_book_base_price_and_ask_percentage = 0
+                else:
+                    e_book_base_price_and_ask_percentage = float(os.getenv('EBOOK_COURE_BASE_PRICE')) * ask_percentage_for_base_price
+
             '''
             We are supporting 2 types of model
                 1. Base Price
@@ -825,7 +836,7 @@ class Clients(GlobalUser_BaseHandler):
                     # E-Book Course Package
                     (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
                         # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', 0),
+                        ('365', e_book_base_price_and_ask_percentage),
                     ))),
                     # Live Class Course Package
                     (os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), OrderedDict((

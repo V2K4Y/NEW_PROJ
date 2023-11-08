@@ -15162,6 +15162,7 @@ class ELibraryPackages(BaseHandler):
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
+                'ebco_base_price' : float(os.getenv('EBOOK_COURE_BASE_PRICE')),
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
                     [
