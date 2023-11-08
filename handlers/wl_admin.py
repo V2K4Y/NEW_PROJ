@@ -14138,8 +14138,12 @@ class VideoCoursePackages(BaseHandler):
                 # Make sure that no-user has purchased the course.
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
                 course_purchased_by_user = await connection.fetchval(q, delete_course_id)
-                if course_purchased_by_user:
+                if not no_course_deletion_only_selected_video_id_to_delete and course_purchased_by_user:
                     return self.write_api_response("", False, "This %s cannot be deleted as this course has been purchased by a user." % ("folder" if no_course_deletion_only_selected_parent_id_to_delete else "course"))
+                q = "SELECT COUNT(1) FROM eg_video_course_and_video_mapping WHERE course_id = $1;"
+                course_videos_count = await connection.fetchval(q, delete_course_id)
+                if no_course_deletion_only_selected_video_id_to_delete and course_purchased_by_user and course_videos_count == 1:
+                    return self.write_api_response("", False, "This Video cannot be delete. There must be at least one video available in a course.")
                 # Get course usage insight
                 videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_video_id_to_delete, no_course_deletion_only_selected_parent_id_to_delete)
 
