@@ -162,6 +162,12 @@ class ManageBookDetails(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         if book_id is not None:
+                            q = 'SELECT l2_id FROM eg_book_details WHERE ID = $1;'
+                            database_saved_l2_id = await connection.fetchval(q, book_id)
+                            if database_saved_l2_id != l2_id:
+                                q = 'DELETE FROM eg_book_data WHERE book_id = $1;'
+                                await connection.execute(q, book_id)
+                            
                             q = '''
                                 UPDATE eg_book_details SET 
                                 test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, created_files = $10, status = $11, book_type = $12, book_volume = $13, l2_id = $14, curr_price = $15, extra_book_details = $17, orig_price_hard_cover = $18, curr_price_hard_cover = $19, orig_price_ebook = $20, curr_price_ebook = $21, book_lang = $22
