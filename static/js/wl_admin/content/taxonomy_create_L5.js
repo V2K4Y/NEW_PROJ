@@ -1428,8 +1428,8 @@ function createMultiTestsFromBlueprint(stage=1) {
         }
         let max_tests_possible = getMaxL5CreationPosibilityByUsingCurrentBlueprint();
         let html = `
-            <div class="form-group row">
-                <label class="col-md-4 text-center">Enter Number Of Tests To Be Created</label>
+            <div class="form-group row align-items-center">
+                <label class="col-md-4 text-center mb-0">Enter Number Of Tests To Be Created</label>
                 <div class="col-md-8">
                     <input class="form-control" type="number" name="test_count" max="${max_tests_possible}" min="1" placeholder="A maximum of ${max_tests_possible} tests can be created with the current configuration" required>
                 </div>
@@ -1437,7 +1437,7 @@ function createMultiTestsFromBlueprint(stage=1) {
         $('#id_test_count_enter_div').html(html);
         $('#id_modal_for_all_test_names').modal();
     } else if (stage === 2) {
-        // Stage when user has entered number of tests to create and we ask for the respective test names
+        // Stage when user has entered number of tests to create and we ask for the respective test names and the respective L4s under which to create those tests
         if (!$('#myForm')[0].checkValidity()) {
             $("#myForm input[type='submit']").click();
             return;
@@ -1446,15 +1446,35 @@ function createMultiTestsFromBlueprint(stage=1) {
         let html = '';
         for (let row_count = 0; row_count < number_of_tests_to_create; row_count++) {
             html += `
-                <div class="form-group row">
-                    <label class="col-md-3 text-center">Test ${row_count + 1} Name</label>
-                    <div class="col-md-9">
+                <tr>
+                    <td scope="row">${row_count + 1}</td>
+                    <td>
+                        <select class="form-control" name="l4_id_list">
+                            ${$('select[name="L4"]').html()}
+                        </select>
+                    </td>
+                    <td>
                         <input class="form-control" type="text" name="test_name_list" required>
-                    </div>
-                </div>`;
+                    </td>
+                <tr>`;
         }
+
+        html = `
+            <div class="table-responsive">
+                <table class="table table-bordered w-100">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col" class="col-1">S.No.</th>
+                            <th scope="col" class="col-5">Level 4</th>
+                            <th scope="col" class="col-6">Test Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+            </div>`;
+
         if ($('input[name="create_blueprint"]').prop('checked')) {
-            html += `<hr/><h5 class="text-center">Blueprint will be created only from Test 1</h5>`;
+            html += `<hr/><h5 class="text-center">Blueprint will be created with the Test Name given at S.No. 1</h5>`;
         }
         $('#id_test_name_rows').html(html)
         $('#myForm button[name="add_test_name_input_fields"], #id_test_count_enter_div').fadeOut();
