@@ -725,10 +725,15 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         if (!confirm(`Total ${total_schedule_live_classes_count} classes will be scheduled At ${schedule_time}. Confirm?`)) {
             // Empty the pre-filled fields
             form_node.html('');
+            showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
             appendLiveClassScheduleHTML();
             return alert("Schedule live class operation cancelled.");
         }
-   } else if ($('.repeat_schedule_class input').prop('checked')) {
+    } else if ($('.repeat_schedule_class input').prop('checked')) {
+        // Empty the pre-filled fields
+        form_node.html('');
+        showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
+        appendLiveClassScheduleHTML();
         // No API call on empty total_schedule_live_classes_count.
         return alert("No valid schedules available for the selected days");
     }
