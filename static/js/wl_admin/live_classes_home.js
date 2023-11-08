@@ -12,7 +12,6 @@ let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let CURRENCY_SYMBOL = '₹';
-let CHECK_RECORDING_FEATURE_ENABLED = false;
 let NETWORK_GRAPH = null;
 
 $('body').on('website_feature_loaded', function() {
@@ -88,24 +87,19 @@ function fileValidation(element) {
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-    // Check if recording switch has to be shown in UI, then show the card accordingly
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: 'check_if_recording_feature_enabled',
+    $("#card_live_classes").fadeIn();
+}
+
+function getFormattedDateForDateInput(date = null) {
+    // Function used to convert date into input date field format.
+    if (date) {
+        date = new Date(date);
+    } else {
+        // Empty date will considered as a current date
+        date = new Date();
     }
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            if (resp.result.data) {
-                CHECK_RECORDING_FEATURE_ENABLED = true;
-                $('.row_checkbox_recording_enabled').show();
-            }
-            $("#card_live_classes").fadeIn();
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    });
+
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`
 }
 
 function getFormattedDateForDateInput(date = null) {
@@ -196,7 +190,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 let html_btn_network_data = '';
                 if (info.event._def.extendedProps.is_schedule_active) {
                     html_btn_schedule_action = `
-                        <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}', ${info.event._def.extendedProps.recording_enabled}, ${info.event._def.extendedProps.recording_type})">
+                        <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}')">
                             <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                         </button>
                         <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${info.event._def.extendedProps.slc_id})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
@@ -309,24 +303,6 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                         <label class="col-form-label">Subject <sup class="red">*</sup></label>
                         <select class="form-control" name="subject_id_calender_view" id="subject_id_calender_view">
                         </select>
-                    </div>
-                    <div class="row mb-1 row_checkbox_recording_enabled">
-                        <label class="col-form-label">Enable Recording <sup class="optional">optional</sup></label>
-                        <div class="col mt-1">
-                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
-                                <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
-                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                            </label>
-                            <div id="select_recording_type" style="display: none;">
-                                <label class="form-check-inline">
-                                    <input type="radio" id="screen_recording_input" name="recording_type" value="1"> &nbsp; Screen Recording
-                                </label>
-                                <br>
-                                <label class="form-check-inline">
-                                    <input type="radio" name="recording_type" value="2"> &nbsp; Camera Recording
-                                </label>
-                            </div>
-                        </div>
                     </div>
                     <input type="submit" hidden>`;
                     let html_btn_schedule_action = `
@@ -699,12 +675,10 @@ function directGoLive() {
     }
 
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
-    let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
-    let recording_type = form_node.find("input[name='recording_type']:checked").val();
-    openLiveClass(false, null, null, lecture_name, recording_enabled, recording_type);
+    openLiveClass(false, null, null, lecture_name);
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id = null, lecture_name = null) {
     if ($('#calendar_view_class_details_modal').is(':visible')) {
         $('#calendar_view_class_details_modal').modal('hide');
     }
@@ -724,10 +698,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     } else {
         // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
         // Hence everything else apart from that case is written in "else" block of first "if"
-        if (isMobile() && recording_type === 1) {
-            alert("Screen sharing and screen recording are not supported on this device.\nPlease use a computer or laptop to start this class instead.");
-            return;
-        }
         let request_ds = {
             action: 'get_live_class_url',
             course_id: course_id
@@ -741,11 +711,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
         } else {
             // All cases coming here implies they are for direct go live scenarios
             request_ds['lecture_name'] = lecture_name;
-            if (recording_enabled) {
-                // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
-                request_ds['recording_enabled'] = 1;
-                request_ds['recording_type'] = recording_type;
-            }
         }
     
         // Start load animation
@@ -1046,21 +1011,6 @@ function decodeStringToObject(str) {
     return JSON.parse(json_str);
 }
 
-function selectRecordingType(enable_recording_toggle_button_reference) {
-    let div_showing_options = $(enable_recording_toggle_button_reference).parent().next();
-    if ($(enable_recording_toggle_button_reference).prop('checked')) {
-        div_showing_options.find('input').prop('required', true);
-        // Hiding screen recording from mobile web since screen recording for mobile web is currently not supported.
-        if (isMobile()) {
-            $("#screen_recording_input").parent().remove();
-            $("#select_recording_type br").remove();
-        }
-        div_showing_options.show();
-    } else {
-        div_showing_options.find('input').prop('required', false);
-        div_showing_options.hide();
-    }
-}
 
 function selectRepeatClass(enable_repeat_toggle_button_reference, check_calender_view = false) {
     let calendar_view_element = check_calender_view ? $('#choose_weekdays_calender_view') : $('#choose_weekdays');
@@ -1097,9 +1047,6 @@ function selectLiveStreamMode(obj) {
         $('#live_stream_url').hide();
         $('.add_more_classes_button,.repeat_schedule_class').show();
         $("input[name='live_stream_url'").attr("required", false);
-        if (CHECK_RECORDING_FEATURE_ENABLED) {
-            $('.row_checkbox_recording_enabled').show();
-        }
     }
 }
 
@@ -1394,16 +1341,16 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
         $.each(dataset, function (idx, row) {
             `
             "row" DS is an array having below indexes:
-                0: id
-                1: course_name
-                2: orig_price
-                3: curr_price
-                4: active
-                5: exam_name
-                6: exam_url
-                7: date_created
-                8: course_banner_url
-                9: demo_video_thumbnail_preview_url
+                0:  id
+                1:  course_name
+                2:  orig_price
+                3:  curr_price
+                4:  active
+                5:  exam_name
+                6:  exam_url
+                7:  date_created
+                8:  course_banner_url
+                9:  demo_video_thumbnail_preview_url
                 10: lang_code
                 11: course_start_date
                 12: course_end_date
@@ -2153,19 +2100,18 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
         $.each(dataset, function (idx, row) {
             `
             "row" DS is an array having below indexes:
-                0: schedule id
-                1: lecture_name
-                2: meeting_scheduled_date
-                3: duration_minutes
-                4: date_created
-                5: dropbox_video_available
-                6: recording_enabled
-                7: is_schedule_active
-                8: user_name
-                9: subject_id
+                0:  schedule id
+                1:  lecture_name
+                2:  meeting_scheduled_date
+                3:  duration_minutes
+                4:  date_created
+                5:  dropbox_video_available
+                6:  recording_enabled
+                7:  is_schedule_active
+                8:  user_name
+                9:  subject_id
                 10: is_free
-                11: recording_type
-                12: live_stream_id
+                11: live_stream_id
             `
             let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data] = ['', '', '', ''];
             let is_date_editable = false;
@@ -2188,16 +2134,11 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
                     ${delete_button_html}`;
             }
-            if (row[6] && row[7]) {
-                // Control here implies that this schedule had recording option enabled
-                // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                html_btn_recording_and_delete = `<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
-            }
-            if (!row[12]) {
+            if (!row[11]) {
                 if (row[7]) {
                     // Control here implies that class isn't over
                     html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary mt-1" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]}, ${row[11]})">
+                    <button class="btn btn-sm btn-primary mt-1" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${encodeDataToString(row[1])}', ${row[6]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                     // Using the link copied from this button, we can directly open the live class in the Android app. Also this button should be visible only as long as class isn't over.
@@ -2772,25 +2713,6 @@ function appendLiveClassScheduleHTML() {
                     <p class="small text-muted">Please provide the YouTube Live Stream URL generated by YouTube Studio&#183; <br>For Example&#58; [https://youtube.com/live/XXXXXXXXXXX?feature=share]</p>
                 </div>
             </div>
-            ${(CHECK_RECORDING_FEATURE_ENABLED || live_class_cards_count === 0) ? `
-                <div class="row form-group justify-content-center mb-0 row_checkbox_recording_enabled" ${CHECK_RECORDING_FEATURE_ENABLED ? '' : 'style="display:none;"'}>
-                <label class="col-md-3 col-form-label">Enable Recording <sup class="optional">optional</sup></label>
-                <div class="col-md-6 mt-1">
-                    <label class="switch-sm switch-label switch-pill switch-primary mt-1">
-                        <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType(this)">
-                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                    </label>
-                    <div class="pl-3" id="select_recording_type" style="display: none;">
-                        <label class="form-check-inline">
-                            <input type="radio" id="screen_recording_input" name="recording_type_${live_class_card_index}" value="1"> &nbsp; Screen Recording
-                        </label>
-                        <br>
-                        <label class="form-check-inline">
-                            <input type="radio" name="recording_type_${live_class_card_index}" value="2"> &nbsp; Camera Recording
-                        </label>
-                    </div>
-                </div>
-            </div>` : ''}
             <div class="row form-group justify-content-center mb-0 repeat_schedule_class">
                 <label class="col-md-3 col-form-label">Repeat Weekly <sup class="optional">optional</sup></label>
                 <div class="col-md-6 mt-1">
@@ -2923,7 +2845,6 @@ function checkAuthorizationForLiveStreamOption() {
 // Clearing form data after closing of "live classes schedule" modal
 $("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
     $('#card_live_classes form').trigger("reset");
-    $('#select_recording_type').css("display","none");
     clearSchedules();
 });
 
