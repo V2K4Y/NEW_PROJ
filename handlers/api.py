@@ -7141,6 +7141,10 @@ class AppleInAppPostPayment(BaseHandler):
                             return self.write_api_response("", False, "Your transaction couldn't be verified from Apple servers. Code 1.")
             except:
                 return self.write_api_response("", False, "Your transaction couldn't be verified from Apple servers. Code 2.")
+        else:
+            # If transaction details not found then returning the control from here, otherwise testing payments will get recorded as genuine payments.
+            # This message implies that the amount has already been deducted when the control reaches here.
+            return self.write_api_response("", False, "Package not activated as we haven't received the transaction details from your app. It often occurs when the app is not updated. Please contact our support team to activate the package.")
         gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
         amount = float(await self.sanitize_input(self.get_body_argument('amount')))
         # TODO: Implement server side verification of the transaction
