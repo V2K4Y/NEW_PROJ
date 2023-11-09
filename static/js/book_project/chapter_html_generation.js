@@ -331,7 +331,15 @@ function convertInchInToPixel(value_in_inch, dpi=96){
     return (value_in_inch * dpi)
 }
 
-function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column_count, column_width) {
+
+function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel) {
+    var new_image_width = (img_node.getBoundingClientRect().width * pdf_width_pixel) / 816;
+    var new_image_height = (img_node.getBoundingClientRect().height * pdf_height_pixel) / 1056;
+    img_node.style.width = new_image_width + "px";
+    img_node.style.height = new_image_height + "px";
+}
+
+function setImageDimension(img_node, column_count, column_width) {
     var new_image_width, new_image_height;
     var img_width_according_to_column_count = img_node.dataset[`book_with_${column_count}_col`];
     if (img_width_according_to_column_count !== undefined) {
@@ -346,11 +354,6 @@ function fixImageHeightWidth(img_node, pdf_width_pixel, pdf_height_pixel, column
         if (img_node.closest('.eg_solution_string') !== null || img_node.closest('.sol_passage') !== null) {
             img_node.style.setProperty("max-width", column_width + "in", "important");
         }
-    } else {
-        new_image_width = (img_node.getBoundingClientRect().width * pdf_width_pixel) / 816;
-        new_image_height = (img_node.getBoundingClientRect().height * pdf_height_pixel) / 1056;
-        img_node.style.width = new_image_width + "px";
-        img_node.style.height = new_image_height + "px";
     }
 }
 
@@ -362,12 +365,11 @@ function imageSizeReducer(pdf_width, pdf_height, column_count, column_width) {
     for (var i = 0; i < all_images.length; i++) {
         all_images[i].removeAttribute("class");
         all_images[i].removeAttribute("style");
-        var image_width = all_images[i].getBoundingClientRect().width;
-        var image_height = all_images[i].getBoundingClientRect().height;
-        if (image_width === 0 || image_height === 0) {
-            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height}, ${column_count}, ${column_width})`);
+        var img_width_according_to_column_count = all_images[i].dataset[`book_with_${column_count}_col`];
+        if (img_width_according_to_column_count === undefined) {
+            all_images[i].setAttribute("onload", `fixImageHeightWidth(this, ${page_width}, ${page_height})`);
         } else {
-            fixImageHeightWidth(all_images[i], page_width, page_height, column_count, column_width);
+            setImageDimension(all_images[i], column_count, column_width);
         }
     }
 }
