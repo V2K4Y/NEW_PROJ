@@ -2112,6 +2112,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 9:  subject_id
                 10: is_free
                 11: live_stream_id
+                12: last_ping_from_host
             `
             let [html_btn_recording_and_delete, html_btn_schedule_action, html_btn_share_url, html_btn_network_data] = ['', '', '', ''];
             let is_date_editable = false;
@@ -2152,7 +2153,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                             <i class="fa fa-users"></i>
                         </button>`;
                     html_btn_network_data = `
-                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getScheduledLiveClassNetworkData(this, ${row[0]}, '${row[1]}', '${encodeDataToString(row[13])}')" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
+                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getScheduledLiveClassNetworkData(this, ${row[0]}, '${row[1]}', '${encodeDataToString(row[12])}')" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
                             <i class="fa fa-signal"></i>
                         </button>`;
                     if (!row[5]) {
