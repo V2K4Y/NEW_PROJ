@@ -17,11 +17,11 @@ import { MdArrowBackIosNew } from 'react-icons/md';
 import CartPage from './cart_page/cart_page';
 import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
-import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
 import LiveClassCoursesScreen from './live_class_feature/live_class_courses/LiveClassCoursesScreen';
 import ELibraryCoursesScreen from './elibrary_feature/elibrary_course_section/ELibraryCoursesScreen';
 import ELibraryListScreenBase from './elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import ErrorHandling from '../general_components/ErrorHandling';
+import ParentFolderScreen from '../general_components/parent_folder_screen/ParentFolderScreen';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -43,10 +43,10 @@ export default class L2Page extends Component {
             dn_data: [],
             app_features_data: {},
             lang_data: {},
-            video_course_api_response: {},
+            video_course_api_response: null,
             currency: '₹',
             elibrary_courses_data: [],
-            elibrary_course_api_response: [],
+            elibrary_course_api_response: null,
             show_api_call_error_msg: null,
             classroom_assistance_schedule_test_count: 0,
             app_data: {
@@ -192,7 +192,7 @@ export default class L2Page extends Component {
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
-                    elibrary_course_api_response: resp.result.data.ebook_course_details
+                    elibrary_course_api_response: resp.result.data
                 });
             } else {
                 eg_this.errorStateHandler(resp.msg);
@@ -682,7 +682,7 @@ export default class L2Page extends Component {
                 setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
                     // State reset
-                    this.setState({ iframe_url_test_tab: null, video_course_api_response: {}, elibrary_courses_data: [] })
+                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [] })
                     
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.setState({ show_loader_l2_page_modal: true });
@@ -805,10 +805,12 @@ export default class L2Page extends Component {
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
-                                    {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length !== 0
-                                        ? this.state.elibrary_courses_data.length === 1
-                                            ? <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} />
-                                            : <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} refreshParentResponseState={this.updateELibraryCourseDataInState} />
+                                    {this.state.app_features_data.ft_allow_e_library && this.state.elibrary_courses_data.length > 1
+                                     ? <ELibraryCoursesScreen elibrary_courses_data={this.state.elibrary_courses_data} refreshParentResponseState={this.updateELibraryCourseDataInState} />
+                                     : this.state.elibrary_course_api_response !== null
+                                        ? this.state.elibrary_course_api_response.folder_details !== undefined
+                                            ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
+                                            : <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.updateELibraryCourseDataInState} folder_id={null}/>
                                         : null
                                     }
                                 </div>
@@ -816,9 +818,9 @@ export default class L2Page extends Component {
                                     {
                                         this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
                                         ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
-                                        : ( this.state.video_course_api_response.video_course_details !== undefined
+                                        : ( this.state.video_course_api_response !== null
                                             ? ( this.state.video_course_api_response.folder_details !== undefined
-                                                ? <VideoParentScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                                ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
                                                 : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                                             )
                                             : null
