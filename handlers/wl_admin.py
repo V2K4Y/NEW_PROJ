@@ -15473,8 +15473,13 @@ class ELibraryPackages(BaseHandler):
                 # Make sure that no-user has purchased the course.
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE ebook_course_id = $1;" % self.eg_hosttable_prefix
                 course_purchased_by_user = await connection.fetchval(q, delete_course_id)
-                if course_purchased_by_user:
+                if not no_course_deletion_only_selected_ebook_id_to_delete and course_purchased_by_user:
                     return self.write_api_response("", False, "This %s cannot be deleted as it has been purchased by a user." % ("folder" if no_course_deletion_only_selected_parent_id_to_delete else "course"))
+                q = "SELECT COUNT(1) FROM eg_ebook_course_and_ebook_mapping WHERE course_id = $1;"
+                course_ebooks_count = await connection.fetchval(q, delete_course_id)
+                if no_course_deletion_only_selected_ebook_id_to_delete and course_purchased_by_user and course_ebooks_count == 1:
+                    return self.write_api_response("", False, "This E-Book cannot be delete. There must be at least one E-Book available in a course.")
+
                 # Get course usage insight
                 ebook_usage_insight = await getOwnedEbooksUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_ebook_id_to_delete, no_course_deletion_only_selected_parent_id_to_delete)
 
