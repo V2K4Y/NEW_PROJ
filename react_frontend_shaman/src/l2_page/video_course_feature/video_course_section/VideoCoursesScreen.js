@@ -4,9 +4,9 @@ import { Loader } from '../../../general_components/loader/Loader';
 import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import VideosListScreenBase from '../video_list_section/VideoListScreenBase';
-import VideoParentScreenBase from '../video_parent_folder/VideoParentScreenBase';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
+import ParentFolderScreen from '../../../general_components/parent_folder_screen/ParentFolderScreen';
 
 export default class VideoCoursesScreen extends Component {
     constructor(props) {
@@ -111,7 +111,7 @@ export default class VideoCoursesScreen extends Component {
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {(this.state.video_course_api_response.folder_details !== undefined)
-                                ? <VideoParentScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                ? <ParentFolderScreen course_api_response={this.state.video_course_api_response} refreshParentResponseState={this.updateVideoCourseDataInState} is_video_course={true} />
                                 : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                             }
                         </Modal.Body>

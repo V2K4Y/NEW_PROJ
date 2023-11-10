@@ -1,0 +1,14 @@
+.parent_cards {
+    margin-bottom: 3.5%;
+    padding: 2% 3%;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 10px !important;
+}
+
+.parent_cards_section {
+    font-family: poppins;
+    margin: auto 0px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

@@ -7,6 +7,7 @@ import ErrorHandling from '../../../general_components/ErrorHandling';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
 import ELibraryListScreenBase from '../elibrary_list_section/ELibraryListScreenBase';
+import ParentFolderScreen from '../../../general_components/parent_folder_screen/ParentFolderScreen';
 
 export default class ELibraryCoursesScreen extends Component {
     constructor(props) {
@@ -14,7 +15,7 @@ export default class ELibraryCoursesScreen extends Component {
 
         this.state = {
             show_api_call_error_msg: null,
-            elibrary_course_api_response: [],
+            elibrary_course_api_response: null,
             show_modal_elibrary_screen: false,
             api_call_data_loading: false
         }
@@ -27,7 +28,7 @@ export default class ELibraryCoursesScreen extends Component {
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
-                    elibrary_course_api_response: resp.result.data.ebook_course_details
+                    elibrary_course_api_response: resp.result.data
                 });
             } else {
                 this.errorStateHandler(resp.msg);
@@ -77,15 +78,21 @@ export default class ELibraryCoursesScreen extends Component {
                     <CourseBanners banner_data={this.props.elibrary_courses_data} bannerClickHandler={this.toggleModalELibraryScreen} />
                     <CoursesScreen courses_data={this.props.elibrary_courses_data} course_feature='E-Book' courseClickHandler={this.toggleModalELibraryScreen} />
                 </div>
-                <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
-                    <Modal.Header style={{ justifyContent: 'unset' }}>
-                        <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
-                        <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_api_response[1]}</div>
-                    </Modal.Header>
-                    <Modal.Body style={custom_modal_styles.modal_body}>
-                        <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState}/>
-                    </Modal.Body>
-                </Modal>
+                {this.state.elibrary_course_api_response !== null
+                    ? <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
+                        <Modal.Header style={{ justifyContent: 'unset' }}>
+                            <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
+                            <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_api_response.ebook_course_details[1]}</div>
+                        </Modal.Header>
+                        <Modal.Body style={custom_modal_styles.modal_body}>
+                            {this.state.elibrary_course_api_response.folder_details !== undefined
+                                ? <ParentFolderScreen course_api_response={this.state.elibrary_course_api_response} refreshParentResponseState={this.updateELibraryCourseDataInState} is_video_course={false} />
+                                : <ELibraryListScreenBase elibrary_course_api_response={this.state.elibrary_course_api_response.ebook_course_details} refreshParentResponseState={this.updateELibraryCourseDataInState} folder_id={null} />
+                            }
+                        </Modal.Body>
+                    </Modal>
+                    : null
+                }
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null

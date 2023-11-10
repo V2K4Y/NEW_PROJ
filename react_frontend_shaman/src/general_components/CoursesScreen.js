@@ -27,7 +27,7 @@ export default class CoursesScreen extends Component {
                                             </div>
                                         </div>
                                         <div className="col-2 m-auto">
-                                            <img style={{ width: '65%' }} src={arrow} alt='arrow'></img>
+                                            <img style={{ width: '1.8em' }} src={arrow} alt='arrow'></img>
                                         </div>
                                     </div>
                                 </Card.Body>

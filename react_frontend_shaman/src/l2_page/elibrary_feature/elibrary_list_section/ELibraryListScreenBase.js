@@ -116,7 +116,7 @@ export default class ELibraryListScreenBase extends Component {
                     ? <div className="col-12">
                         <img src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} className={styles.elibrary_list_banner} alt="course banner" />
                         <div style={{ margin: '3.5% 3%' }}>
-                            {this.props.elibrary_course_api_response[6].map((data) => {
+                            {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data) => {
                                 return (
                                    <ELibraryCard
                                         key={data[0]}
