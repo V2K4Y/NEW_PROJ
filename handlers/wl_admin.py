@@ -12632,6 +12632,31 @@ class LiveClasses(BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == 'enable_recording_for_active_live_class':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = '''
+                    SELECT LCC.origin_wl_id
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.ID = $1;
+                    '''
+                course_owned_by_domain = await connection.fetchval(q, live_class_schedule_id) == self.eg_hosttable_prefix
+
+            if course_owned_by_domain:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes
+                            SET recording_enabled = $1
+                            WHERE ID = $2;
+                            '''
+                        await connection.execute(q, True, live_class_schedule_id)
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
+
         elif action == 'change_live_class_schedule_free_status':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             course_id = int(self.get_body_argument('course_id'))

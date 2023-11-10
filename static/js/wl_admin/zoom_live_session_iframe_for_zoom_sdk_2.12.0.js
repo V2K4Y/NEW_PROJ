@@ -349,6 +349,20 @@ function startRecording() {
         'if_action': 'start_recording_meeting'
     };
     parent.postMessage(msg_parent, '*');
+
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: "enable_recording_for_active_live_class ",
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    };
+    // Post API for enable recording
+    $.post(url, request_ds, function (resp) {
+        if (!resp.status) {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
 }
 
 function pauseRecording() {
