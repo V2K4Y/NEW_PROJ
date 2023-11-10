@@ -1,9 +1,10 @@
 import { Component, createRef } from 'react';
 import styles from './AddMoreExamsScreen2.module.css';
-import { Modal, Accordion, Card } from 'react-bootstrap';
+import { Modal, Accordion } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from "react-icons/md";
+import accordion_loader from '../general_components/loader/iPhone_loading.gif';
 import CardImages from '../general_components/CardImage';
 
 export class AddMoreExamsScreen2 extends Component {
@@ -17,7 +18,9 @@ export class AddMoreExamsScreen2 extends Component {
             l1_ds_array: [],
             all_exams_data: [],
             show_modal: false,
-            api_call_data_loading: false
+            api_call_data_loading: false,
+            show_accordion_loader: false,
+            active_accordion_idx: null
         }
         this.ref_l2_page = createRef();
     }
@@ -63,13 +66,16 @@ export class AddMoreExamsScreen2 extends Component {
     getL2DetailsFromL1Id(l1_index) {
         if (this.state.l1_ds_array[l1_index].L2.length === 0) {
             let url = `/api/v1/ecatalog/L2/${this.state.l1_ds_array[l1_index].id}`;
-            this.setState({ api_call_data_loading: true });
+            this.setState({ 
+                show_accordion_loader: true,
+                active_accordion_idx: l1_index
+            });
             let callback = (eg_this, resp) => {
                 let temp_l1_ds = eg_this.state.l1_ds_array;
                 temp_l1_ds[l1_index].L2 = resp.result.data;
                 eg_this.setState({
                     l1_ds_array: temp_l1_ds,
-                    api_call_data_loading: false
+                    show_accordion_loader: false
                 })
             }
             egAPICall(url, callback, this);
@@ -84,28 +90,31 @@ export class AddMoreExamsScreen2 extends Component {
                         {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className={styles.l1_modal_header}><MdArrowBackIosNew className={styles.back_arrow_l1} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
                         <Modal.Body className={styles.l1_modal_body}>
-                            <Accordion>
+                            <Accordion alwaysOpen>
                                 {this.state.l1_ds_array.map((data_l1, idx_l1) => {
                                     return (
                                         <Accordion.Item className={styles.details_pannel} eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
                                             <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className={styles.l1_cards}  >{data_l1.name}</Accordion.Header>
                                             <Accordion.Body className={styles.pannel_body}>
-                                                {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
-                                                    return (
-                                                        <Card className={styles.l2_data_cards}  onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
-                                                            <Card.Body className={styles.l1_card_body}>
-                                                                <div className="row">
-                                                                    <div className={`col-2 ${styles.l2_data_cards_img_container}`}  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
-                                                                        <CardImages image_src={`${BASE_URL}${data_l2[3]}`} />
-                                                                    </div>
-                                                                    <div className="col-10 d-flex align-items-center">
-                                                                        <div className={styles.l2_data_cards_examname} style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
+                                                {this.state.show_accordion_loader && this.state.active_accordion_idx === idx_l1
+                                                    ? <img src={accordion_loader} alt='img-loader' style={{ display: 'block', margin: 'auto', width: '30px' }}></img>
+                                                    : this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
+                                                        return (
+                                                            <div onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
+                                                                <div>
+                                                                    <div className="row m-0" style={{ paddingTop: idx_l2 === 0 ? '0px': '10px', paddingBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '0px': '10px', borderBottom: idx_l2 === this.state.l1_ds_array[idx_l1].L2.length - 1 ? '' : '1px solid rgba(128, 128, 128, 0.13)'}}>
+                                                                        <div className={`col-2 m-auto ${styles.l2_data_cards_img_container}`}  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
+                                                                            <CardImages image_src={`${BASE_URL}${data_l2[3]}`} />
+                                                                        </div>
+                                                                        <div className="col-10 d-flex align-items-center">
+                                                                            <div className={styles.l2_data_cards_examname} style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
-                                                            </Card.Body>
-                                                        </Card>
-                                                    )
-                                                })}
+                                                            </div>
+                                                        )
+                                                    })
+                                                }
                                             </Accordion.Body>
                                         </Accordion.Item>
                                     )
