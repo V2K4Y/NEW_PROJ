@@ -11853,13 +11853,13 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_move_data_from_temp_to_live_video_folder_access_token, x2.dropbox_recorded_video_path, x2.scheduler_user_id, x2.dropbox_video_thumbnail_path, x2.multi_quality_data, x3.video_course_linked_with_live_class_schedule
+                    SELECT x1.meta_value AS dropbox_move_data_from_temp_to_live_video_folder_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_path, x2.multi_quality_data, x3.video_course_linked_with_live_class_schedule
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path, SLC.scheduler_user_id, SLC.dropbox_video_thumbnail_path, SLC.multi_quality_data
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_path, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -11870,8 +11870,6 @@ class LiveClasses(BaseHandler):
                 db_result_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
             if db_result_dropbox_data is None:
                 return self.write_api_response("", False, "Invalid schedule")
-            elif db_result_dropbox_data['scheduler_user_id'] != self.current_user:
-                return self.write_api_response("", False, "You are not allowed to delete recorded video.")
             elif db_result_dropbox_data['video_course_linked_with_live_class_schedule']:
                 return self.write_api_response("", False, "Can't be deleted. This video is getting used in video course.")
             else:
