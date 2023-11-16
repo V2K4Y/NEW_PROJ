@@ -2835,7 +2835,7 @@ function triggerVideoPlayerModalClose(show_previous_modal=true) {
 
 function checkAuthorizationForLiveStreamOption() {
     // Ensure that the domains listed here correspond to the clients' registered domains.
-    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online', 'successformula.in.net', 'studentzones.in', 'truthsuccess.com', 'practice.meandmath.com', 'www.victoryvita.in.net', 'studycircle.net.in', 'lotusacademy.online', 'mrkc.org.in', 'educativbeing.motivbeing.com', 'avmclasses.com', 'aadiaan.com', 'thescienceera.in', 'courses.egyaanhub.in', 'eduportalhub.com'].includes(location.hostname)) {
+    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online', 'successformula.in.net', 'studentzones.in', 'truthsuccess.com', 'practice.meandmath.com', 'www.victoryvita.in.net', 'studycircle.net.in', 'lotusacademy.online', 'mrkc.org.in', 'educativbeing.motivbeing.com', 'avmclasses.com', 'aadiaan.com', 'thescienceera.in', 'courses.egyaanhub.in', 'eduportalhub.com', 'onlinetest.k2racademia.in'].includes(location.hostname)) {
         $(`#checkbox_enable_live_stream`).show();
     } else {
         $(`#checkbox_enable_live_stream`).remove();
