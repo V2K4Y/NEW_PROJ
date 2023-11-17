@@ -10029,8 +10029,9 @@ class GenericHandler(BaseHandler):
                                     [_['download_url'] for _ in resp_json['recording_files']], 
                                     resp_json['recording_files'][0]['file_extension'],
                                     getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
+                dropbox_apps_base_paths = await getDropboxAppsBasePaths(self.settings['pool'])
                 response_ds = {
-                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'dropbox_base_path_live_folder': dropbox_apps_base_paths['dropbox_base_path_live_folder'],
                     'video_list_for_multi_quality': video_list_for_multi_quality,
                     'video_list_for_webm_to_mp4': video_list_for_webm_to_mp4,
                     'live_class_missed_recording_download_credentials_list': live_class_missed_recording_download_credentials_list
