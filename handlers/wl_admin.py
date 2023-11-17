@@ -9647,6 +9647,14 @@ class SignupsAnalytics(BaseHandler):
                 if db_result_client_features:
                     client_features = {row['meta_key'] : row['meta_value'] for row in db_result_client_features}
 
+                if client_features.get('signup_form_fields') is None:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    default_signup_form_fields = await connection.fetchval(q, 'default_signup_form_fields')
+
                 if client_features.get('ft_allow_sub_admin_access'):
                     q = '''
                         SELECT COUNT(1)
@@ -9715,6 +9723,8 @@ class SignupsAnalytics(BaseHandler):
 
             if client_features.get('signup_form_fields'):
                 DS['custom_signup_form_fields'] = client_features['signup_form_fields']
+            else:
+                DS['custom_signup_form_fields'] = default_signup_form_fields
             if client_features.get('ft_allow_sub_admin_access'):
                 DS['remaining_sub_admin_count'] = remaining_sub_admin_count
             
