@@ -72,15 +72,21 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'global_question_tag_article_pdf': 'global_question_tag_article_pdf'
 }
 
-def getDropboxAppsBasePaths():
+async def getDropboxAppsBasePaths(pool):
     '''
     For security reason we never expose the credentials of dropbox app of live folder. Hence to achieve uploading on dropbox from
     client side, we first dump it in a temporary folder, and then from server side we move it into the actual folder. And to do that,
-    the main dropbox app needs the root locations of both the apps, which is right now hard-coded below.
+    the main dropbox app needs the root locations of both the apps, which is stored in 'eg_general_configurations_data' table.
     '''
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT meta_key, meta_value FROM eg_general_configurations_data
+            WHERE meta_key = ANY($1::TEXT[]);
+            '''
+        dropbox_apps_base_paths = await connection.fetch(q, ['dropbox_base_path_temp_folder', 'dropbox_base_path_live_folder'])
     return {
-        "dropbox_base_path_temp_folder": "/Apps/edugorilla-testseries-temp-video-upload",
-        "dropbox_base_path_live_folder": "/Apps/edugorilla-testseries-live-class-video-upload"
+        dropbox_apps_base_paths[0]['meta_key']: dropbox_apps_base_paths[0]['meta_value'],
+        dropbox_apps_base_paths[1]['meta_key']: dropbox_apps_base_paths[1]['meta_value']
     }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):

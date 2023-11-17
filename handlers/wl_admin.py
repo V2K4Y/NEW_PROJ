@@ -11744,7 +11744,7 @@ class LiveClasses(BaseHandler):
             # Move files to permanent dropbox location. For security reasons we never expose the live folder access token.
             # Hence on server side we need to do the movements, after uploading to the temp folder on client side.
             async with aiohttp.ClientSession() as session:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
@@ -11876,7 +11876,7 @@ class LiveClasses(BaseHandler):
                 if db_result_dropbox_data['dropbox_recorded_video_path'] is None:
                     return self.write_api_response("", False, "Video not recorded for this class")
 
-                dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
                 dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_recorded_video_path'])
                 if db_result_dropbox_data['dropbox_video_thumbnail_path']:
                     dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_video_thumbnail_path'])
@@ -12487,7 +12487,7 @@ class LiveClasses(BaseHandler):
                     Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
                     DB as the app responsible for deleting the file is folder independant.
                     '''
-                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
                     for db_row in db_result_array_dropbox_video_id_files_info:
                         # used to prevent delete recording video if "skip_deleting_recorded_video_if_used_in_video_course" is not True.
                         if db_row['id'] not in live_class_ids_used_in_video_courses:
@@ -12553,7 +12553,7 @@ class LiveClasses(BaseHandler):
             # Move files to permanent dropbox location and return thumbnail preview URL
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 for dropbox_file_path in [dropbox_video_file_path, dropbox_thumbnail_file_path]:
                     url = "https://api.dropboxapi.com/2/files/move_v2"
                     req_headers = {
@@ -13793,7 +13793,7 @@ class VideoCoursePackages(BaseHandler):
             # Move files to permanent dropbox location and return thumbnail preview URL
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
@@ -13868,7 +13868,7 @@ class VideoCoursePackages(BaseHandler):
             # Move files to permanent dropbox location and return thumbnail preview URL
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
@@ -14322,7 +14322,7 @@ class VideoCoursePackages(BaseHandler):
                 if len(db_result_array_dropbox_video_id_files_info):
                     # Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
                     # DB as the app responsible for deleting the file is folder independant.
-                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
                     for db_row in db_result_array_dropbox_video_id_files_info:
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_path'])
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
@@ -14465,7 +14465,7 @@ class VideoCoursePackages(BaseHandler):
             if dropbox_thumbnail_file_path is not None:
                 # Move files to permanent dropbox location and return thumbnail preview URL
                 dropbox_video_thumbnail_preview_url = None
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 async with aiohttp.ClientSession() as session:
                     url = "https://api.dropboxapi.com/2/files/move_v2"
                     req_headers = {
@@ -14579,7 +14579,7 @@ class VideoCoursePackages(BaseHandler):
                     return self.write_api_response("", False, "Upload video configuration not set")
 
             # Move files to permanent dropbox location
-            dropbox_path_config = getDropboxAppsBasePaths()
+            dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
             async with aiohttp.ClientSession() as session:
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
@@ -14663,7 +14663,7 @@ class VideoCoursePackages(BaseHandler):
                     break
 
             if dropbox_study_material_file_path:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 async with aiohttp.ClientSession() as session:
                     url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
                     req_headers = {
@@ -15249,7 +15249,7 @@ class ELibraryPackages(BaseHandler):
 
             # Move files to permanent dropbox location
             async with aiohttp.ClientSession() as session:
-                dropbox_path_config = getDropboxAppsBasePaths()
+                dropbox_path_config = await getDropboxAppsBasePaths(self.settings['pool'])
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
@@ -15611,7 +15611,7 @@ class ELibraryPackages(BaseHandler):
                 if len(db_result_array_dropbox_ebook_id_files_info):
                     # Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
                     # DB as the app responsible for deleting the file is folder independant.
-                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    dropbox_files_to_delete, dropbox_path_config = set(), await getDropboxAppsBasePaths(self.settings['pool'])
                     for db_row in db_result_array_dropbox_ebook_id_files_info:
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_ebook_path'])
 

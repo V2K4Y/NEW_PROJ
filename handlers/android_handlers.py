@@ -1339,8 +1339,9 @@ class GenericHandler(BaseHandler):
             multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
             async with aiohttp.ClientSession() as session:
                 url = "%s/api/v1/webm_to_mp4" % multi_video_config['url']
+                dropbox_apps_base_paths = await getDropboxAppsBasePaths(self.settings['pool'])
                 payload = {
-                    'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                    'dropbox_base_path_live_folder': dropbox_apps_base_paths['dropbox_base_path_live_folder'],
                     'video_id': video_id_or_linked_live_class_schedule_id,
                     'access_key': multi_video_config['access_key'],
                     'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
