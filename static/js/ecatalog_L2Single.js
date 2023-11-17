@@ -577,7 +577,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
-	$scope.playLiveClassVideo = function(course_id, class_name) {
+	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, course_id) {
+		if (!check_paid_status && !check_free_Status) {
+			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
+			return;
+		}
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
@@ -586,7 +590,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			url: '/api/v2/android/generic_handler',
 			data: $.param({
 				action: 'get_dropbox_recorded_video_play_url',
-				live_class_schedule_id: course_id
+				live_class_schedule_id: class_id
 			}),
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
 		};
@@ -613,7 +617,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
-	$scope.playVideoCourseVideo = function(course_id, video_id, video_name) {
+	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status) {
+		if (!$scope.video_courses_deatils[course_id][1][7] && !check_free_Status) {
+			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${course_id}`;
+			return;
+		}
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
@@ -669,6 +677,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.app_feature_name = app_feature;
 			$('#live_class_details_modal').modal('hide');
 			$('#qr_scanner_popup').modal('show');
+		} else {
+			if ($scope.current_product_in_modal === 'ebco') {
+				location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&ebco_id=${act_data[0]}`;
+			} else {
+				location.href = `/cart/exam_package/0?vdco_id=${$scope.l2_id}&ebco_id=${act_data[0]}`;
+			}
 		}
 	}
 	
