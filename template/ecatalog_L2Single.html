@@ -554,7 +554,7 @@
 												</div>
 												<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5" style=" display: flex; align-items: center; justify-content: end;">
 													<button ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]" class="btn_join_class_modal" ng-click="joinClass(free_live_class_detail[4])">Join Class</button>
-													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;"  ng-click="playLiveClassVideo(free_live_class_detail[4], free_live_class_detail[0], free_live_class_detail[8], lcco_purchased)">
+													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;"  ng-click="playLiveClassVideo(free_live_class_detail[4], free_live_class_detail[0], free_live_class_detail[8], lcco_purchased, free_live_class_detail[7])">
 													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
 														<div style="padding: 2px 5px 2px 5px;">Starts in </div>
 														<div style="background: #FFFFFF; color: #383838; padding-right: 10px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; padding-left: 5px;">
@@ -605,7 +605,7 @@
 													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
-											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased)" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
+											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased, paid_scheduled_class_details[7])" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
 												<div class="row accordion_ans_row_odd" ng-class="{'live_class_live_card': paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9],'free_card_hover' : (lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]}" ng-style="$index%2 === 0 ? {'background': '#F9F9F9', } : {'background':'#FFFFFF'}">
 													<div class="col-sm-10 col-md-10 col-lg-10 col-xl-10" style="display: flex;">
 														<div class="live_class_subject_lecture_name">

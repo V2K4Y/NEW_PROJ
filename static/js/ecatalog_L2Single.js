@@ -577,9 +577,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
-	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status) {
+	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, recording_available) {
 		if (!check_paid_status && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
+			return;
+		}
+		if (!recording_available) {
 			return;
 		}
 		// Hide scroller
