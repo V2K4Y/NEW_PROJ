@@ -577,7 +577,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
-	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, course_id) {
+	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status) {
 		if (!check_paid_status && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
 			return;
@@ -681,7 +681,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			if ($scope.current_product_in_modal === 'ebco') {
 				location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&ebco_id=${act_data[0]}`;
 			} else {
-				location.href = `/cart/exam_package/0?vdco_id=${$scope.l2_id}&ebco_id=${act_data[0]}`;
+				location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${act_data[0]}`;
 			}
 		}
 	}

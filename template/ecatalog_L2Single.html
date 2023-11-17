@@ -602,7 +602,7 @@
 										<div class="row" ng-repeat="paid_scheduled_class_details in paid_scheduled_class_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="lcco_vdo_idd{{!paid_scheduled_class_details[4]}}" style="display: none;" ng-class="($index === 0 && subject_id === 'null') ? 'tooltip_top_index_zero_live_class' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<div>Click to <span style="font-weight: 600;">unlock</span> this package</div>
+													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
 											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased)" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
@@ -671,7 +671,7 @@
 										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<div>Click to <span style="font-weight: 600;">unlock</span> this package</div>
+													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
 											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
@@ -711,7 +711,7 @@
 							<div ng-if="current_product_in_modal === 'ebco'" class="row ebco_card_parent" style="position: relative;" ng-repeat="e_library_course_detail_data in e_library_course_details_data[current_ebco_id][0][6]">
 								<div class="video_courses_tooltip_container" id="ebco_id{{!e_library_course_detail_data[0].split(':')[1]}}" style="display: none;" ng-class="($index === 0 ) ? 'ebco_tooltip_top_index_zero' : 'ebco_tooltip_top_index_not_zero'">
 									<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-										<div>Click to <span style="font-weight: 600;">unlock</span> this package</div>
+										<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
 									</div>
 								</div>
 								<div class="col-md-12 col-lg-12 col-xl-12" ng-click= "showPopupScanner(12,[e_library_course_details_data[current_ebco_id][0][0],e_library_course_detail_data[0]],'E-book',e_library_course_detail_data[2],e_library_course_details_data[current_ebco_id][0][7])" >
