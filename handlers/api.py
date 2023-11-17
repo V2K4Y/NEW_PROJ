@@ -10029,6 +10029,18 @@ class GenericHandler(BaseHandler):
                                     [_['download_url'] for _ in resp_json['recording_files']], 
                                     resp_json['recording_files'][0]['file_extension'],
                                     getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
+
+                # Set last ping from multi quality server
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_general_configurations_data(meta_key, meta_value)
+                            VALUES($1, $2)
+                            ON CONFLICT(meta_key) DO UPDATE
+                            SET meta_value=$2
+                            '''
+                        await connection.execute(q, 'last_ping_multi_quality_server', str(datetime.utcnow().replace(tzinfo=timezone.utc)))
+
                 dropbox_apps_base_paths = await getDropboxAppsBasePaths(self.settings['pool'])
                 response_ds = {
                     'dropbox_base_path_live_folder': dropbox_apps_base_paths['dropbox_base_path_live_folder'],
@@ -10103,6 +10115,35 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(escape.json_encode(taxonomy_data))
             else:
                return self.write_api_response('', False, 'Unauthorised Request')
+        else:
+            return self.write_api_response('', False, 'Invalid Request')
+
+    async def put(self):
+        action = self.get_body_argument('action', None)
+
+        if action == 'send_generic_mail_notification':
+            generic_mail_subject = self.get_body_argument('generic_mail_subject')
+            generic_mail_body = self.get_body_argument('generic_mail_body')
+            generic_mail_access_key = self.get_body_argument('generic_mail_access_key')
+            user_ids = escape.json_decode(self.get_body_argument('user_ids'))
+            client_id = int(self.get_body_argument('client_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                get_generic_mail_access_key = await connection.fetchval(q, 'generic_mail_access_key')
+
+            if get_generic_mail_access_key == generic_mail_access_key:
+                for user_id in user_ids:
+                    generic_mail_data = {
+                        'generic_mail_subject': generic_mail_subject,
+                        'generic_mail_body': generic_mail_body,
+                        'user_id': user_id
+                    }
+                    await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "Invalid generic_mail_access_key")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
