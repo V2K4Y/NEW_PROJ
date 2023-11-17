@@ -506,7 +506,7 @@ function getStudentTestReprtsById(user_id, user_name, page_id=1) {
             }
             $("#test_details").html(html_table);
             $("#modal_footer").html(html_footer);
-            $('.modal').modal("show");        
+            $('#test_details').parents('.modal').modal("show");
         } else {
             generateAlert(false, "Something went wrong");
         }
