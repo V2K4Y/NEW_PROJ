@@ -585,7 +585,7 @@ class Clients(GlobalUser_BaseHandler):
                 if currency_id and currency_id != 1:
                     additional_query = 'WHERE PT.amount_received_in_inr IS NOT NULL'
                 q = '''
-                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, EBD.book_title as book_title, L2.exam_name as pi_package_name, PT.extra_order_data
+                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, EBD.book_title as book_title, L2.exam_name as pi_package_name, PT.extra_order_data, PT.gateway_type
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
                     LEFT JOIN eg_exam_packages AS EP ON EP.id = PT.package_id
@@ -621,7 +621,8 @@ class Clients(GlobalUser_BaseHandler):
                     _['amount'], 
                     _['client_earning'], 
                     _['date_created'], 
-                    _['extra_order_data']
+                    _['extra_order_data'],
+                    _['gateway_type']
                 ) for _ in db_result_array
             ]
             response_ds = {
