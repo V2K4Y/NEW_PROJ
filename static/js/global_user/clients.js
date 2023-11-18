@@ -1392,7 +1392,7 @@ function tabClientRevenueSettlementTransactions(page_id=1) {
                         </td>
                         <td>${package_type_list}</td>
                         <td>${node[4]}</td>
-                        <td>${node[5] === null ? '-' : node[5]}</td>
+                        <td>${node[5] === null ? '-' : node[8] === 'razor' ? node[5] - parseFloat((node[5] * (0.295 / 100)).toFixed(2)) : node[5]}</td>
                         <td style="min-width: 17em">
                             <div>${showFormattedDate(node[6])}</div>
                             <div class="small text-muted">${getTimeDifference(node[6])}</div>
