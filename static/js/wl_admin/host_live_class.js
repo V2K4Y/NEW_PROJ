@@ -18,7 +18,6 @@ let AUDIO_CONTEXT = null;
 let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
-let UPLOAD_FAILURE_COUNTER = null;
 let CHUNKS = [];
 
 let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of the streams. True indicating that the recording is going on while False shows that it has been stopped.
@@ -416,7 +415,7 @@ function egRecordingStop() {
     });
 }
 
-function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress = false) {
+function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress = false, upload_failure_counter = 0) {
     function updateProgressBarWidth(width_percentage) {
         if (width_percentage >= 1) {
             // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
@@ -485,7 +484,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 downloadVideoLocally(original_video_blob, video_duration_seconds);
             });
         // We are providing the feature to auto download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.
-        } else if (UPLOAD_FAILURE_COUNTER === 2) {
+        } else if (upload_failure_counter === 2) {
             downloadVideoLocally(original_video_blob, video_duration_seconds);
         }
     }
@@ -512,9 +511,9 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 }
                 updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
             }).catch(function (error) {
-                UPLOAD_FAILURE_COUNTER += 1;
+                upload_failure_counter += 1;
                 alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
-                uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
+                uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress, upload_failure_counter);
             });
     } else {
         // File is bigger than 20 Mb - use filesUploadSession API
@@ -559,9 +558,9 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         task.then(function (response) {
             updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
         }).catch(function (error) {
-            UPLOAD_FAILURE_COUNTER += 1;
+            upload_failure_counter += 1;
             alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
-            uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
+            uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress, upload_failure_counter);
         });
     }
     return false;
