@@ -1306,11 +1306,7 @@ body {
   z-index: 1 !important;
   opacity: 1 !important;
   margin-bottom: 1px;
-}
-.lock_card_hover:hover::before,
-.lock_card_hover:hover::after {
-  background: rgb(0 0 0 / 2%);
-  opacity: 1;
+  cursor: pointer;
 }
 .image_opcity_icon {
   opacity: 0.5;
@@ -1595,11 +1591,7 @@ body {
   z-index: 1;
   opacity: 1;
   display: inline-block;
-}
-.video_courses_accordion_card_purchase:hover::before,
-.video_courses_accordion_card_purchase:hover::after {
-  background: rgb(0 0 0 / 2%);
-  opacity: 1;
+  cursor: pointer;
 }
 .video_courses_accordion_card_free {
   background: #F2FFF3;
@@ -1689,11 +1681,7 @@ body {
   opacity: 1;
   display: inline-block;
   border-radius: 10px;
-}
-.ebco_popup_card_purchase:hover::before,
-.ebco_popup_card_purchase:hover::after {
-  background: rgb(0 0 0 / 2%);
-  opacity: 1;
+  cursor: pointer;
 }
 .ebco_tooltip_top_index_not_zero {
   top: -5%;
