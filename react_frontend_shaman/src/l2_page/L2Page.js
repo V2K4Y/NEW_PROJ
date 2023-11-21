@@ -134,7 +134,7 @@ export default class L2Page extends Component {
         2. The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
         */
         if (!ignore_cache) {
-            if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
+            if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
                 callback();
                 return;
             }
