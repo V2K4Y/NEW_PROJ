@@ -1161,7 +1161,6 @@ body {
   top: 155%;
 }
 .video_courses_tooltip_container {
-  width: 321px;
   border-radius: 11.868px;
   background: linear-gradient(180deg, #414141 0%, #1B1B1B 100%);
   padding: 7px 21px;
@@ -1183,7 +1182,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 270px;
 }
 .video_courses_tooltip_message_pdf {
   display: flex;
