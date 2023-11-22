@@ -291,15 +291,21 @@ function appendQuestionNum(main_class, sub_class) {
     var eg_solution_strings = document.querySelectorAll(main_class);
     var skip_tag = ["IMG", "UL", "OL", "TABLE"];
     for (var i = 0; i < eg_solution_strings.length; i++) {
-        var firstChild = eg_solution_strings[i].children[1];
-        if (firstChild && firstChild.nodeType === Node.TEXT_NODE) {
-            continue; 
-        }
         var eg_sol_number = eg_solution_strings[i].querySelector(sub_class);
-        if (eg_solution_strings[i].children[1] && eg_sol_number) {
-            if (skip_tag.includes(eg_solution_strings[i].children[1].tagName)){
-                if (eg_solution_strings[i].children[1].tagName === "IMG") {
-                    let second_img_child = eg_solution_strings[i].children[1];
+        var solution_string_node = eg_solution_strings[i].children[1]
+        if (solution_string_node && eg_sol_number) {
+            var bold_element = eg_sol_number.querySelector('.eg_sol_number b');
+            if (bold_element) {
+                bold_element.innerHTML = bold_element.innerHTML.replace(/\s/g, '');
+            }
+            if (eg_solution_strings[i].hasChildNodes()) {
+                if (eg_solution_strings[i].childNodes[1].nodeType === Node.TEXT_NODE) {
+                    continue
+                }
+            }
+            if (skip_tag.includes(solution_string_node.tagName)){
+                if (solution_string_node.tagName === "IMG") {
+                    let second_img_child = solution_string_node;
                     let parent_container = second_img_child.parentElement;
                     let created_br_tag = document.createElement("br");
                     parent_container.insertBefore(created_br_tag, second_img_child);
@@ -307,15 +313,10 @@ function appendQuestionNum(main_class, sub_class) {
                 continue
             }
             eg_sol_number.innerHTML = eg_sol_number.innerHTML.trim();
-            var bold_element = eg_sol_number.querySelector('.eg_sol_number b');
-            if (bold_element) {
-                bold_element.innerHTML = bold_element.innerHTML.replace(/\s/g, '');
-            }
-            var second_child = eg_solution_strings[i].children[1];
-            second_child.innerHTML = second_child.innerHTML.trim();
+            solution_string_node.innerHTML = solution_string_node.innerHTML.trim();
             var space_node = document.createTextNode('\u00A0');
-            second_child.insertBefore(space_node, second_child.firstChild);
-            second_child.insertBefore(eg_sol_number, second_child.firstChild);
+            solution_string_node.insertBefore(space_node, solution_string_node.firstChild);
+            solution_string_node.insertBefore(eg_sol_number, solution_string_node.firstChild);
         }
     }
 }
