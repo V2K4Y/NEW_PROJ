@@ -6207,8 +6207,8 @@ class PaymentHandler(BaseHandler):
         # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
         brand_prefix = 'EG'
         if self.eg_hosttable_meta['name_brand'] and self.eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-            brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
-        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
+           brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix.replace(" ", ""), uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
         gateway_txnid = None
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
