@@ -11733,10 +11733,24 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.execute(q, live_class_schedule_id)
                     q = '''
-                        INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                        VALUES ($1, $2, $3);
+                        SELECT meta_value
+                        FROM eg_%s_usermeta
+                        WHERE meta_key = $1 AND meta_value = $2;
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))   
+                    check_hosting_live_class_key = await connection.fetchval(q, 'hosting_live_class', str(live_class_schedule_id))
+                    if check_hosting_live_class_key:
+                        q = '''
+                            UPDATE eg_%s_usermeta
+                            SET user_id = $1
+                            WHERE meta_key = $2 AND meta_value = $3; 
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))
+                    else:
+                        q = '''
+                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3);
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))   
             return self.write_api_response(1)
 
         elif action == "update_dropbox_file_upload_data":
