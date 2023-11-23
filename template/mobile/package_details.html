@@ -43,7 +43,7 @@
 							</div>
 						</div>
 						<div class="modal-footer">
-							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success"></button>
+							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][1]"></button>
 						</div>
 					</form>
 					<form ng-submit="addPhoneNo(2, new_phone_no, new_otp)"  ng-show="add_new_phone_no_steps == 2">
