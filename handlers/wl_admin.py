@@ -3008,15 +3008,17 @@ class AddExamImages(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.ID AS l2_id, L2.image_url
                     FROM eg_%s_exam_subscription AS LL2
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE %s IS NOT NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name
                     LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
@@ -3063,14 +3065,16 @@ class AddExamImages(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.ID AS l2_id
                     FROM eg_%s_exam_subscription AS LL2
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE %s IS NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix,self.eg_hosttable_prefix, self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
