@@ -8966,12 +8966,13 @@ class ajaxAllotActivationKey(BaseHandler):
         elif action == "get_available_video_courses":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EVC.ID, L2.exam_name, EVC.course_name
+                    SELECT EVC.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, EVC.course_name
                     FROM eg_video_courses AS EVC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EVC.l2_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     WHERE EVC.active AND EVC.origin_wl_id = $1
                     ORDER BY EVC.course_name;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix)
             if db_result_video_courses is not None:
                 # Seding L2 name with package name in case of video courses.
