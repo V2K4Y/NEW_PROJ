@@ -12,6 +12,7 @@ let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let CURRENCY_SYMBOL = '₹';
+let CHECK_YOUTUBE_LIVE_STREAM_ENABLED = false;
 let NETWORK_GRAPH = null;
 
 $('body').on('website_feature_loaded', function() {
@@ -87,19 +88,25 @@ function fileValidation(element) {
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-    $("#card_live_classes").fadeIn();
-}
-
-function getFormattedDateForDateInput(date = null) {
-    // Function used to convert date into input date field format.
-    if (date) {
-        date = new Date(date);
-    } else {
-        // Empty date will considered as a current date
-        date = new Date();
+    // Check if youtube lve stream enabled has to be shown in UI, then show the card accordingly
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'check_youtube_live_stream_enabled',
     }
-
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            if (resp.result.data) {
+                CHECK_YOUTUBE_LIVE_STREAM_ENABLED = true;
+            } else {
+                $('#checkbox_enable_live_stream').remove();
+            }
+            $("#card_live_classes").fadeIn();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
 }
 
 function getFormattedDateForDateInput(date = null) {
@@ -1029,7 +1036,9 @@ function selectRepeatClass(enable_repeat_toggle_button_reference, check_calender
         calendar_view_element.next().find('label').html(`Schedule Date <sup class="red">*</sup>`);
         if (!check_calender_view) {
             $('.add_more_classes_button, .schedule_card_number').show();
-            checkAuthorizationForLiveStreamOption();
+            if (CHECK_YOUTUBE_LIVE_STREAM_ENABLED) {
+                $(`#checkbox_enable_live_stream`).show();
+            }
             $('#choose_weekdays').parent().find('div').css('padding-top', 0);
         }
         calendar_view_element.hide();
@@ -1990,7 +1999,9 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
         $(element).prop('disabled', true).tooltip("hide");
-        checkAuthorizationForLiveStreamOption();
+        if (CHECK_YOUTUBE_LIVE_STREAM_ENABLED) {
+            $(`#checkbox_enable_live_stream`).show();
+        }
     }
     
     let course_name = decodeStringToObject(encoded_course_name);
@@ -2765,7 +2776,9 @@ function appendLiveClassScheduleHTML() {
         $(`#checkbox_enable_live_stream, .repeat_schedule_class`).hide();
         $(`.bulk_schedule_close_button`).css("display", "flex");
     } else {
-        checkAuthorizationForLiveStreamOption();
+        if (CHECK_YOUTUBE_LIVE_STREAM_ENABLED) {
+            $(`#checkbox_enable_live_stream`).show();
+        }
         $('.repeat_schedule_class').show();
     }
 }
@@ -2803,7 +2816,9 @@ function removeSchedule(live_class_card_index) {
     $(`.live_class_${live_class_card_index}`).remove();
     if ($('#card_live_classes .callout.callout-info').length === 1) {
         $(`.bulk_schedule_close_button`).hide();
-        checkAuthorizationForLiveStreamOption();
+        if (CHECK_YOUTUBE_LIVE_STREAM_ENABLED) {
+            $(`#checkbox_enable_live_stream`).show();
+        }
         $('.repeat_schedule_class').show();
     }
     $('#card_live_classes .callout.callout-info .schedule_card_number').each(function(index,element){
@@ -2831,15 +2846,6 @@ function isMobile() {
 function triggerVideoPlayerModalClose(show_previous_modal=true) {
     $('#video_player_modal .modal-body').html('');
     showHideScheduleClassModal(show_previous_modal);
-}
-
-function checkAuthorizationForLiveStreamOption() {
-    // Ensure that the domains listed here correspond to the clients' registered domains.
-    if (['demo-site-dd42e8.edugorilla.com', 'nationaldemo.edugorilla.org', 'decimalcoaching.com', 'uptoselection.in', 'excellencestudy.in', 'heggondlogics.online', 'successformula.in.net', 'studentzones.in', 'truthsuccess.com', 'practice.meandmath.com', 'www.victoryvita.in.net', 'studycircle.net.in', 'lotusacademy.online', 'mrkc.org.in', 'educativbeing.motivbeing.com', 'avmclasses.com', 'aadiaan.com', 'thescienceera.in', 'courses.egyaanhub.in', 'eduportalhub.com', 'onlinetest.k2racademia.in', 'globalmicroeducation.co.in'].includes(location.hostname)) {
-        $(`#checkbox_enable_live_stream`).show();
-    } else {
-        $(`#checkbox_enable_live_stream`).remove();
-    }
 }
 //############################## EVENT LISTENER FUNCTIONS #############################################
 

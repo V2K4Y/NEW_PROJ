@@ -128,6 +128,9 @@ th, td {
                         <li class="nav-item" id="nav_item_aggregated_revenue_sharing_menu" onclick="tabAggregatedRevenueSharingMenu()">
                             <a class="nav-link" href="#tab_aggregated_revenue_sharing_menu" data-toggle="tab">Revenue Sharing</a>
                         </li>
+                        <li class="nav-item active">
+                            <a class="nav-link" data-toggle="tab" href="#tab_add_on_features">Add-On Features</a>
+                        </li>
                     </ul>
                     <!-- Tab panes -->
                     <div class="tab-content">
@@ -243,27 +246,6 @@ th, td {
                                     <input type="submit" style="display: none;">
                                 </form>
                                 <hr />
-                                <!-- Customer Live Class Renewal Details -->
-                                <div class="text-center mb-3" id="live_class_title">
-                                    <div>
-                                        <i class="fa fa-street-view"></i>
-                                        <b>Customer Live Class</b>
-                                        <button class="btn btn-square" id="customer_live_class_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit live class renewal date" style="background-color: transparent;" onclick="customerLiveClassRenewalDateEdit()">
-                                            <i class="icon-pencil icons mb-1"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-primary ml-3" id="live_class_renew_button" style="display: none;" onclick="editRenewalDateAndAmount()">Renew</button>
-                                    </div>
-                                </div>
-                                <form id="live_class_form">
-                                    <div id="customer_live_class">
-                                    </div>
-                                    <div id="customer_live_class_submit_button" style="display: none; text-align: center;">
-                                        <button class="btn btn-sm btn-primary" type="button" onclick="customerLiveClassRenewalDateSubmit(this);">
-                                            <i class="fa fa-dot-circle-o"></i> Submit
-                                        </button>
-                                    </div>
-                                    <input type="submit" style="display: none;">
-                                </form>
                             </div>
                         </div>
                         <!-- Aggregated Coupons Tab -->
@@ -401,6 +383,43 @@ th, td {
                                 </div>
                                 <div class="tab-pane" id="tab_client_revenue_settlement_transactions">
                                 </div>
+                            </div>
+                        </div>
+                        <!-- Add-On Features Tab -->
+                        <div class="tab-pane" id="tab_add_on_features">
+                            <div class="form-horizontal">
+                                <!-- Customer Live Class Renewal Details -->
+                                <div class="text-center mb-3" id="live_class_title">
+                                    <div>
+                                        <i class="fa fa-street-view"></i>
+                                        <b>Live Classes</b>
+                                        <button class="btn btn-square" id="customer_live_class_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit live class renewal date" style="background-color: transparent;" onclick="customerLiveClassRenewalDateEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary ml-3" id="live_class_renew_button" style="display: none;" onclick="editRenewalDateAndAmount()">Renew</button>
+                                    </div>
+                                </div>
+                                <form id="live_class_form">
+                                    <div id="customer_live_class">
+                                    </div>
+                                    <div id="customer_live_class_submit_button" style="display: none; text-align: center; padding-bottom: 20px;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="customerLiveClassRenewalDateSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                                <!-- Customer YouTube Live Stream Details -->
+                                <div class="text-center mb-3" id="youtube_live_stream_title">
+                                    <div>
+                                        <i class="fa fa-youtube-play"></i>
+                                        <b>YouTube Live Stream</b>
+                                    </div>
+                                </div>
+                                <form id="youtube_live_stream_form">
+                                    <div id="customer_youtube_live_stream">
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
