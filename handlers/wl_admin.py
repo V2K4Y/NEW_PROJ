@@ -7833,7 +7833,10 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR LL0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR LL1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR LL2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR LL3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR LL4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    q = "(L0.exam_name ILIKE ${0} OR LL0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR LL1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR LL2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR LL3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR LL4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
+                else:
+                    q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: checkbox_que_pass_percent
