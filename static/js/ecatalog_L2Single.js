@@ -862,8 +862,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			let key_event;
 			if (data.status) {
 				data = data.result.data;
-				$scope.exam_calendar_data = data.exam_calender;
-
+				if ('exam_calender' in data) {
+					$scope.exam_calendar_data = data.exam_calender;
+				}
 				if($scope.exam_calendar_data.length > 0) {
 					key_event = Object.keys($scope.exam_calendar_data[0])[0];
 					Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
