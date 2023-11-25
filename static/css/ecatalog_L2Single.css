@@ -28,6 +28,157 @@ body {
 #ajax_loading_base { 
   display: block;
 }
+.card_course_details {
+  padding: 5px 20px;
+  display: flex;
+  align-items: center;
+}
+.exam_notification_container {
+  min-width: 330px;
+  max-width: 340px;
+}
+.exam_notification_heading {
+  width: 149px;
+  color: #FFF;
+  text-align: center;
+  font-family: 'Poppins';
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  background: #B40000;
+  padding: 3px 0;
+  border-top-right-radius: 14px;
+  border-top-left-radius: 14px;
+  margin-left: -14px;
+  clip-path: polygon(94% 0,100% 50%,94% 100%,0% 100%,0% 0%);
+}
+.header_dates {
+  color: #494949;
+  font-family: 'Poppins';
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+.l2_header_logo {
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.50);
+  box-shadow: 0px 0px 22px 0px rgba(180, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.exam_notification_fields {
+  border-radius: 17px;
+  border: 1.5px solid #FF9D9A;
+  box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.15);
+  border-top: none;
+  margin: 22px 0px 0px 0px;
+  padding: 8px;
+}
+.exam_notifications_btns {
+  margin-top: 13px;
+}
+.exam_notification_fields h1 {
+  font: 16px normal;
+  margin: -16px -8px 0;
+}
+.exam_notification_fields h1 div {
+  float: left;
+  margin-top: -5px;
+}
+.exam_notification_fields h1:before {
+  border-top-left-radius: 14px;
+  box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.15);
+  content: ' ';
+  float: left;
+  margin: 8px 2px 0 -1px;
+  width: 12px;
+}
+.exam_notification_fields h1:after {
+  border-top-right-radius: 15px;
+  border-top: 1.5px solid #FF9D9A;
+  content: ' ';
+  display: block;
+  height: 24px;
+  left: 0px;
+  margin: 0 1px 0 0;
+  overflow: hidden;
+  position: relative;
+  top: 8px;
+}
+.header_botttom_line {
+  width: 100%;
+  height: 1px;
+  background-color: #FF9D9A;
+  margin: 5px 0;
+}
+.header_name_container {
+  display: flex;
+  align-items: center;
+}
+.card_download_app {
+  width: 100%;
+  height: 161px;
+  border: 1.5px solid #FF9D9A;
+  border-radius: 12px;
+  padding: 10px 10px;
+  margin-left: 20px;
+  display: flex;
+  align-items: center;
+}
+#qrcode_header img {
+  width: 112px;
+}
+.download_app_heading {
+  color: #282828;
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 25px;
+}
+.card_download_app p {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 17px;
+  color: #000000;
+  word-wrap: break-word;
+  margin-top: 12px;
+}
+.btn_admit_card {
+  display: inline-block;
+  width: 119px;
+  background: #FFFFFF;
+  border: 1px solid #FF9D9A;;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 16px;
+  color: #484848;
+  padding: 7px 0;
+  font-family: 'Poppins';
+  font-style: normal;
+  text-decoration: none !important;
+  text-align: center;
+  cursor: pointer;
+}
+.tst_user_exam_nobb {
+  box-sizing: border-box;
+  position: absolute;
+  width: 981px;
+  height: 265px;
+  left: 0px;
+  top: 0px;
+  background: #FFFFFF;
+  border: 1px solid #E9E9E9;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 13px;
+}
 .nav_main_containerr {
   background-color: #282828;
 }
@@ -146,14 +297,20 @@ body {
   margin: 0 5px;
 }
 .exam_course_heading {
-  text-align: center;
-  font-family: Roboto Slab;
-  font-size: 45px;
+  text-align: left;
+  font-family: 'Poppins';
+  font-size: 36px;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 1px;
+  word-wrap: break-word;
+  font-style: normal;
   font-weight: 700;
-  padding: 55px 0;
-  margin: 0px !important;
+  line-height: 40px;
+  color: #000000;
+  padding: 0 8px;
+}
+.l2_details {
+  background :url(../images/l2_page/l2_top_bg.png) 100% 100%;
 }
 .quest_paper_tab {
   width: 100%;
@@ -2039,8 +2196,8 @@ body {
 }
 
 .TSeries_Breadcrumb {
-  background-color: #495271;
-  /* display: none; */
+  background: rgba(255, 242, 240, 0.90);
+  box-shadow: 0px 0px 19px 0px rgba(180, 0, 0, 0.15);
 }
 /*breadcrumb start*/
 ul.TS_breadcrumb_div {
@@ -2050,22 +2207,27 @@ ul.TS_breadcrumb_div {
 }
 ul.TS_breadcrumb_div li {
   display: inline;
+  color: #420C0C;
+  font-family: 'Poppins';
   font-size: 16px;
-  color: #fefffd;
-  font-family: 'Raleway-semibold';
+  font-weight: 700;
 }
 ul.TS_breadcrumb_div li + li::before {
   padding: 4px;
-  color: #e0dedf;
+  color: #420C0C;
   content: "\003e";
+  font-weight: 500;
 }
 ul.TS_breadcrumb_div li a {
-    color: #c8c9ce;
-    text-decoration: none !important;
-    font-family: 'Raleway-Medium';
+  color: #420C0C;
+  text-decoration: none !important;
+  font-family: 'Poppins';
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 300;
 }
 ul.TS_breadcrumb_div li a:hover {
-    color: #fff;
+  color: #420C0C;
 }
 /*breadcrumb end*/
 
@@ -2902,16 +3064,12 @@ cursor: pointer;
 }
 
 .TS_head_bg {
-  padding: 15px 0;
- }
- .exam_course_heading {
-     text-align: center;
-     font-family: Roboto Slab;
-     font-size: 45px;
-     text-transform: uppercase;
-     letter-spacing: 3px;
-     font-weight: 700;
-     color: #fff;
+  min-height: 310px;
+  font-family: 'Poppins';
+  font-style: normal;
+  display: flex;
+  justify-content: center;
+  align-items: center;
  }
  .test_series_signup_btn {
      background: #2AB381;
