@@ -2894,6 +2894,9 @@ Currently below are the defined feature keys:
             "key_index": <int>,
             "salt_key": <string>
         }
+    • ft_allow_youtube_livestreaming
+        Presence of this key represnts that YouTube Live Stream is Enabled for the clients.
+        This feature will be accessible exclusively to clients who have already enabled 'ft_allow_live_classes'.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -5035,6 +5038,7 @@ Columns:
         >> 2: Implies payment for live class.
         >> 3: Implies payment for app theme customisation.
         >> 4: Implies payment for signup form customisation
+        >> 5: Implies payment for YouTube Live Stream.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

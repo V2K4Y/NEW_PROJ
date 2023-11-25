@@ -233,6 +233,27 @@ class Clients(GlobalUser_BaseHandler):
                             live_class_subscription_data.append(datetime.strftime(feature_expiry_date['feature_expiry_date'], "%Y-%m-%d"))
                     else:
                         live_class_subscription_data = [live_class_enabled, None, None, None]
+                    # Get data of YouTube Live Stream
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    youtube_live_stream_enabled = await connection.fetchval(q, 'ft_allow_youtube_livestreaming', client_id)
+                    if youtube_live_stream_enabled:
+                        q = '''
+                            SELECT date_created, transaction_amount::FLOAT
+                            FROM eg_global_user_offline_transaction
+                            WHERE origin_wl_id = $1 AND transaction_type = $2
+                            ORDER BY date_created DESC;
+                            '''
+                        feature_transaction_detail = await connection.fetchrow(q, client_id, 5)
+                        if feature_transaction_detail:
+                            youtube_live_stream_subscription_data = [youtube_live_stream_enabled, feature_transaction_detail['transaction_amount']]
+                            if feature_transaction_detail['date_created']:
+                                youtube_live_stream_subscription_data.append(datetime.strftime(feature_transaction_detail['date_created'], "%Y-%m-%d"))
+                        else:
+                            youtube_live_stream_subscription_data = [youtube_live_stream_enabled, None, None]
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
@@ -275,6 +296,8 @@ class Clients(GlobalUser_BaseHandler):
             response_ds['payment_method'] = payment_method
             if live_class_enabled:
                 response_ds['live_class_subscription_data'] = live_class_subscription_data
+                if youtube_live_stream_enabled:
+                    response_ds['youtube_live_stream_subscription_data'] = youtube_live_stream_subscription_data
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
@@ -1128,13 +1151,19 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'client_live_class_renewal_date_submit':
             json_data = escape.json_decode(self.request.body.decode())
             client_id = int(json_data['client_id'])
+            live_class_count, youtube_livestream_feature_enabled = None, None
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 AND client_id = $2;
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                live_class_count = await connection.fetchval(q, 'ft_allow_live_classes', client_id)
+                enabled_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_youtube_livestreaming'], client_id)
+                for client_feature in enabled_client_features:
+                    if client_feature['meta_key'] == 'ft_allow_live_classes':
+                        live_class_count = client_feature['meta_value']
+                    elif client_feature['meta_key'] == 'ft_allow_youtube_livestreaming':
+                        youtube_livestream_feature_enabled = client_feature['meta_value']
                 async with connection.transaction():
                     q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
                     await connection.execute(q, client_id, 2, float(json_data['amount']), datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
@@ -1145,7 +1174,10 @@ class Clients(GlobalUser_BaseHandler):
                             WHERE meta_key = $2 AND client_id = $3;
                             '''
                         await connection.execute(q, json_data['live_classes_count'], 'ft_allow_live_classes', client_id)
-            self.write_api_response(1)
+            if youtube_livestream_feature_enabled:
+                self.write_api_response(youtube_livestream_feature_enabled)
+            else:
+                self.write_api_response(1)
 
         elif action == 'enable_live_class_for_client':
             json_data = escape.json_decode(self.request.body.decode())
@@ -1164,6 +1196,20 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.executemany(q, client_features_list)
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
+            self.write_api_response(1)
+
+        elif action == 'enable_youtube_live_stream_for_client':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data.pop('client_id'))
+            amount_charged = float(json_data.pop('amount_charged'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, client_id, 5, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"))       # Here transaction_type = 5 represents payment for YouTube Live streaming
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    await connection.execute(q, client_id, 'ft_allow_youtube_livestreaming', '1')
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, client_id, 'ft_allow_youtube_livestreaming', 1)
             self.write_api_response(1)
 
 

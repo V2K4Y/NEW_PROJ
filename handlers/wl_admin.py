@@ -11679,6 +11679,16 @@ class LiveClasses(BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == "check_youtube_live_stream_enabled":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = 'ft_allow_youtube_livestreaming';
+                    '''
+                youtube_live_stream_enabled = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write_api_response(youtube_live_stream_enabled)
+
         elif action == "get_temp_dropbox_upload_config":
             async with self.settings['pool'].acquire() as connection:
                 # Check if recording enabled, and get dropbox token data

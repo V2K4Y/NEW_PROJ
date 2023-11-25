@@ -238,7 +238,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", customer_youtube_live_stream_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -280,14 +280,14 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         `;
         if ('live_class_subscription_data' in json_data) {
             let live_class_subscription_data = json_data['live_class_subscription_data'];
+            let today = new Date();
+            let renewal_date = new Date(live_class_subscription_data[3]);
+            let live_class_days_left = (renewal_date - today) / CONST_DAY;
             $('#customer_live_class_submit_button').hide();
             if (json_data['live_class_subscription_data'][2] !== null) {
                 $('#customer_live_class_edit_icon').hide();
                 $('#customer_live_class').find('input').prop('disable', true);
                 $('#live_class_title, #live_class_form').show();
-                let today = new Date();
-                let renewal_date = new Date(live_class_subscription_data[3]);
-                let live_class_days_left = (renewal_date - today) / CONST_DAY;
                 live_class_days_left <= 0 ? $('#live_class_renew_button').show() : $('#live_class_renew_button').hide();
                 customer_live_class_html += genFormHTML(null, "Last Submitted Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'past_feature_amount', live_class_subscription_data[1], "number");
                 customer_live_class_html += genFormHTML(null, "Renewal Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'live_class_renewal_amount', "", "number");
@@ -317,8 +317,43 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 $('#customer_live_class_edit_icon').fadeTo(400, 1).tooltip('enable');
                 $('#live_class_title, #live_class_form').show();
             }
+            if ('youtube_live_stream_subscription_data' in json_data) {
+                let youtube_live_stream_subscription_data = json_data['youtube_live_stream_subscription_data'];
+                let payment_date_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Payment Date</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input class="form-control" name="youtube_live_stream_payment_date" type="date" max="${new Date().toISOString().split('T')[0]}" disabled required>
+                        </div>
+                    </div>
+                `;
+                $('#customer_youtube_live_stream').find('input').prop('disable', true);
+                $('#youtube_live_stream_title, #youtube_live_stream_form').show();
+                customer_youtube_live_stream_html += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'youtube_live_stream_amount', youtube_live_stream_subscription_data[1], "number");
+                customer_youtube_live_stream_html += payment_date_html
+                $('#customer_youtube_live_stream').html(customer_youtube_live_stream_html);
+                if (youtube_live_stream_subscription_data.length > 2) {
+                    $('#customer_youtube_live_stream input[name="youtube_live_stream_payment_date"]').val(youtube_live_stream_subscription_data[2]);
+                }
+            } else if (!live_class_days_left || live_class_days_left >= 0) {
+                let youtube_live_stream_enable_input_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Enable YouTube Live Stream</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
+                        </div>
+                    </div>
+                `;
+                $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+            } else {
+                $('#youtube_live_stream_title, #youtube_live_stream_form').hide();
+            }
         } else {
-            $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button').hide();
+            $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button, #youtube_live_stream_title, #youtube_live_stream_form').hide();
             let live_class_enable_input_html = `
                 <div class="form-group row">
                     <label class="col-md-3 text-center">
@@ -860,6 +895,75 @@ function enableLiveClass() {
             $('input[name=live_class_amount]').parent().prev().find("b").html("Last Submitted Feature Amount (₹)");
             $("#btn_enable_live_class").remove();
             $('input[name="renewal_date"]').val(request_ds['live_class_renewal_date']).parent().parent().show();
+            let youtube_live_stream_enable_input_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Enable YouTube Live Stream</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
+                    </div>
+                </div>
+            `;
+            $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+            $('#youtube_live_stream_title, #youtube_live_stream_form').show();
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function openYouTubeLiveStreamOption() {
+    let html = `
+        <div id="youtube_live_stream_form_element">
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Feature Amount (₹)</b>
+                    <div class='small text-muted'>Exclusive of GST</div>
+                </label>
+                <div class="col-md-9">
+                    <input name="youtube_live_stream_amount" class="form-control" type="number" step=".01" min="0" onKeyDown="restrictE(event)" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                </label>
+                <div class="col-md-9">
+                    <input name="youtube_live_stream_payment_date" class="form-control" type="date" value="${new Date().toISOString().split('T')[0]}" max="${new Date().toISOString().split('T')[0]}" onfocus="this.showPicker()" required>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="enableYouTubeLiveStream();" id="btn_enable_youtube_live_stream">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+            <input type="submit" style="display: none;">
+        </div>
+    `;
+    $('#enable_youtube_live_stream')[0].checked === false ? $('#youtube_live_stream_form_element').remove() : $('#customer_youtube_live_stream').append(html);
+}
+
+function enableYouTubeLiveStream() {
+    if (!$('#youtube_live_stream_form')[0].checkValidity()) {
+        $('#youtube_live_stream_form').find(':submit').click();
+        return false;
+    }
+    let url = `/api/v1/global_user/ajax_clients?action=enable_youtube_live_stream_for_client`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'amount_charged': $("input[name=youtube_live_stream_amount]").val(),
+        'payment_date': $('#customer_youtube_live_stream input[name="youtube_live_stream_payment_date"]').val(),
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('#enable_youtube_live_stream').parent().parent().hide();
+            $("#customer_youtube_live_stream input[name='youtube_live_stream_payment_date'], input[name=youtube_live_stream_amount]").prop('disabled', true);
+            $('input[name=youtube_live_stream_amount]').parent().prev().find("b").html("Feature Amount (₹)");
+            $("#btn_enable_youtube_live_stream").remove();
             generateAlert(true, "Updated Successfully !");
         } else {
             generateAlert(false, resp.msg);
@@ -905,6 +1009,20 @@ function customerLiveClassRenewalDateSubmit(btn_node) {
             $('#live_class_renew_button').hide();
             $('input[name=new_renewal_tenure], input[name=live_class_renewal_amount]').parent().parent().remove();
             $('#btn_disable_live_class').show();
+            if (resp.result.data === 1) {
+                let youtube_live_stream_enable_input_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Enable YouTube Live Stream</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
+                        </div>
+                    </div>
+                `;
+                $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+                $('#youtube_live_stream_title, #youtube_live_stream_form').show();
+            }
             generateAlert(true, "Updated Successfully !");
         } else {
             generateAlert(false, resp.msg);
