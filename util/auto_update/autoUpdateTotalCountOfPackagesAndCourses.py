@@ -96,23 +96,30 @@ async def main():
         db_result_wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
         for client in db_result_wl_clients :
+            optional_join_conditions_q, optional_select_q = '', ''
+            if client['id'] == whitelabel_priviledge_client_id:
+                optional_join_conditions_q = '''
+                    LEFT JOIN eg_book_details AS BD ON BD.l2_id = L2.ID AND BD.flipkart_pod_status
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.l2_id = L2.ID AND PIP.active
+                    '''
+                optional_select_q = ', COUNT(DISTINCT(BD.ID)) AS count_books, COUNT(DISTINCT(PIP.ID)) AS count_pi'
+                
             q = '''
-                SELECT L2.ID, L2.exam_name AS l2_name, COUNT(DISTINCT(ETM.ID)) count_tests, COUNT(DISTINCT(BD.ID)) AS count_books, COUNT(DISTINCT(PIP.ID)) AS count_pi, COUNT(DISTINCT(VC.ID)) AS count_video_courses, COUNT(DISTINCT(EBC.ID)) AS count_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS count_live_class_courses
+                SELECT L2.ID, L2.exam_name AS l2_name, COUNT(DISTINCT(ETM.ID)) count_tests %s, COUNT(DISTINCT(VC.ID)) AS count_video_courses, COUNT(DISTINCT(EBC.ID)) AS count_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS count_live_class_courses
                 FROM eg_exams AS L2
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
                 LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 LEFT JOIN eg_tests AS L5 ON L5.section_ID = L4.ID
                 LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ((ETM.visibility = 9 AND ETM.origin_wl_id = $1) OR (ETM.origin_wl_id = $2))
-                LEFT JOIN eg_book_details AS BD ON BD.l2_id = L2.ID AND BD.flipkart_pod_status
-                LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.l2_id = L2.ID AND PIP.active
+                %s
                 LEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.active AND VC.origin_wl_id = $2
                 LEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.active AND EBC.origin_wl_id = $2
                 LEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.active AND LCC.origin_wl_id = $2
                 WHERE L2.level = 2
                 GROUP BY L2.ID
                 ORDER BY L2.ID;
-                ''' % (client['id'], client['id'])
+                ''' % (optional_select_q, client['id'], client['id'], optional_join_conditions_q)
             db_result_packages_or_courses_count = await connection.fetch(q, whitelabel_priviledge_client_id, client['id'])
             
             # Get Brand Name of client
