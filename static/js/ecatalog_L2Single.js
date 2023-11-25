@@ -191,6 +191,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.e_library_course_details = [];
 	$scope.e_library_course_details_data = {};
 	$scope.app_available = [];
+	$scope.brand_name = document.getElementById('brand_name').textContent;
 
 	$scope.live_class_timer = {};
 	$scope.qrcode = new QRCode("qrcode");
@@ -265,6 +266,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let desktop_nav_menu_offset_height = document.getElementById('desktop_navbar_height').offsetHeight;
 		// This is used to set margin top dynamically according to nav menu height in the l2 page sticky nav.
 		document.getElementById("sticky_navbar_l2_page").style.top = desktop_nav_menu_offset_height + 'px';
+		$scope.showHeaderScanner();
 	}
 	
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
@@ -577,6 +579,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 1000);
 	}
 
+	$scope.showHeaderScanner = function() {
+		new QRCode("qrcode_header",`${location.origin}/static/media/appx_dl.html?l2_id=${$scope.l2_id}`);
+	}
+
 	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, recording_available) {
 		if (!check_paid_status && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
@@ -820,19 +826,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let sticky_navbar_height = 0;
 		let offset_top = 0;
 		let tS_head_bg_l2 = 0;
-		let test_series_breadcrumb_l2 = 0;
 
 		offset_height_header = document.getElementById('Tst_Fixed_navbar').offsetHeight;
 		offset_top = $(`#${id}`).offset().top;
 
 		if($('#sticky_navbar:visible').length === 0) {
-			test_series_breadcrumb_l2 = document.getElementById('TSeries_Breadcrumb_l2').offsetHeight;
-			tS_head_bg_l2 = document.getElementById('TS_head_bg_l2').offsetHeight + 13;
+			tS_head_bg_l2 = document.getElementById('TS_head_bg_l2').offsetHeight - 50;
 		}else {
 			sticky_navbar_height =document.getElementById('sticky_navbar_l2_page').offsetHeight;
 		}
 
-		$('html,body').animate({scrollTop: offset_top - (offset_height_header + sticky_navbar_height + tS_head_bg_l2 + test_series_breadcrumb_l2)},'slow');
+		$('html,body').animate({scrollTop: offset_top - (offset_height_header + sticky_navbar_height + tS_head_bg_l2)},'slow');
 	}
 
 	$scope.langLoad = function() {
@@ -854,8 +858,25 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		};
 		return $http(req).then(function(result) {
 			let data = result.data;
+			$scope.key_events_data = [];
+			let key_event;
 			if (data.status) {
 				data = data.result.data;
+				$scope.exam_calendar_data = data.exam_calender;
+
+				if($scope.exam_calendar_data.length > 0) {
+					key_event = Object.keys($scope.exam_calendar_data[0])[0];
+					Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
+						$scope.key_events_data.push(item)
+					});
+					$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
+				}
+
+				$scope.exam_calendar_data.forEach((item) => {
+					if (item[key_event].length === 4 ) {
+						item[key_event][3] = JSON.parse(item[key_event][3]);
+					}
+				});
 				if (subject_name === "all") {
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
