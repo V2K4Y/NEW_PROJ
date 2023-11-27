@@ -1177,20 +1177,26 @@ function tabCouponGroupPricesViewUpdate() {
     let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
+        let icon_tooltip_exam_details;
         if(data.length) {
             $.each(data, function(_, row) {
+                if (row.length > 5) {
+                    icon_tooltip_exam_details = 'Not Applicable';
+                } else {
+                    icon_tooltip_exam_details = PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ')
+                }
                 html += `
                     <tr>
                         <td>${row[1]}</td>
                         <td>${row[2]}</td>
-                        <td>${row[3]}</td>
+                        <td>${row.length > 5 ? `<span class="small text-muted">Not Applicable</span>` : row[3]}</td>
                         <td>
-                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ')}">
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${icon_tooltip_exam_details}">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
                         <td>
-                            <input class="form-control" type="number" name="${row[0]}" value="${row[4]}" disabled>
+                            <input class="form-control ${row.length > 5 ? 'non_editable_coupon_price' : 'editable_coupon_price'}" type="number" name="${row[0]}" value="${row[4]}" data-toggle="${row.length > 5 ? 'tooltip' : ''}" data-original-title="${row.length > 5 ? 'Not allowed to edit Live Classes, Video Course and E-Library Coupon Prices' : ''}" disabled>
                         </td>
                     </tr>`;
             });
@@ -1227,7 +1233,7 @@ function tabCouponGroupPricesViewUpdate() {
                 </div>`;
         }
         $('#tab_coupon_group_prices').html(html);
-        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+        $('#tab_coupon_group_prices button').tooltip();                 // Initialize the added tooltips
     });
 }
 
@@ -1239,7 +1245,11 @@ function tabManualAllotCoupon() {
                 let resp_data = resp.result.data;
                 let html = "";
                 $.each(resp_data, function(_, node) {
-                    html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
+                    if (node.length > 3) {
+                        html += `<option value='${node[0]} ${node[3]}'>${node[1]}</option>`;
+                    } else {
+                        html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
+                    }
                 });
                 $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html)[0].selectedIndex = -1;
             }
@@ -1261,26 +1271,30 @@ function tabManualAllotCoupon() {
 
 function couponGroupPriceEdit() {
     // Remove diabled
-    $('#tab_coupon_group_prices').find('input').removeAttr('disabled');
+    $('#tab_coupon_group_prices').find('input.editable_coupon_price').removeAttr('disabled');
     // Fade out the pencil icon (hiding would shake elements. hence fading out
     // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
     $('#coupon_group_price_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Enable tooltip for non editable prices.
+    $('#tab_coupon_group_prices').find('input.non_editable_coupon_price').tooltip();
     // Add submit button
     $('#coupon_group_price_submit_button').fadeIn();
 }
 
 function submitCouponGroupPriceEdit() {
     let data = {};
-    $.each($('#tab_coupon_group_prices input'), function(_, node) {
+    $.each($('#tab_coupon_group_prices input.editable_coupon_price'), function(_, node) {
         data[node.name] = parseFloat(node.value);
     });
     let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
             // Disable the input form fields
-            $('#tab_coupon_group_prices').find('input').attr('disabled', true);
+            $('#tab_coupon_group_prices').find('input.editable_coupon_price').attr('disabled', true);
             // Fade in the pencil icon
             $('#coupon_group_price_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Disable tooltip for non editable prices.
+            $('#tab_coupon_group_prices').find('input.non_editable_coupon_price').tooltip('disable');
             // Hide the submit button
             $('#coupon_group_price_submit_button').fadeOut();
             // Show notification
@@ -1312,7 +1326,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[3])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')" data-toggle="${node[8] ? 'tooltip' : ''}" data-original-title="${node[8] ? 'These coupons can be used by the client from the WL-Admin panel Coupons> Allot/Remove section.' : ''}" ${node[8] ? 'disabled' : ''}>Download</button>
                         </td>
                     </tr>`;
             });
@@ -1372,6 +1386,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                 }
             }
             $('#manual_created_coupons_table').html(html_table);
+            $('#manual_created_coupons_table tr button').tooltip();
             $('#manual_created_coupons_pagination').html(html_footer);
         }
     });
@@ -1433,8 +1448,14 @@ function manualAllotCouponFormSubmit() {
         return false;
     }
 
-    let sales_representative_id = $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).val();
     let coupon_group_id = $(`#tab_manual_allot_coupon select[name="coupon_group"]`).val();
+    let coupon_type;
+    let coupon_data_list = coupon_group_id.split(" ");
+    if (coupon_data_list.length > 1) {
+        coupon_group_id = coupon_data_list[0];
+        coupon_type = coupon_data_list[1];
+    }
+    let sales_representative_id = $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).val();
     let coupon_quantity = $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val();
     let coupon_sales_amount = $('#tab_manual_allot_coupon input[name="coupon_sales_amount"]').val();
     let coupon_creation_reason = $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val();
@@ -1446,6 +1467,9 @@ function manualAllotCouponFormSubmit() {
         'coupon_sales_amount': parseFloat(coupon_sales_amount),
         'coupon_creation_reason': coupon_creation_reason
     };
+    if (coupon_type) {
+        request_ds['coupon_type'] = coupon_type;
+    }
 
     $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
     let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;

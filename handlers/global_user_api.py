@@ -8,6 +8,7 @@ import subprocess, aiohttp
 from tornado.ioloop import IOLoop
 from uuid import uuid4
 from dateutil import tz
+from hashlib import sha256
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification
 
@@ -369,7 +370,28 @@ class Clients(GlobalUser_BaseHandler):
                 # Get the details of these coupon groups
                 q = "SELECT id, group_name, level_applicable::INTEGER, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
                 res = await connection.fetch(q, coupon_groups_price_data.keys())
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result_courses_allowed = await connection.fetch(q, int(client_id), ['ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library'])
+                q = '''
+                    SELECT ID
+                    FROM eg_coupon_groups
+                    WHERE group_code = $1;
+                    '''
+                coupon_group_id = await connection.fetchval(q, '1008')      # Used group code 1008 which is common for live class, video course and e-library.
+
             response_ds = [(_['id'], _['group_name'], _['validity'], _['level_applicable'], coupon_groups_price_data[_['id']]) for _ in res]
+            # Update response with live class, video course and e-library coupons data if these courses are enabled for the client. Added coupon type in response to identify coupons.
+            for feature_enabled in db_result_courses_allowed:
+                if feature_enabled['meta_key'] == 'ft_allow_live_classes':
+                    response_ds.append((coupon_group_id, 'Live Class Course', '-', 0, int(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')), 7))
+                elif feature_enabled['meta_key'] == 'ft_allow_video_course':
+                    response_ds.append((coupon_group_id, 'Video Course', '-', 0, int(os.getenv('VIDEO_COURE_BASE_PRICE')), 8))
+                elif feature_enabled['meta_key'] == 'ft_allow_e_library':
+                    response_ds.append((coupon_group_id, 'E-Library Course', '-', 0, int(os.getenv('EBOOK_COURE_BASE_PRICE')), 9))
             return self.write_api_response(response_ds)
 
         elif action == 'revenue_relationship_details':
@@ -541,7 +563,28 @@ class Clients(GlobalUser_BaseHandler):
                     ORDER BY ECG.group_name;
                     ''' % client_id
                 res = await connection.fetch(q)
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result_courses_allowed = await connection.fetch(q, int(client_id), ['ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library'])
+                q = '''
+                    SELECT ID
+                    FROM eg_coupon_groups
+                    WHERE group_code = $1;
+                    '''
+                coupon_group_id = await connection.fetchval(q, '1008')      # Used group code 1008 which is common for live class, video course and e-library.
+
             response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            # Update response with live class, video course and e-library coupons data if these courses are enabled for the client.
+            for feature_enabled in db_result_courses_allowed:
+                if feature_enabled['meta_key'] == 'ft_allow_live_classes':
+                    response_ds.append((coupon_group_id, 'Live Class Course', '-', 7))
+                elif feature_enabled['meta_key'] == 'ft_allow_video_course':
+                    response_ds.append((coupon_group_id, 'Video Course', '-', 8))
+                elif feature_enabled['meta_key'] == 'ft_allow_e_library':
+                    response_ds.append((coupon_group_id, 'E-Library Course', '-', 9))
             return self.write_api_response(response_ds)
 
         elif action == 'get_created_coupons_data':
@@ -552,12 +595,12 @@ class Clients(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT TANC.batch_id, admin_user.user_name AS admin_user_name, sales_representative.user_name AS sales_representative_user_name,
-                           ECG.group_name, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT
+                           ECG.group_name, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT, coupon_types[1] AS coupon_type
                     FROM eg_global_tracking_allot_new_coupons AS TANC
                     INNER JOIN eg_global_users AS admin_user ON admin_user.ID = TANC.admin_user_id
                     INNER JOIN eg_global_users AS sales_representative ON sales_representative.ID = TANC.sales_representative_id
                     INNER JOIN (
-                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count
+                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count, ARRAY_AGG(EC.coupon_type::INTEGER) AS coupon_types
                         FROM eg_global_tracking_allot_new_coupons AS TANC
                         INNER JOIN eg_%s_coupons AS EC ON EC.batch_id = TANC.batch_id
                         AND TANC.origin_wl_id = $1
@@ -570,7 +613,17 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id
                 res = await connection.fetch(q, client_id, 10, offset)
             count = res[0]['total_row_count'] if res else 0
-            paged_results = [(_['batch_id'], _['admin_user_name'], _['sales_representative_user_name'], _['date_created'], _['group_name'], _['validity'], _['coupon_count'], _['coupon_sales_amount']) for _ in res]
+            paged_results = [(
+                _['batch_id'], 
+                _['admin_user_name'], 
+                _['sales_representative_user_name'], 
+                _['date_created'], 
+                'Live Class Course' if _['coupon_type'] == 7 else 'Video Course' if _['coupon_type'] == 8 else 'E-Library Course' if _['coupon_type'] == 9 else _['group_name'], 
+                '-' if _['coupon_type'] in [7, 8, 9] else _['validity'],
+                _['coupon_count'], 
+                _['coupon_sales_amount'],
+                _['coupon_type'] if _['coupon_type'] in [7, 8, 9] else None
+                ) for _ in res]
             response_ds = {
                 'count': count,
                 'paged_results': paged_results
@@ -582,13 +635,13 @@ class Clients(GlobalUser_BaseHandler):
             batch_id = int(self.get_argument('batch_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EC.coupon_code, ECG.validity::INTEGER
+                    SELECT EC.coupon_code, ECG.validity::INTEGER, EC.coupon_type
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
                     WHERE EC.batch_id=$1 AND EC.activation_count < EC.total_issueable;
                     ''' % client_id
                 res = await connection.fetch(q, batch_id)
-            response_ds = [(_['coupon_code'], _['validity']) for _ in res]
+            response_ds = [(_['coupon_code'], int(os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')) if _['coupon_type'] == 7 else int(os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')) if _['coupon_type'] == 8 else int(os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')) if _['coupon_type'] == 9 else _['validity']) for _ in res]
             return self.write_api_response(response_ds)
 
         elif action == 'get_revenue_settlement_transactions':
@@ -1077,11 +1130,53 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'create_coupons':
+            async def generateCourseCoupons(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity, batch_id, coupon_type):
+                '''
+                This function is used for generating type 7, 8 & 9 coupons only.
+                '''
+                def generateCouponCodes(quantity):
+                    # Quick random coupon code generator
+                    coupon_codes = [sha256(("{0}_{1}".format(uuid4().hex, index).strip()).encode()).hexdigest().strip()[:10] for index in range(quantity)]
+                    return coupon_codes
+
+                #################################################################################
+
+                # Below values are taken from the convention as defined in `genCouponCode.py`
+                coupon_price = 0
+                if coupon_type == 7:
+                    coupon_price = getenv('LIVE_CLASS_COURE_BASE_PRICE')
+                elif coupon_type == 8:
+                    coupon_price = getenv('VIDEO_COURE_BASE_PRICE')
+                elif coupon_type == 9:
+                    coupon_price = getenv('EBOOK_COURE_BASE_PRICE')
+                min_cart_value, max_discount = 0, 0
+                total_issueable, per_user_count = 1, 1
+                percent_discount = 100
+                expiry_date  = "31/Dec/2026 11:59:59 PM"
+                expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+                date_created = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+                #################################################################################
+
+                # Generate Coupon codes
+                coupon_codes = await IOLoop.current().run_in_executor(None, generateCouponCodes, quantity)
+
+                # Generate db_rows to execute many transactions.
+                db_rows = [[coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id] for coupon_code in coupon_codes]
+                q = '''
+                    INSERT INTO eg_%s_coupons
+                        (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                    ''' % eg_hosttable_prefix
+                await connection.executemany(q, db_rows)
+                return date_created
+            
             sales_representative_id = int(self.get_body_argument('sales_representative_id'))
             coupon_group_id = int(self.get_body_argument('coupon_group'))
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
             coupon_sales_amount = float(self.get_body_argument('coupon_sales_amount'))
             coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
+            coupon_type = self.get_body_argument('coupon_type', None)
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1093,7 +1188,10 @@ class Clients(GlobalUser_BaseHandler):
                     q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
                     group_code = await connection.fetchval(q, coupon_group_id)
                     # Creat Coupons of selected coupon group and client
-                    await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
+                    if coupon_type:
+                        await generateCourseCoupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id, coupon_type)
+                    else:
+                        await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
                     # Record which user has created new coupons for which client
                     q = '''
