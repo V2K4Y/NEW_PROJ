@@ -863,15 +863,18 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("", False, "Invalid video and course id")
                 else:
                     additional_q = ""
+                    optional_select_q = "COUNT(1)"
                     arguments_list = [course_id, self.current_user]
                     if db_row_dropbox_data['validity'] is not None:
-                        additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                        optional_select_q = "date_created + (INTERVAL '1 DAY' * $3) AS video_course_expiry_date"
+                        additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $4)"
+                        arguments_list.append(db_row_dropbox_data['validity'])
                         arguments_list.append(db_row_dropbox_data['validity'])
                     q = '''
-                        SELECT COUNT(1)
+                        SELECT %s
                         FROM eg_%s_payment_transactions AS PT
                         WHERE video_course_id = $1 AND user_id = $2 %s;
-                        ''' % (self.eg_hosttable_prefix, additional_q)
+                        ''' % (optional_select_q, self.eg_hosttable_prefix, additional_q)
                     user_has_subscription = await connection.fetchval(q, *arguments_list)
                     if not user_has_subscription and not db_row_dropbox_data["is_free"]:
                         return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
@@ -880,13 +883,7 @@ class GenericHandler(BaseHandler):
                         dropbox_videos_ds['l2_name'] = db_row_dropbox_data['exam_name']
                         dropbox_videos_ds['video_course_expiry'] = None
                         if user_has_subscription and db_row_dropbox_data['validity'] is not None:
-                            q = '''
-                                SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
-                                FROM eg_%s_payment_transactions AS PT
-                                WHERE video_course_id = $2 AND user_id = $3;
-                                ''' % self.eg_hosttable_prefix
-                            video_course_expiry = await connection.fetchval(q, db_row_dropbox_data['validity'], course_id, self.current_user)
-                            dropbox_videos_ds['video_course_expiry'] = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')
+                            dropbox_videos_ds['video_course_expiry'] = user_has_subscription.strftime('%Y-%m-%d %H:%M:%S')
 
             if db_row_dropbox_data['multi_quality_data'] is not None:
                 # Get multi quality links for the video
