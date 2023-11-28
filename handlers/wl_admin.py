@@ -8029,7 +8029,7 @@ class ContentAllTest(BaseHandler):
                 optional_join_conditions_q = ""
                 optional_select_q = "L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,"
                 optional_l5_extra_join_q = ""
-                optional_order_by_q = ""
+                optional_order_by_q = "L3.popularity, L4.popularity,"
                 if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
                     optional_join_conditions_q = '''
                         INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
