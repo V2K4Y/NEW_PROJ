@@ -34,8 +34,17 @@ export class Coi extends Component {
                 this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/userprofile?action=myaccount";
                 let callback = (eg_this, resp) => {
+                    let coi = resp.result.data.coi;
+                    // If active L2 not at first position, bring it to first
+                    if (coi[0][0] !== this.props.l2_id) {
+                        const current_l2_index = coi.map(a => a[0]).indexOf(this.props.l2_id);
+                        if (current_l2_index !== -1) {
+                            const deleted_item = coi.splice(current_l2_index, 1)[0];
+                            coi.unshift(deleted_item);
+                        }
+                    }
                     eg_this.setState({
-                        myprofile_data: resp.result.data.coi,
+                        myprofile_data: coi,
                         api_call_data_loading: false
                     });
                 }
