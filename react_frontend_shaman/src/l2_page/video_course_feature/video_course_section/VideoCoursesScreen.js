@@ -42,7 +42,7 @@ export default class VideoCoursesScreen extends Component {
             },
             method: 'POST',
         };
-        let url = '/api/v1/android/generic_handler';
+        let url = '/api/v2/android/generic_handler';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         this.setState({
             video_courses_data: resp.result.data
@@ -53,7 +53,7 @@ export default class VideoCoursesScreen extends Component {
 
     updateVideoCourseDataInState = (callback) => {
         // Get data of video courses
-        let url = `/api/v2/cart/exam_package/0?vdco_id=${this.video_course_id}`;
+        let url = `/api/v3/cart/exam_package/0?vdco_id=${this.video_course_id}`;
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({

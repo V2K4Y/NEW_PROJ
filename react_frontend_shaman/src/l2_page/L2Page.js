@@ -140,7 +140,7 @@ export default class L2Page extends Component {
             }
         }
 
-        let url = `/api/v2/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
+        let url = `/api/v3/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 eg_this.setState({
