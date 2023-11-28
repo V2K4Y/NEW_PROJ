@@ -872,12 +872,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					});
 					$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
 				}
-
-				$scope.exam_calendar_data.forEach((item) => {
-					if (item[key_event].length === 4 ) {
-						item[key_event][3] = JSON.parse(item[key_event][3]);
-					}
-				});
 				if (subject_name === "all") {
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
