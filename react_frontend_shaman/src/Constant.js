@@ -200,3 +200,13 @@ export function fetchVideoData(video_player_url, error_callback, start_time = 0,
     }
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
+
+export function formatDate(date_string) {
+    // Function to format the date as 'DD MON, YYYY'.
+    const formatted_date = new Date(date_string)
+        .toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
+        .split(',')
+        .map((data, index) => (index === 0 ? data.split(' ').reverse().join(' ') : data))
+        .join(',');
+    return formatted_date;
+}

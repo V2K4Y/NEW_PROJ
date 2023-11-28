@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -236,8 +236,16 @@ export default class VideosListScreenBase extends Component {
                         <div className='col-12'>
                             <img src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} style={banner_styles} alt="course banner" />
                             <div className={styles.video_module_info}>
-                                <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Module Completed</h6>
-                                <span style={{ color: '#995229', fontWeight: '520', fontSize: '0.85em' }}>{Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</span>
+                                <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Videos: {Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</h6>
+                                {this.props.video_course_api_response.video_course_details[8] !== null
+                                    ?  <span style={{ fontWeight: '520', fontSize: '0.85em' }}>
+                                        {this.props.video_course_api_response.video_course_details[7]
+                                            ? `Valid till: ${formatDate(this.props.video_course_api_response.video_course_details[8])}`
+                                            : `Validity: ${this.props.video_course_api_response.video_course_details[8]} ${(this.props.video_course_api_response.video_course_details[8] > 1 ? 'Days' : 'Day')}`
+                                        }
+                                    </span>
+                                    : null
+                                }   
                             </div>
                         </div>
                     </div>
