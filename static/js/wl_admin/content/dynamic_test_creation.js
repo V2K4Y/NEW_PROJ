@@ -207,6 +207,10 @@ function addNewL5Section() {
         input_name = `mark_neg_${SEC_COUNT}`;
         text_visible = `-ve Mark (per question)`;
         html += getInputBox('new_sect_neg_marks', input_name, text_visible, text_placeholder, "number");
+        // Disable shuffling
+        input_name = `disable_shuffling_${SEC_COUNT}`;
+        text_visible = `Disable Shuffling`;
+        html += getInputBox('disable_shuffling', input_name, text_visible, '', 'checkbox');
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
