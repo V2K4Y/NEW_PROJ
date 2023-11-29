@@ -1,9 +1,11 @@
 import os, asyncpg, asyncio, jwt, aiohttp
+from common_required_function import sendGenericMailNotification
 from dotenv import load_dotenv
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
+PRIVILEDGE_CLIENT_ID = int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
 
 PG_CONFIG = {
     'user': os.getenv('DB_USER'),
@@ -20,7 +22,7 @@ async def main():
 
     async with pool.acquire() as connection:
         q = '''
-            SELECT ID, account_email, zoom_s2s_oauth_access_token
+            SELECT ID, account_email, zoom_s2s_oauth_access_token, total_zoom_cloud_space_in_mb::FLOAT
             FROM eg_zoom_accounts_pool
             WHERE is_account_paid IS TRUE
             ORDER BY ID;
@@ -37,14 +39,37 @@ async def main():
         async with aiohttp.ClientSession() as session:
             resp = await session.get(url, headers=req_headers)
             resp_json = await resp.json()
-        total_cloud_storage = float(resp_json['plan_recording']['free_storage'].split()[0])
         used_cloud_storage_string = resp_json['plan_recording']['plan_storage_usage']
         used_cloud_storage = float(used_cloud_storage_string.split()[0])
         if used_cloud_storage_string != '0' and used_cloud_storage_string.split()[1] == 'GB':
-            available_cloud_storage_in_mb = (total_cloud_storage - used_cloud_storage) * 1024
-        else:
-            available_cloud_storage_in_mb = (total_cloud_storage * 1024) - used_cloud_storage
+            used_cloud_storage = used_cloud_storage * 1024
+        available_cloud_storage_in_mb = db_row_zoom_account['total_zoom_cloud_space_in_mb'] - used_cloud_storage
         list_to_update_cloud_storage_in_eg_zoom_accounts_pool.append([available_cloud_storage_in_mb, db_row_zoom_account['account_email']])
+
+        # Send mail notification to tech team members if paid pool usage reaches 80% 
+        max_zoom_cloud_storage_usage_percentage_limit_for_notification = 80
+        zoom_cloud_storage_usage_percentage = (used_cloud_storage / db_row_zoom_account['total_zoom_cloud_space_in_mb']) * 100
+        '''
+        Send a mail notification to below mentioned team members when paid pool usage reaches "max_zoom_cloud_storage_usage_percentage_limit_for_notification".
+        1.  1       - Shashwat Vikram
+        2.  901     - Kshitij Srivastava
+        3.  4370791 - Shivam Singh
+        '''
+        if zoom_cloud_storage_usage_percentage >= max_zoom_cloud_storage_usage_percentage_limit_for_notification:
+            async with pool.acquire() as connection:
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_general_configurations_data 
+                    WHERE meta_key = 'generic_mail_access_key';
+                    '''
+                generic_mail_access_key = await connection.fetchval(q)
+            generic_mail_subject = 'Alert: Zoom Cloud Storage Usage Exceeded Threshold for %s' % db_row_zoom_account['account_email']
+            generic_mail_body = '''
+                    <p>You are receiving this email because the cloud storage space for your Zoom account with the email %s has surpassed the set threshold of %s%%, currently standing at %s%%.</p>
+                    <br>
+                    <p>Please take the necessary actions.</p>
+                ''' % (db_row_zoom_account['account_email'], max_zoom_cloud_storage_usage_percentage_limit_for_notification, zoom_cloud_storage_usage_percentage)
+            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [1, 901, 4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key)
 
     async with pool.acquire() as connection:
         async with connection.transaction():
