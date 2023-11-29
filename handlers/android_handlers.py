@@ -599,6 +599,25 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == 'get_renewed_zoom_meeting_credentials':
+            def generateJWTToken(api_key, api_secret):
+                payload = {
+                    "appKey": api_key,
+                    "iat": round(datetime.utcnow().timestamp()),
+                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                    "tokenExp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                }
+                encoded_jwt  = jwt.encode(payload, api_secret, algorithm="HS256")
+                return encoded_jwt.decode()
+            async def getZoomSDKCredentials(zoom_meeting_id, zoom_meeting_password, zoom_sdk_client_id, zoom_sdk_client_secret):
+                response_ds = {
+                    'meeting_id': zoom_meeting_id,
+                    'meeting_password': zoom_meeting_password,
+                    'zoom_android_sdk_key': zoom_sdk_client_id,
+                    'zoom_android_sdk_secret': zoom_sdk_client_secret
+                }
+                jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, zoom_sdk_client_id, zoom_sdk_client_secret)
+                response_ds['jwt_token'] = jwt_token
+                return response_ds
             '''
             CASE 1- This API is required to get zoom meeting credentials when joining a live class associated with the existing "live_class_schedule_id"
             CASE 2- This API is called by android devices after "MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW" interval
@@ -607,6 +626,8 @@ class GenericHandler(BaseHandler):
             if not self.current_user:
                 return self.write_api_response("", False, "User not logged in")
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            # is_meeting_host is specially used for android and IOS for host to join the live class.
+            is_meeting_host = self.get_body_argument('is_meeting_host', None)
             async with self.settings['pool'].acquire() as connection:
                 # TODO: We have removed the check for now to achieve quick URL sharing. Its will be removed immediately after Vaibhav updates the Android code.
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
@@ -624,6 +645,14 @@ class GenericHandler(BaseHandler):
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
+                # is_meeting_host` implies that the request came from Android or iOS to host a live class.
+                if is_meeting_host:
+                    if db_result_data['host_explicitly_ended_meeting']:
+                        return self.write_api_response("", False, "Meeting has already ended")
+                    if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
+                        return self.write_api_response("", False, "Meeting credentials not available")
+                    response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
+                    return self.write_api_response(response_ds)
                 if db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
                 elif db_result_data['is_meeting_active'] is None or db_result_data['host_explicitly_ended_meeting']:
@@ -632,26 +661,9 @@ class GenericHandler(BaseHandler):
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
                         return self.write_api_response("", False, "Meeting credentials not available")
                     if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
-                        def generateJWTToken(api_key, api_secret):
-                            payload = {
-                                "appKey": api_key,
-                                "iat": round(datetime.utcnow().timestamp()),
-                                "exp": round(datetime.utcnow().timestamp()) + 24*60*60,
-                                "tokenExp": round(datetime.utcnow().timestamp()) + 24*60*60,
-                            }
-                            encoded_jwt  = jwt.encode(payload, api_secret, algorithm="HS256")
-                            return encoded_jwt.decode()
-            
                         # Control here implies that request came from android app
                         if db_result_data['user_purchased_live_class'] or db_result_data["is_free"]:
-                            response_ds = {
-                                'meeting_id': db_result_data['zoom_meeting_id'],
-                                'meeting_password': db_result_data['zoom_meeting_password'],
-                                'zoom_android_sdk_key': db_result_data['zoom_sdk_client_id'],
-                                'zoom_android_sdk_secret': db_result_data['zoom_sdk_client_secret']
-                            }
-                            jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
-                            response_ds['jwt_token'] = jwt_token
+                            response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
                             return self.write_api_response(response_ds)
                         else:
                             return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
