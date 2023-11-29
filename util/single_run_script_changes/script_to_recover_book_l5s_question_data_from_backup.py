@@ -22,7 +22,7 @@ LIVE_PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (LIVE_PG_CONFIG['user'], L
 
 # Backup DB config before data curruption (DB 1)
 BACKUP_PG_CONFIG = {**LIVE_PG_CONFIG}
-BACKUP_PG_CONFIG['host'] = "db-20-2023-04-39-utc-05-30.c6xeo6e0wsc5.ap-south-1.rds.amazonaws.com"
+BACKUP_PG_CONFIG['host'] = "sep-20-2023-testseries.c6xeo6e0wsc5.ap-south-1.rds.amazonaws.com"
 BACKUP_PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (BACKUP_PG_CONFIG['user'], BACKUP_PG_CONFIG['pass'], BACKUP_PG_CONFIG['host'], BACKUP_PG_CONFIG['port'], BACKUP_PG_CONFIG['database'])
 
 async def main():
@@ -116,6 +116,11 @@ async def main():
                     WHERE ID = $1;
                     '''
                 db_result_backup_l5_data = await connection_to_backup_db.fetchrow(q, int(live_db_question_path[0]))
+
+            if db_result_backup_l5_data is None:
+                old_db_l5_id_is_none.append(int(live_db_question_path[0]))
+                continue
+
             if None in (db_result_backup_l5_data, db_result_backup_l5_data['qdata'], db_result_backup_l5_data['answer']):
                 old_db_l5_id_is_none.append(int(live_db_question_path[0]))
                 continue
