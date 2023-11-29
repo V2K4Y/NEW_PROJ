@@ -33,17 +33,75 @@ async def main():
 
     list_of_l5s_under_book_id = [30611,75698,75699,75700,31002,74465,75703,75704,75705,75702]
 
-    backup_creation_date = '2023-09-20'
+    location_of_doubtful_questions = [
+        (119565, '8b8c1229d1b94f13aeeea95000c79feb', '27a6ebcab436463ca40b3120b2147ae4'),
+        (75486,  '7304bed46f684f309894aa022cb03b26', '5aadb8805ef447978906a84883c7018a'),
+        (83840,  '81786f903b304ca3be821b92c09a40f9', '9b36c085853443e3bc7747427635516e'),
+        (104184, '49d8f5be4cb94a1597f54ec9b851c7ae', '3ed4c3583fa6468e9c7d8042bc61fdb5'),
+        (154848, '00be7a16422d41a988a73c21c523411e', 'a85dc336f9974b6fa1ecadb09032479f'),
+        (154849, '09025c35a2bf4093bcf01a19f6946c2d', '08e1deb3b68342fab77b1b62124f4742'),
+        (154849, '09025c35a2bf4093bcf01a19f6946c2d', '7c234b5d2f7f4cd086bca2d1732911be'),
+        (154848, '00be7a16422d41a988a73c21c523411e', 'dc431c361490437f9543416d727888f8'),
+        (154848, '00be7a16422d41a988a73c21c523411e', '0301669fbd594546b77aa7474cf4fbdb'),
+        (154849, '09025c35a2bf4093bcf01a19f6946c2d', 'cd8d652a4d7d4446b4a22aa01b439195'),
+        (154849, '09025c35a2bf4093bcf01a19f6946c2d', '3d157a1d80f14fc4a4778fca855d2e44'),
+        (96813,  '3b776f00f1d84b85bd456adc98ab6539', '6272ad8d69e34d208b1cfb770ea7e1ff'),
+        (78760,  '8ad3f3b3b4f0491ba14479c95cd94362', '7978639be09d4643ba9cd3ba6ea1f2b8'),
+        (78760,  '8ad3f3b3b4f0491ba14479c95cd94362', 'b33cd36badfc4f11a13f684f94931ed0'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', '11108b91cbfd4079b45117df847ca715'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', '1f769183073a4a769b17c625a7c27340'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', '7712022ee39d4284844225d0cf12806e'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', 'e22e4f1acae944b989f46521ac851001'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', 'fd783746ff7d4d039a14cb9fe1a23f57'),
+        (78758,  '90e9d9d0614c4ba79eff1886baab19ef', '1875f01e45104ecab303e73a3b7b112d'),
+        (78759,  '05c8c418931c425894d37fb232ac7475', '9a20071984714743914ab9f5c19b4515'),
+        (78759,  '05c8c418931c425894d37fb232ac7475', '32ca5c87555e4865b287af1bee8e04f9'),
+        (78759,  '05c8c418931c425894d37fb232ac7475', 'd5d85efce06e4f648f621c8ff0f0773b'),
+        (78759,  '05c8c418931c425894d37fb232ac7475', '11c06681068b416aa18c68503d7298b4'),
+        (78759,  '05c8c418931c425894d37fb232ac7475', '24a437724bc347aaa108e5af72b2a421'),
+        (78760,  '8ad3f3b3b4f0491ba14479c95cd94362', '54845647cf0b4310928ac32101fb5e37'),
+        (78760,  '8ad3f3b3b4f0491ba14479c95cd94362', '333deb0b236544149a58633ecf01d680')
+    ]
+
+    work_from_source_questions = True   # Flag indicating that duplicate questions are to be recovered instead of all questions from tests
+    backup_creation_date, db_result = '2023-09-20', []
+    backup_creation_datetime_object = datetime.strptime(backup_creation_date, "%Y-%m-%d")
     # Get question's data that were changed from DB 2
-    async with live_pool.acquire() as connection_to_live_db:
-        q = '''
-            SELECT ARRAY_AGG(ARRAY[l5_id::VARCHAR, sec_id, q_id, lang_id::VARCHAR, que_signature]) as question_paths
-            FROM eg_global_question_tag_mapping
-            WHERE que_signature IS NOT NULL AND l5_id = ANY($1::INT[]) AND last_updated > $2
-            GROUP BY l5_id, que_signature
-            HAVING COUNT(l5_id) > 1;
-            '''
-        db_result = await connection_to_live_db.fetch(q, list_of_l5s_under_book_id, datetime.strptime(backup_creation_date, "%Y-%m-%d"))
+    if work_from_source_questions:
+        list_of_q_signs = []
+        async with live_pool.acquire() as connection_to_live_db:
+            for question_location in location_of_doubtful_questions:
+                q = '''
+                    SELECT ARRAY_AGG(que_signature)
+                    FROM eg_global_question_tag_mapping
+                    WHERE que_signature IS NOT NULL AND l5_id = $1 AND sec_id = $2 AND q_id = $3;
+                    '''
+                q_signs = await connection_to_live_db.fetchval(q, question_location[0], question_location[1], question_location[2])
+                if q_signs:
+                    list_of_q_signs.extend(q_signs)
+
+        async with live_pool.acquire() as connection_to_live_db:
+            q = '''
+                SELECT ARRAY_AGG(ARRAY[l5_id::VARCHAR, sec_id, q_id, lang_id::VARCHAR, que_signature]) as question_paths
+                FROM eg_global_question_tag_mapping
+                WHERE que_signature = ANY($1::TEXT[]) AND last_updated > $2
+                GROUP BY l5_id, que_signature;
+                '''
+            db_result = await connection_to_live_db.fetch(q, list_of_q_signs, backup_creation_datetime_object)
+    else:
+        async with live_pool.acquire() as connection_to_live_db:
+            q = '''
+                SELECT ARRAY_AGG(ARRAY[l5_id::VARCHAR, sec_id, q_id, lang_id::VARCHAR, que_signature]) as question_paths
+                FROM eg_global_question_tag_mapping
+                WHERE que_signature IS NOT NULL AND l5_id = ANY($1::INT[]) AND last_updated > $2
+                GROUP BY l5_id, que_signature
+                HAVING COUNT(l5_id) > 1;
+                '''
+            db_result = await connection_to_live_db.fetch(q, list_of_l5s_under_book_id, backup_creation_datetime_object)
+
+    # Empty the tests affected file
+    with open('Affected_tests_list.txt', 'w') as file:
+        file.write('')
 
     old_db_l5_id_is_none = []
     for db_result_path_to_get_to_qdata in db_result:
@@ -112,7 +170,7 @@ async def main():
                                 pid_mismatch_count += 1
 
             if pid_mismatch_count:
-                    print('>> PID mismatch found', pid_mismatch_count, 'number of times in', live_db_question_path[0], live_db_question_path[1], live_db_question_path[2], live_db_question_path[3])
+                print('>> PID mismatch found', pid_mismatch_count, 'number of times in', live_db_question_path[0], live_db_question_path[1], live_db_question_path[2], live_db_question_path[3])
 
             # Update DB 2 (live) to have the restored data
             async with live_pool.acquire() as connection_to_live_db:
@@ -124,6 +182,10 @@ async def main():
                         '''
                     await connection_to_live_db.execute(q, escape.json_encode(live_target_qdata), escape.json_encode(live_target_answer), escape.json_encode(live_target_sol_passage), int(live_db_question_path[0]))
                 print('>> Restored question data from backup')
+
+            # Append test ID to the tests affected file
+            with open('Affected_tests_list.txt', 'a') as file:
+                file.write(live_db_question_path[0] + ',')
 
     old_db_l5_id_is_none = set(old_db_l5_id_is_none)
     print("==>> There were %s tests whose data wasn't found in old DB. These are their tests IDs" % len(old_db_l5_id_is_none))
