@@ -1,7 +1,8 @@
-window.onload = init();
-
+let LANG_MAP = {};
 let SECTION_COUNT = 0;
 let MAX_FILE_SIZE = 0;
+
+window.onload = init;
 
 function init() {
     initializeSelect2($(`select[name=positive_marks_1], select[name=negative_marks_1]`));
@@ -13,7 +14,6 @@ function init() {
 
 function updateLanguage() {
     $.getJSON('/static/json/languages_map.json', function(json_data) {
-        let LANG_MAP = {};
         for(var key in json_data) {
             LANG_MAP[key] = json_data[key]['fullname'];
         }
@@ -22,7 +22,10 @@ function updateLanguage() {
         for (let key in LANG_MAP) {
             html += `<option value="${key}">${LANG_MAP[key]}</option>`;
         }
-        document.getElementById('lang_supported').innerHTML = html;
+        $(`#lang_supported`).html(html);
+        $(`#lang_supported`).select2({
+            'placeholder': 'Select language'
+        });
     });
 }
 
@@ -120,6 +123,8 @@ jQuery(document).ready(function($) {
             generateAlert(false, `The combined size of all files must not exceed ${MAX_FILE_SIZE} KB! Please contact to customer support to upload larger files.`);
             return;
         }
+        $("#lang_supported").prop("disabled", false);
+        $("#source_file_type").prop("disabled", false);
         $("#base_api_url").val(`${location.origin}/`);
         let formData = new FormData($(this)[0]);
         let duration = formData.get('duration');
@@ -139,28 +144,65 @@ jQuery(document).ready(function($) {
             }
             else {
                 generateAlert(false, response.msg);
+                $("#lang_supported").prop("disabled", true);
                 $("#source_file_type").prop("disabled", true);
             }
         }).fail(function() {
             generateAlert(false, "Server Side Error!");
+            $("#lang_supported").prop("disabled", true);
             $("#source_file_type").prop("disabled", true);
         });
     });
 });
 
 function addSectionInput() {
-    SECTION_COUNT += 1;
+    if (!$(`#lang_supported`).val().length) {
+        generateAlert(false, 'Please select a Supported Language!');
+        return;
+    }
+    let selected_languages = $('#lang_supported').val();
+    $("#lang_supported").prop("disabled", true);
     let source_file_type = $('#source_file_type').val();
+    let section_name_html = '';
     let upload_option_html = '';
+
+    let accept_file = '';
+    let upload_type = '';
+    let upload_label = '';
+
+    if (source_file_type == 'Docx') {
+        accept_file = '.docx';
+        upload_type = 'Docs';
+        upload_label = `<sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> Download Sample File</a>`;
+    } else {
+        accept_file = '.csv';
+        upload_type = 'CSV';
+        upload_label = `<sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> Download Sample File</a>`;
+    }
+
+    for (let idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+        section_name_html += `
+            <div class="form-group row section_name">
+                <label class="col-md-3 col-form-label">Section Name (${LANG_MAP[selected_languages[idx_lang]]}) <sup class="red">*</sup></label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="section_name_${selected_languages[idx_lang]}" placeholder="Enter Name" required>
+                </div>
+            </div>`;
+
+        upload_option_html += `
+            <div class="form-group row file_upload">
+                <label class="col-md-3 col-form-label">Upload Section ${upload_type} File (${LANG_MAP[selected_languages[idx_lang]]}) ${upload_label}</label>
+                <div class="col-md-9">
+                    <input class="form-control-file" type="file" name="upload_doc_file_${selected_languages[idx_lang]}" accept="${accept_file}" onchange="fileValidation(this, event);" style="width:auto; !important;" required>
+                </div>
+            </div>`;
+    }
+    SECTION_COUNT += 1;
+
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card">
             <br />
-            <div class="form-group row section_name">
-                <label class="col-md-3 col-form-label">Section Name <sup class="red">*</sup></label>
-                <div class="col-md-9">
-                    <input class="form-control" type="text" name="section_name" placeholder="Enter name" required>
-                </div>
-            </div>
+            ${section_name_html}
             <div class="form-group row positiveMarks">
                 <label class="col-md-3 col-form-label">Section Positive Marks <sup class="red">*</sup></label>
                 <div class="col-md-9">
@@ -174,25 +216,6 @@ function addSectionInput() {
                 </div>
             </div>
         </div>`;
-    
-    if(source_file_type == 'Docx'){
-        upload_option_html = `
-                    <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section Doc File <sup class="red">*</sup><br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> Download Sample File</a></label>
-                        <div class="col-md-9">
-                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" style="width:auto; !important;" required>
-                        </div>
-                    </div>`;
-    }
-    else{
-        upload_option_html = `
-                    <div class="form-group row file_upload">
-                        <label class="col-md-3 col-form-label">Upload Section CSV File <sup class="red">*</sup><br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> Download Sample File</a></label>
-                        <div class="col-md-9">
-                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);"  style="width:auto; !important;" required>
-                        </div>
-                    </div>`;
-    }
     $('.test_input_card').append(html);
     $('.sec_details_card:last').append(upload_option_html);
     $("#source_file_type").prop("disabled", true);
@@ -248,6 +271,8 @@ function removeSectionInput() {
     if(SECTION_COUNT === 0) {
         $('#remove_section_btn').hide();
         $("#source_file_type").prop("disabled", false);
+        $("#lang_supported").prop("disabled", false);
+        $("#test_input_card_submit_button").prop("disabled", true);
     }
 }
 

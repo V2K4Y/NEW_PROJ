@@ -115,9 +115,9 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label label_text">Language(s) Supported</label>
+                        <label class="col-md-3 col-form-label label_text">Language(s) Supported <sup class="red">*</sup></label>
                         <div class="col-md-9">
-                            <select class="form-control" id="lang_supported" name="lang_supported"required>
+                            <select class="form-control" id="lang_supported" name="lang_supported" multiple required>
                             </select>
                         </div>
                     </div>
@@ -194,7 +194,6 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
-<script src="{{ static_url('js/wl_admin/content/taxonomy_create_L5.js') }}"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/import_from_docx.js') }}"></script>
 {% end %}
