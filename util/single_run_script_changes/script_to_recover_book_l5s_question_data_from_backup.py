@@ -104,6 +104,7 @@ async def main():
         file.write('')
 
     old_db_l5_id_is_none = []
+    pid_mismatch_count = 0
     for db_result_path_to_get_to_qdata in db_result:
         # l5 remains same within a row
         for live_db_question_path in db_result_path_to_get_to_qdata['question_paths']:
@@ -145,7 +146,6 @@ async def main():
             live_target_answer = escape.json_decode(cur_target_live_l5_data['answer'])
             live_target_sol_passage = escape.json_decode(cur_target_live_l5_data['sol_passage']) if cur_target_live_l5_data['sol_passage'] else dict()
 
-            pid_mismatch_count = 0
             for cur_source_sec_details_index, cur_source_sec_details in enumerate(backup_qdata['sec_details']):
                 if live_db_question_path[1] != cur_source_sec_details['sec_id']:
                     continue
@@ -157,13 +157,6 @@ async def main():
                     for cur_source_lang_id, cur_source_q_string in cur_source_q_obj['que'].items():
                         if live_db_question_path[3] != cur_source_lang_id:
                             continue
-                        print('>> Found a question object in desired lang with above details')
-                        # Go to live DB and make a replacement from backup data
-                        live_target_qdata['sec_details'][cur_source_sec_details_index]['sec_questions'][cur_source_q_obj_index]['que'][cur_source_lang_id] = cur_source_q_string
-                        live_target_answer[cur_source_sec_details['sec_id']][cur_source_q_obj['qid']][cur_source_lang_id] = backup_answer[cur_source_sec_details['sec_id']][cur_source_q_obj['qid']][cur_source_lang_id]
-                        
-                        if 'spid' in cur_source_q_obj:
-                            live_target_sol_passage[cur_source_sec_details['sec_id']][cur_source_q_obj['spid']][cur_source_lang_id] = backup_sol_passage[cur_source_sec_details['sec_id']][cur_source_q_obj['spid']][cur_source_lang_id]
                         
                         cur_source_q_obj_pid = cur_source_q_obj.get('pid')
                         cur_target_q_obj_pid = live_target_qdata['sec_details'][cur_source_sec_details_index]['sec_questions'][cur_source_q_obj_index].get('pid')
@@ -172,10 +165,19 @@ async def main():
                             live_target_qdata['sec_details'][cur_source_sec_details_index]['passages'][cur_source_q_obj['pid']][cur_source_lang_id] = cur_source_sec_details['passages'][cur_source_q_obj['pid']][cur_source_lang_id]
                         else:
                             if (cur_source_q_obj_pid is None) ^ (cur_target_q_obj_pid is None):
+                                # Write the freshdesk links
+                                with open('duplicates_with_different_passages.csv', 'a', encoding='utf-') as csv_file:
+                                    csv_file.write('https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s&lang_id=%s\n' % (live_db_question_path[0], live_db_question_path[1], live_db_question_path[2], live_db_question_path[3]))
                                 pid_mismatch_count += 1
-
-            if pid_mismatch_count:
-                print('>> PID mismatch found', pid_mismatch_count, 'number of times in', live_db_question_path[0], live_db_question_path[1], live_db_question_path[2], live_db_question_path[3])
+                                continue
+    
+                        print('>> Found a question object in desired lang with above details')
+                        # Go to live DB and make a replacement from backup data
+                        live_target_qdata['sec_details'][cur_source_sec_details_index]['sec_questions'][cur_source_q_obj_index]['que'][cur_source_lang_id] = cur_source_q_string
+                        live_target_answer[cur_source_sec_details['sec_id']][cur_source_q_obj['qid']][cur_source_lang_id] = backup_answer[cur_source_sec_details['sec_id']][cur_source_q_obj['qid']][cur_source_lang_id]
+                        
+                        if 'spid' in cur_source_q_obj:
+                            live_target_sol_passage[cur_source_sec_details['sec_id']][cur_source_q_obj['spid']][cur_source_lang_id] = backup_sol_passage[cur_source_sec_details['sec_id']][cur_source_q_obj['spid']][cur_source_lang_id]
 
             # Update DB 2 (live) to have the restored data
             async with live_pool.acquire() as connection_to_live_db:
@@ -195,6 +197,7 @@ async def main():
     old_db_l5_id_is_none = set(old_db_l5_id_is_none)
     print("==>> There were %s tests whose data wasn't found in old DB. These are their tests IDs" % len(old_db_l5_id_is_none))
     print(old_db_l5_id_is_none)
+    print('>> PID mismatch found', pid_mismatch_count, 'number of times')
 
 
 if __name__ == '__main__':
