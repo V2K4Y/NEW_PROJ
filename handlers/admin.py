@@ -1928,7 +1928,11 @@ class UpdateAjaxL5_Section(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
         if qdata:
             qdata = escape.json_decode(qdata)
-            sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
+            sec_id_name_mapping = []
+            for sec in qdata['sec_details']:
+                sec_val = [sec['sec_id']] + [value for value in sec['sec_name'].values()]
+                sec_id_name_mapping.append(tuple(sec_val))
+
             self.write(escape.json_encode(sec_id_name_mapping))
 
 

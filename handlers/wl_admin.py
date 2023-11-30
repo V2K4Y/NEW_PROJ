@@ -176,17 +176,49 @@ class ImportFromDoc(BaseHandler):
             L3_id               = self.get_body_argument('L3')
             L4_id               = self.get_body_argument('L4')
             test_name           = self.get_body_argument('test_name')
-            section_name        = self.get_body_arguments('section_name')
-            duration            = self.get_body_argument('duration')
-            lang_supported      = self.get_body_argument('lang_supported')
             origin_source       = self.get_body_argument('origin_source')
+            lang_supported      = self.get_body_arguments('lang_supported')
             base_api_url        = self.get_body_argument('base_api_url')
-            uploadDocFile       = self.request.files['uploadDocFile']
+            duration            = self.get_body_argument('duration')
+
+            wrong_extension = False
+            for lang_idx in range(len(lang_supported)):
+                upload_doc_file = self.request.files['upload_doc_file_%s' %lang_supported[lang_idx]]
+                for idx in range(len(upload_doc_file)):
+                    # In this loop we are checking if any of the uploaded files are not in docx format/extension.
+                    fname = upload_doc_file[idx]['filename']
+                    extn = os.path.splitext(fname)[1]
+                    if origin_source != "Docx" and extn == '.docx':
+                        wrong_extension = True
+                    elif origin_source != "Csv" and extn =='.csv':
+                        wrong_extension = True
+                if wrong_extension:
+                    return self.write_api_response("", False, "Invalid File. Please select a Docx or Csv File!")
+
             pos_marks_list = []
             neg_marks_list = []
-            for sec_idx in range(len(section_name)):
-                positiveMarks = self.get_body_arguments('positive_marks_%s' % str(sec_idx + 1))
-                negativeMarks = self.get_body_arguments('negative_marks_%s' % str(sec_idx + 1))
+            section_name_list = []
+            finalFname_list = []
+            sec_idx = 1
+
+            origin_wl_id = self.eg_hosttable_prefix
+            import_status = 0
+            import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
+
+            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+
+            if not os.path.exists(docx_file_folder_path):
+                os.makedirs(docx_file_folder_path)
+
+            while True:
+                positiveMarks = self.get_body_arguments('positive_marks_%s' % sec_idx)
+                negativeMarks = self.get_body_arguments('negative_marks_%s' % sec_idx)
+                if len(positiveMarks) == 0:
+                    break
 
                 # Check that correct marks are provided
                 try:
@@ -203,75 +235,52 @@ class ImportFromDoc(BaseHandler):
 
                 pos_marks_list.append(positiveMarks)
                 neg_marks_list.append(negativeMarks)
-
-            finalFname_list, wrong_extension = list(), False
-            for idx in range(len(uploadDocFile)):
-                # In this loop we are checking if any of the uploaded files are not in docx format/extension.
-                fname = uploadDocFile[idx]['filename']
-                extn = os.path.splitext(fname)[1]
-                if origin_source != "Docx" and extn == '.docx':
-                    wrong_extension = True
-                elif origin_source != "Csv" and extn =='.csv':
-                    wrong_extension = True
-            if wrong_extension:
-                return self.write_api_response("", False, "Invalid File. Please select a Docx or Csv File!")
-            else:
-                origin_wl_id = self.eg_hosttable_prefix
-                import_status = 0
-                import_date = datetime.now(tz.gettz('Asia/Kolkata'))
-                async with self.settings['pool'].acquire() as connection:
-                    q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
-                    import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
-
-                import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
-                docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
-
-                if not os.path.exists(import_docx_folder_path):
-                    os.mkdir(import_docx_folder_path)
-                if not os.path.exists(docx_file_folder_path):
-                    os.mkdir(docx_file_folder_path)
-
-                for idx in range(len(uploadDocFile)):
-                    # In this loop we are saving a file for each uploaded section data file.
-                    uploadDocFileData = uploadDocFile[idx]['body']
+                sec_name_lang_wise = dict()
+                upload_doc_file_lang_wise = dict()
+                for lang_code in lang_supported:
+                    sec_name_lang_wise[lang_code] = self.get_body_arguments('section_name_%s' % lang_code)[sec_idx - 1]
+                    upload_doc_file = self.request.files['upload_doc_file_%s' % lang_code][sec_idx - 1]
                     finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
                     # Get Final path for the doc file
                     docx_file_path = docx_file_folder_path + finalFname
+                    upload_doc_file_lang_wise[lang_code] = finalFname
 
                     with open(docx_file_path, 'wb') as fh:
-                        fh.write(uploadDocFileData)
+                        fh.write(upload_doc_file['body'])
 
-                    # Append final file name to the list we declared above.
-                    finalFname_list.append(finalFname)
+                section_name_list.insert(sec_idx - 1, sec_name_lang_wise)
+                finalFname_list.insert(sec_idx - 1, upload_doc_file_lang_wise)
 
-                testData = {
-                        "L0_id" : L0_id,
-                        "L1_id" : L1_id,
-                        "L2_id" : L2_id,
-                        "L3_id" : L3_id,
-                        "L4_id" : L4_id,
-                        "test_name" : test_name,
-                        "section_name" : section_name,
-                        "duration" : duration,
-                        "lang_supported" : lang_supported,
-                        "positiveMarks" : pos_marks_list,
-                        "negativeMarks" : neg_marks_list,
-                        "origin_source" : origin_source,
-                        "docx_file_folder_path" : docx_file_folder_path,
-                        "finalFname_list" : finalFname_list,
-                        "base_api_url" : base_api_url,
-                        "eg_hosttable_prefix" : origin_wl_id
-                        }
+                sec_idx += 1
 
-                data = {
-                    'import_id'     : import_id,
-                    'testDataJson'  : escape.json_encode(testData),
-                    'user_cookie'   : self.get_cookie("eg_user")
-                    }
+            testData = {
+                "L0_id" : L0_id,
+                "L1_id" : L1_id,
+                "L2_id" : L2_id,
+                "L3_id" : L3_id,
+                "L4_id" : L4_id,
+                "test_name" : test_name,
+                "section_name" : section_name_list,
+                "duration" : duration,
+                "lang_supported" : lang_supported,
+                "positiveMarks" : pos_marks_list,
+                "negativeMarks" : neg_marks_list,
+                "origin_source" : origin_source,
+                "docx_file_folder_path" : docx_file_folder_path,
+                "finalFname_list" : finalFname_list,
+                "base_api_url" : base_api_url,
+                "eg_hosttable_prefix" : origin_wl_id
+            }
 
-                # This url is used here to convert doc file in json  
-                agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
-                await externalServices(self.settings['log'], agent_url, data)
+            data = {
+                'import_id'     : import_id,
+                'testDataJson'  : escape.json_encode(testData),
+                'user_cookie'   : self.get_cookie("eg_user")
+            }
+
+            # This url is used here to convert doc file in json
+            agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
+            await externalServices(self.settings['log'], agent_url, data)
             self.write_api_response(1)
 
 class PackagesView(BaseHandler):
