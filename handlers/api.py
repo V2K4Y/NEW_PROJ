@@ -9427,12 +9427,12 @@ class GenericHandler(BaseHandler):
         elif action == 'get_client_meta':
             response_ds = []
             cookies_data = {
-                'custom_header_color_code': None,
                 'homepage_masthead': None,
                 'android_main_app_url' : None,
                 'url_advertise_with_us' : None,
             }
             local_storage_data = {
+                'custom_header_color_code': None,
                 'logo_footer': None,
                 'url_about_us': None,
                 'url_contact_us': None,
