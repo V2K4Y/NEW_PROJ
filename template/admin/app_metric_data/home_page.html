@@ -116,99 +116,106 @@
 <script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.10.20/sorting/datetime-moment.js"></script>
 <script>
     $(document).ready(function() {
-        $.fn.dataTable.moment( 'D/M/YYYY' );
-        let dataTableCustom = $('#table_id').DataTable( {
-            ajax: {
-                url: "admin/get_android_app_metrics?action=view_data",
-                dataSrc: function(json) {
-                    let metrics_data = json.result.data.data;
-                    let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
-                    $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
-                    for (let i = 0; i < metrics_data.length; i++) {
-                        let app_data = metrics_data[i];
-                        let total_days_to_last_update_date = app_data[10] ? (new Date() - new Date(app_data[10])) / (1000 * 3600 * 24) : 0;
+        $.get("/static/media/wl_client/251995/duplicate_android_packages.json", function(duplicate_android_packages) {
+            $.fn.dataTable.moment( 'D/M/YYYY' );
+            let dataTableCustom = $('#table_id').DataTable( {
+                ajax: {
+                    url: "admin/get_android_app_metrics?action=view_data",
+                    dataSrc: function(json) {
+                        let response_data = json.result.data.data;
+                        let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
+                        let metrics_data = [];
+                        $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
+                        for (let i = 0; i < response_data.length; i++) {
+                            let app_data = response_data[i];
+                            let total_days_to_last_update_date = app_data[10] ? (new Date() - new Date(app_data[10])) / (1000 * 3600 * 24) : 0;
 
-                        app_data[3] = (app_data[3] === null || app_data[3] === '—') ? '-' : app_data[3];
-                        app_data[4] = (app_data[4] === null || app_data[4] === '—') ? '-' : app_data[4];
-                        app_data[5] = (app_data[5] === null || app_data[5] === '—') ? '-' : app_data[5];
-                        app_data[6] = app_data[6] === null ? '-' : app_data[6];
-                        app_data[7] = app_data[7] === null ? '-' : app_data[7];
-                        app_data[8] = app_data[8] === null ? '-' : app_data[8];
-                        app_data[9] = app_data[9] === null ? '-' : app_data[9];
-                        app_data[10] = app_data[10] ? localDatetimeString(app_data[10]) : '-';
-                        let need_to_fix_the_app = '';
-                        if (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90 || (app_data[4] <= 10 || app_data[4] === '-')) {
-                            need_to_fix_the_app = 'Need To Fix Type 1 Issue'
+                            app_data[3] = (app_data[3] === null || app_data[3] === '—') ? '-' : app_data[3];
+                            app_data[4] = (app_data[4] === null || app_data[4] === '—') ? '-' : app_data[4];
+                            app_data[5] = (app_data[5] === null || app_data[5] === '—') ? '-' : app_data[5];
+                            app_data[6] = app_data[6] === null ? '-' : app_data[6];
+                            app_data[7] = app_data[7] === null ? '-' : app_data[7];
+                            app_data[8] = app_data[8] === null ? '-' : app_data[8];
+                            app_data[9] = app_data[9] === null ? '-' : app_data[9];
+                            app_data[10] = app_data[10] ? localDatetimeString(app_data[10]) : '-';
+                            let need_to_fix_the_app = '';
+                            if (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90 || (app_data[4] <= 10 || app_data[4] === '-')) {
+                                need_to_fix_the_app = 'Need To Fix Type 1 Issue'
+                            }
+                            if (app_data[3] === '-' || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) {
+                                need_to_fix_the_app += ', Need To Fix Type 2 Issue';
+                            }
+                            if (need_to_fix_the_app === '') {
+                                need_to_fix_the_app = 'No Issue';
+                            }
+                            app_data.push(need_to_fix_the_app);
+
+                            if (!duplicate_android_packages.includes(app_data[3])) {
+                                metrics_data.push(app_data);
+                            }
                         }
-                        if (app_data[3] === '-' || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) {
-                            need_to_fix_the_app += ', Need To Fix Type 2 Issue';
-                        }
-                        if (need_to_fix_the_app === '') {
-                            need_to_fix_the_app = 'No Issue';
-                        }
-                        app_data.push(need_to_fix_the_app);
+                        return metrics_data;
                     }
-                    return metrics_data;
-                }
-            },
-            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
-            initComplete: function () {
-                $('#table_id tfoot th').each(function (i) {
-                    if (i == 3) return;
-                    var title = $(this).text();
-                    $(this).html('<input type="text" placeholder="Search ' + title + '" />');
-                });
-                $('#table_id tfoot tr').show();
-                this.api().columns().every(function (i) {
-                    if (i == 3) return;
-                    var that = this;
-                    $('input', this.footer()).on('keyup change clear', function () {
-                        if (that.search() !== this.value) {
-                            that
-                                .search(this.value)
-                                .draw();
-                        }
+                },
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+                initComplete: function () {
+                    $('#table_id tfoot th').each(function (i) {
+                        if (i == 3) return;
+                        var title = $(this).text();
+                        $(this).html('<input type="text" placeholder="Search ' + title + '" />');
                     });
-                });
-                this.api().columns([0, 1, 2, 3, 6, 9, 11]).every(function () {
-                    var column = this;
-                    var select = $('<select><option value=""></option></select>')
-                        .appendTo( $(column.footer()).empty() )
-                        .on( 'change', function () {
-                            var val = $.fn.dataTable.util.escapeRegex(
-                                $(this).val()
-                            );
-    
-                            column
-                                .search( val ? '^'+val+'$' : '', true, false )
-                                .draw();
+                    $('#table_id tfoot tr').show();
+                    this.api().columns().every(function (i) {
+                        if (i == 3) return;
+                        var that = this;
+                        $('input', this.footer()).on('keyup change clear', function () {
+                            if (that.search() !== this.value) {
+                                that
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+                    this.api().columns([0, 1, 2, 3, 6, 9, 11]).every(function () {
+                        var column = this;
+                        var select = $('<select><option value=""></option></select>')
+                            .appendTo( $(column.footer()).empty() )
+                            .on( 'change', function () {
+                                var val = $.fn.dataTable.util.escapeRegex(
+                                    $(this).val()
+                                );
+        
+                                column
+                                    .search( val ? '^'+val+'$' : '', true, false )
+                                    .draw();
+                            } );
+        
+                        column.data().unique().sort().each( function ( d, j ) {
+                            select.append( '<option value="'+d+'">'+d+'</option>' )
                         } );
-    
-                    column.data().unique().sort().each( function ( d, j ) {
-                        select.append( '<option value="'+d+'">'+d+'</option>' )
                     } );
-                } );
-            }
-        } );
+                }
+            });
 
-        $(`#show_list_with_issue_type_1`).on('change', function () {
-            if ($(this).prop('checked')) {
-                $(`#show_list_with_issue_type_2`).prop('checked', false);
-                dataTableCustom.column(11).search('Need To Fix Type 1 Issue').column(3).search('com.edugorilla.').draw();
-            } else {
-                dataTableCustom.column(11).search('').column(3).search('').draw();
-            }
-        });
+            $(`#show_list_with_issue_type_1`).on('change', function () {
+                if ($(this).prop('checked')) {
+                    $(`#show_list_with_issue_type_2`).prop('checked', false);
+                    dataTableCustom.column(11).search('Need To Fix Type 1 Issue').column(3).search('com.edugorilla.').draw();
+                } else {
+                    dataTableCustom.column(11).search('').column(3).search('').draw();
+                }
+            });
 
-        $(`#show_list_with_issue_type_2`).on('change', function () {
-            if ($(this).prop('checked')) {
-                $(`#show_list_with_issue_type_1`).prop('checked', false);
-                dataTableCustom.column(11).search('Need To Fix Type 2 Issue').column(3).search('com.edugorilla.').draw();
-            } else {
-                dataTableCustom.column(11).search('').column(3).search('').draw();
-            }
+            $(`#show_list_with_issue_type_2`).on('change', function () {
+                if ($(this).prop('checked')) {
+                    $(`#show_list_with_issue_type_1`).prop('checked', false);
+                    dataTableCustom.column(11).search('Need To Fix Type 2 Issue').column(3).search('com.edugorilla.').draw();
+                } else {
+                    dataTableCustom.column(11).search('').column(3).search('').draw();
+                }
+            });
         });
-    } );
+    });
 
     function localDatetimeString(date, upload_date=false) {
         date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
