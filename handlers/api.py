@@ -1105,7 +1105,7 @@ class ClassroomAssistance(BaseHandler):
 
 class TestLoad(BaseHandler):
     @authenticated
-    async def get(self, test_id):
+    async def get(self, version, test_id):
         test_id = int(test_id)
         ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
@@ -1138,14 +1138,20 @@ class TestLoad(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
+                optional_column_select = ''
+                optional_left_join_q = ''
+                if version == "1":
+                    optional_column_select = ', ETTTSPC.qdata AS updated_qdata_for_passage'
+                    optional_left_join_q = 'LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID'
+              
                 q = '''
-                    SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.qdata, L5.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage, ETM.test_free
+                    SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.qdata, L5.sect_data, ETM.lang_supported, ETM.custom_features, ETM.test_free%s
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
+                    %s
                     WHERE L5.ID = $1;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (optional_column_select, self.eg_hosttable_prefix, optional_left_join_q)
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
@@ -1153,10 +1159,10 @@ class TestLoad(BaseHandler):
         Content team has splitted the passage part from q_string in some tests.
         So we have to give support to the old android apps which updates were rejected.
         '''
-        if res['updated_qdata_for_passage'] and self.x_device_auth_mech == 'header_based':
+        if version == "1" and res['updated_qdata_for_passage'] and self.x_device_auth_mech == 'header_based':
             qdata = res['updated_qdata_for_passage']
         else:
-            qdata = res['qdata']
+           qdata = res['qdata'] 
         # Preparing data for dispatch
         data = [escape.json_decode(qdata), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
         # If custom features are present in database for current test then add that data in return payload
@@ -1629,7 +1635,7 @@ class TestReport(BaseHandler):
 
 class TestReportSubmissionData(BaseHandler):
     @authenticated
-    async def get(self):
+    async def get(self, version):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
         priviledge_user = self.access_level < 9
@@ -1637,14 +1643,19 @@ class TestReportSubmissionData(BaseHandler):
         selected_language = self.get_argument('selected_language', None)        # This variable is used to directly render test report in the selected language.
 
         async with self.settings['pool'].acquire() as connection:
+            optional_left_join_q = ''
+            optional_column_select_q = ''
+            if version == "1":
+                optional_column_select_q = ', ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage'
+                optional_left_join_q = 'LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID'
             q = '''
-                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language%s
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID
+                %s
                 WHERE UR.ID = $1;
-                ''' % self.eg_hosttable_prefix
+                ''' % (optional_column_select_q, self.eg_hosttable_prefix, optional_left_join_q)
             res = await connection.fetchrow(q, report_id)
             # Keep the default language for questions that were not choosen by user
             default_language = res['default_language']
@@ -1695,15 +1706,13 @@ class TestReportSubmissionData(BaseHandler):
         Content team has splitted the passage part from q_string in some tests.
         So we have to give support to the old android apps which updates were rejected.
         '''
-        if res['updated_qdata_for_passage'] and self.x_device_auth_mech == 'header_based':
-            qdata = res['updated_qdata_for_passage']
-        else:
-            qdata = res['qdata']
-        
-        if res['updated_answer_for_sol_passage'] and self.x_device_auth_mech == 'header_based':
-            answer = res['updated_answer_for_sol_passage']
-        else:
-            answer = res['answer']
+        qdata = res['qdata']
+        answer = res['answer']
+        if version == "1" and self.x_device_auth_mech == 'header_based':
+            if res['updated_qdata_for_passage'] :
+                qdata = res['updated_qdata_for_passage']
+            if res['updated_answer_for_sol_passage']:
+                answer = res['updated_answer_for_sol_passage']
 
         qdata = escape.json_decode(qdata)
         answer = escape.json_decode(answer)

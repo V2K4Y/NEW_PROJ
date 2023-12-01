@@ -68,7 +68,7 @@ class Application(tornado.web.Application):
             # API : Offers
             (r"/api/v(\d)/offers", handlers.api.Offers),
             # API: Testapp
-            (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
+            (r"/api/v(\d)/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/questionerrorreport", handlers.api.QuestionErrorReport),
@@ -95,7 +95,7 @@ class Application(tornado.web.Application):
             # API: Whitelabel Landing Page
             (r"/api/v1/gen_freshdesk_ticket", handlers.api.GenFreshdeskTicket),
             # API: Test Report Page
-            (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
+            (r"/api/v(\d)/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
             # API: Login / Signup
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
