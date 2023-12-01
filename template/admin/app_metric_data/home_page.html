@@ -130,20 +130,20 @@
                             let app_data = response_data[i];
                             let total_days_to_last_update_date = app_data[10] ? (new Date() - new Date(app_data[10])) / (1000 * 3600 * 24) : 0;
 
-                            app_data[3] = (app_data[3] === null || app_data[3] === '—') ? '-' : app_data[3];
-                            app_data[4] = (app_data[4] === null || app_data[4] === '—') ? '-' : app_data[4];
-                            app_data[5] = (app_data[5] === null || app_data[5] === '—') ? '-' : app_data[5];
-                            app_data[6] = app_data[6] === null ? '-' : app_data[6];
-                            app_data[7] = app_data[7] === null ? '-' : app_data[7];
-                            app_data[8] = app_data[8] === null ? '-' : app_data[8];
-                            app_data[9] = app_data[9] === null ? '-' : app_data[9];
+                            app_data[3] = (app_data[3] === null || app_data[3] === '—' || app_data[3] === '') ? '-' : app_data[3];
+                            app_data[4] = (app_data[4] === null || app_data[4] === '—' || app_data[4] === '') ? '-' : app_data[4];
+                            app_data[5] = (app_data[5] === null || app_data[5] === '—' || app_data[5] === '') ? '-' : app_data[5];
+                            app_data[6] = (app_data[6] === null || app_data[6] === '') ? '-' : app_data[6];
+                            app_data[7] = (app_data[7] === null || app_data[7] === '') ? '-' : app_data[7];
+                            app_data[8] = (app_data[8] === null || app_data[8] === '') ? '-' : app_data[8];
+                            app_data[9] = (app_data[9] === null || app_data[9] === '') ? '-' : app_data[9];
                             app_data[10] = app_data[10] ? localDatetimeString(app_data[10]) : '-';
                             let need_to_fix_the_app = '';
-                            if (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90 || (app_data[4] <= 10 || app_data[4] === '-')) {
-                                need_to_fix_the_app = 'Need To Fix Type 1 Issue'
-                            }
                             if (app_data[3] === '-' || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) {
-                                need_to_fix_the_app += ', Need To Fix Type 2 Issue';
+                                need_to_fix_the_app += 'Need To Fix Type 1 Issue';
+                            }
+                            if (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90 || (app_data[4] <= 10 || app_data[4] === '-')) {
+                                need_to_fix_the_app += ', Need To Fix Type 2 Issue'
                             }
                             if (need_to_fix_the_app === '') {
                                 need_to_fix_the_app = 'No Issue';
