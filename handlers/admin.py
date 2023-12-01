@@ -3416,7 +3416,7 @@ class QueLocationFromStringAndL4(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id,
-                           L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
+                           L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -3425,16 +3425,11 @@ class QueLocationFromStringAndL4(BaseHandler):
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
                     WHERE L5.ID = $1 AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2;
                     ''' % self.eg_hosttable_prefix
                 l5_node = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
 
-            if l5_node['updated_qdata_for_passage']:
-                qdata = l5_node['updated_qdata_for_passage']
-            else:
-                qdata = l5_node['qdata']
-            qdata = escape.json_decode(qdata)
+            qdata = escape.json_decode(l5_node['qdata'])
             answer = escape.json_decode(l5_node['answer'])
 
             response_ds = None
@@ -3483,7 +3478,7 @@ class QueLocationFromStringAndL4(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id,
-                           L4.section_name AS l4_name, L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
+                           L4.section_name AS l4_name, L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -3492,7 +3487,6 @@ class QueLocationFromStringAndL4(BaseHandler):
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
                     WHERE %s = $1
                     AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2
                     ORDER BY L3.ID, L4.ID, L5.ID;
@@ -3501,12 +3495,7 @@ class QueLocationFromStringAndL4(BaseHandler):
 
             search_insight = []
             for l5_node in l5_nodes_array:
-                if l5_node['updated_qdata_for_passage']:
-                    qdata = l5_node['updated_qdata_for_passage']
-                else:
-                    qdata = l5_node['qdata']
-
-                qdata = escape.json_decode(qdata)
+                qdata = escape.json_decode(l5_node['qdata'])
                 answer = escape.json_decode(l5_node['answer'])
                 lang_supported = escape.json_decode(l5_node['lang_supported'])
                 if lang_code not in lang_supported:
@@ -3516,6 +3505,8 @@ class QueLocationFromStringAndL4(BaseHandler):
                     sec_name = sec_node['sec_name'][lang_code]
                     for idx_que, que_node in enumerate(sec_node['sec_questions']):
                         q_string = que_node['que'][lang_code]['q_string']
+                        if 'pid' in que_node:
+                            q_string = '%s%s' % (q_string, sec_node['passages'][que_node['pid']][lang_code])
                         opt_string = ' '.join(que_node['que'][lang_code]['q_option'])
                         ans_handle = answer[sec_node['sec_id']][que_node['qid']][lang_code]
                         explanation_string = ans_handle[1]
