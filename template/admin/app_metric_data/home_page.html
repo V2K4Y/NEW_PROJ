@@ -11,6 +11,31 @@
     tfoot select {
         max-width: 150px;
     }
+    .tooltip {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+    }
+    .tooltip .tooltiptext {
+        visibility: hidden;
+        width: 400px;
+        background-color: #333;
+        color: #fff;
+        text-align: left;
+        border-radius: 5px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 100%;
+        left: 25%;
+        margin-left: -60px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .tooltip:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+    }
 </style>
 {% end %}
 
@@ -19,7 +44,27 @@
     <h1 style="margin-bottom: 0px;">App Metrics Data</h1>
     <small id="last_update_date"></small>
     <br />
-    <label for="show_list_with_issue"><input id="show_list_with_issue" type="checkbox" /> Show List for Fixes</label>
+    <br />
+    <label for="show_list_with_issue_type_1" class="tooltip"><input id="show_list_with_issue_type_1" type="checkbox" /> Single Apps with Type 1 Issues
+        <div class="tooltiptext">
+            <p style="margin-left: 10px;">Type 1 Issue apps have at-least one of the below properties:</p>
+            <ol style="margin-left: -10px;">
+                <li>Status is not "Production".</li>
+                <li>Last update of app is more than or equal to 3 months.</li>
+            </ol>
+        </div>
+    </label>
+    <label for="show_list_with_issue_type_2" class="tooltip"><input id="show_list_with_issue_type_2" type="checkbox" />Single Apps with Type 2 Issues
+        <div class="tooltiptext">
+            <p style="margin-left: 10px;">Type 2 Issue apps have at-least one of the below properties:</p>
+            <ol style="margin-left: -10px;">
+                <li>Status is not "Production".</li>
+                <li>Last update of app is more than or equal to 3 months.</li>
+                <li>App installation count is less than 10.</li>
+                <li>Google play store rating is less than or equal to 3.</li>
+            </ol>
+        </div>
+    </label>
 </div>
 <div class="add-csv">
     <small>
@@ -91,7 +136,16 @@
                         app_data[8] = app_data[8] === null ? '-' : app_data[8];
                         app_data[9] = app_data[9] === null ? '-' : app_data[9];
                         app_data[10] = app_data[10] ? localDatetimeString(app_data[10]) : '-';
-                        let need_to_fix_the_app = (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) ? 'Need To Fix' : 'No Issue';
+                        let need_to_fix_the_app = '';
+                        if (app_data[3] === '-' || (app_data[5] <= 3 || app_data[5] === '-') || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90 || (app_data[4] <= 10 || app_data[4] === '-')) {
+                            need_to_fix_the_app = 'Need To Fix Type 1 Issue'
+                        }
+                        if (app_data[3] === '-' || app_data[6] !== 'Production' || total_days_to_last_update_date >= 90) {
+                            need_to_fix_the_app += ', Need To Fix Type 2 Issue';
+                        }
+                        if (need_to_fix_the_app === '') {
+                            need_to_fix_the_app = 'No Issue';
+                        }
                         app_data.push(need_to_fix_the_app);
                     }
                     return metrics_data;
@@ -137,9 +191,19 @@
             }
         } );
 
-        $(`#show_list_with_issue`).on('change', function () {
+        $(`#show_list_with_issue_type_1`).on('change', function () {
             if ($(this).prop('checked')) {
-                dataTableCustom.column(11).search('Need To Fix').column(3).search('com.edugorilla.').draw();
+                $(`#show_list_with_issue_type_2`).prop('checked', false);
+                dataTableCustom.column(11).search('Need To Fix Type 1 Issue').column(3).search('com.edugorilla.').draw();
+            } else {
+                dataTableCustom.column(11).search('').column(3).search('').draw();
+            }
+        });
+
+        $(`#show_list_with_issue_type_2`).on('change', function () {
+            if ($(this).prop('checked')) {
+                $(`#show_list_with_issue_type_1`).prop('checked', false);
+                dataTableCustom.column(11).search('Need To Fix Type 2 Issue').column(3).search('com.edugorilla.').draw();
             } else {
                 dataTableCustom.column(11).search('').column(3).search('').draw();
             }
