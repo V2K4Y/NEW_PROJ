@@ -127,7 +127,6 @@ def importDoc(session_id , user_cookie , testData):
 	docx_file_folder_path    = testData['docx_file_folder_path']
 	finalFname_list            = testData['finalFname_list']
 
-	question_media_path = "%s/%s" %(os.getenv('QUESTION_MEDIA_PATH'), hashlib.md5(str.encode("%s%s%s" %(L0_id, L4_id, test_name))).hexdigest())
 
 	test_array_dump = dict()
 	test_array_dump['lang_supported'] = lang_supported
@@ -141,6 +140,9 @@ def importDoc(session_id , user_cookie , testData):
 	test_array_dump['origin_source'] = origin_source
  
 	for idx in range(len(section_name)):
+		# If multiple DOCX files are getting imported, then the media dump folder should also change with test section
+		# because filename remains the same as pandoc always starts image names from 1, 2, ...
+		question_media_path = "%s/%s" %(os.getenv('QUESTION_MEDIA_PATH'), hashlib.md5(str.encode("%s%s%s%s" %(L0_id, L4_id, test_name, idx))).hexdigest())
 		# Create a dict to store data for the current section
 		temp_section = dict()
 		temp_section['sec_name'] = section_name[idx]
