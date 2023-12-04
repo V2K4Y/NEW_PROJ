@@ -269,7 +269,8 @@ class ImportFromDoc(BaseHandler):
                 "docx_file_folder_path" : docx_file_folder_path,
                 "finalFname_list" : finalFname_list,
                 "base_api_url" : base_api_url,
-                "eg_hosttable_prefix" : origin_wl_id
+                "eg_hosttable_prefix" : origin_wl_id,
+                "languages_map" : {lang_id: self.settings['languages_supported'][lang_id]['fullname'] for lang_id in lang_supported}
             }
 
             data = {

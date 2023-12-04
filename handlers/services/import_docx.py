@@ -126,6 +126,7 @@ def importDoc(session_id , user_cookie , testData):
 	eg_hosttable_prefix        = testData['eg_hosttable_prefix']
 	docx_file_folder_path    = testData['docx_file_folder_path']
 	finalFname_list            = testData['finalFname_list']
+	languages_map            = testData['languages_map']
 
 
 	test_array_dump = dict()
@@ -162,7 +163,7 @@ def importDoc(session_id , user_cookie , testData):
 					pdoc_args = ['--mathml','--extract-media',question_media_path]
 					output = convert_file(docx_file_path,to='html5', outputfile=html_file_path, extra_args=pdoc_args, filters=filters)
 			except:
-				import_msg = "Docx not converted into HTML of section %s" % (section_name[lang_code][idx])
+				import_msg = "Docx not converted into HTML of section %s of %s language." % (section_name[idx][lang_code], languages_map[lang_code])
 				rmtree(docx_file_folder_path)
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				exit()
@@ -175,7 +176,7 @@ def importDoc(session_id , user_cookie , testData):
 				html = html.replace("</p>","<br />")
 
 				if html.find('[Q]') < 0:
-					import_msg = "Question Not available In Docx file for section %s." % section_name[lang_code][idx]
+					import_msg = "Question Not available In Docx file for section %s of %s language." % (section_name[idx][lang_code], languages_map[lang_code])
 					rmtree(docx_file_folder_path)
 					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 					exit()
@@ -191,7 +192,7 @@ def importDoc(session_id , user_cookie , testData):
 
 					break_question = question.split('[ANS]')
 					if len(break_question) == 1:
-						import_msg = "Answer Not available in question %s of section %s" % (qno, section_name[lang_code][idx])
+						import_msg = "Answer Not available in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 						exit()
@@ -200,7 +201,7 @@ def importDoc(session_id , user_cookie , testData):
 					extract_question_option = question_with_option.split('(a)')
 
 					if len(extract_question_option) == 1:
-						import_msg = "Option not available or not started with (a) in question %s of section %s" % (qno, section_name[lang_code][idx])
+						import_msg = "Option not available or not started with (a) in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 						exit()
@@ -237,7 +238,7 @@ def importDoc(session_id , user_cookie , testData):
 					answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
 					answer = answer.strip()[0:1]
 					if answer == '':
-						import_msg = "Answer not available in question %s of section %s" % (qno, section_name[lang_code][idx])
+						import_msg = "Answer not available in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 						exit()
@@ -246,7 +247,7 @@ def importDoc(session_id , user_cookie , testData):
 					answer_index = abs(start_ascii - answer_ascii_value)
 
 					if answer_index >= len(answer_arr):
-						import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[lang_code][idx])
+						import_msg = "Invalid answer in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 						exit()
