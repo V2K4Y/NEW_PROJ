@@ -10422,6 +10422,8 @@ class GenericHandler(BaseHandler):
                         q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = $1;" % self.eg_hosttable_prefix
                         await connection.execute(q, target_user_id)
 
+                    q = "UPDATE eg_%s_coupons SET alloted_user_id = NULL WHERE alloted_user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_report_question WHERE user_id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, target_user_id)
                     q = "DELETE FROM eg_%s_group_user_map WHERE user_id = $1;" % self.eg_hosttable_prefix
