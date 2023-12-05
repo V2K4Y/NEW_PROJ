@@ -162,6 +162,12 @@ class ManageBookDetails(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         if book_id is not None:
+                            if isbn is not None:
+                                q = 'SELECT COUNT(1) FROM eg_book_details WHERE isbn = $1 AND ID != $2;'
+                                is_isbn_exist = await connection.fetchval(q, isbn, book_id)
+                                if is_isbn_exist:
+                                    return self.write_api_response("", False, "ISBN is already exist. Please insert Unique ISBN!")
+
                             q = 'SELECT l2_id FROM eg_book_details WHERE ID = $1;'
                             database_saved_l2_id = await connection.fetchval(q, book_id)
                             if database_saved_l2_id != l2_id:
@@ -175,6 +181,12 @@ class ManageBookDetails(BaseHandler):
                                 '''                                
                             await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, book_lang)
                         else:
+                            if isbn is not None:
+                                q = 'SELECT COUNT(1) FROM eg_book_details WHERE isbn = $1;'
+                                is_isbn_exist = await connection.fetchval(q, isbn)
+                                if is_isbn_exist:
+                                    return self.write_api_response("", False, "ISBN is already exist. Please insert Unique ISBN!")
+
                             if origin_book_id_for_cloning:
                                 q = 'SELECT about_the_exam FROM eg_book_details WHERE ID = $1;'
                                 db_result_about_the_exam = await connection.fetchval(q, origin_book_id_for_cloning)
