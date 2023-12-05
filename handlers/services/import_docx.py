@@ -172,7 +172,7 @@ def importDoc(session_id , user_cookie , testData):
 				with open(html_file_path, 'r', encoding='utf-8') as f:
 					html = f.read() # The generated HTML
 
-				html = html.replace("\n","").replace("<p>","")
+				html = html.replace("\n"," ").replace("<p>","")
 				html = html.replace("</p>","<br />")
 
 				if html.find('[Q]') < 0:
@@ -234,8 +234,8 @@ def importDoc(session_id , user_cookie , testData):
 					answer_sol = break_question[1].strip()
 
 					extract_answer_sol = answer_sol.split('[SOL]')
-
-					answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
+					answer = extract_answer_sol[0].encode('ascii', 'ignore').decode()
+					answer = chopSubStringFromString(answer , [ "<br />" ])
 					answer = answer.strip()[0:1]
 					if answer == '':
 						import_msg = "Answer not available in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
