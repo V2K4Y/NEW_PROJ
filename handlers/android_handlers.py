@@ -852,8 +852,15 @@ class GenericHandler(BaseHandler):
             additional_join_q = ""
             if request_for_download is not None:
                 additional_select_q1 = ", x2.l2_id, x2.exam_name"
-                additional_select_q2 = ", VC.l2_id, EGEX.exam_name"
-                additional_join_q = "INNER JOIN eg_exams AS EGEX ON EGEX.ID = VC.l2_id"
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    additional_select_q2 = ", VC.l2_id, EE.exam_name"
+                    additional_join_q = "INNER JOIN eg_exams AS EE ON EE.ID = VC.l2_id"
+                else:
+                    additional_select_q2 = ", VC.l2_id, COALESCE(EES.exam_name, EE.exam_name) AS exam_name"
+                    additional_join_q = '''
+                        INNER JOIN eg_exams AS EE ON EE.ID = VC.l2_id
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                        ''' % self.eg_hosttable_prefix
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT, x2.multi_quality_data, x2.validity %s
@@ -1066,9 +1073,16 @@ class GenericHandler(BaseHandler):
                 additional_select_q1 = ""
                 additional_select_q2 = ""
                 if request_for_download is not None:
-                    additional_join = 'INNER JOIN eg_exams AS EGE ON EGE.id = EBC.l2_id'
                     additional_select_q1 = ', x2.l2_id, x2.l2_name'
-                    additional_select_q2 = ', EGE.id AS l2_id, EGE.exam_name AS l2_name'
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        additional_join = 'INNER JOIN eg_exams AS EGE ON EGE.id = EBC.l2_id'
+                        additional_select_q2 = ', EGE.id AS l2_id, EGE.exam_name AS l2_name'
+                    else:
+                        additional_join = '''
+                            INNER JOIN eg_exams AS EGE ON EGE.id = EBC.l2_id
+                            INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EGE.ID
+                            ''' % self.eg_hosttable_prefix
+                        additional_select_q2 = ', EGE.id AS l2_id, COALESCE(EES.exam_name, EGE.exam_name) AS l2_name'
                 q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_ebook_path %s
                     FROM (
