@@ -118,22 +118,14 @@ async function init() {
                 }
             } else if (e.data.if_action == 'meeting_error') {
                 if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                    // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
-                    EG_MEDIA_STREAMS.media_recorder.resume();
-                    // Stop the recording
-                    EG_MEDIA_STREAMS.media_recorder.stop(function (e) {
-                        const blob = new Blob(CHUNKS, { type: 'video/webm' });
-                        CHUNKS = [];
-                        if (EG_MEDIA_STREAMS.current_timestamp) {
-                            EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                        }
-                        let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-                        downloadVideoLocally(blob, video_duration_seconds);
-                    });
-                    // Stop the media streams
-                    EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
-                        track.stop();
-                    });
+                    // On meeting error download recording locally.
+                    const blob = new Blob(CHUNKS, { type: 'video/webm' });
+                    let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+                    // Getting duration of recording stored in a local variable video_duration_seconds will not imapact the final duration stored in EG_MEDIA_STREAMS.recording_duration
+                    if (EG_MEDIA_STREAMS.current_timestamp) {
+                        video_duration_seconds += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
+                    }
+                    downloadVideoLocally(blob, video_duration_seconds);
                 }
             } else if (e.data.if_action == 'stop_recording_camera') {
                 STREAM_RECORDING_STATUS.camera = false;
