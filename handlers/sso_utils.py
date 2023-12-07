@@ -448,7 +448,12 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
     }
     async with aiohttp.ClientSession() as session:
         resp = await session.post(url, json=json_data, headers=headers)
-        resp = (await resp.json())['result']['data']
+        resp = await resp.json()
+
+    if resp['status']:
+        resp = resp['result']['data']
+    else:
+        return False, resp['msg']
 
     # Post-Payment Stage
     url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
@@ -475,9 +480,9 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
                 await connection.execute(q, user_id)
 
     if payment_response.status == 200:
-        return True
+        return True, None
     else:
-        return False
+        return False, 'Something went wrong!'
 
 
 async def allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, package_id):

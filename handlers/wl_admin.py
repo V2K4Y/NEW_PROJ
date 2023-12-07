@@ -9036,22 +9036,22 @@ class ajaxAllotActivationKey(BaseHandler):
             coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
             if coupon_for_live_class:
                 live_class_course_id = int(self.get_body_argument("live_class_course_id"))
-                status = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+                status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
             elif coupon_for_video_courses:
                 video_course_id = int(self.get_body_argument("video_course_id"))
-                status = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
+                status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
             elif coupon_for_ebook_courses:
                 ebook_course_id = int(self.get_body_argument("ebook_course_id"))
-                status = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
+                status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
             else:
                 pack_id = int(self.get_body_argument("pack_id"))
                 coupongroup_id = int(self.get_body_argument("coupongroup_id"))
-                status = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+                status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
 
             if status:
                 return self.write_api_response(True)
             else:
-                return self.write_api_response("", False, "Something went wrong")
+                return self.write_api_response("", False, error_msg)
 
         elif action == 'deactivate_coupon_code':
             user_id = int(self.get_body_argument('user_id'))
