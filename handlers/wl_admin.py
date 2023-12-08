@@ -8501,6 +8501,16 @@ class DeleteQuestion(BaseHandler):
         return self.write_api_response(1)
 
 class ajaxPackages(BaseHandler):
+    def getMinPrice(self, min_curr_price):
+        '''
+        Return Minimum price of exam package for wl client
+        '''
+        if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3272, 3273, 3290, 3517]:
+            min_price = 10
+        else:
+            min_price = int(min_curr_price + min_curr_price * 0.3) if self.eg_hosttable_prefix in [1851] else min_curr_price
+        return min_price
+    
     @userAccessByRole
     async def get(self):
         action = self.get_argument('action')
@@ -8551,7 +8561,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10 or 30% higher
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3272, 3273, 3290, 3517] else int(_['min_curr_price'] + _['min_curr_price'] * 0.3) if self.eg_hosttable_prefix in [1851] else _['min_curr_price'],
+                        self.getMinPrice(_['min_curr_price']),
                         _['l5_nonfree_tests_allowed']
                 ] for _ in res]
             response_ds['total_no_of_packages'] = res[0]['pack_count'] if res else 0
@@ -8607,12 +8617,13 @@ class ajaxPackages(BaseHandler):
             pack_type = self.get_body_argument('pack_type')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT MAX(price)
+                    SELECT MAX(EEP.price)::FLOAT
                     FROM eg_exam_packages AS EEP
                     INNER JOIN eg_%s_exam_package_wl_client AS EEPWL ON EEPWL.ID = EEP.ID
                     WHERE pack_type = $1 AND validity = $2;
                     ''' % self.eg_hosttable_prefix
                 minimum_price = await connection.fetchval(q, pack_type, validity)
+                minimum_price = self.getMinPrice(minimum_price)
                 if pack_curr_price < minimum_price:
                     return self.write_api_response("", False, "Price can not be less than %s" % int(minimum_price))
                 async with connection.transaction():
