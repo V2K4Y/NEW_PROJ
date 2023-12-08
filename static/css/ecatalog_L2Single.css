@@ -1497,6 +1497,10 @@ body {
       width: auto;
       margin: 30px 4%;
   }
+  .book-model {
+    width: 700px;
+    margin: 30px auto;
+  }
 }
 /* video course css */
 .video_courses_container_parent {
