@@ -8,7 +8,7 @@ function init() {
     removeCustomizedFooterSection();
     resetTitleDetails();
     updatePercentDropdownOptions();
-    resetMastheadDetails();
+    resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
     resetHeaderFooterBackgroundColor('header');
@@ -20,7 +20,7 @@ function init() {
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#masthead_tagline_div, #our_services_tab, #bottom_banner_tab').remove();
+        $('#our_services_tab, #bottom_banner_tab').remove();
     }
 }
 
@@ -65,33 +65,14 @@ function sendTitleDetails() {
     });
 }
 
-function showHideMastheadBannerDetails (e) {
-    if (e.target.checked) {
-        $('#masthead_tagline_div').fadeIn(400);
-        $('#masthead_background_div').fadeIn(400);
-    }
-    else {
-        $('#masthead_tagline_div').fadeOut(400);
-        $('#masthead_background_div').fadeOut(400);
-    }
-}
-
-function resetMastheadDetails () {
+function resetMastheadDetails (called_on_page_load=false) {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
     $.getJSON(url, function (resp) {
         let json_data = JSON.parse(resp['meta']);
-        
-        if(json_data.show_banner == '1') { $('#masthead_show_banner').prop('checked', true); }
-        // Show or Hide Masthead Banner Details
-        if(json_data.show_banner != '1') { 
-            $('#masthead_tagline_div').hide();
-            $('#masthead_background_div').hide();
+
+        if (called_on_page_load) {
+            resetMastheadDetailsV2(json_data);
         }
-        // Tagline & Background changes
-        $('#masthead_tagline').val(json_data.tagline);
-        $('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
-        $('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
-        previewMastheadColor();
         // User metric changes
         $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
         HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
@@ -108,6 +89,10 @@ function resetMastheadDetails () {
 }
 
 function sendMastheadDetails () {
+    // Disabling "SAVE" button during API call.
+    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
+    v2_ui_save_icon.disabled = true;
+    // v2_ui_save_icon.style.pointerEvents = "none";
     // Ensure validity
     if(!$('#form_0')[0].checkValidity()) {
         $("#form_0 input[type='submit']").click();
@@ -124,9 +109,6 @@ function sendMastheadDetails () {
         2. "masthead_show_actv_key"
             When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
             This "0" carries the idea of Boolean.
-        3. "masthead_show_banner"
-            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
-            This "0" carries the idea of Boolean.
     */
     if(!formData.has('masthead_usm_cceg')) {
         formData.append('masthead_usm_cceg', '0');
@@ -134,11 +116,11 @@ function sendMastheadDetails () {
     if(!formData.has('masthead_show_actv_key')) {
         formData.append('masthead_show_actv_key', '0');
     }
-    if(!formData.has('masthead_show_banner')) {
-        formData.append('masthead_show_banner', '0');
-    }
-   formData.set('masthead_background_shade1', formData.get('masthead_background_shade1').slice(1)); //Remove starting index value '#' from string
-   formData.set('masthead_background_shade2', formData.get('masthead_background_shade2').slice(1));
+    // Add keys expected by server but not covered in this form due to new V2 Ui changes
+    formData.append('masthead_show_banner', document.getElementById('v2_masthead_checkbox').checked ? '1' : '0');
+    formData.append('masthead_background_shade1', $("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val().slice(1));
+    formData.append('masthead_background_shade2', $("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val().slice(1));
+    formData.append('masthead_tagline', document.getElementById("v2_masthead_tagline").innerText);
     // ##################################################################################
     // Send data
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
@@ -151,6 +133,10 @@ function sendMastheadDetails () {
         cache: false,
         success: function () {
             generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
+            // Hiding "SAVE" button after changes are saved.
+            v2_ui_save_icon.style.display = 'none';
+            // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+            v2_ui_save_icon.disabled = false;
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
@@ -400,10 +386,6 @@ function getClosestPercentFromCurrentCount(current_count, total) {
     return closest;
 };
 
-function previewMastheadColor () {
-    $("#color_preview").css('background', `linear-gradient(${$('input[name="masthead_background_shade1"]').val()}, ${$('input[name="masthead_background_shade2"]').val()})`);
-}
-
 function sendColorDetails() {
     $(`#submit_color, #reset_color`).prop('disabled', true);
     let formData = new FormData($(`#form_4`)[0]);
@@ -492,4 +474,70 @@ $(window).on('scroll',function() {
             init_trumbowyg([`#${val.id}`], {'viewHTML': true});
         }
     });
+});
+
+function previewMastheadColorV2() {
+    // Set the background color of master head tagline container.
+    $("#v2_masthead_container > .col-12")
+    .css('background', `linear-gradient(${$("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val()}, ${$("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val()})`)
+    .css('background-clip', 'content-box');
+}
+
+function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_flow=false) {
+    /*
+    Changes needed as per state of checkbox:
+        1. Update masthead UI opacity and click functionality to give it a disabled/enabled feel.
+        2. Add/Remove tooltip on container to show why click are not working it and how to enable.
+    */
+    let opacity;
+    if (!checkbox_node.checked) {
+        opacity = 0.65;
+        // Disable click on master head tagline container.
+        $("#v2_masthead_container")[0].style.pointerEvents = "none";
+        // Update the checkbox tooltip message.
+        $(checkbox_node).parent().attr('data-original-title', " Click to add left element in homepage ");
+        // Hide the master head color picker tooltip.
+        $(".masthed_backgrounnd_color_capture").tooltip('hide');
+    } else {
+        opacity = 1;
+        // Enable click on master head tagline container.
+        $("#v2_masthead_container")[0].style.pointerEvents = "auto";
+        // Update the checkbox tooltip message.
+        $(checkbox_node).parent().attr('data-original-title', " Click to remove left element in homepage ");
+        // Show the master head color picker tooltip.
+        $(".masthed_backgrounnd_color_capture").tooltip('show');
+    }
+    $("#v2_masthead_container").css({"opacity": opacity});
+    /*
+    Idea behind below "if" is below:
+        1. When "enableDisableMastheadBannerDetailsV2" is called from reset flow to update UI, and checkbox is already enabled
+           then checkbox tooltip is not relevant becase then 3 tootlip will start showin in UI at the same time making it look bad.
+        2. The importance of showing checkbox tooltip by default is important when its disabled and control comes from reset flow.
+        3. Also we are doing default "hide" & "show" everytime when conrol hasn't come from reset flow so that updated text reflects in tooltip
+    */
+    if (!(called_from_reset_flow && checkbox_node.checked)) {
+        $(checkbox_node).parent().tooltip('hide').tooltip('show');
+    }
+}
+
+function resetMastheadDetailsV2(json_data) {
+    // Update masthead checkbox and its associated functionalities
+    document.getElementById('v2_masthead_checkbox').checked = json_data.show_banner === '1';
+    enableDisableMastheadBannerDetailsV2(document.getElementById('v2_masthead_checkbox'), true);
+    // Tagline & Background changes
+    document.getElementById('v2_masthead_tagline').innerText = json_data.tagline;
+    $("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
+    $("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
+    previewMastheadColorV2();
+    $(".masthed_backgrounnd_color_capture").css({'opacity': 1});
+}
+
+// Add event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically
+for (let v2_ui_node of document.getElementById('v2_masthead_container').getElementsByTagName("input")) {
+    v2_ui_node.addEventListener('input', function() {
+        document.getElementById('v2_ui_save_icon').style.display = 'flex';
+    });
+}
+document.getElementById('v2_masthead_tagline').addEventListener('input', function() {
+    document.getElementById('v2_ui_save_icon').style.display = 'flex';
 });
