@@ -93,6 +93,29 @@
         border: 3px solid #0808085c;
         border-radius: 9px;
     }
+
+    .shimmer {
+        background-color: #6c757d;
+        width: 100%;
+        background-clip: content-box;
+        -webkit-mask:linear-gradient(-60deg,#00000094 30%,#0005,#00000094 70%) right/300% 100%;
+        background-repeat: no-repeat;
+        animation: shimmer 2.5s infinite;
+        font-size: 50px;
+    }
+
+    @keyframes shimmer {
+        100% {-webkit-mask-position:left}
+    }
+
+    .pseudo_homepage_banner_bottom_dots {
+        height: 15px;
+        width: 15px;
+        background-color: #bbb;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
     .v2_banner_title {
         color: #282828;
         font-size: 33px;
@@ -259,6 +282,23 @@
         </div>
         <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
+                <div class="row shimmer m-0" style="height: 300px;">
+                    <div class="col-12 m-auto">
+                        <!-- Left-Right Arrows-->
+                        <div style="text-align: left;">
+                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: 0 0; float: left;"></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: -32px 0; float: right;"></div>
+                        </div>
+                        <!-- Lower Dots -->
+                        <div style="position: absolute; bottom: -110px; left: 50%; transform: translateX(-50%);">
+                            <span class="pseudo_homepage_banner_bottom_dots"></span>
+                            <span class="pseudo_homepage_banner_bottom_dots"></span>
+                            <span class="pseudo_homepage_banner_bottom_dots"></span>
+                        </div>
+                    </div>
+                </div>
                 <div id="v2_masthead_container" class="row">
                     <div class="col-12">
                         <div class="row" style="position: absolute; left: 101%; top: 50%;">
@@ -334,8 +374,8 @@
 
 <!-- Save Button for customization through new UI -->
 <button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="saveHomePageDetails();">
-        <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
-        <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
+    <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
+    <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
 </button>
 
 <!-- Alert -->
