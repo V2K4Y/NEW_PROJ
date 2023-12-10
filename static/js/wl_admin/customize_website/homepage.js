@@ -570,12 +570,12 @@ function saveHomePageDetails() {
 // Add event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically
 for (let v2_ui_node of document.getElementById('v2_masthead_container').getElementsByTagName("input")) {
     v2_ui_node.addEventListener('input', function() {
-        document.getElementById('v2_ui_save_icon').style.display = 'flex';
+        document.getElementById('v2_ui_save_icon').style.display = '';
     });
 }
 document.getElementById('v2_masthead_tagline').addEventListener('input', function() {
-    document.getElementById('v2_ui_save_icon').style.display = 'flex';
+    document.getElementById('v2_ui_save_icon').style.display = '';
 });
 document.getElementById('v2_banner_container').addEventListener('input', function() {
-    document.getElementById('v2_ui_save_icon').style.display = 'flex';
+    document.getElementById('v2_ui_save_icon').style.display = '';
 });
