@@ -27,9 +27,15 @@ async def main():
                     ALTER TABLE eg_%s_payment_temp_session
                     ALTER COLUMN package_id DROP NOT NULL;
                     ''' % wlc['id']
-                
                 await connection.execute(q)
-                print('>> Dropped Constraint for ', wlc['domain'])
+
+                q = '''
+                    ALTER TABLE eg_%s_payment_transactions
+                    ALTER COLUMN package_id DROP NOT NULL;
+                    ''' % wlc['id']
+                await connection.execute(q)
+
+                print('>> Dropped Constraints for ', wlc['domain'])
 
 
 if __name__ == '__main__':
