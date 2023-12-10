@@ -20,7 +20,7 @@ function init() {
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#our_services_tab, #bottom_banner_tab').remove();
+        $('#our_services_tab, #v2_banner_container').remove();
     }
 }
 
@@ -89,9 +89,6 @@ function resetMastheadDetails (called_on_page_load=false) {
 }
 
 function sendMastheadDetails () {
-    // Disabling "SAVE" button during API call.
-    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
-    v2_ui_save_icon.disabled = true;
     // Ensure validity
     if(!$('#form_0')[0].checkValidity()) {
         $("#form_0 input[type='submit']").click();
@@ -123,7 +120,7 @@ function sendMastheadDetails () {
     // ##################################################################################
     // Send data
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
-    $.ajax({
+    return $.ajax({
         type: 'POST',
         url: url,
         data: formData,
@@ -132,10 +129,6 @@ function sendMastheadDetails () {
         cache: false,
         success: function () {
             generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
-            // Hiding "SAVE" button after changes are saved.
-            v2_ui_save_icon.style.display = 'none';
-            // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
-            v2_ui_save_icon.disabled = false;
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
@@ -148,27 +141,27 @@ function resetBannerDetails() {
     let card_id = "banner";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        let html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
+        let html = getBannerElementV2(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
-        $(`#${card_id}`).html(html);
+        $(`#v2_banner_container form`).html(html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
-        $('#bottom_banner').html((json_data['title'].length > 0) ? json_data['title'] : "Bottom Banner");
     });
 }
 
 function sendBannerDetails() {
-    let formData = new FormData($('#form_1')[0]);
+    let form_data = new FormData($('#v2_banner_container form')[0]);
+    // Add 'banner_title' key expected by server but not covered in this form due to new V2 UI changes.
+    form_data.append('banner_title', document.getElementById('banner_title').innerHTML)
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=banner";
-    $.ajax({
+    return $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
         cache: false,
         success: function () {
-            $('#bottom_banner').html(($('#banner_title').val().length > 0) ? $('#banner_title').val() : "Bottom Banner")
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
@@ -287,6 +280,8 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
 }
 
 function showAddedImage(input) {
+    // Show "SAVE" button in UI.
+    document.getElementById('v2_ui_save_icon').style.display = 'flex';
     let file;
     if (file = input.files[0]) {
         let reader = new FileReader();
@@ -531,6 +526,47 @@ function resetMastheadDetailsV2(json_data) {
     $(".masthed_backgrounnd_color_capture").css({'opacity': 1});
 }
 
+function getBannerElementV2(id, title, descr, img) {
+    let html = `
+    <div>
+        <div class="v2_banner_title" id="${id}_title" contenteditable>${title}</div>
+    </div>
+    <div class="card" style="padding: 9px;">
+        <div class="form-group row mb-0">
+            <div class="col-md-7 descr">
+                <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
+            </div>
+            <div class="col-md-5 text-center align-self-center" style="position: relative;">
+                <div class="d-flex">
+                    <!-- To show old existing file, or locally selected file yet to be uploaded -->
+                    <img class="img-responsive" style="width: 100%; max-height: 376px" src="${ img }" />
+                    &nbsp;&nbsp;
+                    <button class="btn btn-sm btn-warning v2_banner_change_image_btn" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
+                    <!-- For new file -->
+                    <input type="file" name="${id}_img" id="${id}_img" style="display: none; margin: auto; width: 200px;" onchange="showAddedImage(this);">
+                </div>
+            </div>
+            <!-- Old file -->
+            <input class="form-control" type="text" name="${id}_img" id="${id}_img" value="${img}" style="display: none">
+        </div>
+    </div>
+    `;
+    return html;
+}
+
+function saveHomePageDetails() {
+    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
+    // Disabling "SAVE" button during API call.
+    v2_ui_save_icon.disabled = true;
+
+    $.when(sendMastheadDetails(), sendBannerDetails()).done(() => {
+        // Hiding "SAVE" button after changes are saved.
+        v2_ui_save_icon.style.display = 'none';
+        // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+        v2_ui_save_icon.disabled = false;
+    });
+}
+
 // Add event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically
 for (let v2_ui_node of document.getElementById('v2_masthead_container').getElementsByTagName("input")) {
     v2_ui_node.addEventListener('input', function() {
@@ -538,5 +574,8 @@ for (let v2_ui_node of document.getElementById('v2_masthead_container').getEleme
     });
 }
 document.getElementById('v2_masthead_tagline').addEventListener('input', function() {
+    document.getElementById('v2_ui_save_icon').style.display = 'flex';
+});
+document.getElementById('v2_banner_container').addEventListener('input', function() {
     document.getElementById('v2_ui_save_icon').style.display = 'flex';
 });

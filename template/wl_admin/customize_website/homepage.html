@@ -76,12 +76,6 @@
         height : 165px;
         width: 420px;
     }
-    #banner_bg {
-        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
-        background-position: -90px -250px;
-        height : 110px;
-        width: 420px;
-    }
     .tooltip-inner {
         max-width: 500px;
     }
@@ -98,6 +92,24 @@
         color: #fff;
         border: 3px solid #0808085c;
         border-radius: 9px;
+    }
+    .v2_banner_title {
+        color: #282828;
+        font-size: 33px;
+        text-align: left;
+        margin: 40px 0 25px 0;
+        border: 3px solid #0808085c;
+        border-radius: 9px;
+        padding-left: 8px;
+    }
+    #v2_banner_container .trumbowyg-box {
+        margin: 0 !important;
+    }
+    .v2_banner_change_image_btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
     }
 </style>
 {% end %}
@@ -245,7 +257,7 @@
                 </div>
             </form>
         </div>
-        <div class="card">
+        <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
                 <div id="v2_masthead_container" class="row">
                     <div class="col-12">
@@ -283,6 +295,12 @@
                         </div>
                     </div>
                 </div>
+                <div id="v2_banner_container" class="row">
+                    <div class="col-12">
+                        <form class="form-horizontal" action="">
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -312,35 +330,10 @@
             </form>
         </div>
     </div>
-    <div class="col-md-10 col-sm-10" id="bottom_banner_tab">
-        <div class="card" style="display: none">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b id ="bottom_banner"></b>
-                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='banner_bg'></div>">
-                    <i class="fa fa-info-circle fa-lg"></i>
-                </button>
-            </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_1">
-                <div class="card-body">
-                    <div id="banner">
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="sendBannerDetails();">
-                        <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <button class="btn btn-sm btn-danger" type="button" onclick="resetBannerDetails();">
-                        <i class="fa fa-ban"></i> Reset
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
 </div>
 
 <!-- Save Button for customization through new UI -->
-<button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="sendMastheadDetails();">
+<button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="saveHomePageDetails();">
         <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
         <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
 </button>
