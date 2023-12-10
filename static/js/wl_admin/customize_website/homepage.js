@@ -92,7 +92,6 @@ function sendMastheadDetails () {
     // Disabling "SAVE" button during API call.
     let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
     v2_ui_save_icon.disabled = true;
-    // v2_ui_save_icon.style.pointerEvents = "none";
     // Ensure validity
     if(!$('#form_0')[0].checkValidity()) {
         $("#form_0 input[type='submit']").click();
