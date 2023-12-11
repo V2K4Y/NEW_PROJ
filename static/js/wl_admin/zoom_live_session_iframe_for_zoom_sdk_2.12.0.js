@@ -57,6 +57,10 @@ function zoomJoinMeet() {
                 if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
                     addStartRecordingButton();
                 }
+                // Show alert that no recording feature available for Firefox browser.
+                if (navigator.userAgent.includes('Firefox')) {
+                    alert("This browser doesn't support the recording feature. \nFor a better user experience, please use another browser.")
+                }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
                 egParticipantMeetingAutoRenewService();
