@@ -667,20 +667,15 @@ function updateSupportedLanguageList() {
 }
 
 function addL5ToBucket(obj) {
-    // Below array function just compares that the two language array contain the same values or not
-    function isArrayEquivalent(a1, a2) {
-        return a1.map(function(val) { return a2.includes(val) }).every(Boolean) && 
-                a2.map(function(val) { return a1.includes(val) }).every(Boolean);
-    }
     // Before adding exam make sure that the language of test matches with the one choosen
-    var new_test_languages = getL5SelectedLanguages().sort();
-    var url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
+    let new_test_languages = getL5SelectedLanguages();
+    let url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
     $.getJSON(url, function(json_data) {
-        var choosen_test_languages = JSON.parse(json_data.result.data).sort();
-        var html;
-        if(isArrayEquivalent(new_test_languages, choosen_test_languages)) {
+        let choosen_test_languages = JSON.parse(json_data.result.data);
+        let html;
+        if (new_test_languages.every(target_element => choosen_test_languages.includes(target_element))) {  // Check if all languages selected for the test being created are present in the source test
             html = `
-                <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
+                <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}">
                     <span style="vertical-align: middle;">${obj.name}</span>
                     <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
                 </button>`;
@@ -695,8 +690,8 @@ function addL5ToBucket(obj) {
             });
         } else {
             $(obj).prop('checked', false);
-            var choosen_test_language_names = Array.from(choosen_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
-            var new_test_language_names = Array.from(new_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
+            let choosen_test_language_names = Array.from(choosen_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
+            let new_test_language_names = Array.from(new_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
             generateAlert(false, `Cannot add this test. Its language is: ${choosen_test_language_names.join(', ')}<br>Whereas the newly created test language is: ${new_test_language_names.join(', ')}`);
         }
     });
