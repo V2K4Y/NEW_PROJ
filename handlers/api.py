@@ -9758,7 +9758,7 @@ class GenericHandler(BaseHandler):
                 self.set_header("Cross-Origin-Resource-Policy", "*")
                 self.set_header("Cross-Origin-Embedder-Policy", "credentialless")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-                return self.render('wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.html')
+                return self.render('wl_admin/zoom_live_session_iframe.html')
 
             elif sub_action == "zoom_close_page_iframe":
                 # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
