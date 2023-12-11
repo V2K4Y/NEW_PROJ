@@ -116,17 +116,6 @@ async function init() {
                     EG_MEDIA_STREAMS.current_timestamp = Date.now();
                     EG_MEDIA_STREAMS.media_recorder.resume();
                 }
-            } else if (e.data.if_action == 'meeting_error') {
-                if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                    // On meeting error download recording locally.
-                    const blob = new Blob(CHUNKS, { type: 'video/webm' });
-                    let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-                    // Getting duration of recording stored in a local variable video_duration_seconds will not imapact the final duration stored in EG_MEDIA_STREAMS.recording_duration
-                    if (EG_MEDIA_STREAMS.current_timestamp) {
-                        video_duration_seconds += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp) / 1000);
-                    }
-                    downloadVideoLocally(blob, video_duration_seconds);
-                }
             } else if (e.data.if_action == 'stop_recording_camera') {
                 STREAM_RECORDING_STATUS.camera = false;
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
