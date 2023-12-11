@@ -1710,6 +1710,9 @@ class GenericHandler(BaseHandler):
         elif action == 'force_update_app' and call_type == 'render':
             self.render("admin/force_update_app.html")
 
+        elif action == 'allow_screen_recording':
+            return self.render("admin/allow_screen_recording.html")
+
     @privdomainauthenticated
     @userLevel6
     async def post(self):
@@ -1765,6 +1768,49 @@ class GenericHandler(BaseHandler):
                     
             return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
+        elif action == 'allow_screen_recording':
+            wl_client_id = int(self.get_body_argument('wl_client_id'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            screen_capture_time_in_seconds = '1800'                                         # Screen capture time is 30 minutes
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EUFTM.fcm_token AS user_fcm_token, EFPISKM.server_key AS fcm_server_key 
+                    FROM eg_%s_users AS EU
+                    LEFT JOIN eg_%s_user_fcm_token_mapping AS EUFTM ON EU.ID = EUFTM.user_id
+                    LEFT JOIN eg_fcm_project_id_server_key_mapping AS EFPISKM ON EUFTM.fcm_project_id = EFPISKM.fcm_project_id
+                    WHERE EU.user_email = $1;
+                    ''' % (wl_client_id, wl_client_id)
+                db_result_fcm_server_key_and_token = await connection.fetchrow(q, user_email)
+
+            if db_result_fcm_server_key_and_token:
+                if not db_result_fcm_server_key_and_token['user_fcm_token'] or not db_result_fcm_server_key_and_token['fcm_server_key']:
+                    return self.write_api_response('', False, 'FCM token or FCM server key not exist!')
+
+                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                async with aiohttp.ClientSession() as session:
+                    headers = {
+                        'Authorization': "key=%s" % db_result_fcm_server_key_and_token['fcm_server_key'],
+                    }
+                    body = {
+                        "to": db_result_fcm_server_key_and_token['user_fcm_token'],
+                        "data": {
+                            "eg_notif_type": "eg_x",
+                            "eg_activity_code": "3",
+                            "screen_capture_seconds": screen_capture_time_in_seconds
+                        }
+                    }
+                    response = await session.post(fcm_send_url, headers=headers, json=body)
+                    response_json = await response.json()
+                if response.status == 200:
+                    if response_json['success']:
+                        return self.write_api_response('', True, 'Screen recording permission granted for 30 minutes!')
+                    else:
+                        return self.write_api_response('', False, 'FCM: %s!' % response_json['results'][0]["error"])
+                else:
+                    return self.write_api_response('', False, 'Something went wrong! Please try again!')
+            else:
+                return self.write_api_response('', False, "Invalid email-id!")
 #################################################
 #################################################
 
