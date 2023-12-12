@@ -22,6 +22,19 @@ function init() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#our_services_tab, #v2_banner_container').remove();
     }
+
+    function getLocalStorageByName(session_name) {
+        // Function to retrieve data from local storage
+        let local_storage_data = localStorage.getItem(session_name);
+        if (local_storage_data) {
+            return JSON.parse(local_storage_data);
+        }
+        return null;
+    }
+    // Check if news or current affairs are active or not
+    if (getLocalStorageByName('client_features_status').ft_show_news_and_current_affairs) {
+        $('#dn_ca_container').css('display', 'block');
+    };
 }
 
 function removeCustomizedFooterSection() {
