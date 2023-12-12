@@ -582,6 +582,7 @@
                             </a>
                             {% end %}
                     </p>
+                    {% if r_data['contact_email'] != "" %}
                     <div class="info"><b class="lang" key="mail">Mail:</b>
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <a href="mailto:{{ r_data['contact_email'] }}"
@@ -591,6 +592,7 @@
                         <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                         {% end %}
                     </div>
+                    {% end %}
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     <div class="info download_app" style="display: flex; justify-content: center">
                         <div id="android_app_download" style="display:none;">
@@ -1007,9 +1009,11 @@
                     $('#footer_item_about_us').attr('href', local_storage_data['url_about_us']);
                     $('#eg_about_us').show();
                 }
-                if (local_storage_data['url_contact_us']) {
+                if (local_storage_data['url_contact_us'] && local_storage_data['url_contact_us'] !== '') {
                     $('#eg_contact_us_url').attr('href', local_storage_data['url_contact_us']);
                     $('#eg_contact_us_url').show();
+                } else {
+                    $('#eg_contact_us_url').closest('li').remove();
                 }
                 if (local_storage_data['url_blog']) {
                     $('#footer_article_heading_blog_href').attr('href', local_storage_data['url_blog']);
@@ -1064,6 +1068,7 @@
                 if (local_storage_data['header_logo_redirect_url']) {
                     $('#eg_header_logo_redirect_url').attr('href', local_storage_data['header_logo_redirect_url']);
                 }
+                removeEmptyFooterSection();
             }
         }
 
