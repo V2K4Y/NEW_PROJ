@@ -10034,11 +10034,16 @@ class GenericHandler(BaseHandler):
                         resp_json = await resp.json()
                         if resp.status == 200:
                             if not resp_json.get('code') and resp_json.get('recording_files') and resp_json['recording_files'][-1]['status'] == 'completed':
-                                live_class_missed_recording_download_credentials_list.append([
-                                    zoom_credential['id'], 
-                                    [_['download_url'] for _ in resp_json['recording_files']], 
-                                    resp_json['recording_files'][0]['file_extension'],
-                                    getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
+                                recording_download_urls, allowed_recording_extension = [], 'mp4'
+                                for recording_data in resp_json['recording_files']:
+                                    if recording_data['file_extension'].lower() == allowed_recording_extension:
+                                        recording_download_urls.append(recording_data['download_url'])
+                                if recording_download_urls:
+                                    live_class_missed_recording_download_credentials_list.append([
+                                        zoom_credential['id'], 
+                                        recording_download_urls, 
+                                        allowed_recording_extension,
+                                        getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
 
                 # Set last ping from multi quality server
                 async with self.settings['pool'].acquire() as connection:
