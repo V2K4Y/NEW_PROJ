@@ -246,7 +246,7 @@
             <div id="tsN_main">
                 <div class="tsN_head-one" id="Tst_Fixed_navbar">
                     <a class="tsN_headLogo" href="/" target="_self" id="eg_header_logo_redirect_url">
-                        <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
+                        <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo" style="width: 100%; height: 100%;">
                     </a>
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
@@ -578,7 +578,7 @@
                         </a>
                             {% if r_data.get('whitelabel_priviledge_client') %}
                             <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                            <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px;padding-left: 9px;border-left: 2px solid grey;">
+                            <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey; width: 100%">
                             </a>
                             {% end %}
                     </p>
@@ -597,34 +597,34 @@
                             <a target="_blank" itemprop="url"
                                 href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
                                     data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad"
-                                    style="width: 95%" alt="Google Play" data-was-processed="true"></a>
+                                    style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         <div id="ios_app_download" style="display:none;">
                             <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
-                                    class="lozad" alt="App Store" style="width: 95%" data-was-processed="true"></a>
+                                    class="lozad" alt="App Store" style="width: 95%; height: 100%;" data-was-processed="true"></a>
                         </div>
                     </div>
                     {% else %}
                     <div class="info download_app" style="display: flex; justify-content: center">
                         <div id="android_app_download" style="display:none;">
                             <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}"
-                                    class="GoogleApp_Mob_link lozad" style="width: 95%" alt="Google Play" data-was-processed="true"></a>
+                                    class="GoogleApp_Mob_link lozad" style="width: 95%; height: 100%;" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         <div class="download_app" id="ios_app_download" style="display:none;">
                             <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
-                                    class="lozad" style="width: 95%" alt="App Store" data-was-processed="true"></a>
+                                    class="lozad" style="width: 95%; height: 100%;" alt="App Store" data-was-processed="true"></a>
                         </div>
                     </div>
                     {% end %}
                     <div class="info" id="footer_follow_us_section">
                         <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
                         <ul class="eg-footer-social">
-                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
-                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
+                            <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
+                            <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                            <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" class="youtube_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                            <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" class="linkedin_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                            <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" class="instagram_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img  src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                         </ul>
                     </div>
                 </div>

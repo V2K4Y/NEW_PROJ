@@ -1265,6 +1265,10 @@ h3.coming-soon-anchor {
 .eg-footer-social li>a:hover {
 	color: #fff
 }
+.eg-footer-social img {
+	width: 38px;
+	height: 38px;
+}
 .sub_menu {
 	padding-left: 0;
 	margin-left: 0
