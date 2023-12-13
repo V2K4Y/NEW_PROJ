@@ -680,6 +680,8 @@ class GenericHandler(BaseHandler):
                             }
                             return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
+                        if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"]:
+                            return self.write_api_response("", False, "Live Class is not free and you don't have the subscription to join this class.")
                         role = "0"                      # 0 stands for "Participiant"
                         signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
                         url_info = {
