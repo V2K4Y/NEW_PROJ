@@ -57,6 +57,10 @@ function zoomJoinMeet() {
                 if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
                     addStartRecordingButton();
                 }
+                // Show alert that no recording feature available for Firefox browser.
+                if (navigator.userAgent.includes('Firefox')) {
+                    alert("This browser doesn't support the recording feature. \nFor a better user experience, please use another browser.")
+                }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
                 egParticipantMeetingAutoRenewService();
@@ -102,11 +106,9 @@ function egHostPingService(action) {
                 }
             }
         } else {
-            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
-        sendMeetingErrorToParentByPostMessage();
         alert("A network error occurred. Please check your internet connection.");
     });
 }
@@ -126,11 +128,9 @@ function egHostMeetingAutoRenew() {
             }
             parent.postMessage(msg_parent, "*");
         } else {
-            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
-        sendMeetingErrorToParentByPostMessage();
         console.log("Server side error");
     });
 }
@@ -191,13 +191,11 @@ function egParticipantMeetingAutoRenewService() {
                     parent.postMessage(msg_parent, "*");
                 }
             } else {
-                sendMeetingErrorToParentByPostMessage();
                 // We have used "console.log" instead of "alert" because its very common that meeting id got changed and host will join after few seconds.
                 console.log(resp.msg);
                 setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
             }
         }).fail(function () {
-            sendMeetingErrorToParentByPostMessage();
             // We have used "console.log" instead of "alert" because for the sake of robustness (a server may have some seconds of downtime), and that is why its also coupled with calling itself again.
             console.log("Server side error");
             setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
@@ -215,20 +213,11 @@ function egParticipantMeetingAutoRenewService() {
             let difference_ms = meeting_end_date.getTime() - (new Date()).getTime();
             setTimeout(getRenewedZoomMeetingCredentials, difference_ms);
         } else {
-            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
-        sendMeetingErrorToParentByPostMessage();
         alert("Server side error");
     });
-}
-
-function sendMeetingErrorToParentByPostMessage() {
-    let msg_parent = {
-        'if_action': 'meeting_error'
-    };
-    parent.postMessage(msg_parent, "*");
 }
 
 function meetingExplicitlyEnded() {

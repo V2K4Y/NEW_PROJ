@@ -438,6 +438,7 @@
                                      </a>
                                      {% end %}
                                 </p>
+                                {% if r_data['contact_email'] != "" %}
                                 <p class="info"><b class="lang" key="mail" style="margin-right: 5px;">Mail</b>
                                     {% if r_data.get('whitelabel_priviledge_client') %}
                                     <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
@@ -445,6 +446,7 @@
                                     <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
                                 </p>
+                                {% end %}
                                 <div class="info col-xs-12 col-sm-2 col-md-2" style="display: flex; justify-content: start; padding-left: 0px;">
                                     <div class="mr-1" style="margin-right: 10px;">
                                         <ul class="sub_menu" id="android_app_download" style="display:none;">
@@ -945,9 +947,11 @@
                     $('#footer_item_about_us').attr('href', local_storage_data['url_about_us']);
                     $('#eg_about_us').show();
                 }
-                if (local_storage_data['url_contact_us']) {
+                if (local_storage_data['url_contact_us'] && local_storage_data['url_contact_us'] !== '') {
                     $('#eg_contact_us_url').attr('href', local_storage_data['url_contact_us']);
                     $('#eg_contact_us_url').show();
+                } else {
+                    $('#eg_contact_us_url').closest('li').remove();
                 }
                 if (local_storage_data['url_blog']) {
                     $('#footer_article_heading_blog').attr('href', local_storage_data['url_blog']);
@@ -1004,6 +1008,7 @@
                 if (local_storage_data['header_logo_redirect_url']) {
                     $('#eg_header_logo_redirect_url').attr('href', local_storage_data['header_logo_redirect_url']);
                 }
+                removeEmptyFooterSection();
             }
         }
 

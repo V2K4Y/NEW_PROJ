@@ -1,14 +1,16 @@
 <html>
     <head>
         <!-- import #zmmtg-root css -->
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.12.0/css/bootstrap.css" />
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.12.0/css/react-select.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.18.0/css/bootstrap.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.18.0/css/react-select.css" />
 
         <!-- This style tag is added to hide the record button, pause and stop recording buttons and the alert which notifies the user that this meeting is being recorded provided by zoom.
             It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK. -->
         <style>
+            /* This css is added to hide zoom native whiteboard for now since we are currently utilizing excalidraw whiteboard */
+            div[feature-type="whiteboards"],
             /* This CSS is used to hide Stop recording button provided by zoom as it will be of no significance to us and also create multiple cloud recordings for a meeting */
-            button[aria-label="Stop Recording"],
+            button[aria-label="Stop Recording"], a[aria-label="Stop Recording"],
             div[aria-label="This meeting is being recorded"],
             /* This CSS used to hide the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
             .meeting-info-container--left-side,
@@ -46,7 +48,7 @@
                 display: none !important;
                 }
             }
-            .whiteboard-indicator__close {
+            .whiteboard-buttons-container {
                 align-items: center;
                 display: flex;
                 font-size: 15px;
@@ -70,26 +72,25 @@
     <body>
         <!-- import ZoomMtg dependencies -->
         <div class="resizable">
-            <div class="whiteboard-indicator__close">
+            <div class="whiteboard-buttons-container">
                 <button onclick="closeWhiteBoard()" style="border-radius: 0 0 6px 6px; border: 0; background-color: #E8173D; color: #fff; font-weight: 700; padding: 5px; margin-right: 10px;">Hide Whiteboard</button>
                 <button onclick="showFullscreenWhiteboard()" id="show_fullscreen_whiteboard_button" style="border-radius: 0 0 6px 6px; border: 0; background-color: #20a8d8; color: #fff; font-weight: 700; padding: 5px;">Show FullScreen</button>
                 <button onclick="renderWhiteboard()" id="hide_fullscreen_whiteboard_button" style="border-radius: 0 0 6px 6px; border: 0; background-color: #20a8d8; color: #fff; font-weight: 700; padding: 5px; display: none;">Hide FullScreen</button>
             </div>
             <iframe id="whiteboard_iframe" frameborder="0" src="/api/v1/generic_handler?action=live_class&sub_action=zoom_whiteboard_iframe" style="z-index: 10; position: absolute; width: 100%; height: 100%; display: flex;"></iframe>
         </div>
-        <script src="https://source.zoom.us/2.12.0/lib/vendor/react.min.js"></script>
-        <script src="https://source.zoom.us/2.12.0/lib/vendor/react-dom.min.js"></script>
-        <script src="https://source.zoom.us/2.12.0/lib/vendor/redux.min.js"></script>
-        <script src="https://source.zoom.us/2.12.0/lib/vendor/redux-thunk.min.js"></script>
-        <script src="https://source.zoom.us/2.12.0/lib/vendor/lodash.min.js"></script>
+        <script src="https://source.zoom.us/2.18.0/lib/vendor/react.min.js"></script>
+        <script src="https://source.zoom.us/2.18.0/lib/vendor/react-dom.min.js"></script>
+        <script src="https://source.zoom.us/2.18.0/lib/vendor/redux.min.js"></script>
+        <script src="https://source.zoom.us/2.18.0/lib/vendor/redux-thunk.min.js"></script>
+        <script src="https://source.zoom.us/2.18.0/lib/vendor/lodash.min.js"></script>
 
         <!-- Import ZoomMtg
             Adding zoom meeting script locally to handle the issue of screen recording
-            Hardcoded "/static/js/l_admin/1501_js_media_min_for_zoom_sdk_2.12.0.js" in "zoom-meeting-2.12.0.min.js" for screen recording
-            When updating the script we also need to check "static\js\wl_admin\1501_js_media_min_for_zoom_sdk_2.12.0.js".
-            Please check for "Make Host" or "apac.wc_make_host" while updating to remove "Make Host" button (Line no. 5834 & 31366). -->
-        <script src="{{ static_url('js/wl_admin/zoom-meeting-2.12.0.min.js') }}"></script>
+            Hardcoded "/static/js/wl_admin/1501_js_media_min.js" in "zoom-meeting-2.18.2.min.js" for screen recording
+            When updating the script we also need to check "/static/js/wl_admin/1501_js_media_min.js".-->
+        <script src="{{ static_url('js/wl_admin/zoom-meeting-2.18.2.min.js') }}"></script>
     </body>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
-    <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.12.0.js') }}"></script>
+    <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe.js') }}"></script>
 </html>

@@ -1710,6 +1710,9 @@ class GenericHandler(BaseHandler):
         elif action == 'force_update_app' and call_type == 'render':
             self.render("admin/force_update_app.html")
 
+        elif action == 'allow_screen_recording':
+            return self.render("admin/allow_screen_recording.html")
+
     @privdomainauthenticated
     @userLevel6
     async def post(self):
@@ -1765,6 +1768,49 @@ class GenericHandler(BaseHandler):
                     
             return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
+        elif action == 'allow_screen_recording':
+            wl_client_id = int(self.get_body_argument('wl_client_id'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            screen_capture_time_in_seconds = '1800'                                         # Screen capture time is 30 minutes
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EUFTM.fcm_token AS user_fcm_token, EFPISKM.server_key AS fcm_server_key 
+                    FROM eg_%s_users AS EU
+                    LEFT JOIN eg_%s_user_fcm_token_mapping AS EUFTM ON EU.ID = EUFTM.user_id
+                    LEFT JOIN eg_fcm_project_id_server_key_mapping AS EFPISKM ON EUFTM.fcm_project_id = EFPISKM.fcm_project_id
+                    WHERE EU.user_email = $1;
+                    ''' % (wl_client_id, wl_client_id)
+                db_result_fcm_server_key_and_token = await connection.fetchrow(q, user_email)
+
+            if db_result_fcm_server_key_and_token:
+                if not db_result_fcm_server_key_and_token['user_fcm_token'] or not db_result_fcm_server_key_and_token['fcm_server_key']:
+                    return self.write_api_response('', False, 'FCM token or FCM server key not exist!')
+
+                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                async with aiohttp.ClientSession() as session:
+                    headers = {
+                        'Authorization': "key=%s" % db_result_fcm_server_key_and_token['fcm_server_key'],
+                    }
+                    body = {
+                        "to": db_result_fcm_server_key_and_token['user_fcm_token'],
+                        "data": {
+                            "eg_notif_type": "eg_x",
+                            "eg_activity_code": "3",
+                            "screen_capture_seconds": screen_capture_time_in_seconds
+                        }
+                    }
+                    response = await session.post(fcm_send_url, headers=headers, json=body)
+                    response_json = await response.json()
+                if response.status == 200:
+                    if response_json['success']:
+                        return self.write_api_response('', True, 'Screen recording permission granted for 30 minutes!')
+                    else:
+                        return self.write_api_response('', False, 'FCM: %s!' % response_json['results'][0]["error"])
+                else:
+                    return self.write_api_response('', False, 'Something went wrong! Please try again!')
+            else:
+                return self.write_api_response('', False, "Invalid email-id!")
 #################################################
 #################################################
 
@@ -2114,6 +2160,11 @@ class updateAjaxQuePreload(BaseHandler):
                                     if db_result_que_data:
                                         q_data['qa_topic_id'] = db_result_que_data['que_topic_id']
 
+                                        # Current Affairs tag is manually excluded from the result of the following query when editing questions from L2 other than Current Affairs (L2 ID 1536)
+                                        l3_tags_to_exclude, current_affairs_l2_id = ['Previous Year Paper'], 1536
+                                        if L2_id != current_affairs_l2_id:
+                                            l3_tags_to_exclude.append('Current Affairs')
+
                                         q = '''
                                             SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGQTM.lang_id,
                                             ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQCT.qc_review_user_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
@@ -2129,9 +2180,9 @@ class updateAjaxQuePreload(BaseHandler):
                                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                                             LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
                                             LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
-                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND ((EGQTM.l5_id = $3 AND EGQTM.sec_id = $4 AND EGQTM.q_id = $5) OR L3T.tag_name_1 != 'Previous Year Paper');
+                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND ((EGQTM.l5_id = $3 AND EGQTM.sec_id = $4 AND EGQTM.q_id = $5) OR L3T.tag_name_1 != ALL($6::TEXT[]));
                                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], L5_id, L5_Section, que_node['qid'])
+                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], L5_id, L5_Section, que_node['qid'], l3_tags_to_exclude)
                                         if db_result_duplicate_que_data_list:
                                             q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id'], _['qc_review_user_id'], _['lang_id']] for _ in db_result_duplicate_que_data_list]
 
