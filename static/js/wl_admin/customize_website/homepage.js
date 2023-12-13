@@ -20,7 +20,7 @@ function init() {
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#our_services_tab, #v2_banner_container').remove();
+        $('#v2_slider_container, #v2_banner_container').remove();
     }
 
     function getLocalStorageByName(session_name) {
@@ -156,6 +156,7 @@ function resetBannerDetails() {
         // Generate Slider element
         let html = getBannerElementV2(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
+        $(`#v2_banner_container .v2_banner_title`).html(json_data['title']);
         $(`#v2_banner_container form`).html(html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
@@ -188,12 +189,15 @@ function resetSliderDetails() {
     let card_id = "slider";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        let html = "";
+        let indicator_html = "", carousel_html = "";
         $.each(json_data, function(s_idx, data) {
-            html += getSlide(s_idx, data['title'], data['descr'], data['img'], s_idx);
+            const slider_ds = getSlide(s_idx, data['title'], data['descr'], data['img'], s_idx);
+            carousel_html += slider_ds[0];
+            indicator_html += slider_ds[1];
         });
         // Update card
-        $(`#${card_id}`).html(html);
+        $(`#v2_slider_container form`).html(carousel_html);
+        $(`#our_services_carousal .carousel-indicators`).html(indicator_html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
@@ -201,25 +205,24 @@ function resetSliderDetails() {
 
 
 function sendSliderDetails() {
-    // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
-    // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
-    if (!isLastSlideValid()) {
-        $('#slider .callout:last-child').remove();
-    }
-    let formData = new FormData($('#form_2')[0]);
+    let form_data = new FormData($('#v2_slider_container form')[0]);
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=slider";
     // Send the index of sliders that are present
-    let indexes_present = new Set()
-    $.each($('#form_2').serializeArray(), function(_, node) {
+    let indexes_present = new Set();
+    $.each($('#v2_slider_container form').serializeArray(), function(_, node) {
         indexes_present.add(parseInt(node['name'].split('_')[1]));
     });
     // Sort before sending to server
-    indexes_present = JSON.stringify(Array.from(indexes_present).sort());
-    formData.append("indexes_present", indexes_present);
-    $.ajax({
+    indexes_present = Array.from(indexes_present).sort();
+    form_data.append("indexes_present", JSON.stringify(indexes_present));
+    // Add slider title key based on index expected by server but not covered in this form due to new V2 UI changes.
+    for (let index of indexes_present) {
+        form_data.append(`slider_${index}_title`, document.getElementById(`slider_${index}_title`).innerHTML);
+    }
+    return $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
         cache: false,
@@ -232,56 +235,31 @@ function sendSliderDetails() {
     });
 }
 
-function getBlockElement(id, title, descr, img) {
-    let html = `
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Title</label>
-        <div class="col-md-10 title">
-            <input class="form-control" type="text" name="${id}_title" id="${id}_title" value="${title}" required>
-            <span class="help-block text-muted">Supports HTML tags</span>
-        </div>
-    </div>
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Description</label>
-        <div class="col-md-10 descr">
-            <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
-        </div>
-    </div>
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Image</label>
-        <div class="col-md-10">
-            <!-- To show old existing file, or locally selected file yet to be uploaded -->
-            <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${ img }" />
-            &nbsp;&nbsp;
-            <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
-            <!-- For new file -->
-            <input type="file" name="${id}_img" id="${id}_img" style="display: none" onchange="showAddedImage(this);">
-        </div>
-        <!-- Old file -->
-        <input class="form-control" type="text" name="${id}_img" id="${id}_img" value="${img}" style="display: none">
-    </div>
-    `;
-    return html;
-}
-
 function getSlide(s_idx, title, descr, img, last_element) {
     let id = `slider_${last_element}`;
-    let temp = getBlockElement(id, title, descr, img);
-    return `
-    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-        <small class="text-muted">Slide ${s_idx+1}</small><br>
-        ${temp}
-        <div class="form-group text-center">
-            <button class="btn btn-sm btn-outline-danger delete_slide" type="button" onclick="deleteSlide(this);">Delete Slide ${s_idx+1}</button>
-        </div>
-    </div>
-    `;
+    let temp = getBannerElementV2(id, title, descr, img, true);
+    let carousel_html = `
+        <div class="carousel-item ${s_idx === 0 ? 'active': ''}">
+            <div class="col-12 p-0">
+                ${temp}
+                <div class="form-group" style="margin-top: -15px;">
+                    <button class="btn btn-sm btn-outline-danger delete_slide" id="delete_slide_${s_idx+1}" type="button" onclick="deleteSlide(this, ${s_idx});">Delete Slide</button>
+                </div>
+            </div>
+        </div>`;
+    let indicator_html = `<li data-target="#our_services_carousal" data-slide-to="${s_idx}" class="slider_indicator ${s_idx === 0 ? 'active': ''}"></li>`
+    return [carousel_html, indicator_html];
 }
 
 function imageChangeHandlerButtonClick(btn_obj) {
     // When the button to change image is clicked
     $(btn_obj).fadeOut(200);
-    $(btn_obj).parent().find('img').fadeOut(200);
+    // Check if 'img' tag's display style is block or not.
+    if ($(btn_obj).parent().find('img').css('display') === 'block') {
+        $(btn_obj).parent().find('img').fadeOut(200);
+    } else {
+        $(btn_obj).parent().find('div').fadeOut(200);
+    }
     $(btn_obj).parent().find('input').fadeIn(1500);
 }
 
@@ -294,12 +272,16 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
 
 function showAddedImage(input) {
     // Show "SAVE" button in UI.
-    document.getElementById('v2_ui_save_icon').style.display = 'flex';
+    document.getElementById('v2_ui_save_icon').style.display = '';
     let file;
     if (file = input.files[0]) {
         let reader = new FileReader();
         reader.onload = function(e) {
             let img_handle = $(input).parent().find('img');
+            // If 'img' display's style is not block, then set the display to blcok.
+            if ($(input).parent().find('img').css('display') !== 'block') {
+                $(input).parent().find('img').css('display', 'block');
+            }
             img_handle.attr('src', e.target.result);
             imageChangeHandlerImageFileChoosen(input);
         }
@@ -307,15 +289,27 @@ function showAddedImage(input) {
     }
 }
 
-function deleteSlide(obj) {
-    // Delete current
-    $(obj).parent().parent().remove();
-    // Update slide number for remaining
-    $('#slider .callout').each(function(idx, node) {
-        $(node).find('small').html(`Slide ${idx+1}`);
-        $(node).find('.delete_slide').html(`Delete slide ${idx+1}`);
-    });
-
+function deleteSlide(delete_slide_node) {
+    // Show 'SAVE' button.
+    document.getElementById('v2_ui_save_icon').style.display = '';
+    // If only one item is present then will delete the carousel item and carousel indicators, otherwise shift to the previous one first and then delete the selected item.
+    if ($('#our_services_carousal .carousel-indicators li').length > 1) {
+        $(`#our_services_carousal`).carousel('prev');
+        const handler = () => {
+            $(delete_slide_node).parents('.carousel-item').remove();
+            $('#our_services_carousal .carousel-indicators li:last-child').remove();
+            // Update carousel indicators index.
+            $('#our_services_carousal .carousel-indicators li').each(function(idx, node) {
+                $(node).attr('data-slide-to', idx);
+            });
+            // Remove the event handler otherwise, it will run and delete once initialized.
+            $("#our_services_carousal").off("slid.bs.carousel", handler);
+        }
+        $('#our_services_carousal').on('slid.bs.carousel', handler);
+    } else {
+        $('#our_services_carousal .carousel-item').remove();
+        $('#our_services_carousal .carousel-indicators li').remove();
+    }
 }
 
 function isLastSlideValid() {
@@ -324,9 +318,9 @@ function isLastSlideValid() {
         1. Before adding new slide, it helps to verify that the last slide was valid to prevent creating un-necessary slides
         2. Before submitting the form, any garbage slide should be deleted
     */
-    if ($('.callout:last-child').length){
-        let last_title = $('#slider .callout:last-child .title input').val().trim();
-        let last_description = $('#slider .callout:last-child .descr textarea').val().trim();
+    if ($('.carousel-item:last-child').length){
+        let last_title = $('#v2_slider_container .carousel-item:last-child .our_services_title').text().trim();
+        let last_description = $('#v2_slider_container .carousel-item:last-child .descr textarea').val().trim();
         return last_title && last_description;
     } else {
         // Return true if the first slide
@@ -336,21 +330,24 @@ function isLastSlideValid() {
 
 function addSlide() {
     // Before adding, check if last slider was filled
-    let card_id = "slider";
-    let s_idx = $('#slider .callout').length;
+    let s_idx = $('#v2_slider_container .carousel-item').length;
     // In case if all the slides are deleted index of last element will be 0.
-    let last_element = s_idx > 0 ? parseInt($('#slider').find('textarea')[s_idx - 1].id[7]) + 1 : 0;
+    let last_element = s_idx > 0 ? parseInt($('#v2_slider_container').find('textarea')[s_idx - 1].id[7]) + 1 : 0;
     if (s_idx > 9) {
         generateAlert(false, "Max 10 slides allowed !");
     } else {
         if(isLastSlideValid()) {
-            $(`#${card_id}`).append(getSlide(s_idx, "", "", "static/images/user_profile.png", last_element)); 
-            window.scroll();
+            let slider_ds = getSlide(s_idx, "", "", "static/images/user_profile.png", last_element);
+            $(`#v2_slider_container form`).append(slider_ds[0]); 
+            $(`#our_services_carousal .carousel-indicators`).append(slider_ds[1]);
+            $(`#our_services_carousal`).carousel(s_idx);
+            // Initializing 'trumbowyg' library here also as it is defined in window scrolling function which will not be executed when we add slide.
+            init_trumbowyg([`#slider_${s_idx}_descr`], {'viewHTML': true});
         } else {
             generateAlert(false, "Complete the last slide !");
         }
     }
-    $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
+    $(`#v2_slider_container form input[type='file']`).attr('accept','.jpg, .png');
 }
 
 // ####################### UTILITY FUNCTIONS ###########################################
@@ -539,20 +536,29 @@ function resetMastheadDetailsV2(json_data) {
     $(".masthed_backgrounnd_color_capture").css({'opacity': 1});
 }
 
-function getBannerElementV2(id, title, descr, img) {
+function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
+    let title_html = '';
+    // In slider case, we need editable title inside card, so updating and appending the title html accordingly.
+    if (is_slider_case) {
+        title_html = `<div class="our_services_title" id="${id}_title" contenteditable>${title}</div>`
+    } else {
+        title_html = `<div>
+            <div class="v2_banner_title" id="${id}_title" contenteditable>${title}</div>
+        </div>`;
+    }
     let html = `
-    <div>
-        <div class="v2_banner_title" id="${id}_title" contenteditable>${title}</div>
-    </div>
+    ${!is_slider_case ? title_html : ''}
     <div class="card" style="padding: 9px;">
         <div class="form-group row mb-0">
             <div class="col-md-7 descr">
+                ${is_slider_case ? title_html : ''}
                 <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
             </div>
             <div class="col-md-5 text-center align-self-center" style="position: relative;">
                 <div class="d-flex">
                     <!-- To show old existing file, or locally selected file yet to be uploaded -->
-                    <img class="img-responsive" style="width: 100%; max-height: 376px" src="${ img }" />
+                    ${img === 'static/images/user_profile.png' ? '<div class="blank_img" style="width: 100%; background-color: #6c757d; height: 376px;"></div>' : ''}
+                    <img class="img-responsive" style="max-width: 100%; max-height: 376px; margin: auto; display: ${img === 'static/images/user_profile.png' ? 'none' : 'block'}" src="${img}"/>
                     &nbsp;&nbsp;
                     <button class="btn btn-sm btn-warning v2_banner_change_image_btn" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
                     <!-- For new file -->
@@ -568,11 +574,16 @@ function getBannerElementV2(id, title, descr, img) {
 }
 
 function saveHomePageDetails() {
+    // Ensure that the last slide of 'Our Services' is valid before doing api calls.
+    if (!isLastSlideValid()) {
+        generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.');
+        return;
+    }
     let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
     // Disabling "SAVE" button during API call.
     v2_ui_save_icon.disabled = true;
 
-    $.when(sendMastheadDetails(), sendBannerDetails()).done(() => {
+    $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails()).done(() => {
         // Hiding "SAVE" button after changes are saved.
         v2_ui_save_icon.style.display = 'none';
         // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
@@ -590,5 +601,8 @@ document.getElementById('v2_masthead_tagline').addEventListener('input', functio
     document.getElementById('v2_ui_save_icon').style.display = '';
 });
 document.getElementById('v2_banner_container').addEventListener('input', function() {
+    document.getElementById('v2_ui_save_icon').style.display = '';
+});
+document.getElementById('v2_slider_container').addEventListener('input', function() {
     document.getElementById('v2_ui_save_icon').style.display = '';
 });

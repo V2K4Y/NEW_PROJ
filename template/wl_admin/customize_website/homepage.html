@@ -70,12 +70,6 @@
         height : 80px;
         width: 380px;
     }
-    #slider_bg {
-        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
-        background-position: -90px -90px;
-        height : 165px;
-        width: 420px;
-    }
     .tooltip-inner {
         max-width: 500px;
     }
@@ -173,6 +167,30 @@
         color: #A94442;
         font-size: 21px;
         margin: 0 0 5px 0;
+    }
+    #our_services_carousal .trumbowyg-box {
+        margin: 0 !important;
+    }
+    .our_services_title {
+        padding: 8px;
+        color: #c04d4d;
+        border: 3px solid #0808085c;
+        border-radius: 9px;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+    #v2_slider_container .carousel-indicators li {
+        background-color: rgb(90 83 83 / 50%);
+        width: 8px !important;
+        height: 8px !important;
+        border-radius: 50%;
+    }
+    #v2_slider_container .carousel-indicators .active {
+        background-color: #c04d4d !important;
+        border-radius: 2px !important;
+    }
+    .add_slide:hover {
+        color: #fff;
     }
 </style>
 {% end %}
@@ -405,6 +423,23 @@
                         </div>
                     </div>
                 </div>
+                <div id="v2_slider_container" class="row" style="margin: 25px 0 0 0;">
+                    <div class="col-12">
+                        <div class="row">
+                            <div class="col-12 p-0" style="color: #282828; font-size: 33px; margin-bottom: 9px;">
+                                <span>Our Services</span>
+                                <button class="btn btn-sm btn-outline-info add_slide" type="button" style="margin-left: 10px;" onclick="addSlide(this);">
+                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                    <span> Add New Slide</span>
+                                </button>
+                            </div>
+                            <div class="carousel slide col-12 p-0" id="our_services_carousal" >
+                                <form class="form-horizontal carousel-inner" action=""></form>
+                                <ol class="carousel-indicators justify-content-start ml-0" style="bottom: -16px;"></ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div id="v2_banner_container" class="row">
                     <div class="col-12">
                         <form class="form-horizontal" action="">
@@ -412,32 +447,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-10 col-sm-10" id="our_services_tab">
-        <div class="card" style="display: none">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Our Services</b>
-                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='slider_bg'></div>">
-                    <i class="fa fa-info-circle fa-lg"></i>
-                </button>
-            </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_2">
-                <div class="card-body">
-                    <div id="slider">
-                    </div>
-                    <div class="text-center">
-                        <button class="btn btn-sm btn-outline-info" type="button" onclick="addSlide(this);">Add new slide</button>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="sendSliderDetails();">
-                        <i class="fa fa-dot-circle-o"></i> Submit</button>
-                    <button class="btn btn-sm btn-danger" type="button" onclick="resetSliderDetails();">
-                        <i class="fa fa-ban"></i> Reset</button>
-                </div>
-            </form>
         </div>
     </div>
 </div>
