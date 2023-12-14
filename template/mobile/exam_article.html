@@ -63,6 +63,9 @@
 				</div>
 				<p class="article_details" ng-bind-html="toTrustedHTML(api_result_ds.post_body)" id="article_details_container"></p>
 			</div>
+			<div ng-if="show_continue_reading_button" class="read_more_article">
+				<button type="button" class="btn btn-default btn-sm continue_reading_button" ng-click="readMoreArticle();"><b>Continue reading</b><i class="fa fa-angle-down"></i></button>
+			</div>
 		</div>
 	</div>
 	{% end %}
