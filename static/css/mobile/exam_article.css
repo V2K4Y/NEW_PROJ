@@ -11,6 +11,7 @@ body {
 .sidebar_list_container {
     display: flex;
     overflow: scroll;
+    min-height: 49px;
 }
 .sidebar_list>li {
     list-style: none;
@@ -56,6 +57,7 @@ ul.bread_crumb li {
 }
 .article_poster_heading {
     background: 100% url(../../images/article_page_banner_mobile.jpg) no-repeat;
+    min-height: 105px;
 }
 .article_poster_heading>h1 {
     color:white;
@@ -108,7 +110,24 @@ ul.bread_crumb li {
     padding-right: 5px;
     font-family: 'Roboto';
 }
-
+.read_more_article {
+    text-align: center;
+    background: #fff;
+    position: relative;
+    margin-left: 4%;
+    width: 92%;
+    margin-bottom: 46px;
+    margin-top: -55px;
+}
+.read_more_article i {
+    margin-left: 3px;
+    vertical-align: text-bottom;
+}
+.continue_reading_button {
+    border-radius: 20px;
+    border: 1px solid;
+    margin: 7px 0;
+}
 /***************** Article Sidebar ***************/
 
 .article_links {
@@ -119,6 +138,8 @@ ul.bread_crumb li {
 .article {
     border: 1px solid #ececec;
     margin: 1rem;
+    overflow: hidden;
+    height: 635px;
 }
 .article_update_loading {
     position: fixed;
