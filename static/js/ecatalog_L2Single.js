@@ -326,7 +326,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$http(req).then(function (response) {
 			let data = response.data;
 			if (data.status) {
-				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details];
+				let is_all_ebooks_free = true;
+				data.result.data.ebook_course_details[6].forEach((ebooks_data) => {
+					if (ebooks_data[2] === false) {
+						is_all_ebooks_free = false;
+					}
+				});
+				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free];
 			}
 		},
 		function (error) {
@@ -366,7 +372,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$http(req).then(function (response) {
 						let data = response.data;
 						if (data.status) {
-							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details];
+							let is_all_videos_free = true;
+							data.result.data.video_course_details[6].forEach((videos_data) => {
+								if (videos_data[4] === false) {
+									is_all_videos_free = false;
+								}
+							});
+							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free];
 						}
 					},
 					function (error) {
