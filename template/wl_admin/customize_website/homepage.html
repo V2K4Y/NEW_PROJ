@@ -6,6 +6,8 @@
 <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+<script src="https://unpkg.com/grapesjs"></script>
 <style>
     .help-block {
         font-style: italic;
@@ -238,11 +240,38 @@
         margin-left: 4px;
     }
 </style>
+<style>
+    /* Let's highlight canvas boundaries */
+    #gjs {
+        border: 3px solid #444;
+    }
+
+    /* Reset some default styling */
+    .gjs-cv-canvas {
+        top: 0;
+        width: 100%;
+        height: 100%;
+    }
+</style>
 {% end %}
 
 {% block main %}
-<div class="row justify-content-center">
-    <div class="col-md-10 col-sm-10">
+<div class="row justify-content-center" id="template_toggle_buttons" style="display: none;">
+    <div class="col-md-11 col-sm-11 text-center mb-2">
+        <div class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
+            <button class="btn btn-primary" data-placement="left" data-original-title="Please save the previous template changes first.">
+                <input name="homepage_template_id" type="radio" value="1" onchange="homepageTemplate2Utilities(4)"> Template 1
+            </button>
+            <button class="btn btn-primary" data-placement="right" data-original-title="Please save the previous template changes first.">
+                <input name="homepage_template_id" type="radio" value="2" onchange="homepageTemplate2Utilities(4)"> Template 2
+            </button>
+        </div>
+        <button class="btn float-md-right mb-1" id="template_activation_button" data-active_template="" onclick="homepageTemplate2Utilities(2)"></button>
+    </div>
+</div>
+
+<div class="row justify-content-center" id="template_1">
+    <div class="col-md-11 col-sm-11">
         <div id ="title" class="card" style="display: none">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -272,7 +301,7 @@
         </div>
     </div>
 
-    <div class="col-md-10 col-sm-10">
+    <div class="col-md-11 col-sm-11">
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -328,7 +357,7 @@
         </div>
     </div>
 
-    <div class="col-md-10 col-sm-10">
+    <div class="col-md-11 col-sm-11">
         <div id="masthead" class="card" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -577,6 +606,20 @@
     </div>
 </div>
 
+<!-- Template 2 UI -->
+<div class="row justify-content-center" id="template_2" style="display: none;">
+    <div class="col-md-11 col-sm-11">
+        <div id="gjs"></div>
+        <div class="row justify-content-center my-3">
+            <button class="btn btn-primary mx-1" onclick="homepageTemplate2Utilities(3)"><i class="fa fa-eye"></i>&nbsp;Preview Changes</button>
+            <button id="save_template_2_json" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="homepageTemplate2Utilities(4);">
+                <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
+                <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Save Button for customization through new UI -->
 <button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="saveHomePageDetails();">
     <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
@@ -596,6 +639,36 @@
 {% end %}
 
 {% block resources_footer %}
+<script>
+    const gJeditor = grapesjs.init({
+        // Indicate where to init the editor. You can also pass an HTMLElement
+        container: '#gjs',
+        // Get the content for the canvas directly from the element
+        // As an alternative we could use: `components: '<h1>Hello World Component!</h1>'`,
+        fromElement: true,
+        // Size of the editor
+        height: '100vh',
+        width: 'auto',
+        // Disable the storage manager for the moment
+        storageManager: false,
+        canvas: {
+            styles: [
+                'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css',
+                'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+                'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'
+            ],
+            scripts: [
+                'https://code.jquery.com/jquery-3.5.1.slim.min.js',
+                'https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js',
+                'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js'
+            ],
+        },
+        // Avoid any default panel
+        panels: {
+            defaults: []
+        },
+    });
+</script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/homepage.js') }}"></script>

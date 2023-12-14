@@ -13030,7 +13030,21 @@ class CustomizeWebPages(BaseHandler):
                         "image_url": image_url
                     }
                     return self.write_api_response(return_ds)
-        
+
+        elif action == 'customize_homepage_template_2':
+            if sub_action == 'get_template_2':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    allow_multiple_template = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multiple_homepage')
+                    if allow_multiple_template is not None:
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                        customized_homepage_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
+                        if customized_homepage_json is None:
+                            q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
+                            customized_homepage_json = await connection.fetchval(q, 'default_homepage_template_2_json')
+                        return self.write_api_response(customized_homepage_json)
+                return self.write_api_response('', False, "Feature not enabled!")
+
         ##################### Customize App #####################
         elif action == 'app_theme_color':
             async with self.settings['pool'].acquire() as connection:
@@ -13436,7 +13450,32 @@ class CustomizeWebPages(BaseHandler):
                     file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                     saveJSONFile(file_abspath, data)
                     return self.write_api_response(1)
-        
+
+        elif action == 'activate_homepage_template':
+            template = self.get_argument('activated_template')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_whitelabel_client_features
+                        SET meta_value = $1
+                        WHERE client_id = $2 AND meta_key = $3;
+                        '''
+                    await connection.execute(q, template, self.eg_hosttable_prefix, 'ft_allow_multiple_homepage')
+            return self.write_api_response(1)
+
+        elif action == 'customize_homepage_template_2':
+            if sub_action == 'submit_template_2':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) 
+                            DO UPDATE SET meta_value = $3;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json', self.request.body.decode())
+                return self.write_api_response(1)
+
         ##################### Customize App #####################
         elif action == 'app_theme_color':
             # Update DB

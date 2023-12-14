@@ -9380,7 +9380,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_multiple_homepage']
 
             if sub_action == 'get_admin_features':
                 meta_keys.append('ft_allow_app_theme_customisation')
@@ -9413,7 +9413,7 @@ class GenericHandler(BaseHandler):
                         ft_ios_app_json_data = escape.json_decode(row['meta_value'])
                         if 'ios_main_app_url' in ft_ios_app_json_data:
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
-                    elif row['meta_key'] == 'url_telegram':
+                    elif row['meta_key'] in ['url_telegram', 'ft_allow_multiple_homepage']:
                         response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
@@ -10130,6 +10130,21 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(escape.json_encode(taxonomy_data))
             else:
                return self.write_api_response('', False, 'Unauthorised Request')
+
+        elif action == 'get_v2_homepage_customized_json':
+            # Here we are not implementing the condition for checking the presence of key 'ft_allow_multiple_homepage' because on disabling this feature, key 'homepage_template_2_json' will also be deleted.
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                customized_homepage_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
+                if customized_homepage_json is None:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
+                    customized_homepage_json = await connection.fetchval(q, 'default_homepage_template_2_json')
+                customized_homepage_data = escape.json_decode(customized_homepage_json)
+            if customized_homepage_data is not None:
+                return self.write_api_response(customized_homepage_data)
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

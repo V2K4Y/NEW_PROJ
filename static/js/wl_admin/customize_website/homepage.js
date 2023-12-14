@@ -2,9 +2,41 @@
 let EXAM_CARD_COUNT = 0
 let HOMEPAGE_MASTHEAD_USERS_COUNT = null;
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
+const TEMPLATE_INITIALIZATION_STATE = {
+    '1': false,
+    '2': false,
+}
 
 window.onload = init();
+
 function init() {
+    $('body').on('website_feature_loaded', () => {
+        let website_features_status = JSON.parse(getCookie('website_features_status'));
+        // If template customization feature is enabled, show the template toggle tab and initilize the template using "homepageTemplate2Utilities".
+        // Otherwise we can directly initialize using "initializeTemplate1"
+        if (website_features_status.ft_allow_multiple_homepage) {
+            // Show toggle button and activate the correct tab
+            $('#template_activation_button').data().active_template = website_features_status.ft_allow_multiple_homepage;
+            $('#template_toggle_buttons').show();
+            $(`input[name=homepage_template_id][value=${website_features_status.ft_allow_multiple_homepage}]`).click();
+            // Initilize template based on the active tab
+            homepageTemplate2Utilities(4);
+        } else {
+            initializeTemplate1();
+        }
+    });
+}
+
+function initializeTemplate1() {
+    function getLocalStorageByName(session_name) {
+        // Function to retrieve data from local storage
+        let local_storage_data = localStorage.getItem(session_name);
+        if (local_storage_data) {
+            return JSON.parse(local_storage_data);
+        }
+        return null;
+    }
+
     removeCustomizedFooterSection();
     resetTitleDetails();
     updatePercentDropdownOptions();
@@ -22,19 +54,11 @@ function init() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#v2_slider_container, #v2_banner_container').remove();
     }
-
-    function getLocalStorageByName(session_name) {
-        // Function to retrieve data from local storage
-        let local_storage_data = localStorage.getItem(session_name);
-        if (local_storage_data) {
-            return JSON.parse(local_storage_data);
-        }
-        return null;
-    }
     // Check if news or current affairs are active or not
     if (getLocalStorageByName('client_features_status').ft_show_news_and_current_affairs) {
         $('#dn_ca_container').css('display', 'block');
     };
+    TEMPLATE_INITIALIZATION_STATE['1'] = true;
 }
 
 function removeCustomizedFooterSection() {
@@ -78,7 +102,7 @@ function sendTitleDetails() {
     });
 }
 
-function resetMastheadDetails (called_on_page_load=false) {
+function resetMastheadDetails(called_on_page_load=false) {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
     $.getJSON(url, function (resp) {
         let json_data = JSON.parse(resp['meta']);
@@ -457,6 +481,99 @@ function updateUserCount(user_percent) {
     $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
 }
 
+function homepageTemplate2Utilities(mode) {
+    /*
+    This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
+        1 - Reset template 2 changes.
+        2 - Activate the current selected template on homepage.
+        3 - Preview template 2 changes
+        4 - Toggle template
+    */
+    if (mode === 1) {
+        // Reset template 2 changes.
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_template_2`;
+        $.get(url, function(resp) {
+            if(resp.status) {
+                gJeditor.setComponents(JSON.parse(resp.result.data));
+            }
+            else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+        TEMPLATE_INITIALIZATION_STATE['2'] = true;
+    } else if (mode === 2) {
+        // Activate the current selected template on homepage.
+        let template = $('.btn-group-toggle .active input').val();
+        let url = `/wl_admin/customize_website/customize_web_pages?action=activate_homepage_template&activated_template=${template}`;
+        $.post(url, function(resp) {
+            if(resp.status) {
+                document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;`;
+                $('#template_activation_button').data().active_template = $('#template_activation_button').data().active_template === '2' ? '1' : '2';
+                $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${$('#template_activation_button').data().active_template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+                generateAlert(true, `Successfully Activated Template ${template}`);
+            }
+            else {
+                generateAlert(false, "Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+    } else if (mode == 3) {
+        // Preview template 2 changes
+        let  newWindow = window.open('', '_blank');
+        let html_data = gJeditor.getHtml();
+        newWindow.document.open();
+        newWindow.document.write(
+            `<!DOCTYPE html>
+            <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>GrapeJs Experiemnt</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+                    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+                    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+                </head>
+                <body>`
+        );
+        newWindow.document.write(html_data.replaceAll('contenteditable="true"', 'contenteditable="false"'));
+        newWindow.document.write("</body></html>");
+        newWindow.document.close();
+    } else if (mode === 4) {
+        // Toggle template
+        let template = $('input[name="homepage_template_id"]:checked').val();
+        if (template === '1') {
+            // Initialize template 1 if not already initialized
+            if (!TEMPLATE_INITIALIZATION_STATE['1']) {
+                initializeTemplate1();
+            }
+            // Re-enable template 1 tooltips
+            resetMastheadDetails(true);
+            // Do rest of the changes
+            $('#template_1').show();
+            $('#template_2').hide();
+        } else {
+            // Initialize template 2 if not already initialized
+            if (!TEMPLATE_INITIALIZATION_STATE['2']) {
+                homepageTemplate2Utilities(1);
+            }
+            // Disable template 1 tooltips
+            $(".masthed_backgrounnd_color_capture").tooltip('hide');
+            // Do rest of the changes
+            $('#template_2').show();
+            $('#template_1').hide();
+        }
+        let activated_template = $('#template_activation_button').data().active_template;
+        if(template === activated_template) {
+            $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+        } else {
+            $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Template ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
+        }
+    }
+}
+
 $(window).on('scroll',function() { 
     function isInViewPort(el) {
         let scroll = window.scrollY || window.pageYOffset;
@@ -573,36 +690,75 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     return html;
 }
 
-function saveHomePageDetails() {
-    // Ensure that the last slide of 'Our Services' is valid before doing api calls.
-    if (!isLastSlideValid()) {
-        generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.');
-        return;
+function showHideSaveButton(show) {
+    $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
+    if (show) {
+        $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
+    } else {
+        $('input[name="homepage_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
     }
-    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
-    // Disabling "SAVE" button during API call.
-    v2_ui_save_icon.disabled = true;
-
-    $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails()).done(() => {
-        // Hiding "SAVE" button after changes are saved.
-        v2_ui_save_icon.style.display = 'none';
-        // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
-        v2_ui_save_icon.disabled = false;
-    });
 }
 
-// Add event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically
+function saveHomePageDetails() {
+    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
+
+    if ($('input[name=homepage_template_id]:checked').val() === '1') {
+        // Ensure that the last slide of 'Our Services' is valid before doing api calls.
+        if (!isLastSlideValid()) {
+            generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.');
+            return;
+        }
+        // Disabling "SAVE" button during API call.
+        v2_ui_save_icon.disabled = true;
+    
+        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails()).done(() => {
+            // Hiding "SAVE" button after changes are saved.
+            showHideSaveButton(false);
+            // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+            v2_ui_save_icon.disabled = false;
+        });
+    } else {
+        // Disabling "SAVE" button during API call.
+        v2_ui_save_icon.disabled = true;
+
+        let data = JSON.stringify(gJeditor.getComponents());
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
+        $.post(url, data, function(resp) {
+            if(resp.status) {
+                showHideSaveButton(false);
+                // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+                v2_ui_save_icon.disabled = false;
+                generateAlert(true, `Submitted Successfully!`);
+            }
+            else {
+                generateAlert(false, "Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+    }
+}
+
+//  Event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically.
+
 for (let v2_ui_node of document.getElementById('v2_masthead_container').getElementsByTagName("input")) {
     v2_ui_node.addEventListener('input', function() {
-        document.getElementById('v2_ui_save_icon').style.display = '';
+        showHideSaveButton(true);
     });
 }
 document.getElementById('v2_masthead_tagline').addEventListener('input', function() {
-    document.getElementById('v2_ui_save_icon').style.display = '';
+    showHideSaveButton(true);
 });
 document.getElementById('v2_banner_container').addEventListener('input', function() {
-    document.getElementById('v2_ui_save_icon').style.display = '';
+    showHideSaveButton(true);
 });
 document.getElementById('v2_slider_container').addEventListener('input', function() {
-    document.getElementById('v2_ui_save_icon').style.display = '';
+    showHideSaveButton(true);
 });
+
+// Event listener for showing save button on updating components.
+gJeditor.on('component:update', () => {
+    showHideSaveButton(true);
+});
+
+// ############################################################################################
