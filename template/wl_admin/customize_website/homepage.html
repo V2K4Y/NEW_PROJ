@@ -95,7 +95,6 @@
         -webkit-mask:linear-gradient(-60deg,#00000094 30%,#0005,#00000094 70%) right/300% 100%;
         background-repeat: no-repeat;
         animation: shimmer 2.5s infinite;
-        font-size: 50px;
     }
 
     @keyframes shimmer {
@@ -191,6 +190,10 @@
     }
     .add_slide:hover {
         color: #fff;
+    }
+    .popular_exam_card {
+        max-width: 19%;
+        height: 105px;
     }
 </style>
 {% end %}
@@ -340,7 +343,7 @@
         </div>
         <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
-                <div class="row shimmer m-0" style="height: 300px;">
+                <div class="row shimmer m-0" style="height: 300px; font-size: 50px;">
                     <div class="col-12 m-auto">
                         <!-- Left-Right Arrows-->
                         <div style="text-align: left;">
@@ -419,6 +422,27 @@
                                         <p>Daily nuggets of news for you to ponder on</p>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="popular_exams_container" class="row" >
+                    <div class="col-12">
+                        <div style="background: #f9f9f95c; padding: 10px 0 20px 0;">
+                            <div style="color: #000000; font-size: 37px; margin-bottom: 12px; padding-left: 8px;">Popular Exams</div>
+                            <div class="row justify-content-between" style="margin-left: 12px; margin-right: 12px;">
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                            </div>
+                            <div class="row justify-content-between" style="margin: 12px 12px 0 12px;">
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
+                                <div class="p-0 popular_exam_card shimmer"></div>
                             </div>
                         </div>
                     </div>
