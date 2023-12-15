@@ -1843,42 +1843,47 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
     $('#video_player_modal .modal-header button.close').attr('onclick', 'triggerVideoPlayerModalClose(false);');
 }
 
-function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name, upload_btn_node=null) {
-    $('#live_class_upload_video_file').val('');
-    $("#upload_live_class_video_modal").modal('show');
-    $("#class_name").html(decodeStringToObject(scheduled_class_name));
-    $('#modal_existing_classes_in_selected_course').modal('hide');
-    $('#live_class_upload_submit_btn').click(function() {
-        let form_node = $('#live_class_upload_video_file');
-        if ($(form_node).val() === '') {
-            alert("Please select a file to continue!");
-            return false;
+function uploadNewLiveClassrecording() {
+    let live_class_schedule_id = $('#live_class_schedule_id').val();
+    let scheduled_class_name = $('#scheduled_class_name').val();
+    let form_node = $('#live_class_upload_video_file');
+    if ($(form_node).val() === '') {
+        alert("Please select a file to continue!");
+        return false;
+    }
+    let video_file_object = $(form_node)[0].files[0];
+    let file_extention = (video_file_object.name).split('.').pop();
+    if (file_extention !== 'mp4' && file_extention !== 'webm') {
+        alert("Please select a valid file!");
+        $(form_node).val('');
+        return false;
+    }
+    let temp_video_element = document.createElement('video');
+    temp_video_element.src = URL.createObjectURL(video_file_object);
+    temp_video_element.onloadedmetadata = (function() {
+        let video_duration_seconds = temp_video_element.duration;
+        $("#upload_live_class_video_modal").modal('hide');
+        // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+        if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+            updateTempDropBoxConfigVariable(function () {
+                uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
+            });
+        } else {
+            uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name);
         }
-        let video_file_object = $(form_node)[0].files[0];
-        let file_extention = (video_file_object.name).split('.').pop();
-        if (file_extention !== 'mp4' && file_extention !== 'webm') {
-            alert("Please select a valid file!");
-            $(form_node).val('');
-            return false;
-        }
-        let temp_video_element = document.createElement('video');
-        temp_video_element.src = URL.createObjectURL(video_file_object);
-        temp_video_element.onloadedmetadata = (function() {
-            let video_duration_seconds = temp_video_element.duration;
-            $("#upload_live_class_video_modal").modal('hide');
-            // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
-            if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
-                updateTempDropBoxConfigVariable(function () {
-                    uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
-                });
-            } else {
-                uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
-            }
-        });
     });
 }
 
-function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name=null, upload_btn_node=null) {
+function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name) {
+    $('#live_class_upload_video_file').val('');
+    $('#live_class_schedule_id').val(live_class_schedule_id);
+    $('#scheduled_class_name').val(scheduled_class_name);
+    $("#upload_live_class_video_modal").modal('show');
+    $("#class_name").html(decodeStringToObject(scheduled_class_name));
+    $('#modal_existing_classes_in_selected_course').modal('hide');
+}
+
+function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name=null) {
     // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
     if (file_extention === 'webm' && video_duration_seconds === Infinity) {
         try {
@@ -1908,7 +1913,7 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
         updateProgressBarWidth(50);
         dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
             updateProgressBarWidth(100);
-            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name);
         }).catch(function (error) {
             console.log(error);
             alert("Error uploading file");
@@ -1949,7 +1954,7 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
         }, Promise.resolve());
 
         task.then(function (response) {
-            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name);
         }).catch(function (error) {
             console.log(error);
             alert("Error uploading file");
@@ -1958,7 +1963,7 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
     return false;
 }
 
-function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_class_schedule_id, scheduled_class_name=null, upload_btn_node=null) {
+function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_class_schedule_id, scheduled_class_name=null) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'update_dropbox_file_upload_data',
@@ -1982,7 +1987,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
                     $("#overall_file_upload_progress_area").html(html).show();
                     setTimeout(() => {
                         // Replacing upload video button with play recorded video button.
-                        $(upload_btn_node).parent().html(`&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${live_class_schedule_id}, '${scheduled_class_name}')"></i>&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${live_class_schedule_id})"></i>`);
+                        $(`#live_class_upload_btn_${live_class_schedule_id}`).parent().html(`&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${live_class_schedule_id}, '${scheduled_class_name}')"></i>&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${live_class_schedule_id})"></i>`);
                         $("#modal_new_video_upload").modal('hide');
                         $('#modal_existing_classes_in_selected_course').modal('show');
                     }, 5000);
@@ -2171,7 +2176,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                         </button>`;
                     if (!row[5]) {
                         // Neither 'dropbox_video_available' nor 'is_schedule_active' exist, implying that meeting ended but no recorded video is available
-                        html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
+                        html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" id="live_class_upload_btn_${(row[0])}" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}')"></i>`;
                     }
                 }
             }       
