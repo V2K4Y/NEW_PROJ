@@ -463,7 +463,7 @@ function buttonBackClick() {
     $('#buttonBack').fadeOut(500);
 }
 
-function generateAlert(status, msg) {
+function generateAlert(status, msg, msg_delay_time = 2000) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
     if (status) {
@@ -473,7 +473,7 @@ function generateAlert(status, msg) {
         $('.egAlertTop div').addClass('alert-danger');
         $('.egAlertTop div strong').html(msg);
     }
-    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+    $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
 }
 
 function updateUserCount(user_percent) {
@@ -705,7 +705,7 @@ function saveHomePageDetails() {
     if ($('input[name=homepage_template_id]:checked').val() === '1') {
         // Ensure that the last slide of 'Our Services' is valid before doing api calls.
         if (!isLastSlideValid()) {
-            generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.');
+            generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.', 5000);
             return;
         }
         // Disabling "SAVE" button during API call.
