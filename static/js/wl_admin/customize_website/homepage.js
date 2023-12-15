@@ -43,8 +43,7 @@ function initializeTemplate1() {
     resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
-    resetHeaderFooterBackgroundColor('header');
-    resetHeaderFooterBackgroundColor('footer');
+    resetHeaderFooterBackgroundColor();
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
@@ -63,8 +62,7 @@ function initializeTemplate1() {
 
 function removeCustomizedFooterSection() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#customized_footer_section').remove();
-        $('#customize_header_footer').html('Customize Header');
+        $('#footer_container').remove();
     }
 }
 
@@ -415,14 +413,15 @@ function getClosestPercentFromCurrentCount(current_count, total) {
 };
 
 function sendColorDetails() {
-    $(`#submit_color, #reset_color`).prop('disabled', true);
-    let formData = new FormData($(`#form_4`)[0]);
+    let form_data = new FormData();
+    form_data.append('header_background_color', $('#header_container').css('background-color'));
+    form_data.append('footer_background_color', $('#footer_container').css('background-color'));
     // Send data
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
         cache: false,
@@ -431,27 +430,32 @@ function sendColorDetails() {
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Failed to update the header-footer color");
-        },
-        complete: function (xhr, status, err) {
-            $(`#submit_color, #reset_color`).prop('disabled', false);
         }
     });
-}
-
-function preview_color (target) {
-    let current_color = $(`#${target}_background_color`).val();
-    // If color code not found then set default white color
-    if (current_color == '' || !current_color) current_color = "#ffffff";
-    $(`#color_preview_${target}`).css('background-color', `${current_color}`);
 }
 
 function resetHeaderFooterBackgroundColor() {
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        $(`#header_background_color`).val(resp.result.data['custom_header_color_code']);
-        $(`#footer_background_color`).val(resp.result.data['custom_footer_color_code']);
-        $(`#color_preview_header`).css('background-color', `${resp.result.data['custom_header_color_code']}`);
-        $(`#color_preview_footer`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
+        // Set the header background color.
+        $(`#header_container`).css('background-color', `${resp.result.data['custom_header_color_code']}`);
+        // Update other header properties based on the background color.
+        if (resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)') {
+            $('#header_container .activation_key').css('color', 'rgb(255 255 255 / 56%)');
+            $('#header_container .header_checkbox').attr('checked', 'true');
+            $('#header_container .header_checkbox').parent().attr('data-original-title', "Click to change header color to white");
+        } else {
+            $('#header_container .header_checkbox').parent().attr('data-original-title', "Click to change header color to black");
+        }
+        // Set the footer background color.
+        $(`#footer_container`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
+        // Update other footer properties based on the background color.
+        if (resp.result.data['custom_footer_color_code'] === 'rgb(0, 0, 0)') {
+            $('#footer_container .footer_checkbox').attr('checked', 'true');
+            $('#footer_container .footer_checkbox').parent().attr('data-original-title', "Click to change footer color to white");
+        } else {
+            $('#footer_container .footer_checkbox').parent().attr('data-original-title', "Click to change footer color to black");
+        }
     });
 }
 
@@ -690,6 +694,36 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     return html;
 }
 
+function toggleHeaderColor(toggle_node) {
+    if (!toggle_node.checked) {
+        $('#header_container').css('background-color', '#fff');
+        $('#header_container .activation_key').css('color', 'black');
+        // Update the tooltip message.
+        $(toggle_node).parent().attr('data-original-title', "Click to change header color to black");
+    } else {
+        $('#header_container').css('background-color', '#000000');
+        $('#header_container .activation_key').css('color', 'rgb(255 255 255 / 56%)');
+        // Update the tooltip message.
+        $(toggle_node).parent().attr('data-original-title', "Click to change header color to white");
+    }
+    // To reflect the updated message of tooltip.
+    $(toggle_node).parent().tooltip('hide').tooltip('show');
+}
+
+function toggleFooterColor(toggle_node) {
+    if (!toggle_node.checked) {
+        $('#footer_container').css('background-color', '#fff');
+        // Update the tooltip message.
+        $(toggle_node).parent().attr('data-original-title', "Click to change footer color to black");
+    } else {
+        $('#footer_container').css('background-color', '#000000');
+        // Update the tooltip message.
+        $(toggle_node).parent().attr('data-original-title', "Click to change footer color to white");
+    }
+    // To reflect the updated message of tooltip.
+    $(toggle_node).parent().tooltip('hide').tooltip('show');
+}
+
 function showHideSaveButton(show) {
     $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
     if (show) {
@@ -711,7 +745,7 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
     
-        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails()).done(() => {
+        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails()).done(() => {
             // Hiding "SAVE" button after changes are saved.
             showHideSaveButton(false);
             // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
@@ -753,6 +787,12 @@ document.getElementById('v2_banner_container').addEventListener('input', functio
     showHideSaveButton(true);
 });
 document.getElementById('v2_slider_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('header_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('footer_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
 
