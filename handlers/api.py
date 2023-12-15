@@ -1917,8 +1917,6 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             2. set_qc_status: QC Pass or QC Fail.
             3. qc_review_pass: QC review pass
         '''
-        headers = self.request.headers
-        requested_page = headers['Referer'].split("/")[-1].split("?")[0] if 'Referer' in headers else ''    # Using to check from which page data is requested
         action = self.get_argument('action')
 
         if self.access_level > 8:
@@ -2064,9 +2062,6 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
             elif qc_type == 'fail':
-                if self.access_level > 7:
-                    return self.write_api_response("", False, "Invalid access level")
-
                 qc_id = self.get_body_argument('qc_id')
                 if qc_id.isnumeric():
                     qc_ids = [int(qc_id)]       # This will be comes from the test report page
@@ -2156,9 +2151,6 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
             elif review_status == 'fail':
-                if self.access_level > 6:
-                    return self.write_api_response("", False, "Invalid access level")
-
                 qc_id = escape.json_decode(self.get_body_argument('qc_id'))
                 if isinstance(qc_id, str):
                     qc_ids = [int(qc_id)]
