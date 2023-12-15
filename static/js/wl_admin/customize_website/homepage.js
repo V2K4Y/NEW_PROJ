@@ -165,10 +165,10 @@ function sendMastheadDetails () {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
+            generateAlert(true, "Successfully updated the masterhead tagline details");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
+            generateAlert(false, "Failed to update the masterhead tagline details");
         }
     });
 }
@@ -200,10 +200,10 @@ function sendBannerDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Succesfully updated the banner details");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Failed to update the banner details");
         }
     });
 }
@@ -251,10 +251,10 @@ function sendSliderDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Succesfully updated the slider details");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Failed to update the slider details");
         }
     });
 }
@@ -427,10 +427,10 @@ function sendColorDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
+            generateAlert(true, "Successfully updated the header-footer color");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
+            generateAlert(false, "Failed to update the header-footer color");
         },
         complete: function (xhr, status, err) {
             $(`#submit_color, #reset_color`).prop('disabled', false);
