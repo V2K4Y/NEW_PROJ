@@ -200,6 +200,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.current_product_in_modal = null;
 	$scope.current_vdco_id = null;
 	$scope.app_feature_name;
+	$scope.alert_message = '';
+	$scope.additional_course_data = '';
 	
 	let mi_pack_name = "Mock Interviews"
 	let url_all_params = new URLSearchParams(window.location.search);
@@ -319,6 +321,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		$scope.setPopupLeftRightPartMinMaxHeight('ebco');
 		$scope.current_product_in_modal = 'ebco';
+		$scope.e_library_accordion_inner_data = {};
+		$scope.package_loader_animation = true;
+		$scope.e_library_course_details_accordion_data = [];
+		
 		$scope.current_ebco_id = ebco_id;
 		let req = {
 			url: `/api/v2/cart/exam_package/0?ebco_id=${ebco_id}`
@@ -333,11 +339,29 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 				});
 				$scope.e_library_course_details_data[ebco_id] = [data.result.data.ebook_course_details, is_all_ebooks_free];
+
+				$scope.e_library_course_details_accordion_data[ebco_id] = [data.result.data.folder_details, data.result.data.ebook_course_details];
+				$scope.e_library_course_details_accordion_data[ebco_id][1][6].forEach(e_library_data => {
+					if (!(e_library_data[3] in $scope.e_library_accordion_inner_data)) {
+						$scope.e_library_accordion_inner_data[e_library_data[3]] = [];
+					}
+					$scope.e_library_accordion_inner_data[e_library_data[3]].push(e_library_data);
+				});
+				$scope.total_folder_in_ebco = $scope.e_library_course_details_accordion_data[ebco_id][0] !== undefined ? Object.values($scope.e_library_course_details_accordion_data[ebco_id][0]).length : 0;
+				$scope.package_loader_animation = false;
 			}
 		},
 		function (error) {
 			console.log("Something went wrong! Please try again later......!");
 		});
+	}
+
+	$scope.getTotalFreeEbookInFolder = function(e_library_accordion_list) {
+		let total_free_ebook = 0;
+		for (let i = 0; i < e_library_accordion_list.length; i++) {
+			total_free_ebook = e_library_accordion_list[i][2] ? total_free_ebook + 1 : total_free_ebook;
+		}
+		return total_free_ebook;
 	}
 
 	$scope.showVideoCourses = function () {
@@ -603,6 +627,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if (!recording_available) {
 			return;
 		}
+		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
+		if (!getCookie('eg_user')) {
+			$scope.showAlertMessage("Please login or sign up to access this recorded class.", "lcco_id=" + $scope.course_id);
+			return;
+		}
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
@@ -627,12 +656,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			}
 			else {
 				$scope.package_loader_animation = false;
-				alert(data.msg);
+				$scope.showAlertMessage(data.msg);
 			}
 		},
 		function (error) {
 			$scope.package_loader_animation = false;
-			alert("Something went wrong! Please try again later......!");
+			$scope.showAlertMessage("Something went wrong! Please try again later.");
 			$('#live_class_details_modal').modal('show');
 			console.log("Something went wrong! Please try again later......!");
 		});
@@ -641,6 +670,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status) {
 		if (!$scope.video_courses_deatils[course_id][1][7] && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${course_id}`;
+			return;
+		}
+		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
+		if (!getCookie('eg_user')) {
+			$scope.showAlertMessage("Please login or sign up to access this video.", "vdco_id=" + course_id);
 			return;
 		}
 		// Hide scroller
@@ -668,14 +702,73 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			}
 			else {
 				$scope.package_loader_animation = false;
-				alert(data.msg);
+				$scope.showAlertMessage(data.msg);
 			}
 		},
 		function (error) {
 			$scope.package_loader_animation = false;
-			alert("Something went wrong! Please try again later......!");
+			$scope.showAlertMessage("Something went wrong! Please try again later.");
 			console.log("Something went wrong! Please try again later......!");
 		});
+	}
+
+	let openPdfInModal = function (pdf_view_url, modal_element) {
+		$(modal_element).find('.modal-dialog').css('width', '90%');
+		// reset pdf canvas value to default
+		[PDF_PATH, PDF_DOC, PAGE_NUMBER, scale] = [null, null, 1, 0.92];
+		pdfViewer(pdf_view_url);
+		$(modal_element).modal('show');
+		$('#live_class_details_modal').modal('hide');
+		setTimeout(() => {
+			$('#pdf-viewer button').tooltip();
+		}, 200);
+	}
+
+	$scope.openElibraryEbook = function(html_pdf_view_btn, course_id, dropbox_ebook_file_id, check_free_Status, check_paid_status) {
+		if (!check_paid_status && !check_free_Status) {
+			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&ebco_id=${course_id}`;
+			return;
+		}
+		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
+		if (!getCookie('eg_user')) {
+			$scope.showAlertMessage("Please login or sign up to access this E-Book.", "ebco_id=" + course_id);
+			return;
+		}
+		// Hide scroller
+		document.body.style.overflowY = 'hidden';
+		$scope.package_loader_animation = true;
+		let req = {
+			method: 'POST',
+			url: '/api/v2/android/generic_handler',
+			data: $.param( {
+				action : 'get_ebook_course_selected_ebook_open_url',
+				course_id : course_id,
+				dropbox_ebook_file_id : dropbox_ebook_file_id
+			}),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		};
+		let encoded_pdf_url = $(html_pdf_view_btn).attr("ebook-pdf-url-cache");
+		if (encoded_pdf_url) {
+			$scope.package_loader_animation = false;
+			openPdfInModal(decodeStringToObject(encoded_pdf_url), '#ebook_pdf_view_modal');
+		} else {
+			$http(req).then(function (response) {
+				let data = response.data;
+				if (data.status) {
+					$scope.package_loader_animation = false;
+					openPdfInModal(data.result.data, '#ebook_pdf_view_modal');
+					$(html_pdf_view_btn).attr("ebook-pdf-url-cache", encodeDataToString(data.result.data));
+				}
+				else {
+					$scope.package_loader_animation = false;
+					$scope.showAlertMessage(data.msg);
+				}
+			},
+			function (error) {
+				$scope.package_loader_animation = false;
+				$scope.showAlertMessage("Something went wrong! Please try again later.");
+			});
+		}
 	}
 
 	$scope.triggerVideoPlayerModalClose = function () {
@@ -686,6 +779,43 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			if (source_element.length) {
 				source_element.attr('src', '');
 			}
+		}
+	}
+
+
+	$scope.showAlertMessage  = function (message, additional_course_data = false) {
+		if (additional_course_data) {
+			$scope.additional_course_data = additional_course_data;
+		}
+		$scope.alert_message = message;
+		$('#show_alert_message').modal('show');
+		$('#live_class_details_modal').modal('hide');
+	}
+
+	$scope.redirectLogin = function () {
+		let url = `${window.location.origin}/login?next=${encodeURIComponent(window.location.pathname + window.location.search + '?' + $scope.additional_course_data)}`;
+		window.location.href = url;
+	}
+
+	$scope.openModalOnRedirectSuccessLogin = function () {
+		// On page load after successfull login, we will re-open a last open modal.
+		let q_args = new URLSearchParams(window.location.search);
+		if (q_args.get('ebco_id') || q_args.get('vdco_id') || q_args.get('lcco_id')) {
+			if (q_args.get('ebco_id')) {
+				$scope.getDetailsELibraryData(q_args.get('ebco_id'), true);
+			} else if (q_args.get('vdco_id')) {
+				$scope.togglePopupVideoCourses(q_args.get('vdco_id'));
+			} else if (q_args.get('lcco_id')) {
+				let lcco_id = q_args.get('lcco_id');
+				$scope.live_class_course_details.forEach((course_data) => {
+					if (course_data[0] == lcco_id) {
+						$scope.togglePopupData(lcco_id, course_data[10]);
+					}
+				});
+			}
+			$('#live_class_details_modal').modal('show');
+			// Use pushState to update the URL with an empty search string without reloading the page
+			history.pushState({}, '', window.location.pathname);
 		}
 	}
 	
@@ -1053,7 +1183,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
 					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
 					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
-					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBooks'), refreshDataEBookDescription();
+					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('E-Library'), refreshDataEBookDescription();
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Courses');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Courses');
 					if ($scope.clientWithCourse) bundle_package_names.push('Courses');
@@ -1216,7 +1346,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 							active_packages_arr.push('Mock Interviews');
 						}
 						if ($scope.selectedebookCoursePack.id != 0) {
-							active_packages_arr.push('eBooks');
+							active_packages_arr.push('E-Library');
 						}
 						if ($scope.selectedVideoCoursePack.id != 0) {
 							active_packages_arr.push('Video Courses');
@@ -1428,6 +1558,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// For disable the package wait animation after loading unlocktest. 
 					$scope.package_loader_animation = false;
 					removeBaseLoader();
+					// For Successfull Login from redirect open Modal.
+					$scope.openModalOnRedirectSuccessLogin();
 				}, 1000);
 			}
 			else {
