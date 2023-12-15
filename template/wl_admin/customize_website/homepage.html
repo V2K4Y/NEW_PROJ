@@ -26,12 +26,6 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    .preview_home_color {
-        border: 1px dotted;
-        border-radius: 50%;
-        height: 43px;
-        width: 43px;
-    }
     h3 {
         background: #000;
         color: #fff;
@@ -239,6 +233,37 @@
         height: 13px;
         margin-left: 4px;
     }
+    .footer_social_icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        margin-left: 6px;
+    }
+    .footer_bottom_options {
+        width: 42px;
+        height: 8px;
+        margin-top: 16px;
+    }
+    .footer_bottom_option_right_line {
+        height: 20px;
+        background: #6c757d69;
+        width: 1px;
+        margin-top: 10px;
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+    .footer_option {
+        width: 60px;
+        margin-left: 60px;
+        height: 18px;
+    }
+    .footer_option_1 {
+        height: 18px;
+    }
+    .footer_option_2 {
+        height: 12px;
+        margin-top: 24px;
+    }
 </style>
 <style>
     /* Let's highlight canvas boundaries */
@@ -294,62 +319,6 @@
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
                     <button class="btn btn-sm btn-danger" type="button" onclick="resetTitleDetails();">
-                        <i class="fa fa-ban"></i> Reset
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-md-11 col-sm-11">
-        <div class="card">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b id="customize_header_footer">Customized Header and Footer</b>
-            </div>
-            <form class="form-horizontal" action="" method="post" id="form_4">
-                <div class="card-body">
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="header_background_color">Header Color</label>
-                        <div class="col-md-9">
-                            <div class="row">
-                                <div class="col-md-9">
-                                    <select class="form-control" id="header_background_color" name="header_background_color" onchange="preview_color('header');" required>
-                                        <option value="">Default</option>
-                                        <option value="#000000">Background 1</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <div id="color_preview_header" class="preview_home_color"></div>
-                                </div>
-                            </div>
-                            <div class="help-block text-muted">Background color used on header</div>
-                        </div>
-                    </div>
-                    <div class="form-group row" id="customized_footer_section">
-                        <label class="col-md-3 col-form-label" for="footer_background_color">Footer Color</label>
-                        <div class="col-md-9">
-                            <div class="row">
-                                <div class="col-md-9">
-                                    <select class="form-control" id="footer_background_color" name="footer_background_color" onchange="preview_color('footer');" required>
-                                        <option value="#000000">Default</option>
-                                        <option value="#ffffff">Background 1</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <div id="color_preview_footer" class="preview_home_color"></div>
-                                </div>
-                            </div>
-                            <div class="help-block text-muted">Background color used on Footer</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" id="submit_color" type="button" onclick="sendColorDetails();">
-                        <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <input type="submit" style="display: none;">
-                    <button class="btn btn-sm btn-danger" id="reset_color" type="button" onclick="resetHeaderFooterBackgroundColor();">
                         <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
@@ -414,6 +383,46 @@
         </div>
         <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
+                <div id="header_container" class="row ml-0 mr-0" style="height: 62px; background-color: #fff;">
+                    <div class="col-12">
+                        <div class="row h-100">
+                            <div class="col-2 align-self-center">
+                                <div class="shimmer" style="height: 30px; width: 80%;"></div>
+                            </div>
+                            <div class="col-4 text-align align-self-center">
+                                <div class="shimmer TsH_searchView" style="height: 30px; border-radius: 20px;">
+                                    <div class="position-relative">
+                                        <i class="fa fa-search position-absolute" aria-hidden="true" style="right: 12px; top: 7px;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 position-relative">
+                                <div class="row h-100">
+                                    <div class="col-9">
+                                        <div class="row h-100 justify-content-end">
+                                            <div class="col-6 align-self-center activation_key" style="text-align: end;">Activation Key</div>
+                                            <div class="col-3 p-0 d-flex justify-content-center align-items-center">
+                                                <span class="shimmer" style="height: 20px; width: 20px; border-radius: 50%;"></span>
+                                                <span class="shimmer" style="height: 13px; width: 49px; margin-left: 4px;"></span>
+                                                <i class="fa fa-angle-down" style="font-weight: 900; color: grey;  margin-left: 3px;"></i>
+                                            </div>
+                                            <div class="align-self-center" style="background-color: #6c757d69; height: 33px; width: 1px; margin-left: 4px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 p-0 d-flex justify-content-center align-items-center">
+                                        <span class="shimmer" style="height: 15px; width: 15px; border-radius: 50%;"></span>
+                                        <span class="shimmer" style="height: 10px; width: 65px; margin-left: 1px;"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="position: absolute; left: 102%; top: 30%;">
+                            <div class="col-12" data-toggle="tooltip">
+                                <input class="header_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="toggleHeaderColor(this);"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="row shimmer m-0" style="height: 300px; font-size: 50px;">
                     <div class="col-12 m-auto">
                         <!-- Left-Right Arrows-->
@@ -599,6 +608,62 @@
                     <div class="col-12">
                         <form class="form-horizontal" action="">
                         </form>
+                    </div>
+                </div>
+                <div id="footer_container" class="row ml-0 mr-0" style="height: 347px;">
+                    <div class="col-12 align-self-center" style="padding-left: 20px;">
+                        <div class="row" style="padding: 12px;">
+                            <div class="col-3 align-self-center">
+                                <div class="row shimmer" style="width: 180px; height: 63px;"></div>
+                                <div class="row shimmer" style="width: 210px; height: 14px; margin-top: 4px;"></div>
+                                <div class="row shimmer" style="width: 90px; height: 20px; margin-top: 4px;"></div>
+                                <div class="row" style="margin-top: 6px;">
+                                    <div class="shimmer footer_social_icon" style="margin-left: 0;"></div>
+                                    <div class="shimmer footer_social_icon"></div>
+                                    <div class="shimmer footer_social_icon"></div>
+                                    <div class="shimmer footer_social_icon"></div>
+                                    <div class="shimmer footer_social_icon"></div>
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                <div class="row shimmer footer_option footer_option_1" style="margin-left: 40px;"></div>
+                                <div class="row shimmer footer_option footer_option_2" style="margin-left: 40px;"></div>
+                            </div>
+                            <div class="col-2">
+                                <div class="row shimmer footer_option footer_option_1"></div>
+                                <div class="row shimmer footer_option footer_option_2"></div>
+                            </div>
+                            <div class="col-2">
+                                <div class="row shimmer footer_option footer_option_1"></div>
+                                <div class="row shimmer footer_option footer_option_2"></div>
+                            </div>
+                            <div class="col-2">
+                                <div class="row shimmer footer_option footer_option_1"></div>
+                                <div class="row shimmer footer_option footer_option_2"></div>
+                                <div class="row shimmer" style="width: 85px; height: 20px; margin-left: 60px; margin-top: 70px; border-radius: 4px;">
+                                    <i class="fa fa-angle-down" aria-hidden="true" style="text-align: right; width: 100%; margin-right: 5px; margin-top: 3px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row ml-0 mr-0" style="height: 1px; background-color: #6c757d69;"></div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="shimmer" style="height: 8px; width: 250px; margin-top: 16px;"></div>
+                            </div>
+                            <div class="col-6">
+                                <div class="row mr-0 justify-content-end">
+                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
+                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
+                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
+                                    <div class="shimmer footer_bottom_options"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="position: absolute; left: 102%; top: 50%;">
+                            <div class="col-12" data-toggle="tooltip">
+                                <input class="footer_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="toggleFooterColor(this);"/>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
