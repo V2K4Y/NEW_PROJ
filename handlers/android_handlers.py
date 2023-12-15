@@ -762,7 +762,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_dropbox_recorded_video_play_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this recorded class.")
 
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
@@ -842,7 +842,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_video_course_selected_video_play_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this video.")
 
             course_id = int(self.get_body_argument('course_id'))
             video_id = int(self.get_body_argument('video_id'))
@@ -1064,7 +1064,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this E-Book.")
 
             course_id = int(self.get_body_argument('course_id'))
             dropbox_ebook_file_id = self.get_body_argument('dropbox_ebook_file_id')

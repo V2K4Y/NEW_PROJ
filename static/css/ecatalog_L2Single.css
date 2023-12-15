@@ -1840,7 +1840,6 @@ body {
   z-index: 1;
   opacity: 1;
   display: inline-block;
-  border-radius: 10px;
   cursor: pointer;
 }
 .ebco_tooltip_top_index_not_zero {
@@ -3587,4 +3586,21 @@ footer {
       width: 600px;
       margin: 30px auto;
   }
+}
+
+/* Tooltip css used for pdf viewer */
+#pdf-viewer .tooltip-inner {
+  font-size: 12px;
+  font-weight: bold;
+  background-color: #181717;
+}
+
+#pdf-viewer .tooltip-arrow {
+  background-color: #181717;
+  border-bottom-color: #181717;
+}
+
+.pdf_modal_dialog_styles ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
