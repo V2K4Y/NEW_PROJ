@@ -1,6 +1,5 @@
 "use strict";
 let EXAM_CARD_COUNT = 0
-let HOMEPAGE_MASTHEAD_USERS_COUNT = null;
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
 const TEMPLATE_INITIALIZATION_STATE = {
     '1': false,
@@ -103,17 +102,9 @@ function resetMastheadDetails(called_on_page_load=false) {
         if (called_on_page_load) {
             resetMastheadDetailsV2(json_data);
         }
-        // User metric changes
-        $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
-        HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
-        if(json_data.usm_so == '0') {
-            $('#masthead_usm_cceg').val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
-            $('#masthead_usm_cceg').prop('required', true);
-            updateUserCount(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
-        } else {
-            $('#masthead_usm_cceg').prop("selectedIndex", -1);
-        }
-        if(json_data.show_actv_key == '1') { $('#masthead_show_actv_key').prop('checked', true) };
+        // Set the dropdown saved value.
+        $("#users_tests_container select[name='custom_user_count_percent_dropdown']").val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
+        updateCustomUserUI(json_data.usm_so === '0');
         $('#masthead').fadeIn(500);
     });
 }
@@ -129,15 +120,19 @@ function sendMastheadDetails () {
     /*
     Below keys are directly / indirectly related with "checkbox" and are not sent to the server when checkbox is in false state.
     But as the server expects them, it needs to be sent in False default state. Those keys are discussed below:
-        1. "masthead_usm_cceg"
-            When its choosen to "show original", required attribute is removed from it along with previous selection. Hence send in default state with value 0.
+        1. "masthead_usm_cceg" and "masthead_usm_so"
+            When its choosen to "show original", required attribute is hidden from UI. Hence "masthead_usm_cceg" send in default state with value 0 and "masthead_usm_so" is send with value 1.
             This 0 carries the idea of number 0. Though it won't make any difference.
         2. "masthead_show_actv_key"
             When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
             This "0" carries the idea of Boolean.
     */
-    if(!formData.has('masthead_usm_cceg')) {
+    if ($("#users_tests_container input[name='user_count_checkbox']")[0].checked) {
+        formData.append('masthead_usm_cceg', $( "#users_tests_container select[name='custom_user_count_percent_dropdown']").val());
+        formData.append('masthead_usm_so', '0');
+    } else {
         formData.append('masthead_usm_cceg', '0');
+        formData.append('masthead_usm_so', '1');
     }
     if(!formData.has('masthead_show_actv_key')) {
         formData.append('masthead_show_actv_key', '0');
@@ -369,32 +364,12 @@ function addSlide() {
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
-function enableEGCRadio() {
-    // To enable the explicitly enable radio.
-    $(`input[type="radio"][name=masthead_usm_so][value='0']`).prop("checked", true);
-}
-
-function usmSORadioChange(obj) {
-    $('#custom_user_count').text("");
-    if(obj.value == '0') {
-        // Add attribute to % dropdown
-        $("#masthead_usm_cceg").prop('required',true);
-    } else if(obj.value == '1') {
-        /*
-        1. Remove the required attribute to % dropdown
-        2. Remove any selection from the dropdown
-        */
-        $('#masthead_usm_cceg').prop("selectedIndex", -1);
-        $('#masthead_usm_cceg').removeAttr('required');
-    }
-}
-
 function updatePercentDropdownOptions() {
     let html = "";
     $.each(PERCENT_DROPDOWN_VALUES, function(_, node) {
-        html += `<option value=${node}>${node}</option>`;
+        html += `<option value=${node}>${node}&nbsp;%</option>`;
     });
-    $('#masthead_usm_cceg').html(html);
+    $("#users_tests_container select[name='custom_user_count_percent_dropdown']").html(html);
 }
 
 function getClosestPercentFromCurrentCount(current_count, total) {
@@ -473,11 +448,6 @@ function generateAlert(status, msg, msg_delay_time = 2000) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
-}
-
-function updateUserCount(user_percent) {
-    let custom_user_count = Math.round(HOMEPAGE_MASTHEAD_USERS_COUNT * user_percent / 100);
-    $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
 }
 
 function homepageTemplate2Utilities(mode) {
@@ -719,6 +689,19 @@ function toggleFooterColor(toggle_node) {
     $(toggle_node).parent().tooltip('hide').tooltip('show');
 }
 
+function updateCustomUserUI(is_checked) {
+    // Enable/Disable check on checkbox.
+    $("#users_tests_container input[name='user_count_checkbox']").attr('checked', is_checked ? true : false);
+    // Hide/Show user count shimmer.
+    $("#users_tests_container .user_count_shimmer").css('display', is_checked ? 'none' : '');
+    // Hide/Show select dropdown.
+    $("#users_tests_container select[name='custom_user_count_percent_dropdown']").css('display', is_checked ? '' : 'none');
+    // Update tooltip message
+    $("#users_tests_container input[name='user_count_checkbox']").parent().attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "Click to enter % of custom user's count");
+    // To reflect the updated message of tooltip.
+    $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
+}
+
 function showHideSaveButton(show) {
     $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
     if (show) {
@@ -793,7 +776,9 @@ document.getElementById('footer_container').addEventListener('input', function()
 document.getElementById('homepage_title_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
-
+document.getElementById('users_tests_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
 // Event listener for showing save button on updating components.
 gJeditor.on('component:update', () => {
     showHideSaveButton(true);
