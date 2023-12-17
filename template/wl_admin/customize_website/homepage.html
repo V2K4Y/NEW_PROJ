@@ -264,6 +264,19 @@
         height: 12px;
         margin-top: 24px;
     }
+    .count_icon {
+        height: 30px;
+        width: 30px;
+        margin: auto;
+    }
+    .count_div {
+        color: #E73F3F;
+        font-size: 20px;
+        margin: 8px auto auto auto;
+        width: 75%;
+        border-radius: 0;
+        height: 35px; 
+    }
 </style>
 <style>
     /* Let's highlight canvas boundaries */
@@ -307,25 +320,6 @@
             </div>
             <form class="form-horizontal" action="" method="post" id="form_0">
                 <div class="card-body">
-                    <div class="form-group row">
-                        <label class="col-md-3">
-                            <div>Displayed User's Count</div>
-                        </label>
-                        <div class="col-md-9">
-                            <div>
-                                <label>
-                                    <input type="radio" name="masthead_usm_so" value="1" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;Original count
-                                </label>
-                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                <label>
-                                    <input type="radio" name="masthead_usm_so" value="0" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;
-                                    <select class="form-control" style="display: inline; width: auto;" name="masthead_usm_cceg" id="masthead_usm_cceg" onchange="updateUserCount(this.value)" onclick="enableEGCRadio()"></select>
-                                    &nbsp;&nbsp;% of custom count &nbsp;<span id="custom_user_count"></span>
-                                </label>
-                            </div>
-                            <div class="help-block text-muted">Changes total count of users displayed on homepage</div>
-                        </div>
-                    </div>
                     <!-- Last "row" in this card shouldn't have class "form-group" to prevent extra padding between "row" and "card-footer" -->
                     <div class="row">
                         <label class="col-md-3">
@@ -452,6 +446,38 @@
                         <div class="row masthed_backgrounnd_color_capture" style="height: 10px; opacity: 0;" data-placement="bottom" title="Click to edit color gradient from bottom" data-trigger="manual">
                             <div class="col-12" style="background-clip: content-box; margin-top: -16px;">
                                 <input type="color" style="width: 100%;" name="masthead_background_shade2" oninput="previewMastheadColorV2()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="users_tests_container" class="row ml-0 mr-0" style="margin-top: 2px;">
+                    <div class="col-12" style="background-color: #fff; padding: 30px 15px;">
+                        <div class="row">
+                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
+                                <div class="count_icon shimmer"></div>
+                                <div class="count_div shimmer user_count_shimmer" style="width: 65%;"></div>
+                                <select class="count_div" name="custom_user_count_percent_dropdown" style="border-radius: 9px; background: none; border: 3px solid #0808085c; width: 65%; text-align-last:center; display: none;"></select>
+                                <div class="count_div" style="color: #282828; font-size: 18px; height: 27px">Users</div>
+                            </div>
+                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
+                                <div class="count_icon shimmer"></div>
+                                <div class="count_div shimmer" style="width: 65%;"></div>
+                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px;"></div>
+                            </div>
+                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
+                                <div class="count_icon shimmer"></div>
+                                <div class="count_div shimmer" style="width: 65%;"></div>
+                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px"></div>
+                            </div>
+                            <div class="col-3 text-center">
+                                <div class="count_icon shimmer"></div>
+                                <div class="count_div shimmer" style="width: 65%;"></div>
+                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px"></div>
+                            </div>
+                        </div>
+                        <div class="row" style="position: absolute; left: 102%; top: 50%;">
+                            <div class="col-12" data-toggle="tooltip">
+                                <input name="user_count_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="updateCustomUserUI(this.checked);"/>
                             </div>
                         </div>
                     </div>
