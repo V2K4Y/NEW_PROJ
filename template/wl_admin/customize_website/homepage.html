@@ -297,36 +297,6 @@
 
 <div class="row justify-content-center" id="template_1">
     <div class="col-md-11 col-sm-11">
-        <div id ="title" class="card" style="display: none">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Trademark</b>
-            </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_3">
-                <div class="card-body">
-                    <div id="title">
-                        <div class="form-group row" id="homepage_title_div">
-                            <label class="col-md-3 col-form-label" for="homepage_title">Homepage Title</label>
-                            <div class="col-md-9">
-                                <input class="form-control" id="homepage_title" type="text" name="homepage_title" required>
-                                <div class="help-block text-muted">Will be displayed as Homepage and Shared URL Title</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" id="meta_submit" type="button" onclick="sendTitleDetails();">
-                        <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <button class="btn btn-sm btn-danger" type="button" onclick="resetTitleDetails();">
-                        <i class="fa fa-ban"></i> Reset
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-md-11 col-sm-11">
         <div id="masthead" class="card" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -383,6 +353,16 @@
         </div>
         <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
+                <div id="homepage_title_container" class="row">
+                        <div class="col-12">
+                            <div style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px;">
+                                <!-- Additional padding left of 5px might seem non-intutive but it has been given because when there is no text then the blinking cursor become invisible -->
+                                <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-left: 5px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div id="header_container" class="row ml-0 mr-0" style="height: 62px; background-color: #fff;">
                     <div class="col-12">
                         <div class="row h-100">
