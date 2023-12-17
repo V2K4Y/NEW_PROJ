@@ -68,34 +68,29 @@ function removeCustomizedFooterSection() {
 
 function resetTitleDetails() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
-    let card_id = "title";
 
     $.getJSON(url, function (json_data) {
-        // Update card
-        $(`#homepage_title`).val(json_data.result.data.homepage_title)
-        $(`#${card_id}`).fadeIn(500);
+        // Update homepage title.
+        $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
     });
 }
 
 function sendTitleDetails() {
-    $('#meta_submit').prop('disabled', true);
-    let formData = new FormData($('#form_3')[0]);
+    let form_data = new FormData();
+    form_data.append('homepage_title', $('#homepage_title_container .homepage_name').text());
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Succesfully updated the homepage title");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
-        },
-        complete: function (xhr, status, err) {
-            $('#meta_submit').prop('disabled', false);
+            generateAlert(false, "Failed to update the homepage title");
         }
     });
 }
@@ -745,7 +740,7 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
     
-        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails()).done(() => {
+        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails()).done(() => {
             // Hiding "SAVE" button after changes are saved.
             showHideSaveButton(false);
             // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
@@ -793,6 +788,9 @@ document.getElementById('header_container').addEventListener('input', function()
     showHideSaveButton(true);
 });
 document.getElementById('footer_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('homepage_title_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
 
