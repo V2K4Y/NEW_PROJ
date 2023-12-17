@@ -416,23 +416,24 @@
                 </div>
                 <div id="v2_masthead_container" class="row">
                     <div class="col-12">
-                        <div class="row" style="position: absolute; left: 101%; top: 50%;">
+                        <div class="row" style="position: absolute; left: 101%; top: 50%; transform: translate(0, -50%);">
                             <!-- When we disable the click on masterhead tagline container using id 'v2_masthead_container', it will disable the click on checkbox also. So, 'pointer-events: auto' is set here to enable the click on checkbox.-->
-                            <div class="col-12" data-toggle="tooltip" style="pointer-events: auto;">
+                            <div class="col-12" data-toggle="tooltip" data-placement="left" style="pointer-events: auto;">
                                 <input id="v2_masthead_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="enableDisableMastheadBannerDetailsV2(this);"/>
                             </div>
                         </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="height: 10px; opacity: 0;" data-placement="top" title="Click to edit color gradient from top" data-trigger="manual">
-                            <div class="col-12" style="background-clip: content-box;">
-                                <input type="color" style="width: 100%;" name="masthead_background_shade1" oninput="previewMastheadColorV2()">
+                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%;" >
+                            <div class="col-12 d-flex align-items-center p-0">
+                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
+                                <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade1" oninput="previewMastheadColorV2()" data-placement="top" title="Click to edit color gradient from top" data-trigger="manual">
                             </div>
                         </div>
                         <div style="padding: 20px;">
-                            <div class="form-group row">
+                            <div class="form-group row mb-0">
                                 <div class="col-12">
                                     <div id="v2_masthead_tagline" class="container text-center" contenteditable></div>
                                 </div>
-                                <div class="col-12" style="padding: 0px 15px;">
+                                <div class="col-12" style="padding: 0px 15px; margin-top: 20px;">
                                     <div class="row justify-content-center align-items-center text-center" style="font-size: 24px; color: #fff;">
                                         <div class="col-2">Perform</div>
                                         <div class="vertical_line"></div>
@@ -443,9 +444,10 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="height: 10px; opacity: 0;" data-placement="bottom" title="Click to edit color gradient from bottom" data-trigger="manual">
-                            <div class="col-12" style="background-clip: content-box; margin-top: -16px;">
-                                <input type="color" style="width: 100%;" name="masthead_background_shade2" oninput="previewMastheadColorV2()">
+                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%; bottom: 0%;">
+                            <div class="col-12 d-flex align-items-center p-0">
+                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
+                                <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade2" oninput="previewMastheadColorV2()" data-placement="bottom" title="Click to edit color gradient from bottom" data-trigger="manual">
                             </div>
                         </div>
                     </div>

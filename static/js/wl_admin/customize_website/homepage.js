@@ -529,7 +529,7 @@ function homepageTemplate2Utilities(mode) {
                 homepageTemplate2Utilities(1);
             }
             // Disable template 1 tooltips
-            $(".masthed_backgrounnd_color_capture").tooltip('hide');
+            $(".masthed_backgrounnd_color_capture input").tooltip('hide');
             // Do rest of the changes
             $('#template_2').show();
             $('#template_1').hide();
@@ -587,7 +587,7 @@ function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_f
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to add left element in homepage ");
         // Hide the master head color picker tooltip.
-        $(".masthed_backgrounnd_color_capture").tooltip('hide');
+        $(".masthed_backgrounnd_color_capture input").tooltip('hide');
     } else {
         opacity = 1;
         // Enable click on master head tagline container.
@@ -595,7 +595,7 @@ function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_f
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to remove left element in homepage ");
         // Show the master head color picker tooltip.
-        $(".masthed_backgrounnd_color_capture").tooltip('show');
+        $(".masthed_backgrounnd_color_capture input").tooltip('show');
     }
     $("#v2_masthead_container").css({"opacity": opacity});
     /*
