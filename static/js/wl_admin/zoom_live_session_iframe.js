@@ -1,7 +1,10 @@
 window.onload = init;
 const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
-let PREVIOUS_NETWORK_SPEED_IN_MEGABITS = null;
-let AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+let NETWORK_AND_WHITEBOARD_SETTINGS = {
+    previous_network_speed_in_megabites: null,
+    auto_update_whiteboard_height: null,
+    ping_failure_count_before_alert: 0
+}
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
@@ -83,16 +86,16 @@ function egHostPingService(action) {
         if (navigator.connection && navigator.connection.downlink) {
             // Control here implies that Network Information API is supported.
             let current_network_speed_in_megabits = navigator.connection.downlink;
-            if (PREVIOUS_NETWORK_SPEED_IN_MEGABITS === null) {
+            if (NETWORK_AND_WHITEBOARD_SETTINGS.previous_network_speed_in_megabites === null) {
                 // Explicitly saving the connection speed when the live class is started.
                 request_ds.updated_connection_speed_in_megabits = current_network_speed_in_megabits;
-                PREVIOUS_NETWORK_SPEED_IN_MEGABITS = current_network_speed_in_megabits;
+                NETWORK_AND_WHITEBOARD_SETTINGS.previous_network_speed_in_megabites = current_network_speed_in_megabits;
             } else {
-                let percentage_fluctuation_in_network_speed = (Math.abs(current_network_speed_in_megabits - PREVIOUS_NETWORK_SPEED_IN_MEGABITS) / PREVIOUS_NETWORK_SPEED_IN_MEGABITS) * 100;
+                let percentage_fluctuation_in_network_speed = (Math.abs(current_network_speed_in_megabits - NETWORK_AND_WHITEBOARD_SETTINGS.previous_network_speed_in_megabites) / NETWORK_AND_WHITEBOARD_SETTINGS.previous_network_speed_in_megabites) * 100;
                 // Saving the connection speed when the fluctuation crosses the predefined threshold.
                 if (percentage_fluctuation_in_network_speed > NETWORK_FLUCTUATION_THRESHOLD) {
                     request_ds.updated_connection_speed_in_megabits = current_network_speed_in_megabits;
-                    PREVIOUS_NETWORK_SPEED_IN_MEGABITS = current_network_speed_in_megabits;
+                    NETWORK_AND_WHITEBOARD_SETTINGS.previous_network_speed_in_megabites = current_network_speed_in_megabits;
                 }
             }
         }
@@ -109,7 +112,14 @@ function egHostPingService(action) {
             alert(resp.msg);
         }
     }).fail(function () {
-        alert("A network error occurred. Please check your internet connection.");
+        // We are showing an alert only after 3 consecutive host ping failures.
+        if (NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert >= 2) {
+            alert("A network error occurred. Please check your internet connection.");
+            NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert = 0
+        }
+        else {
+            NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert++
+        }
     });
 }
 
@@ -266,30 +276,30 @@ function whiteboardButtonHandler() {
 function renderWhiteboard() {
     $('#show_fullscreen_whiteboard_button').show();
     $('#hide_fullscreen_whiteboard_button').hide();
-    if (AUTO_UPDATE_WHITEBOARD_HEIGHT) {
-        clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
-        AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+    if (NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height) {
+        clearInterval(NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height);
+        NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
         // Hide the whiteboard.
         $('.resizable').hide();
     } else {
         $('.resizable').css({'height': 'calc(100vh - 50px)', 'width': '100vw', "top": '0px'});
         $('#moreButton').removeAttr('open');
-        AUTO_UPDATE_WHITEBOARD_HEIGHT = intervalTrigger();
+        NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = intervalTrigger();
         // Show the whiteboard.
         $('.resizable').show();
     }
 }
 
 function closeWhiteBoard() {    
-    clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
-    AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+    clearInterval(NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height);
+    NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
     // Hide the whiteboard.
     $('.resizable').hide();
 }
 
 function showFullscreenWhiteboard() {
-    clearInterval(AUTO_UPDATE_WHITEBOARD_HEIGHT);
-    AUTO_UPDATE_WHITEBOARD_HEIGHT = null;
+    clearInterval(NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height);
+    NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
     $('#show_fullscreen_whiteboard_button').hide();
     $('#hide_fullscreen_whiteboard_button').show();
     $('.resizable').css({'height': '100vh', 'width': '100vw', "top": '0px'});
