@@ -10145,6 +10145,56 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
+        elif action == 'get_product_data_on_homepage':
+            sub_action = self.get_argument('sub_action', None)
+            optional_q_args = []
+            if sub_action in ['get_live_class_data', 'get_video_course_data', 'get_ebook_data']:
+                action_table_mapping = {
+                    'get_live_class_data': "eg_live_class_courses",
+                    'get_video_course_data': "eg_video_courses",
+                    'get_ebook_data': "eg_ebook_courses"
+                }
+
+                optional_table_join_q = "INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1" % action_table_mapping[sub_action]
+                optional_q_args.append(self.eg_hosttable_prefix)
+            elif sub_action == 'get_test_series_data':
+                optional_table_join_q = '''
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility = $1 AND ETM.origin_wl_id = ANY($2::INT[])
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                optional_q_args.extend([9, [self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id']]])
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COALESCE(LL0.ID, L0.ID) AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(COALESCE(LL0.image_url, L0.image_url), 'static/images/default_exam.png') AS l0_img_url, ARRAY_AGG(DISTINCT (COALESCE(LL1.ID, L1.ID), COALESCE(LL1.exam_name, L1.exam_name))) AS l1_data
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    %s
+                    GROUP BY l0_name, l0_id, l0_img_url, LL0.popularity
+                    ORDER BY LL0.popularity;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_table_join_q)
+                db_result_product_data = await connection.fetch(q, *optional_q_args)
+                response_ds = []
+                '''
+                Structure of this response_ds will be-
+                    [
+                        ['l0_id', "l0_name", "l0_image_url", [[l1_id, "l1_name"]]],
+                    ]
+                '''
+                for row in db_result_product_data:
+                    response_ds.append([row['l0_id'], row['l0_name'], row['l0_img_url'], row['l1_data']])
+                self.write_api_response(response_ds)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
