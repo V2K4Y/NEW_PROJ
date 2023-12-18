@@ -105,17 +105,12 @@ function resetMastheadDetails(called_on_page_load=false) {
         // Set the dropdown saved value.
         $("#users_tests_container select[name='custom_user_count_percent_dropdown']").val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
         updateCustomUserUI(json_data.usm_so === '0');
-        $('#masthead').fadeIn(500);
+        enableDisableActivationKey(json_data.show_actv_key === '1', true);
     });
 }
 
 function sendMastheadDetails () {
-    // Ensure validity
-    if(!$('#form_0')[0].checkValidity()) {
-        $("#form_0 input[type='submit']").click();
-        return;
-    }
-    let formData = new FormData($('#form_0')[0]);
+    let formData = new FormData();
     // ############### Add missing keys #################################################
     /*
     Below keys are directly / indirectly related with "checkbox" and are not sent to the server when checkbox is in false state.
@@ -124,7 +119,7 @@ function sendMastheadDetails () {
             When its choosen to "show original", required attribute is hidden from UI. Hence "masthead_usm_cceg" send in default state with value 0 and "masthead_usm_so" is send with value 1.
             This 0 carries the idea of number 0. Though it won't make any difference.
         2. "masthead_show_actv_key"
-            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
+            When the checkbox is in un-checked state, explicitly the default state of "0" is passed otherwise "1" is passed.
             This "0" carries the idea of Boolean.
     */
     if ($("#users_tests_container input[name='user_count_checkbox']")[0].checked) {
@@ -134,7 +129,9 @@ function sendMastheadDetails () {
         formData.append('masthead_usm_cceg', '0');
         formData.append('masthead_usm_so', '1');
     }
-    if(!formData.has('masthead_show_actv_key')) {
+    if($("#header_container input[name='activation_key_checkbox']")[0].checked) {
+        formData.append('masthead_show_actv_key', '1');
+    } else {
         formData.append('masthead_show_actv_key', '0');
     }
     // Add keys expected by server but not covered in this form due to new V2 Ui changes
@@ -407,16 +404,7 @@ function sendColorDetails() {
 function resetHeaderFooterBackgroundColor() {
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        // Set the header background color.
-        $(`#header_container`).css('background-color', `${resp.result.data['custom_header_color_code']}`);
-        // Update other header properties based on the background color.
-        if (resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)') {
-            $('#header_container .activation_key').css('color', 'rgb(255 255 255 / 56%)');
-            $('#header_container .header_checkbox').attr('checked', 'true');
-            $('#header_container .header_checkbox').parent().attr('data-original-title', "Click to change header color to white");
-        } else {
-            $('#header_container .header_checkbox').parent().attr('data-original-title', "Click to change header color to black");
-        }
+        updateHeaderUI(resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)', true);
         // Set the footer background color.
         $(`#footer_container`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
         // Update other footer properties based on the background color.
@@ -659,20 +647,16 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     return html;
 }
 
-function toggleHeaderColor(toggle_node) {
-    if (!toggle_node.checked) {
-        $('#header_container').css('background-color', '#fff');
-        $('#header_container .activation_key').css('color', 'black');
-        // Update the tooltip message.
-        $(toggle_node).parent().attr('data-original-title', "Click to change header color to black");
-    } else {
-        $('#header_container').css('background-color', '#000000');
-        $('#header_container .activation_key').css('color', 'rgb(255 255 255 / 56%)');
-        // Update the tooltip message.
-        $(toggle_node).parent().attr('data-original-title', "Click to change header color to white");
+function updateHeaderUI(is_black_color, called_from_reset_flow = false) {
+    // Update header UI and tooltip message.
+    $('#header_container').css('background-color', is_black_color ? '#000000' : '#fff');
+    $('#header_container .activation_key').css('filter', is_black_color ? 'invert(0.8)' : 'invert(0)');
+    $('#header_container .header_checkbox').attr('checked', is_black_color ? true : false);
+    $('#header_container .header_checkbox').parent().attr('data-original-title', is_black_color ? "Click to change header color to white" : "Click to change header color to black");
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $('#header_container .header_checkbox').parent().tooltip('hide').tooltip('show');
     }
-    // To reflect the updated message of tooltip.
-    $(toggle_node).parent().tooltip('hide').tooltip('show');
 }
 
 function toggleFooterColor(toggle_node) {
@@ -701,6 +685,17 @@ function updateCustomUserUI(is_checked) {
     // To reflect the updated message of tooltip.
     $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
 }
+
+function enableDisableActivationKey(is_checked, called_from_reset_flow = false) {
+    // UI and tooltip text update.
+    $("#header_container input[name='activation_key_checkbox']").prop('checked', is_checked ? true : false);
+    $("#header_container .activation_key").css('opacity', is_checked ? '1' : '0.5');
+    $("#header_container input[name='activation_key_checkbox']").attr('data-original-title', is_checked ? 'Click to hide "Activation Key"' : 'Click to show "Activation Key"');
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $("#header_container input[name='activation_key_checkbox']").tooltip('hide').tooltip('show');
+    }
+ }
 
 function showHideSaveButton(show) {
     $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});

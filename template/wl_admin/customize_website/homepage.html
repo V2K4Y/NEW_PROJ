@@ -60,12 +60,6 @@
         height: 118px;
         margin-left: -4px;
     }
-    #masthead_bg {
-        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
-        background-position: -120px 0px;
-        height : 80px;
-        width: 380px;
-    }
     .tooltip-inner {
         max-width: 500px;
     }
@@ -310,41 +304,6 @@
 
 <div class="row justify-content-center" id="template_1">
     <div class="col-md-11 col-sm-11">
-        <div id="masthead" class="card" style="display: none;">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Top Banner</b>
-                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='masthead_bg'></div>">
-                    <i class="fa fa-info-circle fa-lg"></i>
-                </button>
-            </div>
-            <form class="form-horizontal" action="" method="post" id="form_0">
-                <div class="card-body">
-                    <!-- Last "row" in this card shouldn't have class "form-group" to prevent extra padding between "row" and "card-footer" -->
-                    <div class="row">
-                        <label class="col-md-3">
-                            <div>Display Activation Key</div>
-                        </label>
-                        <div class="col-md-9">
-                            <label class="switch-sm switch-label switch-pill switch-primary">
-                                <input class="switch-input" type="checkbox" id="masthead_show_actv_key" name="masthead_show_actv_key" value="1">
-                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                            </label>
-                            <div class="help-block text-muted">Show / Hide <u>Activation Key</u> displayed on site header</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="sendMastheadDetails();">
-                        <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <input type="submit" style="display: none;">
-                    <button class="btn btn-sm btn-danger" type="button" onclick="resetMastheadDetails();">
-                        <i class="fa fa-ban"></i> Reset
-                    </button>
-                </div>
-            </form>
-        </div>
         <div class="card" style="background-color: #e4e5e6; border: none;">
             <div class="card-body p-0">
                 <div id="homepage_title_container" class="row">
@@ -374,7 +333,10 @@
                                 <div class="row h-100">
                                     <div class="col-9">
                                         <div class="row h-100 justify-content-end">
-                                            <div class="col-6 align-self-center activation_key" style="text-align: end;">Activation Key</div>
+                                            <div class="col-6 d-flex justify-content-end align-items-center">
+                                                <span class="activation_key" style="border: 1px solid #000000; border-radius: 4px; opacity: 0.5; padding: 2px; font-weight: 500;">Activation Key</span>
+                                                <input type="checkbox" name="activation_key_checkbox" style="width: 15px; height: 15px; margin-left: 3px;" data-toggle="tooltip" onclick="enableDisableActivationKey(this.checked);"/>
+                                            </div>
                                             <div class="col-3 p-0 d-flex justify-content-center align-items-center">
                                                 <span class="shimmer" style="height: 20px; width: 20px; border-radius: 50%;"></span>
                                                 <span class="shimmer" style="height: 13px; width: 49px; margin-left: 4px;"></span>
@@ -392,7 +354,7 @@
                         </div>
                         <div class="row" style="position: absolute; left: 102%; top: 30%;">
                             <div class="col-12" data-toggle="tooltip">
-                                <input class="header_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="toggleHeaderColor(this);"/>
+                                <input class="header_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="updateHeaderUI(this.checked);"/>
                             </div>
                         </div>
                     </div>
