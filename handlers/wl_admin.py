@@ -13034,9 +13034,9 @@ class CustomizeWebPages(BaseHandler):
         elif action == 'customize_homepage_template_2':
             if sub_action == 'get_template_2':
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                    allow_multiple_template = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multiple_homepage')
-                    if allow_multiple_template is not None:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_multiple_homepage';"
+                    ft_allow_multiple_homepage = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    if ft_allow_multiple_homepage is not None:
                         q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
                         customized_homepage_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
                         if customized_homepage_json is None:
@@ -13466,6 +13466,12 @@ class CustomizeWebPages(BaseHandler):
         elif action == 'customize_homepage_template_2':
             if sub_action == 'submit_template_2':
                 async with self.settings['pool'].acquire() as connection:
+                    # Extra security check to prevent un-authorize API call when feature not enabled
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = 'ft_allow_multiple_homepage' AND meta_key = $2;"
+                    ft_allow_multiple_homepage = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    if ft_allow_multiple_homepage is None:
+                        return self.write_api_response("", False, "Action not allowed")
+                    # Update data in DB
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
