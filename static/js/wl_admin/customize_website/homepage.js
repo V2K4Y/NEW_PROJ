@@ -65,6 +65,16 @@ function removeCustomizedFooterSection() {
     }
 }
 
+function getActiveHomepageTemplateTab() {
+    const active_template = $('input[name="homepage_template_id"]:checked').val();
+    if (active_template) {
+        return active_template;
+    } else {
+        // Control comes here when the feature is not enabled.
+        return '1';
+    }
+}
+
 function resetTitleDetails() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
 
@@ -500,7 +510,7 @@ function homepageTemplate2Utilities(mode) {
         newWindow.document.close();
     } else if (mode === 4) {
         // Toggle template
-        let template = $('input[name="homepage_template_id"]:checked').val();
+        const template = getActiveHomepageTemplateTab();
         if (template === '1') {
             // Initialize template 1 if not already initialized
             if (!TEMPLATE_INITIALIZATION_STATE['1']) {
@@ -695,10 +705,15 @@ function enableDisableActivationKey(is_checked, called_from_reset_flow = false) 
     if (!called_from_reset_flow) {
         $("#header_container input[name='activation_key_checkbox']").tooltip('hide').tooltip('show');
     }
- }
+}
 
 function showHideSaveButton(show) {
+    // Show - Hide save button
     $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
+    /*
+    When save button is getting shown we need to disable the input which allows changing the template and
+    also enable a helpful tooltip to express why its disabled. And we do the reverse when its not getting shown.
+    */
     if (show) {
         $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
     } else {
@@ -709,7 +724,7 @@ function showHideSaveButton(show) {
 function saveHomePageDetails() {
     let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
 
-    if ($('input[name=homepage_template_id]:checked').val() === '1') {
+    if (getActiveHomepageTemplateTab() === '1') {
         // Ensure that the last slide of 'Our Services' is valid before doing api calls.
         if (!isLastSlideValid()) {
             generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.', 5000);
