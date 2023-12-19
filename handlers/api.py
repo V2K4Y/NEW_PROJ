@@ -9935,7 +9935,8 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(1)
 
             elif sub_action == 'get_videos_for_conversion':
-                cutoff_date = datetime.strptime("19-09-2023 +0530", "%d-%m-%Y %z")
+                # The cutoff date signifies the last date on which the Zoom cloud storage has been emptied. No recordings will be available in Zoom for auto-pulling before this date.
+                cutoff_date = datetime.strptime("19-12-2023 +0530", "%d-%m-%Y %z")
 
                 async def getLiveCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_live_class_ids=[]):
                     # Get all live course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
@@ -9963,7 +9964,7 @@ class GenericHandler(BaseHandler):
                         FROM eg_zoom_scheduled_live_classes AS SLC 
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
-                        WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1 AND LCC.origin_wl_id = 905;
+                        WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1;
                         '''
                     return await connection.fetch(q, cutoff_date)
 
@@ -10036,6 +10037,9 @@ class GenericHandler(BaseHandler):
                                         recording_download_urls, 
                                         allowed_recording_extension,
                                         getWhitelabelClientMediaLocation('dropbox_live_class_video', zoom_credential['origin_wl_id'])])
+                                    # The multi-quality server can start a maximum of 4 tasks at a time
+                                    if len(live_class_missed_recording_download_credentials_list) == 4:
+                                        break
 
                 # Set last ping from multi quality server
                 async with self.settings['pool'].acquire() as connection:
