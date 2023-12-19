@@ -1133,6 +1133,22 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response({"dropbox_temp_link":dropbox_temp_link, "l2_id":db_row_dropbox_data["l2_id"], "l2_name":db_row_dropbox_data["l2_name"]})
             return self.write_api_response(dropbox_temp_link)
 
+        elif action == 'get_video_courses_with_l2_id':
+            l2_id = int(self.get_body_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(1) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $3
+                    WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
+                    GROUP BY VC.ID, PT.video_course_id
+                    ORDER BY VC.date_created DESC;
+                    ''' % self.eg_hosttable_prefix
+                db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']] for db_row in db_result_video_course_details]
+            return self.write_api_response(response_ds)
+        
         elif action == 'get_ebook_courses_with_l2_id':
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
