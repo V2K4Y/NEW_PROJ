@@ -1137,15 +1137,16 @@ class GenericHandler(BaseHandler):
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $3
                     WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
-                    GROUP BY EBC.ID
+                    GROUP BY EBC.ID, PT.ebook_course_id
                     ORDER BY EBC.date_created DESC;
-                    '''
-                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks']] for db_row in db_result_ebook_course_details]
+                    ''' % self.eg_hosttable_prefix
+                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']] for db_row in db_result_ebook_course_details]
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
