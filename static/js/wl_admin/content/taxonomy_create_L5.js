@@ -252,8 +252,9 @@ function addSection() {
         $('.card_003').show();                                  // Unhide section card
     }
     SEC_LEVEL_ROW_COUNT = 0;
+    let max_allowed_sections = 12;
     // Geneal section add
-    if (SEC_COUNT < 10) {
+    if (SEC_COUNT < max_allowed_sections) {
         function getInputBox(input_name, text_visible, text_placeholder, type = 'text', text_label = null) {
             let elem = "";
             let required_test = "";
@@ -412,7 +413,7 @@ function addSection() {
         $('.test_detail').append(html);         // Append html
         initializeSelect2($(`#mark_pos_${SEC_COUNT}, #mark_neg_${SEC_COUNT}`));
     } else {
-        alert("Max allowed section is 10");
+        alert(`Max allowed sections are ${max_allowed_sections}`);
     }
     if ($('#optional_que_in_sec').prop("checked")) {
         $(`#allow_optional_question_${SEC_COUNT}`).show();

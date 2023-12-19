@@ -313,9 +313,8 @@
 </div>
 
 <div class="row" style="z-index: 1;">
-    <div class="modal fade" id="blueprint_list_modal" tabindex="-1" role="dialog" aria-labelledby="blueprint_list_modal" style="display: none; background-color: rgba(0,0,0,0.9);"
-        aria-hidden="true">
-        <div class="modal-dialog modal-info modal-lg" role="document">
+    <div class="modal fade" id="blueprint_list_modal" tabindex="-1" role="dialog" aria-labelledby="blueprint_list_modal" style="display: none; background-color: rgba(0,0,0,0.9);" aria-hidden="true">
+        <div class="modal-dialog modal-info modal-lg modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Import Test Configuration By Blueprint</h4>
@@ -323,7 +322,7 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="max-height: 80vh;overflow: auto;">
                     <div class="card text-center" id="step_select_l3_to_choose_blueprint">
                         <div class="card-body taxonomy_band">
                         </div>
@@ -364,7 +363,7 @@
 <!-- fetch test configuration modal -->
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="fetch_test_config_modal" tabindex="-1" role="dialog" aria-labelledby="fetch_test_config_modal" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog modal-info modal-lg" role="document">
+        <div class="modal-dialog modal-info modal-lg modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title"></h4>
@@ -372,7 +371,7 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="max-height: 80vh;overflow: auto;">
                     <div class="col-md-12 alert alert-info text-center mb-2">
                         <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
                         Drag and Drop sections in the below table first column to reorder
