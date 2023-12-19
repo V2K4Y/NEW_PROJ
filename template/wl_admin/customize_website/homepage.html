@@ -271,6 +271,11 @@
         border-radius: 0;
         height: 35px; 
     }
+    .header_footer_color_option {
+        background-clip: content-box;
+        margin: 3px;
+        border: 1px solid #80808045;
+    }
 </style>
 <style>
     /* Let's highlight canvas boundaries */
@@ -352,9 +357,15 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row" style="position: absolute; left: 102%; top: 30%;">
-                            <div class="col-12" data-toggle="tooltip">
-                                <input class="header_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="updateHeaderUI(this.checked);"/>
+                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
+                            <div class="col-12 d-flex align-items-center">
+                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
+                                <div data-toggle="tooltip" data-original-title="Click to edit header background color">
+                                    <div class="d-flex justify-content-center align-items-center header_color_container" data-toggle="tooltip"
+                                        data-trigger="manual" data-placement="bottom" data-original-title="<div class='header_color_picker_tooltip' style='width: 104px; border: 1px solid buttonborder; height: 35px; background-color: #f9f9f9e0;'><div class='row ml-0 mr-0 h-100 justify-content-around'><div class='col-5 p-0 header_footer_color_option' style='background-color: #000000;' onclick='updateHeaderFooterUI(`header`, true)'></div><div class='col-5 p-0 header_footer_color_option' style='background-color: #ffffff;' onclick='updateHeaderFooterUI(`header`, false)'></div></div></div>" onclick="$(this).tooltip('show');" style="width: 25px; height: 25px; border-radius: 50%; background-color: buttonface; border: 1px solid buttonborder; padding: 1px 2px;">
+                                        <div style="border: 1px solid buttonborder; width: 80%; height: 62%;"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -629,9 +640,15 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row" style="position: absolute; left: 102%; top: 50%;">
-                            <div class="col-12" data-toggle="tooltip">
-                                <input class="footer_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="toggleFooterColor(this);"/>
+                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
+                            <div class="col-12 d-flex align-items-center">
+                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
+                                <div data-toggle="tooltip" data-original-title="Click to edit footer background color">
+                                    <div class="footer_color_container d-flex justify-content-center align-items-center position-relative"
+                                        data-trigger="manual" data-toggle="tooltip" data-placement="bottom" data-original-title="<div class='footer_color_picker_tooltip' style='width: 104px; border: 1px solid buttonborder; height: 35px; background-color: #f9f9f9e0;'><div class='row ml-0 mr-0 h-100 justify-content-around'><div class='col-5 p-0 header_footer_color_option' style='background-color: #000000;' onclick='updateHeaderFooterUI(`footer`, true)'></div><div class='col-5 p-0 header_footer_color_option' style='background-color: #ffffff;' onclick='updateHeaderFooterUI(`footer`, false)'></div></div></div>" onclick="$(this).tooltip('show');" style="width: 25px; height: 25px; border-radius: 50%; background-color: buttonface; border: 1px solid buttonborder; padding: 1px 2px;">
+                                        <div style="border: 1px solid buttonborder; width: 80%; height: 62%;"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
