@@ -412,18 +412,19 @@ function sendColorDetails() {
 }
 
 function resetHeaderFooterBackgroundColor() {
+    // Hide the color picker tooltip if click outside of the below targetted containers.
+    $(document).click(function(event) {
+        if (!($('#header_container .header_color_container')[0].contains(event.target) || ($('.header_color_picker_tooltip')[0] && $('.header_color_picker_tooltip')[0].contains(event.target)))) {
+            $(`#header_container .header_color_container`).tooltip('hide');
+        }
+        if (!($('#footer_container .footer_color_container')[0].contains(event.target) || ($('.footer_color_picker_tooltip')[0] && $('.footer_color_picker_tooltip')[0].contains(event.target)))) {
+            $('#footer_container .footer_color_container').tooltip('hide');
+        }
+    });
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        updateHeaderUI(resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)', true);
-        // Set the footer background color.
-        $(`#footer_container`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
-        // Update other footer properties based on the background color.
-        if (resp.result.data['custom_footer_color_code'] === 'rgb(0, 0, 0)') {
-            $('#footer_container .footer_checkbox').attr('checked', 'true');
-            $('#footer_container .footer_checkbox').parent().attr('data-original-title', "Click to change footer color to white");
-        } else {
-            $('#footer_container .footer_checkbox').parent().attr('data-original-title', "Click to change footer color to black");
-        }
+        updateHeaderFooterUI('header', resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)', true);
+        updateHeaderFooterUI('footer', resp.result.data['custom_footer_color_code'] === 'rgb(0, 0, 0)', true);
     });
 }
 
@@ -657,30 +658,14 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     return html;
 }
 
-function updateHeaderUI(is_black_color, called_from_reset_flow = false) {
-    // Update header UI and tooltip message.
-    $('#header_container').css('background-color', is_black_color ? '#000000' : '#fff');
-    $('#header_container .activation_key').css('filter', is_black_color ? 'invert(0.8)' : 'invert(0)');
-    $('#header_container .header_checkbox').attr('checked', is_black_color ? true : false);
-    $('#header_container .header_checkbox').parent().attr('data-original-title', is_black_color ? "Click to change header color to white" : "Click to change header color to black");
-    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+function updateHeaderFooterUI(element, is_black_color, called_from_reset_flow = false) {
+    $(`#${element}_container`).css('background-color', is_black_color ? '#000000' : '#fff');
+    $(`#${element}_container .activation_key`).css('filter', is_black_color ? 'invert(0.8)' : 'invert(0)');
+    $(`#${element}_container .${element}_color_container > div:first-child`).css('background-color', is_black_color ? '#000000' : '#ffffff');
+    // Show 'SAVE' button.
     if (!called_from_reset_flow) {
-        $('#header_container .header_checkbox').parent().tooltip('hide').tooltip('show');
+        showHideSaveButton(true);
     }
-}
-
-function toggleFooterColor(toggle_node) {
-    if (!toggle_node.checked) {
-        $('#footer_container').css('background-color', '#fff');
-        // Update the tooltip message.
-        $(toggle_node).parent().attr('data-original-title', "Click to change footer color to black");
-    } else {
-        $('#footer_container').css('background-color', '#000000');
-        // Update the tooltip message.
-        $(toggle_node).parent().attr('data-original-title', "Click to change footer color to white");
-    }
-    // To reflect the updated message of tooltip.
-    $(toggle_node).parent().tooltip('hide').tooltip('show');
 }
 
 function updateCustomUserUI(is_checked) {
@@ -778,9 +763,6 @@ document.getElementById('v2_slider_container').addEventListener('input', functio
     showHideSaveButton(true);
 });
 document.getElementById('header_container').addEventListener('input', function() {
-    showHideSaveButton(true);
-});
-document.getElementById('footer_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
 document.getElementById('homepage_title_container').addEventListener('input', function() {
