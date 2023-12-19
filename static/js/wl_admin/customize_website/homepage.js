@@ -94,13 +94,7 @@ function sendTitleDetails() {
         data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully updated the homepage title");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Failed to update the homepage title");
-        }
+        cache: false
     });
 }
 
@@ -158,13 +152,7 @@ function sendMastheadDetails () {
         data: formData,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Successfully updated the masterhead tagline details");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Failed to update the masterhead tagline details");
-        }
+        cache: false
     });
 }
 
@@ -193,13 +181,7 @@ function sendBannerDetails() {
         data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully updated the banner details");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Failed to update the banner details");
-        }
+        cache: false
     });
 }
 
@@ -244,13 +226,7 @@ function sendSliderDetails() {
         data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully updated the slider details");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Failed to update the slider details");
-        }
+        cache: false
     });
 }
 
@@ -401,13 +377,7 @@ function sendColorDetails() {
         data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Successfully updated the header-footer color");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Failed to update the header-footer color");
-        }
+        cache: false
     });
 }
 
@@ -718,11 +688,16 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
     
-        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails()).done(() => {
-            // Hiding "SAVE" button after changes are saved.
-            showHideSaveButton(false);
-            // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
-            v2_ui_save_icon.disabled = false;
+        $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails())
+        .done(() => {
+                // Hiding "SAVE" button after changes are saved.
+                showHideSaveButton(false);
+                // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+                v2_ui_save_icon.disabled = false;
+                generateAlert(true, "Successfully Updated!");
+        })
+        .fail(() => {
+            generateAlert(false, "Something went wrong");
         });
     } else {
         // Disabling "SAVE" button during API call.
