@@ -108,7 +108,7 @@ function resetMastheadDetails(called_on_page_load=false) {
         }
         // Set the dropdown saved value.
         $("#users_tests_container select[name='custom_user_count_percent_dropdown']").val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
-        updateCustomUserUI(json_data.usm_so === '0');
+        updateCustomUserUI(json_data.usm_so === '0', true);
         enableDisableActivationKey(json_data.show_actv_key === '1', true);
     });
 }
@@ -555,26 +555,16 @@ function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_f
         $("#v2_masthead_container")[0].style.pointerEvents = "none";
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to add left element in homepage ");
-        // Hide the master head color picker tooltip.
-        $(".masthed_backgrounnd_color_capture input").tooltip('hide');
     } else {
         opacity = 1;
         // Enable click on master head tagline container.
         $("#v2_masthead_container")[0].style.pointerEvents = "auto";
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to remove left element in homepage ");
-        // Show the master head color picker tooltip.
-        $(".masthed_backgrounnd_color_capture input").tooltip('show');
     }
     $("#v2_masthead_container").css({"opacity": opacity});
-    /*
-    Idea behind below "if" is below:
-        1. When "enableDisableMastheadBannerDetailsV2" is called from reset flow to update UI, and checkbox is already enabled
-           then checkbox tooltip is not relevant becase then 3 tootlip will start showin in UI at the same time making it look bad.
-        2. The importance of showing checkbox tooltip by default is important when its disabled and control comes from reset flow.
-        3. Also we are doing default "hide" & "show" everytime when conrol hasn't come from reset flow so that updated text reflects in tooltip
-    */
-    if (!(called_from_reset_flow && checkbox_node.checked)) {
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip
+    if (!called_from_reset_flow) {
         $(checkbox_node).parent().tooltip('hide').tooltip('show');
     }
 }
@@ -638,7 +628,7 @@ function updateHeaderFooterUI(element, is_black_color, called_from_reset_flow = 
     }
 }
 
-function updateCustomUserUI(is_checked) {
+function updateCustomUserUI(is_checked, called_from_reset_flow = false) {
     // Enable/Disable check on checkbox.
     $("#users_tests_container input[name='user_count_checkbox']").attr('checked', is_checked ? true : false);
     // Hide/Show user count shimmer.
@@ -647,8 +637,10 @@ function updateCustomUserUI(is_checked) {
     $("#users_tests_container select[name='custom_user_count_percent_dropdown']").css('display', is_checked ? '' : 'none');
     // Update tooltip message
     $("#users_tests_container input[name='user_count_checkbox']").parent().attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "Click to enter % of custom user's count");
-    // To reflect the updated message of tooltip.
-    $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
+    }
 }
 
 function enableDisableActivationKey(is_checked, called_from_reset_flow = false) {
