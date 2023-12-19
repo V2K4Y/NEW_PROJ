@@ -408,6 +408,9 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                 <tbody >${html}</tbody>
             </table>`;
         $('#step_question_selection .card-body').html(html);
+        if (Object.keys(MathJax).length > 0) {
+            MathJax.typesetPromise();
+        }
         $("#step_question_selection").fadeIn();
     });
 }
