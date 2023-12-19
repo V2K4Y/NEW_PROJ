@@ -330,13 +330,13 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     </div>
                 `;
                 $('#customer_youtube_live_stream').find('input').prop('disable', true);
-                $('#youtube_live_stream_title, #youtube_live_stream_form').show();
                 customer_youtube_live_stream_html += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>", 'youtube_live_stream_amount', youtube_live_stream_subscription_data[1], "number");
                 customer_youtube_live_stream_html += payment_date_html
                 $('#customer_youtube_live_stream').html(customer_youtube_live_stream_html);
                 if (youtube_live_stream_subscription_data.length > 2) {
                     $('#customer_youtube_live_stream input[name="youtube_live_stream_payment_date"]').val(youtube_live_stream_subscription_data[2]);
                 }
+                $('#youtube_live_stream_title, #youtube_live_stream_form').show();
             } else if (!live_class_days_left || live_class_days_left >= 0) {
                 let youtube_live_stream_enable_input_html = `
                     <div class="form-group row">
@@ -349,6 +349,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     </div>
                 `;
                 $('#customer_youtube_live_stream').html(youtube_live_stream_enable_input_html);
+                $('#youtube_live_stream_title, #youtube_live_stream_form').show();
             } else {
                 $('#youtube_live_stream_title, #youtube_live_stream_form').hide();
             }
