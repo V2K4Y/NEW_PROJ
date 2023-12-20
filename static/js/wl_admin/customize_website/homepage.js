@@ -9,6 +9,20 @@ const TEMPLATE_INITIALIZATION_STATE = {
 window.onload = init();
 
 function init() {
+    function enableDisableMobileDesktopUI() {
+        // As currently WL Admin homepage doesn't supports mobile view, so update UI accordingly.
+        $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
+        $('#mobile_ui').css('display', window.innerWidth < 992 ? '' : 'none');
+        $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
+        $('#template_2 div').css('display', window.innerWidth < 992 ? 'none' : '');
+        $('#template_toggle_buttons div').css('display', window.innerWidth < 992 ? 'none' : '');
+    }
+    // Called it here to update UI when opened in mobile directly.
+    enableDisableMobileDesktopUI();
+    window.addEventListener('resize', () => {
+        // Also update UI during screen resize.
+        enableDisableMobileDesktopUI();
+    });
     $('body').on('website_feature_loaded', () => {
         let website_features_status = JSON.parse(getCookie('website_features_status'));
         // If template customization feature is enabled, show the template toggle tab and initilize the template using "homepageTemplate2Utilities".
@@ -203,7 +217,6 @@ function resetSliderDetails() {
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
-
 
 function sendSliderDetails() {
     let form_data = new FormData($('#v2_slider_container form')[0]);
