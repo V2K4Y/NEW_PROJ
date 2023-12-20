@@ -3505,6 +3505,7 @@ CREATE TABLE eg_l3_tag_name_mapping (
     FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
     UNIQUE (l3_id)
 );
+CREATE INDEX ON eg_l3_tag_name_mapping(l3_id);
 '''
 
 '''
