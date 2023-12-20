@@ -1150,19 +1150,41 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
         
         elif action == 'get_ebook_courses_with_l2_id':
-            l2_id = int(self.get_body_argument('l2_id'))
+            l2_id = self.get_body_argument('l2_id', None)
+            l1_id = self.get_body_argument('l1_id', None)
+
+            if l1_id is None and l2_id is None:
+                return self.write_api_response("", False, "Invalid action")
+
+            optional_select_q, optional_join_q, conditional_q, optional_group_by_q = "", "", "", ""
+            if l1_id is not None:
+                optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
+                conditional_q = "L2.parent_id"
+                optional_group_by_q = ", L2.ID, l2_name"
+                exam_id = int(l1_id)
+            else:
+                conditional_q = "EBC.l2_id"
+                exam_id = int(l2_id)
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $3
-                    WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
-                    GROUP BY EBC.ID, PT.ebook_course_id
+                    %s
+                    WHERE EBC.origin_wl_id = $1 AND %s = $2 AND EBC.active
+                    GROUP BY EBC.ID, PT.ebook_course_id %s
                     ORDER BY EBC.date_created DESC;
-                    ''' % self.eg_hosttable_prefix
-                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']] for db_row in db_result_ebook_course_details]
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_q, optional_group_by_q)
+                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+            response_ds = []
+            for db_row in db_result_ebook_course_details:
+                data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']]
+                if l1_id is not None:
+                    data_list.extend([db_row['l2_id'], db_row['l2_name']])
+                response_ds.append(data_list)
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
