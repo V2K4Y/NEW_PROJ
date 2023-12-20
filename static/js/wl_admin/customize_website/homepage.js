@@ -555,12 +555,16 @@ function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_f
         $("#v2_masthead_container")[0].style.pointerEvents = "none";
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to add left element in homepage ");
+        // Hide color picker.
+        $('#v2_masthead_container .masthed_backgrounnd_color_capture').hide();
     } else {
         opacity = 1;
         // Enable click on master head tagline container.
         $("#v2_masthead_container")[0].style.pointerEvents = "auto";
         // Update the checkbox tooltip message.
         $(checkbox_node).parent().attr('data-original-title', " Click to remove left element in homepage ");
+        // Show color picker.
+        $('#v2_masthead_container .masthed_backgrounnd_color_capture').show();
     }
     $("#v2_masthead_container").css({"opacity": opacity});
     // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip
