@@ -895,15 +895,15 @@ class Clients(GlobalUser_BaseHandler):
                     ('PT_3', OrderedDict((
                         ('30', 149 * ask_percentage_for_base_price),
                         ('90', 249 * ask_percentage_for_base_price),
-                        ('180', 349 * ask_percentage_for_base_price),
+                        ('180', 449 * ask_percentage_for_base_price),
                         ('365', 599 * ask_percentage_for_base_price)
                     ))),
                     # Premium Package
                     ('PT_6', OrderedDict((
-                        ('30', 199 * ask_percentage_for_base_price),
-                        ('90', 399 * ask_percentage_for_base_price),
-                        ('180', 599 * ask_percentage_for_base_price),
-                        ('365', 699 * ask_percentage_for_base_price)
+                        ('30', 299 * ask_percentage_for_base_price),
+                        ('90', 499 * ask_percentage_for_base_price),
+                        ('180', 699 * ask_percentage_for_base_price),
+                        ('365', 899 * ask_percentage_for_base_price)
                     ))),
                     # Video Course Package
                     (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((

@@ -23,7 +23,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    test_ids = [83840, 154848, 154849, 78758, 78759, 78760, 119565, 96813, 104184, 75486]
+    test_ids = [92739, 92738, 92741, 97752, 97753, 97755, 97756, 97757, 97785, 97796, 98596, 154848, 154849, 96813, 96810]
 
     batch_size = 10
     for id_index in range(0, len(test_ids), batch_size):

@@ -151,7 +151,7 @@ function addNewL5Section() {
         return; 
     }
     SEC_COUNT = $('#new_l5_added_sections .sec_detail').length;
-    let max_allowed_sections = 10;
+    let max_allowed_sections = 12;
     // First section click actions
     if (SEC_COUNT == 0) {
         $('.mx_non_comp_container input').prop('required', $('#enable_optional_sec').prop("checked"));
@@ -228,7 +228,7 @@ function addNewL5Section() {
         html = `<div id="sec_detail_${SEC_COUNT}" class="sec_detail" style="padding: 1em 0; margin: 1em 0; border: 1px dashed;">${html}</div>`;
         $('#new_l5_added_sections .card-body').append(html);
     } else {
-        alert(`Max allowed section is ${max_allowed_sections}`);
+        alert(`Max allowed sections are ${max_allowed_sections}`);
     }
 }
 
@@ -408,6 +408,9 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                 <tbody >${html}</tbody>
             </table>`;
         $('#step_question_selection .card-body').html(html);
+        if (Object.keys(MathJax).length > 0) {
+            MathJax.typesetPromise();
+        }
         $("#step_question_selection").fadeIn();
     });
 }

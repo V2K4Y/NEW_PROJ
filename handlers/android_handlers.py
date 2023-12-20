@@ -680,6 +680,8 @@ class GenericHandler(BaseHandler):
                             }
                             return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
+                        if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"]:
+                            return self.write_api_response("", False, "Live Class is not free and you don't have the subscription to join this class.")
                         role = "0"                      # 0 stands for "Participiant"
                         signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
                         url_info = {
@@ -760,7 +762,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_dropbox_recorded_video_play_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this recorded class.")
 
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
@@ -840,7 +842,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_video_course_selected_video_play_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this video.")
 
             course_id = int(self.get_body_argument('course_id'))
             video_id = int(self.get_body_argument('video_id'))
@@ -1062,7 +1064,7 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
-                return self.write_api_response("", False, "User not logged in")
+                return self.write_api_response("", False, "Please login or sign up to access this E-Book.")
 
             course_id = int(self.get_body_argument('course_id'))
             dropbox_ebook_file_id = self.get_body_argument('dropbox_ebook_file_id')
@@ -1135,15 +1137,16 @@ class GenericHandler(BaseHandler):
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $3
                     WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
-                    GROUP BY EBC.ID
+                    GROUP BY EBC.ID, PT.ebook_course_id
                     ORDER BY EBC.date_created DESC;
-                    '''
-                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks']] for db_row in db_result_ebook_course_details]
+                    ''' % self.eg_hosttable_prefix
+                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']] for db_row in db_result_ebook_course_details]
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':

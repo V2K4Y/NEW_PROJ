@@ -4,6 +4,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 	$scope.allData = [];
 	$scope.ajaxLoading = true;
 	$scope.whitelabel_priviledge_client = WHITELABEL_PRIVILEDGE_CLIENT;
+	$scope.show_post_exam_requirements_button = false;
 
 	$scope.load = function () {
 		$scope.getData();
@@ -20,6 +21,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 				$scope.allData = data.result.data;
 				$rootScope.root_user_data = data.result.user;
 				$scope.ajaxLoading = false;
+				$scope.show_post_exam_requirements_button = true;
 				angular.element('footer').slideDown(500);
 			}
 		},

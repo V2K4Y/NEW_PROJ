@@ -31,7 +31,7 @@ async def main():
     # DB 2
     live_pool = await asyncpg.create_pool(LIVE_PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    list_of_l5s_under_book_id = [30611,75698,75699,75700,31002,74465,75703,75704,75705,75702]
+    list_of_l5s_under_book_id = [92739, 92738, 92741, 97752, 97753, 97755, 97756, 97757, 97785, 97796, 98596, 154848, 154849, 96813, 96810]
 
     location_of_doubtful_questions = [
         (119565, '8b8c1229d1b94f13aeeea95000c79feb', '27a6ebcab436463ca40b3120b2147ae4'),
@@ -63,7 +63,7 @@ async def main():
         (78760,  '8ad3f3b3b4f0491ba14479c95cd94362', '333deb0b236544149a58633ecf01d680')
     ]
 
-    work_from_source_questions = True   # Flag indicating that duplicate questions are to be recovered instead of all questions from tests
+    work_from_source_questions = False   # Flag indicating that duplicate questions are to be recovered instead of all questions from tests
     backup_creation_date, db_result = '2023-09-20', []
     backup_creation_datetime_object = datetime.strptime(backup_creation_date, "%Y-%m-%d")
     # Get question's data that were changed from DB 2
