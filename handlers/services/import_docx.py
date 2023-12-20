@@ -159,9 +159,8 @@ def importDoc(session_id , user_cookie , testData):
 
 			try:
 				if origin_source == "Docx":
-					filters = ['pandoc-citeproc']
-					pdoc_args = ['--mathml','--extract-media',question_media_path]
-					output = convert_file(docx_file_path,to='html5', outputfile=html_file_path, extra_args=pdoc_args, filters=filters)
+					pdoc_args = ['--mathml', '--citeproc', '--extract-media', question_media_path]
+					output = convert_file(docx_file_path,to='html5', outputfile=html_file_path, extra_args=pdoc_args)
 			except:
 				import_msg = "Docx not converted into HTML of section %s of %s language." % (section_name[idx][lang_code], languages_map[lang_code])
 				rmtree(docx_file_folder_path)

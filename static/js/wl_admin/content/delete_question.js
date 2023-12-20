@@ -7,10 +7,10 @@ function init_onload() {
     $('.card_001').fadeIn(500);
 }
 
-//Get Dropdown Question Data
+// Get Dropdown Question Data
 function getQuestions() {
-    L5_id = document.getElementById("L5").value;
-    L5_Section = document.getElementById("L5_Section").value;
+    const L5_id = document.getElementById("L5").value;
+    const L5_Section = document.getElementById("L5_Section").value;
     if (!L5_Section)
         return;
     var url = '/admin/updateAjaxL5_SectionQuestion?L5_id=' + L5_id + "&L5_Section=" + L5_Section;
@@ -107,3 +107,9 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 // ####################################################################################################
+
+// Add event listener so that automatically updated "L5_Section" from cookie triggers change event
+$('#L5_Section').on('taxonomy_dropdown_updated', function(event) {
+    // This will make sure when the user randomly changes other level, the state of button and message changes
+    $('#L5_Section').trigger('change');
+});

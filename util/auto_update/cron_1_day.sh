@@ -15,7 +15,6 @@ python autoUpdateUserCountPostgresCache.py >> /home/ubuntu/public_html/wl_shaman
 python autoGenerateQuizTest.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python ../single_run_script_changes/userSignupIntentUpdateSchema.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateAllQcCompletedInEgTestMetaTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-python autoUpdateCheckCapLimit.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateBookSaleStatus.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateTotalCountOfPackagesAndCourses.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateDuplicateVideoCourse.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
