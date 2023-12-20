@@ -632,7 +632,7 @@
                 </div>
                 <div style="text-align: center; margin-top: 40px">
                     <div class="info">
-                        <p>Change Language</p>
+                        <b>Change Language</b>
                     </div>
                     <div class="language_change_parent">
                         <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="display:none;">

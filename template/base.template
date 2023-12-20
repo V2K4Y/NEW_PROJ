@@ -465,7 +465,7 @@
                                     </div>
                                 </div>
                                 <div class="eg-footer-social" id="footer_follow_us_section">
-                                    <b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
+                                    <b class="footer_heading lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
                                     <ul class="social_link" style="display: flex;">
                                         <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
                                         <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
@@ -516,7 +516,7 @@
                                 <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                             </ul>
-                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
+                            <p class="footer_heading footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
                             <ul class="sub_menu">
                                 <li style="width: 159px; background: #FFFF; border-radius: 4px;">
                                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
@@ -553,7 +553,7 @@
                             <ul class="sub_menu" id="advertise" style="display:none;">
                                 <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
                             </ul>
-                            <p class="footer_heading_language lang" key="changelanguage">Change Language</p>
+                            <p class="footer_heading footer_heading_language lang" key="changelanguage">Change Language</p>
                             <ul class="sub_menu">
                                 <li style="width: 159px; background: #FFFF; border-radius: 4px;">
                                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;">
