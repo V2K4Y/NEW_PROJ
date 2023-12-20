@@ -107,6 +107,15 @@ def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_s
 	return section_ques
 
 def importDoc(session_id , user_cookie , testData):
+	def isNotJpgPngFormat(text):
+		# Here we are checking that extension of image is in ('jpg', 'jpeg', 'png') or not.
+		# We are doing this because some formats like .emf are creating issue on browser.
+		soup = bs4.BeautifulSoup( text, "html.parser" )
+		all_image_tag = soup.find_all( 'img' )
+		for tag in all_image_tag:
+			if tag['src'].split('.')[-1].lower() not in ['jpg', 'jpeg', 'png']:
+				return True
+		return False
 	# "import_doc" create a "datamap json" file in task queue folder and forward to pluggable_import
 	# In below extracted variables section_name, positiveMarks, negativeMarks, finalFname_list are arrays and their length is equal to the
 	# number of sections user uploaded the docx for.
@@ -139,6 +148,7 @@ def importDoc(session_id , user_cookie , testData):
 	test_array_dump['l2'] = L2_id
 	test_array_dump['l3'] = L3_id
 	test_array_dump['origin_source'] = origin_source
+
  
 	for idx in range(len(section_name)):
 		# If multiple DOCX files are getting imported, then the media dump folder should also change with test section
@@ -265,6 +275,25 @@ def importDoc(session_id , user_cookie , testData):
 					temp_arr['answer'] = answer_arr
 					temp_arr['solution'] = solution
 					question_arr.append(temp_arr)
+
+					if isNotJpgPngFormat(question):
+						import_msg = "Invalid image format in question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
+						rmtree(docx_file_folder_path)
+						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+						exit()
+
+					for option in options_arr:
+						if isNotJpgPngFormat(option):
+							import_msg = "Invalid image format in options of question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
+							rmtree(docx_file_folder_path)
+							update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+							exit()
+
+					if isNotJpgPngFormat(solution):
+						import_msg = "Invalid image format in solution of question %s of section %s of %s language." % (qno, section_name[idx][lang_code], languages_map[lang_code])
+						rmtree(docx_file_folder_path)
+						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+						exit()
 
 					q_lang = dict()
 					q_answer = dict()
