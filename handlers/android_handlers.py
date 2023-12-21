@@ -1136,24 +1136,23 @@ class GenericHandler(BaseHandler):
         elif action == 'get_video_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
-
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
-            optional_select_q, optional_join_q, conditional_q, optional_group_by_q = "", "", "", ""
+            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
             if l1_id is not None:
                 optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
-                conditional_q = "L2.parent_id"
+                conditional_where_q = "L2.parent_id"
                 optional_group_by_q = ", L2.ID, l2_name"
                 exam_id = int(l1_id)
             else:
-                conditional_q = "VC.l2_id"
+                conditional_where_q = "VC.l2_id"
                 exam_id = int(l2_id)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(1) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased %s
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(DISTINCT(CVM.ID)) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased %s
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $3
@@ -1161,10 +1160,10 @@ class GenericHandler(BaseHandler):
                     WHERE VC.origin_wl_id = $1 AND %s = $2 AND VC.active
                     GROUP BY VC.ID, PT.video_course_id %s
                     ORDER BY VC.date_created DESC;
-                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_q, optional_group_by_q)
-                db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
+                db_result_video_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
             response_ds = []
-            for db_row in db_result_video_course_details:
+            for db_row in db_result_video_courses_details:
                 data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']]
                 if l1_id is not None:
                     data_list.extend([db_row['l2_id'], db_row['l2_name']])
@@ -1174,24 +1173,23 @@ class GenericHandler(BaseHandler):
         elif action == 'get_ebook_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
-
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
-            optional_select_q, optional_join_q, conditional_q, optional_group_by_q = "", "", "", ""
+            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
             if l1_id is not None:
                 optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
-                conditional_q = "L2.parent_id"
+                conditional_where_q = "L2.parent_id"
                 optional_group_by_q = ", L2.ID, l2_name"
                 exam_id = int(l1_id)
             else:
-                conditional_q = "EBC.l2_id"
+                conditional_where_q = "EBC.l2_id"
                 exam_id = int(l2_id)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(DISTINCT(CEBM.ID)) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $3
@@ -1199,10 +1197,10 @@ class GenericHandler(BaseHandler):
                     WHERE EBC.origin_wl_id = $1 AND %s = $2 AND EBC.active
                     GROUP BY EBC.ID, PT.ebook_course_id %s
                     ORDER BY EBC.date_created DESC;
-                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_q, optional_group_by_q)
-                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
+                db_result_ebook_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
             response_ds = []
-            for db_row in db_result_ebook_course_details:
+            for db_row in db_result_ebook_courses_details:
                 data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']]
                 if l1_id is not None:
                     data_list.extend([db_row['l2_id'], db_row['l2_name']])
@@ -1210,82 +1208,119 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_live_class_courses_with_l2_id':
-            l2_id = int(self.get_body_argument('l2_id'))
+            if version == '3':
+                l2_id = self.get_body_argument('l2_id', None)
+                l1_id = self.get_body_argument('l1_id', None)
+                if l1_id is None and l2_id is None:
+                    return self.write_api_response("", False, "Invalid action")
 
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available, COUNT(SLC.ID) AS total_classes, COUNT(SLC.is_free) AS free_classes
-                    FROM eg_live_class_courses AS LCC
-                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
-                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
-                    GROUP BY LCC.ID, PT.live_class_course_id
-                    ORDER BY LCC.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix)
-                db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
-
-                # Version 1 should be removed after pushing the force update.
-                additional_select_q = ""
-                if version == "1":
-                    additional_select_q = ", (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active"
-                    additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
+                optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
+                if l1_id is not None:
+                    optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                    optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
+                    conditional_where_q = "L2.parent_id"
+                    optional_group_by_q = ", L2.ID, l2_name"
+                    exam_id = int(l1_id)
                 else:
-                    additional_where_q = " AND (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW())))"
+                    conditional_where_q = "LCC.l2_id"
+                    exam_id = int(l2_id)
 
-                q = '''
-                    SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT LCC.ID, LCC.course_name, LCC.course_logo_mobile, LCC.course_logo_desktop, COUNT(DISTINCT(SLC.ID)) AS total_classes, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, PT.live_class_course_id IS NOT NULL AS live_course_purchased %s
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
                         %s
-                    FROM eg_zoom_scheduled_live_classes AS SLC
-                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
-                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
-                    GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
-                    ORDER BY SLC.meeting_scheduled_date;
-                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
-                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
-
-                if self.isMobile() == 'ios':
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
-                    portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-
-            # If the device is iOS, we need to change the package price to one of the available iOS price tiers
-            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
-            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
-            if self.isMobile() == 'ios':
-                # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
-                db_result_live_class_course_details = list(map(lambda row: dict(row), db_result_live_class_course_details))
-                for row in db_result_live_class_course_details:
-                    row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
-                    row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
-
-            if version == "1":
-                upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+                        WHERE LCC.origin_wl_id = $1 AND %s = $2 AND LCC.active
+                        GROUP BY LCC.ID, PT.live_class_course_id %s
+                        ORDER BY LCC.date_created DESC;
+                        ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
+                    db_result_live_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                response_ds = []
+                for db_row in db_result_live_courses_details:
+                    data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_classes'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['live_course_purchased']]
+                    if l1_id is not None:
+                        data_list.extend([db_row['l2_id'], db_row['l2_name']])
+                    response_ds.append(data_list)
+                return self.write_api_response(response_ds)
             else:
-                upcoming_events_list = [
-                    [
-                        _["id"], 
-                        _["subject_id"],
-                        _["course_id"],
-                        _["lecture_name"],
-                        _["zoom_meeting_id"],
-                        _["zoom_meeting_password"],
-                        _["meeting_scheduled_date"],
-                        _["duration_minutes"],
-                        _["live_class_course_purchased"],
-                        _['is_free'],
-                        None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
-                        _['course_name'],
-                        _['attendee_count'],
-                        escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None
-                    ] for _ in db_result_upcoming_events
-                ]
-            
-            response_ds = {
-                'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
-                'upcoming_events': upcoming_events_list
-            }
-            return self.write_api_response(response_ds)
+                l2_id = int(self.get_body_argument('l2_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available, COUNT(SLC.ID) AS total_classes, COUNT(SLC.is_free) AS free_classes
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                        WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
+                        GROUP BY LCC.ID, PT.live_class_course_id
+                        ORDER BY LCC.date_created DESC;
+                        ''' % (self.eg_hosttable_prefix)
+                    db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
+
+                    # Version 1 should be removed after pushing the force update.
+                    additional_select_q = ""
+                    if version == "1":
+                        additional_select_q = ", (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active"
+                        additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
+                    else:
+                        additional_where_q = " AND (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW())))"
+
+                    q = '''
+                        SELECT SLC.ID, LCC.description ->> 'subjects' AS subjects, SLC.lecture_name, SLC.course_id, LCC.course_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free, COUNT(SCAD.attendee_user_id) AS attendee_count
+                            %s
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                        WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
+                        GROUP BY SLC.ID, PT.live_class_course_id, LCC.course_name, subjects
+                        ORDER BY SLC.meeting_scheduled_date;
+                        ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
+                    db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
+
+                    if self.isMobile() == 'ios':
+                        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                        portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+                # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+                # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+                # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+                if self.isMobile() == 'ios':
+                    # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                    db_result_live_class_course_details = list(map(lambda row: dict(row), db_result_live_class_course_details))
+                    for row in db_result_live_class_course_details:
+                        row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                        row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
+
+                if version == "1":
+                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+                else:
+                    upcoming_events_list = [
+                        [
+                            _["id"], 
+                            _["subject_id"],
+                            _["course_id"],
+                            _["lecture_name"],
+                            _["zoom_meeting_id"],
+                            _["zoom_meeting_password"],
+                            _["meeting_scheduled_date"],
+                            _["duration_minutes"],
+                            _["live_class_course_purchased"],
+                            _['is_free'],
+                            None if not _['live_stream_id'] else (getLiveStreamURLFromId(_['live_stream_id'], _["meeting_scheduled_date"], self.eg_hosttable_meta['fqdn'], _["duration_minutes"]))[0],
+                            _['course_name'],
+                            _['attendee_count'],
+                            escape.json_decode(_['subjects'])[_['subject_id']] if _['subject_id'] and _['subjects'] else None
+                        ] for _ in db_result_upcoming_events
+                    ]
+                
+                response_ds = {
+                    'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available'], _['total_classes'],  _['free_classes']] for _ in db_result_live_class_course_details],
+                    'upcoming_events': upcoming_events_list
+                }
+                return self.write_api_response(response_ds)
 
         elif action == 'get_scheduled_classes_in_course':
             if not self.current_user:
