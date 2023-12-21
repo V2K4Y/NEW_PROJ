@@ -1162,6 +1162,20 @@ class GenericHandler(BaseHandler):
                     ORDER BY VC.date_created DESC;
                     ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
                 db_result_video_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                if self.isMobile() == 'ios':
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                    portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            if self.isMobile() == 'ios':
+                # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                db_result_video_courses_details = list(map(lambda row: dict(row), db_result_video_courses_details))
+                for row in db_result_video_courses_details:
+                    row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                    row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
+
             response_ds = []
             for db_row in db_result_video_courses_details:
                 data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']]
@@ -1199,6 +1213,20 @@ class GenericHandler(BaseHandler):
                     ORDER BY EBC.date_created DESC;
                     ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
                 db_result_ebook_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                if self.isMobile() == 'ios':
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                    portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            if self.isMobile() == 'ios':
+                # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                db_result_ebook_courses_details = list(map(lambda row: dict(row), db_result_ebook_courses_details))
+                for row in db_result_ebook_courses_details:
+                    row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                    row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
+
             response_ds = []
             for db_row in db_result_ebook_courses_details:
                 data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['ebook_course_purchased']]
@@ -1237,6 +1265,20 @@ class GenericHandler(BaseHandler):
                         ORDER BY LCC.date_created DESC;
                         ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
                     db_result_live_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                    if self.isMobile() == 'ios':
+                        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                        portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+                # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+                # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+                # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+                if self.isMobile() == 'ios':
+                    # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                    db_result_live_courses_details = list(map(lambda row: dict(row), db_result_live_courses_details))
+                    for row in db_result_live_courses_details:
+                        row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                        row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
+
                 response_ds = []
                 for db_row in db_result_live_courses_details:
                     data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_classes'], db_row['course_logo_desktop'], db_row['orig_price'], db_row['curr_price'], db_row['live_course_purchased']]
@@ -1279,7 +1321,6 @@ class GenericHandler(BaseHandler):
                         ORDER BY SLC.meeting_scheduled_date;
                         ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                     db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
-
                     if self.isMobile() == 'ios':
                         q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                         portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
