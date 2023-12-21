@@ -2834,9 +2834,16 @@ function removeSchedule(live_class_card_index) {
 }
 
 function clearSchedules() { 
+    // Storing subjects data to restore into live class form
+    let subject_node = $('select[name=subject_id]');
     // Clear and append a single live class schedule html
     $(`#card_live_classes form`).html('');
     appendLiveClassScheduleHTML();
+    // Restore subjects if it is already available in the live class modal.
+    if (subject_node[0] && subject_node[0].children.length > 0) {
+        $('select[name=subject_id]').html(subject_node.html()).prop('required', true);
+        $('select[name=subject_id]').parent().parent().show();
+    }
     //Unchecked YouTube Lime Stream Checkbox
     $('#checkbox_live_stream').prop("checked", false);
     selectLiveStreamMode($('#checkbox_live_stream'));
