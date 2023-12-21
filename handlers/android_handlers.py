@@ -1134,19 +1134,41 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_video_courses_with_l2_id':
-            l2_id = int(self.get_body_argument('l2_id'))
+            l2_id = self.get_body_argument('l2_id', None)
+            l1_id = self.get_body_argument('l1_id', None)
+
+            if l1_id is None and l2_id is None:
+                return self.write_api_response("", False, "Invalid action")
+
+            optional_select_q, optional_join_q, conditional_q, optional_group_by_q = "", "", "", ""
+            if l1_id is not None:
+                optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
+                conditional_q = "L2.parent_id"
+                optional_group_by_q = ", L2.ID, l2_name"
+                exam_id = int(l1_id)
+            else:
+                conditional_q = "VC.l2_id"
+                exam_id = int(l2_id)
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(1) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(1) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased %s
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $3
-                    WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
-                    GROUP BY VC.ID, PT.video_course_id
+                    %s
+                    WHERE VC.origin_wl_id = $1 AND %s = $2 AND VC.active
+                    GROUP BY VC.ID, PT.video_course_id %s
                     ORDER BY VC.date_created DESC;
-                    ''' % self.eg_hosttable_prefix
-                db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']] for db_row in db_result_video_course_details]
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_q, optional_group_by_q)
+                db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+            response_ds = []
+            for db_row in db_result_video_course_details:
+                data_list = [db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']]
+                if l1_id is not None:
+                    data_list.extend([db_row['l2_id'], db_row['l2_name']])
+                response_ds.append(data_list)
             return self.write_api_response(response_ds)
         
         elif action == 'get_ebook_courses_with_l2_id':
