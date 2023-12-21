@@ -1139,29 +1139,36 @@ class GenericHandler(BaseHandler):
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
-            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
+            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
+            exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
             if l1_id is not None:
                 optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
-                conditional_where_q = "L2.parent_id"
                 optional_group_by_q = ", L2.ID, l2_name"
-                exam_id = int(l1_id)
+                # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
+                if l1_id == '-1':
+                    optional_limit_q = "LIMIT 10"
+                else:
+                    conditional_where_q = "AND L2.parent_id = $3"
+                    exam_id = int(l1_id)
             else:
-                conditional_where_q = "VC.l2_id"
+                conditional_where_q = " AND VC.l2_id = $3"
                 exam_id = int(l2_id)
+            if exam_id is not None:
+                q_arguments.append(exam_id)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(DISTINCT(CVM.ID)) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased %s
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $3
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $2
                     %s
-                    WHERE VC.origin_wl_id = $1 AND %s = $2 AND VC.active
+                    WHERE VC.origin_wl_id = $1 %s AND VC.active
                     GROUP BY VC.ID, PT.video_course_id %s
-                    ORDER BY VC.date_created DESC;
-                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
-                db_result_video_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                    ORDER BY VC.date_created DESC %s;
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)
+                db_result_video_courses_details = await connection.fetch(q, *q_arguments)
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                     portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
@@ -1190,29 +1197,36 @@ class GenericHandler(BaseHandler):
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
-            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
+            optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
+            exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
             if l1_id is not None:
                 optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
-                conditional_where_q = "L2.parent_id"
                 optional_group_by_q = ", L2.ID, l2_name"
-                exam_id = int(l1_id)
+                 # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
+                if l1_id == '-1':
+                    optional_limit_q = "LIMIT 10"
+                else:
+                    conditional_where_q = "AND L2.parent_id = $3"
+                    exam_id = int(l1_id)
             else:
-                conditional_where_q = "EBC.l2_id"
+                conditional_where_q = "AND EBC.l2_id = $3"
                 exam_id = int(l2_id)
+            if exam_id is not None:
+                q_arguments.append(exam_id)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(DISTINCT(CEBM.ID)) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $3
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $2
                     %s
-                    WHERE EBC.origin_wl_id = $1 AND %s = $2 AND EBC.active
+                    WHERE EBC.origin_wl_id = $1 %s AND EBC.active
                     GROUP BY EBC.ID, PT.ebook_course_id %s
-                    ORDER BY EBC.date_created DESC;
-                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
-                db_result_ebook_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                    ORDER BY EBC.date_created DESC %s;
+                    ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)
+                db_result_ebook_courses_details = await connection.fetch(q, *q_arguments)
                 if self.isMobile() == 'ios':
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                     portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
@@ -1242,29 +1256,36 @@ class GenericHandler(BaseHandler):
                 if l1_id is None and l2_id is None:
                     return self.write_api_response("", False, "Invalid action")
 
-                optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q = "", "", "", ""
+                optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
+                exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
                 if l1_id is not None:
                     optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
                     optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
-                    conditional_where_q = "L2.parent_id"
                     optional_group_by_q = ", L2.ID, l2_name"
-                    exam_id = int(l1_id)
+                     # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
+                    if l1_id == '-1':
+                        optional_limit_q = "LIMIT 10"
+                    else:
+                        conditional_where_q = "AND L2.parent_id = $3"
+                        exam_id = int(l1_id)
                 else:
-                    conditional_where_q = "LCC.l2_id"
+                    conditional_where_q = "AND LCC.l2_id = $3"
                     exam_id = int(l2_id)
+                if exam_id is not None:
+                    q_arguments.append(exam_id)
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT LCC.ID, LCC.course_name, LCC.course_logo_mobile, LCC.course_logo_desktop, COUNT(DISTINCT(SLC.ID)) AS total_classes, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, PT.live_class_course_id IS NOT NULL AS live_course_purchased %s
                         FROM eg_live_class_courses AS LCC
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                         %s
-                        WHERE LCC.origin_wl_id = $1 AND %s = $2 AND LCC.active
+                        WHERE LCC.origin_wl_id = $1 %s AND LCC.active
                         GROUP BY LCC.ID, PT.live_class_course_id %s
-                        ORDER BY LCC.date_created DESC;
-                        ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q)
-                    db_result_live_courses_details = await connection.fetch(q, self.eg_hosttable_prefix, exam_id, self.current_user)
+                        ORDER BY LCC.date_created DESC %s;
+                        ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)
+                    db_result_live_courses_details = await connection.fetch(q, *q_arguments)
                     if self.isMobile() == 'ios':
                         q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                         portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
