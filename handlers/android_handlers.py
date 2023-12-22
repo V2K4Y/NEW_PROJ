@@ -660,13 +660,14 @@ class GenericHandler(BaseHandler):
                 else:
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
                         return self.write_api_response("", False, "Meeting credentials not available")
+
+                    if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"]:
+                        return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
+                        
                     if self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios':
                         # Control here implies that request came from android app
-                        if db_result_data['user_purchased_live_class'] or db_result_data["is_free"]:
-                            response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
-                            return self.write_api_response(response_ds)
-                        else:
-                            return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
+                        response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
+                        return self.write_api_response(response_ds)
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
@@ -680,8 +681,6 @@ class GenericHandler(BaseHandler):
                             }
                             return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
 
-                        if not db_result_data['user_purchased_live_class'] and not db_result_data["is_free"]:
-                            return self.write_api_response("", False, "Live Class is not free and you don't have the subscription to join this class.")
                         role = "0"                      # 0 stands for "Participiant"
                         signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
                         url_info = {
