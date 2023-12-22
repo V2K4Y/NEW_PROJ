@@ -48,7 +48,7 @@ function load_body() {
 
     if (!WHITELABEL_PRIVILEDGE_CLIENT) {
         // Remove Explanation Passage button for non-priveledge client.
-        $('.expl_passage_button, .short_expl_button').hide();
+        $('.short_expl_button').hide();
         $('#question_view').hide();
     }
 
