@@ -273,7 +273,7 @@
             if (quetion_string_data.sec_questions[qno][14] !== null) {
                 if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
                     if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
-                        quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                        quetion_passage_html = `<div class="single_quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
                     }
                     else {
                         total_qno = quetion_string_data.sec_questions[qno][0] + quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]];
