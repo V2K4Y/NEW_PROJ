@@ -11400,9 +11400,19 @@ class LiveClasses(BaseHandler):
             course_id = int(self.get_body_argument('course_id'))
             scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
 
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT description
+                    FROM eg_live_class_courses
+                    WHERE ID = $1;
+                    '''
+                course_description = escape.json_decode(await connection.fetchval(q, course_id))
+
             # Converting DS from list of objects to list of list
             scheduled_live_classes_data_list, scheduled_week_days = [], set()
             for cur_live_class_data in scheduled_live_classes_data:
+                if course_description.get('subjects') and not cur_live_class_data.get('subject_id'):
+                    return self.write_api_response("", False, "Please select subject before scheduling.")
                 schedule_live_class_data = [
                     self.current_user,
                     cur_live_class_data.get('lecture_name'),
@@ -12006,6 +12016,16 @@ class LiveClasses(BaseHandler):
             scheduled_date_changed = int(self.get_body_argument('scheduled_date_changed'))
 
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT LCC.description
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.ID = $1;
+                    '''
+                course_description = escape.json_decode(await connection.fetchval(q, live_class_schedule_id))
+                if course_description.get('subjects') and not subject_id:
+                    return self.write_api_response("", False, "Please select subject before scheduling.")
+                
                 async with connection.transaction():
                     # Update course details
                     q = '''
