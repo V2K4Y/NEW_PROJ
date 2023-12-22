@@ -10151,7 +10151,7 @@ class GenericHandler(BaseHandler):
                     'get_ebook_data': "eg_ebook_courses"
                 }
 
-                optional_table_join_q = "INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1" % action_table_mapping[sub_action]
+                optional_table_join_q = "INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active" % action_table_mapping[sub_action]
                 optional_q_args.append(self.eg_hosttable_prefix)
             elif sub_action == 'get_test_series_data':
                 optional_table_join_q = '''
