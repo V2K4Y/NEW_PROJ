@@ -4765,6 +4765,24 @@ CREATE TABLE eg_book_data(
 '''
 
 '''
+Stores records of eg_book_id_and_exam_id_mapping
+    • ID            : Store the serial no.
+    • book_id       : Store ID of eg_book_details table.
+    • exam_id       : Store ID of eg_exams table.
+'''
+eg_book_id_and_exam_id_mapping = '''
+CREATE TABLE eg_book_id_and_exam_id_mapping (
+    ID SERIAL NOT NULL,
+    book_id INTEGER NOT NULL, 
+    exam_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (book_id, exam_id),
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
 Stores the book id with regenerate_code
     • ID                : Store the serial no.
     • book_id           : book id Referenced with book_details(ID) 
@@ -5178,6 +5196,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_freshdesk_ticket_status)
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
+            await connection.execute(eg_book_id_and_exam_id_mapping)
             await connection.execute(eg_book_queue)
             await connection.execute(eg_book_chapter_quality_check_tracking)
             await connection.execute(eg_quizes)
