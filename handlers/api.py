@@ -4858,10 +4858,12 @@ async def getPackageDetails(self, version, L3_id):
                 q = '''
                     SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
                     FROM eg_book_details AS BD
+                    LEFT JOIN eg_book_id_and_exam_id_mapping AS BDEM ON BDEM.book_id = BD.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID OR L3.exam_id = BDEM.exam_id
                     WHERE L3.ID = $1 AND BD.flipkart_pod_status
-                    ORDER BY BD.curr_price;
+                    GROUP BY BD.ID
+                    ORDER BY curr_price;
                     '''
                 db_result_books = await connection.fetch(q, L3_id)
 
