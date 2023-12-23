@@ -10154,15 +10154,22 @@ class GenericHandler(BaseHandler):
                 optional_table_join_q = "INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active" % action_table_mapping[sub_action]
                 optional_q_args.append(self.eg_hosttable_prefix)
             elif sub_action == 'get_test_series_data':
+                allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                allowed_visiblity = [9]
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+                    show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
+                    if show_in_review_tests:
+                        allowed_visiblity.append(7)
                 optional_table_join_q = '''
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility = $1 AND ETM.origin_wl_id = ANY($2::INT[])
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                optional_q_args.extend([9, [self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id']]])
+                optional_q_args.extend([allowed_visiblity, allowed_origin_wl_ids])
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
