@@ -73,7 +73,10 @@
     window.onload = function() {
         let [url, os] = ["", ""];
         let q_args = new URLSearchParams(window.location.search);
-        let digest = JSON.parse(atob(q_args.get('digest')));
+        let digest = {};
+        if (q_args.get('digest')) {
+            digest = JSON.parse(atob(q_args.get('digest')));
+        }
         
         if (!isMobile() && digest['act_code'] === 2) {
             // When User not logged in then redirect to the login page
