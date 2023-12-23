@@ -127,13 +127,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [9452, 9466],
         [9475, 9561],
         [9563, 9567],
-        [9573, 9573],               # Included L2 packages for L0 "Online Tests".
         [9921, 11867],
         [11929, 12356],
         [12360, 12366],
-        [12395, 12420],             # Included L2 packages for L0 "Online Tests".
-        [12427, 12427]              # Included L2 packages for L0 "Online Tests".
-        [12454, 13021],
+        [12454, 13021]
     ]
 
     multiple_l2_based_packages  = [
