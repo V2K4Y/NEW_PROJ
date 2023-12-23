@@ -43,9 +43,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         if CRON_ID is None:
             print(">> Script not registered in eg_cron_services")
             return  # Return if the cron id is not valid
-
-        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
-        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
+        l0_excluded_packages = [11892]              # Excluding all packages that are only for priviledged clients and already included in 'exclusive_priviledged_client_package_range', currently we are excluding Medical L0 package with 3 years validity.
+        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') AND ID != ALL($1::INT[]) ORDER BY ID;"
+        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q, l0_excluded_packages)]
         all_l0_packages.append([11888, 11891])              # Packages for L0 "Online Test"
 
         q = '''
