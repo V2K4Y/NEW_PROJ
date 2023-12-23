@@ -736,6 +736,21 @@ class ClassroomAssistEditUser(BaseHandler):
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                         q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
                         await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : events_dict[update_type]}))
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+                ft_allow_erp = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            if ft_allow_erp is not None:
+                ft_allow_erp = escape.json_decode(ft_allow_erp)
+                req_headers = { "Authorization": "Bearer %s" % ft_allow_erp['api_auth_token'] }
+                req_body = {
+                    'user_email': user_email,
+                    'user_role': access_level
+                }
+                async with aiohttp.ClientSession() as session:
+                    url = "%s/wp-json/eg_shaman/v1/update_user_role" % ft_allow_erp['base_url']
+                    await session.post(url, data=req_body, headers=req_headers)
+
             return self.write_api_response(1)
 
         #If we want to reset password
