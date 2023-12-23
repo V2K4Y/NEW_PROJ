@@ -1133,6 +1133,75 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response({"dropbox_temp_link":dropbox_temp_link, "l2_id":db_row_dropbox_data["l2_id"], "l2_name":db_row_dropbox_data["l2_name"]})
             return self.write_api_response(dropbox_temp_link)
 
+        elif action == 'get_testseries_data_with_l1_id':
+            l1_id = self.get_body_argument('l1_id', None)
+            if l1_id is None:
+                return self.write_api_response("", False, "Invalid action")
+            else:
+                l1_id = int(l1_id)
+
+            allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+            allowed_visiblity = [9]
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
+                if show_in_review_tests:
+                    allowed_visiblity.append(7)
+
+            if l1_id == -1:
+                # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT L3T.tag_name_1, COUNT(ET.ID)
+                        FROM eg_%s_section_subscription AS LL3
+                        INNER JOIN eg_sections AS L4 ON L4.parent_id = LL3.ID
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
+                        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = LL3.ID
+                        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
+                        GROUP BY L3T.tag_name_1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_tag_wise_L3_count = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids)
+                    q = '''
+                        SELECT COUNT(EQ.ID)
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = EQ.l2_id
+                        INNER JOIN eg_quiz_meta AS EQM ON EQ.ID = EQM.ID
+                        WHERE EQM.visibility = 9;
+                        ''' % self.eg_hosttable_prefix
+                    quizes_count = await connection.fetchval(q)
+                response_ds = {
+                    'tag_wise_test_count': dict(db_result_tag_wise_L3_count),
+                    'quizes_count': quizes_count
+                }
+                return self.write_api_response(response_ds)
+
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(ETM.ID) AS total_tests_count
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($2::INT[]) AND ETM.origin_wl_id = ANY($3::INT[])
+                        WHERE L2.parent_id = $1
+                        GROUP BY L2.ID, LL2.ID
+                        ORDER BY LL2.popularity;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_testseries_details = await connection.fetch(q, l1_id, allowed_visiblity, allowed_origin_wl_ids)
+                response_ds = []
+                for db_row in db_result_testseries_details:
+                    response_ds.append([
+                        db_row['id'],
+                        db_row['exam_name'],
+                        db_row['image_url'],
+                        db_row['total_tests_count']
+                    ])
+                return self.write_api_response(response_ds)
+
         elif action == 'get_video_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
