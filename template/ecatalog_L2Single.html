@@ -435,7 +435,7 @@
 		</div>
 	</div>
 	<!-- EBOOK PDF VIEW MODAL -->
-	<div id="ebook_pdf_view_modal" class="modal fade" role="dialog" data-keyboard="false" data-backdrop="static">
+	<div id="pdf_view_modal" class="modal fade" role="dialog" data-keyboard="false" data-backdrop="static">
 		<div class="modal-dialog pdf_modal_dialog_styles" style="border: none; margin: auto !important; width: 100vw; position: relative; top: 50%; transform: translateY(-50%);">
 			<div class="modal-content" style="background-color: rgb(46, 44, 44);">
 				<!--  Added loader while loading pdf -->
@@ -792,7 +792,7 @@
 																</div>
 															</div>
 															<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3" style="display: flex; align-items: center; justify-content: end; padding-right: 0px;">
-																<img id="pdf_icon_id{{!video_course_accordion_details[0]}}" ng-if="video_course_accordion_details[5]" src="/static/images/l2_page/study_material_free.png" ng-click= "showPopupScanner(23,[video_courses_deatils[current_vdco_id][1][0],video_course_accordion_details[0],video_course_accordion_details[5][0][0]],'study material',video_course_accordion_details[4], video_courses_deatils[current_vdco_id][1][7],false)"  alt="study_material" style="margin-right: 21px; cursor: pointer;">
+																<img id="pdf_icon_id{{!video_course_accordion_details[0]}}" ng-if="video_course_accordion_details[5]" src="/static/images/l2_page/study_material_free.png" ng-click= "openPdfViewer(this, video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[5][0][0], video_course_accordion_details[4], video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[0])"  alt="study_material" style="margin-right: 21px; cursor: pointer;">
 																<img id="ply_btn_id{{!video_course_accordion_details[0]}}" src="/static/images/l2_page/play_vdo_icon_free.png" ng-click="video_course_accordion_details[5] && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4])"  ng-style="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" style="cursor: pointer;">
 															</div>
 														</div>
@@ -833,7 +833,7 @@
 											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
 												<div class="row live_class_free_class_bottom_card" style="background: #FFF; border-top: 1px solid #E5E5E5; position: relative;">
-													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" ng-click="openElibraryEbook(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])" style="height: 52px; display: flex; align-items: center;" ng-class="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? 'ebco_popup_card_free' : 'ebco_popup_card_purchase'" ng-mouseenter="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], false, true)" ng-mouseleave="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])">
+													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" ng-click="openPdfViewer(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])" style="height: 52px; display: flex; align-items: center;" ng-class="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? 'ebco_popup_card_free' : 'ebco_popup_card_purchase'" ng-mouseenter="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], false, true)" ng-mouseleave="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])">
 														<div class="row video_courses_inner_card_free" style="align-items: center; width: 100%; margin: 0 8px !important;">
 															<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
 																<img class="ebco_thumbnail" src="/static/images/l2_page/pdf_file_icn.png">
