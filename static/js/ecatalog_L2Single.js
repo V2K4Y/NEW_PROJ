@@ -724,40 +724,53 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 200);
 	}
 
-	$scope.openElibraryEbook = function(html_pdf_view_btn, course_id, dropbox_ebook_file_id, check_free_Status, check_paid_status) {
+	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null) {
+		// The function is used for showing E-Library and Video Courses(Study Material) PDF, if video_id = null then the function is used for E-library otherwise used for Video Courses.
 		if (!check_paid_status && !check_free_Status) {
-			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&ebco_id=${course_id}`;
+			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&${video_id ? 'vdco_id' : 'ebco_id'}=${course_id}`;
 			return;
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
 		if (!getCookie('eg_user')) {
-			$scope.showAlertMessage("Please login or sign up to access this E-Book.", "ebco_id=" + course_id);
+			$scope.showAlertMessage("Please login or sign up to access this PDF.", video_id ? "vdco_id=" + course_id : "ebco_id=" + course_id);
 			return;
 		}
 		// Hide scroller
 		document.body.style.overflowY = 'hidden';
 		$scope.package_loader_animation = true;
+		let req_parms = {};
+		if (video_id) {
+			req_parms = {
+				action : 'get_study_material_dropbox_file_url',
+				course_id : course_id,
+				video_id: video_id,
+				dropbox_file_id : dropbox_file_id
+			}
+		} else {
+			req_parms = {
+				action : 'get_ebook_course_selected_ebook_open_url',
+				course_id : course_id,
+				dropbox_ebook_file_id : dropbox_file_id
+			}
+		}
 		let req = {
 			method: 'POST',
 			url: '/api/v2/android/generic_handler',
-			data: $.param( {
-				action : 'get_ebook_course_selected_ebook_open_url',
-				course_id : course_id,
-				dropbox_ebook_file_id : dropbox_ebook_file_id
-			}),
+			data: $.param(req_parms),
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
 		};
-		let encoded_pdf_url = $(html_pdf_view_btn).attr("ebook-pdf-url-cache");
+		let encoded_pdf_url = $(html_pdf_view_btn).attr("pdf-url-cache");
 		if (encoded_pdf_url) {
 			$scope.package_loader_animation = false;
-			openPdfInModal(decodeStringToObject(encoded_pdf_url), '#ebook_pdf_view_modal');
+			openPdfInModal(decodeStringToObject(encoded_pdf_url), '#pdf_view_modal');
 		} else {
 			$http(req).then(function (response) {
 				let data = response.data;
 				if (data.status) {
 					$scope.package_loader_animation = false;
-					openPdfInModal(data.result.data, '#ebook_pdf_view_modal');
-					$(html_pdf_view_btn).attr("ebook-pdf-url-cache", encodeDataToString(data.result.data));
+					let pdf_view_url = video_id ? data.result.data.dropbox_temp_link : data.result.data;
+					openPdfInModal(pdf_view_url, '#pdf_view_modal');
+					$(html_pdf_view_btn).attr("pdf-url-cache", encodeDataToString(pdf_view_url));
 				}
 				else {
 					$scope.package_loader_animation = false;
@@ -816,36 +829,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$('#live_class_details_modal').modal('show');
 			// Use pushState to update the URL with an empty search string without reloading the page
 			history.pushState({}, '', window.location.pathname);
-		}
-	}
-	
-	$scope.showPopupScanner = function(act_code, act_data, app_feature, check_free_Status, check_paid_status) {
-		if(check_free_Status || check_paid_status) {
-			document.body.style.overflowY = 'hidden';
-			let data = { "act_code": act_code, "act_data": act_data };
-			// Make another qr code for scanner, if user already downloaded the app then play the past free class or play the free video or view the free study material and if user already not downloaded the app then redirecting the app store.
-			$scope.qrcode.makeCode(`${location.origin}/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`); 
-			$scope.app_feature_name = app_feature;
-			$('#live_class_details_modal').modal('hide');
-			$('#qr_scanner_popup').modal('show');
-		} else {
-			if ($scope.current_product_in_modal === 'ebco') {
-				location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&ebco_id=${act_data[0]}`;
-			} else {
-				location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${act_data[0]}`;
-			}
-		}
-	}
-	
-	$scope.showPopupScannerCard = function(act_code, act_data, app_feature, check_free_Status, check_paid_status, pdf_status) {
-		if(!pdf_status) {
-			$scope.showPopupScanner(act_code, act_data, app_feature, check_free_Status, check_paid_status)
-		}
-	}
-
-	$scope.showPopupScannerCardLiveClass = function(act_code, act_data, app_feature, check_free_Status, check_paid_status, recording_avail) {
-		if(recording_avail) {
-			$scope.showPopupScanner(act_code, act_data, app_feature, check_free_Status, check_paid_status)
 		}
 	}
 
