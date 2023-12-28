@@ -105,7 +105,7 @@ export default class L2Sidebar extends Component {
         let url = '/api/v1/generic_handler?action=get_ios_app_url';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
-                this.setState({ app_url: resp.result.data });
+                eg_this.setState({ app_url: resp.result.data });
             }
         }, this);
     }
