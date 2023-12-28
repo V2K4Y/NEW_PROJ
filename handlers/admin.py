@@ -2484,52 +2484,62 @@ class ajaxToggleFeature(BaseHandler):
                             if allow_video_course_enabled == 0:
                                 return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
                         elif feature_name == 'ft_allow_international_currency':
-                            q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
-                            total_amount = await connection.fetchval(q)
-                            if total_amount > 0:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
-                            client_features, q = [], '''
-                                SELECT meta_key
-                                FROM eg_whitelabel_client_features
-                                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                                '''
-                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
-                            for row in db_result_client_feature:
-                                client_features.append(row['meta_key'])
-                            if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
-                            elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
-                            elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
-                                return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
-                            # Removing paytm and razorpay at the time of enabling intenational currency.
-                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
-                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
-                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
-                            currency_exchange_rate = currency_detail['exchange_rate']
-                            q = '''
-                                UPDATE eg_%s_exam_package_wl_client
-                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
-                                ''' % wc_id
-                            await connection.execute(q, currency_exchange_rate)
-                            q = '''
-                                UPDATE eg_video_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
-                            q = '''
-                                UPDATE eg_live_class_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
-                            q = '''
-                                UPDATE eg_ebook_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            ''' 
+                            Here we are adding this condition because we want below restrictions for those clients only which are dealing in currency other than Rupees.
+                            Restrictions are:
+                                1. There must not be any pre-existing transactions on the portal.
+                                2. Paypal or stripe should be enabled.
+                                3. Paypal should be enabled for the supported currencies.
+                                4. For T+2 stripe should be enabled, paypal doesn't support T+2.
+                                5. Prices should be updated if currency is other than rupees.
+                            '''
+                            if feature_value != '1':
+                                q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
+                                total_amount = await connection.fetchval(q)
+                                if total_amount > 0:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
+                                client_features, q = [], '''
+                                    SELECT meta_key
+                                    FROM eg_whitelabel_client_features
+                                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                                    '''
+                                db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
+                                for row in db_result_client_feature:
+                                    client_features.append(row['meta_key'])
+                                if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
+                                elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
+                                elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
+                                    return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
+                                # Removing paytm and razorpay at the time of enabling intenational currency.
+                                payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
+                                await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                                currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                                currency_exchange_rate = currency_detail['exchange_rate']
+                                q = '''
+                                    UPDATE eg_%s_exam_package_wl_client
+                                    SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                    ''' % wc_id
+                                await connection.execute(q, currency_exchange_rate)
+                                q = '''
+                                    UPDATE eg_video_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
+                                q = '''
+                                    UPDATE eg_live_class_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
+                                q = '''
+                                    UPDATE eg_ebook_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
 
                             q = '''
                                 ALTER TABLE eg_%s_signup_temp_session
@@ -2570,7 +2580,7 @@ class ajaxToggleFeature(BaseHandler):
                                 for row in db_result_client_feature:
                                     if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
                                         return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
-                                    if row['meta_key'] == 'ft_allow_international_currency':
+                                    if row['meta_key'] == 'ft_allow_international_currency' and feature_value != '1':
                                         return self.write_api_response("", False, "Paytm payment gateway can't be enabled.\nInternational currency is enabled for the client")
                             payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)

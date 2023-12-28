@@ -5,7 +5,7 @@ let SEARCH_TEXT = null;
 let CURRENT_USER_ACCESS_LEVEL = null;
 let USER_OLD_VALUE = {};
 let intl_tel_input;
-let currency_symbol = '₹';
+let is_international = false;
 let cities = {};
 let districts = {};
 let countries = {};
@@ -21,7 +21,10 @@ function init () {
         fillSearchTable('admin');
     }
     window.history.replaceState('', '', window.location.href.split('?')[0]);
-    currency_symbol = getCurrencySymbol();
+    let client_features_value = getCookie("website_features_status");
+    if (client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol')) {
+        is_international = true;
+    }
 }
 
 function searchOnEnterKey(event) {
@@ -123,7 +126,7 @@ function fillSearchTable(search_type = null) {
                     <tr>
                         <td class="text-center">${(student[1])}</td>
                         <td class="text-center">${(student[2])}</td>
-                        <td class="text-center">${(student[3] === null ? 'N/A' : currency_symbol !== '₹' ? `${country_code}-${student[3]}` : student[3])}</td>
+                        <td class="text-center">${(student[3] === null ? 'N/A' : is_international === true ? `${country_code}-${student[3]}` : student[3])}</td>
                         <td class="text-center">${roles[student[4]] == undefined ? '-' : roles[student[4]]}</td>
                         <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count}, '${(country_code)}', ${user_meta}, ${signup_form_fields});"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
@@ -211,7 +214,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                 </tr>`;
         }
     });
-    user_phone = user_phone == null ? '' : currency_symbol !== '₹' ? `${country_code}${user_phone}` : user_phone;
+    user_phone = user_phone == null ? '' : is_international === true ? `${country_code}${user_phone}` : user_phone;
     let access_role_html = `
         <tr id="user_role">
             <th class="text-center">
@@ -271,7 +274,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
     $('#details').html(html).fadeIn();
     $(`#access_level option[value=${access_level}]`).prop('selected', true);
     $('[data-toggle="tooltip"]').tooltip();
-    if (currency_symbol === '₹') {
+    if (is_international === false) {
         intl_tel_input = window.intlTelInput($('#user_phone')[0], {
             initialCountry: "IN",
             allowDropdown: false,
@@ -334,7 +337,7 @@ function submitAction(user_id) {
         return;
     }
     let country_code = intl_tel_input.getSelectedCountryData().dialCode;
-    if (currency_symbol !== '₹') {
+    if (is_international === true) {
         data['country_code'] = country_code;
     }
     let remove_field = [];
