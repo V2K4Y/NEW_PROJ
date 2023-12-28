@@ -11,6 +11,8 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     margin_top_of_first_page        : Margin of first page on the top
     width_of_question_table         : Width of the question table
     */
+    // Fix the image src when start img src with static than we add domain name on starting
+    fixImgSrc();
     insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, option_img_max_width, column_width, margin_top_of_first_page, width_of_question_table);
     addFontSizeAndFamilyInHindiAndEnglishText("eg_book_practic_contents", (parseFloat(book_font_size)-0.5));
     addFontSizeAndFamilyInHindiAndEnglishText("eg_solution_content", (parseFloat(book_font_size)-0.5));
@@ -170,8 +172,6 @@ function prepareHTMLForPdf() {
     removeTagsByNames();
     // Replace list[0] to list[1] pattern 
     replaceString();
-    // Fix the image src when start img src with static than we add domain name on starting
-    fixImgSrc();
 }
 
 function applyStyleToAllTablesBasedOnWidths(table_max_width) {
