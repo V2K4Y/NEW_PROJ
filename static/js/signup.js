@@ -17,10 +17,11 @@
 		$scope.default_fields = {};
 		$scope.element_width = 0;
 		$scope.country_code = '';
+		$scope.is_international = false;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function() {
-            $scope.currency_symbol = getCurrencySymbol();
+            $scope.setCountryCode();
         });
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -32,15 +33,16 @@
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
-			$scope.currency_symbol = getCurrencySymbol();
 			getVernacularTextContent(getLanguageCode());
 			delete_cookie('gram_hatt_special_user');
 		}
 
 		$scope.setCountryCode = function () {
+			let client_features_value = localStorage.getItem('client_features_status');
+			$scope.is_international = client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol');
 			$scope.phone_no_input = $("#phone_no")[0];
 			// Initialise plugin
-			if ($scope.currency_symbol === '₹') {
+			if (!$scope.is_international) {
 				$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
 					onlyCountries: ["IN"],
 					allowDropdown: false,
@@ -562,9 +564,9 @@
 		$scope.enableSignupButton = function(){
 			let enable_signup = false;
 			if ('phone' in $scope.default_fields && $scope.phone_no) {
-				if ($scope.currency_symbol === '₹' && $scope.phone_no.length !== 10) {
+				if (!$scope.is_international && $scope.phone_no.length !== 10) {
 					return false;
-				} else if (!$scope.intl_tel_input.isValidNumber() && $scope.currency_symbol !== '₹') {
+				} else if (!$scope.intl_tel_input.isValidNumber() && $scope.is_international) {
 					return false;
 				} else {
 					enable_signup = true;

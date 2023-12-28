@@ -14,8 +14,9 @@
         $scope.vernacularStaticTextContent = null;
         $scope.autofill = null;
         $scope.country_code = '';
+        $scope.is_international = false;
         $('body').on('client_features_status_created', function() {
-            $scope.currency_symbol = getCurrencySymbol();
+            $scope.setCountryCode();
         });
         $scope.load = function () {
             $scope.loadder();
@@ -33,7 +34,7 @@
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
-            $scope.currency_symbol = getCurrencySymbol();
+            $scope.setCountryCode();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -59,7 +60,7 @@
 
         $scope.enableLoginButton = function () {
             let enable_login = true;
-            if ($scope.currency_symbol === '₹') {
+            if (!$scope.is_international) {
                 if (!$('#user_name').val()) {
                     enable_login = false;
                     return false;
@@ -78,31 +79,36 @@
             const node_forgot_phone_no = $("#forgot_phone_no")[0];
             initialiseCountryCodeDropdown(node_forgot_phone_no);
         }
-        if ($scope.currency_symbol !== '₹') {
-            const phone_no_input = $("#phone_no")[0];
-            initialiseCountryCodeDropdown(phone_no_input);
-            phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
-            
-            phone_no_input.addEventListener("countrychange", function() {
-                if ($scope.currency_symbol !== '₹') {
-                    $scope.checkIntCharInput(phone_no_input.value);
-                }
-            });
-
-            $scope.checkIntCharInput = function (username) {
-                const username_is_numeric = !isNaN(username);
-                $scope.username = $scope.autofill ? $scope.autofill : username;
-                if (username_is_numeric && !$scope.autofill) {
-                    $("#phone_no").show().val(username).prop('required', true).attr('title', $scope.vernacularStaticTextContent['tooltip_text']);
-                    $(".iti").show();
-                    $("#email_id").hide().prop('required', false);
-                    $("#phone_no").focus();
-                } else {
-                    $("#email_id").show().val($scope.username);
-                    $("input[name='password']").val('');
-                    $("#phone_no").hide().prop('required', false);
-                    $(".iti").hide();
-                    $("#email_id").focus();
+        
+        $scope.setCountryCode = function() {
+            client_features_value = localStorage.getItem('client_features_status');
+            $scope.is_international = client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol');
+            if ($scope.is_international) {
+                const phone_no_input = $("#phone_no")[0];
+                initialiseCountryCodeDropdown(phone_no_input);
+                phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
+                
+                phone_no_input.addEventListener("countrychange", function() {
+                    if ($scope.is_international) {
+                        $scope.checkIntCharInput(phone_no_input.value);
+                    }
+                });
+    
+                $scope.checkIntCharInput = function (username) {
+                    const username_is_numeric = !isNaN(username);
+                    $scope.username = $scope.autofill ? $scope.autofill : username;
+                    if (username_is_numeric && !$scope.autofill) {
+                        $("#phone_no").show().val(username).prop('required', true).attr('title', $scope.vernacularStaticTextContent['tooltip_text']);
+                        $(".iti").show();
+                        $("#email_id").hide().prop('required', false);
+                        $("#phone_no").focus();
+                    } else {
+                        $("#email_id").show().val($scope.username);
+                        $("input[name='password']").val('');
+                        $("#phone_no").hide().prop('required', false);
+                        $(".iti").hide();
+                        $("#email_id").focus();
+                    }
                 }
             }
         }
@@ -198,7 +204,7 @@
                 $scope.sl = 1;
                 $scope.logedin = 0;
                 let f_data = {"username": $scope.username,"password": $scope.password};
-                if ($scope.currency_symbol !== '₹') {
+                if ($scope.is_international) {
                     checkInternationalNumber();
                 }
                 if ($scope.country_code) {
@@ -254,7 +260,7 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                if ($scope.currency_symbol !== '₹') {
+                if ($scope.is_international) {
                     checkInternationalNumber();
                 }
                 data['phone'] = $scope.verification_data;
@@ -324,7 +330,7 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                if ($scope.currency_symbol !== '₹') {
+                if ($scope.is_international) {
                     checkInternationalNumber();
                 }
                 data['phone'] = $scope.verification_data;

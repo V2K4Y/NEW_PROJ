@@ -378,11 +378,12 @@ function generateTableHTML(filter_data, page_id = 1, all_custom_signup_fields, r
         let country_code = data[11] ? `+${data[11]}` : "+91";
         let edit_button = `<button class="btn btn-sm btn-warning m-1" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Edit user details" onclick="fillDetails('${data[6]}', '${data[0]}', '${data[2]}', '${data[1]}', '${data[10]}', '${remaining_sub_admin_count}', '${country_code}', ${JSON.stringify(custom_meta).replaceAll('"',"'")}, ${JSON.stringify(all_custom_signup_fields).replaceAll('"',"'")});$('#edituser').modal();$('#edit_back_button').remove();">
         <i class="fa fa-pencil"></i></button>`;
+        let client_features_value = localStorage.getItem('client_features_status');
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
-                <td>${(data[1] === null ? '-' : currency_symbol !== '₹' ? `${country_code}-${data[1]}` : data[1])}</td>
+                <td>${(data[1] === null ? '-' : client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol') ? `${country_code}-${data[1]}` : data[1])}</td>
                 <td>${data[2].includes('@random.com') ? '-' : data[2]}</td>
                 ${client_td_html}
                 <td>${data[3]}</td>
