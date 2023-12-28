@@ -2757,34 +2757,42 @@ function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedul
     }
     toggleLoadAnimation(html_play_button_node, "on");
 
-    // Make API call and get data
-    let url, request_ds;
-    if (is_video_id_live_class_schedule_id) {
-        url = "/wl_admin/live_classes";
-        request_ds = {
-            action: 'get_dropbox_recorded_video_data',
-            live_class_schedule_id: video_id_or_live_class_schedule_id
-        }
-    } else {
-        url = "/wl_admin/packages/video_course_packages";
-        request_ds = {
-            action: 'get_play_video_data_by_id',
-            video_id: video_id_or_live_class_schedule_id
-        }
-    }
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            let data = resp.result.data;
-            // Update video player in HTML
-            updateEgVideoPlayerHTML(data, encoded_video_name);
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    }).always(function () {
+    let api_response_cache_attribute_name = "video-data-response-cache";
+    let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
+    if (api_response_encoded_data) {
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_video_name);
         toggleLoadAnimation(html_play_button_node, "off");
-    });
+    } else {
+        // Make API call and get data
+        let url, request_ds;
+        if (is_video_id_live_class_schedule_id) {
+            url = "/wl_admin/live_classes";
+            request_ds = {
+                action: 'get_dropbox_recorded_video_data',
+                live_class_schedule_id: video_id_or_live_class_schedule_id
+            }
+        } else {
+            url = "/wl_admin/packages/video_course_packages";
+            request_ds = {
+                action: 'get_play_video_data_by_id',
+                video_id: video_id_or_live_class_schedule_id
+            }
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
+                // Update video player in HTML
+                updateEgVideoPlayerHTML(data, encoded_video_name);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            toggleLoadAnimation(html_play_button_node, "off");
+        });
+    }
 }
 
 function getThumbnailPathFromVideoPath(file_path) {
