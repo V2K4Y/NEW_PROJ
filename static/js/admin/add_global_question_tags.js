@@ -160,10 +160,7 @@ function submitTag() {
     if(tags[0].length == 0) {
         alert('Please enter tag names');
         return;
-    }else if(hasNumber(data.tags)) {
-        alert('Numbers are not allowed');
-        return;
-    }else {
+    } else {
         $.post(url, data, function(resp) {
             if(resp.status) {
                 alert('Tags Updated');
@@ -210,11 +207,6 @@ function submitEditTagNameForm(){
     };
     if (passage_required_in_question) {
         data['passage_required_in_question'] = passage_required_in_question;
-    }
-
-    if(hasNumber(tag_name)) {
-        alert('Numbers are not allowed');
-        return;
     }
 
     $.ajax({
