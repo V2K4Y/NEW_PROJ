@@ -1130,7 +1130,7 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'create_coupons':
-            async def generateCourseCoupons(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity, batch_id, coupon_type):
+            async def generateCourseCoupons(connection, eg_hosttable_prefix, coupongroup_id, quantity, batch_id, coupon_type):
                 '''
                 This function is used for generating type 7, 8 & 9 coupons only.
                 '''
@@ -1143,12 +1143,6 @@ class Clients(GlobalUser_BaseHandler):
 
                 # Below values are taken from the convention as defined in `genCouponCode.py`
                 coupon_price = 0
-                if coupon_type == 7:
-                    coupon_price = getenv('LIVE_CLASS_COURE_BASE_PRICE')
-                elif coupon_type == 8:
-                    coupon_price = getenv('VIDEO_COURE_BASE_PRICE')
-                elif coupon_type == 9:
-                    coupon_price = getenv('EBOOK_COURE_BASE_PRICE')
                 min_cart_value, max_discount = 0, 0
                 total_issueable, per_user_count = 1, 1
                 percent_discount = 100
@@ -1176,7 +1170,7 @@ class Clients(GlobalUser_BaseHandler):
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
             coupon_sales_amount = float(self.get_body_argument('coupon_sales_amount'))
             coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
-            coupon_type = self.get_body_argument('coupon_type', None)
+            coupon_type = int(self.get_body_argument('coupon_type')) if self.get_body_argument('coupon_type', None) else None
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1189,7 +1183,7 @@ class Clients(GlobalUser_BaseHandler):
                     group_code = await connection.fetchval(q, coupon_group_id)
                     # Creat Coupons of selected coupon group and client
                     if coupon_type:
-                        await generateCourseCoupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id, coupon_type)
+                        await generateCourseCoupons(connection, client_id, coupon_group_id, coupon_quantity, batch_id, coupon_type)
                     else:
                         await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
