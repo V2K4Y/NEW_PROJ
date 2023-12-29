@@ -42,6 +42,7 @@ function getTagsData(page_id=1) {
     let tag_name = $('#global_tag_search_name').val();
     let has_article = $('#global_tag_has_article').val();
     let data = {};
+    $("#passage_required_in_question").prop("selectedIndex", -1);
     if(tag_name != ''){
         data['tag_name'] = tag_name;
     }
