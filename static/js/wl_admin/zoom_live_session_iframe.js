@@ -344,10 +344,13 @@ function startRecording() {
     $('div[feature-type="pasue-stop-record"]').show();
     // For Mobile view
     $('li.dropdown_recording_button a').html('Pause Recording').attr('onClick', 'pauseRecording()').attr('aria-label', 'Pause Recording');
-    let msg_parent = {
-        'if_action': 'start_recording_meeting'
-    };
-    parent.postMessage(msg_parent, '*');
+    // For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client.
+    if (!(['www.edu-diet.com'].includes(window.location.hostname))) {
+        let msg_parent = {
+            'if_action': 'start_recording_meeting'
+        };
+        parent.postMessage(msg_parent, '*');
+    }
 
     let url = "/wl_admin/live_classes";
     let request_ds = {
