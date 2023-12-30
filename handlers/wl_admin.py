@@ -13000,16 +13000,14 @@ class CustomizeWebPages(BaseHandler):
                 return self.write(res)
 
             elif sub_action == 'background_color':
-                meta_keys = ['custom_header_color_code', 'custom_footer_color_code']
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT meta_key, meta_value
+                        SELECT meta_value
                         FROM eg_whitelabel_client_meta
-                        WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                        WHERE client_id = $1 AND meta_key = $2;
                         ''' 
-                    color_meta_data = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-                    response_ds = {_['meta_key'] : _['meta_value'] for _ in color_meta_data}
-                return self.write_api_response(response_ds)
+                    color_meta_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'header_footer_color_data')
+                return self.write_api_response(color_meta_data)
 
             elif sub_action == 'homepage_black_strip':
                 # Single Handle for Homapage black strip
@@ -13437,11 +13435,7 @@ class CustomizeWebPages(BaseHandler):
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'background_color':
-                #getting data from frontend
-                color_list = [[self.eg_hosttable_prefix, 'custom_header_color_code', self.get_body_argument('header_background_color')]]
-                if self.eg_hosttable_prefix != 1:
-                    color_list.append([self.eg_hosttable_prefix, 'custom_footer_color_code', self.get_body_argument('footer_background_color')])
-                # Update DB
+                color_data = escape.json_decode(self.request.body)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
@@ -13450,7 +13444,7 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) 
                             DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.executemany(q, color_list)
+                        await connection.execute(q, self.eg_hosttable_prefix, 'header_footer_color_data', escape.json_encode(color_data))
                 self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 

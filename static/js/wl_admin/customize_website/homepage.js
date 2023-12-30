@@ -11,8 +11,7 @@ function init() {
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
-    resetHeaderFooterBackgroundColor('header');
-    resetHeaderFooterBackgroundColor('footer');
+    resetHeaderFooterBackgroundColor();
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
@@ -406,13 +405,19 @@ function previewMastheadColor () {
 
 function sendColorDetails() {
     $(`#submit_color, #reset_color`).prop('disabled', true);
-    let formData = new FormData($(`#form_4`)[0]);
+    let color_data = [$('#header_background_color').val(), $('#footer_background_color').val()];
+    color_data.push($('#header_text_checkbox').prop('checked') ? $('#header_text_color').val() : null);
+    color_data.push($('#footer_text_checkbox').prop('checked') ? $('#footer_text_color').val() : null);
+    if (color_data[0] === color_data[2] || color_data[1] === color_data[3]) {
+        generateAlert(false, "The background color and text color cannot be same.");
+        return;
+    }
     // Send data
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: JSON.stringify(color_data),
         processData: false,
         contentType: false,
         cache: false,
@@ -433,15 +438,53 @@ function preview_color (target) {
     // If color code not found then set default white color
     if (current_color == '' || !current_color) current_color = "#ffffff";
     $(`#color_preview_${target}`).css('background-color', `${current_color}`);
+    if (!$(`#${target}_text_checkbox`).prop('checked')) {
+        $(`.preview_${target}_text_color`).css({'color': `${current_color}`, 'filter': 'invert(1)'});
+    }
+}
+
+function previewTextColor (target) {
+    let current_color = $(`#${target}_text_color`).val();
+    // If color code not found then set default white color
+    if (current_color == '' || !current_color) current_color = "#ffffff";
+    $(`.preview_${target}_text_color`).css('color', `${current_color}`);
 }
 
 function resetHeaderFooterBackgroundColor() {
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        $(`#header_background_color`).val(resp.result.data['custom_header_color_code']);
-        $(`#footer_background_color`).val(resp.result.data['custom_footer_color_code']);
-        $(`#color_preview_header`).css('background-color', `${resp.result.data['custom_header_color_code']}`);
-        $(`#color_preview_footer`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
+        let color_data = JSON.parse(resp.result.data);
+        if (color_data) {
+            if (color_data[0] !== null) {
+                $(`#header_background_color`).val(color_data[0]);
+            }
+            if (color_data[1] !== null) {
+                $(`#footer_background_color`).val(color_data[1]);
+            }
+            if (color_data[2] !== null) {
+                let checkbox_obj = $("#header_text_checkbox");
+                checkbox_obj.prop("checked", true);
+                toggleTextColorMode(checkbox_obj[0], 'header');
+                $('#header_text_color').val(color_data[2]);
+                $('.preview_header_text_color').css('color', color_data[2]);
+            } else {
+                $(`.preview_header_text_color`).css({'color': `${$(`#header_background_color`).val()}`, 'filter': "invert(1)"});
+            }
+            if (color_data[3] !== null) {
+                let checkbox_obj = $("#footer_text_checkbox");
+                checkbox_obj.prop("checked", true);
+                toggleTextColorMode(checkbox_obj[0], 'footer');
+                $('#footer_text_color').val(color_data[3]);
+                $('.preview_footer_text_color').css('color', color_data[3]);
+            } else {
+                $(`.preview_footer_text_color`).css({'color': `${$(`#footer_background_color`).val()}`, 'filter': "invert(1)"});
+            }
+        } else {
+            $(`.preview_header_text_color`).css({'color': `${$(`#header_background_color`).val()}`, 'filter': "invert(1)"});
+            $(`.preview_footer_text_color`).css({'color': `${$(`#footer_background_color`).val()}`, 'filter': "invert(1)"});
+        }
+        $(`#color_preview_header`).css('background-color', `${$(`#header_background_color`).val()}`);
+        $(`#color_preview_footer`).css('background-color', `${$(`#footer_background_color`).val()}`);
     });
 }
 
@@ -469,6 +512,17 @@ function generateAlert(status, msg) {
 function updateUserCount(user_percent) {
     let custom_user_count = Math.round(HOMEPAGE_MASTHEAD_USERS_COUNT * user_percent / 100);
     $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
+}
+
+function toggleTextColorMode(obj, target) {
+    if (obj.checked) {
+        $(`#${target}_text_color`).parent().show();
+        $(`.preview_${target}_text_color`).css({'color': `${$(`#${target}_text_color`).val()}`, 'filter': 'unset'});
+    }
+    else {
+        $(`#${target}_text_color`).parent().hide();
+        $(`.preview_${target}_text_color`).css({'color': `${$(`#color_preview_${target}`).css('background-color')}`, 'filter': "invert(1)"});
+    }
 }
 
 $(window).on('scroll',function() { 

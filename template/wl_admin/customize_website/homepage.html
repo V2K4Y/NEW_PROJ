@@ -27,9 +27,15 @@
     .preview_home_color {
         border: 1px dotted;
         border-radius: 50%;
-        height: 43px;
-        width: 43px;
+        height: 50px;
+        width: 50px;
+        padding-top: 12px;
+        text-align: center;
     }
+    .preview_home_color > span {
+        font-weight: bold;
+    }
+    
     h3 {
         background: #000;
         color: #fff;
@@ -133,37 +139,61 @@
             <form class="form-horizontal" action="" method="post" id="form_4">
                 <div class="card-body">
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="header_background_color">Header Color</label>
+                        <label class="col-md-3 col-form-label">Header Color</label>
                         <div class="col-md-9">
                             <div class="row">
-                                <div class="col-md-9">
-                                    <select class="form-control" id="header_background_color" name="header_background_color" onchange="preview_color('header');" required>
-                                        <option value="">Default</option>
-                                        <option value="#000000">Background 1</option>
-                                    </select>
+                                <div class="col-md-9" id="header_color_pallets">
+                                    <label for="header_background_color">
+                                        <input type="color" name="header_background_color" id="header_background_color" style="margin-right: 10px;" value="#FFFFFF" onchange="preview_color('header');" required> Bar Color <br>
+                                        <span class="help-block text-muted">Background color used on header</span>
+                                    </label>
+                                    <span style="padding-left: 50px;">
+                                        <label class="switch-sm switch-label switch-pill switch-primary" style="margin-bottom: 17px;">
+                                            <input class="switch-input" type="checkbox" id="header_text_checkbox" name="header_text_checkbox" value="1" onchange="toggleTextColorMode(this, 'header')">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <span style="margin: -43px;" class="text-muted small">Use custom text color otherwise invert color will be used for text.</span>
+                                    </span>
+                                    <label style="padding-left: 100px; display: none;">
+                                        <input type="color" name="header_text_color" id="header_text_color" style="margin-right: 10px;" onchange="previewTextColor('header');" required> Text Color <br>
+                                        <span class="help-block text-muted">Text color used on Header</span>
+                                    </label>
                                 </div>
                                 <div class="col-md-3">
-                                    <div id="color_preview_header" class="preview_home_color"></div>
+                                    <div id="color_preview_header" class="preview_home_color">
+                                        <span class="preview_header_text_color"> ABC </span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="help-block text-muted">Background color used on header</div>
                         </div>
                     </div>
                     <div class="form-group row" id="customized_footer_section">
-                        <label class="col-md-3 col-form-label" for="footer_background_color">Footer Color</label>
+                        <label class="col-md-3 col-form-label">Footer Color</label>
                         <div class="col-md-9">
                             <div class="row">
-                                <div class="col-md-9">
-                                    <select class="form-control" id="footer_background_color" name="footer_background_color" onchange="preview_color('footer');" required>
-                                        <option value="#000000">Default</option>
-                                        <option value="#ffffff">Background 1</option>
-                                    </select>
+                                <div class="col-md-9" id="footer_color_pallets">
+                                    <label for="footer_background_color">
+                                        <input type="color" id="footer_background_color" style="margin-right: 10px;" name="footer_background_color" value="#000000" onchange="preview_color('footer');" required> Bar Color <br>
+                                        <span class="help-block text-muted">Background color used on Footer</span>
+                                    </label>
+                                    <span style="padding-left: 50px; width: 200px;">
+                                        <label class="switch-sm switch-label switch-pill switch-primary" style="margin-bottom: 17px;">
+                                            <input class="switch-input" type="checkbox" id="footer_text_checkbox" name="footer_text_checkbox" value="1" onchange="toggleTextColorMode(this, 'footer')">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <span style="margin: -43px;" class="text-muted small">Use custom text color otherwise invert color will be used for text.</span>
+                                    </span>
+                                    <label style="padding-left: 100px; display: none;">
+                                        <input type="color" name="footer_text_color" id="footer_text_color" value="#FFFFFF" style="margin-right: 10px;" onchange="previewTextColor('footer');" required> Text Color <br>
+                                        <span class="help-block text-muted">Text color used on Footer</span>
+                                    </label>
                                 </div>
                                 <div class="col-md-3">
-                                    <div id="color_preview_footer" class="preview_home_color"></div>
+                                    <div id="color_preview_footer" class="preview_home_color">
+                                        <span class="preview_footer_text_color"> ABC </span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="help-block text-muted">Background color used on Footer</div>
                         </div>
                     </div>
                 </div>

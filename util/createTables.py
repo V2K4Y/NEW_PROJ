@@ -2570,6 +2570,15 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
+    • header_footer_color_data
+        This key is used for saving the background and text color data of header and footer.
+        Data will be saved in the array as-
+            [
+                <header background color>,
+                <footer background color>,
+                <header text color>,
+                <footer text color>
+            ]
 '''
 
 eg_whitelabel_client_meta = '''

@@ -9436,7 +9436,6 @@ class GenericHandler(BaseHandler):
                 'url_advertise_with_us' : None,
             }
             local_storage_data = {
-                'custom_header_color_code': None,
                 'logo_footer': None,
                 'url_about_us': None,
                 'url_contact_us': None,
@@ -9446,13 +9445,13 @@ class GenericHandler(BaseHandler):
                 'url_youtube' : None,
                 'url_linkedin' : None,
                 'url_instagram' : None,
-                'custom_footer_color_code': None,
+                'header_footer_color_data': None,
                 'url_refund_policy': None,
                 'header_logo_redirect_url': None,
                 'url_sitemap': None,
                 'url_privacy_policy': None,
                 'url_terms_and_conditions': None,
-                'url_disclaimer': None,
+                'url_disclaimer': None
             }
             async with self.settings['pool'].acquire() as connection:
                 q = '''
