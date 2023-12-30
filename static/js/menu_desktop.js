@@ -679,8 +679,10 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                             if (header_footer_color_data[2]) {
                                 $('.header_text')[0].style.setProperty('color', `${header_footer_color_data[2]}`, 'important');
                             } else {
-                                $('.header_text')[0].style.setProperty('color', `${header_footer_color_data[0]}`, 'important');
-                                $('.header_text').css('filter', 'invert(1)');
+                                if (header_footer_color_data[0] !== null && header_footer_color_data[0] !== '') {
+                                    $('.header_text')[0].style.setProperty('color', `${header_footer_color_data[0]}`, 'important');
+                                    $('.header_text').css('filter', 'invert(1)');
+                                }
                             }
                         }
                     },
