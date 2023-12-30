@@ -619,7 +619,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		new QRCode("qrcode_header",`${location.origin}/static/media/appx_dl.html?l2_id=${$scope.l2_id}`);
 	}
 
-	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, recording_available) {
+	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, recording_available, play_btn_node) {
 		if (!check_paid_status && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
 			return;
@@ -635,39 +635,50 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
-		let req = {
-			method: 'POST',
-			url: '/api/v2/android/generic_handler',
-			data: $.param({
-				action: 'get_dropbox_recorded_video_play_url',
-				live_class_schedule_id: class_id
-			}),
-			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-		};
-		$http(req).then(function (response) {
-			let data = response.data;
-			if (data.status) {
-				let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
-				updateEgVideoPlayerHTML(digest, encodeDataToString(class_name));
-				$scope.package_loader_animation = false;
-				$('#video_player_modal').modal('show');
-				$('#header_logo_img').addClass('navbar-brand-full');
-				$('#live_class_details_modal').modal('hide');
-			}
-			else {
-				$scope.package_loader_animation = false;
-				$scope.showAlertMessage(data.msg);
-			}
-		},
-		function (error) {
+		let encoded_video_url = $(play_btn_node).attr("video-url-cache")
+		if (encoded_video_url) {
+			let digest = JSON.parse(atob((new URLSearchParams((new URL(decodeStringToObject(encoded_video_url))).search)).get('digest')));
+			updateEgVideoPlayerHTML(digest, encodeDataToString(class_name));
 			$scope.package_loader_animation = false;
-			$scope.showAlertMessage("Something went wrong! Please try again later.");
-			$('#live_class_details_modal').modal('show');
-			console.log("Something went wrong! Please try again later......!");
-		});
+			$('#video_player_modal').modal('show');
+			$('#header_logo_img').addClass('navbar-brand-full');
+			$('#live_class_details_modal').modal('hide');
+		} else {
+			let req = {
+				method: 'POST',
+				url: '/api/v2/android/generic_handler',
+				data: $.param({
+					action: 'get_dropbox_recorded_video_play_url',
+					live_class_schedule_id: class_id
+				}),
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+			};
+			$http(req).then(function (response) {
+				let data = response.data;
+				if (data.status) {
+					let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
+					updateEgVideoPlayerHTML(digest, encodeDataToString(class_name));
+					$(play_btn_node).attr("video-url-cache", encodeDataToString(data.result.data));
+					$scope.package_loader_animation = false;
+					$('#video_player_modal').modal('show');
+					$('#header_logo_img').addClass('navbar-brand-full');
+					$('#live_class_details_modal').modal('hide');
+				}
+				else {
+					$scope.package_loader_animation = false;
+					$scope.showAlertMessage(data.msg);
+				}
+			},
+			function (error) {
+				$scope.package_loader_animation = false;
+				$scope.showAlertMessage("Something went wrong! Please try again later.");
+				$('#live_class_details_modal').modal('show');
+				console.log("Something went wrong! Please try again later......!");
+			});
+		}
 	}
 
-	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status) {
+	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status, play_btn_node) {
 		if (!$scope.video_courses_deatils[course_id][1][7] && !check_free_Status) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${course_id}`;
 			return;
@@ -680,36 +691,47 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
-		let req = {
-			method: 'POST',
-			url: '/api/v2/android/generic_handler',
-			data: $.param( {
-				action : 'get_video_course_selected_video_play_url',
-				course_id : course_id,
-				video_id : video_id
-			}),
-			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-		};
-		$http(req).then(function (response) {
-			let data = response.data;
-			if (data.status) {
-				let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
-				updateEgVideoPlayerHTML(digest, encodeDataToString(video_name));
-				$scope.package_loader_animation = false;
-				$('#video_player_modal').modal('show');
-				$('#header_logo_img').addClass('navbar-brand-full');
-				$('#live_class_details_modal').modal('hide');
-			}
-			else {
-				$scope.package_loader_animation = false;
-				$scope.showAlertMessage(data.msg);
-			}
-		},
-		function (error) {
+		let encoded_video_url = $(play_btn_node).attr("video-url-cache")
+		if (encoded_video_url) {
+			let digest = JSON.parse(atob((new URLSearchParams((new URL(decodeStringToObject(encoded_video_url))).search)).get('digest')));
+			updateEgVideoPlayerHTML(digest, encodeDataToString(video_name));
 			$scope.package_loader_animation = false;
-			$scope.showAlertMessage("Something went wrong! Please try again later.");
-			console.log("Something went wrong! Please try again later......!");
-		});
+			$('#video_player_modal').modal('show');
+			$('#header_logo_img').addClass('navbar-brand-full');
+			$('#live_class_details_modal').modal('hide');
+		} else {
+			let req = {
+				method: 'POST',
+				url: '/api/v2/android/generic_handler',
+				data: $.param( {
+					action : 'get_video_course_selected_video_play_url',
+					course_id : course_id,
+					video_id : video_id
+				}),
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+			};
+			$http(req).then(function (response) {
+				let data = response.data;
+				if (data.status) {
+					let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
+					updateEgVideoPlayerHTML(digest, encodeDataToString(video_name));
+					$(play_btn_node).attr("video-url-cache", encodeDataToString(data.result.data));
+					$scope.package_loader_animation = false;
+					$('#video_player_modal').modal('show');
+					$('#header_logo_img').addClass('navbar-brand-full');
+					$('#live_class_details_modal').modal('hide');
+				}
+				else {
+					$scope.package_loader_animation = false;
+					$scope.showAlertMessage(data.msg);
+				}
+			},
+			function (error) {
+				$scope.package_loader_animation = false;
+				$scope.showAlertMessage("Something went wrong! Please try again later.");
+				console.log("Something went wrong! Please try again later......!");
+			});
+		}
 	}
 
 	let openPdfInModal = function (pdf_view_url, modal_element) {
@@ -898,32 +920,42 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return Object.values(subjects).map(array => array[1]).join(', ');
 	}
 
-	$scope.playDemoVideo = function(course_id, course_name) {
+	$scope.playDemoVideo = function(course_id, course_name, play_btn_node) {
 		// Hide scroller
 		document.body.style.overflow = 'hidden';
 		$scope.package_loader_animation = true;
-		let req = {
-			method: 'POST',
-			url: '/api/v2/android/generic_handler',
-			data: $.param({
-				action: 'get_live_class_course_dropbox_demo_video_play_url',
-				course_id: course_id
-			}),
-			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-		};
-		$http(req).then(function (response) {
-			let data = response.data;
-			if (data.status) {
-				let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
-				updateEgVideoPlayerHTML(digest, encodeDataToString(course_name));
-				$scope.package_loader_animation = false;
-				$('#video_player_modal').modal('show');
-				$('#header_logo_img').addClass('navbar-brand-full');
-			}
-		},
-		function (error) {
-			console.log("Something went wrong! Please try again later......!");
-		});
+		let encoded_video_url = $(play_btn_node).attr("video-url-cache")
+		if (encoded_video_url) {
+			let digest = JSON.parse(atob((new URLSearchParams((new URL(decodeStringToObject(encoded_video_url))).search)).get('digest')));
+			updateEgVideoPlayerHTML(digest, encodeDataToString(course_name));
+			$scope.package_loader_animation = false;
+			$('#video_player_modal').modal('show');
+			$('#header_logo_img').addClass('navbar-brand-full');
+		} else {
+			let req = {
+				method: 'POST',
+				url: '/api/v2/android/generic_handler',
+				data: $.param({
+					action: 'get_live_class_course_dropbox_demo_video_play_url',
+					course_id: course_id
+				}),
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+			};
+			$http(req).then(function (response) {
+				let data = response.data;
+				if (data.status) {
+					let digest = JSON.parse(atob((new URLSearchParams((new URL(data.result.data)).search)).get('digest')));
+					updateEgVideoPlayerHTML(digest, encodeDataToString(course_name));
+					$(play_btn_node).attr("video-url-cache", encodeDataToString(data.result.data));
+					$scope.package_loader_animation = false;
+					$('#video_player_modal').modal('show');
+					$('#header_logo_img').addClass('navbar-brand-full');
+				}
+			},
+			function (error) {
+				console.log("Something went wrong! Please try again later......!");
+			});
+		}
 	}
 
 	$scope.joinClass = function(schedule_id) {

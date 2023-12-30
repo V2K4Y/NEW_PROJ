@@ -540,7 +540,7 @@
 									<p ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_batch"><span style="font-weight: 600;">Batch: </span><span ng-bind="dateConversion(live_class_course_details_modal[7])"></span> to <span ng-bind="dateConversion(live_class_course_details_modal[8])"></span></p>
 									<div class="live_class_modal_bottom_line" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'"></div>
 									<div class="modal_demo_video_container" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'">
-										<div class="modal_demo_video" ng-click="playDemoVideo(live_class_course_details_modal[0], live_class_course_details_modal[1])" data-dismiss="modal">
+										<div class="modal_demo_video" ng-click="playDemoVideo(live_class_course_details_modal[0], live_class_course_details_modal[1], this)" data-dismiss="modal">
 											<img src="/static/images/l2_page/video_player_icon.png" style="width: 20%; margin-top: 12%;" alt="video_course_icon">
 											<p class="live_class_demo_heading">View Demo</p>
 										</div>
@@ -650,7 +650,7 @@
 												</div>
 												<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5" style=" display: flex; align-items: center; justify-content: end;">
 													<button ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]" class="btn_join_class_modal" ng-click="joinClass(free_live_class_detail[4])">Join Class</button>
-													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;"  ng-click="playLiveClassVideo(free_live_class_detail[4], free_live_class_detail[0], free_live_class_detail[8], lcco_purchased, free_live_class_detail[7])">
+													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;"  ng-click="playLiveClassVideo(free_live_class_detail[4], free_live_class_detail[0], free_live_class_detail[8], lcco_purchased, free_live_class_detail[7], this)">
 													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
 														<div style="padding: 2px 5px 2px 5px;">Starts in </div>
 														<div style="background: #FFFFFF; color: #383838; padding-right: 10px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; padding-left: 5px;">
@@ -701,7 +701,7 @@
 													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
-											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased, paid_scheduled_class_details[7])" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
+											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased, paid_scheduled_class_details[7], this)" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
 												<div class="row accordion_ans_row_odd" ng-class="{'live_class_live_card': paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9],'free_card_hover' : (lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]}" ng-style="$index%2 === 0 ? {'background': '#F9F9F9', } : {'background':'#FFFFFF'}">
 													<div class="col-sm-10 col-md-10 col-lg-10 col-xl-10" style="display: flex;">
 														<div class="live_class_subject_lecture_name">
@@ -777,7 +777,7 @@
 											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
 												<div class="row live_class_free_class_bottom_card" style="background: #FFF; border-top: 1px solid #E5E5E5; position: relative;">
-													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!video_course_accordion_details[0]}}" ng-click="!((video_courses_deatils[current_vdco_id][1][7] || video_course_accordion_details[4]) && video_course_accordion_details[5]) && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4])" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1],true)" ng-mouseleave="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1])">
+													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!video_course_accordion_details[0]}}" ng-click="!((video_courses_deatils[current_vdco_id][1][7] || video_course_accordion_details[4]) && video_course_accordion_details[5]) && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4], this)" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1],true)" ng-mouseleave="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1])">
 														<div class="row video_courses_inner_card_free" style="align-items: center;">
 															<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
 																<div class="img_loading_background">
@@ -793,7 +793,7 @@
 															</div>
 															<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3" style="display: flex; align-items: center; justify-content: end; padding-right: 0px;">
 																<img id="pdf_icon_id{{!video_course_accordion_details[0]}}" ng-if="video_course_accordion_details[5]" src="/static/images/l2_page/study_material_free.png" ng-click= "openPdfViewer(this, video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[5][0][0], video_course_accordion_details[4], video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[0])"  alt="study_material" style="margin-right: 21px; cursor: pointer;">
-																<img id="ply_btn_id{{!video_course_accordion_details[0]}}" src="/static/images/l2_page/play_vdo_icon_free.png" ng-click="video_course_accordion_details[5] && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4])"  ng-style="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" style="cursor: pointer;">
+																<img id="ply_btn_id{{!video_course_accordion_details[0]}}" src="/static/images/l2_page/play_vdo_icon_free.png" ng-click="video_course_accordion_details[5] && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4], this)"  ng-style="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" style="cursor: pointer;">
 															</div>
 														</div>
 													</div>
