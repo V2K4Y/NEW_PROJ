@@ -85,6 +85,15 @@ function fileValidation(element) {
     return true;
 }
 
+function getComparableDate(date, time=false) {
+    date = new Date(date);
+    let comparable_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    if (time) {
+        comparable_date += `T${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+    }
+    return (comparable_date);
+}
+
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
@@ -234,10 +243,6 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 };
             },
             dateClick: function(info) {
-                function getComparableDate(date) {
-                    let comparable_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-                    return (new Date(comparable_date));
-                }
                 if (getComparableDate(info.date) < getComparableDate(new Date())) {
                     // Prevent selecting past dates
                     return;
@@ -1462,10 +1467,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="small text-muted">${getTimeDifference(row[7])}</div>
                     </td>
                     <td>
-                        <div>${showFormattedDate(row[11])}</div>
-                    </td>
-                    <td>
-                        <div>${showFormattedDate(row[12])}</div>
+                        <input class="form-control" type="date" name="live_class_course_start_date" required value="${getComparableDate(row[11])}" min="${getComparableDate(row[11])}" onchange="setMinEndDate('${row[0]}')" style="text-align: center; min-width: 88%" disabled> To <input class="form-control" type="date" name="live_class_course_end_date" required value="${getComparableDate(row[12])}" min="${getComparableDate(new Date())}" style="text-align: center; min-width: 88%" disabled>
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -1499,8 +1501,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Demo Video</th>
                             <th>Target Exam</th>
                             <th>Date Created</th>
-                            <th>Course Start Date</th>
-                            <th>Course End Date</th>
+                            <th>Batch</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -2249,14 +2250,6 @@ function editSelectedLiveClassDetails(live_class_id, course_start_date, course_e
 }
 
 function editLiveClassByCalendarView(course_start_date, course_end_date, live_class_start_date, is_date_editable, subject_id, subject_data) {
-    function getComparableDate(date, time=false) {
-        date = new Date(date);
-        let comparable_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-        if (time) {
-            comparable_date += `T${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-        }
-        return (comparable_date);
-    }
     let form_live_class = $("#calendar_view_class_details_modal .modal-body .container form");
     form_live_class.find("input, .check_isfree").attr("disabled", false);
     $("#calendar_view_class_details_modal .edit_live_class_details").hide();
@@ -2445,6 +2438,14 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
     }
 }
 
+function setMinEndDate(course_id) {
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
+    let course_start_date = new Date(tr_handle.find("input[name='live_class_course_start_date']").val());
+    if (course_start_date > new Date()) {
+        tr_handle.find("input[name='live_class_course_end_date']").attr('min', `${getComparableDate(course_start_date)}`);
+    }
+}
+
 function editSelectedCourseDetails(course_id) {
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     // Enable the disabled input fields
@@ -2557,6 +2558,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
     let is_active = tr_handle.find("input[name='active']").is(":checked");
     let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
     let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
+    let course_start_date = new Date(tr_handle.find("input[name='live_class_course_start_date']").val());
+    let course_end_date = new Date(tr_handle.find("input[name='live_class_course_end_date']").val());
     // Validate input
     tr_handle.find("input[name='orig_price']").attr("min", LCCO_BASE_PRICE);
     tr_handle.find("input[name='curr_price']").attr("max", orig_price);
@@ -2565,7 +2568,11 @@ function saveEditedCourseDetails(btn_node, course_id) {
         form_node.find(':submit').click();
         return;
     }
-
+    if (course_start_date > course_end_date) {
+        alert(`Please select the end date of the course equal to or later than the start date`);
+        return;
+    }
+    course_end_date.setHours(23, 59, 59);        // Set last hours minute and second because the user can access the course whole end day.
     // Disable button to prevent repeated inputs
     $(btn_node).attr("disabled", true);
     let request_ds = {
@@ -2574,7 +2581,9 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "course_name": course_name,
         "orig_price": orig_price,
         "curr_price": curr_price,
-        "is_active": is_active ? 1 : 0
+        "is_active": is_active ? 1 : 0,
+        "course_start_date": course_start_date.toISOString(),
+        "course_end_date": course_end_date.toISOString()
     }
 
     let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
