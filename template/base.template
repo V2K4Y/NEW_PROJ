@@ -212,9 +212,9 @@
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
                                 {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                                    <li><a ng-click="open_redeem_promo()" class="custom_header_color_code"><span class="lang" key="activation">Activation Key</span></a></li>
+                                    <li><a ng-click="open_redeem_promo()"><span class="lang header_text" key="activation">Activation Key</span></a></li>
                                 {% end %}
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}"><span class="TsH_login custom_header_color_code"><span class="lang" key="login">Login</span></span></a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}"><span class="TsH_login header_text"><span class="lang" key="login">Login</span></span></a>
                                     <a id="signup_button" target="_self" ng-href="{{! createSignup() }}" onclick="sendGoogleAnalyticsEvent();"> <span class="TsH_signUp"><span class="lang" key="signup"></span></span></a>
                                     {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
@@ -225,7 +225,7 @@
                                         </div>
                                     {% end %}
                                 </li>
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" id="user_name_header" class="custom_header_color_code"></span> <i class="fa fa-angle-down"></i> </a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" id="user_name_header" class="header_text"></span> <i class="fa fa-angle-down header_text"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
                                         <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><i class="fa fa-graduation-cap"></i><span style="margin-left:10px;">Institute</span></a></li>
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i><span class="lang" key="myprofile"style="margin-left:10px;">My Profile</span></a> </li>
@@ -236,15 +236,15 @@
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal">
-                                    <a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" class="custom_header_color_code">
-                                        <i class="fa fa-phone-alt" aria-hidden="true"></i> {{ r_data['contact_no'] }} <small style="display: block; text-align: center;" class="lang" key="timings">(10 AM to 7 PM)</small>
+                                    <a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');">
+                                        <i class="fa fa-phone-alt" aria-hidden="true"></i> <span class="contact_no header_text"> {{ r_data['contact_no'] }} </span> <small style="display: block; text-align: center;" class="lang header_text" key="timings">(10 AM to 7 PM)</small>
                                     </a>
                                 </li>
                                 {% else %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}" class="custom_header_color_code"><i class="fa fa-phone-alt" aria-hidden="true"></i>{{ r_data['contact_no'] }}</a></li>
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}"><i class="fa fa-phone-alt" aria-hidden="true"></i><span class="contact_no header_text">{{ r_data['contact_no'] }}</span></a></li>
                                 {% end %}
                                 {% elif r_data.get('contact_email') %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" data-toggle="tooltip" data-placement="bottom" span class="custom_header_color_code" title="{{ r_data['contact_email'] }}" href="mailto:{{ r_data['contact_email'] }}"><i class="fa fa-envelope" aria-hidden="true"></i></a></li>
+                                <li class="tS_Phone_modal"><a id="phoneMenu" data-toggle="tooltip" data-placement="bottom" title="{{ r_data['contact_email'] }}" href="mailto:{{ r_data['contact_email'] }}" id="email"><i class="fa fa-envelope" aria-hidden="true"></i></a></li>
                                 {% end %}
                             </ul>
                         </div>
@@ -441,9 +441,9 @@
                                 {% if r_data['contact_email'] != "" %}
                                 <p class="info"><b class="lang" key="mail" style="margin-right: 5px;">Mail</b>
                                     {% if r_data.get('whitelabel_priviledge_client') %}
-                                    <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                                    <a class="footer_email" target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% else %}
-                                    <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                                    <a class="footer_email" target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
                                 </p>
                                 {% end %}
@@ -929,17 +929,6 @@
 
         function updateClientExtraMetaData(local_storage_data){
             if (local_storage_data != null) {
-                if (local_storage_data['custom_header_color_code']) {
-                    $("#Tst_Fixed_navbar").css({
-                        'background-color': local_storage_data['custom_header_color_code'],
-                        'border-radius': '0px'
-                    });
-                    let logo_src_extension = $('#header_logo_img').attr('src').split('.').slice(-1)[0];
-                    if(logo_src_extension === 'png' && window.location.host !== "testseries.pratiyogitaguru.in") {
-                        $('#header_logo_img').css("filter","invert(50%)");
-                    }
-                    $(".custom_header_color_code").addClass('custom_header');
-                }
                 if (local_storage_data['logo_footer']) {
                     $('#eg_footer_logo_img').attr('data-src', local_storage_data['logo_footer']);
                 }
@@ -977,12 +966,28 @@
                     $('#eg_url_instagram a').attr('href', local_storage_data['url_instagram']);
                     $('#eg_url_instagram').show();
                 }
-                if (!WHITELABEL_PRIVILEDGE_CLIENT && local_storage_data['custom_footer_color_code']) {
-                    $(".school_footer, #footer_div").css('background-color', `${local_storage_data['custom_footer_color_code']}`);
-                    if (local_storage_data['custom_footer_color_code'].toLowerCase() === '#ffffff') {
-                        $(".info b, .footer_heading").css({"color": "#282828"});
-                        $(".eg_copyright_text p, .school_footer a").css({"color": "#8f8f8f"});
-                        $('.dividers').attr('style', 'color: #8f8f8f !important');
+                if (local_storage_data['header_footer_color_data']) {
+                    let header_footer_color_data = JSON.parse(local_storage_data['header_footer_color_data']);
+                    if (!WHITELABEL_PRIVILEDGE_CLIENT) {
+                        $(".school_footer, #footer_div").css('background-color', `${header_footer_color_data[1]}`);
+                        if (header_footer_color_data[3]) {
+                            color_style = {"color": `${header_footer_color_data[3]}`}
+                        } else {
+                            color_style = {
+                                "color": `${header_footer_color_data[1]}`,
+                                "filter": "invert(1)"
+                            }
+                        }
+                        $(".info b, .footer_heading, #footer_follow_us_tag, .footer_heading_language, .sub_menu:not(#android_app_download, #ios_app_download) li a, .copyright_row div a, .eg_copyright_text p, .copyright_menu li a, .footer_email").css(color_style);
+                    }
+                    $("#Tst_Fixed_navbar").css({
+                        'background-color': header_footer_color_data[0],
+                        'border-radius': '0px'
+                    });
+                    if (header_footer_color_data[2]) {
+                        $('.header_text').css('color', `${header_footer_color_data[2]}`);
+                    } else {
+                        $('.header_text').css({'color': `${header_footer_color_data[0]}`, 'filter': 'invert(1)'});
                     }
                 }
                 if (local_storage_data['url_refund_policy']) {
@@ -1148,7 +1153,19 @@
     <script>
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_link li").not(":last"), function(index, elem) {
-        $(elem).append('<span class="dividers">|</span>');
+        let html = '';
+        let client_meta_data = JSON.parse(getLocalStorageByName('client_meta_data'));
+        if ('header_footer_color_data' in client_meta_data && client_meta_data.header_footer_color_data !== null) {
+            let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
+            if (header_footer_color[3]) {
+                html = `<span class="dividers" style="color: ${header_footer_color[3]} !important;">|</span>`;
+            } else {
+                html = `<span class="dividers" style="color: ${header_footer_color[1]} !important; filter: invert(1);">|</span>`;
+            }
+        } else {
+            html = '<span class="dividers">|</span>';
+        }
+        $(elem).append(html);
     });
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.

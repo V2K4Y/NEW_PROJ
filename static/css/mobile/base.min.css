@@ -3729,10 +3729,6 @@ a.MobTs_Promo_code {
 	display:inline-block;
 	margin:0 10px 0 0
 }
-.custom_header {
-    filter: invert(100%);
-    font-weight: bold;
-  }
 .Fixed_app_div {
 	position:fixed;
 	bottom:25px;
@@ -3878,7 +3874,7 @@ a.MobTs_Promo_code {
 	cursor:pointer
 }
 .tsN_head-one {
-	padding:9px 12px;
+	padding:10px 12px;
 	background:#fff;
 	box-shadow:0 4px 8px 0 rgba(194,
 	185,

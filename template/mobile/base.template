@@ -250,8 +250,8 @@
                     </a>
                     <div class="tsN_rgt_List">
                         <div class="tsN_IconNav" ng-init="showSearch = false;">
-                            <span class="H_container custom_header_color_code">
-                                <div class="TS_search" ng-click="showSearch = true"></div>
+                            <span class="H_container">
+                                <div class="TS_search header_text" ng-click="showSearch = true"></div>
                             </span>
                             <div class="srch_open" id="Slide_Div" ng-show="showSearch">
                                 <form class="mbH_exam_search">
@@ -301,7 +301,7 @@
                                 <a href="" class="changeLang tsN_eng"></a>
                                 <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
                             </span>
-                            <span class="tsN_openTab custom_header_color_code" onclick="openNav()">&#9776;</span>
+                            <span class="tsN_openTab header_text" onclick="openNav()">&#9776;</span>
                         </div>
                     </div>
                 </div>
@@ -585,11 +585,11 @@
                     {% if r_data['contact_email'] != "" %}
                     <div class="info"><b class="lang" key="mail">Mail:</b>
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <a href="mailto:{{ r_data['contact_email'] }}"
+                        <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}"
                             onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{
                             r_data['contact_email'] }}</a>
                         {% else %}
-                        <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                        <a class="footer_email" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                         {% end %}
                     </div>
                     {% end %}
@@ -998,10 +998,6 @@
 
         function updateClientExtraMetaData(local_storage_data){
             if (local_storage_data != null) {
-                if (local_storage_data['custom_header_color_code']) {
-                    $("#Tst_Fixed_navbar").css('background-color', `${local_storage_data['custom_header_color_code']}`);
-                    $(".custom_header_color_code").addClass('custom_header');
-                }
                 if (local_storage_data['logo_footer']) {
                     $("#eg_footer_logo_img").attr("data-src", local_storage_data['logo_footer']);
                 }
@@ -1039,10 +1035,28 @@
                     $('#eg_url_instagram a').attr('href', local_storage_data['url_instagram']);
                     $('#eg_url_instagram').show();
                 }
-                if (!WHITELABEL_PRIVILEDGE_CLIENT && local_storage_data['custom_footer_color_code']) {
-                    $(".school_footer").css('background-color', `${local_storage_data['custom_footer_color_code']}`);
-                    if (local_storage_data['custom_footer_color_code'].toLowerCase() === '#ffffff') {
-                        $(".info b, .footer_heading").css({"color": "#282828"});
+                if (local_storage_data['header_footer_color_data']) {
+                    let header_footer_color_data = JSON.parse(local_storage_data['header_footer_color_data']);
+                    if (!WHITELABEL_PRIVILEDGE_CLIENT) {
+                        $(".school_footer, #footer_div").css('background-color', `${header_footer_color_data[1]}`);
+                        if (header_footer_color_data[3]) {
+                            color_style = {"color": `${header_footer_color_data[3]}`}
+                        } else {
+                            color_style = {
+                                "color": `${header_footer_color_data[1]}`,
+                                "filter": "invert(1)"
+                            }
+                        }
+                        $(".info b, .footer_heading, .info p, .sub_menu:not(#android_app_download, #ios_app_download) li a, .eg_copyright_text p, .eg_copyright_menu li a, .footer_email").css(color_style);
+                    }
+                    $("#Tst_Fixed_navbar").css({
+                        'background-color': header_footer_color_data[0],
+                        'border-radius': '0px'
+                    });
+                    if (header_footer_color_data[2]) {
+                        $('.header_text').css('color', `${header_footer_color_data[2]}`);
+                    } else {
+                        $('.header_text').css({'color': `${header_footer_color_data[0]}`, 'filter': 'invert(1)'});
                     }
                 }
                 if (local_storage_data['url_refund_policy']) {
@@ -1246,7 +1260,19 @@
     <script>
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
-        $(elem).append('<span class="dividersMobo">|</span>');
+        let html = '';
+        let client_meta_data = JSON.parse(getLocalStorageByName('client_meta_data'));
+        if ('header_footer_color_data' in client_meta_data  && client_meta_data.header_footer_color_data !== null) {
+            let header_footer_color = JSON.parse(client_meta_data.header_footer_color_data);
+            if (header_footer_color[3]) {
+                html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;">|</span>`;
+            } else {
+                html = `<span class="dividersMobo" style="color: ${header_footer_color[1]} !important; filter: invert(1);">|</span>`;
+            }
+        } else {
+            html = '<span class="dividersMobo">|</span>';
+        }
+        $(elem).append(html);
     });
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
