@@ -23,18 +23,19 @@
             let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
             $.get(url, function(resp) {
                 if(resp.status) {
-                    let html = "";
-                    $.each(resp.result.data, (idx, component) => {
-                        html += `
-                            <div>
-                                ${component.components[0].content}
-                            </div>
-                            <${component.components[1].tagName}>
-                                ${component.components[1].content} 
-                            </${component.components[1].tagName}>
-                        `;
-                    })
-                    $('#main').html(html);
+                    let child_elements = [];
+                    for (const parent_component_ds of resp.result.data) {
+                        for (const component of parent_component_ds.components) {
+                            let tag_name = component.tagName;
+                            if (!tag_name) {
+                                tag_name = 'div';
+                            }
+                            let element = document.createElement(tag_name);
+                            element.innerHTML = component.content;
+                            child_elements.push(element);
+                        }
+                    }
+                    document.getElementById('main').append(...child_elements);
                 }
                 else {
                     console.log("Something went wrong, try again later!");
