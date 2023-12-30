@@ -405,9 +405,12 @@ function previewMastheadColor () {
 
 function sendColorDetails() {
     $(`#submit_color, #reset_color`).prop('disabled', true);
-    let color_data = [$('#header_background_color').val(), $('#footer_background_color').val()];
-    color_data.push($('#header_text_checkbox').prop('checked') ? $('#header_text_color').val() : null);
-    color_data.push($('#footer_text_checkbox').prop('checked') ? $('#footer_text_color').val() : null);
+    let color_data = [
+        $('#header_background_color').val(),
+        $('#footer_background_color').val(),
+        $('#header_text_checkbox').prop('checked') ? $('#header_text_color').val() : null,
+        $('#footer_text_checkbox').prop('checked') ? $('#footer_text_color').val() : null
+    ];
     if (color_data[0] === color_data[2] || color_data[1] === color_data[3]) {
         generateAlert(false, "The background color and text color cannot be same.");
         return;
@@ -455,13 +458,13 @@ function resetHeaderFooterBackgroundColor() {
     $.getJSON(url, function (resp) {
         let color_data = JSON.parse(resp.result.data);
         if (color_data) {
-            if (color_data[0] !== null) {
+            if (color_data[0]) {
                 $(`#header_background_color`).val(color_data[0]);
             }
-            if (color_data[1] !== null) {
+            if (color_data[1]) {
                 $(`#footer_background_color`).val(color_data[1]);
             }
-            if (color_data[2] !== null) {
+            if (color_data[2]) {
                 let checkbox_obj = $("#header_text_checkbox");
                 checkbox_obj.prop("checked", true);
                 toggleTextColorMode(checkbox_obj[0], 'header');
@@ -470,7 +473,7 @@ function resetHeaderFooterBackgroundColor() {
             } else {
                 $(`.preview_header_text_color`).css({'color': `${$(`#header_background_color`).val()}`, 'filter': "invert(1)"});
             }
-            if (color_data[3] !== null) {
+            if (color_data[3]) {
                 let checkbox_obj = $("#footer_text_checkbox");
                 checkbox_obj.prop("checked", true);
                 toggleTextColorMode(checkbox_obj[0], 'footer');

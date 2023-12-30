@@ -1039,12 +1039,15 @@
                     let header_footer_color_data = JSON.parse(local_storage_data['header_footer_color_data']);
                     if (!WHITELABEL_PRIVILEDGE_CLIENT) {
                         $(".school_footer, #footer_div").css('background-color', `${header_footer_color_data[1]}`);
+                        let color_style = {};
                         if (header_footer_color_data[3]) {
                             color_style = {"color": `${header_footer_color_data[3]}`}
                         } else {
-                            color_style = {
-                                "color": `${header_footer_color_data[1]}`,
-                                "filter": "invert(1)"
+                            if (header_footer_color_data[1] !== '' && header_footer_color_data[1] !== null) {
+                                color_style = {
+                                    "color": `${header_footer_color_data[1]}`,
+                                    "filter": "invert(1)"
+                                }
                             }
                         }
                         $(".info b, .footer_heading, .info p, .sub_menu:not(#android_app_download, #ios_app_download) li a, .eg_copyright_text p, .eg_copyright_menu li a, .footer_email").css(color_style);
@@ -1056,7 +1059,9 @@
                     if (header_footer_color_data[2]) {
                         $('.header_text').css('color', `${header_footer_color_data[2]}`);
                     } else {
-                        $('.header_text').css({'color': `${header_footer_color_data[0]}`, 'filter': 'invert(1)'});
+                        if (header_footer_color_data[0] !== null && header_footer_color_data[0] !== '') {
+                            $('.header_text').css({'color': `${header_footer_color_data[0]}`, 'filter': 'invert(1)'});
+                        }
                     }
                 }
                 if (local_storage_data['url_refund_policy']) {
