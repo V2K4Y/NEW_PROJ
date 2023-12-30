@@ -7743,6 +7743,8 @@ class ContentAllTest(BaseHandler):
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
         await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
         q = '''
             DELETE FROM eg_analytics_freshdesk_ticket_status AS AFTS
             USING eg_freshdesk_ticket_insight AS FTI
