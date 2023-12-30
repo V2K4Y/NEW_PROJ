@@ -391,7 +391,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.video_courses_ids = data.result.data.video_course_ids;
 				data.result.data.video_course_ids.forEach((vdco_id) => {
 					let req = {
-						url: `/api/v2/cart/exam_package/0?vdco_id=${vdco_id}`
+						url: `/api/v3/cart/exam_package/0?vdco_id=${vdco_id}`
 					};
 					$http(req).then(function (response) {
 						let data = response.data;
