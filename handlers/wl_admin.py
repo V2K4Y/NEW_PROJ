@@ -12291,9 +12291,12 @@ class LiveClasses(BaseHandler):
             raw_file_course_image = self.request.files.get("course_banner_image", None)
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
+            # Convert date_start and date_end into a format acceptable by postgresql
+            start_date =  parser.parse(self.get_body_argument('course_start_date'))
+            end_date =  parser.parse(self.get_body_argument('course_end_date'))
             additional_q = ""
-            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
-            query_argument_count = 6
+            arguments_list = [course_name, curr_price, orig_price, is_active, start_date, end_date, self.eg_hosttable_prefix, course_id]
+            query_argument_count = 8
             response_file_path = dict()
 
             async with self.settings['pool'].acquire() as connection:
@@ -12332,8 +12335,8 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_live_class_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
-                        WHERE origin_wl_id = $5 AND ID = $6;
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, course_start_date = $5, course_end_date = $6 %s
+                        WHERE origin_wl_id = $7 AND ID = $8;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
             if raw_file_course_image is not None or raw_file_course_desktop_image is not None:
