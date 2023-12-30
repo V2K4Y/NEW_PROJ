@@ -2453,7 +2453,7 @@ class TaxonomyCreateL5(BaseHandler):
             body_arguments['lang_supported'] = list(map(str, lang_supported))
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
-            create_blueprint = self.get_body_argument('create_blueprint', None) == '1'
+            create_blueprint_from_test_config = self.get_body_argument('create_blueprint_from_test_config', None) == '1'
             blueprint_name = self.get_body_argument('test_name') if mode == 'test_by_question_topic' else self.get_body_argument('blueprint_name')
             del body_arguments['mode']
             question_from_selected_l4_ids = list()
@@ -2615,10 +2615,10 @@ class TaxonomyCreateL5(BaseHandler):
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
             section_configuration = escape.json_encode(section_configuration)
             auto_created = True if mode == 'test_by_question_topic' else False
-            if not auto_created or (auto_created and create_blueprint):
+            if not auto_created or (auto_created and create_blueprint_from_test_config):
                 '''
                 'not auto_created' signifies that the user made the blueprint by intenionally going to the blueprint creation page. 
-                'auto_created and create_blueprint' signifies that the blueprint was created along with the test creation, but with explicit user's concent.
+                'auto_created and create_blueprint_from_test_config' signifies that the blueprint was created along with the test creation, but with explicit user's concent.
                 '''
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
