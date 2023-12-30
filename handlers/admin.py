@@ -1555,6 +1555,14 @@ class TaxonomyDuplicate(BaseHandler):
                         RETURNING ID;
                         '''
                     new_l3_id = await connection.fetchval(q, destination_l2_id, source_l3_id)
+
+                    q = '''
+                        INSERT INTO eg_l3_tag_name_mapping(l3_id, l3_tag_id, question_tags) 
+                            SELECT $1, l3_tag_id, question_tags
+                            FROM eg_l3_tag_name_mapping WHERE l3_id = $2;
+                        '''
+                    await connection.execute(q, new_l3_id, source_l3_id)
+
                     # Auto-subscribe all WL Clients with new L3
                     await privilegeClientL1L2L3L4Creation(connection, 3, new_l3_id, destination_l2_id, include_priv_client=True)
                     # Duplicate all L4's owned by current WL_ID in that L3, into newly created L3.
