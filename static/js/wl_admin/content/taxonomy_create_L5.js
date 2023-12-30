@@ -51,7 +51,7 @@ function modeSelector() {
                 <i class='fa fa-dot-circle-o'></i> Create Test and Blueprint
             </button>`;
         $('#submit_btn').after(create_blueprint_with_the_test_button_html);
-        $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint' value='1' hidden>`);
+        $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint_from_test_config' value='1' hidden>`);
         if (WHITELABEL_PRIVILEDGE_CLIENT) {
             $('#enable_multi_test_creation').show();
         }
@@ -1383,8 +1383,8 @@ function submitCheck(called_from_multi_test_creation_modal=false, create_bluepri
     }
 
     // Check/Uncheck the hidden checkbox based on parameter
-    if (!(called_from_multi_test_creation_modal && $('input[name="create_blueprint"]').prop('checked'))) {
-        $('input[name="create_blueprint"]').prop('checked', create_blueprint_from_test_config);
+    if (!(called_from_multi_test_creation_modal && $('input[name="create_blueprint_from_test_config"]').prop('checked'))) {
+        $('input[name="create_blueprint_from_test_config"]').prop('checked', create_blueprint_from_test_config);
     }
 
     if (!called_from_multi_test_creation_modal) {
@@ -1473,7 +1473,7 @@ function createMultiTestsFromBlueprint(stage=1) {
                 </table>
             </div>`;
 
-        if ($('input[name="create_blueprint"]').prop('checked')) {
+        if ($('input[name="create_blueprint_from_test_config"]').prop('checked')) {
             html += `<hr/><h5 class="text-center">Blueprint will be created with the Test Name given at S.No. 1</h5>`;
         }
         $('#id_test_name_rows').html(html)
