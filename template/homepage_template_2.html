@@ -13,6 +13,7 @@
         crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/grapesjs"></script>
 </head>
 
 <body>
@@ -20,21 +21,38 @@
     <script>
         window.onload = getJsonData;
         function getJsonData() {
+            function grapejsJsonToHTML(json) {
+                const editor = grapesjs.init({ headless: true });
+                const components = editor.addComponents(json);
+                return components.map(cmp => cmp.toHTML()).join('');
+            }
             let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
             $.get(url, function(resp) {
+                // Fetch JSON data using AJAX GET request
                 if(resp.status) {
                     let child_elements = [];
+                    // Iterate through the received data
                     for (const parent_component_ds of resp.result.data) {
                         for (const component of parent_component_ds.components) {
+                            // Iterate through components of each parent component
                             let tag_name = component.tagName;
                             if (!tag_name) {
+                                // Set default tag name as 'div' if not provided
                                 tag_name = 'div';
                             }
+                            // Create HTML element based on component type
                             let element = document.createElement(tag_name);
-                            element.innerHTML = component.content;
+                            if (component.type === 'text') {
+                                // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
+                                element.innerHTML = grapejsJsonToHTML(component);
+                            } else {
+                                // Otherwise, use the provided content
+                                element.innerHTML = component.content;
+                            }
                             child_elements.push(element);
                         }
                     }
+                    // Append child elements to the 'main' element in the document
                     document.getElementById('main').append(...child_elements);
                 }
                 else {
