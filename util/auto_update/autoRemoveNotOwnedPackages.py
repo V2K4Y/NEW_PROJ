@@ -180,7 +180,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053],
         # Complimentary packages with 4 days validity
         [1556, 2114],
-        [11892, 11892]              # Newly created packages for L0 "Medical" with 3 years validity
+        [11892, 11892],              # Newly created packages for L0 "Medical" with 3 years validity
+        [13074, 13074]               # Premium package with 5 years validity
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
