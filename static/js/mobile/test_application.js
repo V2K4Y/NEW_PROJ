@@ -421,6 +421,9 @@
 						dropdownParent: $("#mobQS_ReportQuesModal")
 					});
 			  	});
+				$timeout(() => {
+					renderMathMlText();
+				}, 0);
 			},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -656,6 +659,9 @@
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
 						$scope.change_counter('res');
+						$timeout(() => {
+							renderMathMlText();
+						}, 0);
 					}
 					else {
 						$scope.q_no_count = $scope.sections[arg].lastCounter;
@@ -1090,7 +1096,17 @@
 			if(index_id == -1 || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 0 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr)) {
 				$scope.clear_response($scope.show_single_question.qtmpl);
 			}
+			$timeout(() => {
+				renderMathMlText();
+			}, 0);
 		}
+
+		function renderMathMlText() {
+			if (Object.keys(MathJax).length > 0) {
+				MathJax.typesetPromise();
+			}
+		}
+
 		$scope.close_error = function () {
 			$scope.test_submit_error = "";
 		}
