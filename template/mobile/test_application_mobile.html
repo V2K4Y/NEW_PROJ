@@ -939,11 +939,6 @@
         Hammer(document.getElementById('wrapper')).on('swipeleft', function(e) {
             closeNav();
         });
-        setInterval(function() {
-            if (Object.keys(MathJax).length > 0) {
-                MathJax.typesetPromise();
-            }
-        }, 500);
     </script>
     <script>
         <!-- Client based customization done in the worst way possible -->
