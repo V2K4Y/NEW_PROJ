@@ -14,7 +14,7 @@ function init() {
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
         $('#mobile_ui').css('display', window.innerWidth < 992 ? '' : 'none');
         $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
-        $('#template_2 div').css('display', window.innerWidth < 992 ? 'none' : '');
+        $('#template_2').css('display', window.innerWidth < 992 ? 'none' : '');
         $('#template_toggle_buttons div').css('display', window.innerWidth < 992 ? 'none' : '');
     }
     // Called it here to update UI when opened in mobile directly.
