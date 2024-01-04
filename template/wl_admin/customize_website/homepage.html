@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
 <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
 <script src="https://unpkg.com/grapesjs"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic"></script>
 <style>
     .help-block {
         font-style: italic;
@@ -278,16 +279,24 @@
     }
 </style>
 <style>
-    /* Let's highlight canvas boundaries */
-    #gjs {
-        border: 3px solid #444;
+    /* Custom CSS */
+    .gjs-pn-buttons {
+        justify-content: start !important;
     }
-
-    /* Reset some default styling */
-    .gjs-cv-canvas {
-        top: 0;
-        width: 100%;
-        height: 100%;
+    .gjs-pn-buttons .fa-code {
+        display: none;
+    }
+    .gjs-pn-buttons .fa-square-o {
+        display: none;
+    }
+    .gjs-pn-buttons .fa-cog {
+        display: none;
+    }
+    .gjs-pn-buttons .fa-bars {
+        display: none;
+    }
+    .gjs-pn-panels .gjs-devices-c {
+        display: none;
     }
 </style>
 {% end %}
@@ -660,10 +669,9 @@
 
 <!-- Template 2 UI -->
 <div class="row justify-content-center" id="template_2" style="display: none;">
-    <div class="col-md-11 col-sm-11">
+    <div class="col-12">
         <div id="gjs"></div>
-        <div class="row justify-content-center my-3">
-            <button class="btn btn-primary mx-1" onclick="homepageTemplate2Utilities(3)"><i class="fa fa-eye"></i>&nbsp;Preview Changes</button>
+        <div class="row justify-content-center">
             <button id="save_template_2_json" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="homepageTemplate2Utilities(4);">
                 <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
                 <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
@@ -726,10 +734,8 @@
                 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js'
             ],
         },
-        // Avoid any default panel
-        panels: {
-            defaults: []
-        },
+        fromElement: 1,
+        plugins: ["gjs-blocks-basic"]
     });
 </script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>

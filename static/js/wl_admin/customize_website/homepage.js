@@ -437,7 +437,6 @@ function homepageTemplate2Utilities(mode) {
     This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
         1 - Reset template 2 changes.
         2 - Activate the current selected template on homepage.
-        3 - Preview template 2 changes
         4 - Toggle template
     */
     if (mode === 1) {
@@ -471,27 +470,6 @@ function homepageTemplate2Utilities(mode) {
         }).fail(function() {
             generateAlert(false, "Something went wrong");
         });
-    } else if (mode == 3) {
-        // Preview template 2 changes
-        let  newWindow = window.open('', '_blank');
-        let html_data = gJeditor.getHtml();
-        newWindow.document.open();
-        newWindow.document.write(
-            `<!DOCTYPE html>
-            <html lang="en">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>GrapeJs Experiemnt</title>
-                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-                    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-                    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-                </head>
-                <body>`
-        );
-        newWindow.document.write(html_data.replaceAll('contenteditable="true"', 'contenteditable="false"'));
-        newWindow.document.write("</body></html>");
-        newWindow.document.close();
     } else if (mode === 4) {
         // Toggle template
         const template = getActiveHomepageTemplateTab();
