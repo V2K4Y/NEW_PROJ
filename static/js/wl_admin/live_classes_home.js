@@ -258,7 +258,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 $('#calendar_view_class_details_modal .modal-title').html(info.event._def.title);
                 $('#calendar_view_class_details_modal').modal();
                 window.onfocus = function () {
-                    toggleScheduleLiveClassCalender(event, view_month);
+                    calendar.refetchEvents();
                 };
             },
             dateClick: function(info) {
