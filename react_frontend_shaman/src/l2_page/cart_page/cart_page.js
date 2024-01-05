@@ -109,7 +109,8 @@ export class CartPage extends Component {
                           -10: Custom status code when no product is found on AppleStore as per the product id "product_iap_reporting_id"
                           -11: Custom status code when a successfull transaction is marked as finished
                           -12: Custom status code when a successfull transaction couldn't be marked as finished. As of now we have kept it just for the sake of architecture, and there wasn't any detected occurence.
-                        */
+                          -13: Transaction in Sandbox environment
+                          */
                         const purchase_status = e.data.if_data.purchase_status;
                         if (purchase_status === 0) {
                             // Pending logic to be written after more investigation
@@ -193,6 +194,14 @@ export class CartPage extends Component {
                             setTimeout(() => {
                                 this.ref_iframe.current.src = `${BASE_URL}/payment/success`;
                             }, 2400);
+                        } else if (purchase_status === -13) {
+                            this.closeLoader();
+                            this.setState({
+                                alert_modal: {
+                                    show: true,
+                                    msg: 'Sandbox transactions are not allowed to complete on live server.'
+                                }
+                            });
                         }
                     } else if (e.data.if_action === 'payment_success_page_loaded') {
                         this.closeLoader();
