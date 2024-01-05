@@ -357,6 +357,9 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
         $("#card_existing_courses").hide();
     } else {
         $("#card_live_class_course_calender").hide();
+        window.onfocus = null;
+        // On switch to Normal view, reset calendar view html.
+        $("#card_live_class_course_calender .card-body").html(`<div id='calendar'></div>`);
         $("#card_create_new_live_class_course").show();
         $("#card_existing_courses").show();
     }
@@ -2931,6 +2934,10 @@ $('#modal_student_details').on('hidden.bs.modal', function () {
 
 $('#calendar_view_class_details_modal').on('hidden.bs.modal', function () {
     $('#calendar_view_class_details_modal button.close').trigger('click');
+});
+
+$('#calendar_view_schedule_new_class').on('hidden.bs.modal', function () {
+    $('#calendar_view_schedule_new_class button.close').trigger('click');
 });
 
 // On page load, auto scroll it to top.
