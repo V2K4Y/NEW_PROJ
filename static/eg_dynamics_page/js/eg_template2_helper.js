@@ -1,0 +1,260 @@
+EG_GR_HELPER = {
+    getCurrencySymbol: () => {
+        let features_cookie = EG_GR_HELPER.getCookieValueByName('client_features_status');
+        let currency_symbol = '₹';
+        if (features_cookie !== null) {
+            let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+            currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+        }
+        return currency_symbol;
+    },
+    calcPercentage: (original_price, current_price) => {
+        return (((original_price - current_price) / original_price)*100).toFixed(0);
+    },
+    getLiveCoursesTabHtml: (node_tab_clicked, l1_id, callback) => {
+        let form_data = new FormData();
+        form_data.append('action', 'get_live_class_courses_with_l2_id');
+        form_data.append('l1_id', l1_id);
+        fetch("/api/v3/android/generic_handler", {
+            "method": "POST",
+            "body": form_data
+        })
+        .then(response => { return response.json(); })
+        .then(resp => {
+            EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
+                if (resp.status) {
+                    let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
+                    let current_active_l1_courses_array = [];
+                    for (let data of temp_current_active_l1_courses_array) {
+                        current_active_l1_courses_array.push({
+                            course_id: data[0],
+                            course_name: data[1],
+                            lang_supported: data[2],
+                            teachers: Object.values(JSON.parse(data[3]).subjects),
+                            course_logo_mobile: data[4],
+                            course_logo_desktop: data[5],
+                            course_start_date: data[6],
+                            course_end_date: data[7],
+                            class_count: data[8],
+                            original_price: data[9],
+                            current_price: data[10],
+                            live_course_purchased: data[11],
+                            l2_id: data[12],
+                            l2_name: data[13],
+                            l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
+                        });
+                    }
+                    for (let live_course of current_active_l1_courses_array) {
+                        let lang_code_symbol = lang_code_mapping[live_course.lang_supported].symbol;
+                        let temp_html = EG_GR_HELPER.getLiveCoursesHtml(live_course, true, lang_code_symbol , true);
+                        final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : ('width: 48%; margin: 1%')};; box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div>`
+                    }
+                    let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                    // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
+                    card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 1 : current_active_l1_courses_array.length > 2) ? '525px' : '';
+                    card_parent_node.innerHTML = final_html;
+                } else {
+                    console.error(resp.msg);
+                }
+                if (callback) {
+                    callback();
+                }
+            })
+        }).catch(() => {
+            console.error('Request error');
+            if (callback) {
+                callback();
+            }
+        });
+    },
+    getClientFeatureDataForLocalStorage: (callback) => {
+        function getLocalStorageByName(session_name) {
+            local_storage_data = localStorage.getItem(session_name); // Get local storage data from local storage
+            if (local_storage_data) {
+                return local_storage_data
+            }
+            return null;
+        }
+
+        const client_features_value = getLocalStorageByName('client_features_status');
+        if (client_features_value != null) {
+            callback(JSON.parse(client_features_value));
+        } else {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', "/api/v1/generic_handler?action=get_website_features_status");
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    const resp = JSON.parse(xhr.responseText);
+                    if(resp.status) {
+                        let api_response_data = resp.result.data;
+                        // set client feature status cookie into loca storage
+                        localStorage.setItem('client_features_status', JSON.stringify(api_response_data));
+                        callback(api_response_data);
+                    } else {
+                        console.log(resp.msg);
+                    }
+                } else {
+                    console.error('something went wrong');
+                }
+            };
+            xhr.onerror = function () {
+                console.error('Request error');
+            };
+            xhr.send();
+        }
+    },
+    slideToExploreAllProducts: (idx_tab) => {
+        // Enable the 'explore all products' click so that clicked product will become active.
+        $('.explore_all_product_tab_body .row:nth-child(1) ul li')[idx_tab].click();
+        // Scroll the content upto 'explore all products'.
+        let offset_top = document.getElementsByClassName('explore_all_product_container')[0].offsetTop;
+        document.documentElement.style.scrollBehavior = 'smooth';
+        document.body.scrollTop = offset_top;
+        document.documentElement.scrollTop = offset_top;
+    },
+    getRandomId: () => {
+        return "x" + Math.random().toString(36).substr(2, 6);
+    },
+    getLanguageCode: (callback) => {
+        // For Language json
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', "/static/json/languages_map.json");
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                callback(JSON.parse(xhr.responseText));
+            } else {
+                console.error('something went wrong');
+            }
+        };
+        xhr.onerror = function () {
+            console.error('Request error');
+        };
+        xhr.send();
+    },
+    redirectToL2Url: (redirect_url) => {
+        if (!window.location.href.includes('/wl_admin/')) {
+            window.location.href = redirect_url;
+        }
+    }
+},
+
+EG_GR_HELPER = {
+    ...EG_GR_HELPER,
+    isMobile : function() {
+        return (window.innerWidth < 992 ? true : false);
+    },
+    getCookieValueByName: (cookie_name) => {
+        // Split cookie string and get all individual name=value pairs in an array
+        let cookie_arr = document.cookie.split(";");
+        // Loop through the array elements
+        for (let i = 0; i < cookie_arr.length; i++) {
+            let cookie_pair = cookie_arr[i].split("=");
+            // Removing whitespace at the beginning of the cookie name and compare it with the given string
+            if (cookie_name == cookie_pair[0].trim()) {
+                // Decode the cookie value and return
+                return decodeURIComponent(cookie_pair[1]);
+            }
+        }
+        // Return null if not found
+        return null;
+    },
+    getL2PageUrl: (l2_id, l2_name) => {
+        function seoTransform(l2_name) {
+            // To format the L2 name.
+            // Keeping only alphabets, numbers and space
+            let t1 = l2_name.replace(/[^a-zA-Z0-9 /]/g, '');
+            // Remove consecutive space
+            let t2 = t1.replace(/\s+/g, ' ').trim();
+            // (Converting space and '/' to '-') and (Converting overall to lowercase)
+            let t3 = t2.replace(/[ /]/g, '-').toLowerCase();
+            return t3;
+        }
+        return "/tests/" + l2_id + "/" + seoTransform(l2_name);
+    },
+    getLiveCoursesHtml : function(live_course_data, is_mobile, lang_code_symbol, explore_all_product_case=false) {
+        function dateConversion(input_date_data) {
+            // For conversion date into like June 9 2024
+            const input_date = new Date(input_date_data).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+            const date_parts = input_date.split(' ');
+            const day = date_parts[1].slice(0, -1);
+            const month = date_parts[0];
+            const year = date_parts[2];
+            const formatted_date = `${day} ${month} ${year}`;
+            return formatted_date;
+        }
+        const currency_symbol = EG_GR_HELPER.getCurrencySymbol();
+        let image_url = '';
+        let original_price = live_course_data.original_price;
+        let current_price = live_course_data.current_price;
+        if(live_course_data.course_logo_desktop === null && live_course_data.course_logo_mobile) {
+            image_url = live_course_data.course_logo_mobile;
+        } else if (live_course_data.course_logo_mobile === null && live_course_data.course_logo_desktop) {
+            image_url = live_course_data.course_logo_desktop;
+        } else {
+            image_url = is_mobile ? live_course_data.course_logo_mobile : live_course_data.course_logo_desktop;
+        }
+        let conditional_height_css = window.innerWidth < 540 ? 'height: 200px;' :  'height: 281px;';
+        let conditional_ellipsis_css = ''
+
+        if (explore_all_product_case) {
+            conditional_height_css = window.innerWidth > 992 ? 'min-height: 150px; max-height: 200px; margin-bottom: 10px;' : 'min-height: 120px; max-height: 200px; margin-bottom: 10px; margin-top: 15px;'; 
+            conditional_ellipsis_css = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
+        }
+
+        let live_course_html = `
+            <div class="row" style="${is_mobile ? 'flex-flow: column-reverse' : '' }">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-5 align-self-center ${is_mobile ? 'text-center' : ''} ${explore_all_product_case ? 'w-100':''}">
+                    <div style="width: 100%;">
+                        <div style="font-family: 'Poppins'; font-style: normal; font-weight: 600; ${is_mobile ? 'font-size: 16px' : 'font-size: 24px'}; margin: 5px 0px; ${conditional_ellipsis_css}" title="${is_mobile ? live_course_data.course_name : ''}">${live_course_data.course_name}</div>
+                        <div class="d-flex ${is_mobile ? 'justify-content-center' : ''}">
+                            <div style="background: #FFC224; border-radius: 3.20px; padding:2px 8px; border: 1px #FFC224 solid; color: #282828;${is_mobile ? 'font-size: 13px' : 'font-size: 16px'}; font-family: Poppins; font-weight: 500;">
+                                <img style="width:14px;" src="/static/eg_dynamics_page/images/classes_icon.png" alt="icon"/>
+                                <span style="margin:0 3px; font-weight: 600;">${live_course_data.class_count}</span>${live_course_data.class_count > 1 ? 'Classes' : 'Class'}
+                            </div>
+                            <div class="align-self-center" style="padding: 2px 8px; margin-left: 5px; font-family: 'Poppins'; font-style: normal; font-weight: 500; line-height: normal; ${is_mobile ? 'font-size: 12px' : 'font-size: 16px'}; border-radius: 4px; background: #07C269; color: white;">` + lang_code_symbol +`</div>
+                        </div>
+                        ${live_course_data.teachers.length > 1 
+                            ? `<div style="${is_mobile ? 'font-size: 13px' : 'font-size: 14px'}; font-family: 'Poppins'; ${is_mobile ? 'margin: auto' : ''}; font-weight: 400 !important; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 15em;">
+                            <span style="font-weight: 600;">Teachers: </span><span"> ${live_course_data.teachers[0][1]}</span>&nbsp;${live_course_data.teachers.length > 1 
+                                    ? `<span>+${live_course_data.teachers.length-1}</span>more` 
+                                    : ''
+                                } 
+                            </div>`
+                            : ''
+                        } 
+                        <div style="color: #3B4A54; ${is_mobile ? 'font-size: 13px' : 'font-size: 14px'}; font-family: 'Poppins'; margin-top: 16px;">
+                            <span style="font-weight: 600;">Batch: </span>
+                            <span">${dateConversion(live_course_data.course_start_date)}</span> to <span> ${dateConversion(live_course_data.course_end_date)}</span>
+                        </div>
+                        <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
+                            <div class="price d-flex align-items-center" style="margin: 0 4px;">
+                                <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price +`</div>
+                                <s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price +`</s>
+                                ${live_course_data.original_price !== live_course_data.current_price ?
+                                `<div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(live_course_data.original_price, live_course_data.current_price)}<span>% OFF</span></div>`
+                                : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 ${explore_all_product_case ? 'w-100':''}">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${live_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
+                        <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div style="position: absolute; top: 10px; left: 10px; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 80%;">
+                                        <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${live_course_data.l2_name}</div>
+                                    </div>
+                                    <button style="font-size: 12px; color: #B40000; border: 1.27631px solid #B40000; padding-left: 2px !important; font-family: 'Poppins'; font-weight: 700; border-radius: 5px; position: absolute; top: 10px; right: 10px;"><span><img src="/static/eg_dynamics_page/images/live_icon.gif" style="height: 0.8em; margin-right: 2px"></span>LIVE</button>
+                                    <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
+                                        Start &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${live_course_data.course_name}">${live_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`
+        return live_course_html;
+    }
+}
