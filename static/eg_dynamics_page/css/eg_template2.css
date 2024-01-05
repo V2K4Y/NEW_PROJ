@@ -1,0 +1,35 @@
+.eg_gjs_dark_bg {
+    background: #F5F5F5;
+}
+.eg_gjs_editable_content_container {
+    padding-top: 50px;
+}
+.eg_gjs_main_heading {
+    font-weight: 600;
+    font-size: 30px;
+    color: #b40000;
+    font-family: 'Poppins';
+    text-align: center;
+}
+.eg_gjs_sub_heading {
+    text-align: center;
+    color: #3B4A54;
+    font-size: 18px;
+    font-family: 'Poppins';
+    font-weight: 400;
+    word-wrap: break-word;
+}
+.eg_gjs_explore_btn_container {
+    padding-bottom: 50px;
+}
+.eg_gjs_explore_all_btn {
+    padding: 8px 16px;
+    background: #F53838;
+    color: white;
+    font-family: 'Poppins';
+    font-weight: 400;
+    font-size: 18px;
+    border-radius: 4.80px;
+    border: 1px #F53838 solid;
+    cursor: pointer
+}
