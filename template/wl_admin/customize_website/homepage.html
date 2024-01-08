@@ -1062,6 +1062,156 @@
                         ]
                     },
                 },
+                {
+                    category: 'Homepage Components',
+                    id: 'e_books_component',
+                    label: '<i class="eg_gjs_label_icon icon-book-open"></i><br/><b>E-Library</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                selectable: false,
+                                content: `
+                                    <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-12 text-center eg_gjs_main_heading">E-LIBRARY</div>
+                                                <div class="eg_gjs_sub_heading">Learn On The Move with 1000+ E-Books</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div class="eg_gjs_dark_bg">
+                                        <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                        <div class="container" style="padding-bottom: 10px;">
+                                            <div class="row align-items-center">
+                                                <!-- Custom prev button outside the carousel -->
+                                                <div class="col-1 text-center">
+                                                    <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
+                                                </div>
+                                                <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
+                                                    <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
+                                                    <div class="carousel-inner my-3"></div>
+                                                </div>
+                                                <!-- Custom next button outside the carousel -->
+                                                <div class="col-1 text-center">
+                                                    <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                selectable: false,
+                                content: `
+                                    <div class="container">
+                                        <div class="row eg_gjs_dark_bg eg_gjs_explore_btn_container">
+                                            <div class="col-12 w-auto m-auto">
+                                                <div class="eg_gjs_explore_all_btn">Explore All E-Library</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
+                                    const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
+                                    const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
+                                    // Add a click event listener to the selected button
+                                    explore_all_btn.addEventListener('click', () => {
+                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
+                                        EG_GR_HELPER.slideToExploreAllProducts(2);
+                                    });
+                                    const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
+                                    EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                        const ft_allow_e_library = api_response_data.ft_allow_e_library;
+                                        if (ft_allow_e_library) {
+                                            let is_mobile = EG_GR_HELPER.isMobile();
+                                            // Add random id
+                                            const carousel_id = EG_GR_HELPER.getRandomId();
+                                            doc_script.querySelector('.carousel').id = carousel_id;
+                                            // Custom prev and next button functionality
+                                            const carousel = doc_script.querySelector('#' + carousel_id);
+                                            const prev_btn = carousel.previousElementSibling;
+                                            const next_btn = carousel.nextElementSibling;
+                                            const ebooks_explore_all_body = carousel.parentElement.nextElementSibling;
+                                            // Initialize the carousel
+                                            const carousel_instance = $(carousel);
+                                            // Previous button click event
+                                            prev_btn.addEventListener('click', function () {
+                                                carousel_instance.carousel("prev");
+                                            });
+                                            // Next button click event
+                                            next_btn.addEventListener('click', function () {
+                                                carousel_instance.carousel("next");
+                                            });
+                                            is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
+
+                                            let form_data = new FormData();
+                                            form_data.append('action', 'get_ebook_courses_with_l2_id');
+                                            form_data.append('l1_id', '-1');
+                                            fetch("/api/v3/android/generic_handler", {
+                                                "method": "POST",
+                                                "body": form_data
+                                            })
+                                            .then(response => { return response.json(); })
+                                            .then(resp => {
+                                                if (resp.status) {
+                                                    const temp_e_library_course_data_array = resp.result.data;
+                                                    let e_library_course_data_array = [];
+                                                    for (let data of temp_e_library_course_data_array) {
+                                                        e_library_course_data_array.push({
+                                                            course_id: data[0],
+                                                            course_name: data[1],
+                                                            course_logo_mobile: data[2],
+                                                            course_logo_desktop: data[3],
+                                                            ebook_count: data[4],
+                                                            original_price: data[5],
+                                                            current_price: data[6],
+                                                            is_ebook_purchased: data[7],
+                                                            l2_id: data[8],
+                                                            l2_name: data[9],
+                                                            l2_url: EG_GR_HELPER.getL2PageUrl(data[8], data[9]) + "?ebco_id=" + data[0]
+                                                        });
+                                                    }
+                                                    let html_ebook_data_string = '';
+                                                    let html_indicator_btn_string = '';
+                                                    for (let idx = 0; idx < e_library_course_data_array.length; idx++) {
+                                                        html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx + `' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
+                                                        html_ebook_data_string += `
+                                                    <div class="carousel-item px-2 ${idx === 0 ? 'active' : ''}">
+                                                        ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile)}
+                                                    </div>`
+                                                    }
+                                                    doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                    doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_ebook_data_string;
+                                                } else {
+                                                    console.log(resp.msg);
+                                                }
+                                            }).catch(() => {
+                                                console.error('Request error');
+                                            });
+                                        } else {
+                                            // Remove parent div of ebook course
+                                            doc_script.parentElement.remove();
+                                        }
+                                    });
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
+                },
             ]
         }
     });
