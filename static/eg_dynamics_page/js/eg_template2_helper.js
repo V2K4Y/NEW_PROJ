@@ -540,11 +540,11 @@ EG_GR_HELPER = {
                     <div class="col-12 w-auto m-auto">
                         <div class="d-flex" style="margin-bottom: 16px; margin-top: 12px;">
                             <div style="background: #FFC224; border-radius: 3.20px; margin: auto; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; font-size: 13px; font-family: Poppins; font-weight: 500;">
-                                <img src="./static/images/total_test_count.png" alt="icon">
+                                <img src="/static/eg_dynamics_page/images/total_test_count.png" alt="icon">
                                 <span style="margin:0 3px; font-weight: 600;">${testseries_course_data.total_tests_count}</span>${testseries_course_data.total_tests_count > 1 ? 'Tests' : 'Test'}
                             </div>
                         </div>
-                        <div style="padding: 4px 12px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="(()=>{window.location.href = '`+ testseries_course_data.l2_url +`'})()" >
+                        <div style="padding: 4px 12px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="EG_GR_HELPER.redirectToL2Url('${testseries_course_data.l2_url}')" >
                             <div style="background: rgba(255, 255, 255, 0); text-align: center;">
                                 <div style="color: white; ${is_mobile ? 'font-size: 14px' : 'font-size: 16px'}; font-family: 'Poppins'; font-weight: 400; word-wrap: break-word">Explore</div>
                             </div>
@@ -553,5 +553,127 @@ EG_GR_HELPER = {
                 </div>
             </div>`;
         return testseries_course_html;
+    },
+    getL0L1DSForExploreAllProduct: (sub_action, callback) => {
+        // On product tab click, first L0 and L1 item is clicked by default
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/v1/generic_handler?action=get_product_data_on_homepage&sub_action=' + sub_action);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.status) {
+                    callback(resp.result.data);
+                } else {
+                    console.error('something went wrong');
+                }
+            } else {
+                console.error('something went wrong');
+            }
+        }
+        xhr.onerror = function () {
+            console.error('Request error');
+        };
+        xhr.send();
+    },
+    checkIfTestseriesEnabled: (callback) => {
+        EG_GR_HELPER.getL0L1DSForExploreAllProduct('get_test_series_data', (l0_l1_ds) => {
+            callback(l0_l1_ds.length !== 0);
+        });
+    },
+    exploreAllProductL0ClickHandler: (idx_tab, l0_node_clicked, b64_encoded_l1_ds) => {
+        // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
+        // The last step of the multi-step process is product data associated with the L1 getting populated.
+        l0_node_clicked.parentElement.classList.add("eg_disabled");
+        const is_mobile = EG_GR_HELPER.isMobile();
+        // Make all children in-acive by-default
+        for (let l0_node of l0_node_clicked.parentElement.children) {
+            $(l0_node).find('a')[0].style.border = '';
+        }
+        // Make clicked child active
+        $(l0_node_clicked).find('a')[0].style.border = '1px solid #FF9797';
+        let html_l1_side_bar_string = "";
+        // For fixing console error issue "Failed to execute 'btoa' on 'Window': The string to be encoded contains characters outside of the Latin1 range."
+        // We use JSON.parse(decodeURIComponent(escape(atob(b64_encoded_l1_ds))))
+        // Ref:- https://stackoverflow.com/questions/23223718/failed-to-execute-btoa-on-window-the-string-to-be-encoded-contains-characte
+        for (const l1_ds of JSON.parse(decodeURIComponent(escape(atob(b64_encoded_l1_ds))))) {
+            html_l1_side_bar_string += `
+                <li style="margin: 1px 0; border-radius: 4px;" onclick="EG_GR_HELPER.getProductDataFromL1Id(${idx_tab}, this, ${l1_ds[0]})">
+                    <div style="${is_mobile ? 'font-size: 12px;  padding: 4px;' : 'font-size: 14px; padding: 4px 6px;'}; font-family: 'Poppins'; font-weight: 400; cursor: pointer; line-height: 17.26px; word-wrap: break-word">${l1_ds[1]}</div>
+                </li>`;
+        }
+        // Update L1s
+        $(l0_node_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0].innerHTML = html_l1_side_bar_string;
+        // Click on 1st L1
+        $(l0_node_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul li")[0].click();
+    },
+    getProductDataFromL1Id: (idx_tab, clicked_l1_node, l1_id) => {
+        // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
+        // The last step of the multi-step process is product data associated with the L1 getting populated.
+        clicked_l1_node.parentElement.classList.add("eg_disabled");
+        // Make all children in-acive by-default
+        for (let l1_node of clicked_l1_node.parentElement.children) {
+            l1_node.style.background = '';
+            l1_node.style.color = '#282828';
+        }
+        // Make clicked child active
+        clicked_l1_node.style.background = '#E55757';
+        clicked_l1_node.style.color = '#FFFFFF';
+        // Trigger the handler associated with the child
+        const tab_handler = {
+            0: EG_GR_HELPER.getLiveCoursesTabHtml,
+            1: EG_GR_HELPER.getVideoCoursesTabHtml,
+            2: EG_GR_HELPER.getELibraryTabHtml,
+            3: EG_GR_HELPER.getTestSeriesTabHtml
+        }
+        tab_handler[idx_tab](clicked_l1_node, l1_id, () => {
+            // Remove disabled from product's tab container
+            $(clicked_l1_node).parents('.explore_all_product_tab_body').find('.row:nth-child(1) div ul')[0].classList.remove("eg_disabled");
+            // Remove disabled from L0 container
+            $(clicked_l1_node).parents('.explore_all_product_tab_body').find('.row:nth-child(2) div ul')[0].classList.remove("eg_disabled");
+            // Remove disabled from L1 container
+            clicked_l1_node.parentElement.classList.remove("eg_disabled");
+        });
+    },
+    exploreAllProductsTabClickHandler: (idx_tab, node_tab_clicked) => {
+        // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
+        // The last step of the multi-step process is product data associated with the L1 getting populated.
+        node_tab_clicked.parentElement.classList.add("eg_disabled");
+        // Make all children in-acive by-default
+        for (let product_tab of node_tab_clicked.parentElement.children) {
+            product_tab.style.background = '#FFF';
+            product_tab.style.boxShadow = 'rgba(0, 0, 0, 0.15) 0px 0px 12.6941px';
+        }
+        // Make clicked child active
+        node_tab_clicked.style.background = '';
+        node_tab_clicked.style.boxShadow = '';
+        const tab_sub_action_mapping = {
+            0: 'get_live_class_data',
+            1: 'get_video_course_data',
+            2: 'get_ebook_data',
+            3: 'get_test_series_data'
+        }
+        // Get all L0 and L1 ds
+        EG_GR_HELPER.getL0L1DSForExploreAllProduct(tab_sub_action_mapping[idx_tab], (l0_l1_ds) => {
+            let html_l0_tab_string = "";
+            const is_mobile = EG_GR_HELPER.isMobile();
+            for (const l0_ds of l0_l1_ds) {
+                // For fixing console error issue "Failed to execute 'btoa' on 'Window': The string to be encoded contains characters outside of the Latin1 range."
+                // We use ${btoa(unescape(encodeURIComponent(JSON.stringify(l0_ds[3]))))} in place of ${btoa(JSON.stringify(l0_ds[3]))}
+                // Ref:- https://stackoverflow.com/questions/23223718/failed-to-execute-btoa-on-window-the-string-to-be-encoded-contains-characte
+                html_l0_tab_string += `
+                    <li class="nav-item col-4 col-lg-3 col-xl-2 ${is_mobile ? 'mx-1' : 'mx-2'} p-0" onclick="EG_GR_HELPER.exploreAllProductL0ClickHandler(${idx_tab}, this, '${btoa(unescape(encodeURIComponent(JSON.stringify(l0_ds[3]))))}')">
+                        <a class="nav-link" style="${is_mobile ? 'min-width: 115px; height: 120px;' : 'width: 100%; height: 152px; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15);'}; background: white; border-radius: 8px;">
+                            <div style="width: 100%; height:100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
+                                <img style="${is_mobile ? 'width:  20px' : 'width:  49px' };" src="${l0_ds[2]}">
+                                <div style="text-align: center; color: #262626; ${is_mobile ? 'font-size: 12px' :'font-size: 14px'}; font-family: 'Poppins'; font-weight: 600; word-wrap: break-word; margin: 4px; overflow: hidden; text-overflow: ellipsis; max-width: 14em;">${l0_ds[1]}</div>
+                            </div>
+                        </a>
+                    </li>`;
+            };
+            // Update L0 card
+            $(node_tab_clicked).parents(".explore_all_product_tab_body").find(".row:nth-child(2) ul")[0].innerHTML = html_l0_tab_string;
+            // Click on 1st L0 card
+            $(node_tab_clicked).parents(".explore_all_product_tab_body").find(".row:nth-child(2) ul li")[0].click();
+        });
     }
 }
