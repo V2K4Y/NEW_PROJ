@@ -148,7 +148,14 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Make sure to reset to old state
     // Details Tab Reset (below can happen when user exits the modal without saving)
     $('#owner_details_submit_button').fadeOut();
+    $('#enable_coupon_affiliate_dashboard').prop('checked', false);
+    $('#coupon_affiliate_dashboard_submit_button').hide();
     $('#owner_details_edit_icon').fadeTo(400,1).tooltip('enable');
+    if (!$('#enable_coupon_affiliate_dashboard').length) {
+        $('#coupon_affiliate_dashboard_edit_icon').fadeTo(400,1).tooltip('enable');
+    } else {
+        $('#coupon_affiliate_dashboard').hide();
+    }
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
@@ -238,7 +245,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", customer_youtube_live_stream_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -278,6 +285,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 </div>
             </div>
         `;
+        
+        /* Coupon affiliate Dashboard */
+        coupon_affiliate_dashboard += genFormHTML(null, "Number Of Coupon Affiliates", 'affiliate_dashboard_count', "", "number", false, false, 1);
+        coupon_affiliate_dashboard += genFormHTML(null, "Amount<div class='small text-muted'>Exclusive of GST</div>",'affiliate_dashboard_amount',  "", "number", false, false, 0.01);    
+        
         if ('live_class_subscription_data' in json_data) {
             let live_class_subscription_data = json_data['live_class_subscription_data'];
             let today = new Date();
@@ -374,6 +386,31 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#sales_representative_details').html(sales_representative_details_html);
         $('#customer_success_representative_details').html(customer_success_representative_details_html);
         $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
+        $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button').hide();
+        if ('affiliate_dashboard_total_count' in json_data) {
+            $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
+            $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
+            $('[name="affiliate_dashboard_count"]').val(json_data['affiliate_dashboard_total_count']);
+            $('[name="affiliate_dashboard_amount"]').val(json_data['affiliate_dashboard_amount']);
+        } else {
+            if (!$('#enable_coupon_affiliate_dashboard').length) {
+                let coupon_affiliate_dashboard_chk_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Enable Coupon Affiliate</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
+                        </div>
+                    </div>
+                `;
+                $(coupon_affiliate_dashboard_chk_html).insertBefore('#coupon_affiliate_dashboard');
+                $('#coupon_affiliate_dashboard_edit_icon').hide();
+                $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard).hide();
+            }
+        }
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('required', true);
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').attr('min', '1');
 
         // Add a onlcick action to open website in new tab
         $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
@@ -869,6 +906,59 @@ function openLiveClassOptions() {
     `;
     $('#enable_live_class')[0].checked === false ? $('#live_class_form_element').remove() : $('#customer_live_class').append(html);
 }
+
+function editAffiliateDashboardCoupon(edit) {
+    if (edit) {
+        $('#coupon_affiliate_dashboard label div:first').html('<b>Add New Number of Affiliates</b><div class="small text-muted">Exclusive of old count</div>');
+        $('[name="affiliate_dashboard_count"]').attr('data-affiliate_dashboard_previous_count', $('[name="affiliate_dashboard_count"]').val());
+        $('[name="affiliate_dashboard_amount"]').attr('data-affiliate_dashboard_previous_amount', $('[name="affiliate_dashboard_amount"]').val());
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', false).val('');
+        $('#coupon_affiliate_dashboard_submit_button').show();
+        $('#coupon_affiliate_dashboard_edit_icon').hide();
+    } else {
+        $('#coupon_affiliate_dashboard label div:first').html('<b>Number Of Coupon Affiliates</b>');
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', true);
+        $('#coupon_affiliate_dashboard_submit_button').hide();
+        $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
+        $('#coupon_affiliate_dashboard_edit_icon').show();
+    }
+}
+
+function displayCouponAffiliateForm() {
+    if ($('#enable_coupon_affiliate_dashboard').prop('checked')) {
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', false);
+        $('#coupon_affiliate_dashboard_submit_button, #coupon_affiliate_dashboard').show();
+    } else {
+        $('#coupon_affiliate_dashboard_form')[0].reset();
+        $('#coupon_affiliate_dashboard, #coupon_affiliate_dashboard_submit_button').hide();
+    }
+}
+
+function couponAffiliatedDashboardSubmit(event) {
+    event.preventDefault();
+    let affiliate_dashboard_amount = parseFloat($('[name="affiliate_dashboard_amount"]').val());
+    let affiliate_dashboard_count = parseInt($('[name="affiliate_dashboard_count"]').val());
+    let url = `/api/v1/global_user/ajax_clients?action=submit_affiliate_coupon_dashboard`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'affiliate_dashboard_amount': affiliate_dashboard_amount,
+        'affiliate_dashboard_count': affiliate_dashboard_count
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('[name="affiliate_dashboard_count"]').val(resp.result.data.total_number_of_affiliates);
+            $('[name="affiliate_dashboard_amount"]').val(resp.result.data.total_affiliate_transaction_data);
+            editAffiliateDashboardCoupon(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
 
 function enableLiveClass() {
     if (!$('#live_class_form')[0].checkValidity()) {

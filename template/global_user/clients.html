@@ -245,7 +245,6 @@ th, td {
                                     </div>
                                     <input type="submit" style="display: none;">
                                 </form>
-                                <hr />
                             </div>
                         </div>
                         <!-- Aggregated Coupons Tab -->
@@ -419,6 +418,26 @@ th, td {
                                 <form id="youtube_live_stream_form">
                                     <div id="customer_youtube_live_stream">
                                     </div>
+                                </form>
+                                <!-- Affiliate Dashboard -->
+                                <div class="text-center mb-3" id="">
+                                    <div>
+                                        <i class="cui-credit-card"></i>
+                                        <b>Coupon Affiliates</b>
+                                        <button class="btn btn-square" id="coupon_affiliate_dashboard_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to add new coupon affiliates." style="background-color: transparent;" onclick="editAffiliateDashboardCoupon(true)">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form id="coupon_affiliate_dashboard_form" onsubmit="couponAffiliatedDashboardSubmit(event)">
+                                    <div id="coupon_affiliate_dashboard">
+                                    </div>
+                                    <div id="coupon_affiliate_dashboard_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="submit">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
                                 </form>
                             </div>
                         </div>

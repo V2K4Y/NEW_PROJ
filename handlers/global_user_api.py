@@ -211,15 +211,29 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE meta_key = ANY($1::text[]) AND client_id = $2;
                     '''
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
+                
+                q = '''
+                    SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
+                    FROM eg_global_user_offline_transaction
+                    WHERE origin_wl_id = $1 AND transaction_type = $2;
+                    '''
+                coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
+
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
 
                 # Get data of live class
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 AND client_id = $2;
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                live_class_enabled = await connection.fetchval(q, 'ft_allow_live_classes', client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard'], client_id)
+                
+                client_features_dict = dict()
+                if db_result_client_features:
+                    client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
+            
+                live_class_enabled  = True if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
@@ -303,6 +317,9 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
                 response_ds['assigned_customer_success_representative'] = assigned_customer_success_representative
+            if 'ft_allow_affiliated_dashboard' in client_features_dict:
+                response_ds['affiliate_dashboard_total_count'] = client_features_dict['ft_allow_affiliated_dashboard']
+                response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -1289,6 +1306,49 @@ class Clients(GlobalUser_BaseHandler):
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
             self.write_api_response(1)
+        
+        elif action == 'submit_affiliate_coupon_dashboard':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('affiliate_dashboard_amount')
+            new_no_of_affiliate = int(json_data.get('affiliate_dashboard_count'))
+            client_id = int(json_data.get('client_id'))
+            response_ds = dict()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    no_of_affiliates = await connection.fetchval(q,'ft_allow_affiliated_dashboard', client_id)
+
+                    if no_of_affiliates:
+                        new_no_of_affiliate = int(no_of_affiliates) + new_no_of_affiliate
+                    
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3
+                        RETURNING meta_value;
+                        '''
+                    new_total_affiliates = await connection.fetchval(q, client_id, 'ft_allow_affiliated_dashboard', str(new_no_of_affiliate))
+                    response_ds['total_number_of_affiliates'] = new_total_affiliates
+                    
+                    q = '''
+                        INSERT INTO eg_global_user_offline_transaction (origin_wl_id, transaction_type, transaction_amount)
+                        VALUES( $1, $2, $3);
+                        '''
+                    await connection.execute(q, client_id, 6, amount)
+
+                    q = '''
+                        SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
+                        FROM eg_global_user_offline_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        '''
+                    coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
+                    response_ds['total_affiliate_transaction_data'] = coupon_affiliate_transaction_data
+
+                return self.write_api_response(response_ds)
 
         elif action == 'enable_youtube_live_stream_for_client':
             json_data = escape.json_decode(self.request.body.decode())

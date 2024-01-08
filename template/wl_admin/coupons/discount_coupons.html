@@ -39,6 +39,25 @@
     -webkit-box-shadow: none!important;
     outline: -webkit-focus-ring-color auto 0px!important;
     }
+
+    .btn_ripple {
+        animation-name: ripple;
+        animation-duration: 1.3s;
+        animation-iteration-count: 2;
+        z-index: 500;
+    }
+
+    @keyframes ripple {
+    0% {
+        box-shadow: 0 0 0 0 rgb(237, 165, 165), 0 0 0 0 rgb(240, 161, 161);
+    }
+    80% {
+        box-shadow: 0 0 0 3px rgb(237, 165, 165), 0 0 0 0, 0 0 0 5px rgb(240, 161, 161);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgb(122, 78, 78), 0 0 0 0 rgb(175, 107, 107);
+    }
+}
 </style>
 {% end %}
 
@@ -53,7 +72,7 @@
             </div>
             <div class="card-body" style="overflow: scroll;">
             </div>
-            <div class="row justify-content-center pagination_footer mt-1"></div>
+            <div class="row justify-content-center pagination_footer mt-3"></div>
         </div>
     </div>
     <!-- Section to create discount coupons -->
@@ -78,18 +97,21 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row">
+                    <div class="row" id="affiliate_coupon">
                         <div class="form-group col-md-3 offset-md-3">
                             <label>Coupon Code <span class="small text-muted">(user will apply this at payment)</span></label>
-                            <input id="coupon_code" class="form-control" type="text" name="coupon_code" required />
+                            <input id="coupon_code" class="form-control" type="text" name="coupon_code" maxlength="10" placeholder="Max length 10" required />
                         </div>
-                        <div class="form-group col-md-3" style="display:none;">
-                            <label>User Email
+                        <div class="form-group col-md-4" id="email_field_for_coupon_affiliate">
+                            <label>Coupon Affiliate Email
                                 <span class="small text-muted">
-                                    (of the User that will track the coupon)
+                                    (user to track the coupon)
                                 </span>
                             </label>
-                            <input class="form-control" type="text" name="alloted_user_mail">
+                            <span id="copy_url" data-toggle="tooltip" data-placement="top" onmouseleave="resetTooltip()" onclick="copyUrl()" class="pull-right mr-1 mt-1"><i class="fa fa-copy" style="font-size:15px"></i></span>
+                            <span id="tooltip" class="pull-right"></span>
+                            <input class="form-control" type="text" name="alloted_user_mail" placeholder="(Optional)">
+                            <div  class="small text-muted mt-2 ml-1" id="remaining_allotment_count">Available quota : <span></span> out of <span id="total_count"></span></div>
                         </div>
                     </div>
                     <div class="row">
