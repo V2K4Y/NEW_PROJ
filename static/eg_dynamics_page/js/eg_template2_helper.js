@@ -67,6 +67,57 @@ EG_GR_HELPER = {
             }
         });
     },
+    getVideoCoursesTabHtml: (node_tab_clicked, l1_id, callback) => {
+        let form_data = new FormData();
+        form_data.append('action', 'get_video_courses_with_l2_id');
+        form_data.append('l1_id', l1_id);
+        fetch("/api/v3/android/generic_handler", {
+            "method": "POST",
+            "body": form_data
+        }).then(response => { 
+            return response.json(); 
+        }).then(resp => {
+            if (resp.status) {
+                let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
+                let current_active_l1_courses_array = [];
+                for (let data of temp_current_active_l1_courses_array) {
+                    current_active_l1_courses_array.push({
+                        course_id: data[0],
+                        course_name: data[1],
+                        course_logo_mobile: data[2],
+                        course_logo_desktop: data[3],
+                        video_count: data[4],
+                        original_price: data[5],
+                        current_price: data[6],
+                        validity: data[7],
+                        video_course_purchased: data[8],
+                        duration: data[9],
+                        l2_id: data[10],
+                        l2_name: data[11],
+                        l2_url: EG_GR_HELPER.getL2PageUrl(data[10], data[11]) + "?vdco_id=" + data[0]
+                    });
+                }
+                for (let video_course of current_active_l1_courses_array) {
+                    let temp_html = EG_GR_HELPER.getVideoCourseHtml(video_course, true, true);
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : ('width: 48%; margin: 1%')};; box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div>`
+                }
+                let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
+                card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 1 : current_active_l1_courses_array.length > 2) ? '525px' : '';
+                card_parent_node.innerHTML = final_html;
+            } else {
+                console.error(resp.msg);
+            }
+            if (callback) {
+                callback();
+            }
+        }).catch(() => {
+            console.error('Request error');
+            if (callback) {
+                callback();
+            }
+        });
+    },
     getClientFeatureDataForLocalStorage: (callback) => {
         function getLocalStorageByName(session_name) {
             local_storage_data = localStorage.getItem(session_name); // Get local storage data from local storage
@@ -256,5 +307,73 @@ EG_GR_HELPER = {
                 </div>
             </div>`
         return live_course_html;
-    }
+    },
+    getVideoCourseHtml : function(video_course_data, is_mobile, explore_all_product_case=false) {
+        let image_url = '';
+        if(video_course_data.course_logo_desktop === null && video_course_data.course_logo_mobile) {
+            image_url = video_course_data.course_logo_mobile;
+        } else if (video_course_data.course_logo_mobile === null && video_course_data.course_logo_desktop) {
+            image_url = video_course_data.course_logo_desktop;
+        } else {
+            image_url = is_mobile ? video_course_data.course_logo_mobile : video_course_data.course_logo_desktop;
+        }
+        let original_price = video_course_data.original_price;
+        let current_price = video_course_data.current_price;
+        let conditional_height_css = window.innerWidth < 540 ? 'height: 200px;' :  'height: 281px;';
+        let conditional_ellipsis_css = ''
+        if (explore_all_product_case) {
+            conditional_height_css = window.innerWidth > 992 ? 'min-height: 150px; max-height: 200px; margin-bottom: 10px;' : 'min-height: 120px; max-height: 200px; margin-bottom: 10px; margin-top: 15px;'; 
+            conditional_ellipsis_css = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
+        }
+        const currency_symbol = EG_GR_HELPER.getCurrencySymbol();
+        let video_course_html = `
+        <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 ${explore_all_product_case ? 'w-100':''}"">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
+                        <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div style="position: absolute; top: 10px; left: 10px; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 90%;">
+                                        <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${video_course_data.l2_name}</div>
+                                    </div>
+                                    <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
+                                        Start &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${video_course_data.course_name}">${video_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-5 align-self-center ${explore_all_product_case ? 'w-100':'mb-2'}">
+                <div style="width: 100%; ${is_mobile ? 'text-align: center' : ''}">
+                        <div style="font-family: 'Poppins'; font-style: normal; font-weight: 600; ${is_mobile ? 'font-size: 16px' : 'font-size: 24px'}; margin: 5px 0px; " title="${video_course_data.course_name}">${video_course_data.course_name}</div>
+                        <div class="d-flex">
+                            <div style="background: #FFC224; border-radius: 3.20px; ${is_mobile ? 'margin: auto' : '' }; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; ${is_mobile ? ('font-size: 13px') : 'font-size: 16px'}; font-family: Poppins; font-weight: 500;">
+                            <img src="/static/eg_dynamics_page/images/total_vdo_icon.png" alt="icon"/>
+                                <span style="margin:0 3px; font-weight: 600;">${video_course_data.video_count }</span>${video_course_data.video_count  > 1 ? 'Videos' : 'Video'}
+                                <div style="height: 15px; border: 1px solid #282828; margin:0 5px;"></div>
+                                <img style="width: 15px;" src="/static/eg_dynamics_page/images/duration.png" alt="icon"/>
+                                <span style="margin:0 3px; font-weight: 600;">${Math.floor(video_course_data.duration)}</span>${video_course_data.duration  > 1 ? 'Minutes' : 'Minute'}
+                            </div>
+                        </div>
+                        <div class="d-flex" style="margin-top: 5px; ${is_mobile ? 'justify-content: center' : ''}">
+                            ${video_course_data.validity !== null ?
+                            `<div style="color: #3B4A54; ${is_mobile ? 'font-size: 13px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; word-wrap: break-word">
+                                <span style="font-weight: 600;">Validity: </span><span>${video_course_data.validity}</span>${video_course_data.validity > 1 ? ' Days' : ' Day'} 
+                            </div>` : ''}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
+                        <div class="price d-flex align-items-center" style="margin: 0 4px;">
+                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price +`</div>
+                            <s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price +`</s>
+                            ${video_course_data.original_price !== video_course_data.current_price ?
+                            `<div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(video_course_data.original_price, video_course_data.current_price)}<span>% OFF</span></div>`
+                            : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>`
+        return video_course_html;
+    },
 }
