@@ -1212,6 +1212,129 @@
                         ]
                     },
                 },
+                {
+                    category: 'Homepage Components',
+                    id: 'testseries_component',
+                    label: '<img style="width:24px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                selectable: false,
+                                content: `
+                                    <div class="eg_gjs_editable_content_container">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-12 text-center eg_gjs_main_heading">TEST SERIES</div>
+                                                <div class="eg_gjs_sub_heading">Complete preparation as per the latest exam pattern</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div>
+                                        <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                        <div class="container">
+                                            <div class="row testseries_body" style="padding-bottom: 12px;">
+                                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-4 testseries_body_left_side align-self-center">
+                                                    <div style="width: 80px; padding: 4px 8px; background: #DDDDDD; border-radius: 4px;  margin-bottom: 8px;">
+                                                        <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700; text-align: center;">Includes</div>
+                                                    </div>
+                                                    <div class="testseries_body_content"></div>
+                                                </div>
+                                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-8">
+                                                    <div>
+                                                        <img class="img-fluid" src="/static/eg_dynamics_page/images/testseries_banner.png" alt="testseries_banner"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                droppable: false,
+                                selectable: false,
+                                content: `
+                                    <div class="container">
+                                        <div class="row eg_gjs_explore_btn_container">
+                                            <div class="col-12 w-auto m-auto">
+                                                <div class="eg_gjs_explore_all_btn">Explore All Test Series</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    // Select the element with class 'eg_gjs_explore_all_btn'
+                                    const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
+                                    // Add a click event listener to the selected button
+                                    explore_all_btn.addEventListener('click', () => {
+                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
+                                        EG_GR_HELPER.slideToExploreAllProducts(3);
+                                    });
+                                    const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
+                                    const is_mobile = EG_GR_HELPER.isMobile();
+                                    // Reverse the flow in mobile view
+                                    is_mobile ? doc_script.querySelector('.testseries_body').style.flexFlow = "column-reverse" : '';
+                                    let testseries_body_left_side_style = doc_script.querySelector('.testseries_body_left_side').style;
+                                    is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
+
+                                    function roundedNumber(number) {
+                                        return number < 10 ? number.toString() : (Math.round(number / 10) * 10).toString() + '+';
+                                    }
+
+                                    const xhr = new XMLHttpRequest();
+                                    xhr.open('GET',"/api/v1/ecatalog/L0") ;
+                                    xhr.onload = function () {
+                                        if (xhr.status === 200) {
+                                            const resp = JSON.parse(xhr.responseText);
+                                            if (resp.status) {
+                                                const data = resp.result.data;
+                                                let html_testseries_string  = '';
+                                                for (const [key, value] of Object.entries(data.tag_wise_L3_count)) {
+                                                    html_testseries_string += `
+                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
+                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                            <span style="font-weight: 600;">${roundedNumber(value)}</span>
+                                                            <span style="font-weight: 400;"> ${key + 's'}</span>
+                                                        </div>`
+                                                };
+                                                // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
+                                                if ('quizes_count' in data) {
+                                                    html_testseries_string += `
+                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word; padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
+                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                            <span style="font-weight: 600;">${roundedNumber(data.quizes_count)}</span>
+                                                            <span style="font-weight: 400;">Quizzes</span>
+                                                        </div>`
+                                                }
+                                                doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                        } else {
+                                            console.error('something went wrong');
+                                        }
+                                    };
+                                    xhr.onerror = function () {
+                                        console.error('Request error');
+                                    };
+                                    xhr.send();
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
+                },
             ]
         }
     });
