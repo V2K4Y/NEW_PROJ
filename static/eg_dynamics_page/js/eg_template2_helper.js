@@ -167,6 +167,47 @@ EG_GR_HELPER = {
             }
         });
     },
+    getTestSeriesTabHtml: (node_tab_clicked, l1_id, callback) => {
+        let form_data = new FormData();
+        form_data.append('action', 'get_testseries_data_with_l1_id');
+        form_data.append('l1_id', l1_id);
+        fetch("/api/v3/android/generic_handler", {
+            "method": "POST",
+            "body": form_data
+        })
+        .then(response => { return response.json(); })
+        .then(resp => {
+            if (resp.status) {
+                let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
+                let current_active_l1_courses_array = [];
+                for (let data of temp_current_active_l1_courses_array) {
+                    current_active_l1_courses_array.push({
+                        course_id: data[0],
+                        exam_name: data[1],
+                        image_url: data[2],
+                        total_tests_count: data[3],
+                        l2_url: EG_GR_HELPER.getL2PageUrl(data[0], data[1])
+                    });
+                }
+                for (let testseries of current_active_l1_courses_array) {
+                    let temp_html = EG_GR_HELPER.getTestseriesCourseHtml(testseries, true);
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-4 p-0" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : (' width: 31.33%; margin-left: 0.7%; margin-right: 0.7%;')}; margin-bottom: 1.4%; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : ''};">${temp_html}</div>`
+                }
+                $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0].innerHTML = final_html;
+            } else {
+                console.error(resp.msg);
+            }
+            if (callback) {
+                callback();
+            }
+        })
+        .catch(() => {
+            console.error('Request error');
+            if (callback) {
+                callback();
+            }
+        });
+    },
     getClientFeatureDataForLocalStorage: (callback) => {
         function getLocalStorageByName(session_name) {
             local_storage_data = localStorage.getItem(session_name); // Get local storage data from local storage
@@ -484,4 +525,33 @@ EG_GR_HELPER = {
             </div>`;
         return e_library_course_html;
     },
+    getTestseriesCourseHtml : function(testseries_course_data, is_mobile) {
+        let testseries_course_html = `
+            <div style="position: relative; height: 100%; margin-top: 4px; margin-bottom: 24px; padding-bottom: 70px; border: 1px solid #f4433617; background: linear-gradient(180deg, #FEEBE7 0%, #FFF 100%); box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.15); border-radius: 8px;">
+                <div style="margin-top: 16px;">
+                    <div style="width: 56px; height: 56px; margin: auto; border: 1px solid #E3E3E3; background: #fff; border-radius: 4px; display: flex; justify-content: center; align-items: center;">
+                        <img class="m-auto" style="width: 80%" src="`+ testseries_course_data.image_url +`" alt="l2_logo"/>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; padding: 0 15px;">
+                    <div class="text-center" style="padding: 0 10px; margin-bottom: 2px; font-family: 'Poppins'; font-style: normal; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${testseries_course_data.exam_name}">${testseries_course_data.exam_name}</div>
+                </div>
+                <div class="row" style="margin-top: 24px; margin-bottom: 30px; border-radius: 4px; position: absolute; bottom: 10%; left: 50%; transform: translate(-40%, 40%);">
+                    <div class="col-12 w-auto m-auto">
+                        <div class="d-flex" style="margin-bottom: 16px; margin-top: 12px;">
+                            <div style="background: #FFC224; border-radius: 3.20px; margin: auto; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; font-size: 13px; font-family: Poppins; font-weight: 500;">
+                                <img src="./static/images/total_test_count.png" alt="icon">
+                                <span style="margin:0 3px; font-weight: 600;">${testseries_course_data.total_tests_count}</span>${testseries_course_data.total_tests_count > 1 ? 'Tests' : 'Test'}
+                            </div>
+                        </div>
+                        <div style="padding: 4px 12px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="(()=>{window.location.href = '`+ testseries_course_data.l2_url +`'})()" >
+                            <div style="background: rgba(255, 255, 255, 0); text-align: center;">
+                                <div style="color: white; ${is_mobile ? 'font-size: 14px' : 'font-size: 16px'}; font-family: 'Poppins'; font-weight: 400; word-wrap: break-word">Explore</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        return testseries_course_html;
+    }
 }
