@@ -1,6 +1,11 @@
 .eg_gjs_dark_bg {
     background: #F5F5F5;
 }
+.scrollbar_style::-webkit-scrollbar {
+    width: 4px;
+    background: #7A7A7A;
+    border-radius: 44.01px
+}
 .eg_gjs_editable_content_container {
     padding-top: 50px;
 }

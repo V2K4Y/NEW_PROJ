@@ -1418,6 +1418,97 @@
                         ]
                     },
                 },
+                {
+                    category: 'Homepage Components',
+                    id: 'explore_all_products',
+                    label: '<img style="width:24px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                selectable: false,
+                                content: `
+                                    <div class="explore_all_product_container eg_gjs_editable_content_container eg_gjs_dark_bg">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-12 text-center eg_gjs_main_heading">EXPLORE All PRODUCTS</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div class="eg_gjs_dark_bg">
+                                        <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                        <div class="container" style="padding-bottom: 50px;">
+                                            <div class="row" style="margin-top: 16px;background: linear-gradient(180deg, #EDF0F3 0%, #EDF2F8 7%, #F6F8FA 9%, #F6F8FA 100%); box-shadow: 0px 0px 22.330677032470703px rgba(0, 0, 0, 0.15); border-top-left-radius: 4px; border-top-right-radius: 4px; border-width: 1.79px 1.79px 0 1.79px; border-color: #FF9797; border-style: solid;">
+                                                <div class="col-12 explore_all_product_tab_body">
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; role="tablist"></ul>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row m-0">
+                                                        <div class="col-12" style="margin-top: 32px;">
+                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; flex-wrap: nowrap; overflow-x: auto; padding-bottom:20px;"></ul>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row" style="min-height: 300px; margin-top: 20px;">
+                                                        <div class="col-4 col-lg-3">
+                                                            <ul class="nav nav-tabs d-flex flex-column scrollbar_style" style="max-height: 525px; overflow-y: auto; flex-wrap: nowrap !important; border-bottom: none; margin-top: 4px;"></ul>
+                                                        </div>
+                                                        <div class="col-8 col-lg-9">
+                                                            <div class="row scrollbar_style" style="max-height: 525px; overflow-y: auto; padding-bottom: 25px;"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling;
+                                    EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                        const is_mobile = EG_GR_HELPER.isMobile();
+                                        let product_array_ft_key_mapping = [
+                                            ['Live Courses', 'ft_allow_live_classes'],
+                                            ['Video Courses', 'ft_allow_video_course'],
+                                            ['E-Library', 'ft_allow_e_library']
+                                        ];
+                                        EG_GR_HELPER.checkIfTestseriesEnabled((is_testseries_enabled) => {
+                                            // Add content basis check that testseries is available or not.
+                                            if (is_testseries_enabled) {
+                                                product_array_ft_key_mapping.push(['Test Series', 'testseries']);
+                                            }
+                                            let html_product_tab_string = '';
+                                            for (let idx = 0; idx < product_array_ft_key_mapping.length; idx++) {
+                                                // Add in HTML only of the product is enabled and 'id === 3' check is added for testseries enabled.
+                                                if (idx === 3 || api_response_data[product_array_ft_key_mapping[idx][1]]) {
+                                                    html_product_tab_string += `
+                                                        <li class="nav-item col" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
+                                                            <div class="nav-link}" data-bs-toggle="tab" type="button" role="tab" aria-controls="home" aria-selected="true">
+                                                                <div style="color: #3F3F3F; ${is_mobile ? 'font-size: 12px' :'font-size: 16px'}; font-family: Poppins; font-weight: 600; word-wrap: break-word">${product_array_ft_key_mapping[idx][0]}</div>
+                                                            </div>
+                                                        </li>`
+                                                }
+                                            }
+                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
+                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
+                                        })
+                                    });
+                                }).toString() + ")()"
+                            }
+                        ]
+                    }
+                },
             ]
         }
     });
