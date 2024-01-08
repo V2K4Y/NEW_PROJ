@@ -752,6 +752,89 @@
             blocks: [
                 {
                     category: 'Homepage Components',
+                    id: 'banner_component',
+                    label: '<i class="eg_gjs_label_icon fa fa-picture-o"></i><br/><b>Banner</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
+                                        <div class="carousel-indicators" style="bottom: -45px;">
+                                        </div>
+                                        <div class="carousel-inner">
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    function parseOfferData(data, key) {
+                                        let json_data = JSON.parse(data);
+                                        return json_data[key];
+                                    };
+
+                                    function generateOfferUrl(ts_pack_id, book_pack_id, pi_pack_id, coupon_code) {
+                                        let url = "";
+                                        if(coupon_code) {
+                                            url = "?q=" + btoa(coupon_code) + "&source=homepage_banner";
+                                        }
+                                        else {
+                                            url = "?source=homepage_banner";
+                                        }
+                                        url = "/cart/exam_package/" + ts_pack_id + url; 
+                                        return url;
+                                    };
+                                    let doc_script = document.currentScript.previousElementSibling;
+                                    // Add random id
+                                    const carousel_id = EG_GR_HELPER.getRandomId();
+                                    doc_script.querySelector('.carousel').id  = carousel_id;
+                                    const carousel = doc_script.querySelector('#' + carousel_id);
+                                    const is_mobile = EG_GR_HELPER.isMobile();
+                                    const xhr = new XMLHttpRequest();
+                                    xhr.open('GET', "/api/v3/offers") ;
+                                    xhr.onload = function () {
+                                        if (xhr.status === 200) {
+                                            const resp = JSON.parse(xhr.responseText);
+                                            if (resp.status) {
+                                                const offer_data = resp.result.data;
+                                                let html_indicator_btn_string = '';
+                                                let html_banner_image_string = '';
+                                                for (let i = 0; i < offer_data.length; i++) {
+                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
+                                                    // Assuming offer_data[i][0] contains a JSON string
+                                                    let image_url = is_mobile ? JSON.parse(offer_data[i][0]).image_urls[1] : JSON.parse(offer_data[i][0]).image_urls[0];
+                                                    let target_link = offer_data[i][1] === 1 ? 'target="_blank"' : '';
+                                                    let href_url = offer_data[i][1] === 1 ? `${parseOfferData(offer_data[i][0], "target_url")}` : `${generateOfferUrl(offer_data[i][2], offer_data[i][3], offer_data[i][4], parseOfferData(offer_data[i][0], "coupon_code"))}`
+                                                    html_banner_image_string += `
+                                                        <div class="carousel-item ${i === 0 ? 'active' : ''}">
+                                                            <a class="offer_link" ` + target_link + ` href="` + href_url + `"><img src="` + image_url + `" class="d-block w-100" alt="offer_img" height="225px"></a>
+                                                        </div>`;
+                                                }
+                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_banner_image_string;
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                        } else {
+                                            console.error('something went wrong');
+                                        }
+                                    };
+                                    xhr.onerror = function () {
+                                        console.error('Request error');
+                                    };
+                                    xhr.send();
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
+                },
+                {
+                    category: 'Homepage Components',
                     id: 'live_courses_component',
                     label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
                     content: {
