@@ -6899,12 +6899,13 @@ class HomePage(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 and client_id = $2;
+                    WHERE meta_key = ANY($1::TEXT[]) and client_id = $2;
                     '''
-                allowed_sub_admin_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
-                if allowed_sub_admin_count:
+                db_result_feature_data = await connection.fetch(q, ['ft_allow_sub_admin_access', 'ft_allow_affiliated_dashboard'], self.eg_hosttable_prefix)
+                feature_data = {_['meta_key'] : _['meta_value'] for _ in db_result_feature_data}
+                if feature_data.get('ft_allow_sub_admin_access'):
                     q = '''
                         SELECT meta_value
                         FROM eg_general_configurations_data
@@ -6918,8 +6919,16 @@ class HomePage(BaseHandler):
                         WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    response_ds['sub_admin_count'] = int(allowed_sub_admin_count)
-                    response_ds['remaining_sub_admin_count'] = int(allowed_sub_admin_count) + 1 - sub_admin_count
+                    response_ds['sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access'])
+                    response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+                
+                if feature_data.get('ft_allow_affiliated_dashboard'):
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
+                        dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                
+                    response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
+                    response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
@@ -10272,11 +10281,27 @@ class DiscountCoupons(BaseHandler):
 
         elif action == 'get_min_price_constant':
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
-            if allow_no_min_value_discount:
-                return self.write_api_response(0)
-            return self.write_api_response(self.min_price_constant)
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_coupons_feature_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_no_min_value_discount', 'ft_allow_affiliated_dashboard'])
+
+            response_ds, coupons_feature_data = dict(), dict()
+            if db_result_coupons_feature_data:
+                coupons_feature_data = {_['meta_key']:_['meta_value'] for _ in db_result_coupons_feature_data}
+            
+            if 'ft_allow_affiliated_dashboard' in coupons_feature_data:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
+            
+                response_ds['ft_allow_affiliated_dashboard'] = coupons_feature_data['ft_allow_affiliated_dashboard']
+                response_ds['remaining_allotment'] = int(coupons_feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
+
+            if coupons_feature_data.get('ft_allow_no_min_value_discount'):
+                response_ds['min_value_discount'] = 0
+            else:
+                response_ds['min_value_discount'] = self.min_price_constant
+
+            return self.write_api_response(response_ds)
 
     @userAccessByRole
     async def post(self):
@@ -10329,17 +10354,28 @@ class DiscountCoupons(BaseHandler):
                 
                 alloted_user_id = None
                 if alloted_user_mail:
-                    # Get Owner User ID from 'alloted_user_mail'
-                    q = '''
-                        SELECT ID
-                        FROM eg_%s_users
-                        WHERE user_email = $1;
-                    ''' % self.eg_hosttable_prefix
-                    alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
+                    affiliated_dashboard_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_affiliated_dashboard')
+                    
+                    if affiliated_dashboard_count:
+                        # fetching the number of users who have alloted affiliated dashboard and 44 is the special type of coupongroup which is used to create discount coupon.
+                        q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id is not NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix
+                        dashboard_alloted_users_count = await connection.fetchval(q, 44)
 
-                    if not alloted_user_id:
-                        return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
-    
+                    if dashboard_alloted_users_count < int(affiliated_dashboard_count):
+                        # Get Owner User ID from 'alloted_user_mail'
+                        q = '''
+                            SELECT ID
+                            FROM eg_%s_users
+                            WHERE user_email = $1;
+                        ''' % self.eg_hosttable_prefix
+                        alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+
+                        if not alloted_user_id:
+                            return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
+                    else:
+                        return self.write_api_response("", False, "Allotment for affiliated dashboard is consumed.")
+
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)

@@ -20,8 +20,14 @@ function init() {
     updateNewDiscountCouponCard();
     CURRENCY_SYMBOL = getCurrencySymbol();
     $('#currency_box').text(CURRENCY_SYMBOL);
+    let search_params = new URL(window.location.toLocaleString()).searchParams;
+    if (search_params.get('location') == 'bottom') {
+        $("html, body").animate({ scrollTop: $(document).height() }, 2000);
+    }
+    if (location.host === 'learn.oodlesin.com') {
+        $('#coupon_code').attr('maxlength', '12');
+    }
 }
-
 
 function updateNewDiscountCouponCard() {
     // We get the price constant allocated for this client from server
@@ -146,7 +152,30 @@ function updateMinPriceConstant() {
     $.get(url, function(resp) {
         if (resp.status) {
             // Update global variable
-            MIN_PRICE_CONSTANT = resp.result.data;
+            MIN_PRICE_CONSTANT = resp.result.data.min_value_discount;
+            if ('ft_allow_affiliated_dashboard' in resp.result.data) {
+                let ft_allow_affiliated_dashboard = resp.result.data['ft_allow_affiliated_dashboard'];
+                let remaining_allotment = resp.result.data['remaining_allotment'];
+                $('input[name="alloted_user_mail"]').parent().show();
+                let tooltip_element = `
+                    <a class="btn btn-sm" type="button" data-toggle="tooltip" data-placement="top" data-original-title="This feature enables affiliates to distribute coupons to end users." style="border-radius: 50%;">
+                        <i class="fa fa-info-circle fa-lg text-primary"></i>
+                    </a>`;
+                $('#tooltip').html(tooltip_element);
+                let search_params = new URL(window.location.toLocaleString()).searchParams;
+                if (search_params.get('location') == 'bottom') {
+                    $('#tooltip a').addClass('btn_ripple');
+                }
+                $('[data-toggle="tooltip"], #copy_url').tooltip();
+                window.history.replaceState('', '', window.location.href.split('?')[0]);
+                $('#remaining_allotment_count span').text(remaining_allotment < 0 ? 0 : remaining_allotment);
+                $('#total_count').text(ft_allow_affiliated_dashboard);
+                if (remaining_allotment <= 0) {
+                    $('input[name="alloted_user_mail"]').prop('disabled', true);
+                }
+            } else {
+                $('#email_field_for_coupon_affiliate').remove();
+            }
             if (MIN_PRICE_CONSTANT == 0) {
                 $('#create_discount_coupon input[name="min_cart_value"]').prop({
                     'disabled': false,
@@ -162,6 +191,16 @@ function updateMinPriceConstant() {
     });
 }
 
+function copyUrl() {
+    navigator.clipboard.writeText(`${window.location.origin}/analytics/used_coupons`);
+    $('#copy_url').tooltip('hide');
+    $('#copy_url').attr('data-original-title', 'Copied!');
+    $('#copy_url').tooltip('show');
+}
+
+function resetTooltip() {
+    $('#copy_url').attr('data-original-title', `Coupon usage tracking can be accessed through the URL : ${window.location.origin}/analytics/used_coupons and only the specified user will be granted access to it. Click to copy the url.`);
+}
 
 function deleteCoupon(coupon_code) {
     if (!confirm('Are you sure?')) return;
@@ -198,8 +237,10 @@ function createCoupon() {
     $.post(url, form_node.serialize(), function (resp) {
         if (resp.status) {
             generateAlert(true, "Coupon created successfully");                                 // Show alert
+            updateMinPriceConstant();
             $('#existing_discount_coupons').fadeTo(500, 0, updateExistingDiscountCouponCard);   // Update the table with newly added coupon (with a slight animation :)
             $('#create_discount_coupon form input').val('')                                     // Empty the input values
+            window.location.reload();
         } else {
             generateAlert(false, resp.msg);
         }

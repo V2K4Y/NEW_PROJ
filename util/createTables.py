@@ -2903,6 +2903,11 @@ Currently below are the defined feature keys:
             "key_index": <int>,
             "salt_key": <string>
         }
+    
+    • ft_allow_affiliated_dashboard
+        Presence of this key represents that affiliated dashboard feature is enabled for the client and value of this key
+        respresents the total number of affiliated dashboards allowed to assign.
+    
     • ft_allow_youtube_livestreaming
         Presence of this key represnts that YouTube Live Stream is Enabled for the clients.
         This feature will be accessible exclusively to clients who have already enabled 'ft_allow_live_classes'.
@@ -5068,6 +5073,7 @@ Columns:
         >> 3: Implies payment for app theme customisation.
         >> 4: Implies payment for signup form customisation
         >> 5: Implies payment for YouTube Live Stream.
+        >> 6: Implies payment for affiliated dashboard.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
