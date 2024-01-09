@@ -1985,3 +1985,10 @@ function resetCardOnTaxonomyChange() {
 $('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {
     createMultiTestsFromBlueprint(3);
 });
+
+function enterKeyPressEventHandller(event) {
+    if (event.which === 13 && $('button[name="add_test_name_input_fields"]').is(':visible')) {
+        event.preventDefault();
+        $('button[name="add_test_name_input_fields"]').click();
+    }
+}
