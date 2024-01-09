@@ -8089,7 +8089,7 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     %s
                     %s
-                    WHERE ETM.origin_wl_id = $1 %s
+                    WHERE ETM.origin_wl_id = $1 AND ETM.visibility != 0 %s
                     ''' % (optional_join_conditions_q, extra_question_activity_filter_query_inner_join, mod_optional_q)
                 
                 q_count = '''
@@ -8358,7 +8358,7 @@ class EditCategories(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2;
+                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2 AND ETM.visibility != 0;
                     ''' % (self.eg_hosttable_prefix)
                 db_data = await connection.fetch(q, allowed_origin_wl_ids, level_id)
             response_ds = [(_['id'], _['test_name']) for _ in db_data]

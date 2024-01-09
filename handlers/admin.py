@@ -1945,6 +1945,11 @@ class UpdateAjaxL5(BaseHandler):
                         q = 'ETM.visibility = 9'
                         optional_q.append(q)
 
+            # If optional_q is None, add a query for tests with visibility 0
+            if not optional_q:
+                q = 'ETM.visibility != 0'
+                optional_q.append(q)
+
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
