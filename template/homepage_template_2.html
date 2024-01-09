@@ -44,7 +44,7 @@
                             }
                             // Create HTML element based on component type
                             let element = document.createElement(tag_name);
-                            if (component.type === 'text') {
+                            if (component.components) {
                                 // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
                                 element.innerHTML = grapejsJsonToHTML(component);
                             } else {
