@@ -148,40 +148,40 @@ function addNewL5Section() {
     // General existing form checks
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
-        return; 
+        return;
     }
     SEC_COUNT = $('#new_l5_added_sections .sec_detail').length;
     let max_allowed_sections = 10;
     // First section click actions
     if (SEC_COUNT == 0) {
         $('.mx_non_comp_container input').prop('required', $('#enable_optional_sec').prop("checked"));
-    $('#infoModal').modal("show");                                                                       // Show instructions in modal
-        $('#lang_supported, #enable_sec_timing, #enable_optional_sec').attr("disabled", true);           // Disable language selection, sectional timing toggle and enable optional section
-        $('#add_section_btn_txt').html('Add more sections');                                             // Update the text for "Add Section"
-        $('#new_l5_added_sections').fadeIn();                                                            // Unhide section card
+        $('#infoModal').modal("show");                                                                                  // Show instructions in modal
+        $('#lang_supported, #enable_sec_timing, #enable_optional_sec, #optional_que_in_sec').attr("disabled", true);    // Disable language selection, sectional timing toggle, enable optional section and optional question in section toggle
+        $('#add_section_btn_txt').html('Add more sections');                                                            // Update the text for "Add Section"
+        $('#new_l5_added_sections').fadeIn();                                                                           // Unhide section card
     }
     // General section add
     if (SEC_COUNT < max_allowed_sections) {
-        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 5) {
+        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 5, additional_attributes = { 'onclick': null, 'hide': false, 'required': true }) {
             let elem = "";
             let required_text = "";
             if (type == 'text') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="text" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" required />`;
+                elem = `<input class="form-control ${class_name}" type="text" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" ${additional_attributes.required ? 'required' : ''} />`;
                 required_text = " <sup class='red'>*</sup>";
             } else if (type == 'number') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required />`;
+                elem = `<input class="form-control ${class_name}" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" ${additional_attributes.required ? 'required' : ''} />`;
                 required_text = " <sup class='red'>*</sup>";
             } else if (type == 'checkbox') {
                 // Optional
-                elem = `<input class="${class_name}" type="checkbox" id="${input_name}" name="${input_name}" value="1" />`;
+                elem = `<input class="${class_name}" type="checkbox" id="${input_name}" name="${input_name}" value="1" onClick="${additional_attributes.onclick}"/>`;
                 required_text = " <sup class='optional'>optional</sup>";
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
-                <div class="form-group row">
-                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible+required_text}</label>
+                <div class="form-group row" style="${additional_attributes.hide ? 'display:none' : ''};">
+                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible + required_text}</label>
                     <div class="col-md-7 ${type == 'checkbox' ? 'text-left' : ''}">
                         ${elem}
                     </div>
@@ -196,6 +196,19 @@ function addNewL5Section() {
             text_placeholder = "Enter name";
             html += getInputBox('new_sect_name', input_name, text_visible, text_placeholder);
         });
+
+        // Allow Optional Questions in Section
+        if ($('#optional_que_in_sec').prop("checked")) {
+            // Checkbox to assign max optional questions to be attempted in the section
+            input_name = `toggle_optional_que_in_sec_${SEC_COUNT}`;
+            text_visible = `Allow Optional Questions`;
+            html += getInputBox('', input_name, text_visible, '', 'checkbox', 0, 5, { 'onclick': `toggleOptionalQuestionsInSection(${SEC_COUNT})` });
+
+            // Enter box for max optional questions to attempt
+            input_name = `mx_que_attempt_${SEC_COUNT}`;
+            text_visible = `Maximum Allowed Optional Questions`;
+            html += getInputBox('', input_name, text_visible, 'Maximum Questions that can be attempted', 'text', 0, 5, { 'hide': true });
+        }
 
         // +ve marks
         text_placeholder = "Enter Marks";
@@ -499,7 +512,7 @@ function submitTestCreation() {
     // Remove the disabled input like "Enable section timing", "Enable optional section", taxonomy band (they were disabled to prevent conflicting with the other taxonomy band)
     // and language selection. Otherwise its form elements won't be submitted with the form
     $('#step_create_test .taxonomy_band select').removeAttr('disabled');
-    $('#lang_supported, #enable_sec_timing, #enable_optional_sec').removeAttr("disabled");
+    $('#lang_supported, #enable_sec_timing, #enable_optional_sec, #optional_que_in_sec').removeAttr("disabled");
     // Convert the Set() object into Array before submit. Otherwise JSON.stringify will ignore it/
     // Then revert back the changes as well to prevent corrupting the global variable
     $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
@@ -856,4 +869,12 @@ function changeStepInProgressBar(curr_card_id, next_card_id) {
         $(`#step_progress_bar li:eq(${curr_step_no})`).addClass('is-complete');
     }
 }
-    
+
+function toggleOptionalQuestionsInSection(sec_index) {
+    $(`input[name=mx_que_attempt_${sec_index}]`).parent().parent().toggle(600);
+    if ($(`input[name=toggle_optional_que_in_sec_${sec_index}]`).prop("checked")) {
+        $(`input[name=mx_que_attempt_${sec_index}]`).prop('required', true);
+    } else {
+        $(`input[name=mx_que_attempt_${sec_index}]`).removeAttr('required');
+    }
+}
