@@ -1611,6 +1611,92 @@
                 },
                 {
                     category: 'Homepage Components',
+                    id: 'our_services_component',
+                    label: '<i class="eg_gjs_label_icon fa fa-gears"></i><br/><b>Our Services</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                type: 'text',
+                                droppable: false,
+                                selectable: false,
+                                content: `
+                                    <div class="eg_gjs_editable_content_container">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-12 text-center eg_gjs_main_heading">OUR SERVICES</div>
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                <div style="padding-bottom: 50px;">
+                                    <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                    <div class="container" style="margin-top: 20px; padding-bottom: 50px; background: #FFFEF5; box-shadow: 0px 4px 19px rgba(129.62, 120.71, 58.33, 0.15); border-radius: 4px;">
+                                        <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-interval="3000">
+                                            <div class="carousel-indicators" style="bottom: -45px;">
+                                            </div>
+                                            <div class="carousel-inner">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    let doc_script = document.currentScript.previousElementSibling;
+                                    const carousel_id = EG_GR_HELPER.getRandomId();
+                                    doc_script.querySelector('.carousel').id = carousel_id;
+
+                                    const xhr = new XMLHttpRequest();
+                                    xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage") ;
+                                    xhr.onload = function () {
+                                        if (xhr.status === 200) {
+                                            const data = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_slider);
+                                            let html_indicator_btn_string = '';
+                                            let html_slider_string= '';
+                                            for (let idx = 0; idx < data.length; idx++){
+                                                let img_url = data[idx].img;
+                                                html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' :  ''}' style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx +`' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
+                                                html_slider_string += `
+                                                    <div class="carousel-item ${idx === 0 ? 'active' :  ''}">
+                                                        <div class="row mx-3" style="padding-top: 28px; padding-bottom: 28px;">
+                                                            <div class="col-sm-12 col-xs-12 col-md-5 col-lg-6 d-flex flex-column px-1 justify-content-center">
+                                                                <div style="color: #B40000; font-size: 21px; font-family: Poppins; font-weight: 600; word-wrap: break-word;">${data[idx].title}</div>
+                                                                <div style="color: #3B4A54; font-size: 16px; font-family: Poppins; font-weight: 400; word-wrap: break-word; margin-right:20px; margin-bottom: 20px">${data[idx].descr}</div>
+                                                            </div>
+                                                            <div class="col-sm-12 col-xs-12 col-md-7 col-lg-6 d-flex align-items-center">
+                                                                <div style="width: 100%;">
+                                                                    <img class="w-100" style="height: auto; max-height: 300px;" src="`+ img_url +`" alt="slider_img"/>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>`
+                                            }
+                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_slider_string;
+                                        } else {
+                                            console.error('something went wrong');
+                                        }
+                                    };
+                                    xhr.onerror = function () {
+                                        console.error('Request error');
+                                    };
+                                    xhr.send();
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
+                },
+                {
+                    category: 'Homepage Components',
                     id: 'about_us_component',
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/about_icon.png"/><br/><b>About Us</b>',
                     content: {
