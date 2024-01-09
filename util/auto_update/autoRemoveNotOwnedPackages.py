@@ -218,12 +218,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [11900, 11900]                   # Premium Packages with 1 day validity
     ]
     package_owners = {
-        # EduGorilla (priviledged client)
-        1:  {
-            'allow_only_owned_packs': True,
-            'exclude_packages': [],
-            'package_owned_ranges': default_test_series_packages
-        },
         # Kendrika
         40: {
             'allow_only_owned_packs': False,
@@ -319,6 +313,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             for po in package_owners.values():                                          # Add data from package owners
                 all_packages.extend(getRange(po['package_owned_ranges']))
             all_packages.extend(exclusive_priviledged_client_packages)                  # Add data from "priviledged_client" defined packages
+            all_packages.extend(priviledge_client_packages)                             # Add data from default testseries packages.
             all_packages = sorted(list(set(all_packages)))
             q = "SELECT ID, pack_name, level_applicable, validity FROM eg_exam_packages WHERE ID != ALL($1::int[]);"
             results = await connection.fetch(q, all_packages)
@@ -345,9 +340,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     allowed_packages = priviledge_client_packages
 
                 # If its the "priviledge_client" then append packages that are exclusively needed by it
-                if wlc['id'] == priviledge_client_id:
-                    allowed_packages.extend(exclusive_priviledged_client_packages)
-                    allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
+                # if wlc['id'] == priviledge_client_id:
+                #     allowed_packages.extend(exclusive_priviledged_client_packages)
+                #     allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     '''
