@@ -835,6 +835,102 @@
                 },
                 {
                     category: 'Homepage Components',
+                    id: 'product_header_card',
+                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/product_icon.png"/><br/><b>Product Card</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div style="background: url('/static/eg_dynamics_page/images/header_bg_img.png') no-repeat; background-size: cover; background-position: center;">
+                                        <div class="container">
+                                            <div class="row pt-4" style="flex-wrap: nowrap; overflow-x: auto;"></div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const img_static_path = '/static/eg_dynamics_page/images';
+                                    const doc_script = document.currentScript.previousElementSibling.getElementsByClassName('row')[0];
+                                    const xhr = new XMLHttpRequest();
+                                    xhr.open('GET', `/api/v1/ecatalog/L0`);
+                                    xhr.onload = function () {
+                                        if (xhr.status === 200) {
+                                            const resp = JSON.parse(xhr.responseText);
+                                            if (resp.status) {
+                                                const data = resp.result.data;
+                                                let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
+                                                let ft_allow_international_currency = currency_symbol !== '₹';
+                                                let analytics_data = {
+                                                    'exams': EG_GR_HELPER.convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
+                                                    'questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
+                                                    'users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency)
+                                                };
+                                                let product_data = [];
+                                                product_data.push(
+                                                    [`${img_static_path}/total_user.png`, '#CF2500', analytics_data.users, 'Users'],
+                                                    [`${img_static_path}/total_exam.png`, '#8211DB', analytics_data.exams, 'Exams']
+                                                )
+
+                                                if ('products' in data) {
+                                                    if ('total_video_courses' in data.products) {
+                                                        let video_courses_count = EG_GR_HELPER.convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
+                                                        product_data.push([`${img_static_path}/total_vdo.png`, '#0C8418', video_courses_count, 'Video Courses']);
+                                                    }
+                                                    if ('total_live_classes_courses' in data.products) {
+                                                        let total_live_classes_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
+                                                        product_data.push([`${img_static_path}/total_live_class.png`, '#9C2A61', total_live_classes_courses, 'Live Courses']);
+                                                    }
+                                                    if ('total_e_book_courses' in data.products) {
+                                                        let total_e_book_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
+                                                        product_data.push([`${img_static_path}/total_ebook.png`, '#038D85', total_e_book_courses, 'E-Books']);
+                                                    }
+                                                }
+
+                                                if (data.tests_available > 0) {
+                                                    let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
+                                                    product_data.push([`${img_static_path}/total_test.png`, '#998100', tests_count, 'Tests']);
+                                                }
+
+                                                let product_card_container_html = '';
+                                                for (let i = 0; i < product_data.length; i++) {
+                                                    let card_sub_container_html = `<div class="col-5 col-sm-4 col-md-3 col-lg-2 text-center" style="padding: 30px 10px;">
+                                                        <div style="width: 100%; height: 100%; margin-top: 15px; background: #FFF; border-radius: 8px; box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.08);">
+                                                            <div style="margin: auto;">
+                                                                <img style="margin-top: -35px; max-width: 90px;" src="${product_data[i][0]}">
+                                                            </div>
+                                                            <div style="text-align: center; margin-top: -7px; line-height: 1.3;">
+                                                                <div style="color: #CF2500; font-size: 18px; font-weight: 600; font-family: 'Poppins';">${product_data[i][2]}</div>
+                                                                <div style="font-size: 16px; font-family: 'Poppins';">${product_data[i][3]}</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>`
+                                                    product_card_container_html += card_sub_container_html;
+                                                }
+                                                doc_script.innerHTML = product_card_container_html;
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                        } else {
+                                            console.error('something went wrong');
+                                        }
+                                    };
+                                    xhr.onerror = function () {
+                                        console.error('Request error');
+                                    };
+                                    xhr.send();
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
+                },
+                {
+                    category: 'Homepage Components',
                     id: 'live_courses_component',
                     label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
                     content: {
