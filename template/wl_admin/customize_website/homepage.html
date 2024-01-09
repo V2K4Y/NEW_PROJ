@@ -1298,7 +1298,7 @@
                 {
                     category: 'Homepage Components',
                     id: 'testseries_component',
-                    label: '<img style="width:24px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
+                    label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
                     content: {
                         droppable: false,
                         propagate: ['droppable'],
@@ -1421,7 +1421,7 @@
                 {
                     category: 'Homepage Components',
                     id: 'explore_all_products',
-                    label: '<img style="width:24px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
+                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
                     content: {
                         droppable: false,
                         propagate: ['droppable'],
@@ -1508,6 +1508,74 @@
                             }
                         ]
                     }
+                },
+                {
+                    category: 'Homepage Components',
+                    id: 'about_us_component',
+                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/about_icon.png"/><br/><b>About Us</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                tagName: 'div',
+                                selectable: false,
+                                content: `
+                                    <div style="background: #FAEDE2;">
+                                        <div class="container" style="padding-top: 50px; padding-bottom: 50px;">
+                                            <div class="row">
+                                                <div class="col-12 text-center about_us_title" style="font-weight: 600; font-size: 30px; color: #B40000; text-align: center; font-family: 'Poppins';"></div>
+                                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                            </div>
+                                            <div class="row about_us_body" style="padding-top: 28px;">
+                                            </div>
+                                        </div>
+                                    </div>`
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling;
+                                    const is_mobile = EG_GR_HELPER.isMobile();
+                                    const about_us_body = doc_script.querySelector('.about_us_body')
+                                    // Reverse the flow in mobile view
+                                    is_mobile ? about_us_body.style.flexFlow = "column-reverse" : '';
+
+                                    const xhr = new XMLHttpRequest();
+                                    xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage") ;
+                                    xhr.onload = function () {
+                                        if (xhr.status === 200) {
+                                            const resp = JSON.parse(xhr.responseText);
+                                            if (resp.status) {
+                                                const data = JSON.parse(resp.result.data.homepage_banner);
+                                                let html_aboout_us_string = `
+                                                    <div class="col-sm-12 col-xs-12 col-md-12 col-lg-6">
+                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; font-weight: 400;">${data.descr}</div>
+                                                    </div>
+                                                    <div class="banner_image_container col-sm-12 col-xs-12 col-md-12 col-lg-6 d-flex justify-content-center">
+                                                        <div>
+                                                            <img class="img-fluid" style="height: auto; max-height: 264px;" src="` + data.img + `" alt="about_us_banner"/>
+                                                        </div>
+                                                    </div>`
+                                                doc_script.querySelector('.about_us_title').innerHTML = `<div>`+ data.title +`</div>`;
+                                                about_us_body.innerHTML = html_aboout_us_string;
+                                                is_mobile ? doc_script.querySelector('.banner_image_container').style.marginBottom = "32px" : doc_script.querySelector('.banner_image_container').style.margin = "auto";
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                        } else {
+                                            console.error('something went wrong');
+                                        }
+                                    };
+                                    xhr.onerror = function () {
+                                        console.error('Request error');
+                                    };
+                                    xhr.send();
+                                }).toString() + ")()"
+                            }
+                        ]
+                    },
                 },
             ]
         }
