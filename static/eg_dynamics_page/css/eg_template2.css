@@ -51,3 +51,30 @@
     font-family: 'Poppins';
     font-weight: 400;
 }
+.eg_gjs_daily_updates_container {
+    background: url('./static/images/daily_updates_bg_img.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    padding-bottom: 30px;
+}
+.eg_gjs_daily_updates_sub_heading {
+    text-align: center;
+    color: #3B4A54;
+    font-size: 16px;
+    font-family: 'Poppins';
+    font-weight: 500;
+    word-wrap: break-word;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.eg_gjs_daily_updates_banner {
+    width: 95%;
+    transition: transform .2s;
+    cursor: pointer;
+}
+.eg_gjs_daily_updates_banner:hover {
+    transform: scale(1.05);
+}
+.eg_gjs_top_margin {
+    margin-top: 28px;
+}

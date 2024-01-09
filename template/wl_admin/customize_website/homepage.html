@@ -1584,6 +1584,145 @@
                 },
                 {
                     category: 'Homepage Components',
+                    id: 'daily_updates_component',
+                    label: '<i class="eg_gjs_label_icon fa fa-newspaper-o"></i><br/><b>Daily Updates</b>',
+                    content: {
+                        droppable: false,
+                        propagate: ['droppable'],
+                        components: [
+                            {
+                                selectable: false,
+                                "classes": [{"name": "eg_gjs_editable_content_container"}, {"name": "eg_gjs_daily_updates_container"}],
+                                "components": [
+                                    {
+                                        "classes": [{"name": "container"}],
+                                        "components": [
+                                            {
+                                                "classes": [{"name": "row"}],
+                                                "components": [
+                                                    {
+                                                        "classes": [{"name": "col-12"}, {"name": "text-center"}],
+                                                        "components": [
+                                                            {
+                                                                "type": "text",
+                                                                "attributes": {"class" : "eg_gjs_main_heading"},
+                                                                "components": [
+                                                                    {
+                                                                        "type": "textnode",
+                                                                        "content": "Daily Updates"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "image",
+                                                                "attributes": {
+                                                                    "src": "/static/eg_dynamics_page/images/horizontal_line.png"
+                                                                }
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "classes": [{"name": "row"}, {"name": "eg_gjs_top_margin"}],
+                                                "components": [
+                                                    {
+                                                        "classes": [{"name": "col-12"}, {"name": "col-md-6"}, {"name": "col-lg-6"}],
+                                                        "components": [
+                                                            {
+                                                                "classes": [{"name": "div"}, {"name": "text-center"}],
+                                                                "components": [
+                                                                    {
+                                                                        "type": "image",
+                                                                        "attributes": {
+                                                                            "id": 'eg_gjs_current_affair_id',
+                                                                            "src": "/static/eg_dynamics_page/images/current_affair_banner.png",
+                                                                            "class": "eg_gjs_daily_updates_banner"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "type": "text",
+                                                                        "attributes": {
+                                                                            "class": "eg_gjs_daily_updates_sub_heading"
+                                                                        },
+                                                                        "components": [
+                                                                            {
+                                                                                "type": "textnode",
+                                                                                "content": "Brief Updates on all the recent happening"
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "classes": [{"name": "col-12"}, {"name": "col-md-6"}, {"name": "col-lg-6"}],
+                                                        "components": [
+                                                            {
+                                                                "classes": [{"name": "text-center"}, {"name": "div"}],
+                                                                "components": [
+                                                                    {
+                                                                        "type": "image",
+                                                                        "attributes": {
+                                                                            "id": 'eg_gjs_news_id',
+                                                                            "src": "/static/eg_dynamics_page/images/daily_news_banner.png",
+                                                                            "class": "eg_gjs_daily_updates_banner"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "type": "text",
+                                                                        "attributes": {
+                                                                            "class": "eg_gjs_daily_updates_sub_heading"
+                                                                        },
+                                                                        "components": [
+                                                                            {
+                                                                                "type": "textnode",
+                                                                                "content": "Daily nuggets of news for you to ponder on"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling;
+                                    EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                        const ft_show_news_and_current_affairs = api_response_data.ft_show_news_and_current_affairs;
+                                        if (ft_show_news_and_current_affairs) {
+                                            doc_script.querySelector('#eg_gjs_current_affair_id').addEventListener('click', () => {
+                                                if (!window.location.href.includes('/wl_admin/')) {
+                                                    // In wl_admin template2, when we try to change banner image on click, current affair page is opened for fixing this we add a check for '/wl_admin/' to change image.
+                                                    window.location.href = window.location.origin + '/current_affairs';
+                                                }
+                                            });
+                                            doc_script.querySelector('#eg_gjs_news_id').addEventListener('click', () => {
+                                                if (!window.location.href.includes('/wl_admin/')) {
+                                                    // In wl_admin template2, when we try to change banner image on click, daily news page is opened for fixing this we add a check for '/wl_admin/' to change image.
+                                                    window.location.href = window.location.origin + '/daily_news';
+                                                }
+                                            });
+                                        } else {
+                                            doc_script.parentElement.remove();
+                                        }
+                                    });
+                                }).toString() + ")()"
+                            }
+                        ]
+                    }
+                },
+                {
+                    category: 'Homepage Components',
                     id: 'trending_exams_component',
                     label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/trending_exam.png"/><br/><b>Trending Exams</b>',
                     content: {
