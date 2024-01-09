@@ -421,13 +421,6 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE origin_wl_id=$1 AND currently_active=true;
                     '''
                 db_result = await connection.fetchrow(q, client_id)
-                # fetch the details of the global user who enabled T+2 for the client.
-                q = '''
-                    SELECT event_meta
-                    FROM eg_generic_event_tracking
-                    WHERE event_id = $1;
-                    '''
-                global_user_name = await connection.fetchval(q, db_result['id'])
                 # fetch upcoming revenue sharing 
                 q = '''
                     SELECT meta_value
@@ -447,6 +440,14 @@ class Clients(GlobalUser_BaseHandler):
                         consumed_cap_limit = total_transactions if total_transactions else 0
             if db_result:
                 response_ds = dict(db_result)
+                # fetch the details of the global user who enabled T+2 for the client.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT event_meta
+                        FROM eg_generic_event_tracking
+                        WHERE event_id = $1;
+                        '''
+                    global_user_name = await connection.fetchval(q, db_result['id'])
                 if global_user_name:
                     response_ds['global_user_name'] = global_user_name
                 # when cap limit allowed for the client
