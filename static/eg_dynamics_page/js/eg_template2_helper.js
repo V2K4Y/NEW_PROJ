@@ -276,6 +276,36 @@ EG_GR_HELPER = {
         if (!window.location.href.includes('/wl_admin/')) {
             window.location.href = redirect_url;
         }
+    },
+    convertToNumberSystem: (number, ft_allow_international_currency) => {
+        if (ft_allow_international_currency) {
+            // Convert count into international number system format
+            if (number > 1000000000) {
+                number = Math.floor(number / 1000000000);
+                number = String(number) + " Billion+";
+            }
+            else if (number > 1000000) {
+                number = Math.floor(number / 1000000);
+                number = String(number) + " Million+";
+            }
+            else if (number) {
+                number = number.toLocaleString('en-US');
+            }
+        } else {
+            // Convert count into indian number system format
+            if (number > 10000000) {
+                number = Math.floor(number / 10000000);
+                number = String(number) + " Crore+";
+            }
+            else if (number > 100000) {
+                number = Math.floor(number / 100000);
+                number = String(number) + " Lakh+";
+            }
+            else if (number) {
+                number = number.toLocaleString('en-IN');
+            }
+        }
+        return number;
     }
 },
 
