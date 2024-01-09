@@ -1540,43 +1540,43 @@
                                         return number < 10 ? number.toString() : (Math.round(number / 10) * 10).toString() + '+';
                                     }
 
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET',"/api/v1/ecatalog/L0") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = resp.result.data;
-                                                let html_testseries_string  = '';
-                                                for (const [key, value] of Object.entries(data.tag_wise_L3_count)) {
-                                                    html_testseries_string += `
-                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                            <span style="font-weight: 600;">${roundedNumber(value)}</span>
-                                                            <span style="font-weight: 400;"> ${key + 's'}</span>
-                                                        </div>`
-                                                };
-                                                // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
-                                                if ('quizes_count' in data) {
-                                                    html_testseries_string += `
-                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word; padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                            <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                            <span style="font-weight: 600;">${roundedNumber(data.quizes_count)}</span>
-                                                            <span style="font-weight: 400;">Quizzes</span>
-                                                        </div>`
-                                                }
-                                                doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
-                                            } else {
-                                                console.error(resp.msg);
+                                    let form_data = new FormData();
+                                    form_data.append('action', 'get_testseries_data_with_l1_id');
+                                    form_data.append('l1_id', -1);
+                                    fetch("/api/v3/android/generic_handler", {
+                                        "method": "POST",
+                                        "body": form_data
+                                    })
+                                    .then(response => { return response.json(); })
+                                    .then(resp => {
+                                        if (resp.status) {
+                                            let data = resp.result.data;
+                                            let html_testseries_string = '';
+                                            for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
+                                                html_testseries_string += `
+                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
+                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                        <span style="font-weight: 600;">${roundedNumber(value)}</span>
+                                                        <span style="font-weight: 400;"> ${key + 's'}</span>
+                                                    </div>`
+                                            };
+                                            // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
+                                            if ('quizes_count' in data) {
+                                                html_testseries_string += `
+                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word; padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
+                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
+                                                        <span style="font-weight: 600;">${roundedNumber(data.quizes_count)}</span>
+                                                        <span style="font-weight: 400;">Quizzes</span>
+                                                    </div>`
                                             }
+                                            doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
                                         } else {
-                                            console.error('something went wrong');
+                                            console.error(resp.msg);
                                         }
-                                    };
-                                    xhr.onerror = function () {
+                                    })
+                                    .catch(() => {
                                         console.error('Request error');
-                                    };
-                                    xhr.send();
+                                    });
                                 }).toString() + ")()"
                             }
                         ]
