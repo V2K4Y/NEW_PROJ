@@ -1137,7 +1137,7 @@ function confirmQuestion(tag_row, sec_index) {
     }
     // Disable the input fiels
     $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).not('.topic_tag_marks').prop('disabled', true);
-    $(`.remove_button`).removeAttr('disabled');
+    $(`#que_tag_div_${tag_row}.remove_button`).prop('disabled', false);
     // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
     if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
         TAG_DIFFICULTY_MAPPING[selected_tag].push(selected_difficulty);
@@ -1223,6 +1223,7 @@ function removeTagRow(tag_row, sec_index) {
                 $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
             }
         }
+        $(`.l4_tags_of_section_${sec_index} .remove_button`).prop('disabled', false);
     }
 }
 
@@ -1720,6 +1721,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                 );
                                 $(l2_exams_select_node).val(l2_id).trigger('change');
                                 $(`#check_all_L2_${l4_tag_count}_${current_sec_index}`).trigger('click');
+                                $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                 l4_tag_count += 1;
                             });
                         });
@@ -1746,6 +1748,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                 $(l2_exams_select_node).val(l2_id_and_name[0].id).trigger('change');
                                 $(l3_exams_select_node).val(l3_id).trigger('change');
                                 $(`#check_all_L3_${l4_tag_count}_${current_sec_index}`).trigger('click');
+                                $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                 l4_tag_count += 1;
                             });
                         });
@@ -1772,6 +1775,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                     $(l2_exams_select_node).val(l2_id).trigger('change');
                                     $(l3_exams_select_node).val(l3_id).trigger('change');
                                     $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                    $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                     l4_tag_count += 1;
                                 });
                             });
