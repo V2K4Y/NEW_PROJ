@@ -6923,9 +6923,8 @@ class HomePage(BaseHandler):
                     response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) + 1 - sub_admin_count
                 
                 if feature_data.get('ft_allow_affiliated_dashboard'):
-                    async with self.settings['pool'].acquire() as connection:
-                        q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
-                        dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
                 
                     response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
                     response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
