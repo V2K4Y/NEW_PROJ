@@ -199,7 +199,7 @@ export class CartPage extends Component {
                             this.setState({
                                 alert_modal: {
                                     show: true,
-                                    msg: "Payment is successfully validated on server against the test environment. But the package will remain locked as package unlocking require genuine transaction in our live database only."
+                                    msg: "Payment is successfully validated on server against the test environment. But the package will remain locked as unlocking require actual transaction in our live database."
                                 }
                             });
                         }
