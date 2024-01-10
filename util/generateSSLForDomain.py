@@ -19,7 +19,7 @@ def runCMD(cmd):
     return out
 
 
-def main(domain_name):
+def main(domain_name, old_domain=None):
     default_template_path = "/home/ubuntu/public_html/wl_shaman/util/wl_client_nginx_template.config"
     final_nginx_config_folder = "/etc/nginx/conf.d/ssl_clients"
 
@@ -50,6 +50,12 @@ def main(domain_name):
     cmd = "sudo mv %s %s" %  (nginx_config_file_name, final_nginx_config_folder)
     runCMD(cmd)
 
+    if old_domain:
+        cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
+        runCMD(cmd)
+        cmd = "sudo rm /etc/nginx/conf.d/ssl_clients/%s.conf" % old_domain
+        runCMD(cmd)
+
     # Reload nginx to make the configuration file effective
     cmd = "sudo service nginx reload"
     runCMD(cmd)
@@ -57,4 +63,5 @@ def main(domain_name):
 
 if __name__ == '__main__':
     domain_name = sys.argv[1]
-    main(domain_name)
+    old_domain = sys.argv[2] if len(sys.argv) >= 3 else None
+    main(domain_name, old_domain)

@@ -561,7 +561,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
-async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id'):
+async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id', delete_old_domain=None):
     '''
     We have kept the default action as "update_origin_wl_id" because of below reasons:
         • This function has historically been used for that, and majority of the calls to this function are for the default action
@@ -572,6 +572,8 @@ async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id'
         'eg_hosttable_prefix': eg_hosttable_prefix,
         'action': action
     }
+    if delete_old_domain is not None:
+        data['delete_old_domain'] = delete_old_domain
     agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     async with aiohttp.ClientSession() as session:
         log.info('Calling broadcast agent at: %s' % agent_url)
@@ -1490,8 +1492,10 @@ async def generate_external_common_menu_json(pool):
             > Invoked in app.py ('eg_hosttable_prefix' is None in this case)
         b) When eg_whitelabel_client_meta is updated through wl_admin dashboard or new client is added (util/createTables.py)
             > Invoked by upstream_broadcaster.py for all the listening upstreams
+        c) When domain is migrated from old domain to new domain or domain is disabled then we remove old domain from in-memory
+            > Invoked by upstream_broadcaster.py for all the listening upstreams
 '''
-async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
+async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, delete_old_domain=None):
     json_encoded_keys = ('homepage_slider', 'homepage_banner', 'homepage_masthead')
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
@@ -1570,6 +1574,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
+                if delete_old_domain is not None:
+                    config['whitelabel_clientlist'].pop(delete_old_domain, None)
                 if 'ft_disable_portal' in features_remodelled:
                     config['whitelabel_clientlist'].pop(dom, None)
                 else:

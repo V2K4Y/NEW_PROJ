@@ -10,7 +10,7 @@ from uuid import uuid4
 from dateutil import tz
 from hashlib import sha256
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -1214,11 +1214,15 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'add_new_client':
-            name_brand = self.get_body_argument('name_brand').strip()
+            is_domain_migration = self.get_body_argument('is_domain_migration', None)
             name_domain = self.get_body_argument('name_domain').strip().lower()
-            user_email = self.get_body_argument('email').strip()
-            user_pass = self.get_body_argument('password').strip()
-            user_phone = self.get_body_argument('phone').strip()
+            if is_domain_migration:
+                client_id = int(self.get_body_argument('client_id'))
+            else:
+                name_brand = self.get_body_argument('name_brand').strip()
+                user_email = self.get_body_argument('email').strip()
+                user_pass = self.get_body_argument('password').strip()
+                user_phone = self.get_body_argument('phone').strip()
 
             # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
             async with aiohttp.ClientSession() as session:
@@ -1235,28 +1239,104 @@ class Clients(GlobalUser_BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
                 if await connection.fetchval(q, name_domain) != 0:
                     return self.write_api_response("", False, "This domain is already registered")
+                if is_domain_migration:
+                    q = "SELECT domain FROM eg_whitelabel_clients WHERE ID = $1;"
+                    old_domain = await connection.fetchval(q, client_id)
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    logo_header = await connection.fetchval(q, self.settings['whitelabel_priviledge_client_id'], 'logo_header')
 
-            # Register the client in the DB
-            def registerClientInDb():
-                cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
-                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
-                return out, err
-            out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
-            if err:
-                err = err.decode('utf-8').strip()
-                return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
+            if not is_domain_migration:
+                # Register the client in the DB
+                def registerClientInDb():
+                    cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
+                    out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                    return out, err
+                out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
+                if err:
+                    err = err.decode('utf-8').strip()
+                    return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
 
             # Register SSL certificates for client
-            def registerSSL():
+            def registerSSL(is_domain_migration):
                 cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
+                if is_domain_migration:
+                    cmd.append(old_domain)
                 out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
                 return out, err
-            out, err = await IOLoop.current().run_in_executor(None, registerSSL)
+            out, err = await IOLoop.current().run_in_executor(None, registerSSL, is_domain_migration)
             if err:
                 err = err.decode('utf-8').strip()
                 return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
+            
+            if is_domain_migration:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_whitelabel_clients
+                            SET domain = $1, fqdn = $2, cookie_domain = $3
+                            WHERE ID = $4;
+                            '''
+                        await connection.execute(q, name_domain, "https://%s" % name_domain, ".%s" % name_domain, client_id)
 
-            return self.write_api_response("", True, "Client Added")
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT (client_id, meta_key)
+                            DO NOTHING;
+                            '''
+                        await connection.execute(q, client_id, 'ft_update_sitemap', '1')
+
+                    '''
+                    Send a mail notification to below mentioned team members when domain migrated.
+                    1           - Shashwat Vikram
+                    901         - Kshitij Srivastava
+                    4239327     - Ritik Dwivedi (If android app exists for client)
+                    4853785     - Shalini Singh (If iOS app exists for client)
+                    4853998     - Bhanu Pratap Singh (If android app exists for client)
+                    5352074     - Jaihind Yadav (If ERP is enabled)
+                    '''
+                    mail_recipient_members = []
+                    ft_key_and_poc_user_id_mapping = {
+                        'ft_allow_erp': [1, 901, 4853998, 5352074],
+                        'android_main_app_url': [1, 901, 4239327, 4853998],
+                        'ft_ios_app_created': [1, 901, 4853785]
+                    }
+                    q = '''
+                        SELECT meta_key
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    ft_allow_erp = await connection.fetch(q, 'ft_allow_erp', client_id)
+                    if ft_allow_erp is not None:
+                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping['ft_allow_erp'])
+
+                    q = '''
+                        SELECT meta_key
+                        FROM eg_whitelabel_client_meta
+                        WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                        '''
+                    db_result_meta_keys = await connection.fetch(q, ['android_main_app_url', 'ft_ios_app_created'], client_id)
+                    for row in db_result_meta_keys:
+                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping[row['meta_key']])
+
+                    for mail_recipient_user_id in set(mail_recipient_members):
+                        ds_userdetails = {
+                            'generic_mail_subject': "Alert: Domain migrated",
+                            'generic_mail_body': "Domain is migrated for the client- <br><b>Old domain:</b> %s <br><b>New domain:</b> %s <br><b>Client id:</b> %s" % (old_domain, name_domain, client_id),
+                            'user_id': mail_recipient_user_id,
+                            'company_logo_header_url' : 'https://%s%s' % (self.request.host, logo_header)
+                        }
+                        if ft_allow_erp is not None and mail_recipient_user_id in ft_key_and_poc_user_id_mapping['ft_allow_erp']:
+                            ds_userdetails['generic_mail_body'] += "<br>ERP is enabled for the client, please migrate domain for ERP also."
+                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
+                await broadcastUpdate(self.settings['log'], client_id, delete_old_domain=old_domain)
+                return self.write_api_response("", True, "Domain Migrated")
+            else:
+                return self.write_api_response("", True, "Client Added")
 
         elif action == 'client_live_class_renewal_date_submit':
             json_data = escape.json_decode(self.request.body.decode())
