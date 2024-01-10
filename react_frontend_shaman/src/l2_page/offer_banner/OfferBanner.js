@@ -37,6 +37,10 @@ export class OfferBanner extends Component {
     };
 
     openBrandingOfferUrl(target_url) {
+        if (target_url.includes('www.')) {
+            // For urls that explicitly includes 'www' sub domain, then we will overwrite the 'target_url' after removing it.
+            target_url = target_url.replace("www.", "");
+        }
         if (target_url.trim() === '' || target_url.includes(BASE_URL)) {
             // If url is empty or url contains the BASE_URL, then will return and will not send any message to swift as empty url crashes the app.
             return;
