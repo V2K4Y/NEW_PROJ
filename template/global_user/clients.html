@@ -140,7 +140,7 @@ th, td {
                                 <!-- Below client_id will be used for awareness of other operations -->
                                 <input class="form-control" id="client_id" name="client_id" style="display: none;" disabled>
                                 <!-- Website Details -->
-                                <div id="website_details">
+                                <div id="website_details" class="text-center">
                                 </div>
                                 <hr />
                                 <!-- Owner Details -->
@@ -472,7 +472,7 @@ th, td {
                                 <div class="form-group row">
                                     <label class="col-md-3 text-center"><i class="fa fa-globe fa-lg"></i><div class="small text-muted">Domain</div></label>
                                     <div class="col-md-9">
-                                        <input class="form-control" type="text" name="name_domain" onkeyup="changeInputBorderColorByValidatingDomain();changeToLower(this);" required/>
+                                        <input class="form-control" type="text" name="name_domain" onkeyup="changeInputBorderColorByValidatingDomain(this);changeToLower(this);" required/>
                                         <div class="small text-muted">Make sure to not add "http" or "www" in domain. Example domain: <code>testseries.edugorilla.com</code></div>
                                     </div>
                                 </div>

@@ -412,8 +412,16 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('required', true);
         $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').attr('min', '1');
 
-        // Add a onlcick action to open website in new tab
-        $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
+        // Add a onlcick action to open website in new tab and extra classes for button.
+        let fqdn = json_data["fqdn"];
+        $('#website_details input[name="fqdn"]').parent().addClass('input-group pb-3');
+        $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`);
+        $('#website_details input[name="fqdn"]').after(`
+            <div class="input-group-append">
+                <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
+            </div>
+        `);
+        $('[data-toggle="tooltip"]').tooltip();
     });
 }
 
@@ -1885,8 +1893,8 @@ function addNewClient() {
         form_handle.find(':submit').click();
         return
     }
-
-    if(!changeInputBorderColorByValidatingDomain()) {
+    let input_node = $('#client_details input[name=name_domain]')[0];
+    if(!changeInputBorderColorByValidatingDomain(input_node)) {
         generateAlert(false, "Enter valid domain name");
         return;
     }
@@ -2265,13 +2273,13 @@ function isDomainNameValid(domain_name) {
     return domain_name_validity;
 }
 
-function changeInputBorderColorByValidatingDomain() {
-    let domain_name = $('#client_details input[name=name_domain]').val();
+function changeInputBorderColorByValidatingDomain(input_node) {
+    let domain_name = $(input_node).val();
     if(isDomainNameValid(domain_name)) {
-        $('#client_details input[name=name_domain]').css('border-color', 'green');
+        $(input_node).css('border-color', 'green');
         return true;
     } else {
-        $('#client_details input[name=name_domain]').css('border-color', 'red');
+        $(input_node).css('border-color', 'red');
         return false;
     }
 }
@@ -2284,5 +2292,68 @@ function restrictE(event) {
     if (event.key === 'e' || event.key === 'E') {
         event.preventDefault();
     }
+}
+
+function showDomainMigrationModal(client_id, client_name, current_domain_name) {
+    let html = `
+            <div class="modal-header">
+                <h5 class="modal-title text-center">Domain Migration for ${client_name}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" style="text-align:left;">
+                    <div class="row mb-2">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>Current Domain</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" type="text" value="${current_domain_name}" readonly />
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>New Domain</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" type="text" name="new_domain" />
+                            <div class="small text-muted">Make sure to not add "http" or "www" in domain. Example: <code>tests.example.com</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="migrateDomain(this, ${client_id});">Submit</button>
+                <button type="button" id="close_dom_migration_modal_btn" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">Close</button>
+            </div>`;
+    $('#enableTPlus2 .modal-content').html(html);
+    $('#enableTPlus2').modal(); 
+}
+
+function migrateDomain(btn_node, client_id) {
+    let input_node = $('input[name=new_domain]');
+    $(btn_node).attr('disabled', true);
+    if(!changeInputBorderColorByValidatingDomain(input_node)) {
+        generateAlert(false, "Enter valid domain name");
+        return;
+    }
+    let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
+    let data = {
+        'is_domain_migration': true,
+        'name_domain': input_node.val(),
+        'client_id': client_id
+    }
+    $.post(url, data, function(resp) {
+        generateAlert(resp.status, resp.msg);
+        if (resp.status) {
+            $("#close_dom_migration_modal_btn").trigger("click");
+        } else {
+            $(btn_node).attr('disabled', false);
+        }
+    }).fail(function() {
+        $(btn_node).attr('disabled', false);
+        generateAlert(false, "Server side error");
+    });
 }
 // ####################################################################################################
