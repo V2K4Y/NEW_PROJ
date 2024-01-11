@@ -178,6 +178,8 @@
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
             $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
+            // For Test preview 
+            $scope.all_test_data = {};
 
             $scope.load = function() {
                 getVernacularTextContent(getLanguageCode());
@@ -589,19 +591,21 @@
                         }
                     }
                 }
-                let json_data = JSON.stringify({
+                let json_data = JSON.stringify([{
+                    "sec_id": $scope.sec_id,
+                    "sec_name": $scope.sec_name,
                     "passage": $scope.show_data_passages,
                     "sec_questions": [$scope.show_single_data],
                     "sol_passage":$scope.show_data_sol_passage,
                     "qno_passage_no":qno_passage_no,
                     "sol_passage_no":sol_passage_no
-                });
+                }]);
                 sessionStorage.setItem("q_data", json_data);
                 let url = `/admin/global_tagging?action=render_global_tag_article`;
                 window.open(url, '_blank');
             };
             
-            $scope.renderChapterDataInBookFormat = function() {
+            $scope.renderSectionDataInBookFormat = function() {
                 let qno_passage_no = {}
                 let sol_passage_no = {}
                 if ($scope.show_data_passages){
@@ -636,20 +640,44 @@
                         }
                     }
                 }
-                let json_data = JSON.stringify({
+                let json_data = JSON.stringify([{
+                    "sec_id": $scope.sec_id,
+                    "sec_name": $scope.sec_name,
                     "passage": $scope.show_data_passages,
                     "sec_questions": $scope.show_data.sort((a, b) => a[0] - b[0]),
                     "sol_passage":$scope.show_data_sol_passage,
                     "qno_passage_no":qno_passage_no,
                     "sol_passage_no":sol_passage_no
-                });
+                }]);
+                let section_name_id_map = {}
+                section_name_id_map[$scope.sec_id] = $scope.sec_name
+                sessionStorage.setItem("section_name_id_map", JSON.stringify(section_name_id_map));
                 sessionStorage.setItem("q_data", json_data);
                 let lang_code = $scope.show_single_data[13];
                 let url_params = new URLSearchParams(window.location.search);
                 if (url_params.get('selected_language') !== null) {
                     lang_code = url_params.get('selected_language');
                 }
-                let url = `/admin/global_tagging?action=render_global_tag_article&view_type=chapter_view&rid=${location.pathname.split("/")[3]}&sid=${$scope.sec_id}&lang_code=${lang_code}`;
+                let url = `/admin/global_tagging?action=render_global_tag_article&view_type=chapter_view&rid=${location.pathname.split("/")[3]}&sid=${JSON.stringify([$scope.sec_id])}&lang_code=${lang_code}`;
+                window.open(url, '_blank');
+            };
+            
+            $scope.renderChapterDataInBookFormat = function() {
+                let section_name_id_map = {}, test_data = [], all_sec_ids = []
+                for(let i=0; i < $scope.report_data.scorecard.length; i++) {
+                    test_data.push($scope.all_test_data[$scope.report_data.scorecard[i][7]]);
+                    all_sec_ids.push($scope.report_data.scorecard[i][7]);
+                    section_name_id_map[$scope.report_data.scorecard[i][7]] = $scope.report_data.scorecard[i][0];
+                }
+                sessionStorage.setItem("section_name_id_map", JSON.stringify(section_name_id_map));
+                let json_data = JSON.stringify(test_data);
+                sessionStorage.setItem("q_data", json_data);
+                let lang_code = $scope.show_single_data[13];
+                let url_params = new URLSearchParams(window.location.search);
+                if (url_params.get('selected_language') !== null) {
+                    lang_code = url_params.get('selected_language');
+                }
+                let url = `/admin/global_tagging?action=render_global_tag_article&view_type=chapter_view&rid=${location.pathname.split("/")[3]}&sid=${JSON.stringify(all_sec_ids)}&lang_code=${lang_code}`;
                 window.open(url, '_blank');
             };
 
@@ -1095,7 +1123,6 @@
                         // NEW FUNCTION - 20-3-20 - time analysis
                         function get_time_analytics (dataItem) {
                             // $scope.ajaxLoading = true;
-                            
                             var req = {
                                 method: "GET",
                                 url: "/api/v1/mytests/submitdata?rid=" +
@@ -1112,6 +1139,8 @@
                                 function(response) {
                                     let goodtime = 0;
                                     let badtime = 0;
+                                    let qno_passage_no = {};
+                                    let sol_passage_no = {};
                                     if (response.data.status) {
                                         var data = response.data.result.data;
                                         data.sec_questions.forEach((d) => {
@@ -1126,6 +1155,49 @@
                                             }
                                         })
                                         $scope.secdata.push([dataItem[0], goodtime, badtime]);
+
+                                        if (data.passages){
+                                            for (let i=0; i< data.sec_questions.length; i++){
+                                                if (!data.sec_questions[i][14]){
+                                                    continue
+                                                }
+                                                if(data.passages.hasOwnProperty(data.sec_questions[i][14]))
+                                                {
+                                                    if (qno_passage_no.hasOwnProperty(data.sec_questions[i][14])) {
+                                                        qno_passage_no[data.sec_questions[i][14]]++;
+                                                    }
+                                                    else{
+                                                        qno_passage_no[data.sec_questions[i][14]] = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (data.sol_passage){
+                                            for (let i=0; i< data.sec_questions.length; i++){
+                                                if (!data.sec_questions[i][15]){
+                                                    continue
+                                                }
+                                                if(data.sol_passage.hasOwnProperty(data.sec_questions[i][15]))
+                                                {
+                                                    if (sol_passage_no.hasOwnProperty(data.sec_questions[i][15])) {
+                                                        sol_passage_no[data.sec_questions[i][15]]++;
+                                                    }
+                                                    else{
+                                                        sol_passage_no[data.sec_questions[i][15]] = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        $scope.all_test_data[dataItem[7]] = {
+                                            "sec_id": dataItem[7],
+                                            "sec_name": dataItem[0],
+                                            "passage" : data.passages,
+                                            "sec_questions" : data.sec_questions,
+                                            "sol_passage" : data.sol_passage,
+                                            "qno_passage_no":qno_passage_no,
+                                            "sol_passage_no":sol_passage_no
+                                        };
                                     }
                                 },
                                 function(error) {

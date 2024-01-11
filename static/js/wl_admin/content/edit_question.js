@@ -838,13 +838,13 @@ async function getCurrentQuestionView() {
 
     sec_questions.push([data.q_no, null, data.question, option_str, [answer_str], null, data.explanation, null, null, null, null, null, null, data.lang_code, is_passage, is_sol_passage, false, null, 'English', sh_exp]);
 
-    let json_data = JSON.stringify({
+    let json_data = JSON.stringify([{
         "passage" : passage,
         "sec_questions" : sec_questions,
         "sol_passage" : sol_passage,
         "qno_passage_no": qno_passage_no,
         "sol_passage_no": sol_passage_no
-    });
+    }]);
     sessionStorage.setItem("q_data", json_data);
     $("#preview_iframe").attr("src", "/admin/global_tagging?action=render_global_tag_article&book_web_view=true");
     $('#preview_question').modal('show');
