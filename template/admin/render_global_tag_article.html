@@ -318,13 +318,15 @@
             let sol_string_html = '';
             let sol_heading_html = '';
             let sol_passage_html_more_than_2 = '';
-            let answare_key = [];
+            let answare_key = [], answare = '';
             let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
             let option_number_arr = { 0: "A", 1: "B", 2: "C", 3: "D", 4: "E", 5: "F", 6: "G" };
-            for (let ans = 0; ans <= quetion_string_data.sec_questions[sol][4].length - 1; ans++) {
-                answare_key.push(option_number_arr[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
+            if ([1, 2, 3].includes(quetion_string_data.sec_questions[sol][10])) {
+                for (let ans = 0; ans <= quetion_string_data.sec_questions[sol][4].length - 1; ans++) {
+                    answare_key.push(option_number_arr[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
+                }
+                answare = `(${answare_key.join(', ')})`;
             }
-            let answare = answare_key.join(', ');
 
             if (quetion_string_data.sec_questions[sol][15] !== null){
                 if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
@@ -346,7 +348,7 @@
                 sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
                 sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
                         <span class="eg_sol_number">
-                            <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
+                            <b>${quetion_string_data.sec_questions[sol][0]}${answare}.</b>
                         </span>
                         ${solution_string}
                     </div>`;
