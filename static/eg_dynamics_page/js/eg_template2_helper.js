@@ -329,18 +329,18 @@ EG_GR_HELPER = {
         // Return null if not found
         return null;
     },
+    seoTransform : (exam_name) => {
+        // To format the L2 name.
+        // Keeping only alphabets, numbers and space
+        let t1 = exam_name.replace(/[^a-zA-Z0-9 /]/g, '');
+        // Remove consecutive space
+        let t2 = t1.replace(/\s+/g, ' ').trim();
+        // (Converting space and '/' to '-') and (Converting overall to lowercase)
+        let t3 = t2.replace(/[ /]/g, '-').toLowerCase();
+        return t3;
+    },
     getL2PageUrl: (l2_id, l2_name) => {
-        function seoTransform(l2_name) {
-            // To format the L2 name.
-            // Keeping only alphabets, numbers and space
-            let t1 = l2_name.replace(/[^a-zA-Z0-9 /]/g, '');
-            // Remove consecutive space
-            let t2 = t1.replace(/\s+/g, ' ').trim();
-            // (Converting space and '/' to '-') and (Converting overall to lowercase)
-            let t3 = t2.replace(/[ /]/g, '-').toLowerCase();
-            return t3;
-        }
-        return "/tests/" + l2_id + "/" + seoTransform(l2_name);
+        return "/tests/" + l2_id + "/" + EG_GR_HELPER.seoTransform(l2_name);
     },
     getLiveCoursesHtml : function(live_course_data, is_mobile, lang_code_symbol, explore_all_product_case=false) {
         function dateConversion(input_date_data) {
