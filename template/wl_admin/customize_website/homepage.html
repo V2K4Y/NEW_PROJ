@@ -899,6 +899,8 @@
                                     xhr.send();
 
                                     const doc_script = document.currentScript.previousElementSibling;
+                                     // Add random id
+                                    const modal_id = EG_GR_HELPER.getRandomId();
                                     let html_header_navbar_string = `
                                         <nav class="navbar navbar-expand-lg navbar-light bg-light pt-0">
                                             <div class="w-100">
@@ -916,7 +918,7 @@
                                                         <div style="flex-direction: row !important; padding-left: 0; margin-bottom: 0; list-style: none;">
                                                             <ul class="eg_gjs_right_menu_link w-100 me-auto mb-2 mb-lg-0 d-flex align-items-center justify-content-center" style="flex-direction: row !important; color: #535353; font-size: 17px; font-weight: 500; word-wrap: break-word; padding-left: 0; margin-bottom: 0; list-style: none;">
                                                                 <li class="nav-item">
-                                                                    <a ng-click="open_redeem_promo()" style="color: #282828 !important;" class="nav-link"><span class="lang" key="activation">Activation Key</span></a>
+                                                                    <a data-bs-toggle="modal" data-bs-target="#${modal_id}" style="color: #282828 !important; cursor: pointer;" class="nav-link"><span class="lang" key="activation">Activation Key</span></a>
                                                                 </li>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link active" style="color: #282828;" aria-current="page" href="#">
@@ -928,7 +930,27 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </nav>`;
+                                        </nav>
+                                        <div class="modal fade" id="${modal_id}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog" >
+                                                <div class="modal-content" style="border-radius: 11px; padding: 30px 40px 30px; background-color: #fefefe;">
+                                                    <div class="modal-header" style="border-bottom: none; padding: 0px;">
+                                                        <button type="button" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div>
+                                                            <div style="color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">Please enter your 10 digit Activation Key below</div>
+                                                            <form class="text-center">
+                                                                <div class="form-group">
+                                                                    <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" style="width: 70%; margin: 35px auto 41px; height: 55px; border: 1px solid #d3d6df; box-shadow: unset; border-radius: 10px;">
+                                                                </div>
+                                                                <button class="btn btn-primary center-block" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>`;
                                     doc_script.querySelector('.eg_gjs_header_navbar').innerHTML = html_header_navbar_string;
                                 }).toString() + ")()"
                             }
