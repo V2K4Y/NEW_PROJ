@@ -8477,6 +8477,7 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                         return self.write_api_response("", False, "Phone no already registered!")
 
         elif action == 'update_phone_no_without_otp':
+            country_code = data['country_code'] if data.get('country_code') else None
             # Update user's phone no without verifying otp
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -8484,8 +8485,20 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                     res = await connection.fetchval(q, phone_no)
                     if res == 0:
                         # Update user's phone no
-                        q = "UPDATE eg_%s_users SET user_phone=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
-                        await connection.execute(q, phone_no, self.current_user)
+                        if country_code:
+                            q = '''
+                                UPDATE eg_%s_users
+                                SET user_phone = $1, phone_country_code = $2
+                                WHERE ID = $3;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, phone_no, country_code, self.current_user)
+                        else:
+                            q = '''
+                                UPDATE eg_%s_users
+                                SET user_phone = $1
+                                WHERE ID = $2;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, phone_no, self.current_user)
                         return self.write_api_response(1)
                     else:
                         return self.write_api_response("", False, "Phone no already registered!")

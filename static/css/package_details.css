@@ -23,6 +23,9 @@ body{
     font-family:Raleway-Regular;
     font-size:16px;
 }
+.iti {
+    width: 100%;
+}
 .stripe_modals {
     display:flex;
     align-items: center;

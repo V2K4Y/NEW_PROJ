@@ -17,7 +17,7 @@
 			return month_string ? `x ${months}` : `Validity ${months} month${months > 1 ? 's' : ''}`;
 		};
 	});
-	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', '$window', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location, $window){
 		// We are using a convention of taking package values as null when they are not available. After fetching the packages, those which are not available will be equated to null.
 		$('body').on('client_features_status_created', function() {
 			$scope.currency_symbol = getCurrencySymbol();
@@ -64,6 +64,7 @@
 		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
 		$scope.wl_name_brand = $('#wl_name_brand').val();
 		$scope.is_stripe = false;
+		$scope.disable_phone_submit_button = true;
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
@@ -97,6 +98,7 @@
 
 		$scope.load = function () {
 			$scope.currency_symbol = getCurrencySymbol();
+			$scope.setCountryCode();
 			getVernacularTextContent(getLanguageCode())
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
@@ -1254,7 +1256,61 @@
 		$scope.passToggle = function () {
 			$scope.togglePass = !$scope.togglePass;
 		}
-		$scope.addPhoneNo = function(step, new_phone_no, otp=null) {
+
+		$scope.setCountryCode = function () {
+			$scope.phone_no_input = $("#new_phone_no")[0];
+			let client_features_value = localStorage.getItem('client_features_status');
+			$scope.is_international = client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol');
+			// Initialise plugin
+			if (!$scope.is_international) {
+				$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
+					onlyCountries: ["IN"],
+					allowDropdown: false,
+					autoPlaceholder: "off",
+					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+				  });
+				  $('.iti__flag-container').remove();
+			} else {
+				$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
+					initialCountry: "auto",
+					autoPlaceholder: "off",
+					geoIpLookup: function (callback) {
+						$.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+							let countryCode = (resp && resp.country) ? resp.country : "IN";
+								callback(countryCode);
+						});
+					},
+					utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+				});
+			}
+
+			$scope.phone_no_input.addEventListener("countrychange", function () {
+					$scope.phoneValidate();
+			});
+			// Phone number validate
+			$scope.phoneValidate = function () {
+				$scope.invalid_phone_msg = '';
+				$scope.phone_no_input.value = $scope.phone_no_input.value.trim();
+				if ($scope.phone_no_input.value) {
+					if ($scope.intl_tel_input && !$scope.intl_tel_input.isValidNumber()) {
+						$scope.add_phone_no_error = 'Invalid Phone No.';
+						$scope.disable_phone_submit_button = true;
+					} else if ($scope.intl_tel_input) {
+						$scope.add_phone_no_error = '';
+						$scope.disable_phone_submit_button = false;
+					}
+				}
+			}
+		}
+		
+
+		$scope.addPhoneNo = function(step, otp=null) {
+			let new_phone_no = $('#new_phone_no').val();
+			let country_code = '';
+			if ($scope.is_international) {
+				let country_data = $scope.intl_tel_input.getSelectedCountryData();
+				country_code = country_data.dialCode;
+			}
 			function checkPhoneNoValid(phone_no) {
 				if (phone_no) {
 					if(phone_no.length > 3 && phone_no.length < 14) {
@@ -1272,13 +1328,18 @@
 				else {
 					$('#add_phone_btn').button('loading');
 				}
+				let post_data = {
+					'phone_no': new_phone_no
+				};
+				if (country_code && parseInt(country_code) !== 91) {
+					post_data['country_code'] = country_code;
+				}
+				
 				if (checkPhoneNoValid(new_phone_no)) {
 					$http({
 						method: 'POST',
 						url: '/api/v1/add_phone_no?action=update_phone_no_without_otp',
-						data: {
-							'phone_no': new_phone_no
-						},
+						data: post_data,
 						headers: {
 							'Content-Type': 'application/json'
 						}
