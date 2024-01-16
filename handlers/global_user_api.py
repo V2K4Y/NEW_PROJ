@@ -1310,7 +1310,7 @@ class Clients(GlobalUser_BaseHandler):
                         FROM eg_whitelabel_client_features
                         WHERE meta_key = $1 AND client_id = $2;
                         '''
-                    ft_allow_erp = await connection.fetch(q, 'ft_allow_erp', client_id)
+                    ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
                         mail_recipient_members.extend(ft_key_and_poc_user_id_mapping['ft_allow_erp'])
 
