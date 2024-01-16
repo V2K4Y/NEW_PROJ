@@ -6168,7 +6168,8 @@ class ajaxOffers(BaseHandler):
                 ['PT_7', 'At Level 3: All the Prelims exam in Banking & Insurance'],
                 ['PT_8', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
                 ['PT_9', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
-                ['PT_10', 'At Level 3: Unlock SBI Mains']
+                ['PT_10', 'At Level 3: Unlock SBI Mains'],
+                ['PT_40', 'Unlock L0 (Online Test)']
             ]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
