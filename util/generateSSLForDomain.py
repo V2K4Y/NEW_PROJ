@@ -1,5 +1,6 @@
 import sys, subprocess
 from datetime import datetime
+from os import path
 
 
 def runCMD(cmd):
@@ -51,10 +52,13 @@ def main(domain_name, old_domain=None):
     runCMD(cmd)
 
     if old_domain:
-        cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
-        runCMD(cmd)
-        cmd = "sudo rm /etc/nginx/conf.d/ssl_clients/%s.conf" % old_domain
-        runCMD(cmd)
+        old_domain_nginx_conf_file_path = "/etc/nginx/conf.d/ssl_clients/%s.conf" % old_domain
+        if path.exists(old_domain_nginx_conf_file_path):
+            if path.exists("/home/ubuntu/certbot/config/live/%s" % old_domain) or path.exists("/home/ubuntu/certbot/config/renewal/%s" % old_domain):
+                cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
+                runCMD(cmd)
+            cmd = "sudo rm %s" % old_domain_nginx_conf_file_path
+            runCMD(cmd)
 
     # Reload nginx to make the configuration file effective
     cmd = "sudo service nginx reload"
