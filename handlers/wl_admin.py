@@ -6733,7 +6733,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     async with connection.transaction():
                                         q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
                                         await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
-                
+
                 elif key == 'ios_main_app_url':
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
@@ -6742,9 +6742,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             WHERE client_id = $1 AND meta_key = $2;
                             '''
                         ft_ios_app_created_data = await connection.fetchval(q, self.eg_hosttable_prefix, "ft_ios_app_created")
-                    
+
                     ft_ios_app_created_json = escape.json_decode(ft_ios_app_created_data) if ft_ios_app_created_data else dict()
-                 
                     if not value and 'ios_main_app_url' in ft_ios_app_created_json:
                         ft_ios_app_created_json.pop('ios_main_app_url')
                     else:
@@ -6765,7 +6764,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     DO UPDATE SET meta_value = $3;
                                     '''
                                 await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
-                                
+
                 elif key == 'url_telegram':
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
