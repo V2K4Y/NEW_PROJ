@@ -935,7 +935,7 @@
                                             <div class="modal-dialog" >
                                                 <div class="modal-content" style="border-radius: 11px; padding: 30px 40px 30px; background-color: #fefefe;">
                                                     <div class="modal-header" style="border-bottom: none; padding: 0px;">
-                                                        <button type="button" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        <button type="button" onclick="EG_GR_HELPER.activationKeyFunctions(2, this)" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                     </div>
                                                     <div class="modal-body">
                                                         <div>
@@ -944,8 +944,12 @@
                                                                 <div class="form-group">
                                                                     <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" style="width: 70%; margin: 35px auto 41px; height: 55px; border: 1px solid #d3d6df; box-shadow: unset; border-radius: 10px;">
                                                                 </div>
-                                                                <button class="btn btn-primary center-block" onclick="EG_GR_HELPER.fetchActKeyPacks(this)" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
+                                                                <button class="btn btn-primary center-block" onclick="EG_GR_HELPER.activationKeyFunctions(1, this)" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
                                                             </form>
+                                                        </div>
+                                                        <div class="eg_activation_key_packages" style="display: none; color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">
+                                                            <div>Select your test package and unlock it</div>
+                                                            <ul style="list-style: none; padding: 0px 0 20px 13px; max-height: 210px; overflow-y: auto; margin: 5px -17px 34px -23px;"></ul>
                                                         </div>
                                                     </div>
                                                 </div>

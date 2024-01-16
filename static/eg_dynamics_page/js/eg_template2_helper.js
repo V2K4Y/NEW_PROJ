@@ -208,21 +208,53 @@ EG_GR_HELPER = {
             }
         });
     },
-    fetchActKeyPacks : (submit_node) => {
-        let body_action = JSON.stringify({coupon: submit_node.previousElementSibling.firstElementChild.value.toLocaleLowerCase()});
-        fetch("/api/v1/packageActivationCodeAjax", {
-            "method": "POST",
-            "body": body_action
-        })
-        .then(response => {return response.json(); })
-        .then(resp => {
-            if (resp.status) {
-            } else {
-                console.error(resp.msg);
-            }
-        }).catch(() => {
-            console.error('Request error');
-        });
+    activationKeyFunctions: (mode, extra_args) => {
+        if (mode === 1) {
+            const submit_node = extra_args;
+            let req_body = JSON.stringify({coupon: submit_node.previousElementSibling.firstElementChild.value.toLocaleLowerCase()});
+            submit_node.previousElementSibling.firstElementChild.value = "";
+            fetch("/api/v1/packageActivationCodeAjax", {
+                "method": "POST",
+                "body": req_body
+            })
+            .then(response => {return response.json(); })
+            .then(resp => {
+                if (resp.status) {
+                    fetch(resp.result.data)
+                    .then(response => {return response.json(); })
+                    .then(data => {
+                            let eg_activation_key_packages_node = submit_node.closest('.modal-body').querySelector(".eg_activation_key_packages");
+                            eg_activation_key_packages_node.previousElementSibling.style.display = "none";
+                            eg_activation_key_packages_node.style.display = "block";
+                            let packages_html_string = '';
+                            for (let coupon_data of data) {
+                                packages_html_string += 
+                                    `<li class="eg_gjs_unlock_test_open" style="padding: 7px 0 2px 0; display: block; margin: 4px 3px 4px; border-radius: 10px; padding: 4px 5px; cursor: pointer;">
+                                        <input type='radio' value='${coupon_data[1]}' name='coupon_radio_'/>
+                                        <label class="label" for="${'radio'+ coupon_data[1]}" style="cursor: pointer; background-color: #f6f6f6 !important; border: 1px solid #d7d7d7; border-radius: 5px; padding: 11px 11px !important; color: #000000; width: 100%;">
+                                            <h4 style="font-size: 16px; font-family: 'Poppins'; margin-bottom: 0px;" title="${coupon_data[0]}">${coupon_data[0]}</h4>
+                                        </label>
+                                    </li>`
+                            }
+                            eg_activation_key_packages_node.querySelector("ul").innerHTML = packages_html_string;
+                    })
+                    .catch(() => {
+                        console.error('Request error');
+                    })
+                } else {
+                    console.error(resp.msg);
+                }
+            }).catch(() => {
+                console.error('Request error');
+            });
+        } else if (mode === 2) {
+            const cross_node = extra_args;
+            // Empty the contents of the modal that got filled after activiton key was entered
+            let eg_activation_key_packages_node = cross_node.closest('.modal-dialog').querySelector(".eg_activation_key_packages");
+            eg_activation_key_packages_node.style.display = "none";
+            eg_activation_key_packages_node.previousElementSibling.style.display = "block";
+            eg_activation_key_packages_node.querySelector("ul").innerHTML = "";
+        }
     },
     getClientFeatureDataForLocalStorage: (callback) => {
         function getLocalStorageByName(session_name) {
