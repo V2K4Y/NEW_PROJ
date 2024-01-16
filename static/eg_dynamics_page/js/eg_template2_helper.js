@@ -208,6 +208,22 @@ EG_GR_HELPER = {
             }
         });
     },
+    fetchActKeyPacks : (submit_node) => {
+        let body_action = JSON.stringify({coupon: submit_node.previousElementSibling.firstElementChild.value.toLocaleLowerCase()});
+        fetch("/api/v1/packageActivationCodeAjax", {
+            "method": "POST",
+            "body": body_action
+        })
+        .then(response => {return response.json(); })
+        .then(resp => {
+            if (resp.status) {
+            } else {
+                console.error(resp.msg);
+            }
+        }).catch(() => {
+            console.error('Request error');
+        });
+    },
     getClientFeatureDataForLocalStorage: (callback) => {
         function getLocalStorageByName(session_name) {
             local_storage_data = localStorage.getItem(session_name); // Get local storage data from local storage
