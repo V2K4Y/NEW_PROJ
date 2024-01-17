@@ -286,6 +286,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$(".modal_slider_left").css('minHeight',`${modal_slider_left_max_height}px`);
 	}
 
+	$scope.convertDayToMonthAndYear = function(days) {
+		let month = days/30;
+		if (days < 30) {
+			let unit = days > 1 ? ' days' : ' day';
+			return days + unit;
+		} else if (month < 12) {
+			let unit = month > 1 ? ' months' : ' month';
+			return month + unit;
+		} else {
+			let year = days/365;
+			let unit = year > 1 ? ' years' : ' year';
+			return year + unit;
+		}
+	}
+
 	$scope.preventDefaultPropertyScrollTop = function(event) {
 		event.preventDefault();
 	}
