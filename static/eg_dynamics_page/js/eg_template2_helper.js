@@ -208,6 +208,32 @@ EG_GR_HELPER = {
             }
         });
     },
+    encodeDataToString: (custom_object) => {
+        let json_str = JSON.stringify(custom_object);
+        // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+        return btoa(unescape(encodeURIComponent(json_str)));
+    },
+    decodeStringToObject: (str) => {
+        let json_str = decodeURIComponent(escape(atob(str)));
+        return JSON.parse(json_str);
+    },
+    getPackagesData: (lebel_node, package_id, package_data) => {
+        let decoded_pkg_data = EG_GR_HELPER.decodeStringToObject(package_data);
+        lebel_node.parentElement.parentElement.nextElementSibling.style.display = "block";
+        if (package_id) {
+            let packages_html_string = '';
+            for (let pkg_data of decoded_pkg_data) {
+                packages_html_string += `
+                    <div style="color: #298ed6 !important; background: #effdfe !important; border: 1px solid #69d4e6 !important; border-radius: 4px; padding: 0 11px 0 11px; margin-bottom: 5px;">
+                        <div title="${pkg_data[0]}" style="font-family: 'Poppins'; font-weight: 600; font-size: 16px;  margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${pkg_data[0]}</div>
+                        <div style="font-family: 'Poppins'; font-size: 14px;font-weight: 500; margin-top: 2px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${pkg_data[1].join(', ')}</div>
+                    </div>`
+            }
+            let packages_unlock_button_string = `<button class="btn btn-primary center-block" style="background: #43c45f; border: 1px solid #43c45f; margin:10px 0px; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none;" type="button">Unlock now</button>`;
+            lebel_node.parentElement.parentElement.nextElementSibling.firstElementChild.innerHTML = packages_html_string;
+            lebel_node.parentElement.parentElement.nextElementSibling.firstElementChild.nextElementSibling.innerHTML = packages_unlock_button_string;
+        }
+    },
     activationKeyFunctions: (mode, extra_args) => {
         if (mode === 1) {
             const submit_node = extra_args;
@@ -231,7 +257,7 @@ EG_GR_HELPER = {
                                 packages_html_string += 
                                     `<li class="eg_gjs_unlock_test_open" style="padding: 7px 0 2px 0; display: block; margin: 4px 3px 4px; border-radius: 10px; padding: 4px 5px; cursor: pointer;">
                                         <input type='radio' value='${coupon_data[1]}' name='coupon_radio_'/>
-                                        <label class="label" for="${'radio'+ coupon_data[1]}" style="cursor: pointer; background-color: #f6f6f6 !important; border: 1px solid #d7d7d7; border-radius: 5px; padding: 11px 11px !important; color: #000000; width: 100%;">
+                                        <label class="label" for="${'radio'+ coupon_data[1]}" onclick="EG_GR_HELPER.getPackagesData(this, '${coupon_data[1]}', '${EG_GR_HELPER.encodeDataToString(coupon_data[2])}')" style="cursor: pointer; background-color: #f6f6f6 !important; border: 1px solid #d7d7d7; border-radius: 5px; padding: 11px 11px !important; color: #000000; width: 100%;">
                                             <h4 style="font-size: 16px; font-family: 'Poppins'; margin-bottom: 0px;" title="${coupon_data[0]}">${coupon_data[0]}</h4>
                                         </label>
                                     </li>`
@@ -253,7 +279,9 @@ EG_GR_HELPER = {
             let eg_activation_key_packages_node = cross_node.closest('.modal-dialog').querySelector(".eg_activation_key_packages");
             eg_activation_key_packages_node.style.display = "none";
             eg_activation_key_packages_node.previousElementSibling.style.display = "block";
-            eg_activation_key_packages_node.querySelector("ul").innerHTML = "";
+            let ul_node = eg_activation_key_packages_node.querySelector("ul");
+            ul_node.innerHTML = "";
+            ul_node.nextElementSibling.style.display = "none";
         }
     },
     getClientFeatureDataForLocalStorage: (callback) => {
