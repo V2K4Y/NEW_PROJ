@@ -1359,7 +1359,7 @@
 														<label for="test_package" class="menu-label">
 															Validity
 															<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeTsPack()" ng-model="selectedTsPack.id">
-																<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray">{{!bundlePkg[2]}} days</option>
+																<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray">{{!convertDayToMonthAndYear(bundlePkg[2])}}</option>
 															</select>
 														</label>
 													</div>	

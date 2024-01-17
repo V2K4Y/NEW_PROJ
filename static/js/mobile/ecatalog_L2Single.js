@@ -246,6 +246,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 
+	$scope.convertDayToMonthAndYear = function(days) {
+		let month = days/30;
+		if (days < 30) {
+			let unit = days > 1 ? ' days' : ' day';
+			return days + unit;
+		} else if (month < 12) {
+			let unit = month > 1 ? ' months' : ' month';
+			return month + unit;
+		} else {
+			let year = days/365;
+			let unit = year > 1 ? ' years' : ' year';
+			return year + unit;
+		}
+	}
+
 	$scope.showRedirectDataToApp = function() {
 		let url = "";
 		if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
