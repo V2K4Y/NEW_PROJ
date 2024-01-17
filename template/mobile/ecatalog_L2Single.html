@@ -321,7 +321,7 @@
 									<ul class="tsUn_pkgExamTabs" id="Nhm_content">
 										<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
 									</ul>
-									<div class="tsPkg_rgtArrow tsPkg_arrBtn">
+									<div class="tsPkg_rgtArrow tsPkg_arrBtn" ng-if="freshPackageData.length > 1">
 										<div id="right-button">
 											<i class="fa fa-angle-right"></i>
 										</div>
