@@ -5485,8 +5485,8 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
     user_id = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
     q = '''
         INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-        VALUES ($1, 'city', '_ _ _'),
-                ($1, 'state', '_ _ _'),
+        VALUES ($1, 'city', ''),
+                ($1, 'state', ''),
                 ($1, 'qualification', '_ _ _'),
                 ($1, 'coi', '[]'),
                 ($1, 'profile_pic', '');
