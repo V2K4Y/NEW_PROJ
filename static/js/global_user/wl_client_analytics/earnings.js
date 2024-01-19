@@ -61,7 +61,7 @@ function updateEduGorillaEarning() {
         graph_dataset.sort((first, second) => second['client_footprint'] - first['client_footprint']);
 
         // Allow only top candidates to be shown on legend
-        let max_legend_count = 8;
+        let max_legend_count = 50;
         if (graph_dataset.length > max_legend_count) {
             $('#trending_legend_text').html(`Only ${max_legend_count} top clients are mentioned in legend, but graph is plotted for ${graph_dataset.length} clients`);
         } else {
