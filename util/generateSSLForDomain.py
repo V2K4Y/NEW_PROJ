@@ -54,9 +54,14 @@ def main(domain_name, old_domain=None):
     if old_domain:
         old_domain_nginx_conf_file_path = "/etc/nginx/conf.d/ssl_clients/%s.conf" % old_domain
         if path.exists(old_domain_nginx_conf_file_path):
-            if path.exists("/home/ubuntu/certbot/config/live/%s" % old_domain) or path.exists("/home/ubuntu/certbot/config/renewal/%s" % old_domain):
-                cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
-                runCMD(cmd)
+            try:
+                if path.exists("/home/ubuntu/certbot/config/live/%s" % old_domain) or path.exists("/home/ubuntu/certbot/config/renewal/%s" % old_domain):
+                    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
+                    runCMD(cmd)
+            except Exception as e:
+                with open("remove_ssl_for_domain_error.log", "a", encoding="utf-8") as f:
+                    msg = "CMD: %s\n\nERR: %s\n\nDATE: %s\n\n------------------\n\n\n" % (cmd, e, datetime.utcnow())
+                    f.write(msg)
             cmd = "sudo rm %s" % old_domain_nginx_conf_file_path
             runCMD(cmd)
 
