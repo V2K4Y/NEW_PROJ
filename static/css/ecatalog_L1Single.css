@@ -44,10 +44,11 @@ body{
   width: 64px;
   margin: 0 auto 17px;
 }
+
 .slct_exam_series_exam {
-  width: 18%;
+  width: 21%;
   float: left;
-  display: block;
+  display: flex;
   text-align: center;
   box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.2), 0 6px 20px 0 rgba(146, 146, 146, 0.2);
   background-color: #fff;
@@ -56,9 +57,10 @@ body{
   padding: 10px 10px;
   transition: all .3s ease-in;
   margin: 18px 10px;
-  height: 150px;
+  height: 124px;
   cursor: pointer;
 }
+
 .slct_exam_series_exam h4 {
   color: #555555;
   font-size: 18px;
