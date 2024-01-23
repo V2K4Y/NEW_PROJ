@@ -7357,7 +7357,7 @@ class ImportFromEduGorilla(BaseHandler):
 
                     optional_q, optional_q_args = '', []
                     if self.eg_hosttable_prefix not in skip_origin_wl_ids:
-                        optional_q = 'AND L2.ID != ANY($2::INT[])'
+                        optional_q = 'AND L2.ID != ALL($2::INT[])'
                         optional_q_args.append(excluded_l2_ids)
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
@@ -7385,7 +7385,7 @@ class ImportFromEduGorilla(BaseHandler):
 
                     optional_q, optional_q_args = '', []
                     if self.eg_hosttable_prefix not in skip_origin_wl_ids:
-                        optional_q = 'AND L3.ID != ANY($3::INT[])'
+                        optional_q = 'AND L3.ID != ALL($3::INT[])'
                         optional_q_args.append(excluded_l3_ids)
                     q = '''
                         SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
