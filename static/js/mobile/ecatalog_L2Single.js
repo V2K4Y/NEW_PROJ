@@ -264,7 +264,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.showRedirectDataToApp = function() {
 		let url = "";
 		if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-			let client_features_status_cookie_value = JSON.parse(getCookieValueByName('client_features_status'));
+			let client_features_status_cookie_value = JSON.parse(localStorage.getItem('client_features_status'));
 			url = client_features_status_cookie_value['ft_ios_app_created'];
 		} else {
 			let client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta'));
