@@ -812,9 +812,10 @@ def contentTeam(method):
             # Check access level for logged in user
             # 1         - Shashwat
             # 901       - Kshitij
+            # 1436      - Shubham
             # 124663    - Atif Zaheer Khan
             # 685215    - Sanjeev Pandey
-            if self.current_user in [1, 901, 124663, 685215]:
+            if self.current_user in [1, 901, 1436, 124663, 685215]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
