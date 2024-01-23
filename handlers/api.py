@@ -866,11 +866,12 @@ class EC_L3(BaseHandler):
             data['faqs'] = l2_details['faq_data']
             data['show_article_individually'] = l2_details['show_article_individually']
 
-        if db_result_l3s_array:      
+        if l2_details:
             data['name'] = l2_details['l2_name']
             data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
             data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
 
+        if db_result_l3s_array:
             total_tests_available, total_test_submitted_count = 0, 0
             for l3_node in db_result_l3s_array:
                 total_tests_available += l3_node['tests_available']
