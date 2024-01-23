@@ -417,7 +417,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#website_details input[name="fqdn"]').parent().addClass('input-group pb-3');
         $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`);
         $('#website_details input[name="fqdn"]').after(`
-            <div class="input-group-append" style="display: none;">
+            <div class="input-group-append">
                 <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
             </div>
         `);
