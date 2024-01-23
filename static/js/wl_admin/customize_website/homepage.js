@@ -737,5 +737,9 @@ document.getElementById('users_tests_container').addEventListener('input', funct
 gJeditor.on('component:update', () => {
     showHideSaveButton(true);
 });
+// Event listener for showing save button on dragging the components onto the canvas.
+gJeditor.on('block:drag:stop', () => {
+    showHideSaveButton(true);
+});
 
 // ############################################################################################
