@@ -1183,7 +1183,7 @@
                                     const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
                                     doc_script.style.background = "url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover";
                                     let window_inner_width = window.innerWidth;
-                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
+                                    window_inner_width < 450 ? doc_script.nextElementSibling.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
                                     const xhr = new XMLHttpRequest();
                                     xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
                                     xhr.onload = function () {
