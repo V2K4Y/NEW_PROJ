@@ -1294,14 +1294,13 @@ class Clients(GlobalUser_BaseHandler):
                     Send a mail notification to below mentioned team members when domain migrated.
                     1           - Shashwat Vikram
                     901         - Kshitij Srivastava
-                    4239327     - Ritik Dwivedi (If android app exists for client)
-                    4853785     - Shalini Singh (If iOS app exists for client)
-                    4853998     - Bhanu Pratap Singh (If android app exists for client)
-                    5352074     - Jaihind Yadav (If ERP is enabled)
+                    4239327     - Ritik Dwivedi
+                    4853785     - Shalini Singh
+                    4853998     - Bhanu Pratap Singh
                     '''
                     mail_recipient_members = []
                     ft_key_and_poc_user_id_mapping = {
-                        'ft_allow_erp': [1, 901, 4853998, 5352074],
+                        'ft_allow_erp': [1, 901, 4853998],
                         'android_main_app_url': [1, 901, 4239327, 4853998],
                         'ft_ios_app_created': [1, 901, 4853785]
                     }
