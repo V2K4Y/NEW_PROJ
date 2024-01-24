@@ -143,3 +143,22 @@
     visibility: hidden;
     display: none;
 }
+/* Base loader animation */
+#ajax_loading_base {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+    background: #25343cea;
+    backdrop-filter: blur(80px);
+    z-index: 9999;
+}
+#ajax_loading_base img {
+    width: 4%;
+}
+@media screen and (max-width: 992px) {
+    #ajax_loading_base img  {
+        width: 10%
+    }
+}
