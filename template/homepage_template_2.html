@@ -20,6 +20,9 @@
 </head>
 
 <body>
+    <div id="ajax_loading_base">
+        <img src="/static/images/gif/loading.gif" alt="loader_img" />
+    </div>
     <div id="main"></div>
     <script>
         window.onload = getJsonData;
@@ -65,6 +68,62 @@
                 console.log("Something went wrong");
             });
         }
+
+        function enableAutoAPICallsLoader() {
+            function apiCallStart() {
+                // Increment counter
+                window.eg_dynamic_page_loader_counter += 1;
+                // Show loader
+                document.getElementById("ajax_loading_base").style.display = "flex";
+            }
+
+            function apiCallEnd() {
+                // Decrement counter
+                window.eg_dynamic_page_loader_counter -= 1;
+                if (window.eg_dynamic_page_loader_counter === 0) {
+                    // Hide loader
+                    document.getElementById("ajax_loading_base").style.display = "none";
+                }
+            }
+
+            // Define global loader counter
+            window.eg_dynamic_page_loader_counter = 0;
+
+            // Add interceptor for "XMLHttpRequest"
+            const original_xhr = window.XMLHttpRequest;
+            window.XMLHttpRequest = function() {
+                const xhr_obj = new original_xhr();
+                xhr_obj.addEventListener("readystatechange", function() {
+                    if(xhr_obj.readyState === 1) {
+                        apiCallStart();
+                    }
+                    if(xhr_obj.readyState === 4) {
+                        apiCallEnd();
+                    }
+                }, false);
+                return xhr_obj;
+            }
+
+            // Add interceptor for "fetch"
+            const original_fetch = window.fetch;
+            window.fetch = async (...args) => {
+                let [resource, config] = args;
+                apiCallStart();
+                let response = await original_fetch(resource, config);
+                // response interceptor
+                response
+                    .clone()
+                    .text()
+                    .then(data => {
+                        apiCallEnd();
+                    }).catch(err => {
+                        console.error(err)
+                        apiCallEnd();
+                    });
+                return response;
+            };
+        }
+        enableAutoAPICallsLoader();
     </script>
 </body>
 </html>
