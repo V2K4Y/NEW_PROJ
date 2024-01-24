@@ -716,6 +716,179 @@
 
 {% block resources_footer %}
 <script>
+    const optional_blocks_ds = {
+        live_class_block: {
+            category: 'Homepage Components',
+            id: 'live_courses_component',
+            label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
+            content: {
+                droppable: false,
+                propagate: ['droppable'],
+                components: [
+                    {
+                        tagName: 'div',
+                        type: 'text',
+                        selectable: false,
+                        content: `
+                            <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-12 text-center eg_gjs_main_heading">LIVE COURSES</div>
+                                        <div class="eg_gjs_sub_heading">Real Time Learning with Our Expert Educators</div>
+                                    </div>
+                                </div>
+                            </div>`
+                    },
+                    {
+                        tagName: 'div',
+                        selectable: false,
+                        content: `
+                            <div class="eg_gjs_dark_bg">
+                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
+                                <div class="container" style="padding-bottom: 10px;">
+                                    <div class="row align-items-center">
+                                        <!-- Custom prev button outside the carousel -->
+                                        <div class="col-1 text-center">
+                                            <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
+                                        </div>
+                                        <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
+                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
+                                            <div class="carousel-inner my-3"></div>
+                                        </div>
+                                        <!-- Custom next button outside the carousel -->
+                                        <div class="col-1 text-center">
+                                            <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`
+                    },
+                    {
+                        tagName: 'div',
+                        type: 'text',
+                        selectable: false,
+                        content: `
+                            <div class="eg_gjs_dark_bg">
+                                <div class="container">
+                                    <div class="row eg_gjs_explore_btn_container">
+                                        <div class="col-12 w-auto m-auto">
+                                            <div class="eg_gjs_explore_all_btn">Explore All Live Courses</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`
+                    },
+                    {
+                        tagName: 'script',
+                        selectable: false,
+                        content: "(" + (() => {
+                            // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
+                            const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
+                            const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
+                            // Add a click event listener to the selected button
+                            explore_all_btn.addEventListener('click', () => {
+                                // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
+                                EG_GR_HELPER.slideToExploreAllProducts(0);
+                            });
+                            const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
+                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
+                                const ft_allow_live_classes = api_response_data.ft_allow_live_classes;
+                                if (ft_allow_live_classes) {
+                                    // Add random id
+                                    const carousel_id = EG_GR_HELPER.getRandomId();
+                                    doc_script.querySelector('.carousel').id = carousel_id;
+                                    const carousel = doc_script.querySelector('#' + carousel_id);
+                                    const prev_btn = carousel.previousElementSibling;
+                                    const next_btn = carousel.nextElementSibling;
+                                    const lcco_explore_all_body = carousel.parentElement.nextElementSibling;
+
+                                    // Initialize the carousel
+                                    const carousel_instance = $(carousel);
+                                    // Previous button click event
+                                    prev_btn.addEventListener('click', function () {
+                                        carousel_instance.carousel("prev")
+                                    });
+                                    // Next button click event
+                                    next_btn.addEventListener('click', function () {
+                                        carousel_instance.carousel("next")
+                                    });
+
+                                    const is_mobile = EG_GR_HELPER.isMobile();
+                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
+
+                                    let form_data = new FormData();
+                                    form_data.append('action', 'get_live_class_courses_with_l2_id');
+                                    form_data.append('l1_id', '-1');
+                                    fetch("/api/v3/android/generic_handler", {
+                                        "method": "POST",
+                                        "body": form_data
+                                    })
+                                    .then(response => { return response.json(); })
+                                    .then(resp => {
+                                        EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
+                                            if (resp.status) {
+                                                const temp_live_course_data_array = resp.result.data;
+                                                let live_course_data_array = [];
+                                                for (let data of temp_live_course_data_array) {
+                                                    live_course_data_array.push({
+                                                        course_id: data[0],
+                                                        course_name: data[1],
+                                                        lang_supported: data[2],
+                                                        teachers: Object.values(JSON.parse(data[3]).subjects),
+                                                        course_logo_mobile: data[4],
+                                                        course_logo_desktop: data[5],
+                                                        course_start_date: data[6],
+                                                        course_end_date: data[7],
+                                                        class_count: data[8],
+                                                        original_price: data[9],
+                                                        current_price: data[10],
+                                                        live_course_purchased: data[11],
+                                                        l2_id: data[12],
+                                                        l2_name: data[13],
+                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
+                                                    });
+                                                }
+                                                let html_live_course_data_string = '';
+                                                let html_indicator_btn_string = '';
+                                                for (let i = 0; i < live_course_data_array.length; i++) {
+                                                    const lang_code_symbol = lang_code_mapping[live_course_data_array[i].lang_supported].symbol;
+                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
+                                                    html_live_course_data_string += `
+                                                    <div class="carousel-item ${i === 0 ? 'active' : ''}">
+                                                        ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol)}
+                                                    </div>`
+                                                }
+                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_live_course_data_string;
+                                            } else {
+                                                console.error(resp.msg);
+                                            }
+                                            });
+                                    }).catch(error => {
+                                        console.error('Request error');
+                                    });
+                                } else {
+                                    // Remove parent div of live course when ft_allow_live_classes is false.
+                                    doc_script.parentElement.remove();
+                                }
+                            });
+                        }).toString() + ")()"
+                    }
+                ]
+            },
+        }
+    }
+    // We can safely assume that "client_features_status" is already set in local storage by "base.template" of root (not wl-admin), because before wl_admin page is opened, a user will definitely pass through login/signup page.
+    let client_features_status = localStorage.getItem('client_features_status');
+    if (client_features_status !== null) {
+        client_features_status = JSON.parse(client_features_status);
+    } else {
+        throw new Error("Invalid case of feature status being none in local storage");
+    }
+    let optional_blocks_which_are_active = [];
+    if (client_features_status.ft_allow_live_classes) {
+        optional_blocks_which_are_active.push(optional_blocks_ds.live_class_block);
+    }
     const gJeditor = grapesjs.init({
         // Indicate where to init the editor. You can also pass an HTMLElement
         container: '#gjs',
@@ -1209,166 +1382,7 @@
                         ]
                     }
                 },
-                {
-                    category: 'Homepage Components',
-                    id: 'live_courses_component',
-                    label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
-                    content: {
-                        droppable: false,
-                        propagate: ['droppable'],
-                        components: [
-                            {
-                                tagName: 'div',
-                                type: 'text',
-                                selectable: false,
-                                content: `
-                                    <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
-                                        <div class="container">
-                                            <div class="row">
-                                                <div class="col-12 text-center eg_gjs_main_heading">LIVE COURSES</div>
-                                                <div class="eg_gjs_sub_heading">Real Time Learning with Our Expert Educators</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'div',
-                                selectable: false,
-                                content: `
-                                    <div class="eg_gjs_dark_bg">
-                                        <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                        <div class="container" style="padding-bottom: 10px;">
-                                            <div class="row align-items-center">
-                                                <!-- Custom prev button outside the carousel -->
-                                                <div class="col-1 text-center">
-                                                    <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
-                                                </div>
-                                                <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                                    <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
-                                                    <div class="carousel-inner my-3"></div>
-                                                </div>
-                                                <!-- Custom next button outside the carousel -->
-                                                <div class="col-1 text-center">
-                                                    <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'div',
-                                type: 'text',
-                                selectable: false,
-                                content: `
-                                    <div class="eg_gjs_dark_bg">
-                                        <div class="container">
-                                            <div class="row eg_gjs_explore_btn_container">
-                                                <div class="col-12 w-auto m-auto">
-                                                    <div class="eg_gjs_explore_all_btn">Explore All Live Courses</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
-                                    const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
-                                    const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
-                                    // Add a click event listener to the selected button
-                                    explore_all_btn.addEventListener('click', () => {
-                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
-                                        EG_GR_HELPER.slideToExploreAllProducts(0);
-                                    });
-                                    const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                                    EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                        const ft_allow_live_classes = api_response_data.ft_allow_live_classes;
-                                        if (ft_allow_live_classes) {
-                                            // Add random id
-                                            const carousel_id = EG_GR_HELPER.getRandomId();
-                                            doc_script.querySelector('.carousel').id = carousel_id;
-                                            const carousel = doc_script.querySelector('#' + carousel_id);
-                                            const prev_btn = carousel.previousElementSibling;
-                                            const next_btn = carousel.nextElementSibling;
-                                            const lcco_explore_all_body = carousel.parentElement.nextElementSibling;
-
-                                            // Initialize the carousel
-                                            const carousel_instance = $(carousel);
-                                            // Previous button click event
-                                            prev_btn.addEventListener('click', function () {
-                                                carousel_instance.carousel("prev")
-                                            });
-                                            // Next button click event
-                                            next_btn.addEventListener('click', function () {
-                                                carousel_instance.carousel("next")
-                                            });
-
-                                            const is_mobile = EG_GR_HELPER.isMobile();
-                                            is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
-                                            let form_data = new FormData();
-                                            form_data.append('action', 'get_live_class_courses_with_l2_id');
-                                            form_data.append('l1_id', '-1');
-                                            fetch("/api/v3/android/generic_handler", {
-                                                "method": "POST",
-                                                "body": form_data
-                                            })
-                                            .then(response => { return response.json(); })
-                                            .then(resp => {
-                                                EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
-                                                    if (resp.status) {
-                                                        const temp_live_course_data_array = resp.result.data;
-                                                        let live_course_data_array = [];
-                                                        for (let data of temp_live_course_data_array) {
-                                                            live_course_data_array.push({
-                                                                course_id: data[0],
-                                                                course_name: data[1],
-                                                                lang_supported: data[2],
-                                                                teachers: Object.values(JSON.parse(data[3]).subjects),
-                                                                course_logo_mobile: data[4],
-                                                                course_logo_desktop: data[5],
-                                                                course_start_date: data[6],
-                                                                course_end_date: data[7],
-                                                                class_count: data[8],
-                                                                original_price: data[9],
-                                                                current_price: data[10],
-                                                                live_course_purchased: data[11],
-                                                                l2_id: data[12],
-                                                                l2_name: data[13],
-                                                                l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
-                                                            });
-                                                        }
-                                                        let html_live_course_data_string = '';
-                                                        let html_indicator_btn_string = '';
-                                                        for (let i = 0; i < live_course_data_array.length; i++) {
-                                                            const lang_code_symbol = lang_code_mapping[live_course_data_array[i].lang_supported].symbol;
-                                                            html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                            html_live_course_data_string += `
-                                                            <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                                ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol)}
-                                                            </div>`
-                                                        }
-                                                        doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                                        doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_live_course_data_string;
-                                                    } else {
-                                                        console.error(resp.msg);
-                                                    }
-                                                    });
-                                            }).catch(error => {
-                                                console.error('Request error');
-                                            });
-                                        } else {
-                                            // Remove parent div of live course when ft_allow_live_classes is false.
-                                            doc_script.parentElement.remove();
-                                        }
-                                    });
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
+                ...optional_blocks_which_are_active,
                 {
                     category: 'Homepage Components',
                     id: 'video_courses_component',
