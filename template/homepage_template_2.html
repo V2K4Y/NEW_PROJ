@@ -36,9 +36,11 @@
             $.get(url, function(resp) {
                 // Fetch JSON data using AJAX GET request
                 if(resp.status) {
-                    let child_elements = [];
+                    let overall_elements = [];
                     // Iterate through the received data
                     for (const parent_component_ds of resp.result.data) {
+                        // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
+                        let parent_element = document.createElement("div");
                         for (const component of parent_component_ds.components) {
                             // Iterate through components of each parent component
                             let tag_name = component.tagName;
@@ -47,19 +49,20 @@
                                 tag_name = 'div';
                             }
                             // Create HTML element based on component type
-                            let element = document.createElement(tag_name);
+                            let child_element = document.createElement(tag_name);
                             if (component.components) {
                                 // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
-                                element.innerHTML = grapejsJsonToHTML(component);
+                                child_element.innerHTML = grapejsJsonToHTML(component);
                             } else {
                                 // Otherwise, use the provided content
-                                element.innerHTML = component.content;
+                                child_element.innerHTML = component.content;
                             }
-                            child_elements.push(element);
+                            parent_element.append(child_element)
                         }
+                        overall_elements.push(parent_element);
                     }
-                    // Append child elements to the 'main' element in the document
-                    document.getElementById('main').append(...child_elements);
+                    // Append overall elements to the 'main' element in the document
+                    document.getElementById('main').append(...overall_elements);
                 }
                 else {
                     console.log("Something went wrong, try again later!");
