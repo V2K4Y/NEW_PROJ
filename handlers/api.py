@@ -10146,12 +10146,15 @@ class GenericHandler(BaseHandler):
             optional_q_args = []
             if sub_action in ['get_live_class_data', 'get_video_course_data', 'get_ebook_data']:
                 action_table_mapping = {
-                    'get_live_class_data': "eg_live_class_courses",
-                    'get_video_course_data': "eg_video_courses",
-                    'get_ebook_data': "eg_ebook_courses"
+                    'get_live_class_data': ["eg_live_class_courses", "eg_zoom_scheduled_live_classes"],
+                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping"],
+                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping"]
                 }
 
-                optional_table_join_q = "INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active" % action_table_mapping[sub_action]
+                optional_table_join_q = '''
+                                        INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active
+                                        INNER JOIN %s AS CMT ON CMT.course_id = EPT.id
+                                        ''' % (action_table_mapping[sub_action][0], action_table_mapping[sub_action][1])
                 optional_q_args.append(self.eg_hosttable_prefix)
             elif sub_action == 'get_test_series_data':
                 allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
