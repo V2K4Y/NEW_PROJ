@@ -5255,8 +5255,8 @@ async def addMainTables(pool):
                     'allow_to_activate_all_tests': False
                 },
                 {
-                    'user_name': 'Android Demo Support',
-                    'user_email': 'androiddemosupport@testseries.com',
+                    'user_name': 'Android Supports',
+                    'user_email': 'androidsupports@learningsolutions.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567896',
                     'access_level': 9,
