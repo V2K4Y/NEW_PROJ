@@ -578,7 +578,7 @@
                         </a>
                             {% if r_data.get('whitelabel_priviledge_client') %}
                             <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank" style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
-                            <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey; width: 100%">
+                            <img src="{{ static_url('images/esc_member_badge.png') }}" alt="esc_member_seal" id="header_logo_img" style="height: 48px;margin-top: -9px; padding-left: 9px; border-left: 2px solid grey;">
                             </a>
                             {% end %}
                     </p>
