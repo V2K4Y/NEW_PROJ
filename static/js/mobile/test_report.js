@@ -604,10 +604,16 @@
 
                         }
 
-                        function getTimeAnalytics(dataItem) {
+                        function getTimeAnalytics(scorecard) {
+                            let sec_ids = [];
+                            let sec_id_and_sec_name_mapping = {};
+                            scorecard.forEach( (item) => {
+                                sec_ids.push(item[7]);
+                                sec_id_and_sec_name_mapping[item[7]] = item[0];
+                            });
                             let req = {
                                 method: "GET",
-                                url: `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${dataItem[7]}`,
+                                url: `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&action=get_time_analysis_for_report`,
                                 headers: {
                                     "Content-Type": "application/json"
                                 }
@@ -615,21 +621,24 @@
                             
                             return $http(req).then(
                                 function(response) {
-                                    let goodtime = 0;
-                                    let badtime = 0;
                                     if (response.data.status) {
                                         let data = response.data.result.data;
-                                        data.sec_questions.forEach((d) => {
-                                            if ((d[1] === 0) || (d[1] === 1)) {
-                                                // d[11] gives time spent; d[1] = 0/1 for wrong/correct.
-                                                // Have to iterate over all those sections for values individually.
-                                                goodtime = goodtime + d[11];
-                                            }
-                                            if (d[1] == null) {
-                                                badtime = badtime + d[11];
-                                            }
-                                        })
-                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
+                                        for (let i = 0; i < sec_ids.length; i++) {
+                                            let goodtime = 0;
+                                            let badtime = 0;
+                                            data[sec_ids[i]].forEach((d) => {
+                                                if ((d[0] === 0) || (d[0] === 1)) {
+                                                    //d[1] gives time spent; d[0] = 0/1 for wrong/correct.
+                                                    //have to iterate over all those sections for values individually.
+                                                    goodtime = goodtime + d[1];
+                                                }
+
+                                                if (d[0] == null) {
+                                                    badtime = badtime + d[1];
+                                                }
+                                            })
+                                            $scope.secdata.push([sec_id_and_sec_name_mapping[sec_ids[i]], goodtime, badtime]);
+                                        }
                                     }
                                 },
                                 function(error) {
@@ -639,12 +648,8 @@
                         };
 
                         //data - scorecard
-                        let promise_array = [];
                         let scorecard = response.data.result.data.scorecard;
-                        scorecard.forEach((item) => {
-                            promise_array.push(getTimeAnalytics(item));
-                        });
-                        $q.all(promise_array).then(function(_) {
+                        $q.all(getTimeAnalytics(scorecard)).then(function(_) {
                             $timeout(() => {
                                 let dataArray =  getFormattedTimeAnalysis($scope.secdata);
                                 $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
