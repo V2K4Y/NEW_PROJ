@@ -5511,7 +5511,24 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     if is_mobile == 'ios':
                         pi_price = getAppleTierClosestValue(pi_price, portal_active_currency_code)
                     cart_value += pi_price
-
+                if lcco_id:
+                    lcco_price_q = 'SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;'
+                    lcco_price = await connection.fetchval(lcco_price_q, lcco_id)
+                    if is_mobile == 'ios':
+                        lcco_price = getAppleTierClosestValue(lcco_price, portal_active_currency_code)
+                    cart_value += lcco_price
+                if ebco_id:
+                    ebco_price_q = 'SELECT curr_price::FLOAT FROM eg_ebook_courses WHERE ID = $1;'
+                    ebco_price = await connection.fetchval(ebco_price_q, ebco_id)
+                    if is_mobile == 'ios':
+                        ebco_price = getAppleTierClosestValue(ebco_price, portal_active_currency_code)
+                    cart_value += ebco_price
+                if vdco_id:
+                    vdco_price_q = 'SELECT curr_price::FLOAT FROM eg_video_courses WHERE ID = $1;'
+                    vdco_price = await connection.fetchval(vdco_price_q, vdco_id)
+                    if is_mobile == 'ios':
+                        vdco_price = getAppleTierClosestValue(vdco_price, portal_active_currency_code)
+                    cart_value += vdco_price
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
             # It is used to allot free live class to user
             elif coupon['coupon_type'] == 7:
@@ -5697,6 +5714,8 @@ class CouponApplyAjax(BaseHandler):
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
             lcco_id = await self.sanitize_input(data["lcco_id"]) if data.get("lcco_id") else None
+            vdco_id = await self.sanitize_input(data["vdco_id"]) if data.get("vdco_id") else None
+            ebco_id = await self.sanitize_input(data["ebco_id"]) if data.get("ebco_id") else None
             coupon_code = await self.sanitize_input(data["coupon"])
             if ts_package_id:
                 ts_package_id = int(ts_package_id)
@@ -5706,7 +5725,11 @@ class CouponApplyAjax(BaseHandler):
                 pi_package_id = int(pi_package_id)
             if lcco_id:
                 lcco_id = int(lcco_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            if vdco_id:
+                vdco_id = int(vdco_id)
+            if ebco_id:
+                ebco_id = int(ebco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id, ebco_id = ebco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 if self.isMobile() == 'ios':

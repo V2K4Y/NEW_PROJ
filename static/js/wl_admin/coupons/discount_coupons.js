@@ -233,23 +233,30 @@ function createCoupon() {
         return;
     }
     let formData = new FormData(form_node[0]);
+   formData.append('coupon_type', 5);
     let url = "/wl_admin/coupons/discount_coupons?action=create_coupon";
-    $.post(url, form_node.serialize(), function (resp) {
-        if (resp.status) {
-            generateAlert(true, "Coupon created successfully");                                 // Show alert
-            updateMinPriceConstant();
-            $('#existing_discount_coupons').fadeTo(500, 0, updateExistingDiscountCouponCard);   // Update the table with newly added coupon (with a slight animation :)
-            $('#create_discount_coupon form input').val('')                                     // Empty the input values
-            window.location.reload();
-        } else {
-            generateAlert(false, resp.msg);
+    $.ajax({  
+        url: url,
+        type: 'POST',
+        data: formData,
+        processData: false,  // Prevents jQuery from automatically transforming the data into a query string
+        contentType: false,  // The content type will be set automatically based on the FormData object
+        success: function(resp) {
+            if (resp.status) {
+                generateAlert(true, "Coupon created successfully");                                 // Show alert
+                updateMinPriceConstant();
+                $('#existing_discount_coupons').fadeTo(500, 0, updateExistingDiscountCouponCard);   // Update the table with newly added coupon (with a slight animation :)
+                $('#create_discount_coupon form input').val('')                                     // Empty the input values
+                window.location.reload();
+            } else {
+                generateAlert(false, resp.msg);
+            }
+        },
+        error: function() {
+            generateAlert(false, "Server side error");
         }
-    }).fail(function () {
-        generateAlert(false, "Server side error");
     });
 }
-
-
 // ########################################## UTILS ############################################
 
 function discountPercentChange() {

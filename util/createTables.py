@@ -1460,7 +1460,7 @@ Coupon Types:
 
     ## Type 5 (NO-LOGIN)
         • This is a percent discount type coupon meant for general audience
-        • It is applied on combined bundle of ts, pi, and book.
+        • It is applied on combined bundle of ts, pi, book, e-book, video courses, live class courses.
 
     ## Type 6
         • It should be used for refer and earn coupon.

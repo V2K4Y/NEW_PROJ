@@ -10270,7 +10270,8 @@ class DiscountCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT, COUNT(1) OVER() AS total_count
-                    FROM eg_%s_coupons WHERE coupon_type=1 
+                    FROM eg_%s_coupons
+                    WHERE coupon_type IN (1, 5)
                     ORDER BY date_created DESC
                     LIMIT $1 OFFSET $2;
                     ''' % (self.eg_hosttable_prefix)
@@ -10310,12 +10311,11 @@ class DiscountCoupons(BaseHandler):
             coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
             percent_discount = float(self.get_body_argument('percent_discount'))
             alloted_user_mail = self.get_body_argument('alloted_user_mail', None)
-            
+            coupon_type = self.get_body_argument('coupon_type')
             if len(coupon_code) > 12:
                 return self.write_api_response("", False, "Maximum Coupon Code length should be 12.")
             
             coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention  
-            coupon_type = 1
             coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
             total_issueable = 4000                      # Can be used this many times
             max_discount = 0                            # 0 implies not applicable
