@@ -51,6 +51,14 @@
     font-family: 'Poppins';
     font-weight: 400;
 }
+.eg_gjs_masthead_tagline_heading {
+    font-size: 36px;
+    font-family: 'Poppins';
+    font-weight: 700;
+    color: #000;
+    text-align: center;
+    text-transform: uppercase;
+}
 .eg_gjs_daily_updates_container {
     background: url('./static/images/daily_updates_bg_img.png');
     background-position: center;
