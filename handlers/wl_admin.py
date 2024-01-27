@@ -8531,7 +8531,7 @@ class ajaxPackages(BaseHandler):
         '''
         Return Minimum price of exam package for wl client
         '''
-        if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3115, 3272, 3273, 3290, 3517, 3658]:
+        if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3115, 3272, 3273, 3290, 3517, 3658, 3913]:
             min_price = 10
         else:
             min_price = int(min_curr_price + min_curr_price * 0.3) if self.eg_hosttable_prefix in [1851] else min_curr_price
