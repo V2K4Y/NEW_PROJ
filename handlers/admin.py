@@ -2582,6 +2582,47 @@ class ajaxToggleFeature(BaseHandler):
                                 VALUES($1, $2, $3);
                                 '''
                             await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)
+                        # Include revenue sharing for Video Courses or E-Library feature enable if it has not been added in the revenue_relationship_breakdown.
+                        if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
+                            q = '''
+                                SELECT account_id, revenue_relationship_breakdown
+                                FROM eg_affiliate_client_revenue_relationship
+                                WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                                '''
+                            client_revenue_relationship_data = await connection.fetchrow(q, wc_id)
+                            if client_revenue_relationship_data:
+                                revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                                video_course_pack_type, video_course_default_validity, ebook_course_pack_type, ebook_course_default_validity = os.getenv('VIDEO_COURSE_PACK_TYPE'), os.getenv('VIDEO_COURE_DEFAULT_VALIDITY'), os.getenv('EBOOK_COURSE_PACK_TYPE'), os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
+                                if (feature_name == 'ft_allow_video_course' and video_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_e_library' and ebook_course_pack_type not in revenue_relationship_breakdown):
+                                    q = '''
+                                        SELECT meta_value
+                                        FROM eg_general_configurations_data
+                                        WHERE meta_key = $1; 
+                                        '''
+                                    base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                                    # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                                    pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                                    for modal_type in base_price_sharing_prices_modal:
+                                        if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                            client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                            if feature_name == 'ft_allow_video_course':
+                                                revenue_relationship_breakdown[video_course_pack_type] = {video_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][video_course_pack_type][video_course_default_validity] * client_sharing_percentage, 2)}
+                                            else:
+                                                revenue_relationship_breakdown[ebook_course_pack_type] = {ebook_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][ebook_course_pack_type][ebook_course_default_validity] * client_sharing_percentage, 2)}
+                                             # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                            q = '''
+                                                UPDATE eg_affiliate_client_revenue_relationship 
+                                                SET currently_active = NULL 
+                                                WHERE origin_wl_id = $1;
+                                                '''
+                                            await connection.execute(q, wc_id)
+                                            # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                            q = '''
+                                                INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                                VALUES($1, $2, $3, $4, $5);
+                                                '''
+                                            await connection.execute(q, wc_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                            break
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:

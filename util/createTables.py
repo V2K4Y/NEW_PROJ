@@ -1215,6 +1215,25 @@ Currently listed configurations:
     
     • phonepe_api_url
         The idea of this key is to store the production api url of the phonepe.
+
+    • default_base_price_sharing_prices_map
+        Stores JSON string having base prices of revenue breakdown modal for base price sharing. 
+        {
+            'model_breakdown' : {
+                'PT_1': {'30': 199, '90': 399, '180': 599, '365': 699},     Prestigious
+                'PT_2': {'30': 99, '90': 199, '180': 299, '365': 499},      Non-Prestigious
+                'PT_3': {'30': 149, '90': 249, '180': 449, '365': 599},     Mega Package
+                'PT_6': {'30': 299, '90': 499, '180': 699, '365': 899},     Premium Package
+            },
+            'uncovered_packs_breakdown' : {
+                'PT_11':  '30': 199, '90': 399, '180': 599, '365': 699},    Combined multiple L2s package
+                'PT_40':  '30': 99, '90': 199, '180': 299, '365': 499},     Online test package
+                'PT_4': {'30': 49, '90': 99, '180': 199, '365': 299},       L2 Base packages
+                'PT_3000' : {'365' : 200},                                  Live Class Course Package
+                'PT_1000' : {'365' : 200},                                  Video Course Package
+                'PT_2000' : {'365' : 50}                                    E-Library Course Package
+            }
+        }
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

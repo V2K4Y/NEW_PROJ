@@ -1708,9 +1708,21 @@ function tabClientRevenueRelationship() {
     function generateHTMLData(revenue_relationship) {
         let html = '';
         if (revenue_relationship['model_code'] == 1) {
-            $.each(revenue_relationship['model_breakdown'], function(pack_type, node_pack_type) {
+            // Order package by package code.
+            let ordered_pack_type = {};
+            Object.keys(revenue_relationship['model_breakdown']).sort((a,b) => { 
+                return parseInt(a.split('_')[1]) - parseInt(b.split('_')[1])
+            }).forEach(key => {
+                ordered_pack_type[key] = revenue_relationship['model_breakdown'][key];
+            });
+            $.each(ordered_pack_type, function(pack_type, node_pack_type) {
                 let table_html = '';
-                $.each(node_pack_type, function(validity, base_price) {
+                // Order package nodes by number of days.
+                let ordered_node_pack_type = {};
+                Object.keys(node_pack_type).sort().forEach(key => {
+                    ordered_node_pack_type[key] = node_pack_type[key];
+                });
+                $.each(ordered_node_pack_type, function(validity, base_price) {
                     table_html += `
                         <tr>
                             <th>${validity}</th>
