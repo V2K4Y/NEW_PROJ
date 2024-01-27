@@ -2096,6 +2096,7 @@
                                 selectable: false,
                                 content: "(" + (() => {
                                     const doc_script = document.currentScript.previousElementSibling;
+                                    doc_script.parentElement.style.background = "#F5F5F5";
                                     EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
                                         const is_mobile = EG_GR_HELPER.isMobile();
                                         let product_array_ft_key_mapping = [
