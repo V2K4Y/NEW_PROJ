@@ -13467,7 +13467,7 @@ class CustomizeWebPages(BaseHandler):
             if sub_action == 'submit_template_2':
                 async with self.settings['pool'].acquire() as connection:
                     # Extra security check to prevent un-authorize API call when feature not enabled
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = 'ft_allow_multiple_homepage' AND meta_key = $2;"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_multiple_homepage';"
                     ft_allow_multiple_homepage = await connection.fetchval(q, self.eg_hosttable_prefix)
                     if ft_allow_multiple_homepage is None:
                         return self.write_api_response("", False, "Action not allowed")
