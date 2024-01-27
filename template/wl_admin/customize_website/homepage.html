@@ -717,6 +717,223 @@
 {% block resources_footer %}
 <script>
     const optional_blocks_ds = {
+        header_navbar_block: {
+            // We store the header block codes for future used as header navbar blocks
+            category: 'Homepage Components',
+            id: 'header_navbar',
+            label: '<i class="eg_gjs_label_icon fa fa-bars"></i><br/><b>Header Navbar</b>',
+            content: {
+                droppable: false,
+                copyable: false,
+                propagate: ['droppable','copyable'],
+                components: [
+                    {
+                        tagName: 'div',
+                        selectable: false,
+                        content: `
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-12 eg_gjs_header_navbar" style="padding-right: 0px; padding-left: 0px;">
+                                </div>
+                            </div>
+                        </div>`
+                    },
+                    {
+                        tagName: 'script',
+                        selectable: false,
+                        content: "(" + (() => {
+                            function generateHTMLforMenu() {
+                                let html_exam_nav_string = `
+                                    <li class="eg_gjs_exam_dropdown eg_gjs_exams_header_exam_menu-large" style="position: static !important;">
+                                        <a class="dropdown-toggle eg_gjs_exam-nav eg_gjs_exams_header_nav" style="display: inline-block; text-decoration: none !important; padding: 4px 10px 5px 10px; display: table-cell; vertical-align: middle; cursor: pointer; color: #302f2f !important; align-self: center; color: #646f79;" data-toggle="dropdown">Exams</a>
+                                    </li>`;
+                                return html_exam_nav_string;
+                            }
+
+                            function initilizeMenuHoverJs (data) {
+                                function generateHTMLforSubMenu(exam_data) {
+                                    let eg_gjs_exam_sub_menu = "", main_menu_html = '', sub_menu_html = '', l0_count = 0;
+                                    if (Object.entries(exam_data).length > 0) {
+                                        for (let [_, l0_exam] of Object.entries(exam_data)) {
+                                            l0_count += 1;
+                                            main_menu_html += `
+                                                <li class="eg_gjs_main_exam_l0_li test" style="list-style: none; padding-left: 4%; padding-top: 7px; padding-bottom: 7px; cursor: pointer; position: relative;">
+                                                    <span style="width: 10%; display: inline-block;"><img src="${l0_exam[1][1]}" width="23" height="22"></span>
+                                                    <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self" style="display: inline-block; padding: 9px 1px 9px 5px; clear: both; font-weight: normal; line-height: 1.428571429; white-space: nowrap; text-decoration: none; width: 79%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;" class="nav-child eg_gjs_main_exam_l0_name eg_gjs_exams_lo_showSingle" style="color: #000; font-weight: 400; font-size: 15px;" title="${l0_exam[1][0]}">${l0_exam[1][0]}</a>
+                                                    <span class="exam-icon"><i class="fa fa-chevron-right grater-than" styel="font-size: 10px !important;" aria-hidden="true"></i></span>
+                                                </li>
+                                            `;
+                                            let temp_submenu_html = '';
+                                            for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
+                                                temp_submenu_html += `
+                                                    <li>
+                                                        <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self" class="nav-child eg_gjs_main_exam_l1_name" style="color: #000; padding-top: 5% !important; font-weight: 600 !important;">
+                                                            <span class="l1_name" style="max-width: 88%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; display: inline-block;" title="${l1_exam[0]}">${l1_exam[0]}</span>
+                                                            <span class="l1_arrow" style="vertical-align: super;"> <i class="fa fa-chevron-right grater-than-2" styel="color: #86a1ae; font-size: 10px;" aria-hidden="true"></i></span>
+                                                        </a>
+                                                    </li>
+                                                `;
+                                                for (let l2_exam of l1_exam[1]) {
+                                                    temp_submenu_html += `
+                                                        <li>
+                                                            <a href="${generateExamLink(2, l2_exam[0], l2_exam[1])}" target="_self" class="eg_gjs_main_exam_l2_name" style="color: #646f79;" title="${l2_exam[1]}">${l2_exam[1]}</a>
+                                                        </li>
+                                                    `;
+                                                }
+                                            }
+                                            sub_menu_html += `
+                                                <ul class="eg_gjs_exam_sub_menu_target_div hide-div div${l0_count}" style="dispplay: none;">
+                                                    ${temp_submenu_html}
+                                                </ul>
+                                            `;
+                                        }
+                                        eg_gjs_exam_sub_menu  = `
+                                            <ul class="eg_gjs_exam_sub_menu dropdown-menu eg_gjs_exam_submenu row menu-drop" style="overflow:hidden; display: flex; width: 84.5%; left: 15%; top: 60px; padding: 20px 0px;">
+                                                <li class="col-xs-3 col-sm-3 col-md-3 col-lg-3 eg_gjs_main_exam_l0_list" style="padding: 0; overflow-y: scroll; max-height: 500px;">
+                                                    <ul style="padding: 0; margin: 0;">
+                                                        ${main_menu_html}
+                                                    </ul>
+                                                </li>
+                                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9 eg_gjs_main_exam_l0_list_child_exam_div" style="padding: 0 0; overflow-y: scroll; height: 500px; background-color: rgb(245, 248, 250);">
+                                                    <li style="column-count: 3; padding: 0;">
+                                                        ${sub_menu_html}
+                                                    </li>
+                                                </div>
+                                            </ul>`;
+                                    }
+                                    return eg_gjs_exam_sub_menu ;
+                                }
+                                function generateExamLink (exam_level, exam_id, exam_name) {
+                                    let url = '';
+                                    if (exam_level == 0) {
+                                        url = `/exams/${EG_GR_HELPER.seoTransform(exam_name)}/${exam_id}`;
+                                    }
+                                    else if(exam_level == 1){
+                                        url = `/ecatalog/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
+                                    }
+                                    else {
+                                        url = `/tests/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
+                                    }
+                                    return url.toLowerCase();
+                                }
+                                $(".eg_gjs_exam_dropdown").hover(function() {
+                                    if ($('.eg_gjs_exam_sub_menu').length === 0) {
+                                        let html_for_sub_menu = generateHTMLforSubMenu(data);
+                                        $('.eg_gjs_exams_header_exam_menu-large').append(html_for_sub_menu);
+                                        $('.eg_gjs_main_exam_l0_li:first').addClass('menu_selected');
+                                        $('.eg_gjs_exams_lo_showSingle').hover(function() {
+                                            $('.eg_gjs_main_exam_l0_li').removeClass('menu_selected');
+                                            $(this).parent().addClass('menu_selected');
+                                            $('.eg_gjs_exam_sub_menu_target_div').hide();
+                                            $('.div'+($(this).parent().index()+1)).show();
+                                        });
+                                        $(".menu_selected").css("background-color","#f5f8fa");
+                                    }
+                                    $(this).find('.eg_gjs_exam_sub_menu').stop().fadeIn('fast');
+                                },
+                                function() {
+                                    $(this).find('.eg_gjs_exam_sub_menu').stop().fadeOut('fast');
+                                });
+                            }
+
+                            const xhr = new XMLHttpRequest();
+                            xhr.open('GET', "/api/v1/generic_handler?action=get_exam_menu_json_url");
+                            xhr.onload = function () {
+                                if (xhr.status === 200) {
+                                    const resp = JSON.parse(xhr.responseText);
+                                    if (resp.status) {
+                                        const json_menu_url = resp.result.data.exam_menu_url;
+                                        const xhr2 = new XMLHttpRequest();
+                                        xhr2.open('GET', `/${json_menu_url}`);
+                                        xhr2.onload = function () {
+                                            if (xhr2.status === 200) {
+                                                const response = JSON.parse(xhr2.responseText);
+                                                $('.eg_gjs_right_menu_link').prepend(generateHTMLforMenu(response));
+                                                initilizeMenuHoverJs(response);
+                                            }
+                                        }
+                                        xhr2.onerror = function () {
+                                            console.error('Request error');
+                                        };
+                                        xhr2.send();
+                                    }
+                                } else {
+                                    console.error('something went wrong');
+                                }
+                            };
+                            xhr.onerror = function () {
+                                console.error('Request error');
+                            };
+                            xhr.send();
+
+                            const doc_script = document.currentScript.previousElementSibling;
+                                // Add random id
+                            const modal_id = EG_GR_HELPER.getRandomId();
+                            let html_header_navbar_string = `
+                                <nav class="navbar navbar-expand-lg navbar-light bg-light pt-0">
+                                    <div class="w-100">
+                                        <div class="row" style="display: flex; align-items: center; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,.1); border: none; min-height: 62px; max-height: 66px; padding: 6px 25px; font-family: Roboto; margin: 0; background-color: #ffff">
+                                            <div class="col-sm-3 col-md-2 col-lg-2 col-xl-2 h-100">
+                                                <a class="navbar-brand" href="#"><img style="height: 50px;" src="" alt="logo"/></a>
+                                            </div>
+                                            <div class="col-sm-4 col-md-2 col-lg-3 col-xl-4 h-100" style="display: flex; align-items: center; padding: 0 7px;">
+                                                <form class="d-flex w-100" style="padding-right: 10px; width: auto; border: 1px solid #d0d0d0; border-radius: 20px; margin: 0 auto; background: #fff;">
+                                                    <input class="form-control eg_gjs_input me-2 border-0" style="margin-left: 10px;" type="search" placeholder="Search" aria-label="Search">
+                                                    <i class="fa fa-search m-auto me-2" style="color: #999" aria-hidden="true"></i>
+                                                </form>
+                                            </div>
+                                            <div class="col-sm-12 col-md-8 col-lg-7 col-xl-6 h-100">
+                                                <div style="flex-direction: row !important; padding-left: 0; margin-bottom: 0; list-style: none;">
+                                                    <ul class="eg_gjs_right_menu_link w-100 me-auto mb-2 mb-lg-0 d-flex align-items-center justify-content-center" style="flex-direction: row !important; color: #535353; font-size: 17px; font-weight: 500; word-wrap: break-word; padding-left: 0; margin-bottom: 0; list-style: none;">
+                                                        <li class="nav-item">
+                                                            <a data-bs-toggle="modal" data-bs-target="#${modal_id}" style="color: #282828 !important; cursor: pointer;" class="nav-link"><span class="lang" key="activation">Activation Key</span></a>
+                                                        </li>
+                                                        <li class="nav-item">
+                                                            <a class="nav-link active" style="color: #282828;" aria-current="page" href="#">
+                                                                <img src="/static/eg_dynamics_page/images/whatsup.png"/> <span class="contact_no header_text" style="color: rgb(0, 0, 0);"> +91-6393216806 </span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </nav>
+                                <div class="modal fade" id="${modal_id}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog" >
+                                        <div class="modal-content" style="border-radius: 11px; padding: 30px 40px 30px; background-color: #fefefe;">
+                                            <div class="modal-header" style="border-bottom: none; padding: 0px;">
+                                                <button type="button" onclick="EG_GR_HELPER.activationKeyFunctions(2, this)" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div>
+                                                    <div style="color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">Please enter your 10 digit Activation Key below</div>
+                                                    <form class="text-center">
+                                                        <div class="form-group">
+                                                            <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" style="width: 70%; margin: 35px auto 41px; height: 55px; border: 1px solid #d3d6df; box-shadow: unset; border-radius: 10px;">
+                                                        </div>
+                                                        <button class="btn btn-primary center-block" onclick="EG_GR_HELPER.activationKeyFunctions(1, this)" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
+                                                    </form>
+                                                </div>
+                                                <div class="eg_activation_key_packages" style="display: none; color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">
+                                                    <div>Select your test package and unlock it</div>
+                                                    <ul style="list-style: none; padding: 0px 0 20px 13px; max-height: 210px; overflow-y: auto; margin: 5px -17px 34px -23px;"></ul>
+                                                    <div>
+                                                        <div style="height: 140px; margin: 0 -17px 10px -7px; max-height: 210px; overflow-y: auto;"></div>
+                                                        <div></div>
+                                                    </div>
+                                                    <div style="margin-top: 20px;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            doc_script.querySelector('.eg_gjs_header_navbar').innerHTML = html_header_navbar_string;
+                        }).toString() + ")()"
+                    }
+                ]
+            }
+        },
         live_class_block: {
             category: 'Homepage Components',
             id: 'live_courses_component',
@@ -1382,222 +1599,6 @@
         },
         blockManager: {
             blocks: [
-                {
-                    category: 'Homepage Components',
-                    id: 'header_navbar',
-                    label: '<i class="eg_gjs_label_icon fa fa-bars"></i><br/><b>Header Navbar</b>',
-                    content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
-                        components: [
-                            {
-                                tagName: 'div',
-                                selectable: false,
-                                content: `
-                                <div class="container-fluid">
-                                    <div class="row">
-                                        <div class="col-12 eg_gjs_header_navbar" style="padding-right: 0px; padding-left: 0px;">
-                                        </div>
-                                    </div>
-                                </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    function generateHTMLforMenu() {
-                                        let html_exam_nav_string = `
-                                            <li class="eg_gjs_exam_dropdown eg_gjs_exams_header_exam_menu-large" style="position: static !important;">
-                                                <a class="dropdown-toggle eg_gjs_exam-nav eg_gjs_exams_header_nav" style="display: inline-block; text-decoration: none !important; padding: 4px 10px 5px 10px; display: table-cell; vertical-align: middle; cursor: pointer; color: #302f2f !important; align-self: center; color: #646f79;" data-toggle="dropdown">Exams</a>
-                                            </li>`;
-                                        return html_exam_nav_string;
-                                    }
-
-                                    function initilizeMenuHoverJs (data) {
-                                        function generateHTMLforSubMenu(exam_data) {
-                                            let eg_gjs_exam_sub_menu = "", main_menu_html = '', sub_menu_html = '', l0_count = 0;
-                                            if (Object.entries(exam_data).length > 0) {
-                                                for (let [_, l0_exam] of Object.entries(exam_data)) {
-                                                    l0_count += 1;
-                                                    main_menu_html += `
-                                                        <li class="eg_gjs_main_exam_l0_li test" style="list-style: none; padding-left: 4%; padding-top: 7px; padding-bottom: 7px; cursor: pointer; position: relative;">
-                                                            <span style="width: 10%; display: inline-block;"><img src="${l0_exam[1][1]}" width="23" height="22"></span>
-                                                            <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self" style="display: inline-block; padding: 9px 1px 9px 5px; clear: both; font-weight: normal; line-height: 1.428571429; white-space: nowrap; text-decoration: none; width: 79%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;" class="nav-child eg_gjs_main_exam_l0_name eg_gjs_exams_lo_showSingle" style="color: #000; font-weight: 400; font-size: 15px;" title="${l0_exam[1][0]}">${l0_exam[1][0]}</a>
-                                                            <span class="exam-icon"><i class="fa fa-chevron-right grater-than" styel="font-size: 10px !important;" aria-hidden="true"></i></span>
-                                                        </li>
-                                                    `;
-                                                    let temp_submenu_html = '';
-                                                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
-                                                        temp_submenu_html += `
-                                                            <li>
-                                                                <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self" class="nav-child eg_gjs_main_exam_l1_name" style="color: #000; padding-top: 5% !important; font-weight: 600 !important;">
-                                                                    <span class="l1_name" style="max-width: 88%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; display: inline-block;" title="${l1_exam[0]}">${l1_exam[0]}</span>
-                                                                    <span class="l1_arrow" style="vertical-align: super;"> <i class="fa fa-chevron-right grater-than-2" styel="color: #86a1ae; font-size: 10px;" aria-hidden="true"></i></span>
-                                                                </a>
-                                                            </li>
-                                                        `;
-                                                        for (let l2_exam of l1_exam[1]) {
-                                                            temp_submenu_html += `
-                                                                <li>
-                                                                    <a href="${generateExamLink(2, l2_exam[0], l2_exam[1])}" target="_self" class="eg_gjs_main_exam_l2_name" style="color: #646f79;" title="${l2_exam[1]}">${l2_exam[1]}</a>
-                                                                </li>
-                                                            `;
-                                                        }
-                                                    }
-                                                    sub_menu_html += `
-                                                        <ul class="eg_gjs_exam_sub_menu_target_div hide-div div${l0_count}" style="dispplay: none;">
-                                                            ${temp_submenu_html}
-                                                        </ul>
-                                                    `;
-                                                }
-                                                eg_gjs_exam_sub_menu  = `
-                                                    <ul class="eg_gjs_exam_sub_menu dropdown-menu eg_gjs_exam_submenu row menu-drop" style="overflow:hidden; display: flex; width: 84.5%; left: 15%; top: 60px; padding: 20px 0px;">
-                                                        <li class="col-xs-3 col-sm-3 col-md-3 col-lg-3 eg_gjs_main_exam_l0_list" style="padding: 0; overflow-y: scroll; max-height: 500px;">
-                                                            <ul style="padding: 0; margin: 0;">
-                                                                ${main_menu_html}
-                                                            </ul>
-                                                        </li>
-                                                        <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9 eg_gjs_main_exam_l0_list_child_exam_div" style="padding: 0 0; overflow-y: scroll; height: 500px; background-color: rgb(245, 248, 250);">
-                                                            <li style="column-count: 3; padding: 0;">
-                                                                ${sub_menu_html}
-                                                            </li>
-                                                        </div>
-                                                    </ul>`;
-                                            }
-                                            return eg_gjs_exam_sub_menu ;
-                                        }
-                                        function generateExamLink (exam_level, exam_id, exam_name) {
-                                            let url = '';
-                                            if (exam_level == 0) {
-                                                url = `/exams/${EG_GR_HELPER.seoTransform(exam_name)}/${exam_id}`;
-                                            }
-                                            else if(exam_level == 1){
-                                                url = `/ecatalog/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
-                                            }
-                                            else {
-                                                url = `/tests/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
-                                            }
-                                            return url.toLowerCase();
-                                        }
-                                        $(".eg_gjs_exam_dropdown").hover(function() {
-                                            if ($('.eg_gjs_exam_sub_menu').length === 0) {
-                                                let html_for_sub_menu = generateHTMLforSubMenu(data);
-                                                $('.eg_gjs_exams_header_exam_menu-large').append(html_for_sub_menu);
-                                                $('.eg_gjs_main_exam_l0_li:first').addClass('menu_selected');
-                                                $('.eg_gjs_exams_lo_showSingle').hover(function() {
-                                                    $('.eg_gjs_main_exam_l0_li').removeClass('menu_selected');
-                                                    $(this).parent().addClass('menu_selected');
-                                                    $('.eg_gjs_exam_sub_menu_target_div').hide();
-                                                    $('.div'+($(this).parent().index()+1)).show();
-                                                });
-                                                $(".menu_selected").css("background-color","#f5f8fa");
-                                            }
-                                            $(this).find('.eg_gjs_exam_sub_menu').stop().fadeIn('fast');
-                                        },
-                                        function() {
-                                          $(this).find('.eg_gjs_exam_sub_menu').stop().fadeOut('fast');
-                                        });
-                                    }
-
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v1/generic_handler?action=get_exam_menu_json_url");
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const json_menu_url = resp.result.data.exam_menu_url;
-                                                const xhr2 = new XMLHttpRequest();
-                                                xhr2.open('GET', `/${json_menu_url}`);
-                                                xhr2.onload = function () {
-                                                    if (xhr2.status === 200) {
-                                                        const response = JSON.parse(xhr2.responseText);
-                                                        $('.eg_gjs_right_menu_link').prepend(generateHTMLforMenu(response));
-                                                        initilizeMenuHoverJs(response);
-                                                    }
-                                                }
-                                                xhr2.onerror = function () {
-                                                    console.error('Request error');
-                                                };
-                                                xhr2.send();
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-
-                                    const doc_script = document.currentScript.previousElementSibling;
-                                     // Add random id
-                                    const modal_id = EG_GR_HELPER.getRandomId();
-                                    let html_header_navbar_string = `
-                                        <nav class="navbar navbar-expand-lg navbar-light bg-light pt-0">
-                                            <div class="w-100">
-                                                <div class="row" style="display: flex; align-items: center; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,.1); border: none; min-height: 62px; max-height: 66px; padding: 6px 25px; font-family: Roboto; margin: 0; background-color: #ffff">
-                                                    <div class="col-sm-3 col-md-2 col-lg-2 col-xl-2 h-100">
-                                                        <a class="navbar-brand" href="#"><img style="height: 50px;" src="" alt="logo"/></a>
-                                                    </div>
-                                                    <div class="col-sm-4 col-md-2 col-lg-3 col-xl-4 h-100" style="display: flex; align-items: center; padding: 0 7px;">
-                                                        <form class="d-flex w-100" style="padding-right: 10px; width: auto; border: 1px solid #d0d0d0; border-radius: 20px; margin: 0 auto; background: #fff;">
-                                                            <input class="form-control eg_gjs_input me-2 border-0" style="margin-left: 10px;" type="search" placeholder="Search" aria-label="Search">
-                                                            <i class="fa fa-search m-auto me-2" style="color: #999" aria-hidden="true"></i>
-                                                        </form>
-                                                    </div>
-                                                    <div class="col-sm-12 col-md-8 col-lg-7 col-xl-6 h-100">
-                                                        <div style="flex-direction: row !important; padding-left: 0; margin-bottom: 0; list-style: none;">
-                                                            <ul class="eg_gjs_right_menu_link w-100 me-auto mb-2 mb-lg-0 d-flex align-items-center justify-content-center" style="flex-direction: row !important; color: #535353; font-size: 17px; font-weight: 500; word-wrap: break-word; padding-left: 0; margin-bottom: 0; list-style: none;">
-                                                                <li class="nav-item">
-                                                                    <a data-bs-toggle="modal" data-bs-target="#${modal_id}" style="color: #282828 !important; cursor: pointer;" class="nav-link"><span class="lang" key="activation">Activation Key</span></a>
-                                                                </li>
-                                                                <li class="nav-item">
-                                                                    <a class="nav-link active" style="color: #282828;" aria-current="page" href="#">
-                                                                        <img src="/static/eg_dynamics_page/images/whatsup.png"/> <span class="contact_no header_text" style="color: rgb(0, 0, 0);"> +91-6393216806 </span>
-                                                                    </a>
-                                                                </li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </nav>
-                                        <div class="modal fade" id="${modal_id}" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog" >
-                                                <div class="modal-content" style="border-radius: 11px; padding: 30px 40px 30px; background-color: #fefefe;">
-                                                    <div class="modal-header" style="border-bottom: none; padding: 0px;">
-                                                        <button type="button" onclick="EG_GR_HELPER.activationKeyFunctions(2, this)" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <div>
-                                                            <div style="color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">Please enter your 10 digit Activation Key below</div>
-                                                            <form class="text-center">
-                                                                <div class="form-group">
-                                                                    <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" style="width: 70%; margin: 35px auto 41px; height: 55px; border: 1px solid #d3d6df; box-shadow: unset; border-radius: 10px;">
-                                                                </div>
-                                                                <button class="btn btn-primary center-block" onclick="EG_GR_HELPER.activationKeyFunctions(1, this)" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
-                                                            </form>
-                                                        </div>
-                                                        <div class="eg_activation_key_packages" style="display: none; color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">
-                                                            <div>Select your test package and unlock it</div>
-                                                            <ul style="list-style: none; padding: 0px 0 20px 13px; max-height: 210px; overflow-y: auto; margin: 5px -17px 34px -23px;"></ul>
-                                                            <div>
-                                                                <div style="height: 140px; margin: 0 -17px 10px -7px; max-height: 210px; overflow-y: auto;"></div>
-                                                                <div></div>
-                                                            </div>
-                                                            <div style="margin-top: 20px;"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>`;
-                                    doc_script.querySelector('.eg_gjs_header_navbar').innerHTML = html_header_navbar_string;
-                                }).toString() + ")()"
-                            }
-                        ]
-                    }
-                },
                 {
                     category: 'Homepage Components',
                     id: 'banner_component',
