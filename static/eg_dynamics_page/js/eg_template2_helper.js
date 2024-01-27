@@ -320,9 +320,9 @@ EG_GR_HELPER = {
             xhr.send();
         }
     },
-    slideToExploreAllProducts: (idx_tab) => {
+    slideToExploreAllProducts: (product_name) => {
         // Enable the 'explore all products' click so that clicked product will become active.
-        $('.explore_all_product_tab_body .row:nth-child(1) ul li')[idx_tab].click();
+        $('.explore_all_product_tab_body .row:nth-child(1) ul li[name="' + product_name + '"]').click();
         // Scroll the content upto 'explore all products'.
         let offset_top = document.getElementsByClassName('explore_all_product_container')[0].offsetTop;
         document.documentElement.style.scrollBehavior = 'smooth';

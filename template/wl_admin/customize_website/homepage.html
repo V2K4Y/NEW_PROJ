@@ -787,8 +787,8 @@
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts(0);
+                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('Live Courses') when the button is clicked
+                                EG_GR_HELPER.slideToExploreAllProducts('Live Courses');
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
                             EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
@@ -945,8 +945,8 @@
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts(1);
+                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('Video Courses') when the button is clicked
+                                EG_GR_HELPER.slideToExploreAllProducts('Video Courses');
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
                             EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
@@ -1101,8 +1101,8 @@
                             const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
                             // Add a click event listener to the selected button
                             explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts(2);
+                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('E-Library') when the button is clicked
+                                EG_GR_HELPER.slideToExploreAllProducts('E-Library');
                             });
                             const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
                             EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
@@ -1904,8 +1904,8 @@
                                     const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
                                     // Add a click event listener to the selected button
                                     explore_all_btn.addEventListener('click', () => {
-                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts(3) when the button is clicked
-                                        EG_GR_HELPER.slideToExploreAllProducts(3);
+                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts('Test Series') when the button is clicked
+                                        EG_GR_HELPER.slideToExploreAllProducts('Test Series');
                                     });
                                     const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
                                     const is_mobile = EG_GR_HELPER.isMobile();
@@ -2114,7 +2114,7 @@
                                                 // Add in HTML only of the product is enabled and 'id === 3' check is added for testseries enabled.
                                                 if (idx === 3 || api_response_data[product_array_ft_key_mapping[idx][1]]) {
                                                     html_product_tab_string += `
-                                                        <li class="nav-item col" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
+                                                        <li class="nav-item col" name="${product_array_ft_key_mapping[idx][0]}" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
                                                             <div class="nav-link}" data-bs-toggle="tab" type="button" role="tab" aria-controls="home" aria-selected="true">
                                                                 <div style="color: #3F3F3F; ${is_mobile ? 'font-size: 12px' :'font-size: 16px'}; font-family: Poppins; font-weight: 600; word-wrap: break-word">${product_array_ft_key_mapping[idx][0]}</div>
                                                             </div>
