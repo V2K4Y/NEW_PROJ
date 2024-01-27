@@ -1097,12 +1097,14 @@ label.star:before {
     transition: all 0.3s linear;
     vertical-align: text-top;
 }
-#chevvy.down{
-    -ms-transform: rotate(-90deg);
-    -moz-transform: rotate(-90deg);
-    -webkit-transform: rotate(-90deg);
-    transform: rotate(-90deg);
+
+#chevvy.down {
+    -ms-transform: rotate(-180deg);
+    -moz-transform: rotate(-180deg);
+    -webkit-transform: rotate(-180deg);
+    transform: rotate(-180deg);
 }
+
 @media (min-width: 600px) and (max-width: 960px) {
     .test_perform {
         width: 100%;
