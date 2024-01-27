@@ -875,95 +875,29 @@ class Clients(GlobalUser_BaseHandler):
                     ask_percentage_for_base_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
 
                 q = '''
-                    SELECT COUNT(1) FROM eg_tracking_whitelabel_allowed_features_toggle
-                    WHERE origin_wl_id = $1 AND feature_key = $2 AND date_created <= $3 AND activity_type = $4;
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1; 
                     '''
-                is_ft_allow_e_library_before_july = await connection.fetchval(q, origin_wl_id, 'ft_allow_e_library', datetime.strptime("2023-07-31 23:59:59 +0000", "%Y-%m-%d %H:%M:%S %z"), 1)
-                if is_ft_allow_e_library_before_july:
-                    e_book_base_price_and_ask_percentage = 0
-                else:
-                    e_book_base_price_and_ask_percentage = float(os.getenv('EBOOK_COURE_BASE_PRICE')) * ask_percentage_for_base_price
+                base_price_share_modal_data = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
 
             '''
             We are supporting 2 types of model
                 1. Base Price
                 2. Revenue Sharing
             '''
+            for model in base_price_share_modal_data.keys():
+                for pack in base_price_share_modal_data[model].keys():
+                    for validity, price in base_price_share_modal_data[model][pack].items():
+                        base_price_share_modal_data[model][pack][validity] = price * ask_percentage_for_base_price
             RS_1 = {
                 'model_code': 1,
                 # If you add any newvalues to the below dictionary make sure to also update them for all the affiliates 
                 # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
                 # their EduGorilla relationship, but the affiliate would be able to offer for a client.
-                'model_breakdown': OrderedDict((
-                    # Prestigious
-                    ('PT_1', OrderedDict((
-                        ('30', 199 * ask_percentage_for_base_price),
-                        ('90', 399 * ask_percentage_for_base_price),
-                        ('180', 599 * ask_percentage_for_base_price),
-                        ('365', 699 * ask_percentage_for_base_price))
-                    )),
-                    # Non-Prestigious
-                    ('PT_2', OrderedDict((
-                        ('30', 99 * ask_percentage_for_base_price),
-                        ('90', 199 * ask_percentage_for_base_price),
-                        ('180', 299 * ask_percentage_for_base_price),
-                        ('365', 499 * ask_percentage_for_base_price))
-                    )),
-                    # Mega Package
-                    ('PT_3', OrderedDict((
-                        ('30', 149 * ask_percentage_for_base_price),
-                        ('90', 249 * ask_percentage_for_base_price),
-                        ('180', 449 * ask_percentage_for_base_price),
-                        ('365', 599 * ask_percentage_for_base_price)
-                    ))),
-                    # Premium Package
-                    ('PT_6', OrderedDict((
-                        ('30', 299 * ask_percentage_for_base_price),
-                        ('90', 499 * ask_percentage_for_base_price),
-                        ('180', 699 * ask_percentage_for_base_price),
-                        ('365', 899 * ask_percentage_for_base_price)
-                    ))),
-                    # Video Course Package
-                    (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', float(os.getenv('VIDEO_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
-                    ))),
-                    # E-Book Course Package
-                    (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', e_book_base_price_and_ask_percentage),
-                    ))),
-                    # Live Class Course Package
-                    (os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
-                    )))
-                ))
+                'model_breakdown': base_price_share_modal_data['model_breakdown']
             }
 
-            uncovered_packs_breakdown = OrderedDict((
-                # Online test package
-                ('PT_40', OrderedDict((
-                    ('30', 99 * ask_percentage_for_base_price),
-                    ('90', 199 * ask_percentage_for_base_price),
-                    ('180', 299 * ask_percentage_for_base_price),
-                    ('365', 499 * ask_percentage_for_base_price)
-                ))),
-                # L2 Base packages
-                ('PT_4', OrderedDict((
-                    ('30', 49 * ask_percentage_for_base_price),
-                    ('90', 99 * ask_percentage_for_base_price),
-                    ('180', 199 * ask_percentage_for_base_price),
-                    ('365', 299 * ask_percentage_for_base_price)
-                ))),
-                # Combined multiple L2s package
-                ('PT_11', OrderedDict((
-                    ('30', 199 * ask_percentage_for_base_price),
-                    ('90', 399 * ask_percentage_for_base_price),
-                    ('180', 599 * ask_percentage_for_base_price),
-                    ('365', 699 * ask_percentage_for_base_price)
-                )))
-            ))
             RS_2 = {
                 'model_code': 2,
                 'model_breakdown': 100       # % sharing of revenue
@@ -985,7 +919,7 @@ class Clients(GlobalUser_BaseHandler):
             3. Insert the relationship details in table
             '''
 
-            ft_key_names = ["ft_allow_runtime_revenue_sharing", "ft_stripe_enabled"]
+            ft_key_names = ["ft_allow_runtime_revenue_sharing", "ft_stripe_enabled", "ft_allow_video_course", "ft_allow_e_library", "ft_allow_live_classes"]
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if there is any package that is not covered but is present in exam packages
@@ -999,20 +933,29 @@ class Clients(GlobalUser_BaseHandler):
                             GROUP BY EP.pack_type;
                         ''' % origin_wl_id
                     db_result_uncovered_packs = await connection.fetch(q, allowed_package_types)
-                    if db_result_uncovered_packs:
-                        for uncovered_pack_type in db_result_uncovered_packs:
-                            uncovered_packs_ordered_dict = uncovered_packs_breakdown.get(uncovered_pack_type['pack_type'])
-                            if uncovered_packs_ordered_dict is None:
-                                return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
-                            revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
+                    for uncovered_pack_type in db_result_uncovered_packs:
+                        uncovered_packs_ordered_dict = base_price_share_modal_data['uncovered_packs_breakdown'].get(uncovered_pack_type['pack_type'])
+                        if uncovered_packs_ordered_dict is None:
+                            return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
+                        revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
 
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features 
-                    WHERE client_id = $1 AND meta_key = ANY($2::text[]);
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
                 db_result_ft_key_exists = await connection.fetch(q, origin_wl_id, ft_key_names)
-                ft_key_exists = {row['meta_key'] : row['meta_value'] for row in db_result_ft_key_exists}
+                ft_key_exists = {}
+                # Live Class, Video Course, and E-Library data have been included in the uncovered_packs_breakdown. If these features are enabled for a client, we will update this information in the revenue relation modal.
+                for ft_key_value in db_result_ft_key_exists:
+                    if ft_key_value['meta_key'] == 'ft_allow_video_course':
+                        revenue_model_ds['model_breakdown'][os.getenv('VIDEO_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('VIDEO_COURSE_PACK_TYPE'))
+                    elif ft_key_value['meta_key'] == 'ft_allow_e_library':
+                        revenue_model_ds['model_breakdown'][os.getenv('EBOOK_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('EBOOK_COURSE_PACK_TYPE'))
+                    elif ft_key_value['meta_key'] == 'ft_allow_live_classes':
+                        revenue_model_ds['model_breakdown'][os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'))
+                    else:
+                        ft_key_exists[ft_key_value['meta_key']] = ft_key_value['meta_value']
                 if "ft_allow_runtime_revenue_sharing" not in ft_key_exists:
                     # Update relationship in database
                     async with connection.transaction():
@@ -1385,6 +1328,45 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.executemany(q, client_features_list)
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
+                    q = '''
+                        SELECT account_id, revenue_relationship_breakdown
+                        FROM eg_affiliate_client_revenue_relationship
+                        WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                        '''
+                    client_revenue_relationship_data = await connection.fetchrow(q, client_id)
+                    # Update live class base price share in revenue relationship modal if not available.
+                    if client_revenue_relationship_data:
+                        revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                        live_class_course_pack_type = os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')
+                        if live_class_course_pack_type not in revenue_relationship_breakdown:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1; 
+                                '''
+                            base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                            # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                            pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                            for modal_type in base_price_sharing_prices_modal:
+                                if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                    client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                    live_class_course_default_validity = os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')
+                                    revenue_relationship_breakdown[live_class_course_pack_type] = {live_class_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][live_class_course_pack_type][live_class_course_default_validity] * client_sharing_percentage, 2)}
+                                    # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                    q = '''
+                                        UPDATE eg_affiliate_client_revenue_relationship 
+                                        SET currently_active = NULL 
+                                        WHERE origin_wl_id = $1;
+                                        '''
+                                    await connection.execute(q, client_id)
+                                    # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                    q = '''
+                                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                        VALUES($1, $2, $3, $4, $5);
+                                        '''
+                                    await connection.execute(q, client_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                    break
+
             self.write_api_response(1)
         
         elif action == 'submit_affiliate_coupon_dashboard':
