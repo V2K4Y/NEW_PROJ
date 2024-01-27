@@ -52,7 +52,7 @@
     font-weight: 400;
 }
 .eg_gjs_daily_updates_container {
-    background: url('./static/images/daily_updates_bg_img.png');
+    background: #FAEDE2;
     background-position: center;
     background-repeat: no-repeat;
     padding-bottom: 30px;
