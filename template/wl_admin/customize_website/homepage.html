@@ -1782,24 +1782,19 @@
                         components: [
                             {
                                 tagName: 'div',
-                                selectable: false,
-                                content: `
-                                    <div class="container">
-                                        <div class="row pt-2">
-                                            <div class="col-12">
-                                                <div class="tagline_container d-flex justify-content-center flex-column align-items-center"></div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'div',
                                 type: 'text',
                                 selectable: false,
                                 content: `
-                                    <div class="container pb-4">
-                                        <div class="d-flex justify-content-center flex-column align-items-center">
-                                            <div class="eg_gjs_masthead_tagline_sub_heading mt-2 px-4 py-2 d-flex justify-content-center align-items-center">Perform | Analyse | Improve</div>
+                                    <div style="background: url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover; padding-bottom: 16px; padding-bottom: 16px;">
+                                        <div class="container">
+                                            <div class="row pt-2">
+                                                <div class="col-12">
+                                                    <div class="tagline_container d-flex justify-content-center flex-column align-items-center eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-center flex-column align-items-center">
+                                                <div class="eg_gjs_masthead_tagline_sub_heading mt-2 px-4 py-2 d-flex justify-content-center align-items-center">Perform | Analyse | Improve</div>
+                                            </div>
                                         </div>
                                     </div>`
                             },
@@ -1807,30 +1802,10 @@
                                 tagName: 'script',
                                 selectable: false,
                                 content: "(" + (() => {
-                                    const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                                    doc_script.style.background = "url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover";
+                                    const doc_script = document.currentScript.previousElementSibling;
                                     let window_inner_width = window.innerWidth;
-                                    window_inner_width < 450 ? doc_script.nextElementSibling.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = JSON.parse(resp.result.data.homepage_masthead);
-                                                let html_tagline_string = `<div style="${window_inner_width < 450 ? 'font-size: 24px' : 'font-size: 36px'}; font-family: 'Poppins'; font-weight: 700; color: #000; text-align: center;">`+ data.tagline +`</div>`;
-                                                doc_script.querySelector('.tagline_container').innerHTML = html_tagline_string;
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
+                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
+                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_heading').style.fontSize = '24px' : '';
                                 }).toString() + ")()"
                             }
                         ]
