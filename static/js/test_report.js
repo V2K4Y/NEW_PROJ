@@ -248,38 +248,40 @@
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
                                     <h3 class="mt-3">Question ${index + 1}:</h3>
-                                </div>
-                    `;
+                                </div>`;
+
                 if (single_question[11]) {
                     html += `
                         <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
                             <h4 class="TS_timerWatch">
-                                <span><span>${$scope.convert_to_timer(single_question[11])}</span></span>
+                                <span>${$scope.convert_to_timer(single_question[11])}</span>
                             </h4>
-                        </div>
-                    `;
+                        </div>`;
                 }
                 html += '</div>';
 
                 if (single_question[8]) {
                     html += `
-                    <div>
-                        <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
-                            <p>Your browser does not support iframes.</p>
-                        </iframe>
-                    </div>`;
+                        <div>
+                            <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
+                                <p>Your browser does not support iframes.</p>
+                            </iframe>
+                        </div>`;
                 }
 
                 if (single_question[14]) {
                     html += `
-                    <div>
-                        <p>${passage}</p>
-                    </div>`;
+                        <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <p>${passage}</p>
+                        </div>`;
                 }
 
-                html += `<p><span class="question_class">${single_question[2]}</span></p>`;
+                html += `
+                    <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                        <span class="question_class">${single_question[2]}</span>
+                    </div>`;
                 
-                html += `<ul class="Ts_solution_list">`;
+                html += `<ul class="Ts_solution_list" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">`;
                 if (single_question[10] == 1 || single_question[10] == 3) {
                     single_question[3].forEach(function(ans, ans_index) {
                         let ans_class = '';
@@ -307,8 +309,7 @@
                         }
                         html += '</li>';
                     });
-                }
-                else if (single_question[10] == 2) {
+                } else if (single_question[10] == 2) {
                     single_question[3].forEach(function(ans, ans_index) {
                         html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
                         html += `<span class="solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="TsSolution_Ans">${ans}</span>`;
@@ -325,8 +326,7 @@
                         }
                         html += `</li>`;
                     }); 
-                }
-                else if (single_question[10] == 4) {
+                } else if (single_question[10] == 4) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -364,8 +364,7 @@
                         }
                         html += `</li>`;
                     }
-                }
-                else if (single_question[10] == 5) {
+                } else if (single_question[10] == 5) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -405,11 +404,10 @@
                 
                 if (single_question[6]) {
                     html += `
-                    <div class="Ts_ques_explanation">
-                        <h3 class="mt-3">Explanation:</h3>
-                        <p> <span class="question_exp">${single_question[6]}</span></p>
-                    </div>
-                    `;
+                        <div class="Ts_ques_explanation" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <h3 class="mt-3">Explanation:</h3>
+                            <p> <span class="question_exp">${single_question[6]}</span></p>
+                        </div>`;
                 }
                 html += '</div></div>';
                 return html;
@@ -489,8 +487,7 @@
                                 <div class="full_screen_sec">
                                     <h3>${$scope.report_data.scorecard[i][0]}</h3>
                                 </div>`
-                        }
-                        else {
+                        } else {
                             sec_html = `<div class="${sec_div_class}">`;
                         }
                         for (let q_index=curr_q_index; q_index<(max_q_in_sec + curr_q_index); q_index++) {
@@ -599,7 +596,7 @@
                     "sol_passage_no":sol_passage_no
                 }]);
                 sessionStorage.setItem("q_data", json_data);
-                let url = `/admin/global_tagging?action=render_global_tag_article`;
+                let url = `/admin/global_tagging?action=render_global_tag_article&lang_code=${$scope.show_single_data[13]}`;
                 window.open(url, '_blank');
             };
             

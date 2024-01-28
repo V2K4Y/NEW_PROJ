@@ -186,41 +186,40 @@
                             <div class="row timer_section">
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
                                     <h3 class="mt-3">Question ${index + 1}:</h3>
-                                </div>
-                `;
+                                </div>`;
+
                 if (single_question[11]) {
                     html += `
                         <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
                             <h4 class="TS_timerWatch">
-                                <span><span>${$scope.convert_to_timer(single_question[11])}</span></span>
+                                <span>${$scope.convert_to_timer(single_question[11])}</span>
                             </h4>
-                        </div>
-                    `;
+                        </div>`;
                 }
-                html += `
-                    </div>
-                </div>
-                `;
+                html += `</div></div>`;
 
                 if (single_question[8]) {
                     html += `
-                    <div>
-                        <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
-                            <p>Your browser does not support iframes.</p>
-                        </iframe>
-                    </div>`;
+                        <div>
+                            <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
+                                <p>Your browser does not support iframes.</p>
+                            </iframe>
+                        </div>`;
                 }
 
                 if (single_question[14]) {
                     html += `
-                    <div>
-                        <p>${passage}</p>
-                    </div>`;
+                        <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <p>${passage}</p>
+                        </div>`;
                 }
 
-                html += `<p><span class="question_class">${single_question[2]}</span></p>`;
+                html += `
+                    <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                        <span class="question_class">${single_question[2]}</span>
+                    </div>`;
                 
-                html += `<ul class="mob_pf_Ts_solution_list">`;
+                html += `<ul class="mob_pf_Ts_solution_list" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">`;
                 if (single_question[10] == 1 || single_question[10] == 3) {
                     single_question[3].forEach(function(ans, ans_index) {
                         let ans_class = '';
@@ -248,8 +247,7 @@
                         }
                         html += '</li>';
                     });
-                }
-                else if (single_question[10] == 2) {
+                } else if (single_question[10] == 2) {
                     single_question[3].forEach(function(ans, ans_index) {
                         html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
                         html += `<span class="mob_pf_solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="mob_pf_TsSolution_Ans">${ans}</span>`;
@@ -267,8 +265,7 @@
                         html += `</li>`;
                     });
                     
-                }
-                else if (single_question[10] == 4) {
+                } else if (single_question[10] == 4) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -306,8 +303,7 @@
                         }
                         html += `</li>`;
                     }
-                }
-                else if (single_question[10] == 5) {
+                } else if (single_question[10] == 5) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -347,11 +343,10 @@
 
                 if (single_question[6]) {
                     html += `
-                    <div class="mob_pf_Ts_ques_explanation">
-                        <h3>Explanation:</h3>
-                        <p> <span class="question_exp">${single_question[6]}</span></p>
-                    </div>
-                    `;
+                        <div class="mob_pf_Ts_ques_explanation" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <h3>Explanation:</h3>
+                            <p> <span class="question_exp">${single_question[6]}</span></p>
+                        </div>`;
                 }
                 html += '</div></div>';
                 return html;

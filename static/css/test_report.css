@@ -534,7 +534,7 @@ label.star:before {
     list-style-type: none;
     font-size: 15px;
     color: #252625;
-    padding-left: 0px;
+    padding-inline-start: 0px;
     margin: 36px 0 30px 0;
 }
 
@@ -745,10 +745,6 @@ label.star:before {
     display: inline-block;
 }
 
-.Ts_solution_list>li .solution_nob {
-    float: left;
-}
-
 .Ts_solution_list>li .TsSolution_Ans {
     width: 94%;
 }
@@ -891,12 +887,17 @@ ul.TS_breadcrumb_div li a:hover {
     max-width: 100%;
 }
 
-.your_ans_tag {
+.your_ans_tag:dir(ltr) {
     position: absolute;
     transform: translate(-37px, -33px);
     right: 0;
 }
 
+.your_ans_tag:dir(rtl) {
+    position: absolute;
+    transform: translate(40px, -33px);
+    left: 0;
+}
 
 /* Report Modal CSS */
 

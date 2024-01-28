@@ -206,6 +206,7 @@ function addAnotherOption() {
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -331,6 +332,7 @@ function add_template_1(options_length=null) {
     $('#add_options').html(html);
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -375,6 +377,7 @@ function add_template_3() {
     $(".answer").html(html);
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -417,6 +420,7 @@ function add_template_4() {
     });
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -443,6 +447,7 @@ function add_template_5() {
     $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
     let trumbowyg_custom_options = {
         'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
     };
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         trumbowyg_custom_options['image_resize_options'] = true;
@@ -718,4 +723,19 @@ function addQuestionPosition(last_q_no) { // Add dropdown options to the Insert 
         html += `<option value="${q_no - 1}">${q_no}</option>`;
     }
     $('select[name="insert_que_at"').html(html);    // Update question edit dropdown
+}
+
+function refreshEditorForLanguage() {
+    for (const iterator of $('textarea')) {
+        $(iterator).trumbowyg('destroy');
+    }
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option': true,
+        'lang': getCookies()['qs_lang_code']
+    };
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        trumbowyg_custom_options['image_resize_options'] = true;
+    }
+    let textarea_elements = ['#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans', '#editable-short-explanation']
+    init_trumbowyg(textarea_elements, trumbowyg_custom_options);
 }

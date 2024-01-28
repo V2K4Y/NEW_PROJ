@@ -394,12 +394,15 @@
         html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`
         if (html != '') {
             if (book_web_preview) {
-                final_html = `<div style="display: flex; align-items: center; flex-direction: column;">
-                        <div class="chapter_class" style="width: 7.2in;"><div id="chapter_html_content">
-                            ${html}
+                final_html = `
+                    <div style="display: flex; align-items: center; flex-direction: column;">
+                        <div class="chapter_class" style="width: 7.2in;" dir=${urlParams.get('lang_code') == 15 ? 'rtl' : 'ltr'}>
+                            <div id="chapter_html_content">
+                                ${html}
+                            </div>
                         </div>
                     </div>`;
-                $('#article_container').html(final_html).css("padding", "10px")
+                $('#article_container').html(final_html).css("padding", "10px");
                 $('#column_selection').css("display", "block");
                 if (Object.keys(MathJax).length > 0) {
                     MathJax.typesetPromise();
@@ -409,7 +412,7 @@
                 $("body").css('padding-top', 0)
             }
             else {
-                final_html = `<div id="math_ml_server_id"><div class="chapter_class"><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
+                final_html = `<div id="math_ml_server_id"><div class="chapter_class" dir=${urlParams.get('lang_code') == 15 ? 'rtl' : 'ltr'}><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
                     <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
                     <script>
                         window.onload = function() {
