@@ -52,8 +52,8 @@
     background-position: center;
     background-repeat: no-repeat;
     min-width: 3em;
-  }
-  
+}
+
 .animated_long {
   animation-duration: 2s;
 }
@@ -93,6 +93,7 @@
     width: 80%;
     max-width: 700px;
 }
+
 #expandedImgViewModaal .close {
     position: absolute;
     top: 15px;
@@ -102,15 +103,22 @@
     font-weight: bold;
     transition: 0.3s;
 }
-  
+
 #expandedImgViewModaal .close:hover,
 #expandedImgViewModaal .close:focus {
     color: #bbb;
     text-decoration: none;
     cursor: pointer;
 }
-@media only screen and (max-width: 700px){
+
+@media only screen and (max-width: 700px) {
     #expandedImgViewModaal .modal-content {
-      width: 100%;
+        width: 100%;
     }
+}
+
+div:has(> button#edit_passage_btn), div:has(> button#edit_explanation_passage_btn) {
+    display: none;
+    margin-inline-start: -2.1em;
+    margin-top: 1.3em
 }
