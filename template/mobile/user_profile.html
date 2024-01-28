@@ -1352,16 +1352,6 @@
 		$('.usrMT_close').on('click', function (e) {
 			jQuery('html, body').css('overflowY', '');
 		});
-		var prevScrollpos = window.pageYOffset;
-		window.onscroll = function () {
-			var currentScrollPos = window.pageYOffset;
-			if (prevScrollpos > currentScrollPos) {
-				document.getElementById("btm_navbar").style.bottom = "0";
-			} else {
-				document.getElementById("btm_navbar").style.bottom = "-55px";
-			}
-			prevScrollpos = currentScrollPos;
-		}
 
 		let url_all_params = new URLSearchParams(window.location.search);
 		let bottom_tab_class_identifier = url_all_params.get("bottom_tab_class_identifier");
