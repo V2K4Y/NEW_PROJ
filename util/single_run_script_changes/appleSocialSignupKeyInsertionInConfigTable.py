@@ -32,14 +32,14 @@ async def main():
     print(">>>>>>> Key Inserted")
 
 if __name__ == '__main__':
-    private_key_path = join(dirname(__file__),"AuthKey_BW9295ZS77.p8")
+    private_key_path = join(dirname(__file__),"AuthKey_72XKSADBFQ.p8")
     if os.path.exists(private_key_path):
         with open(private_key_path, 'rb') as f:
             key_data = f.read()
     
         apple_appstore_admin_account_config = {
-            'team_id': 'B944ZU75AL',
-            'apple_login_key_id': 'BW9295ZS77',
+            'team_id': 'G88K5TPZ5N',
+            'apple_login_key_id': '72XKSADBFQ',
             'apple_login_api_key_data': b64encode(key_data).decode('utf-8'),
             'apple_signin_token_verify_url' : 'https://appleid.apple.com/auth/token'
         }
