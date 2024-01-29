@@ -1418,8 +1418,9 @@
                 propagate: ['droppable','copyable'],
                 components: [
                     {
+                        droppable: false,
                         selectable: false,
-                        propagate: ['selectable'],
+                        propagate: ['droppable','selectable'],
                         "classes": [{"name": "eg_gjs_editable_content_container"}, {"name": "eg_gjs_daily_updates_container"}],
                         "components": [
                             {
