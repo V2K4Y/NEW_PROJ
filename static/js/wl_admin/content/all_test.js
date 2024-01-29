@@ -345,15 +345,17 @@ function deleteTest(el, l5_id) {
         let request_ds = {
             'l5_id': l5_id,
         };
-        $.post(url, request_ds).done(function(resp) {
-            if(resp.status) {
-                generateAlert(true, resp.msg);
-                $(el).parent().parent().parent().parent().fadeOut(500);
-            } else {
-                generateAlert(false, resp.msg);
-            }
-        }).fail(function() {
-            generateAlert(false, "Something went wrong!");
+        Pace.track(function () {
+            $.post(url, request_ds).done(function(resp) {
+                if(resp.status) {
+                    generateAlert(true, resp.msg);
+                    $(el).parent().parent().parent().parent().fadeOut(500);
+                } else {
+                    generateAlert(false, resp.msg);
+                }
+            }).fail(function() {
+                generateAlert(false, "Something went wrong!");
+            });
         });
     }
 }
