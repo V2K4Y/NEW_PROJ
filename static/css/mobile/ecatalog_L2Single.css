@@ -424,9 +424,6 @@ body{
   text-decoration: none;
   font-size: 16px;
 }
-#unlockTest {
-  margin: -10px;
-}
 .update_mobile_loading {
   position: fixed;
   width: 100%;
@@ -1159,19 +1156,16 @@ padding: 0 0 0 27px;
 		text-align: center;
 	}
 	.testSunlock_text {
-		font-size: 17px;
+		font-size: 16px;
 	}
 	.testSunlock_heading {
 		color: #060814;
 		font-family: raleway-semibold;
-		font-size: 20px;
+		font-size: 19px;
+		margin: 0 0 4px;
 	}
 	.testSunlock_quesPaper {
 	    margin: 20px 0;
-	}
-	.testSunlock_heading {
-	    font-size: 21px;
-	    margin: 0 0 4px;
 	}
 	.tsUn_pkg_bundleOpen {
 		margin: -1px 0 0 0px;
