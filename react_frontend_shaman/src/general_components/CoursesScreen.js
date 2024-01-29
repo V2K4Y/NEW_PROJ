@@ -25,7 +25,7 @@ export default class CoursesScreen extends Component {
                                             <div className="row">
                                                 <span className={`col-12 ${styles.course_section}`} style={{ color: '#9f1d1d', fontWeight: '400', fontSize: '0.75em' }}>
                                                     {data[3]} {data[3] > 1 ? this.props.course_feature + 's': this.props.course_feature}&nbsp;
-                                                    {data[4] !== undefined && data[4] !== null
+                                                    {data[4] !== undefined && data[4] !== null && this.props.course_feature === 'Video'
                                                         ? data[5]
                                                             ? `| Valid till: ${formatDate(data[4])}`
                                                             : `| Validity: ${data[4]} ${data[4] > 1 ? ' Days' : ' Day'}`
