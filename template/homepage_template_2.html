@@ -37,8 +37,13 @@
                 // Fetch JSON data using AJAX GET request
                 if(resp.status) {
                     let overall_elements = [];
-                    // Iterate through the received data
-                    for (const parent_component_ds of resp.result.data) {
+                    let exported_data = resp.result.data;
+                    // Append the style element to the head of DOM
+                    let style_element = document.createElement('style');
+                    style_element.innerHTML =  exported_data.style;
+                    document.head.appendChild(style_element);
+                    // Append the element to the body of DOM
+                    for (const parent_component_ds of exported_data.comps) {
                         // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
                         let parent_element = document.createElement("div");
                         for (const component of parent_component_ds.components) {
