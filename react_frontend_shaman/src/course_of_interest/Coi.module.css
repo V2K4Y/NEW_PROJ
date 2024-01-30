@@ -47,11 +47,11 @@
 
 .add_more_exams_button {
     font-family: poppins;
-    font-weight: 400;
+    font-weight: 600 !important;
     background: rgb(228, 29, 29) !important;
-    width: 70% !important;
+    width: 90% !important;
     border: solid 1px rgb(228, 29, 29) !important;
     border-radius: 15px !important;
-    margin: 0% 5% 1% 14%;
-    padding: 2%;
+    margin: 0% 5% 2% 5%;
+    padding: 2% !important;
 }
