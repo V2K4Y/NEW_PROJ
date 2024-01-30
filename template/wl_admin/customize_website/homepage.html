@@ -947,12 +947,13 @@
                 copyable: false,
                 propagate: ['droppable','copyable'],
                 components: [
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
                                     <div class="row">
@@ -961,7 +962,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'div',
                         selectable: false,
@@ -986,12 +987,13 @@
                                 </div>
                             </div>`
                     },
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
                                     <div class="row eg_gjs_explore_btn_container">
@@ -1001,7 +1003,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'script',
                         selectable: false,
@@ -1110,12 +1112,13 @@
                 copyable: false,
                 propagate: ['droppable','copyable'],
                 components: [
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="eg_gjs_editable_content_container">
                                 <div class="container">
                                     <div class="row">
@@ -1124,7 +1127,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'div',
                         selectable: false,
@@ -1149,12 +1152,13 @@
                                 </div>
                             </div>`
                     },
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="container">
                                 <div class="row eg_gjs_explore_btn_container">
                                     <div class="col-12 w-auto m-auto">
@@ -1162,7 +1166,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'script',
                         selectable: false,
@@ -1267,12 +1271,13 @@
                 copyable: false,
                 propagate: ['droppable','copyable'],
                 components: [
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
                                     <div class="row">
@@ -1281,7 +1286,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'div',
                         selectable: false,
@@ -1306,12 +1311,13 @@
                                 </div>
                             </div>`
                     },
-                    {
+                    convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        propagate: ['selectable'],
-                        content: `
+                        removable: false,
+                        copyable: false,
+                        propagate: ["removable", "copyable"],
+                        components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
                                     <div class="row eg_gjs_explore_btn_container">
@@ -1321,7 +1327,7 @@
                                     </div>
                                 </div>
                             </div>`
-                    },
+                    }),
                     {
                         tagName: 'script',
                         selectable: false,
@@ -1806,12 +1812,14 @@
                         copyable: false,
                         propagate: ['droppable', 'copyable'],
                         components: [
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div style="background: url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover; padding-bottom: 16px; padding-bottom: 16px;">
                                         <div class="container">
                                             <div class="row pt-2">
@@ -1824,7 +1832,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'script',
                                 selectable: false,
@@ -1978,12 +1986,14 @@
                         copyable: false,
                         propagate: ['droppable','copyable'],
                         components: [
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
                                             <div class="row">
@@ -1991,7 +2001,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'div',
                                 selectable: false,
@@ -2058,12 +2068,14 @@
                         copyable: false,
                         propagate: ['droppable','copyable'],
                         components: [
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div class="explore_all_product_container eg_gjs_editable_content_container eg_gjs_dark_bg">
                                         <div class="container">
                                             <div class="row">
@@ -2071,7 +2083,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'div',
                                 selectable: false,
@@ -2152,13 +2164,14 @@
                         copyable: false,
                         propagate: ['droppable','copyable'],
                         components: [
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                droppable: false,
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
                                             <div class="row">
@@ -2166,7 +2179,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'div',
                                 selectable: false,
