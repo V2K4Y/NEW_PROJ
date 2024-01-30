@@ -24,6 +24,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     if (combat_mode !== 0) {
         removeSolutionInCombatMode(combat_mode);
     }
+    document.body.innerHTML += `<div id="all_script_loaded"></div>`;
 }
 
 function insertStyleOfChapter(book_font_size, pdf_width, pdf_height, column_count, option_img_max_width, column_width, margin_top_of_first_page, width_of_question_table, combat_mode) {
