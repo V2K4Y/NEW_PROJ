@@ -862,7 +862,7 @@ async def userTestAccessEligibility(self, test_id):
             error_code = 413
             if self.x_device_auth_mech == 'header_based':
                 # For android based
-                msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
+                msg = "You have already given %s tests within 24 hours. Please wait to give more tests.<br>Thank You." % permissible_tests_per_day
             else:
                 # For browser based
                 msg = '''
