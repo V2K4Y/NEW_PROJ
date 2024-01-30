@@ -852,10 +852,10 @@ async def userTestAccessEligibility(self, test_id):
         permissible_tests_per_day = 15
         q = '''
             SELECT COUNT(1) FROM (
-                SELECT DISTINCT test_id FROM eg_%s_user_report
-                WHERE user_id = $1 AND test_id != $2
-                AND date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
-            ) AS temp
+                SELECT DISTINCT EUR.test_id FROM eg_%s_user_report AS EUR
+                INNER JOIN eg_test_meta AS ETM ON ETM.id = EUR.test_id
+                WHERE EUR.user_id = $1 AND EUR.test_id != $2 AND ETM.origin_wl_id = 1 AND EUR.date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
+            ) AS temp;
             ''' % self.eg_hosttable_prefix
         unique_tests_attempted = await connection.fetchval(q, self.current_user, test_id)
         if unique_tests_attempted >= permissible_tests_per_day:
