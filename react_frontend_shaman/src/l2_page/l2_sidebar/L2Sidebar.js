@@ -5,7 +5,7 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsGiftFill, BsBroadcast } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
-import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
+import { MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
@@ -14,6 +14,7 @@ import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie } 
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 
 export default class L2Sidebar extends Component {
     constructor(props) {

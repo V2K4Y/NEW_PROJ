@@ -1,11 +1,11 @@
 import { Component } from 'react';
 import { custom_modal_styles, importAllImages } from '../../Constant';
 import { Card, Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
 import styles from './ParentFolderScreen.module.css';
 import video_arrow from '../../assests/video_arrow.svg';
 import ELibraryListScreenBase from '../../l2_page/elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import VideosListScreenBase from '../../l2_page/video_course_feature/video_list_section/VideoListScreenBase';
+import MdArrowBackIosNew from '../EGBackArrow';
 
 const images = importAllImages(require.context('./assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -64,7 +64,7 @@ export default class ParentFolderScreen extends Component {
                     ? <Modal show={this.state.select_folder_ds !== null} fullscreen={true}>
                         <Modal.Header style={{ justifyContent: 'unset' }}>
                             <MdArrowBackIosNew onClick={() => { this.toggleModalScreen(null) }}></MdArrowBackIosNew>
-                            <div style={{ marginLeft: '0.65em', fontWeight: '600' }}>{this.state.select_folder_ds[1]}</div>
+                            <div style={{ fontWeight: '600' }}>{this.state.select_folder_ds[1]}</div>
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {this.props.is_video_course

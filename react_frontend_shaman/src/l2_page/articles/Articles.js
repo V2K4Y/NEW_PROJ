@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import styles from "./Articles.module.css";
 import ArticleImg from "../l2_assets/exam_updates.png";
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
 import { randString, getIframeEventHandler } from '../../Constant';
 

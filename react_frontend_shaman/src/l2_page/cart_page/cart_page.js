@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
 import { egAPICall, randString, BASE_URL, getIframeEventHandler } from '../../Constant';
 

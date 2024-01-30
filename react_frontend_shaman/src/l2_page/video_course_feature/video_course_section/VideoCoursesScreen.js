@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { egAPICall, custom_modal_styles } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import VideosListScreenBase from '../video_list_section/VideoListScreenBase';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
@@ -107,7 +107,7 @@ export default class VideoCoursesScreen extends Component {
                     ? <Modal show={this.state.show_next_modal} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
                         <Modal.Header style={{ justifyContent: 'unset' }}>
                             <MdArrowBackIosNew onClick={() => this.toggleNextModal(null)}></MdArrowBackIosNew>
-                            <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.video_course_api_response.video_course_details[1]}</div>
+                            <div style={{ fontWeight: '600' }}>{this.state.video_course_api_response.video_course_details[1]}</div>
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {(this.state.video_course_api_response.folder_details !== undefined)
