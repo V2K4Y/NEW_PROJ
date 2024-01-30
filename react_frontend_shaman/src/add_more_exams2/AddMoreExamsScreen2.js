@@ -3,9 +3,9 @@ import styles from './AddMoreExamsScreen2.module.css';
 import { Modal, Accordion } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
-import { MdArrowBackIosNew } from "react-icons/md";
 import accordion_loader from '../general_components/loader/iPhone_loading.gif';
 import CardImages from '../general_components/CardImage';
+import MdArrowBackIosNew from '../general_components/EGBackArrow';
 
 export class AddMoreExamsScreen2 extends Component {
     constructor(props) {

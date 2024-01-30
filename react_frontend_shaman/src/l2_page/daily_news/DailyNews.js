@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import styles from './DailyNews.module.css';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import DailyNewsSingleItem from './DailyNewsSingleItem'
