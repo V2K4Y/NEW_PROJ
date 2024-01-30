@@ -505,11 +505,12 @@ export default class L2Sidebar extends Component {
         // Remove the cookie
         removeCookie(['eg_user', 'eg_coi']);
 
-        // For the robustness of logout
-        await egAPICall(`/logout`, null, null);
-
+        // Show login modal and hide L2 page.
         this.props.toggleLoginModal();
         this.props.toggleL2Modal(null, null, false);
+
+        // For the robustness of logout
+        await egAPICall(`/logout`, null, null);
     }
 
     render() {
