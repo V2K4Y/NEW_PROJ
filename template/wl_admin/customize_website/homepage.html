@@ -714,6 +714,12 @@
 
 {% block resources_footer %}
 <script>
+    // Converts a simplified HTML object into a native GrapeJS component because we want to break down a text-type component into individual components initially.
+    function convertToNativeGrapeJSComponent(simple_html_object) {
+        const editor = grapesjs.init({ headless: true });
+        const component = editor.addComponents(simple_html_object);
+        return JSON.parse(JSON.stringify(component));
+    }
     const optional_blocks_ds = {
         header_navbar_block: {
             // We store the header block codes for future used as header navbar blocks
@@ -1842,12 +1848,14 @@
                         copyable: false,
                         propagate: ['droppable','copyable'],
                         components: [
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
                                             <div class="row">
@@ -1856,7 +1864,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'div',
                                 selectable: false,
@@ -1880,13 +1888,15 @@
                                         </div>
                                     </div>`
                             },
-                            {
+                            convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 droppable: false,
                                 selectable: false,
-                                propagate: ['selectable'],
-                                content: `
+                                removable: false,
+                                copyable: false,
+                                propagate: ["removable", "copyable"],
+                                components: `
                                     <div class="container">
                                         <div class="row eg_gjs_explore_btn_container">
                                             <div class="col-12 w-auto m-auto">
@@ -1894,7 +1904,7 @@
                                             </div>
                                         </div>
                                     </div>`
-                            },
+                            }),
                             {
                                 tagName: 'script',
                                 selectable: false,
