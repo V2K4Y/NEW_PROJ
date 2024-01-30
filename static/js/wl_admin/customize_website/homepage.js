@@ -444,7 +444,9 @@ function homepageTemplate2Utilities(mode) {
         let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_template_2`;
         $.get(url, function(resp) {
             if(resp.status) {
-                gJeditor.setComponents(JSON.parse(resp.result.data));
+                const data = JSON.parse(resp.result.data);
+                gJeditor.setComponents(data.comps);
+                gJeditor.setStyle(data.style);
             }
             else {
                 generateAlert(false, resp.msg);
@@ -690,9 +692,13 @@ function saveHomePageDetails() {
         // Disabling "SAVE" button during API call.
         v2_ui_save_icon.disabled = true;
 
-        let data = JSON.stringify(gJeditor.getComponents());
+        let data = {
+            comps: gJeditor.getComponents(),
+            style: gJeditor.getCss()
+        }
+
         let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
-        $.post(url, data, function(resp) {
+        $.post(url, JSON.stringify(data), function(resp) {
             if(resp.status) {
                 showHideSaveButton(false);
                 // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.

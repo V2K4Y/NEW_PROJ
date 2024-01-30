@@ -673,15 +673,13 @@
 </div>
 
 <!-- Template 2 UI -->
-<div class="row justify-content-center" id="template_2" style="display: none;">
-    <div class="col-12">
-        <div id="gjs"></div>
-        <div class="row justify-content-center">
-            <button id="save_template_2_json" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="homepageTemplate2Utilities(4);">
-                <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
-                <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
-            </button>
-        </div>
+<div class="justify-content-center" id="template_2" style="display: none;">
+    <div id="gjs"></div>
+    <div class="row justify-content-center">
+        <button id="save_template_2_json" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="homepageTemplate2Utilities(4);">
+            <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
+            <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
+        </button>
     </div>
 </div>
 
@@ -1604,6 +1602,11 @@
             "gjs-blocks-basic": {
                 category: 'Basic Components',
             }
+        },
+        // In selectorManager, 'componentFirst: true' is set to prioritize components over classes. 
+        // This means that if we change CSS, the styles will be added using component IDs rather than class names.
+        selectorManager: {
+            componentFirst: true,
         },
         blockManager: {
             blocks: [
