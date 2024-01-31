@@ -2910,7 +2910,7 @@ function StereoAudioRecorder(mediaStream, config) {
     }
 
     if (!RecordRTC.Storage.AudioContextConstructor || RecordRTC.Storage.AudioContextConstructor.state === 'closed') {
-        RecordRTC.Storage.AudioContextConstructor = new RecordRTC.Storage.AudioContext();
+        RecordRTC.Storage.AudioContextConstructor = new (window[0].AudioContext || window[0].webkitAudioContext);           // Creating audio context to record also in FireFox.
     }
 
     var context = RecordRTC.Storage.AudioContextConstructor;
@@ -5227,7 +5227,7 @@ function MultiStreamsMixer(arrayOfMediaStreams, elementClass) {
     function getMixedAudioStream() {
         // via: @pehrsons
         if (!Storage.AudioContextConstructor) {
-            Storage.AudioContextConstructor = new Storage.AudioContext();
+            Storage.AudioContextConstructor = new (window[0].AudioContext || window[0].webkitAudioContext);              // Creating audio context to record also in FireFox.
         }
 
         self.audioContext = Storage.AudioContextConstructor;

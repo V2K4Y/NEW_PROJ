@@ -15,6 +15,8 @@
 	{% else %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/mobile/package_details.css') }}">
 	{% end %}
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -34,16 +36,13 @@
 					</div>
 					<form ng-submit="addPhoneNo(1, new_phone_no)" ng-show="add_new_phone_no_steps == 1">
 						<div class="modal-body">
-							<div class="input-group">
-								<span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
-								<input type="text" class="form-control" ng-model="new_phone_no" name="new_phone_no" placeholder="Phone No" required>
-							</div>
+							<input id="new_phone_no" type="text" class="form-control" ng-model="new_phone_no" name="new_phone_no" placeholder="Phone No"  ng-keyup="phoneValidate()" required>
 							<div ng-if="add_phone_no_error">
 								<p class="text-danger" ng-bind="add_phone_no_error"></p>
 							</div>
 						</div>
 						<div class="modal-footer">
-							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][1]"></button>
+							<button id="add_phone_btn" ng-disabled="disable_phone_submit_button" type="submit" class="btn btn-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][1]"></button>
 						</div>
 					</form>
 					<form ng-submit="addPhoneNo(2, new_phone_no, new_otp)"  ng-show="add_new_phone_no_steps == 2">
@@ -454,7 +453,7 @@
 											<li class="payOnline" ng-if="(!is_v2_url && package.ts_package[6].apple) || (is_v2_url && payment_gateway_data.apple)" style="width: 150px;">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="send_inapp_applepay()">
 													<span class="payMethodTabs"></span>
-													<span ng-bind="'Buy ' + '&#8220;' + wl_name_brand + ' Package - ' + totalPrice + '&#8221;'"></span>
+													<span>Buy Package</span>
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}

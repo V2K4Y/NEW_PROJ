@@ -164,30 +164,21 @@ async function init() {
                 }
             } else if (e.data.if_action == 'mute_audio') {
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = false;
-                    });
+                    MIC_AUDIO_NODE.disconnect();
                 }
             } else if (e.data.if_action == 'unmute_audio') {
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = true;
-                    });
+                    MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
                 }
             } else if (e.data.if_action == 'join_system_audio') {
                 if (EG_MEDIA_STREAMS.media_stream !== null) {
-                    // When join system audio, disconnect to mic audio node connect to system audio node.
-                    MIC_AUDIO_NODE.disconnect();
+                    // When join system audio, connect to system audio node.
                     SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
-                    // Enabling audio tracks here because mute audio is always triggred before joining system audion which disables audio tracks.
-                    EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function (track) {
-                        track.enabled = true;
-                    });
                 }
             } else if (e.data.if_action == 'leave_system_audio') {
-                if (EG_MEDIA_STREAMS.media_stream !== null) {   // When leave system audio, disconnect to system audio node connect to mic audio node.
+                if (EG_MEDIA_STREAMS.media_stream !== null) {
+                    // When leave system audio, disconnect to system audio node
                     SYSTEM_AUDIO_NODE.disconnect();
-                    MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
                 }
             }
         }
@@ -304,7 +295,7 @@ async function egRecordingStart() {
 
     async function getRecordingStream() {
         // Audio Source selection
-        AUDIO_CONTEXT = new AudioContext(); // Using audio context here, since we have to handle system audio and mic audio both.
+        AUDIO_CONTEXT = new (window[0].AudioContext || window[0].webkitAudioContext);          // Using audio context here, since we have to handle system audio and mic audio both.
         MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_audio_stream);
         AUDIO_DESTINATION_NODE = AUDIO_CONTEXT.createMediaStreamDestination();
         if (window[0].eg_media_stream && window[0].eg_media_stream.getAudioTracks()[0]) {

@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './Quizzes.module.css';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { BASE_URL } from '../../Constant';
 import { Loader } from '../../general_components/loader/Loader';
 import { randString, getIframeEventHandler } from '../../Constant';

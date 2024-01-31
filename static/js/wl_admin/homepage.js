@@ -116,6 +116,12 @@ function updateHomepageElements(days) {
         } else {
             $('#sub_admin_count').remove();                                                                                      // Remove sub admin count card
         }
+        if (resp_data.ft_allow_affiliated_dashboard && resp_data.ft_allow_affiliated_dashboard > 0) {
+            $('#affiliated_dashboard_count .text-value').html(`${resp_data.remaining_allotment > 0 ? resp_data.remaining_allotment : 0} / ${resp_data.ft_allow_affiliated_dashboard}`);     // Single-card
+            $('#affiliated_dashboard_count').fadeTo(400,1);                                                                                 // Show affiliated dashboard count card
+        } else {
+            $('#affiliated_dashboard_count').remove();                                                                                      // Remove affiliated dashboard count card
+        }
     });
 }
 

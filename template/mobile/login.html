@@ -60,16 +60,16 @@
 									<form class="ts_lgForm" id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin(sign_in_user)" ng-hide="remove_login_portion_for_client">
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group">
-											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username"  ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none;" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
+											<input id="email_id" ng-show="is_international" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username"  ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none;" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 											<!-- Phone input field write in a different way from email input field because we bind it in js file ,if we use like email field then not working as our expectation.-->
-											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
-											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
+											<input id="phone_no" ng-show="is_international" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
+											<input type="text" ng-show="!is_international" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" title="{{!vernacularStaticTextContent['tooltip_text']}}" required>
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
-										<a ng-click="currency_symbol !== '₹' ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
+										<a ng-click="is_international ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span ng-if="!cookie_for_iPhone" ng-hide="remove_login_portion_for_client" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
@@ -99,7 +99,7 @@
 								<div ng-if="cookie_for_iPhone" class="ts_lg_eduSign" ng-click="iosGoogleLogin()">
 									<div style="width: 100%; display: flex; height: 42px; background-color: #4285f4; border-radius: 2px; box-shadow: 0 3px 4px 0 rgba(0,0,0,.25);">
 										<div style="margin-top: 1px; margin-left: 1px; width: 40px; height: 40px; border-radius: 2px; background-color: #fff;">
-											<img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" style="margin-top: 11px; margin-left: 11px; width: 18px; height: 18px;" width="18" height="18">
+											<img src="{{ static_url('images/google_logo.png') }}" style="margin-top: 7px; margin-left: 7px; width: 25px; height: 25px;">
 										</div>
 										<div style="color: #fff; font-size: 14px; letter-spacing: 0.2px; font-family: 'Roboto'; flex-grow: 1; display: flex; align-items: center; justify-content: center;">Sign in with Google</div>
 									</div>
@@ -139,7 +139,7 @@
 								<input id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][4]}}">
 								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][5]}}">
 							</div>
-							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && currency_symbol !== '₹' && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && currency_symbol === '₹' && verification_data.length !== 10)) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && is_international && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && !is_international && verification_data.length !== 10)) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==1">

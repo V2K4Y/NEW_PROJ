@@ -27,6 +27,9 @@ $(document).on('card_visible', function () {
 
 function edit_q(q_no) {
     var url = window.location.href.split('?');
+    if ($('#lang_code option')[0].value == 15) {    // Manually setting current question language to Arabic
+        document.cookie = `${'qs_lang_code'}=${15};`;
+    }
     window.location = url[0] + '?q_no=' + (parseInt(q_no) + 1);
 }
 
@@ -48,11 +51,11 @@ function load_body() {
 
     if (!WHITELABEL_PRIVILEDGE_CLIENT) {
         // Remove Explanation Passage button for non-priveledge client.
-        $('.expl_passage_button, .short_expl_button').hide();
+        $('.short_expl_button').hide();
         $('#question_view').hide();
     }
 
-    if(alreadyTrumbowyg()) {
+    if (alreadyTrumbowyg()) {
         // Destroy
         $('#editable-passage').trumbowyg('empty');
         $('#editable-explanation-passage').trumbowyg('empty');
@@ -65,6 +68,7 @@ function load_body() {
     } else {
         let trumbowyg_custom_options = {
             'enable_fullscreen_option': true,
+            'lang': getCookies()['qs_lang_code']
         };
         if (WHITELABEL_PRIVILEDGE_CLIENT) {
             trumbowyg_custom_options['image_resize_options'] = true;
@@ -838,15 +842,15 @@ async function getCurrentQuestionView() {
 
     sec_questions.push([data.q_no, null, data.question, option_str, [answer_str], null, data.explanation, null, null, null, null, null, null, data.lang_code, is_passage, is_sol_passage, false, null, 'English', sh_exp]);
 
-    let json_data = JSON.stringify({
+    let json_data = JSON.stringify([{
         "passage" : passage,
         "sec_questions" : sec_questions,
         "sol_passage" : sol_passage,
         "qno_passage_no": qno_passage_no,
         "sol_passage_no": sol_passage_no
-    });
+    }]);
     sessionStorage.setItem("q_data", json_data);
-    $("#preview_iframe").attr("src", "/admin/global_tagging?action=render_global_tag_article&book_web_view=true");
+    $("#preview_iframe").attr("src", `/admin/global_tagging?action=render_global_tag_article&book_web_view=true&lang_code=${data.lang_code}`);
     $('#preview_question').modal('show');
 }
 

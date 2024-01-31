@@ -496,6 +496,18 @@ function createOption(id, custom_option) {
         hideFeatures();
         $('#set_dimension_modal_container').find('select').prop("selectedIndex", -1);
     }
+
+    if (custom_option.hasOwnProperty('lang') && custom_option.lang == '15') {
+        create_option['lang'] = 'ar';
+        for (const iterator of $('textarea')) {
+            $(iterator).parent().parent().attr('dir', 'rtl').css('text-align', 'start');
+        }
+    } else {
+        for (const iterator of $('textarea')) {
+            $(iterator).parent().parent().attr('dir', 'ltr').css('text-align', 'start');
+        }
+    }
+
     return create_option;
 }
 

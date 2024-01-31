@@ -131,15 +131,15 @@
 						  	<select class="form-control" id="sel1" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
                                 <option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
 								<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && !cookie_for_iPhone" ng-show="confAlang(langs.lang_code)"></option>
+                                <option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1 && !cookie_for_iPhone && confAlang(langs.lang_code)"></option>
 						 	 </select>
 						</div>
 					</div>
 					<div class="MobQsIns_notes">
-                        <ol class="ts_inst_list">
+                        <ol class="ts_inst_list" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
                             <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
                         </ol>
-                        <ul class="ts_inst_quest_instrcn">
+                        <ul class="ts_inst_quest_instrcn" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
                             <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">
                                     <span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid"></span>
                                     <div class="Qs_checkmark Qs_mark_top Qs_mark_instr" ng-if="$index==3">
@@ -163,7 +163,7 @@
 						 	</select>
 						</div>
 					</div>
-					<div class="Second_MobQs_instruction" id="scrollTableDiv">
+					<div class="Second_MobQs_instruction" id="scrollTableDiv" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
                         <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
                         <div class="MobQs_tableControl">
                             <table class="table table-bordered MobQsIns_marks_table">
@@ -235,7 +235,7 @@
                             </li>
                         </ol>
 					</div>
-					<div class="MobN_Qs_startExam">
+					<div class="MobN_Qs_startExam" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
 						<div class="MobN_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp;
 							<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
                                 <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
@@ -372,7 +372,7 @@
 					<a href="" class="MobQs_pause" ng-bind="vernacularStaticTextContent['pause']"></a>
 				</div>
 			</div>
-			<div class="MobQsSet_mark" ng-show="!insideInstruction">
+			<div class="MobQsSet_mark" ng-show="!insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 				<div class="MobQs_nobs">
 					<span>Q.{{!q_no_count}}/{{!show_questions.sec_questions.length}}</span>
 				</div>
@@ -386,10 +386,10 @@
 					</p>
 				</div>
             </div>
-            <div class="MobQsSet_mark" ng-show="insideInstruction">
+            <div class="MobQsSet_mark" ng-show="insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
                 <b class="text-center" ng-bind="vernacularStaticTextContent['feature_text'][6]"></b>
             </div>
-			<div class="MobQs_ins_scroll" ng-show="!insideInstruction">
+			<div class="MobQs_ins_scroll" ng-show="!insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 		        <div id="page-content-wrapper">
 					<!-- <button type="button" class="hamburger open-nav is-closed animated fadeInLeft">
 						<img src="{{ static_url('images/side_arrow1.png') }}" class="img-responsive" alt="arrow">
@@ -450,7 +450,7 @@
                     </div><!-- /.container -->
 		        </div>
             </div>
-            <div class="MobQs_ins_scroll" ng-show="insideInstruction">
+            <div class="MobQs_ins_scroll" ng-show="insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
                 <div class="Mobins_firstPage" ng-show="instructionPage == 1">
                     <div class="MobQsIns_notes">
                         <ol class="ts_inst_list">
@@ -939,11 +939,6 @@
         Hammer(document.getElementById('wrapper')).on('swipeleft', function(e) {
             closeNav();
         });
-        setInterval(function() {
-            if (Object.keys(MathJax).length > 0) {
-                MathJax.typesetPromise();
-            }
-        }, 500);
     </script>
     <script>
         <!-- Client based customization done in the worst way possible -->

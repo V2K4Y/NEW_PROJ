@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import styles from './SearchExams.module.css';
 import { Card, Modal } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../general_components/EGBackArrow';
 import { IoMdClose } from "react-icons/io";
 import search_exam from './blank_search_exam.svg';
 import ErrorHandling from '../general_components/ErrorHandling';

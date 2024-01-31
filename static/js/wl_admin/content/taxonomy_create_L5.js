@@ -51,7 +51,7 @@ function modeSelector() {
                 <i class='fa fa-dot-circle-o'></i> Create Test and Blueprint
             </button>`;
         $('#submit_btn').after(create_blueprint_with_the_test_button_html);
-        $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint' value='1' hidden>`);
+        $('#total_added_questions_popup_btn').after(`<input type='checkbox' name='create_blueprint_from_test_config' value='1' hidden>`);
         if (WHITELABEL_PRIVILEDGE_CLIENT) {
             $('#enable_multi_test_creation').show();
         }
@@ -1137,7 +1137,7 @@ function confirmQuestion(tag_row, sec_index) {
     }
     // Disable the input fiels
     $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).not('.topic_tag_marks').prop('disabled', true);
-    $(`.remove_button`).removeAttr('disabled');
+    $(`#que_tag_div_${tag_row}.remove_button`).prop('disabled', false);
     // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
     if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
         TAG_DIFFICULTY_MAPPING[selected_tag].push(selected_difficulty);
@@ -1223,6 +1223,7 @@ function removeTagRow(tag_row, sec_index) {
                 $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
             }
         }
+        $(`.l4_tags_of_section_${sec_index} .remove_button`).prop('disabled', false);
     }
 }
 
@@ -1384,8 +1385,8 @@ function submitCheck(called_from_multi_test_creation_modal=false, create_bluepri
     }
 
     // Check/Uncheck the hidden checkbox based on parameter
-    if (!(called_from_multi_test_creation_modal && $('input[name="create_blueprint"]').prop('checked'))) {
-        $('input[name="create_blueprint"]').prop('checked', create_blueprint_from_test_config);
+    if (!(called_from_multi_test_creation_modal && $('input[name="create_blueprint_from_test_config"]').prop('checked'))) {
+        $('input[name="create_blueprint_from_test_config"]').prop('checked', create_blueprint_from_test_config);
     }
 
     if (!called_from_multi_test_creation_modal) {
@@ -1474,7 +1475,7 @@ function createMultiTestsFromBlueprint(stage=1) {
                 </table>
             </div>`;
 
-        if ($('input[name="create_blueprint"]').prop('checked')) {
+        if ($('input[name="create_blueprint_from_test_config"]').prop('checked')) {
             html += `<hr/><h5 class="text-center">Blueprint will be created with the Test Name given at S.No. 1</h5>`;
         }
         $('#id_test_name_rows').html(html)
@@ -1720,6 +1721,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                 );
                                 $(l2_exams_select_node).val(l2_id).trigger('change');
                                 $(`#check_all_L2_${l4_tag_count}_${current_sec_index}`).trigger('click');
+                                $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                 l4_tag_count += 1;
                             });
                         });
@@ -1746,6 +1748,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                 $(l2_exams_select_node).val(l2_id_and_name[0].id).trigger('change');
                                 $(l3_exams_select_node).val(l3_id).trigger('change');
                                 $(`#check_all_L3_${l4_tag_count}_${current_sec_index}`).trigger('click');
+                                $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                 l4_tag_count += 1;
                             });
                         });
@@ -1772,6 +1775,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                     $(l2_exams_select_node).val(l2_id).trigger('change');
                                     $(l3_exams_select_node).val(l3_id).trigger('change');
                                     $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                    $(`#cross_button_${l4_tag_count}_${current_sec_index} button.remove_button`).prop('disabled', true);
                                     l4_tag_count += 1;
                                 });
                             });
@@ -1981,3 +1985,10 @@ function resetCardOnTaxonomyChange() {
 $('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {
     createMultiTestsFromBlueprint(3);
 });
+
+function enterKeyPressEventHandller(event) {
+    if (event.which === 13 && $('button[name="add_test_name_input_fields"]').is(':visible')) {
+        event.preventDefault();
+        $('button[name="add_test_name_input_fields"]').click();
+    }
+}

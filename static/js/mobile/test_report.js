@@ -186,41 +186,40 @@
                             <div class="row timer_section">
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
                                     <h3 class="mt-3">Question ${index + 1}:</h3>
-                                </div>
-                `;
+                                </div>`;
+
                 if (single_question[11]) {
                     html += `
                         <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
                             <h4 class="TS_timerWatch">
-                                <span><span>${$scope.convert_to_timer(single_question[11])}</span></span>
+                                <span>${$scope.convert_to_timer(single_question[11])}</span>
                             </h4>
-                        </div>
-                    `;
+                        </div>`;
                 }
-                html += `
-                    </div>
-                </div>
-                `;
+                html += `</div></div>`;
 
                 if (single_question[8]) {
                     html += `
-                    <div>
-                        <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
-                            <p>Your browser does not support iframes.</p>
-                        </iframe>
-                    </div>`;
+                        <div>
+                            <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
+                                <p>Your browser does not support iframes.</p>
+                            </iframe>
+                        </div>`;
                 }
 
                 if (single_question[14]) {
                     html += `
-                    <div>
-                        <p>${passage}</p>
-                    </div>`;
+                        <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <p>${passage}</p>
+                        </div>`;
                 }
 
-                html += `<p><span class="question_class">${single_question[2]}</span></p>`;
+                html += `
+                    <div dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                        <span class="question_class">${single_question[2]}</span>
+                    </div>`;
                 
-                html += `<ul class="mob_pf_Ts_solution_list">`;
+                html += `<ul class="mob_pf_Ts_solution_list" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">`;
                 if (single_question[10] == 1 || single_question[10] == 3) {
                     single_question[3].forEach(function(ans, ans_index) {
                         let ans_class = '';
@@ -248,8 +247,7 @@
                         }
                         html += '</li>';
                     });
-                }
-                else if (single_question[10] == 2) {
+                } else if (single_question[10] == 2) {
                     single_question[3].forEach(function(ans, ans_index) {
                         html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
                         html += `<span class="mob_pf_solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="mob_pf_TsSolution_Ans">${ans}</span>`;
@@ -267,8 +265,7 @@
                         html += `</li>`;
                     });
                     
-                }
-                else if (single_question[10] == 4) {
+                } else if (single_question[10] == 4) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -306,8 +303,7 @@
                         }
                         html += `</li>`;
                     }
-                }
-                else if (single_question[10] == 5) {
+                } else if (single_question[10] == 5) {
                     if (single_question[5]) {
                         let ans_class = '';
                         if (single_question[1] == 1) {
@@ -347,11 +343,10 @@
 
                 if (single_question[6]) {
                     html += `
-                    <div class="mob_pf_Ts_ques_explanation">
-                        <h3>Explanation:</h3>
-                        <p> <span class="question_exp">${single_question[6]}</span></p>
-                    </div>
-                    `;
+                        <div class="mob_pf_Ts_ques_explanation" dir="${single_question[13] == 15 ? 'rtl' : 'ltr'}">
+                            <h3>Explanation:</h3>
+                            <p> <span class="question_exp">${single_question[6]}</span></p>
+                        </div>`;
                 }
                 html += '</div></div>';
                 return html;
@@ -604,10 +599,16 @@
 
                         }
 
-                        function getTimeAnalytics(dataItem) {
+                        function getTimeAnalytics(scorecard) {
+                            let sec_ids = [];
+                            let sec_id_and_sec_name_mapping = {};
+                            scorecard.forEach( (item) => {
+                                sec_ids.push(item[7]);
+                                sec_id_and_sec_name_mapping[item[7]] = item[0];
+                            });
                             let req = {
                                 method: "GET",
-                                url: `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${dataItem[7]}`,
+                                url: `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&action=get_time_analysis_for_report`,
                                 headers: {
                                     "Content-Type": "application/json"
                                 }
@@ -615,21 +616,24 @@
                             
                             return $http(req).then(
                                 function(response) {
-                                    let goodtime = 0;
-                                    let badtime = 0;
                                     if (response.data.status) {
                                         let data = response.data.result.data;
-                                        data.sec_questions.forEach((d) => {
-                                            if ((d[1] === 0) || (d[1] === 1)) {
-                                                // d[11] gives time spent; d[1] = 0/1 for wrong/correct.
-                                                // Have to iterate over all those sections for values individually.
-                                                goodtime = goodtime + d[11];
-                                            }
-                                            if (d[1] == null) {
-                                                badtime = badtime + d[11];
-                                            }
-                                        })
-                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
+                                        for (let i = 0; i < sec_ids.length; i++) {
+                                            let goodtime = 0;
+                                            let badtime = 0;
+                                            data[sec_ids[i]].forEach((d) => {
+                                                if ((d[0] === 0) || (d[0] === 1)) {
+                                                    //d[1] gives time spent; d[0] = 0/1 for wrong/correct.
+                                                    //have to iterate over all those sections for values individually.
+                                                    goodtime = goodtime + d[1];
+                                                }
+
+                                                if (d[0] == null) {
+                                                    badtime = badtime + d[1];
+                                                }
+                                            })
+                                            $scope.secdata.push([sec_id_and_sec_name_mapping[sec_ids[i]], goodtime, badtime]);
+                                        }
                                     }
                                 },
                                 function(error) {
@@ -639,12 +643,8 @@
                         };
 
                         //data - scorecard
-                        let promise_array = [];
                         let scorecard = response.data.result.data.scorecard;
-                        scorecard.forEach((item) => {
-                            promise_array.push(getTimeAnalytics(item));
-                        });
-                        $q.all(promise_array).then(function(_) {
+                        $q.all(getTimeAnalytics(scorecard)).then(function(_) {
                             $timeout(() => {
                                 let dataArray =  getFormattedTimeAnalysis($scope.secdata);
                                 $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));

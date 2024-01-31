@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './cart_page.module.css';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
 import { egAPICall, randString, BASE_URL, getIframeEventHandler } from '../../Constant';
 
@@ -109,7 +109,8 @@ export class CartPage extends Component {
                           -10: Custom status code when no product is found on AppleStore as per the product id "product_iap_reporting_id"
                           -11: Custom status code when a successfull transaction is marked as finished
                           -12: Custom status code when a successfull transaction couldn't be marked as finished. As of now we have kept it just for the sake of architecture, and there wasn't any detected occurence.
-                        */
+                          -13: Transaction in Sandbox environment
+                          */
                         const purchase_status = e.data.if_data.purchase_status;
                         if (purchase_status === 0) {
                             // Pending logic to be written after more investigation
@@ -193,6 +194,14 @@ export class CartPage extends Component {
                             setTimeout(() => {
                                 this.ref_iframe.current.src = `${BASE_URL}/payment/success`;
                             }, 2400);
+                        } else if (purchase_status === -13) {
+                            this.closeLoader();
+                            this.setState({
+                                alert_modal: {
+                                    show: true,
+                                    msg: "Payment is successfully validated on server against the test environment. But the package will remain locked as unlocking require actual transaction in our live database."
+                                }
+                            });
                         }
                     } else if (e.data.if_action === 'payment_success_page_loaded') {
                         this.closeLoader();

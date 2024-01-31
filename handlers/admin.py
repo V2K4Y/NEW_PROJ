@@ -1555,6 +1555,14 @@ class TaxonomyDuplicate(BaseHandler):
                         RETURNING ID;
                         '''
                     new_l3_id = await connection.fetchval(q, destination_l2_id, source_l3_id)
+
+                    q = '''
+                        INSERT INTO eg_l3_tag_name_mapping(l3_id, l3_tag_id, question_tags) 
+                            SELECT $1, l3_tag_id, question_tags
+                            FROM eg_l3_tag_name_mapping WHERE l3_id = $2;
+                        '''
+                    await connection.execute(q, new_l3_id, source_l3_id)
+
                     # Auto-subscribe all WL Clients with new L3
                     await privilegeClientL1L2L3L4Creation(connection, 3, new_l3_id, destination_l2_id, include_priv_client=True)
                     # Duplicate all L4's owned by current WL_ID in that L3, into newly created L3.
@@ -1933,9 +1941,14 @@ class UpdateAjaxL5(BaseHandler):
                     allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                     
                     if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
-                        # If test has sol_passage and it is unpublished then we are not allowing those test to non priviledged client.
-                        q = 'ETM.has_sol_passage IS FALSE AND ETM.visibility = 9'
+                        # If test has unpublished then we are not allowing those test to non priviledged client.
+                        q = 'ETM.visibility = 9'
                         optional_q.append(q)
+
+            # If optional_q is None, add a query for tests with visibility 0
+            if not optional_q:
+                q = 'ETM.visibility != 0'
+                optional_q.append(q)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -2484,52 +2497,62 @@ class ajaxToggleFeature(BaseHandler):
                             if allow_video_course_enabled == 0:
                                 return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
                         elif feature_name == 'ft_allow_international_currency':
-                            q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
-                            total_amount = await connection.fetchval(q)
-                            if total_amount > 0:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
-                            client_features, q = [], '''
-                                SELECT meta_key
-                                FROM eg_whitelabel_client_features
-                                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                                '''
-                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
-                            for row in db_result_client_feature:
-                                client_features.append(row['meta_key'])
-                            if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
-                            elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
-                            elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
-                                return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
-                            # Removing paytm and razorpay at the time of enabling intenational currency.
-                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
-                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
-                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
-                            currency_exchange_rate = currency_detail['exchange_rate']
-                            q = '''
-                                UPDATE eg_%s_exam_package_wl_client
-                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
-                                ''' % wc_id
-                            await connection.execute(q, currency_exchange_rate)
-                            q = '''
-                                UPDATE eg_video_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
-                            q = '''
-                                UPDATE eg_live_class_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
-                            q = '''
-                                UPDATE eg_ebook_courses
-                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
-                                WHERE origin_wl_id = $2;
-                                '''
-                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            ''' 
+                            Here we are adding this condition because we want below restrictions for those clients only which are dealing in currency other than Rupees.
+                            Restrictions are:
+                                1. There must not be any pre-existing transactions on the portal.
+                                2. Paypal or stripe should be enabled.
+                                3. Paypal should be enabled for the supported currencies.
+                                4. For T+2 stripe should be enabled, paypal doesn't support T+2.
+                                5. Prices should be updated if currency is other than rupees.
+                            '''
+                            if feature_value != '1':
+                                q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
+                                total_amount = await connection.fetchval(q)
+                                if total_amount > 0:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
+                                client_features, q = [], '''
+                                    SELECT meta_key
+                                    FROM eg_whitelabel_client_features
+                                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                                    '''
+                                db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
+                                for row in db_result_client_feature:
+                                    client_features.append(row['meta_key'])
+                                if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
+                                elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
+                                    return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
+                                elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
+                                    return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
+                                # Removing paytm and razorpay at the time of enabling intenational currency.
+                                payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
+                                await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                                currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                                currency_exchange_rate = currency_detail['exchange_rate']
+                                q = '''
+                                    UPDATE eg_%s_exam_package_wl_client
+                                    SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                    ''' % wc_id
+                                await connection.execute(q, currency_exchange_rate)
+                                q = '''
+                                    UPDATE eg_video_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
+                                q = '''
+                                    UPDATE eg_live_class_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
+                                q = '''
+                                    UPDATE eg_ebook_courses
+                                    SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                    WHERE origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, currency_exchange_rate, wc_id)
 
                             q = '''
                                 ALTER TABLE eg_%s_signup_temp_session
@@ -2559,6 +2582,47 @@ class ajaxToggleFeature(BaseHandler):
                                 VALUES($1, $2, $3);
                                 '''
                             await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)
+                        # Include revenue sharing for Video Courses or E-Library feature enable if it has not been added in the revenue_relationship_breakdown.
+                        if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
+                            q = '''
+                                SELECT account_id, revenue_relationship_breakdown
+                                FROM eg_affiliate_client_revenue_relationship
+                                WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                                '''
+                            client_revenue_relationship_data = await connection.fetchrow(q, wc_id)
+                            if client_revenue_relationship_data:
+                                revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                                video_course_pack_type, video_course_default_validity, ebook_course_pack_type, ebook_course_default_validity = os.getenv('VIDEO_COURSE_PACK_TYPE'), os.getenv('VIDEO_COURE_DEFAULT_VALIDITY'), os.getenv('EBOOK_COURSE_PACK_TYPE'), os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
+                                if (feature_name == 'ft_allow_video_course' and video_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_e_library' and ebook_course_pack_type not in revenue_relationship_breakdown):
+                                    q = '''
+                                        SELECT meta_value
+                                        FROM eg_general_configurations_data
+                                        WHERE meta_key = $1; 
+                                        '''
+                                    base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                                    # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                                    pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                                    for modal_type in base_price_sharing_prices_modal:
+                                        if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                            client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                            if feature_name == 'ft_allow_video_course':
+                                                revenue_relationship_breakdown[video_course_pack_type] = {video_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][video_course_pack_type][video_course_default_validity] * client_sharing_percentage, 2)}
+                                            else:
+                                                revenue_relationship_breakdown[ebook_course_pack_type] = {ebook_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][ebook_course_pack_type][ebook_course_default_validity] * client_sharing_percentage, 2)}
+                                             # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                            q = '''
+                                                UPDATE eg_affiliate_client_revenue_relationship 
+                                                SET currently_active = NULL 
+                                                WHERE origin_wl_id = $1;
+                                                '''
+                                            await connection.execute(q, wc_id)
+                                            # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                            q = '''
+                                                INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                                VALUES($1, $2, $3, $4, $5);
+                                                '''
+                                            await connection.execute(q, wc_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                            break
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:
@@ -2570,7 +2634,7 @@ class ajaxToggleFeature(BaseHandler):
                                 for row in db_result_client_feature:
                                     if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
                                         return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
-                                    if row['meta_key'] == 'ft_allow_international_currency':
+                                    if row['meta_key'] == 'ft_allow_international_currency' and feature_value != '1':
                                         return self.write_api_response("", False, "Paytm payment gateway can't be enabled.\nInternational currency is enabled for the client")
                             payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)

@@ -1,5 +1,6 @@
 import sys, subprocess
 from datetime import datetime
+from os import path
 
 
 def runCMD(cmd):
@@ -19,7 +20,7 @@ def runCMD(cmd):
     return out
 
 
-def main(domain_name):
+def main(domain_name, old_domain=None):
     default_template_path = "/home/ubuntu/public_html/wl_shaman/util/wl_client_nginx_template.config"
     final_nginx_config_folder = "/etc/nginx/conf.d/ssl_clients"
 
@@ -50,6 +51,20 @@ def main(domain_name):
     cmd = "sudo mv %s %s" %  (nginx_config_file_name, final_nginx_config_folder)
     runCMD(cmd)
 
+    if old_domain:
+        old_domain_nginx_conf_file_path = "/etc/nginx/conf.d/ssl_clients/%s.conf" % old_domain
+        if path.exists(old_domain_nginx_conf_file_path):
+            try:
+                if path.exists("/home/ubuntu/certbot/config/live/%s" % old_domain) or path.exists("/home/ubuntu/certbot/config/renewal/%s" % old_domain):
+                    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % old_domain
+                    runCMD(cmd)
+            except Exception as e:
+                with open("remove_ssl_for_domain_error.log", "a", encoding="utf-8") as f:
+                    msg = "CMD: %s\n\nERR: %s\n\nDATE: %s\n\n------------------\n\n\n" % (cmd, e, datetime.utcnow())
+                    f.write(msg)
+            cmd = "sudo rm %s" % old_domain_nginx_conf_file_path
+            runCMD(cmd)
+
     # Reload nginx to make the configuration file effective
     cmd = "sudo service nginx reload"
     runCMD(cmd)
@@ -57,4 +72,5 @@ def main(domain_name):
 
 if __name__ == '__main__':
     domain_name = sys.argv[1]
-    main(domain_name)
+    old_domain = sys.argv[2] if len(sys.argv) >= 3 else None
+    main(domain_name, old_domain)

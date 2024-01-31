@@ -3,11 +3,11 @@ import styles from './HeaderL2.module.css';
 import { RiArrowDownSLine } from 'react-icons/ri';
 import { IoNotificationsOutline } from 'react-icons/io5';
 import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
 import { BASE_URL, custom_modal_styles, getIframeEventHandler, randString } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import Coi from '../course_of_interest/Coi';
 import Sidebar from './l2_sidebar/L2Sidebar'
+import MdArrowBackIosNew from '../general_components/EGBackArrow';
 
 export class HeaderL2 extends Component {
     constructor(props) {

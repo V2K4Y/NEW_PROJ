@@ -68,11 +68,11 @@ body{
 	display: inline-block;
 }
 .ts_inst_list {
-	padding: 0 0 0 22px;
+	padding-inline-start: 22px;
 }
 .ts_inst_quest_instrcn{
 	list-style: none;
-	padding: 0 0 0 6px;
+    padding-inline-start: 6px;
 }
 .ts_inst_quest_instrcn li {
 	display: table-row;
@@ -85,7 +85,7 @@ body{
 	display: inline-block;
 	width: 2em;
 	height: 2em;
-	margin-right: 6px;
+	margin-inline-end: 8px;
 	margin-bottom: -8px;
 	box-shadow: 1px 1px 5px grey;
 }
@@ -572,6 +572,7 @@ body{
 .Qs_mark_top {
 	position: absolute;
 	left: 16px;
+	right: -3px;
 	top: -12px;
 }
 .Qs_checkmark {
@@ -675,7 +676,7 @@ ul.mobQS_quest_ans_click {
 	padding: 10px 0px;
   }
   .mobQS_quest_ans_click li label {
-	margin-left: 3px;
+	margin-inline-start: 3px;
 	color: #434544;
 	font-size: 15px;
 	font-weight: normal;

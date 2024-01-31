@@ -415,12 +415,15 @@
 						dropdownParent: $("#ReportQuesModal")
 					});
 			  	});
+				$timeout(() => {
+					renderMathMlText();
+				}, 0);
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
 			});
 		}
-
+		
 		$scope.get_user_details = function (req_method, req_url) {
 			var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
@@ -639,6 +642,9 @@
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
 						$scope.change_counter('res');
+						$timeout(() => {
+							renderMathMlText();
+						}, 0);
 					}
 					else {
 						$scope.q_no_count = $scope.sections[arg].lastCounter;
@@ -652,7 +658,7 @@
 				}
 			}
 		}
-	
+		
 		$scope.show_pin_q = function(q_index, sec_id, qid) {
 			if(!$scope.cheatingAlertStatus) {
 				$scope.show_single_question = $scope.show_questions['sec_questions'][q_index-1];
@@ -749,7 +755,7 @@
 				}, 200);
 			}
 		}
-	
+
 		$scope.q_prev = function(arg) {
 			$scope.show_single_question = $scope.show_questions['sec_questions'][arg-1];
 			$scope.change_counter('dec');
@@ -1056,6 +1062,9 @@
 			if(index_id == -1 || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 0 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr)) {
 				$scope.clear_response($scope.show_single_question.qtmpl);
 			}
+			$timeout(() => {
+				renderMathMlText();
+			}, 0);
 		}
 		$scope.close_error = function () {
 			$scope.test_submit_error = "";
@@ -1360,6 +1369,12 @@
 			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 				$scope.all_lang_instructions = response.data;
 			});
+		}
+
+		function renderMathMlText() {
+			if (Object.keys(MathJax).length > 0) {
+				MathJax.typesetPromise();
+			}
 		}
 
 		$scope.autoResizeTextArea = function () {

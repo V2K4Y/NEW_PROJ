@@ -44,6 +44,8 @@ function zoomJoinMeet() {
             meetingExplicitlyEnded();
             // Send user name to be set in the canvas
             setUserNameInCanvas();
+            // Update the eg_user login expiry and extended to 8 hours from now for both host and participant.
+            updateCookieExpiration('eg_user');
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
             if (ZOOM_URL_DS.role === "1") {
                 // Update server of the join time of the host.
@@ -59,10 +61,6 @@ function zoomJoinMeet() {
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
                 if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
                     addStartRecordingButton();
-                }
-                // Show alert that no recording feature available for Firefox browser.
-                if (navigator.userAgent.includes('Firefox')) {
-                    alert("This browser doesn't support the recording feature. \nFor a better user experience, please use another browser.")
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
@@ -344,10 +342,13 @@ function startRecording() {
     $('div[feature-type="pasue-stop-record"]').show();
     // For Mobile view
     $('li.dropdown_recording_button a').html('Pause Recording').attr('onClick', 'pauseRecording()').attr('aria-label', 'Pause Recording');
-    let msg_parent = {
-        'if_action': 'start_recording_meeting'
-    };
-    parent.postMessage(msg_parent, '*');
+    // For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client.
+    if (!(['www.edu-diet.com'].includes(window.location.hostname))) {
+        let msg_parent = {
+            'if_action': 'start_recording_meeting'
+        };
+        parent.postMessage(msg_parent, '*');
+    }
 
     let url = "/wl_admin/live_classes";
     let request_ds = {
@@ -434,4 +435,17 @@ function addStartRecordingButton() {
         // For Desktop view, Mobile view
         $('button[aria-label="Record"], a[aria-label="Record"]').attr('onClick', 'startRecording()');
     }, 500);
+}
+
+function updateCookieExpiration(cookie_name) {
+    function getCookie(key) {
+        let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return key_value ? key_value[2].replace(/"/g, '') : null;
+    }
+    // Get the existing cookie value
+    let existing_value = getCookie(cookie_name);
+    // Set the expiration date to 1 day from now and Convert the expiration date to the GMT format
+    let expires = (new Date((new Date()).getTime() + (24 * 60 * 60 * 1000))).toGMTString();
+    // Update the cookie with the existing value and the new expiration date
+    document.cookie = cookie_name + '=' + existing_value + ';expires=' + expires + '; path=/';
 }

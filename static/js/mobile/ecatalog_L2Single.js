@@ -69,7 +69,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('body').on('client_features_status_created', function() {
 		$scope.currency_symbol = getCurrencySymbol();
 	});
-	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com'].includes(location.host);
+	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
@@ -246,10 +246,25 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 
+	$scope.convertDayToMonthAndYear = function(days) {
+		let month = days/30;
+		if (days < 30) {
+			let unit = days > 1 ? ' days' : ' day';
+			return days + unit;
+		} else if (month < 12) {
+			let unit = month > 1 ? ' months' : ' month';
+			return month + unit;
+		} else {
+			let year = days/365;
+			let unit = year > 1 ? ' years' : ' year';
+			return year + unit;
+		}
+	}
+
 	$scope.showRedirectDataToApp = function() {
 		let url = "";
 		if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-			let client_features_status_cookie_value = JSON.parse(getCookieValueByName('client_features_status'));
+			let client_features_status_cookie_value = JSON.parse(localStorage.getItem('client_features_status'));
 			url = client_features_status_cookie_value['ft_ios_app_created'];
 		} else {
 			let client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta'));
