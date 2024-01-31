@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+    <title>{{ r_data['homepage_title'] }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/grapesjs"></script>
+    <script src="/static/eg_dynamics_page/js/eg_template2_helper.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/eg_dynamics_page/css/eg_template2.css">
+</head>
+
+<body>
+    <div id="ajax_loading_base">
+        <img src="/static/images/gif/loading.gif" alt="loader_img" />
+    </div>
+    <div id="main"></div>
+    <script>
+        window.onload = getJsonData;
+        function getJsonData() {
+            function grapejsJsonToHTML(json) {
+                const editor = grapesjs.init({ headless: true });
+                const components = editor.addComponents(json);
+                return components.map(cmp => cmp.toHTML()).join('');
+            }
+            let url = '/api/v1/generic_handler?action=get_v2_homepage_customized_json';
+            $.get(url, function(resp) {
+                // Fetch JSON data using AJAX GET request
+                if(resp.status) {
+                    let overall_elements = [];
+                    let exported_data = resp.result.data;
+                    // Append the style element to the head of DOM
+                    let style_element = document.createElement('style');
+                    style_element.innerHTML =  exported_data.style;
+                    document.head.appendChild(style_element);
+                    // Append the element to the body of DOM
+                    for (const parent_component_ds of exported_data.comps) {
+                        // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
+                        let parent_element = document.createElement("div");
+                        for (const component of parent_component_ds.components) {
+                            // Iterate through components of each parent component
+                            let tag_name = component.tagName;
+                            if (!tag_name) {
+                                // Set default tag name as 'div' if not provided
+                                tag_name = 'div';
+                            }
+                            // Create HTML element based on component type
+                            let child_element = document.createElement(tag_name);
+                            if (component.components) {
+                                // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
+                                child_element.innerHTML = grapejsJsonToHTML(component);
+                            } else {
+                                // Otherwise, use the provided content
+                                child_element.innerHTML = component.content;
+                            }
+                            parent_element.append(child_element)
+                        }
+                        overall_elements.push(parent_element);
+                    }
+                    // Append overall elements to the 'main' element in the document
+                    document.getElementById('main').append(...overall_elements);
+                }
+                else {
+                    console.log("Something went wrong, try again later!");
+                }
+            }).fail(function() {
+                console.log("Something went wrong");
+            });
+        }
+
+        function enableAutoAPICallsLoader() {
+            function apiCallStart() {
+                // Increment counter
+                window.eg_dynamic_page_loader_counter += 1;
+                // Show loader
+                document.getElementById("ajax_loading_base").style.display = "flex";
+            }
+
+            function apiCallEnd() {
+                // Decrement counter
+                window.eg_dynamic_page_loader_counter -= 1;
+                if (window.eg_dynamic_page_loader_counter === 0) {
+                    // Hide loader
+                    document.getElementById("ajax_loading_base").style.display = "none";
+                }
+            }
+
+            // Define global loader counter
+            window.eg_dynamic_page_loader_counter = 0;
+
+            // Add interceptor for "XMLHttpRequest"
+            const original_xhr = window.XMLHttpRequest;
+            window.XMLHttpRequest = function() {
+                const xhr_obj = new original_xhr();
+                xhr_obj.addEventListener("readystatechange", function() {
+                    if(xhr_obj.readyState === 1) {
+                        apiCallStart();
+                    }
+                    if(xhr_obj.readyState === 4) {
+                        apiCallEnd();
+                    }
+                }, false);
+                return xhr_obj;
+            }
+
+            // Add interceptor for "fetch"
+            const original_fetch = window.fetch;
+            window.fetch = async (...args) => {
+                let [resource, config] = args;
+                apiCallStart();
+                let response = await original_fetch(resource, config);
+                // response interceptor
+                response
+                    .clone()
+                    .text()
+                    .then(data => {
+                        apiCallEnd();
+                    }).catch(err => {
+                        console.error(err)
+                        apiCallEnd();
+                    });
+                return response;
+            };
+        }
+        enableAutoAPICallsLoader();
+    </script>
+</body>
+</html>

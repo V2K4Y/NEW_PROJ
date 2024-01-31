@@ -165,24 +165,35 @@ class Logout(BaseHandler):
 # Navigation from landing to e-catalog
 
 class HomePage(BaseHandler):
-    def get(self):
+    async def get(self):
         data = {
             'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
         }
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+            active_template = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multiple_homepage')
+
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+                if active_template == '2':
+                    return self.render('homepage_template_2.html', r_data=self.eg_hosttable_meta)
+                else:
+                    return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+                if active_template == '2':
+                    return self.render('homepage_template_2.html', r_data=self.eg_hosttable_meta)
+                else:
+                    return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
