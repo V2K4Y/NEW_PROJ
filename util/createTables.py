@@ -1238,7 +1238,6 @@ Currently listed configurations:
                 'PT_2000' : {'365' : 50}                                    E-Library Course Package
             }
         }
-
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
