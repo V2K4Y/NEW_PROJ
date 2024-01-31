@@ -673,6 +673,18 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                         $scope.dropdown_menu_data = response.data;
                         $('.TsH_rgtMenu_link').prepend(generateHTMLforMenu());
                         initilizeMenuHoverJs();
+                        let client_meta_data = JSON.parse(localStorage.getItem('client_meta_data'));
+                        if ('header_footer_color_data' in client_meta_data && client_meta_data.header_footer_color_data !== null){
+                            let header_footer_color_data = JSON.parse(client_meta_data.header_footer_color_data)
+                            if (header_footer_color_data[2]) {
+                                $('.header_text')[0].style.setProperty('color', `${header_footer_color_data[2]}`, 'important');
+                            } else {
+                                if (header_footer_color_data[0] !== null && header_footer_color_data[0] !== '') {
+                                    $('.header_text')[0].style.setProperty('color', `${header_footer_color_data[0]}`, 'important');
+                                    $('.header_text').css('filter', 'invert(1)');
+                                }
+                            }
+                        }
                     },
                     function(error) {
                         console.log("Something went wrong. Please try again later!");
@@ -739,7 +751,6 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
 
         function generateHTMLforMenu() {
-            let custom_header_class = '';
             let lang = $.cookie('lang') || 1;
             let text = {
                 '1' : {
@@ -755,12 +766,9 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                     'exams': "Exámenes"
                 }
             }
-            if ($('#Tst_Fixed_navbar').css("background-color") !== 'rgb(255, 255, 255)'){
-                custom_header_class = 'custom_header';
-            }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle exam-head ${custom_header_class}" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
+                    <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>

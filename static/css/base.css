@@ -4511,13 +4511,6 @@ div.our-partners > a > span {
     margin-bottom: -3%;
   }
 
-  .custom_header {
-    filter: invert(100%);
-    font-weight: bold;
-  }
-  .custom_header>i{
-    filter: invert(100%);
-  }
   @media (min-width: 768px) and (max-width: 810px) {
       .TsH_Navigation {
           padding: 6px 8px;

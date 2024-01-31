@@ -2,12 +2,13 @@ import { Component, createRef } from 'react';
 import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
-import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
+import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
 import { Loader } from '../../../general_components/loader/Loader';
 import styles from './LiveClassCourseDetails.module.css';
 import LiveClassUnpurchasedCourseScreen from './unpurchased_courses/LiveClassUnpurchasedCourseScreen';
 import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchasedCourseScreen';
 import CartPage from '../../cart_page/cart_page';
+import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {

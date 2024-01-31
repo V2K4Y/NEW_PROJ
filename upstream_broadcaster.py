@@ -41,6 +41,7 @@ class BroadcaseUpdateToAppServers(RequestHandler):
         # Retrieve body arguments
         action = self.get_body_argument('action')
         eg_hosttable_prefix = int(self.get_body_argument('eg_hosttable_prefix'))
+        delete_old_domain = self.get_body_argument('delete_old_domain', None)
         # Update all app servers
         async with aiohttp.ClientSession() as session:
             urls = [REFRESH_ROUTE_URL%port for port in LISTENING_AGENTS_PORTS]
@@ -50,6 +51,8 @@ class BroadcaseUpdateToAppServers(RequestHandler):
                 'action': action,
                 'eg_hosttable_prefix': eg_hosttable_prefix
             }
+            if delete_old_domain is not None:
+                payload['delete_old_domain'] = delete_old_domain
             for upstream_url in urls:
                 try:
                     logger.info('Broadasting upstream at: %s' % upstream_url)

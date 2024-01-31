@@ -536,7 +536,7 @@ label.star:before {
     list-style-type: none;
     font-size: 16px;
     color: #252625;
-    padding-left: 0px;
+    padding-inline-start: 0px;
     margin: 36px 0 30px 0;
 }
 
@@ -636,7 +636,6 @@ label.star:before {
 
 .mob_pf_Ts_solution_list>li .mob_pf_solution_nob {
     width: 11%;
-    float: left;
 }
 
 .mob_pf_Ts_solution_list>li .mob_pf_TsSolution_Ans {
@@ -683,10 +682,16 @@ label.star:before {
     max-width: 100%;
 }
 
-.your_ans_tag {
+.your_ans_tag:dir(ltr) {
     position: absolute;
     transform: translate(-37px, -33px);
     right: 0;
+}
+
+.your_ans_tag:dir(rtl) {
+    position: absolute;
+    transform: translate(40px, -33px);
+    left: 0;
 }
 
 @media (min-width: 280px) and (max-width: 767px) {

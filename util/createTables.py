@@ -1219,6 +1219,26 @@ Currently listed configurations:
     • default_homepage_template_2_json
         The idea of this key is to store the default JSON of homepage template 2 that will render when template 2 enabled and no customization done.
         This key will be deleted on disabling the feature allow multiple homepage(i.e. on deleting key 'ft_allow_multiple_homepage')
+
+    • default_base_price_sharing_prices_map
+        Stores JSON string having base prices of revenue breakdown modal for base price sharing. 
+        {
+            'model_breakdown' : {
+                'PT_1': {'30': 199, '90': 399, '180': 599, '365': 699},     Prestigious
+                'PT_2': {'30': 99, '90': 199, '180': 299, '365': 499},      Non-Prestigious
+                'PT_3': {'30': 149, '90': 249, '180': 449, '365': 599},     Mega Package
+                'PT_6': {'30': 299, '90': 499, '180': 699, '365': 899},     Premium Package
+            },
+            'uncovered_packs_breakdown' : {
+                'PT_11':  '30': 199, '90': 399, '180': 599, '365': 699},    Combined multiple L2s package
+                'PT_40':  '30': 99, '90': 199, '180': 299, '365': 499},     Online test package
+                'PT_4': {'30': 49, '90': 99, '180': 199, '365': 299},       L2 Base packages
+                'PT_3000' : {'365' : 200},                                  Live Class Course Package
+                'PT_1000' : {'365' : 200},                                  Video Course Package
+                'PT_2000' : {'365' : 50}                                    E-Library Course Package
+            }
+        }
+
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1464,7 +1484,7 @@ Coupon Types:
 
     ## Type 5 (NO-LOGIN)
         • This is a percent discount type coupon meant for general audience
-        • It is applied on combined bundle of ts, pi, and book.
+        • It is applied on combined bundle of ts, pi, book, e-book, video courses, live class courses.
 
     ## Type 6
         • It should be used for refer and earn coupon.
@@ -2576,6 +2596,15 @@ Optional key added in table:
         Used to show whatsapp chat in nav bar instead of standard calling.
     • homepage_template_2_json
         This key is used to store the customized JSON of the homepage that we are using in template 2.
+    • header_footer_color_data
+        This key is used for saving the background and text color data of header and footer.
+        Data will be saved in the array as-
+            [
+                <header background color>,
+                <footer background color>,
+                <header text color>,
+                <footer text color>
+            ]
 '''
 
 eg_whitelabel_client_meta = '''
@@ -2900,6 +2929,11 @@ Currently below are the defined feature keys:
             "key_index": <int>,
             "salt_key": <string>
         }
+    
+    • ft_allow_affiliated_dashboard
+        Presence of this key represents that affiliated dashboard feature is enabled for the client and value of this key
+        respresents the total number of affiliated dashboards allowed to assign.
+    
     • ft_allow_youtube_livestreaming
         Presence of this key represnts that YouTube Live Stream is Enabled for the clients.
         This feature will be accessible exclusively to clients who have already enabled 'ft_allow_live_classes'.
@@ -3518,6 +3552,7 @@ CREATE TABLE eg_l3_tag_name_mapping (
     FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
     UNIQUE (l3_id)
 );
+CREATE INDEX ON eg_l3_tag_name_mapping(l3_id);
 '''
 
 '''
@@ -4686,9 +4721,10 @@ Stores records of Books
         {
             print_solution_in_book: 0 or 1              # Here 0 means we will not print the solution
             print_chapter_article_in_book: 0 or 1       # Here 0 means we will not print the article, basically this key is used only for topic wise book
-            copyright_year: <int/None>                  # Store the copyright year in integer format or could be None
+            copyright_year (optional): <int>                       # Store the copyright year in integer format
             total_column_in_page: <int>                 # Store the total column in page of book in integer format
-            print_previous_year: <int/None>             # Store the to print previous year in book or not, in integer format or could be None
+            print_previous_year (optional): <int>                  # Store the to print previous year in book or not, in integer format
+            combat_mode (optional): <int>                          # Store data of combat mode which use to reduce spacing and 40% solution in book, in integer format
         }
     • origin_book_id_for_cloning    : Store the book id of source book from where we clone the book. Generally this feature will used when we want to create a book without solution 
 '''
@@ -4773,6 +4809,24 @@ CREATE TABLE eg_book_data(
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (l3_id) REFERENCES eg_sections(ID)
+);
+'''
+
+'''
+Stores records of eg_book_id_and_exam_id_mapping
+    • ID            : Store the serial no.
+    • book_id       : Store ID of eg_book_details table.
+    • exam_id       : Store ID of eg_exams table.
+'''
+eg_book_id_and_exam_id_mapping = '''
+CREATE TABLE eg_book_id_and_exam_id_mapping (
+    ID SERIAL NOT NULL,
+    book_id INTEGER NOT NULL, 
+    exam_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (book_id, exam_id),
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
 
@@ -5052,6 +5106,7 @@ Columns:
         >> 3: Implies payment for app theme customisation.
         >> 4: Implies payment for signup form customisation
         >> 5: Implies payment for YouTube Live Stream.
+        >> 6: Implies payment for affiliated dashboard.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
@@ -5190,6 +5245,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_freshdesk_ticket_status)
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
+            await connection.execute(eg_book_id_and_exam_id_mapping)
             await connection.execute(eg_book_queue)
             await connection.execute(eg_book_chapter_quality_check_tracking)
             await connection.execute(eg_quizes)
@@ -5232,8 +5288,8 @@ async def addMainTables(pool):
                     'allow_to_activate_all_tests': False
                 },
                 {
-                    'user_name': 'Android Demo Support',
-                    'user_email': 'androiddemosupport@testseries.com',
+                    'user_name': 'Android Supports',
+                    'user_email': 'androidsupports@learningsolutions.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567896',
                     'access_level': 9,
@@ -5462,8 +5518,8 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
     user_id = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
     q = '''
         INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-        VALUES ($1, 'city', '_ _ _'),
-                ($1, 'state', '_ _ _'),
+        VALUES ($1, 'city', ''),
+                ($1, 'state', ''),
                 ($1, 'qualification', '_ _ _'),
                 ($1, 'coi', '[]'),
                 ($1, 'profile_pic', '');

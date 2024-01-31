@@ -55,16 +55,16 @@
 									<form class="ts_lgForm" method="post" name="sign_in_user" ng-submit="signin()" ng-hide="remove_login_portion_for_client">
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="error_msg"></h4>
 										<div class="form-group">
-											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
+											<input id="email_id" ng-show="is_international" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 											<!-- Phone input field write in a different way from email input field because we bind it in js file if we use like email field then not working as our expectation -->
-											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
-											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
+											<input id="phone_no" ng-show="is_international" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
+											<input type="text" ng-show="!is_international" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="{{!vernacularStaticTextContent['placeholder'][3]}}" required  title="{{!vernacularStaticTextContent['tooltip_text']}}">
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
-										<a ng-click="currency_symbol !== '₹' ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
+										<a ng-click="is_international ? showCountryCodeDropdownForgotPassword() : fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span class="ts_lg_text ts_lgAccText" id="login_page_signup_button" ng-hide="remove_login_portion_for_client"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>

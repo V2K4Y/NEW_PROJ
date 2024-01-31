@@ -309,6 +309,12 @@
 		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
 				<div class="container">
+					<div class="row">
+						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
+							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="clientWithCourse ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
+							<p class="testSunlock_text" ng-bind='clientWithCourse ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"]'></p>
+						</div>
+					</div>
 					<div class="row" id="package_section">
 						<div class="col-xs-12 col-sm-12 col-md-12">
 							<div class="tsUn_pkg_bundle">
@@ -321,7 +327,7 @@
 									<ul class="tsUn_pkgExamTabs" id="Nhm_content">
 										<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
 									</ul>
-									<div class="tsPkg_rgtArrow tsPkg_arrBtn">
+									<div class="tsPkg_rgtArrow tsPkg_arrBtn" ng-if="freshPackageData.length > 1">
 										<div id="right-button">
 											<i class="fa fa-angle-right"></i>
 										</div>
@@ -379,7 +385,7 @@
 																	<label for="test_package" class="menu-label">
 																		Validity
 																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeTsPack()" ng-model="selectedTsPack.id" style="padding: 0; padding-left: 3px; color: #333333;">
-																			<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray"><strong>{{!bundlePkg[2]}} days</strong></option>
+																			<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray"><strong>{{!convertDayToMonthAndYear(bundlePkg[2])}}</strong></option>
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">

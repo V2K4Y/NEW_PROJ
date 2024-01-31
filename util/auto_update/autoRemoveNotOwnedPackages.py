@@ -43,9 +43,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         if CRON_ID is None:
             print(">> Script not registered in eg_cron_services")
             return  # Return if the cron id is not valid
-
-        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
-        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
+        l0_excluded_packages = [11892]              # Excluding all packages that are only for priviledged clients and already included in 'exclusive_priviledged_client_package_range', currently we are excluding Medical L0 package with 3 years validity.
+        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') AND ID != ALL($1::INT[]) ORDER BY ID;"
+        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q, l0_excluded_packages)]
         all_l0_packages.append([11888, 11891])              # Packages for L0 "Online Test"
 
         q = '''
@@ -127,10 +127,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [9452, 9466],
         [9475, 9561],
         [9563, 9567],
+        [9573, 9573],               #Included L2 packages for online tests.
         [9921, 11867],
         [11929, 12356],
         [12360, 12366],
-        [12454, 13021]
+        [12395, 12420],             #Included L2 packages for online tests.
+        [12427, 12427],             #Included L2 packages for online tests.
+        [12454, 13073],
+        [13075, 13098],
+        [13099, 13107]              #Included L2 packages for online tests.
     ]
 
     multiple_l2_based_packages  = [
@@ -177,7 +182,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053],
         # Complimentary packages with 4 days validity
         [1556, 2114],
-        [11892, 11892]              # Newly created packages for L0 "Medical" with 3 years validity
+        [11892, 11892],              # Newly created packages for L0 "Medical" with 3 years validity
+        [13074, 13074]               # Premium package with 5 years validity
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
@@ -214,12 +220,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [11900, 11900]                   # Premium Packages with 1 day validity
     ]
     package_owners = {
-        # EduGorilla (priviledged client)
-        1:  {
-            'allow_only_owned_packs': True,
-            'exclude_packages': [],
-            'package_owned_ranges': default_test_series_packages
-        },
         # Kendrika
         40: {
             'allow_only_owned_packs': False,
@@ -315,6 +315,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             for po in package_owners.values():                                          # Add data from package owners
                 all_packages.extend(getRange(po['package_owned_ranges']))
             all_packages.extend(exclusive_priviledged_client_packages)                  # Add data from "priviledged_client" defined packages
+            all_packages.extend(priviledge_client_packages)                             # Add data from default testseries packages.
             all_packages = sorted(list(set(all_packages)))
             q = "SELECT ID, pack_name, level_applicable, validity FROM eg_exam_packages WHERE ID != ALL($1::int[]);"
             results = await connection.fetch(q, all_packages)
@@ -341,9 +342,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     allowed_packages = priviledge_client_packages
 
                 # If its the "priviledge_client" then append packages that are exclusively needed by it
-                if wlc['id'] == priviledge_client_id:
-                    allowed_packages.extend(exclusive_priviledged_client_packages)
-                    allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
+                # if wlc['id'] == priviledge_client_id:
+                #     allowed_packages.extend(exclusive_priviledged_client_packages)
+                #     allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     '''

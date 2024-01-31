@@ -6,7 +6,7 @@ var STATE_ID_NAME_MAP = {};
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 let intl_tel_input;
-let currency_symbol = '₹';
+let is_international = false;
 
 window.onload = init();
 
@@ -31,8 +31,11 @@ function init() {
         document.getElementById("user_course").selectedIndex = -1;
     }
     addInstituteField();
-    currency_symbol = getCurrencySymbol();
-    if (currency_symbol === '₹') {
+    let client_features_value = getCookie("website_features_status");
+    if (client_features_value !== null && JSON.parse(client_features_value).hasOwnProperty('currency_symbol')) {
+        is_international = true;
+    }
+    if (is_international === false) {
         intl_tel_input = window.intlTelInput($('#user_phone')[0], {
         onlyCountries: ["IN"],
         allowDropdown: false,
@@ -371,7 +374,7 @@ function importUsers() {
                     let name = element[index];
                     let email = (element[index + 1].trim()).toLowerCase();
                     let country_code = '';
-                    if (currency_symbol !== '₹') {
+                    if (is_international === true) {
                         index += 1
                         if (element[index + 1] !== '91') {
                             country_code = element[index + 1];

@@ -2,7 +2,7 @@ import { Component } from 'react'
 import { egAPICall, custom_modal_styles } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import { Loader } from '../../../general_components/loader/Loader';
-import { MdArrowBackIosNew } from "react-icons/md";
+import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import CoursesScreen from '../../../general_components/CoursesScreen';
 import CourseBanners from '../../../general_components/CourseBanners';
@@ -82,7 +82,7 @@ export default class ELibraryCoursesScreen extends Component {
                     ? <Modal show={this.state.show_modal_elibrary_screen} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
                         <Modal.Header style={{ justifyContent: 'unset' }}>
                             <MdArrowBackIosNew onClick={() => this.toggleModalELibraryScreen(null)}></MdArrowBackIosNew>
-                            <div style={{ marginLeft: '3%', fontWeight: '600' }}>{this.state.elibrary_course_api_response.ebook_course_details[1]}</div>
+                            <div style={{ fontWeight: '600' }}>{this.state.elibrary_course_api_response.ebook_course_details[1]}</div>
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {this.state.elibrary_course_api_response.folder_details !== undefined

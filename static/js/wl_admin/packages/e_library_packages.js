@@ -1257,7 +1257,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                 $("#modal_existing_ebook_in_selected_course .modal-body").html(getEbooksListHTML(resp.result.data.ebook_course_details, course_id, encoded_course_name, total_ebooks_in_course));
             }
             $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
-            $("#modal_existing_ebook_in_selected_course").modal("show");    // Show the modal
+            $("#modal_existing_ebook_in_selected_course").modal("show").find('.modal-body').animate({scrollTop: 0});    // Show the modal and scroll to the top of the modal's body
         } else {
             alert(resp.msg);
         }

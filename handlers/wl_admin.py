@@ -736,6 +736,21 @@ class ClassroomAssistEditUser(BaseHandler):
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                         q = 'INSERT INTO eg_generic_event_tracking(origin_wl_id, user_id, event_code, event_id, event_meta) VALUES($1, $2, $3, $4, $5);'
                         await connection.execute(q, self.eg_hosttable_prefix, self.current_user, 5, user_id, escape.json_encode({'action' : events_dict[update_type]}))
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+                ft_allow_erp = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            if ft_allow_erp is not None:
+                ft_allow_erp = escape.json_decode(ft_allow_erp)
+                req_headers = { "Authorization": "Bearer %s" % ft_allow_erp['api_auth_token'] }
+                req_body = {
+                    'user_email': user_email,
+                    'user_role': access_level
+                }
+                async with aiohttp.ClientSession() as session:
+                    url = "%s/wp-json/eg_shaman/v1/update_user_role" % ft_allow_erp['base_url']
+                    await session.post(url, data=req_body, headers=req_headers)
+
             return self.write_api_response(1)
 
         #If we want to reset password
@@ -2189,7 +2204,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         L2_id = await connection.fetchval(q, L5_id)
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
-                            if not duplicate_into_other and language_id != lang_code:
+                            # Will not add tags to questions in other languages if the question is new.
+                            if curr_q_no is None and not duplicate_into_other and language_id != lang_code:
                                 continue
                             q = '''
                                 INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option, order_sign_idx_0)
@@ -2437,7 +2453,7 @@ class TaxonomyCreateL5(BaseHandler):
             body_arguments['lang_supported'] = list(map(str, lang_supported))
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
-            create_blueprint = self.get_body_argument('create_blueprint', None) == '1'
+            create_blueprint_from_test_config = self.get_body_argument('create_blueprint_from_test_config', None) == '1'
             blueprint_name = self.get_body_argument('test_name') if mode == 'test_by_question_topic' else self.get_body_argument('blueprint_name')
             del body_arguments['mode']
             question_from_selected_l4_ids = list()
@@ -2599,10 +2615,10 @@ class TaxonomyCreateL5(BaseHandler):
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
             section_configuration = escape.json_encode(section_configuration)
             auto_created = True if mode == 'test_by_question_topic' else False
-            if not auto_created or (auto_created and create_blueprint):
+            if not auto_created or (auto_created and create_blueprint_from_test_config):
                 '''
                 'not auto_created' signifies that the user made the blueprint by intenionally going to the blueprint creation page. 
-                'auto_created and create_blueprint' signifies that the blueprint was created along with the test creation, but with explicit user's concent.
+                'auto_created and create_blueprint_from_test_config' signifies that the blueprint was created along with the test creation, but with explicit user's concent.
                 '''
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
@@ -3313,7 +3329,7 @@ class DynamicTestCreation(BaseHandler):
             optional_q, optional_q_args = [], []
             start_idx_optional_arguments = 3
             if l5_id is None:
-                # Create the test by callingexisting handler
+                # Create the test by calling existing handler
                 test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
                 async with aiohttp.ClientSession() as session:
                     # We are explicitly preventing redirects as errors are also sent back with 200.
@@ -6152,7 +6168,8 @@ class ajaxOffers(BaseHandler):
                 ['PT_7', 'At Level 3: All the Prelims exam in Banking & Insurance'],
                 ['PT_8', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
                 ['PT_9', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
-                ['PT_10', 'At Level 3: Unlock SBI Mains']
+                ['PT_10', 'At Level 3: Unlock SBI Mains'],
+                ['PT_40', 'Unlock L0 (Online Test)']
             ]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -6717,7 +6734,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     async with connection.transaction():
                                         q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
                                         await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
-                
+
                 elif key == 'ios_main_app_url':
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
@@ -6726,9 +6743,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
                             WHERE client_id = $1 AND meta_key = $2;
                             '''
                         ft_ios_app_created_data = await connection.fetchval(q, self.eg_hosttable_prefix, "ft_ios_app_created")
-                    
+
                     ft_ios_app_created_json = escape.json_decode(ft_ios_app_created_data) if ft_ios_app_created_data else dict()
-                 
                     if not value and 'ios_main_app_url' in ft_ios_app_created_json:
                         ft_ios_app_created_json.pop('ios_main_app_url')
                     else:
@@ -6749,7 +6765,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     DO UPDATE SET meta_value = $3;
                                     '''
                                 await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
-                                
+
                 elif key == 'url_telegram':
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
@@ -6883,12 +6899,13 @@ class HomePage(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 and client_id = $2;
+                    WHERE meta_key = ANY($1::TEXT[]) and client_id = $2;
                     '''
-                allowed_sub_admin_count = await connection.fetchval(q, 'ft_allow_sub_admin_access', self.eg_hosttable_prefix)
-                if allowed_sub_admin_count:
+                db_result_feature_data = await connection.fetch(q, ['ft_allow_sub_admin_access', 'ft_allow_affiliated_dashboard'], self.eg_hosttable_prefix)
+                feature_data = {_['meta_key'] : _['meta_value'] for _ in db_result_feature_data}
+                if feature_data.get('ft_allow_sub_admin_access'):
                     q = '''
                         SELECT meta_value
                         FROM eg_general_configurations_data
@@ -6902,8 +6919,15 @@ class HomePage(BaseHandler):
                         WHERE access_level != 9 AND NOT user_email = ANY($1::TEXT[]);
                         ''' % self.eg_hosttable_prefix
                     sub_admin_count = await connection.fetchval(q, additional_users)
-                    response_ds['sub_admin_count'] = int(allowed_sub_admin_count)
-                    response_ds['remaining_sub_admin_count'] = int(allowed_sub_admin_count) + 1 - sub_admin_count
+                    response_ds['sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access'])
+                    response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) + 1 - sub_admin_count
+                
+                if feature_data.get('ft_allow_affiliated_dashboard'):
+                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                
+                    response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
+                    response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
@@ -7333,7 +7357,7 @@ class ImportFromEduGorilla(BaseHandler):
 
                     optional_q, optional_q_args = '', []
                     if self.eg_hosttable_prefix not in skip_origin_wl_ids:
-                        optional_q = 'AND L2.ID != ANY($2::INT[])'
+                        optional_q = 'AND L2.ID != ALL($2::INT[])'
                         optional_q_args.append(excluded_l2_ids)
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
@@ -7361,7 +7385,7 @@ class ImportFromEduGorilla(BaseHandler):
 
                     optional_q, optional_q_args = '', []
                     if self.eg_hosttable_prefix not in skip_origin_wl_ids:
-                        optional_q = 'AND L3.ID != ANY($3::INT[])'
+                        optional_q = 'AND L3.ID != ALL($3::INT[])'
                         optional_q_args.append(excluded_l3_ids)
                     q = '''
                         SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
@@ -7727,6 +7751,8 @@ class ContentAllTest(BaseHandler):
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
         await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
         q = '''
             DELETE FROM eg_analytics_freshdesk_ticket_status AS AFTS
             USING eg_freshdesk_ticket_insight AS FTI
@@ -8062,7 +8088,7 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     %s
                     %s
-                    WHERE ETM.origin_wl_id = $1 %s
+                    WHERE ETM.origin_wl_id = $1 AND ETM.visibility != 0 %s
                     ''' % (optional_join_conditions_q, extra_question_activity_filter_query_inner_join, mod_optional_q)
                 
                 q_count = '''
@@ -8331,7 +8357,7 @@ class EditCategories(BaseHandler):
                     FROM eg_tests AS L5
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2;
+                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2 AND ETM.visibility != 0;
                     ''' % (self.eg_hosttable_prefix)
                 db_data = await connection.fetch(q, allowed_origin_wl_ids, level_id)
             response_ds = [(_['id'], _['test_name']) for _ in db_data]
@@ -8505,7 +8531,7 @@ class ajaxPackages(BaseHandler):
         '''
         Return Minimum price of exam package for wl client
         '''
-        if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3272, 3273, 3290, 3517]:
+        if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1926, 1951, 2145, 2499, 2551, 3056, 3115, 3272, 3273, 3290, 3517, 3658, 3913]:
             min_price = 10
         else:
             min_price = int(min_curr_price + min_curr_price * 0.3) if self.eg_hosttable_prefix in [1851] else min_curr_price
@@ -10244,7 +10270,8 @@ class DiscountCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT, COUNT(1) OVER() AS total_count
-                    FROM eg_%s_coupons WHERE coupon_type=1 
+                    FROM eg_%s_coupons
+                    WHERE coupon_type IN (1, 5)
                     ORDER BY date_created DESC
                     LIMIT $1 OFFSET $2;
                     ''' % (self.eg_hosttable_prefix)
@@ -10254,11 +10281,27 @@ class DiscountCoupons(BaseHandler):
 
         elif action == 'get_min_price_constant':
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
-            if allow_no_min_value_discount:
-                return self.write_api_response(0)
-            return self.write_api_response(self.min_price_constant)
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_coupons_feature_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_no_min_value_discount', 'ft_allow_affiliated_dashboard'])
+
+            response_ds, coupons_feature_data = dict(), dict()
+            if db_result_coupons_feature_data:
+                coupons_feature_data = {_['meta_key']:_['meta_value'] for _ in db_result_coupons_feature_data}
+            
+            if 'ft_allow_affiliated_dashboard' in coupons_feature_data:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
+            
+                response_ds['ft_allow_affiliated_dashboard'] = coupons_feature_data['ft_allow_affiliated_dashboard']
+                response_ds['remaining_allotment'] = int(coupons_feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
+
+            if coupons_feature_data.get('ft_allow_no_min_value_discount'):
+                response_ds['min_value_discount'] = 0
+            else:
+                response_ds['min_value_discount'] = self.min_price_constant
+
+            return self.write_api_response(response_ds)
 
     @userAccessByRole
     async def post(self):
@@ -10268,12 +10311,11 @@ class DiscountCoupons(BaseHandler):
             coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
             percent_discount = float(self.get_body_argument('percent_discount'))
             alloted_user_mail = self.get_body_argument('alloted_user_mail', None)
-            
+            coupon_type = self.get_body_argument('coupon_type')
             if len(coupon_code) > 12:
                 return self.write_api_response("", False, "Maximum Coupon Code length should be 12.")
             
             coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention  
-            coupon_type = 1
             coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
             total_issueable = 4000                      # Can be used this many times
             max_discount = 0                            # 0 implies not applicable
@@ -10311,17 +10353,28 @@ class DiscountCoupons(BaseHandler):
                 
                 alloted_user_id = None
                 if alloted_user_mail:
-                    # Get Owner User ID from 'alloted_user_mail'
-                    q = '''
-                        SELECT ID
-                        FROM eg_%s_users
-                        WHERE user_email = $1;
-                    ''' % self.eg_hosttable_prefix
-                    alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
+                    affiliated_dashboard_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_affiliated_dashboard')
+                    
+                    if affiliated_dashboard_count:
+                        # fetching the number of users who have alloted affiliated dashboard and 44 is the special type of coupongroup which is used to create discount coupon.
+                        q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id is not NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix
+                        dashboard_alloted_users_count = await connection.fetchval(q, 44)
 
-                    if not alloted_user_id:
-                        return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
-    
+                    if dashboard_alloted_users_count < int(affiliated_dashboard_count):
+                        # Get Owner User ID from 'alloted_user_mail'
+                        q = '''
+                            SELECT ID
+                            FROM eg_%s_users
+                            WHERE user_email = $1;
+                        ''' % self.eg_hosttable_prefix
+                        alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+
+                        if not alloted_user_id:
+                            return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
+                    else:
+                        return self.write_api_response("", False, "Allotment for affiliated dashboard is consumed.")
+
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)
@@ -11400,9 +11453,19 @@ class LiveClasses(BaseHandler):
             course_id = int(self.get_body_argument('course_id'))
             scheduled_live_classes_data = escape.json_decode(self.get_body_argument('scheduled_live_classes_form_data'))
 
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT description
+                    FROM eg_live_class_courses
+                    WHERE ID = $1;
+                    '''
+                course_description = escape.json_decode(await connection.fetchval(q, course_id))
+
             # Converting DS from list of objects to list of list
             scheduled_live_classes_data_list, scheduled_week_days = [], set()
             for cur_live_class_data in scheduled_live_classes_data:
+                if course_description.get('subjects') and not cur_live_class_data.get('subject_id'):
+                    return self.write_api_response("", False, "Please select subject before scheduling.")
                 schedule_live_class_data = [
                     self.current_user,
                     cur_live_class_data.get('lecture_name'),
@@ -12006,6 +12069,16 @@ class LiveClasses(BaseHandler):
             scheduled_date_changed = int(self.get_body_argument('scheduled_date_changed'))
 
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT LCC.description
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    WHERE SLC.ID = $1;
+                    '''
+                course_description = escape.json_decode(await connection.fetchval(q, live_class_schedule_id))
+                if course_description.get('subjects') and not subject_id:
+                    return self.write_api_response("", False, "Please select subject before scheduling.")
+                
                 async with connection.transaction():
                     # Update course details
                     q = '''
@@ -12253,9 +12326,12 @@ class LiveClasses(BaseHandler):
             raw_file_course_image = self.request.files.get("course_banner_image", None)
             previous_course_desktop_banner_img_path = self.get_body_argument("previous_course_desktop_banner_img_path", None)
             raw_file_course_desktop_image = self.request.files.get("course_banner_desktop_image", None)
+            # Convert date_start and date_end into a format acceptable by postgresql
+            start_date =  parser.parse(self.get_body_argument('course_start_date'))
+            end_date =  parser.parse(self.get_body_argument('course_end_date'))
             additional_q = ""
-            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
-            query_argument_count = 6
+            arguments_list = [course_name, curr_price, orig_price, is_active, start_date, end_date, self.eg_hosttable_prefix, course_id]
+            query_argument_count = 8
             response_file_path = dict()
 
             async with self.settings['pool'].acquire() as connection:
@@ -12294,8 +12370,8 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_live_class_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
-                        WHERE origin_wl_id = $5 AND ID = $6;
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, course_start_date = $5, course_end_date = $6 %s
+                        WHERE origin_wl_id = $7 AND ID = $8;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
             if raw_file_course_image is not None or raw_file_course_desktop_image is not None:
@@ -12962,16 +13038,14 @@ class CustomizeWebPages(BaseHandler):
                 return self.write(res)
 
             elif sub_action == 'background_color':
-                meta_keys = ['custom_header_color_code', 'custom_footer_color_code']
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT meta_key, meta_value
+                        SELECT meta_value
                         FROM eg_whitelabel_client_meta
-                        WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                        WHERE client_id = $1 AND meta_key = $2;
                         ''' 
-                    color_meta_data = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-                    response_ds = {_['meta_key'] : _['meta_value'] for _ in color_meta_data}
-                return self.write_api_response(response_ds)
+                    color_meta_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'header_footer_color_data')
+                return self.write_api_response(color_meta_data)
 
             elif sub_action == 'homepage_black_strip':
                 # Single Handle for Homapage black strip
@@ -13413,11 +13487,7 @@ class CustomizeWebPages(BaseHandler):
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'background_color':
-                #getting data from frontend
-                color_list = [[self.eg_hosttable_prefix, 'custom_header_color_code', self.get_body_argument('header_background_color')]]
-                if self.eg_hosttable_prefix != 1:
-                    color_list.append([self.eg_hosttable_prefix, 'custom_footer_color_code', self.get_body_argument('footer_background_color')])
-                # Update DB
+                color_data = escape.json_decode(self.request.body)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
@@ -13426,7 +13496,7 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) 
                             DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.executemany(q, color_list)
+                        await connection.execute(q, self.eg_hosttable_prefix, 'header_footer_color_data', escape.json_encode(color_data))
                 self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 

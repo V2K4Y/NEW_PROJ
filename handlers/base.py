@@ -684,9 +684,10 @@ def techTeam(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
+            # 4627617   - Ritesh
             # 4771721   - Rajat Yadav
             # 4370791   - Shivam
-            if self.current_user in [1, 901, 4771721, 4370791]:
+            if self.current_user in [1, 901, 4627617, 4771721, 4370791]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -811,9 +812,10 @@ def contentTeam(method):
             # Check access level for logged in user
             # 1         - Shashwat
             # 901       - Kshitij
+            # 1436      - Shubham
             # 124663    - Atif Zaheer Khan
             # 685215    - Sanjeev Pandey
-            if self.current_user in [1, 901, 124663, 685215]:
+            if self.current_user in [1, 901, 1436, 124663, 685215]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -834,6 +836,13 @@ def userAccessByRole(method):
                     assert self.request.uri is not None
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
+                if next_url == '/wl_admin/live_classes' and self.request.method == 'POST':
+                    action = self.get_body_argument('action', None)
+                    if action == 'update_host_last_ping':
+                        utc_timestamp = datetime.utcnow()
+                        error_msg = "Client ID - %s\n%s\n\n" % (self.eg_hosttable_prefix, utc_timestamp)
+                        with open('static/media/wl_client/251995/live_class_logged_out_error.log', 'a', encoding="utf-8") as f:                # Logging in static folder for easy accessibility and added a random number in the path to prevent unauthorized access
+                            f.write(error_msg)
             self.redirect(url)
 
         # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"

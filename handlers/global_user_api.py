@@ -10,7 +10,7 @@ from uuid import uuid4
 from dateutil import tz
 from hashlib import sha256
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -211,15 +211,29 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE meta_key = ANY($1::text[]) AND client_id = $2;
                     '''
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
+                
+                q = '''
+                    SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
+                    FROM eg_global_user_offline_transaction
+                    WHERE origin_wl_id = $1 AND transaction_type = $2;
+                    '''
+                coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
+
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
 
                 # Get data of live class
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 AND client_id = $2;
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                live_class_enabled = await connection.fetchval(q, 'ft_allow_live_classes', client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard'], client_id)
+                
+                client_features_dict = dict()
+                if db_result_client_features:
+                    client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
+            
+                live_class_enabled  = True if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
@@ -303,6 +317,9 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
                 response_ds['assigned_customer_success_representative'] = assigned_customer_success_representative
+            if 'ft_allow_affiliated_dashboard' in client_features_dict:
+                response_ds['affiliate_dashboard_total_count'] = client_features_dict['ft_allow_affiliated_dashboard']
+                response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -404,13 +421,6 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE origin_wl_id=$1 AND currently_active=true;
                     '''
                 db_result = await connection.fetchrow(q, client_id)
-                # fetch the details of the global user who enabled T+2 for the client.
-                q = '''
-                    SELECT event_meta
-                    FROM eg_generic_event_tracking
-                    WHERE event_id = $1;
-                    '''
-                global_user_name = await connection.fetchval(q, db_result['id'])
                 # fetch upcoming revenue sharing 
                 q = '''
                     SELECT meta_value
@@ -430,6 +440,14 @@ class Clients(GlobalUser_BaseHandler):
                         consumed_cap_limit = total_transactions if total_transactions else 0
             if db_result:
                 response_ds = dict(db_result)
+                # fetch the details of the global user who enabled T+2 for the client.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT event_meta
+                        FROM eg_generic_event_tracking
+                        WHERE event_id = $1;
+                        '''
+                    global_user_name = await connection.fetchval(q, db_result['id'])
                 if global_user_name:
                     response_ds['global_user_name'] = global_user_name
                 # when cap limit allowed for the client
@@ -857,95 +875,29 @@ class Clients(GlobalUser_BaseHandler):
                     ask_percentage_for_base_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
 
                 q = '''
-                    SELECT COUNT(1) FROM eg_tracking_whitelabel_allowed_features_toggle
-                    WHERE origin_wl_id = $1 AND feature_key = $2 AND date_created <= $3 AND activity_type = $4;
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1; 
                     '''
-                is_ft_allow_e_library_before_july = await connection.fetchval(q, origin_wl_id, 'ft_allow_e_library', datetime.strptime("2023-07-31 23:59:59 +0000", "%Y-%m-%d %H:%M:%S %z"), 1)
-                if is_ft_allow_e_library_before_july:
-                    e_book_base_price_and_ask_percentage = 0
-                else:
-                    e_book_base_price_and_ask_percentage = float(os.getenv('EBOOK_COURE_BASE_PRICE')) * ask_percentage_for_base_price
+                base_price_share_modal_data = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
 
             '''
             We are supporting 2 types of model
                 1. Base Price
                 2. Revenue Sharing
             '''
+            for model in base_price_share_modal_data.keys():
+                for pack in base_price_share_modal_data[model].keys():
+                    for validity, price in base_price_share_modal_data[model][pack].items():
+                        base_price_share_modal_data[model][pack][validity] = price * ask_percentage_for_base_price
             RS_1 = {
                 'model_code': 1,
                 # If you add any newvalues to the below dictionary make sure to also update them for all the affiliates 
                 # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
                 # their EduGorilla relationship, but the affiliate would be able to offer for a client.
-                'model_breakdown': OrderedDict((
-                    # Prestigious
-                    ('PT_1', OrderedDict((
-                        ('30', 199 * ask_percentage_for_base_price),
-                        ('90', 399 * ask_percentage_for_base_price),
-                        ('180', 599 * ask_percentage_for_base_price),
-                        ('365', 699 * ask_percentage_for_base_price))
-                    )),
-                    # Non-Prestigious
-                    ('PT_2', OrderedDict((
-                        ('30', 99 * ask_percentage_for_base_price),
-                        ('90', 199 * ask_percentage_for_base_price),
-                        ('180', 299 * ask_percentage_for_base_price),
-                        ('365', 499 * ask_percentage_for_base_price))
-                    )),
-                    # Mega Package
-                    ('PT_3', OrderedDict((
-                        ('30', 149 * ask_percentage_for_base_price),
-                        ('90', 249 * ask_percentage_for_base_price),
-                        ('180', 449 * ask_percentage_for_base_price),
-                        ('365', 599 * ask_percentage_for_base_price)
-                    ))),
-                    # Premium Package
-                    ('PT_6', OrderedDict((
-                        ('30', 299 * ask_percentage_for_base_price),
-                        ('90', 499 * ask_percentage_for_base_price),
-                        ('180', 699 * ask_percentage_for_base_price),
-                        ('365', 899 * ask_percentage_for_base_price)
-                    ))),
-                    # Video Course Package
-                    (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', float(os.getenv('VIDEO_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
-                    ))),
-                    # E-Book Course Package
-                    (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', e_book_base_price_and_ask_percentage),
-                    ))),
-                    # Live Class Course Package
-                    (os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), OrderedDict((
-                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
-                    )))
-                ))
+                'model_breakdown': base_price_share_modal_data['model_breakdown']
             }
 
-            uncovered_packs_breakdown = OrderedDict((
-                # Online test package
-                ('PT_40', OrderedDict((
-                    ('30', 99 * ask_percentage_for_base_price),
-                    ('90', 199 * ask_percentage_for_base_price),
-                    ('180', 299 * ask_percentage_for_base_price),
-                    ('365', 499 * ask_percentage_for_base_price)
-                ))),
-                # L2 Base packages
-                ('PT_4', OrderedDict((
-                    ('30', 49 * ask_percentage_for_base_price),
-                    ('90', 99 * ask_percentage_for_base_price),
-                    ('180', 199 * ask_percentage_for_base_price),
-                    ('365', 299 * ask_percentage_for_base_price)
-                ))),
-                # Combined multiple L2s package
-                ('PT_11', OrderedDict((
-                    ('30', 199 * ask_percentage_for_base_price),
-                    ('90', 399 * ask_percentage_for_base_price),
-                    ('180', 599 * ask_percentage_for_base_price),
-                    ('365', 699 * ask_percentage_for_base_price)
-                )))
-            ))
             RS_2 = {
                 'model_code': 2,
                 'model_breakdown': 100       # % sharing of revenue
@@ -967,7 +919,7 @@ class Clients(GlobalUser_BaseHandler):
             3. Insert the relationship details in table
             '''
 
-            ft_key_names = ["ft_allow_runtime_revenue_sharing", "ft_stripe_enabled"]
+            ft_key_names = ["ft_allow_runtime_revenue_sharing", "ft_stripe_enabled", "ft_allow_video_course", "ft_allow_e_library", "ft_allow_live_classes"]
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if there is any package that is not covered but is present in exam packages
@@ -981,20 +933,29 @@ class Clients(GlobalUser_BaseHandler):
                             GROUP BY EP.pack_type;
                         ''' % origin_wl_id
                     db_result_uncovered_packs = await connection.fetch(q, allowed_package_types)
-                    if db_result_uncovered_packs:
-                        for uncovered_pack_type in db_result_uncovered_packs:
-                            uncovered_packs_ordered_dict = uncovered_packs_breakdown.get(uncovered_pack_type['pack_type'])
-                            if uncovered_packs_ordered_dict is None:
-                                return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
-                            revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
+                    for uncovered_pack_type in db_result_uncovered_packs:
+                        uncovered_packs_ordered_dict = base_price_share_modal_data['uncovered_packs_breakdown'].get(uncovered_pack_type['pack_type'])
+                        if uncovered_packs_ordered_dict is None:
+                            return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
+                        revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
 
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features 
-                    WHERE client_id = $1 AND meta_key = ANY($2::text[]);
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
                 db_result_ft_key_exists = await connection.fetch(q, origin_wl_id, ft_key_names)
-                ft_key_exists = {row['meta_key'] : row['meta_value'] for row in db_result_ft_key_exists}
+                ft_key_exists = {}
+                # Live Class, Video Course, and E-Library data have been included in the uncovered_packs_breakdown. If these features are enabled for a client, we will update this information in the revenue relation modal.
+                for ft_key_value in db_result_ft_key_exists:
+                    if ft_key_value['meta_key'] == 'ft_allow_video_course':
+                        revenue_model_ds['model_breakdown'][os.getenv('VIDEO_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('VIDEO_COURSE_PACK_TYPE'))
+                    elif ft_key_value['meta_key'] == 'ft_allow_e_library':
+                        revenue_model_ds['model_breakdown'][os.getenv('EBOOK_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('EBOOK_COURSE_PACK_TYPE'))
+                    elif ft_key_value['meta_key'] == 'ft_allow_live_classes':
+                        revenue_model_ds['model_breakdown'][os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'))
+                    else:
+                        ft_key_exists[ft_key_value['meta_key']] = ft_key_value['meta_value']
                 if "ft_allow_runtime_revenue_sharing" not in ft_key_exists:
                     # Update relationship in database
                     async with connection.transaction():
@@ -1130,7 +1091,7 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'create_coupons':
-            async def generateCourseCoupons(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity, batch_id, coupon_type):
+            async def generateCourseCoupons(connection, eg_hosttable_prefix, coupongroup_id, quantity, batch_id, coupon_type):
                 '''
                 This function is used for generating type 7, 8 & 9 coupons only.
                 '''
@@ -1143,12 +1104,6 @@ class Clients(GlobalUser_BaseHandler):
 
                 # Below values are taken from the convention as defined in `genCouponCode.py`
                 coupon_price = 0
-                if coupon_type == 7:
-                    coupon_price = getenv('LIVE_CLASS_COURE_BASE_PRICE')
-                elif coupon_type == 8:
-                    coupon_price = getenv('VIDEO_COURE_BASE_PRICE')
-                elif coupon_type == 9:
-                    coupon_price = getenv('EBOOK_COURE_BASE_PRICE')
                 min_cart_value, max_discount = 0, 0
                 total_issueable, per_user_count = 1, 1
                 percent_discount = 100
@@ -1176,7 +1131,7 @@ class Clients(GlobalUser_BaseHandler):
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
             coupon_sales_amount = float(self.get_body_argument('coupon_sales_amount'))
             coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
-            coupon_type = self.get_body_argument('coupon_type', None)
+            coupon_type = int(self.get_body_argument('coupon_type')) if self.get_body_argument('coupon_type', None) else None
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1189,7 +1144,7 @@ class Clients(GlobalUser_BaseHandler):
                     group_code = await connection.fetchval(q, coupon_group_id)
                     # Creat Coupons of selected coupon group and client
                     if coupon_type:
-                        await generateCourseCoupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id, coupon_type)
+                        await generateCourseCoupons(connection, client_id, coupon_group_id, coupon_quantity, batch_id, coupon_type)
                     else:
                         await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
@@ -1202,11 +1157,15 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'add_new_client':
-            name_brand = self.get_body_argument('name_brand').strip()
+            is_domain_migration = self.get_body_argument('is_domain_migration', None)
             name_domain = self.get_body_argument('name_domain').strip().lower()
-            user_email = self.get_body_argument('email').strip()
-            user_pass = self.get_body_argument('password').strip()
-            user_phone = self.get_body_argument('phone').strip()
+            if is_domain_migration:
+                client_id = int(self.get_body_argument('client_id'))
+            else:
+                name_brand = self.get_body_argument('name_brand').strip()
+                user_email = self.get_body_argument('email').strip()
+                user_pass = self.get_body_argument('password').strip()
+                user_phone = self.get_body_argument('phone').strip()
 
             # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
             async with aiohttp.ClientSession() as session:
@@ -1223,28 +1182,103 @@ class Clients(GlobalUser_BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
                 if await connection.fetchval(q, name_domain) != 0:
                     return self.write_api_response("", False, "This domain is already registered")
+                if is_domain_migration:
+                    q = "SELECT domain FROM eg_whitelabel_clients WHERE ID = $1;"
+                    old_domain = await connection.fetchval(q, client_id)
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    logo_header = await connection.fetchval(q, self.settings['whitelabel_priviledge_client_id'], 'logo_header')
 
-            # Register the client in the DB
-            def registerClientInDb():
-                cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
-                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
-                return out, err
-            out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
-            if err:
-                err = err.decode('utf-8').strip()
-                return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
+            if not is_domain_migration:
+                # Register the client in the DB
+                def registerClientInDb():
+                    cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
+                    out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                    return out, err
+                out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
+                if err:
+                    err = err.decode('utf-8').strip()
+                    return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
 
             # Register SSL certificates for client
-            def registerSSL():
+            def registerSSL(is_domain_migration):
                 cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
+                if is_domain_migration:
+                    cmd.append(old_domain)
                 out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
                 return out, err
-            out, err = await IOLoop.current().run_in_executor(None, registerSSL)
+            out, err = await IOLoop.current().run_in_executor(None, registerSSL, is_domain_migration)
             if err:
                 err = err.decode('utf-8').strip()
                 return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
+            
+            if is_domain_migration:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_whitelabel_clients
+                            SET domain = $1, fqdn = $2, cookie_domain = $3
+                            WHERE ID = $4;
+                            '''
+                        await connection.execute(q, name_domain, "https://%s" % name_domain, ".%s" % name_domain, client_id)
 
-            return self.write_api_response("", True, "Client Added")
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT (client_id, meta_key)
+                            DO NOTHING;
+                            '''
+                        await connection.execute(q, client_id, 'ft_update_sitemap', '1')
+
+                    '''
+                    Send a mail notification to below mentioned team members when domain migrated.
+                    1           - Shashwat Vikram
+                    901         - Kshitij Srivastava
+                    4239327     - Ritik Dwivedi
+                    4853785     - Shalini Singh
+                    4853998     - Bhanu Pratap Singh
+                    '''
+                    mail_recipient_members = []
+                    ft_key_and_poc_user_id_mapping = {
+                        'ft_allow_erp': [1, 901, 4853998],
+                        'android_main_app_url': [1, 901, 4239327, 4853998],
+                        'ft_ios_app_created': [1, 901, 4853785]
+                    }
+                    q = '''
+                        SELECT meta_key
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
+                    if ft_allow_erp is not None:
+                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping['ft_allow_erp'])
+
+                    q = '''
+                        SELECT meta_key
+                        FROM eg_whitelabel_client_meta
+                        WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                        '''
+                    db_result_meta_keys = await connection.fetch(q, ['android_main_app_url', 'ft_ios_app_created'], client_id)
+                    for row in db_result_meta_keys:
+                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping[row['meta_key']])
+
+                    for mail_recipient_user_id in set(mail_recipient_members):
+                        ds_userdetails = {
+                            'generic_mail_subject': "Alert: Domain migrated",
+                            'generic_mail_body': "Domain is migrated for the client- <br><b>Old domain:</b> %s <br><b>New domain:</b> %s <br><b>Client id:</b> %s" % (old_domain, name_domain, client_id),
+                            'user_id': mail_recipient_user_id,
+                            'company_logo_header_url' : 'https://%s%s' % (self.request.host, logo_header)
+                        }
+                        if ft_allow_erp is not None and mail_recipient_user_id in ft_key_and_poc_user_id_mapping['ft_allow_erp']:
+                            ds_userdetails['generic_mail_body'] += "<br>ERP is enabled for the client, please migrate domain for ERP also."
+                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
+                await broadcastUpdate(self.settings['log'], client_id, delete_old_domain=old_domain)
+                return self.write_api_response("", True, "Domain Migrated")
+            else:
+                return self.write_api_response("", True, "Client Added")
 
         elif action == 'client_live_class_renewal_date_submit':
             json_data = escape.json_decode(self.request.body.decode())
@@ -1294,7 +1328,89 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.executemany(q, client_features_list)
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_live_classes', 1)
+                    q = '''
+                        SELECT account_id, revenue_relationship_breakdown
+                        FROM eg_affiliate_client_revenue_relationship
+                        WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                        '''
+                    client_revenue_relationship_data = await connection.fetchrow(q, client_id)
+                    # Update live class base price share in revenue relationship modal if not available.
+                    if client_revenue_relationship_data:
+                        revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                        live_class_course_pack_type = os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')
+                        if live_class_course_pack_type not in revenue_relationship_breakdown:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1; 
+                                '''
+                            base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                            # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                            pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                            for modal_type in base_price_sharing_prices_modal:
+                                if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                    client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                    live_class_course_default_validity = os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')
+                                    revenue_relationship_breakdown[live_class_course_pack_type] = {live_class_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][live_class_course_pack_type][live_class_course_default_validity] * client_sharing_percentage, 2)}
+                                    # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                    q = '''
+                                        UPDATE eg_affiliate_client_revenue_relationship 
+                                        SET currently_active = NULL 
+                                        WHERE origin_wl_id = $1;
+                                        '''
+                                    await connection.execute(q, client_id)
+                                    # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                    q = '''
+                                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                        VALUES($1, $2, $3, $4, $5);
+                                        '''
+                                    await connection.execute(q, client_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                    break
+
             self.write_api_response(1)
+        
+        elif action == 'submit_affiliate_coupon_dashboard':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('affiliate_dashboard_amount')
+            new_no_of_affiliate = int(json_data.get('affiliate_dashboard_count'))
+            client_id = int(json_data.get('client_id'))
+            response_ds = dict()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
+                        '''
+                    no_of_affiliates = await connection.fetchval(q,'ft_allow_affiliated_dashboard', client_id)
+
+                    if no_of_affiliates:
+                        new_no_of_affiliate = int(no_of_affiliates) + new_no_of_affiliate
+                    
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3
+                        RETURNING meta_value;
+                        '''
+                    new_total_affiliates = await connection.fetchval(q, client_id, 'ft_allow_affiliated_dashboard', str(new_no_of_affiliate))
+                    response_ds['total_number_of_affiliates'] = new_total_affiliates
+                    
+                    q = '''
+                        INSERT INTO eg_global_user_offline_transaction (origin_wl_id, transaction_type, transaction_amount)
+                        VALUES( $1, $2, $3);
+                        '''
+                    await connection.execute(q, client_id, 6, amount)
+
+                    q = '''
+                        SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
+                        FROM eg_global_user_offline_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        '''
+                    coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
+                    response_ds['total_affiliate_transaction_data'] = coupon_affiliate_transaction_data
+
+                return self.write_api_response(response_ds)
 
         elif action == 'enable_youtube_live_stream_for_client':
             json_data = escape.json_decode(self.request.body.decode())

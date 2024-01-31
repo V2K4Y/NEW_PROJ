@@ -148,7 +148,14 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Make sure to reset to old state
     // Details Tab Reset (below can happen when user exits the modal without saving)
     $('#owner_details_submit_button').fadeOut();
+    $('#enable_coupon_affiliate_dashboard').prop('checked', false);
+    $('#coupon_affiliate_dashboard_submit_button').hide();
     $('#owner_details_edit_icon').fadeTo(400,1).tooltip('enable');
+    if (!$('#enable_coupon_affiliate_dashboard').length) {
+        $('#coupon_affiliate_dashboard_edit_icon').fadeTo(400,1).tooltip('enable');
+    } else {
+        $('#coupon_affiliate_dashboard').hide();
+    }
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
@@ -238,7 +245,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", customer_youtube_live_stream_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -278,6 +285,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 </div>
             </div>
         `;
+        
+        /* Coupon affiliate Dashboard */
+        coupon_affiliate_dashboard += genFormHTML(null, "Number Of Coupon Affiliates", 'affiliate_dashboard_count', "", "number", false, false, 1);
+        coupon_affiliate_dashboard += genFormHTML(null, "Amount<div class='small text-muted'>Exclusive of GST</div>",'affiliate_dashboard_amount',  "", "number", false, false, 0.01);    
+        
         if ('live_class_subscription_data' in json_data) {
             let live_class_subscription_data = json_data['live_class_subscription_data'];
             let today = new Date();
@@ -374,9 +386,42 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#sales_representative_details').html(sales_representative_details_html);
         $('#customer_success_representative_details').html(customer_success_representative_details_html);
         $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
+        $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button').hide();
+        if ('affiliate_dashboard_total_count' in json_data) {
+            $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
+            $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
+            $('[name="affiliate_dashboard_count"]').val(json_data['affiliate_dashboard_total_count']);
+            $('[name="affiliate_dashboard_amount"]').val(json_data['affiliate_dashboard_amount']);
+        } else {
+            if (!$('#enable_coupon_affiliate_dashboard').length) {
+                let coupon_affiliate_dashboard_chk_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Enable Coupon Affiliate</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
+                        </div>
+                    </div>
+                `;
+                $(coupon_affiliate_dashboard_chk_html).insertBefore('#coupon_affiliate_dashboard');
+                $('#coupon_affiliate_dashboard_edit_icon').hide();
+                $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard).hide();
+            }
+        }
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('required', true);
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').attr('min', '1');
 
-        // Add a onlcick action to open website in new tab
-        $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
+        // Add a onlcick action to open website in new tab and extra classes for button.
+        let fqdn = json_data["fqdn"];
+        $('#website_details input[name="fqdn"]').parent().addClass('input-group pb-3');
+        $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`);
+        $('#website_details input[name="fqdn"]').after(`
+            <div class="input-group-append">
+                <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
+            </div>
+        `);
+        $('[data-toggle="tooltip"]').tooltip();
     });
 }
 
@@ -869,6 +914,59 @@ function openLiveClassOptions() {
     `;
     $('#enable_live_class')[0].checked === false ? $('#live_class_form_element').remove() : $('#customer_live_class').append(html);
 }
+
+function editAffiliateDashboardCoupon(edit) {
+    if (edit) {
+        $('#coupon_affiliate_dashboard label div:first').html('<b>Add New Number of Affiliates</b><div class="small text-muted">Exclusive of old count</div>');
+        $('[name="affiliate_dashboard_count"]').attr('data-affiliate_dashboard_previous_count', $('[name="affiliate_dashboard_count"]').val());
+        $('[name="affiliate_dashboard_amount"]').attr('data-affiliate_dashboard_previous_amount', $('[name="affiliate_dashboard_amount"]').val());
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', false).val('');
+        $('#coupon_affiliate_dashboard_submit_button').show();
+        $('#coupon_affiliate_dashboard_edit_icon').hide();
+    } else {
+        $('#coupon_affiliate_dashboard label div:first').html('<b>Number Of Coupon Affiliates</b>');
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', true);
+        $('#coupon_affiliate_dashboard_submit_button').hide();
+        $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
+        $('#coupon_affiliate_dashboard_edit_icon').show();
+    }
+}
+
+function displayCouponAffiliateForm() {
+    if ($('#enable_coupon_affiliate_dashboard').prop('checked')) {
+        $('[name="affiliate_dashboard_count"], [name="affiliate_dashboard_amount"]').prop('disabled', false);
+        $('#coupon_affiliate_dashboard_submit_button, #coupon_affiliate_dashboard').show();
+    } else {
+        $('#coupon_affiliate_dashboard_form')[0].reset();
+        $('#coupon_affiliate_dashboard, #coupon_affiliate_dashboard_submit_button').hide();
+    }
+}
+
+function couponAffiliatedDashboardSubmit(event) {
+    event.preventDefault();
+    let affiliate_dashboard_amount = parseFloat($('[name="affiliate_dashboard_amount"]').val());
+    let affiliate_dashboard_count = parseInt($('[name="affiliate_dashboard_count"]').val());
+    let url = `/api/v1/global_user/ajax_clients?action=submit_affiliate_coupon_dashboard`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'affiliate_dashboard_amount': affiliate_dashboard_amount,
+        'affiliate_dashboard_count': affiliate_dashboard_count
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('[name="affiliate_dashboard_count"]').val(resp.result.data.total_number_of_affiliates);
+            $('[name="affiliate_dashboard_amount"]').val(resp.result.data.total_affiliate_transaction_data);
+            editAffiliateDashboardCoupon(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
 
 function enableLiveClass() {
     if (!$('#live_class_form')[0].checkValidity()) {
@@ -1610,9 +1708,21 @@ function tabClientRevenueRelationship() {
     function generateHTMLData(revenue_relationship) {
         let html = '';
         if (revenue_relationship['model_code'] == 1) {
-            $.each(revenue_relationship['model_breakdown'], function(pack_type, node_pack_type) {
+            // Order package by package code.
+            let ordered_pack_type = {};
+            Object.keys(revenue_relationship['model_breakdown']).sort((a,b) => { 
+                return parseInt(a.split('_')[1]) - parseInt(b.split('_')[1])
+            }).forEach(key => {
+                ordered_pack_type[key] = revenue_relationship['model_breakdown'][key];
+            });
+            $.each(ordered_pack_type, function(pack_type, node_pack_type) {
                 let table_html = '';
-                $.each(node_pack_type, function(validity, base_price) {
+                // Order package nodes by number of days.
+                let ordered_node_pack_type = {};
+                Object.keys(node_pack_type).sort().forEach(key => {
+                    ordered_node_pack_type[key] = node_pack_type[key];
+                });
+                $.each(ordered_node_pack_type, function(validity, base_price) {
                     table_html += `
                         <tr>
                             <th>${validity}</th>
@@ -1795,8 +1905,8 @@ function addNewClient() {
         form_handle.find(':submit').click();
         return
     }
-
-    if(!changeInputBorderColorByValidatingDomain()) {
+    let input_node = $('#client_details input[name=name_domain]')[0];
+    if(!changeInputBorderColorByValidatingDomain(input_node)) {
         generateAlert(false, "Enter valid domain name");
         return;
     }
@@ -2175,13 +2285,13 @@ function isDomainNameValid(domain_name) {
     return domain_name_validity;
 }
 
-function changeInputBorderColorByValidatingDomain() {
-    let domain_name = $('#client_details input[name=name_domain]').val();
+function changeInputBorderColorByValidatingDomain(input_node) {
+    let domain_name = $(input_node).val();
     if(isDomainNameValid(domain_name)) {
-        $('#client_details input[name=name_domain]').css('border-color', 'green');
+        $(input_node).css('border-color', 'green');
         return true;
     } else {
-        $('#client_details input[name=name_domain]').css('border-color', 'red');
+        $(input_node).css('border-color', 'red');
         return false;
     }
 }
@@ -2194,5 +2304,68 @@ function restrictE(event) {
     if (event.key === 'e' || event.key === 'E') {
         event.preventDefault();
     }
+}
+
+function showDomainMigrationModal(client_id, client_name, current_domain_name) {
+    let html = `
+            <div class="modal-header">
+                <h5 class="modal-title text-center">Domain Migration for ${client_name}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" style="text-align:left;">
+                    <div class="row mb-2">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>Current Domain</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" type="text" value="${current_domain_name}" readonly />
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>New Domain</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" type="text" name="new_domain" />
+                            <div class="small text-muted">Make sure to not add "http" or "www" in domain. Example: <code>tests.example.com</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="migrateDomain(this, ${client_id});">Submit</button>
+                <button type="button" id="close_dom_migration_modal_btn" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">Close</button>
+            </div>`;
+    $('#enableTPlus2 .modal-content').html(html);
+    $('#enableTPlus2').modal(); 
+}
+
+function migrateDomain(btn_node, client_id) {
+    let input_node = $('input[name=new_domain]');
+    $(btn_node).attr('disabled', true);
+    if(!changeInputBorderColorByValidatingDomain(input_node)) {
+        generateAlert(false, "Enter valid domain name");
+        return;
+    }
+    let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
+    let data = {
+        'is_domain_migration': true,
+        'name_domain': input_node.val(),
+        'client_id': client_id
+    }
+    $.post(url, data, function(resp) {
+        generateAlert(resp.status, resp.msg);
+        if (resp.status) {
+            $("#close_dom_migration_modal_btn").trigger("click");
+        } else {
+            $(btn_node).attr('disabled', false);
+        }
+    }).fail(function() {
+        $(btn_node).attr('disabled', false);
+        generateAlert(false, "Server side error");
+    });
 }
 // ####################################################################################################

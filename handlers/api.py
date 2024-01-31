@@ -866,11 +866,12 @@ class EC_L3(BaseHandler):
             data['faqs'] = l2_details['faq_data']
             data['show_article_individually'] = l2_details['show_article_individually']
 
-        if db_result_l3s_array:      
+        if l2_details:
             data['name'] = l2_details['l2_name']
             data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
             data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
 
+        if db_result_l3s_array:
             total_tests_available, total_test_submitted_count = 0, 0
             for l3_node in db_result_l3s_array:
                 total_tests_available += l3_node['tests_available']
@@ -1636,237 +1637,273 @@ class TestReport(BaseHandler):
 class TestReportSubmissionData(BaseHandler):
     @authenticated
     async def get(self, version):
-        report_id = int(self.get_argument('rid'))
-        sec_id = self.get_argument('sid')
-        priviledge_user = self.access_level < 9
-        view = self.get_argument('view', None)                                  # This view variable is used to directly render test report in solution view.
-        selected_language = self.get_argument('selected_language', None)        # This variable is used to directly render test report in the selected language.
+        action = self.get_argument('action', None)
 
-        async with self.settings['pool'].acquire() as connection:
-            optional_left_join_q = ''
-            optional_column_select_q = ''
-            if version == "1":
-                optional_column_select_q = ', ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage'
-                optional_left_join_q = 'LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID'
-            q = '''
-                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language%s
-                FROM eg_tests AS ET
-                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                %s
-                WHERE UR.ID = $1;
-                ''' % (optional_column_select_q, self.eg_hosttable_prefix, optional_left_join_q)
-            res = await connection.fetchrow(q, report_id)
-            # Keep the default language for questions that were not choosen by user
-            default_language = res['default_language']
-            if priviledge_user:
-                # Get the question ids of quality checked questions
+        if action == 'get_time_analysis_for_report':
+            report_id = int(self.get_argument('rid'))
+            async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT QQPT.ID, QQPT.q_id, QQPT.lang_code, QQPT.status, QQPT.qp_review_fail_comment, QQPT.qp_review_fail_screenshots, EU.user_name AS qp_user_name, EUR.user_name AS qp_review_user_name
-                    FROM eg_%s_question_question_pass_tracking AS QQPT
-                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQPT.test_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQPT.qp_user_id
-                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQPT.qp_review_fail_user_id
-                    WHERE QQPT.sec_id=$1 AND UR.ID=$2
-                    ORDER BY QQPT.qp_date DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                question_passed_res = await connection.fetch(q, sec_id, report_id)
-
-                q = '''
-                    SELECT QQCT.ID, QQCT.q_id, QQCT.lang_code, QQCT.status, QQCT.qc_review_fail_comment, QQCT.qc_review_fail_screenshots, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
-                    FROM eg_%s_question_quality_check_tracking AS QQCT
-                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQCT.qc_user_id
-                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQCT.qc_review_user_id
-                    WHERE QQCT.sec_id=$1 AND UR.ID=$2
-                    ORDER BY QQCT.qc_date DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                quality_checked_res = await connection.fetch(q, sec_id, report_id)
-
-                # Get question tags details for current test and section from eg_global_question_tag_mapping
-                q = '''
-                    SELECT EGQTM.q_id, EGQT.tag_name
-                    FROM eg_global_question_tags AS EGQT
-                    INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.que_topic_id = EGQT.ID
-                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id = EGQTM.l5_id
-                    WHERE EGQTM.sec_id = $1 AND UR.ID = $2 AND EGQTM.lang_id = $3
-                    GROUP BY EGQTM.q_id, EGQT.ID;
+                    SELECT ET.qdata, UR.report_insight
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE UR.ID = $1;
                     ''' % self.eg_hosttable_prefix
-                db_result_question_tags = await connection.fetch(q, sec_id, report_id, int(default_language))
+                res = await connection.fetchrow(q, report_id)
+            
+            qdata = escape.json_decode(res['qdata'])
+            report_insight = escape.json_decode(res['report_insight'])
 
-                # Arrange them for access later while creating DS for frontend
-                question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
+            response_ds = dict()
+            for sec in qdata['sec_details']:
+                sec_id = sec['sec_id']
+                if sec_id not in report_insight:
+                    continue
 
-                db_result_dtc_question_origin_source_location = None
-                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                    q = "SELECT dest_q_id, question_source_location FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1 AND dest_sec_id = $2;"
-                    db_result_dtc_question_origin_source_location = await connection.fetch(q, res['test_id'], sec_id)
-
-        '''
-        Content team has splitted the passage part from q_string in some tests.
-        So we have to give support to the old android apps which updates were rejected.
-        '''
-        qdata = res['qdata']
-        answer = res['answer']
-        if version == "1" and self.x_device_auth_mech == 'header_based':
-            if res['updated_qdata_for_passage'] :
-                qdata = res['updated_qdata_for_passage']
-            if res['updated_answer_for_sol_passage']:
-                answer = res['updated_answer_for_sol_passage']
-
-        qdata = escape.json_decode(qdata)
-        answer = escape.json_decode(answer)
-        report_insight = escape.json_decode(res['report_insight'])
-        '''
-        [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer, qid, lang_code, pid]
-        ]
-        '''
-        response_ds = {
-            'shuffling': None,
-            'passages': None,
-            'sol_passage': None,
-            'sec_questions': []
-        }
-        for sec in qdata['sec_details']:
-            # Skip non-sections-of-interest
-            if sec['sec_id'] != sec_id:
-                continue
-            rep = report_insight[sec_id]['user_input']
-            response_ds['shuffling'] = sec['shuffling']
-            # Add passages if available in section
-            if 'passages' in sec:
-                response_ds['passages'] = sec['passages']
-            if res['sol_passage'] is not None:
-                sol_passage = escape.json_decode(res['sol_passage'])
-                response_ds['sol_passage'] = sol_passage.get(sec_id)
-            for idx, que in enumerate(sec['sec_questions']):
-                fid = que.get('fid', None)
-                '''
-                • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                  because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                  the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
-                  Hence get is extensively used with proper return types
-                '''
-                current_question_language = default_language
-                # Bypassing the user_input condition when rendering Test Report directly since it's not needed in that case.
-                if rep.get(que['qid']) and view != 'solution':
-                    answer_status  = rep[que['qid']][0]
-                    qtmpl = que['qtmpl']
-                    orig_ans_arr = rep[que['qid']][1]
-                    orig_user_input = rep[que['qid']][2]
-                    correct_answer = orig_ans_arr
-                    user_input     = orig_user_input
-                    current_question_language = rep[que['qid']][3]
-                    ques_timer     = rep[que['qid']][4]
-                    bookmark       = True if len(rep[que['qid']]) == 6 and rep[que['qid']][5] == 1 else False
-                    fname          = que['que'][current_question_language].get('fname', None)
-                else:
-                    # Updating the current_question_language when the report is rendered in the selected_language.
-                    if selected_language is not None:
-                        current_question_language = selected_language
+                rep = report_insight[sec_id]['user_input']
+                sec_time_analysis_for_report = []
+                for que in sec['sec_questions']:
                     answer_status  = None
-                    correct_answer = None
-                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
-                    # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
-                    qtmpl = que['qtmpl']
-                    orig_ans_arr_mod = []
-                    if qtmpl in [1, 3]:
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
-                    if qtmpl in [2]:
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
-                    elif qtmpl in [4]:
-                        orig_ans_arr_mod = orig_ans_arr
-                    elif qtmpl in [5]:
-                        orig_ans_arr_mod = orig_ans_arr
-
-                    correct_answer = orig_ans_arr_mod
                     ques_timer = 0
-                    user_input = None
-                    bookmark = False
-                    fname = que['que'][current_question_language].get('fname', None)
+                    if rep.get(que['qid']):
+                        answer_status = rep[que['qid']][0]
+                        ques_timer = rep[que['qid']][4]
+                    sec_time_analysis_for_report.append([answer_status, ques_timer])
+                response_ds[sec_id] = sec_time_analysis_for_report
+            return self.write_api_response(response_ds)
 
-                # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid'), bookmark]
-                # Show question difficulty & topics to the priviledge users
+        else:
+            report_id = int(self.get_argument('rid'))
+            sec_id = self.get_argument('sid')
+            priviledge_user = self.access_level < 9
+            view = self.get_argument('view', None)                                  # This view variable is used to directly render test report in solution view.
+            selected_language = self.get_argument('selected_language', None)        # This variable is used to directly render test report in the selected language.
+
+            async with self.settings['pool'].acquire() as connection:
+                optional_left_join_q = ''
+                optional_column_select_q = ''
+                if version == "1":
+                    optional_column_select_q = ', ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage'
+                    optional_left_join_q = 'LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID'
+                q = '''
+                    SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language%s
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    %s
+                    WHERE UR.ID = $1;
+                    ''' % (optional_column_select_q, self.eg_hosttable_prefix, optional_left_join_q)
+                res = await connection.fetchrow(q, report_id)
+                # Keep the default language for questions that were not choosen by user
+                default_language = res['default_language']
                 if priviledge_user:
-                    # Get question tag from question_tag_mapping retireved earlier from database
-                    question_topic = question_tag_mapping.get(que['qid']) if question_tag_mapping else None
-                    question_difficulty = que['qd_id'] if que.get('qd_id') else None
-                    short_explanation = None
-                    if len(answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])) == 3:
-                        short_explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[2]["sh_exp"]
-                    single_question.extend([question_difficulty, question_topic, short_explanation])
-                # Update response_ds
-                response_ds['sec_questions'].append(single_question)
-        # QC feature is available for only priviledge_user
-        if priviledge_user:
+                    # Get the question ids of quality checked questions
+                    q = '''
+                        SELECT QQPT.ID, QQPT.q_id, QQPT.lang_code, QQPT.status, QQPT.qp_review_fail_comment, QQPT.qp_review_fail_screenshots, EU.user_name AS qp_user_name, EUR.user_name AS qp_review_user_name
+                        FROM eg_%s_question_question_pass_tracking AS QQPT
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQPT.test_id
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = QQPT.qp_user_id
+                        LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQPT.qp_review_fail_user_id
+                        WHERE QQPT.sec_id=$1 AND UR.ID=$2
+                        ORDER BY QQPT.qp_date DESC;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    question_passed_res = await connection.fetch(q, sec_id, report_id)
 
-            question_passed_q_ids = {}
-            if question_passed_res:
-                for qp in question_passed_res:
-                    optonal_single_qp_data = {}
-                    if not qp['status']:
-                        optonal_single_qp_data = {
-                            'qp_review_fail_comment': qp['qp_review_fail_comment'],
-                            'qp_review_fail_screenshots': qp['qp_review_fail_screenshots'],
-                            'qp_review_user_name': qp['qp_review_user_name']
-                        }
-                    single_qp_data = {
-                        'id': qp['id'],
-                        'status': qp['status'],
-                        'qp_user_name': qp['qp_user_name'],
-                        **optonal_single_qp_data
-                    }
+                    q = '''
+                        SELECT QQCT.ID, QQCT.q_id, QQCT.lang_code, QQCT.status, QQCT.qc_review_fail_comment, QQCT.qc_review_fail_screenshots, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
+                        FROM eg_%s_question_quality_check_tracking AS QQCT
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = QQCT.qc_user_id
+                        LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQCT.qc_review_user_id
+                        WHERE QQCT.sec_id=$1 AND UR.ID=$2
+                        ORDER BY QQCT.qc_date DESC;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    quality_checked_res = await connection.fetch(q, sec_id, report_id)
 
-                    if qp['q_id'] in question_passed_q_ids:
-                        if qp['lang_code'] in question_passed_q_ids[qp['q_id']]:
-                            continue
-                        question_passed_q_ids[qp['q_id']][qp['lang_code']] = single_qp_data
+                    # Get question tags details for current test and section from eg_global_question_tag_mapping
+                    q = '''
+                        SELECT EGQTM.q_id, EGQT.tag_name
+                        FROM eg_global_question_tags AS EGQT
+                        INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.que_topic_id = EGQT.ID
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id = EGQTM.l5_id
+                        WHERE EGQTM.sec_id = $1 AND UR.ID = $2 AND EGQTM.lang_id = $3
+                        GROUP BY EGQTM.q_id, EGQT.ID;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_question_tags = await connection.fetch(q, sec_id, report_id, int(default_language))
+
+                    # Arrange them for access later while creating DS for frontend
+                    question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
+
+                    db_result_dtc_question_origin_source_location = None
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = "SELECT dest_q_id, question_source_location FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1 AND dest_sec_id = $2;"
+                        db_result_dtc_question_origin_source_location = await connection.fetch(q, res['test_id'], sec_id)
+
+            '''
+            Content team has splitted the passage part from q_string in some tests.
+            So we have to give support to the old android apps which updates were rejected.
+            '''
+            qdata = res['qdata']
+            answer = res['answer']
+            if version == "1" and self.x_device_auth_mech == 'header_based':
+                if res['updated_qdata_for_passage'] :
+                    qdata = res['updated_qdata_for_passage']
+                if res['updated_answer_for_sol_passage']:
+                    answer = res['updated_answer_for_sol_passage']
+
+            qdata = escape.json_decode(qdata)
+            answer = escape.json_decode(answer)
+            report_insight = escape.json_decode(res['report_insight'])
+            '''
+            [
+                [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer, qid, lang_code, pid]
+            ]
+            '''
+            response_ds = {
+                'shuffling': None,
+                'passages': None,
+                'sol_passage': None,
+                'sec_questions': []
+            }
+            for sec in qdata['sec_details']:
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
+                rep = report_insight[sec_id]['user_input']
+                response_ds['shuffling'] = sec['shuffling']
+                # Add passages if available in section
+                if 'passages' in sec:
+                    response_ds['passages'] = sec['passages']
+                if res['sol_passage'] is not None:
+                    sol_passage = escape.json_decode(res['sol_passage'])
+                    response_ds['sol_passage'] = sol_passage.get(sec_id)
+                for idx, que in enumerate(sec['sec_questions']):
+                    fid = que.get('fid', None)
+                    '''
+                    • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                    • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                    Hence get is extensively used with proper return types
+                    '''
+                    current_question_language = default_language
+                    # Bypassing the user_input condition when rendering Test Report directly since it's not needed in that case.
+                    if rep.get(que['qid']) and view != 'solution':
+                        answer_status  = rep[que['qid']][0]
+                        qtmpl = que['qtmpl']
+                        orig_ans_arr = rep[que['qid']][1]
+                        orig_user_input = rep[que['qid']][2]
+                        correct_answer = orig_ans_arr
+                        user_input     = orig_user_input
+                        current_question_language = rep[que['qid']][3]
+                        ques_timer     = rep[que['qid']][4]
+                        bookmark       = True if len(rep[que['qid']]) == 6 and rep[que['qid']][5] == 1 else False
+                        fname          = que['que'][current_question_language].get('fname', None)
                     else:
-                        question_passed_q_ids[qp['q_id']] = {
-                            qp['lang_code']: single_qp_data
-                        }
-            response_ds['qp_ids'] = question_passed_q_ids
+                        # Updating the current_question_language when the report is rendered in the selected_language.
+                        if selected_language is not None:
+                            current_question_language = selected_language
+                        answer_status  = None
+                        correct_answer = None
+                        # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                        orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
+                        # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
+                        qtmpl = que['qtmpl']
+                        orig_ans_arr_mod = []
+                        if qtmpl in [1, 3]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        if qtmpl in [2]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        elif qtmpl in [4]:
+                            orig_ans_arr_mod = orig_ans_arr
+                        elif qtmpl in [5]:
+                            orig_ans_arr_mod = orig_ans_arr
 
-            quality_checked_q_ids = {}
-            if quality_checked_res:
-                for qc in quality_checked_res:
-                    optonal_single_qc_data = {}
-                    if not qc['status']:
-                        optonal_single_qc_data = {
-                            'qc_review_fail_comment': qc['qc_review_fail_comment'],
-                            'qc_review_fail_screenshots': qc['qc_review_fail_screenshots']
+                        correct_answer = orig_ans_arr_mod
+                        ques_timer = 0
+                        user_input = None
+                        bookmark = False
+                        fname = que['que'][current_question_language].get('fname', None)
+
+                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                    explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                    single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid'), bookmark]
+                    # Show question difficulty & topics to the priviledge users
+                    if priviledge_user:
+                        # Get question tag from question_tag_mapping retireved earlier from database
+                        question_topic = question_tag_mapping.get(que['qid']) if question_tag_mapping else None
+                        question_difficulty = que['qd_id'] if que.get('qd_id') else None
+                        short_explanation = None
+                        if len(answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])) == 3:
+                            short_explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[2]["sh_exp"]
+                        single_question.extend([question_difficulty, question_topic, short_explanation])
+                    # Update response_ds
+                    response_ds['sec_questions'].append(single_question)
+            # QC feature is available for only priviledge_user
+            if priviledge_user:
+
+                question_passed_q_ids = {}
+                if question_passed_res:
+                    for qp in question_passed_res:
+                        optonal_single_qp_data = {}
+                        if not qp['status']:
+                            optonal_single_qp_data = {
+                                'qp_review_fail_comment': qp['qp_review_fail_comment'],
+                                'qp_review_fail_screenshots': qp['qp_review_fail_screenshots'],
+                                'qp_review_user_name': qp['qp_review_user_name']
+                            }
+                        single_qp_data = {
+                            'id': qp['id'],
+                            'status': qp['status'],
+                            'qp_user_name': qp['qp_user_name'],
+                            **optonal_single_qp_data
                         }
-                    single_qc_data = {
-                        'id': qc['id'],
-                        'status': qc['status'],
-                        'qc_user_name': qc['qc_user_name'],
-                        'qc_review_user_name': qc['qc_review_user_name'],
-                        **optonal_single_qc_data
-                    }
+
+                        if qp['q_id'] in question_passed_q_ids:
+                            if qp['lang_code'] in question_passed_q_ids[qp['q_id']]:
+                                continue
+                            question_passed_q_ids[qp['q_id']][qp['lang_code']] = single_qp_data
+                        else:
+                            question_passed_q_ids[qp['q_id']] = {
+                                qp['lang_code']: single_qp_data
+                            }
+                response_ds['qp_ids'] = question_passed_q_ids
+
+                quality_checked_q_ids = {}
+                if quality_checked_res:
+                    for qc in quality_checked_res:
+                        optonal_single_qc_data = {}
+                        if not qc['status']:
+                            optonal_single_qc_data = {
+                                'qc_review_fail_comment': qc['qc_review_fail_comment'],
+                                'qc_review_fail_screenshots': qc['qc_review_fail_screenshots']
+                            }
+                        single_qc_data = {
+                            'id': qc['id'],
+                            'status': qc['status'],
+                            'qc_user_name': qc['qc_user_name'],
+                            'qc_review_user_name': qc['qc_review_user_name'],
+                            **optonal_single_qc_data
+                        }
+                        
+                        # Filter the data according to the question id & language
+                        if qc['q_id'] in quality_checked_q_ids:
+                            if qc['lang_code'] in quality_checked_q_ids[qc['q_id']]:
+                                continue
+                            quality_checked_q_ids[qc['q_id']][qc['lang_code']] = single_qc_data
+                        else:
+                            quality_checked_q_ids[qc['q_id']] = {
+                                qc['lang_code']: single_qc_data
+                            }
                     
-                    # Filter the data according to the question id & language
-                    if qc['q_id'] in quality_checked_q_ids:
-                        if qc['lang_code'] in quality_checked_q_ids[qc['q_id']]:
-                            continue
-                        quality_checked_q_ids[qc['q_id']][qc['lang_code']] = single_qc_data
-                    else:
-                        quality_checked_q_ids[qc['q_id']] = {
-                            qc['lang_code']: single_qc_data
-                        }
-                
-            response_ds['qc_ids'] = quality_checked_q_ids
+                response_ds['qc_ids'] = quality_checked_q_ids
 
-            if db_result_dtc_question_origin_source_location:
-                question_source_location_q_ids = {_['dest_q_id']: _['question_source_location'] for _ in db_result_dtc_question_origin_source_location}
-                response_ds['dtc_question_origin_source_location_q_ids'] = question_source_location_q_ids
+                if db_result_dtc_question_origin_source_location:
+                    question_source_location_q_ids = {_['dest_q_id']: _['question_source_location'] for _ in db_result_dtc_question_origin_source_location}
+                    response_ds['dtc_question_origin_source_location_q_ids'] = question_source_location_q_ids
 
-        self.write_api_response(response_ds)
+            self.write_api_response(response_ds)
 
 
 class SubmitQuestionQualityCheckData(BaseHandler):
@@ -4858,10 +4895,12 @@ async def getPackageDetails(self, version, L3_id):
                 q = '''
                     SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
                     FROM eg_book_details AS BD
+                    LEFT JOIN eg_book_id_and_exam_id_mapping AS BDEM ON BDEM.book_id = BD.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID OR L3.exam_id = BDEM.exam_id
                     WHERE L3.ID = $1 AND BD.flipkart_pod_status
-                    ORDER BY BD.curr_price;
+                    GROUP BY BD.ID
+                    ORDER BY curr_price;
                     '''
                 db_result_books = await connection.fetch(q, L3_id)
 
@@ -5508,7 +5547,24 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     if is_mobile == 'ios':
                         pi_price = getAppleTierClosestValue(pi_price, portal_active_currency_code)
                     cart_value += pi_price
-
+                if lcco_id:
+                    lcco_price_q = 'SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;'
+                    lcco_price = await connection.fetchval(lcco_price_q, lcco_id)
+                    if is_mobile == 'ios':
+                        lcco_price = getAppleTierClosestValue(lcco_price, portal_active_currency_code)
+                    cart_value += lcco_price
+                if ebco_id:
+                    ebco_price_q = 'SELECT curr_price::FLOAT FROM eg_ebook_courses WHERE ID = $1;'
+                    ebco_price = await connection.fetchval(ebco_price_q, ebco_id)
+                    if is_mobile == 'ios':
+                        ebco_price = getAppleTierClosestValue(ebco_price, portal_active_currency_code)
+                    cart_value += ebco_price
+                if vdco_id:
+                    vdco_price_q = 'SELECT curr_price::FLOAT FROM eg_video_courses WHERE ID = $1;'
+                    vdco_price = await connection.fetchval(vdco_price_q, vdco_id)
+                    if is_mobile == 'ios':
+                        vdco_price = getAppleTierClosestValue(vdco_price, portal_active_currency_code)
+                    cart_value += vdco_price
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
             # It is used to allot free live class to user
             elif coupon['coupon_type'] == 7:
@@ -5694,6 +5750,8 @@ class CouponApplyAjax(BaseHandler):
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
             lcco_id = await self.sanitize_input(data["lcco_id"]) if data.get("lcco_id") else None
+            vdco_id = await self.sanitize_input(data["vdco_id"]) if data.get("vdco_id") else None
+            ebco_id = await self.sanitize_input(data["ebco_id"]) if data.get("ebco_id") else None
             coupon_code = await self.sanitize_input(data["coupon"])
             if ts_package_id:
                 ts_package_id = int(ts_package_id)
@@ -5703,7 +5761,11 @@ class CouponApplyAjax(BaseHandler):
                 pi_package_id = int(pi_package_id)
             if lcco_id:
                 lcco_id = int(lcco_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            if vdco_id:
+                vdco_id = int(vdco_id)
+            if ebco_id:
+                ebco_id = int(ebco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id, vdco_id = vdco_id, ebco_id = ebco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 if self.isMobile() == 'ios':
@@ -8475,6 +8537,7 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                         return self.write_api_response("", False, "Phone no already registered!")
 
         elif action == 'update_phone_no_without_otp':
+            country_code = data['country_code'] if data.get('country_code') else None
             # Update user's phone no without verifying otp
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -8482,8 +8545,20 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                     res = await connection.fetchval(q, phone_no)
                     if res == 0:
                         # Update user's phone no
-                        q = "UPDATE eg_%s_users SET user_phone=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
-                        await connection.execute(q, phone_no, self.current_user)
+                        if country_code:
+                            q = '''
+                                UPDATE eg_%s_users
+                                SET user_phone = $1, phone_country_code = $2
+                                WHERE ID = $3;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, phone_no, country_code, self.current_user)
+                        else:
+                            q = '''
+                                UPDATE eg_%s_users
+                                SET user_phone = $1
+                                WHERE ID = $2;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, phone_no, self.current_user)
                         return self.write_api_response(1)
                     else:
                         return self.write_api_response("", False, "Phone no already registered!")
@@ -9434,7 +9509,6 @@ class GenericHandler(BaseHandler):
                 'url_advertise_with_us' : None,
             }
             local_storage_data = {
-                'custom_header_color_code': None,
                 'logo_footer': None,
                 'url_about_us': None,
                 'url_contact_us': None,
@@ -9444,13 +9518,13 @@ class GenericHandler(BaseHandler):
                 'url_youtube' : None,
                 'url_linkedin' : None,
                 'url_instagram' : None,
-                'custom_footer_color_code': None,
+                'header_footer_color_data': None,
                 'url_refund_policy': None,
                 'header_logo_redirect_url': None,
                 'url_sitemap': None,
                 'url_privacy_policy': None,
                 'url_terms_and_conditions': None,
-                'url_disclaimer': None,
+                'url_disclaimer': None
             }
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -9964,7 +10038,7 @@ class GenericHandler(BaseHandler):
                         FROM eg_zoom_scheduled_live_classes AS SLC 
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
-                        WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1;
+                        WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS';
                         '''
                     return await connection.fetch(q, cutoff_date)
 
@@ -10109,7 +10183,7 @@ class GenericHandler(BaseHandler):
                         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                        WHERE L5.ID = $1 AND ETM.origin_wl_id = ANY($2::int[]);
+                        WHERE L5.ID = $1 AND ETM.visibility != 0 AND ETM.origin_wl_id = ANY($2::int[]);
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     db_result_taxonomy_data = await connection.fetchrow(q, int(L5_id), allowed_origin_ids)
                 

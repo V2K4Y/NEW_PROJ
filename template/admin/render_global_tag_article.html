@@ -136,7 +136,7 @@
                 'option_table_width': 295.67999999999995,
                 'solution_max_width': 3.3499999999999996,
                 'column_width': 3.3,
-                'margin_top_of_first_page': 1.42
+                'margin_top_of_first_page': 1.48
             },
             '3': {
                 'book_font_size': 8.5,
@@ -149,7 +149,7 @@
                 'option_table_width': 183.68,
                 'solution_max_width': 2.183333333333333,
                 'column_width': 2.1333333333333333,
-                'margin_top_of_first_page': 1.42
+                'margin_top_of_first_page': 1.48
             }
         };
         let column_wise_dimensions = column_dimensions[column_count];
@@ -257,115 +257,152 @@
     }
 
     function renderTestData(column_wise_dimensions, column_count, book_web_preview) {
-        quetion_string_data = JSON.parse(sessionStorage.getItem('q_data'));
+        let section_string_data = JSON.parse(sessionStorage.getItem('q_data'));
         if (urlParams.get('view_type') === 'chapter_view') {
             sessionStorage.removeItem('q_data');
         }
-        console.log(quetion_string_data)
+
         let html = '';
         let sol_html = ''
         let option_number = { 0: "a", 1: "b", 2: "c", 3: "d", 4: "e", 5: "f", 6: "g" };
-        for (let qno = 0; qno < quetion_string_data.sec_questions.length; qno++) {
-            let option_html = '';
-            let quetion_passage_html = '';
-            let quetion_passage_html_more_than_2 = '';
-            question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
-            if (quetion_string_data.sec_questions[qno][14] !== null) {
-                if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
-                    if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
-                        quetion_passage_html = `<div class="quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
-                    }
-                    else {
-                        total_qno = quetion_string_data.sec_questions[qno][0] + quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]];
-                        quetion_passage_html_more_than_2 = `<div class="quation_passage" style="width: ${column_wise_dimensions.question_max_width}in"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[qno][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
-                    }
-                    delete quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])];
+        let total_questions = 0;
+        for (let sec=0; sec < section_string_data.length; sec++) {
+            let q_html = ''
+            let section_name_heading_html = ''
+            if (section_string_data.length > 1) {
+                section_name_heading_html = `<div class="section_name_heading"><h3 style="font-size: 12pt;">${section_string_data[sec]["sec_name"]}</h3></div>`
+                if (section_string_data.length > 1 && sec > 0) {
+                    section_name_heading_html = `<br><br>${section_name_heading_html}`
                 }
             }
-            for (let opt = 0; opt < quetion_string_data.sec_questions[qno][3].length; opt++) {
-                option_html += `<tr class="opt_table_row">
-                    <td class="option_number"><p>(${option_number[opt]})</p></td>
-                    <td class="option_string" style="width: 3in;"><span class="option_string_width">${quetion_string_data.sec_questions[qno][3][opt]}</span></td>
-                </tr>`;
+
+            let quetion_string_data = section_string_data[sec]
+            let total_sec_no = 0;
+            for (let qno = 0; qno < quetion_string_data.sec_questions.length; qno++) {
+                let option_html = '';
+                let quetion_passage_html = '';
+                let quetion_passage_html_more_than_2 = '';
+                question_lang = parseInt(quetion_string_data.sec_questions[qno][13]);
+                if (quetion_string_data.sec_questions[qno][14] !== null) {
+                    if (quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])]) {
+                        if (quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]] === 1) {
+                            quetion_passage_html = `<div class="single_quation_passage">${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                        }
+                        else {
+                            total_qno = total_questions + parseInt(quetion_string_data.sec_questions[qno][0]) + quetion_string_data.qno_passage_no[quetion_string_data.sec_questions[qno][14]];
+                            quetion_passage_html_more_than_2 = `<div class="quation_passage" style="width: ${column_wise_dimensions.question_max_width}in"><span class="passage_number"><b>Ques (${total_questions + parseInt(quetion_string_data.sec_questions[qno][0])}-${total_qno - 1}): </b></span> ${quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])][question_lang]}</div>`;
+                        }
+                        delete quetion_string_data.passage[parseInt(quetion_string_data.sec_questions[qno][14])];
+                    }
+                }
+                for (let opt = 0; opt < quetion_string_data.sec_questions[qno][3].length; opt++) {
+                    option_html += `<tr class="opt_table_row">
+                        <td class="option_number"><p>(${option_number[opt]})</p></td>
+                        <td class="option_string" style="width: 3in;"><span class="option_string_width">${quetion_string_data.sec_questions[qno][3][opt]}</span></td>
+                    </tr>`;
+                }
+                if (option_html != '') {
+                    option_html = `<div class="eg_option">
+                        <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${column_wise_dimensions.option_table_width}px;">
+                            ${option_html}
+                        </table>
+                    </div>`
+                }
+                q_html += `${quetion_passage_html_more_than_2}
+                    <table cellpadding="0" cellspacing="0" style="width:${column_wise_dimensions.question_max_width}in;">
+                        <tr>
+                            <td class="eg_question_number">
+                                <p>${total_questions + parseInt(quetion_string_data.sec_questions[qno][0])}.</p>
+                            </td>
+                            <td>
+                                ${quetion_passage_html}
+                                <div class="eg_question">
+                                    ${quetion_string_data.sec_questions[qno][2]}
+                                </div>
+                                ${option_html}
+                            </td>
+                        </tr>
+                    </table>`;
+                if (quetion_string_data.sec_questions.length-1 == qno) {
+                    total_sec_no = qno + 1;
+                }
             }
-            html += `${quetion_passage_html_more_than_2}
-                <table cellpadding="0" cellspacing="0" style="width:${column_wise_dimensions.question_max_width}in;">
-                    <tr>
-                        <td class="eg_question_number">
-                            <p>${quetion_string_data.sec_questions[qno][0]}.</p>
-                        </td>
-                        <td>
-                            ${quetion_passage_html}
-                            <div class="eg_question">
-                                ${quetion_string_data.sec_questions[qno][2]}
-                            </div>
-                            <div class="eg_option">
-                                <table cellpadding="0" cellspacing="0" class="option_main_content" style="width:${column_wise_dimensions.option_table_width}px;">
-                                    ${option_html}
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                </table>`;
+            html += (section_name_heading_html + q_html);
+            total_questions = total_questions + total_sec_no;
         }
         html = `<div id="eg_book_practic_contents">
                     <eg_chapter_data>
                         ${html}
                     </eg_chapter_data>
                 </div>`;
-        for (let sol = 0; sol < quetion_string_data.sec_questions.length; sol++) {
-            let sol_passage_html = '';
-            let sol_string_html = '';
-            let sol_heading_html = '';
-            let sol_passage_html_more_than_2 = '';
-            let answare_key = [];
-            let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
-            let option_number_arr = { 0: "A", 1: "B", 2: "C", 3: "D", 4: "E", 5: "F", 6: "G" };
-            for (let ans = 0; ans <= quetion_string_data.sec_questions[sol][4].length - 1; ans++) {
-                answare_key.push(option_number_arr[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
-            }
-            let answare = answare_key.join(', ');
+        
+        let sol_no = 0;
+        for (let sec=0; sec < section_string_data.length; sec++) {
+            let quetion_string_data = section_string_data[sec]
+            let sol_total_number = 0;
+            for (let sol = 0; sol < quetion_string_data.sec_questions.length; sol++) {
+                let sol_passage_html = '';
+                let sol_string_html = '';
+                let sol_heading_html = '';
+                let sol_passage_html_more_than_2 = '';
+                let answare_key = [], answare = '';
+                let question_lang = parseInt(quetion_string_data.sec_questions[sol][13]);
+                let option_number_arr = { 0: "A", 1: "B", 2: "C", 3: "D", 4: "E", 5: "F", 6: "G" };
+                if ([1, 2, 3].includes(quetion_string_data.sec_questions[sol][10])) {
+                    for (let ans = 0; ans <= quetion_string_data.sec_questions[sol][4].length - 1; ans++) {
+                        answare_key.push(option_number_arr[parseInt(quetion_string_data.sec_questions[sol][4][ans])]);
+                    }
+                    answare = `(${answare_key.join(', ')})`;
+                }
 
-            if (quetion_string_data.sec_questions[sol][15] !== null){
-                if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
-                    if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
-                        sol_passage_html = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${quetion_string_data.sec_questions[sol][0]}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                if (quetion_string_data.sec_questions[sol][15] !== null){
+                    if (quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])]) {
+                        if (quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]] === 1) {
+                            sol_passage_html = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Q.${sol_no + parseInt(quetion_string_data.sec_questions[sol][0])}</b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        }
+                        else {
+                            total_qno = sol_no + parseInt(quetion_string_data.sec_questions[sol][0]) + quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]];
+                            sol_passage_html_more_than_2 = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Ques (${sol_no + parseInt(quetion_string_data.sec_questions[sol][0])}-${total_qno - 1}): </b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                        }
+                        delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
                     }
-                    else {
-                        total_qno = quetion_string_data.sec_questions[sol][0] + quetion_string_data.sol_passage_no[quetion_string_data.sec_questions[sol][15]];
-                        sol_passage_html_more_than_2 = `<div class="quation_passage sol_passage" style="width:${column_wise_dimensions.solution_max_width}in;"><span class="passage_number"><b>Ques (${quetion_string_data.sec_questions[sol][0]}-${total_qno - 1}): </b></span> ${quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])][question_lang]}</div>`;
+                }
+                if (quetion_string_data.sec_questions[sol][6] !== "" || quetion_string_data.sec_questions[sol][19] !== null){
+                    solution_string = quetion_string_data.sec_questions[sol][6]
+                    if (quetion_string_data.sec_questions[sol][19] !== null){
+                        solution_string = quetion_string_data.sec_questions[sol][19]
                     }
-                    delete quetion_string_data.sol_passage[parseInt(quetion_string_data.sec_questions[sol][15])];
+                    sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
+                    sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
+                            <span class="eg_sol_number">
+                                <b>${sol_no + parseInt(quetion_string_data.sec_questions[sol][0])}${answare}.</b>
+                            </span>
+                            ${solution_string}
+                        </div>`;
+                }
+                if (sec !=0 || sol !== 0) {
+                    sol_heading_html = ''
+                }
+                sol_html += `${sol_heading_html} ${sol_passage_html_more_than_2} ${sol_passage_html} ${sol_string_html}`
+                if (quetion_string_data.sec_questions.length-1 == sol) {
+                    sol_total_number = sol + 1;
                 }
             }
-            if (quetion_string_data.sec_questions[sol][6] !== "" || quetion_string_data.sec_questions[sol][19] !== null){
-                solution_string = quetion_string_data.sec_questions[sol][6]
-                if (quetion_string_data.sec_questions[sol][19] !== null){
-                    solution_string = quetion_string_data.sec_questions[sol][19]
-                }
-                sol_heading_html = `<div style="text-align: center; margin-top: 6px;"><img src="${window.location.origin}/static/images/book_project/hint_and_solution-${question_lang}.png" style="height: 0.3433in; width: 2.8117in;"></div>`
-                sol_string_html = `<div class="eg_solution_string" style="width:${column_wise_dimensions.solution_max_width}in; margin-bottom: 2.1mm !important;">
-                        <span class="eg_sol_number">
-                            <b>${quetion_string_data.sec_questions[sol][0]}(${answare}).</b>
-                        </span>
-                        ${solution_string}
-                    </div>`;
-            }
-            if (sol !== 0) {
-                sol_heading_html = ''
-            }
-            sol_html += `${sol_heading_html} ${sol_passage_html_more_than_2} ${sol_passage_html} ${sol_string_html}`
+            sol_no = sol_no + sol_total_number;
         }
 
         html += `<div class="eg_solution" id="eg_solution_content">${sol_html}</div>`
         if (html != '') {
             if (book_web_preview) {
-                final_html = `<div style="display: flex; align-items: center; flex-direction: column;">
-                        <div class="chapter_class" style="width: 7.2in;"><div id="chapter_html_content">
-                            ${html}
+                final_html = `
+                    <div style="display: flex; align-items: center; flex-direction: column;">
+                        <div class="chapter_class" style="width: 7.2in;" dir=${urlParams.get('lang_code') == 15 ? 'rtl' : 'ltr'}>
+                            <div id="chapter_html_content">
+                                ${html}
+                            </div>
                         </div>
                     </div>`;
-                $('#article_container').html(final_html).css("padding", "10px")
+                $('#article_container').html(final_html).css("padding", "10px");
                 $('#column_selection').css("display", "block");
                 if (Object.keys(MathJax).length > 0) {
                     MathJax.typesetPromise();
@@ -375,29 +412,29 @@
                 $("body").css('padding-top', 0)
             }
             else {
-                final_html = `<!DOCTYPE html>
-                    <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <meta http-equiv="X-UA-Compatible" content="IE=edge">
-                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                            <title>Document</title>
-                        </head>
-                        <body>
-                            <div id="math_ml_server_id"><div class="chapter_class"><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
-                            <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
-                            <script>
-                                window.onload = function() {
+                final_html = `<div id="math_ml_server_id"><div class="chapter_class" dir=${urlParams.get('lang_code') == 15 ? 'rtl' : 'ltr'}><div id="chapter_html_content" style="margin-top: 15px;">${html}</div></div></div>
+                    <script src="${window.location.origin}/static/js/book_project/chapter_html_generation.js"></scr` + `ipt>
+                    <script>
+                        window.onload = function() {
+                            // We need to call "fixHTMLContentPresentation" after "window.load" event has occured and also after Mathjax typeseting is complete. Othewise image and mathml will not be correct.
+                            // Hence using "setInterval" we are doing continuous iterations until required condition is met.
+                            function isMathjaxTypesettingComplete() {
+                                return $("#typesetting_complete").length === 1;
+                            }
+                            let mathjax_check_interval = setInterval(() => {
+                                if(isMathjaxTypesettingComplete()) {
+                                    clearInterval(mathjax_check_interval);
                                     fixHTMLContentPresentation(${column_wise_dimensions.book_font_size}, ${column_wise_dimensions.width}, ${column_wise_dimensions.height}, ${column_count}, ${column_wise_dimensions.img_max_width}, ${parseFloat(column_wise_dimensions.two_table_width)}, ${column_wise_dimensions.table_max_width}, ${column_wise_dimensions.column_width}, ${column_wise_dimensions.margin_top_of_first_page}, ${column_wise_dimensions.option_table_width});
-                                };
-                            </scr` + `ipt>
-                        </body>
-                    </html>`;
+                                }
+                            }, 100);
+                        };
+                    </scr` + `ipt>`;
                 
                 let url = 'http://192.168.9.21:8000/get_math_jaxed_prince_pdf';
                 let request_data = {
                     html_string : final_html,
                     content_id : "math_ml_server_id",
+                    waiting_id :"all_script_loaded"
                 };
                 $.ajax({
                     url: url,
@@ -599,53 +636,80 @@
     }
     
     function refreshContent(column_dimensions, column_count, book_web_view) {
-        let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${urlParams.get('sid')}&selected_language=${urlParams.get('lang_code')}&view=solution`;
-        $.get(url).done(function(response) {
-            if (response.status) {
-                let data = response.result.data;
-                let qno_passage_no = {};
-                let sol_passage_no = {};
-                if (data.passages) {
-                    for (let i=0; i< data.sec_questions.length; i++) {
-                        if (!data.sec_questions[i][14]) {
-                            continue
-                        }
-                        if(data.passages.hasOwnProperty(data.sec_questions[i][14])) {
-                            if (qno_passage_no.hasOwnProperty(data.sec_questions[i][14])) {
-                                qno_passage_no[data.sec_questions[i][14]]++;
+        let section_ids = JSON.parse(urlParams.get('sid'));
+        let sectisection_name_id_map = JSON.parse(sessionStorage.getItem('section_name_id_map'));
+        let all_test_data = [];
+
+        function getTestData(i) {
+            return new Promise((resolve, reject) => {
+                let url = `/api/v1/mytests/submitdata?rid=${urlParams.get('rid')}&sid=${section_ids[i]}&selected_language=${urlParams.get('lang_code')}&view=solution`;
+                $.get(url).done(function (response) {
+                    if (response.status) {
+                        let data = response.result.data;
+                        let qno_passage_no = {};
+                        let sol_passage_no = {};
+
+                        if (data.passages) {
+                            for (let i=0; i< data.sec_questions.length; i++) {
+                                if (!data.sec_questions[i][14]) {
+                                    continue
+                                }
+                                if(data.passages.hasOwnProperty(data.sec_questions[i][14])) {
+                                    if (qno_passage_no.hasOwnProperty(data.sec_questions[i][14])) {
+                                        qno_passage_no[data.sec_questions[i][14]]++;
+                                    }
+                                    else{
+                                        qno_passage_no[data.sec_questions[i][14]] = 1;
+                                    }
+                                }
                             }
-                            else{
-                                qno_passage_no[data.sec_questions[i][14]] = 1;
+                        }
+                        if (data.sec_questions_sol_passage) {
+                            for (let i=0; i< data.sec_questions.length; i++) {
+                                if (!data.sec_questions[i][15]) {
+                                    continue
+                                }
+                                if(data.sec_questions_sol_passage.hasOwnProperty(data.sec_questions[i][15])) {
+                                    if (sol_passage_no.hasOwnProperty(data.sec_questions[i][15])) {
+                                        sol_passage_no[data.sec_questions[i][15]]++;
+                                    }
+                                    else{
+                                        sol_passage_no[data.sec_questions[i][15]] = 1;
+                                    }
+                                }
                             }
                         }
+
+                        let json_data = {
+                            "sec_id": section_ids[i],
+                            "sec_name": sectisection_name_id_map[section_ids[i]],
+                            "sec_questions": data.sec_questions.sort((a, b) => a[0] - b[0]),
+                            "passage": data.passages,
+                            "sol_passage": data.sol_passage,
+                            "qno_passage_no": qno_passage_no,
+                            "sol_passage_no": sol_passage_no
+                        };
+
+                        all_test_data.push(json_data);
+                        resolve();
+                    } else {
+                        reject(new Error("API call failed"));
                     }
-                }
-                if (data.sec_questions_sol_passage) {
-                    for (let i=0; i< data.sec_questions.length; i++) {
-                        if (!data.sec_questions[i][15]) {
-                            continue
-                        }
-                        if(data.sec_questions_sol_passage.hasOwnProperty(data.sec_questions[i][15])) {
-                            if (sol_passage_no.hasOwnProperty(data.sec_questions[i][15])) {
-                                sol_passage_no[data.sec_questions[i][15]]++;
-                            }
-                            else{
-                                sol_passage_no[data.sec_questions[i][15]] = 1;
-                            }
-                        }
-                    }
-                }
-                let json_data = {
-                    "sec_questions": data.sec_questions.sort((a, b) => a[0] - b[0]),
-                    "passage": data.passages,
-                    "sol_passage": data.sol_passage,
-                    "qno_passage_no":qno_passage_no,
-                    "sol_passage_no":sol_passage_no
-                }
-                sessionStorage.setItem("q_data", JSON.stringify(json_data));
-                renderTestData(column_dimensions, column_count, book_web_view);
+                })
+                .fail(function () {
+                    reject(new Error("API call failed"));
+                });
+            });
+        }
+    
+        async function callAPIRequests() {
+            for (let i = 0; i < section_ids.length; i++) {
+                await getTestData(i);
             }
-        });
+            sessionStorage.setItem("q_data", JSON.stringify(all_test_data));
+            renderTestData(column_dimensions, column_count, book_web_view);
+        }
+        callAPIRequests();
     }
 </script>
 {% end %}

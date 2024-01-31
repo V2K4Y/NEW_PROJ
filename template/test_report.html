@@ -816,31 +816,33 @@
                                                 <!-- report popup end -->
                                             </div>
                                         </div>
-                                        <div ng-if="show_single_data[8]">
+                                        <div ng-if="show_single_data[8]" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
                                                     <p ng-bind="vernacularStaticTextContent['show_single_data'][0]"></p>
                                                 </iframe>
                                         </div>
-                                        <div ng-if="show_single_data[14]">
+                                        <div ng-if="show_single_data[14]" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])">
                                             </p>
                                         </div>
-                                        <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
-                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
+                                        <p dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
+                                            <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span>
+                                        </p>
+                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
                                                 <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
                                                 <span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
                                                         </span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
                                             </li>
                                         </ul>
-                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 2">
+                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 2"  dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]">
                                                 </span>
                                                 <span class="solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
                                                         </span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
                                                         </b></span></li>
                                         </ul>
-                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 4">
+                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 4" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
                                                 <span ng-bind="show_single_data[5][0]"></span>
                                                 <span class="solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
@@ -857,7 +859,7 @@
                                                             </b></span>
                                             </li>
                                         </ul>
-                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 5">
+                                        <ul class="Ts_solution_list" ng-if="show_single_data[10] == 5" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
                                                 <span ng-bind="show_single_data[5][0]"></span>
                                                 <span class="solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
@@ -871,7 +873,7 @@
                                                             </b></span>
                                             </li>
                                         </ul>
-                                        <div class="Ts_ques_explanation" ng-if="show_single_data[6] || show_single_data[15]">
+                                        <div class="Ts_ques_explanation" ng-if="show_single_data[6] || show_single_data[15]" dir="{{!show_single_data[13] == 15 ? 'rtl' : 'ltr'}}">
                                             <h3 class="mt-3" ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
                                             <div ng-if="show_single_data[15]">
                                                 <p ng-bind-html="toTrustedHTML(show_data_sol_passage[show_single_data[15]][show_single_data[13]])">
@@ -994,14 +996,17 @@
                         <div class="ts_ques_detail">
                             <div class="ts_repo_heading">
                                 <div class="text-center">
-                                    <h4 class="text-primary font-weight-bold">Toggle Book View</h4>
+                                    <h4 class="text-primary font-weight-bold">Book Preview</h4>
                                 </div>
                             </div>
                             <div class="exm_reporttabcontent text-center">
-                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderSingleQuestionDataInBookFormat()">Toggle Question View</button>
+                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderSingleQuestionDataInBookFormat()">Question View</button>
                             </div>
                             <div class="exm_reporttabcontent text-center mt-3">
-                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderChapterDataInBookFormat()">Toggle Chapter View</button>
+                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderSectionDataInBookFormat()">Section View</button>
+                            </div>
+                            <div class="exm_reporttabcontent text-center mt-3">
+                                <button class="btn btn-primary btn-xs" type="button" ng-click="renderChapterDataInBookFormat()">Chapter View</button>
                             </div>
                         </div>
                     </div>

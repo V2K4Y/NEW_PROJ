@@ -375,10 +375,7 @@
                             <div class="col-12 d-flex align-items-center">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <div data-toggle="tooltip" data-original-title="Click to edit header background color">
-                                    <div class="d-flex justify-content-center align-items-center header_color_container" data-toggle="tooltip"
-                                        data-trigger="manual" data-placement="bottom" data-original-title="<div class='header_color_picker_tooltip' style='width: 104px; border: 1px solid buttonborder; height: 35px; background-color: #f9f9f9e0;'><div class='row ml-0 mr-0 h-100 justify-content-around'><div class='col-5 p-0 header_footer_color_option' style='background-color: #000000;' onclick='updateHeaderFooterUI(`header`, true)'></div><div class='col-5 p-0 header_footer_color_option' style='background-color: #ffffff;' onclick='updateHeaderFooterUI(`header`, false)'></div></div></div>" onclick="$(this).tooltip('show');" style="width: 25px; height: 25px; border-radius: 50%; background-color: buttonface; border: 1px solid buttonborder; padding: 1px 2px;">
-                                        <div style="border: 1px solid buttonborder; width: 80%; height: 62%;"></div>
-                                    </div>
+                                    <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" value="#ffffff" name="header_color_palette" oninput="updateHeaderFooterUI(`header`, this.value)" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
                                 </div>
                             </div>
                         </div>
@@ -658,10 +655,7 @@
                             <div class="col-12 d-flex align-items-center">
                                 <span style="width: 30px; border: 1px solid #877d7d87;"></span>
                                 <div data-toggle="tooltip" data-original-title="Click to edit footer background color">
-                                    <div class="footer_color_container d-flex justify-content-center align-items-center position-relative"
-                                        data-trigger="manual" data-toggle="tooltip" data-placement="bottom" data-original-title="<div class='footer_color_picker_tooltip' style='width: 104px; border: 1px solid buttonborder; height: 35px; background-color: #f9f9f9e0;'><div class='row ml-0 mr-0 h-100 justify-content-around'><div class='col-5 p-0 header_footer_color_option' style='background-color: #000000;' onclick='updateHeaderFooterUI(`footer`, true)'></div><div class='col-5 p-0 header_footer_color_option' style='background-color: #ffffff;' onclick='updateHeaderFooterUI(`footer`, false)'></div></div></div>" onclick="$(this).tooltip('show');" style="width: 25px; height: 25px; border-radius: 50%; background-color: buttonface; border: 1px solid buttonborder; padding: 1px 2px;">
-                                        <div style="border: 1px solid buttonborder; width: 80%; height: 62%;"></div>
-                                    </div>
+                                    <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="footer_color_palette" oninput="updateHeaderFooterUI(`footer`, this.value)" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
                                 </div>
                             </div>
                         </div>

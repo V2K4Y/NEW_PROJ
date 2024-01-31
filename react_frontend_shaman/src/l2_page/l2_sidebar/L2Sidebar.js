@@ -5,7 +5,7 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsGiftFill, BsBroadcast } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
-import { MdArrowBackIosNew, MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
+import { MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
@@ -14,6 +14,7 @@ import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie } 
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
+import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -51,7 +52,8 @@ export default class L2Sidebar extends Component {
                 centered: true
             },
             // State to show the text while loading
-            loader_text: null
+            loader_text: null,
+            app_url: null
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_sidebar_modal = createRef();
@@ -100,31 +102,12 @@ export default class L2Sidebar extends Component {
 
     componentWillMount() {
         this.updateProfileData();
-    }
-
-    getAppUrl(event_name, custom_message = null) {
-        // Function to retrieve the app url and send it to Swift.
-        // Show the loader
-        this.setState({ show_loader_api_call: true });
+        // API call to get the app url.
         let url = '/api/v1/generic_handler?action=get_ios_app_url';
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
-                let msg_wv = {
-                    'wv_action': event_name,
-                    'wv_data': custom_message !== null
-                        ? JSON.stringify({
-                            "app_url": resp.result.data,
-                            "custom_message": custom_message
-                        })
-                        : `${resp.result.data}?action=write-review`
-                }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-            } else {
-                // Open error alert modal in case of false response.
-                eg_this.errorStateHandler(resp.msg);
+                eg_this.setState({ app_url: resp.result.data });
             }
-            // Hide the loader
-            eg_this.setState({ show_loader_api_call: false });
         }, this);
     }
 
@@ -187,8 +170,12 @@ export default class L2Sidebar extends Component {
 
     generateSidebarUrlAndOpenModal(heading_name) {
         if (heading_name === "Rate us on App Store") {
-            // Get the app url and send it to Swift to open App Store for review or rating.
-            this.getAppUrl('open_branding_offer_url');
+            // Send message to Swift to open App Store for review or rating.
+            let msg_wv = {
+                'wv_action': 'open_branding_offer_url',
+                'wv_data': `${this.state.app_url}?action=write-review`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else if (heading_name === "Share App") {
             /* 
              If 'Share App' is  clicked then, React will get the app name from Swift and update the message accordingly.
@@ -205,7 +192,14 @@ export default class L2Sidebar extends Component {
                 } else {
                     custom_message = `Are you prepared to immerse yourself in the world of learning? Embrace the opportunity and install the ${app_name} app today, gaining access to a diverse range of learning resources with seamless ease, guaranteeing your learning journey is not only enjoyable but also highly effective.`
                 }
-                this.getAppUrl('share_app', custom_message);
+                let msg_wv = {
+                    'wv_action': 'share_app',
+                    'wv_data': JSON.stringify({
+                        "app_url": this.state.app_url,
+                        "custom_message": custom_message
+                    })
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             }
         } else if (heading_name === "Contact Us") {
             // Open the contact modal
@@ -512,11 +506,12 @@ export default class L2Sidebar extends Component {
         // Remove the cookie
         removeCookie(['eg_user', 'eg_coi']);
 
-        // For the robustness of logout
-        await egAPICall(`/logout`, null, null);
-
+        // Show login modal and hide L2 page.
         this.props.toggleLoginModal();
         this.props.toggleL2Modal(null, null, false);
+
+        // For the robustness of logout
+        await egAPICall(`/logout`, null, null);
     }
 
     render() {
@@ -563,14 +558,19 @@ export default class L2Sidebar extends Component {
                     {/* This option will show only if app has been updated to the new build */}
                     {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
                         ? <>
-                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
-                                <div className="sidebar_icons"><HiShare></HiShare></div>
-                                <div className="sidebar_text"> Share App </div>
-                            </div>
-                            <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
-                                <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
-                                <div className="sidebar_text"> Rate us on App Store </div>
-                            </div>
+                            {this.state.app_url
+                                ? <>
+                                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Share App")}>
+                                        <div className="sidebar_icons"><HiShare></HiShare></div>
+                                        <div className="sidebar_text"> Share App </div>
+                                    </div>
+                                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Rate us on App Store")}>
+                                        <div className="sidebar_icons"><IoHeartCircleOutline></IoHeartCircleOutline></div>
+                                        <div className="sidebar_text"> Rate us on App Store </div>
+                                    </div>
+                                </>
+                                : null
+                            }
                             <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Contact Us")}>
                                 <div className="sidebar_icons"><MdContactSupport></MdContactSupport></div>
                                 <div className="sidebar_text"> Contact Us </div>

@@ -561,7 +561,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
-async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id'):
+async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id', delete_old_domain=None):
     '''
     We have kept the default action as "update_origin_wl_id" because of below reasons:
         • This function has historically been used for that, and majority of the calls to this function are for the default action
@@ -572,6 +572,8 @@ async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id'
         'eg_hosttable_prefix': eg_hosttable_prefix,
         'action': action
     }
+    if delete_old_domain is not None:
+        data['delete_old_domain'] = delete_old_domain
     agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     async with aiohttp.ClientSession() as session:
         log.info('Calling broadcast agent at: %s' % agent_url)
@@ -841,7 +843,7 @@ async def userTestAccessEligibility(self, test_id):
                 else:
                     msg = '''
                         <p class="nfp_P_Text" ng-bind="vernacularStaticTextContent['disallow_test_reattempt_text']"></p>
-                        <button type="button" class="btn center-block nfpBack_btn" onclick="error414Hanlder('/my_report/%s/%s')"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
+                        <button type="button" class="btn center-block nfpBack_btn" ng-click="error414Hanlder('/my_report/%s/%s')"><span ng-bind="vernacularStaticTextContent['view_analytics']"></span></button>
                         ''' % (self.current_user, previous_report_of_this_test)
                 return (False, error_code, msg)
         ##############################################################################
@@ -850,17 +852,17 @@ async def userTestAccessEligibility(self, test_id):
         permissible_tests_per_day = 15
         q = '''
             SELECT COUNT(1) FROM (
-                SELECT DISTINCT test_id FROM eg_%s_user_report
-                WHERE user_id = $1 AND test_id != $2
-                AND date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
-            ) AS temp
+                SELECT DISTINCT EUR.test_id FROM eg_%s_user_report AS EUR
+                INNER JOIN eg_test_meta AS ETM ON ETM.id = EUR.test_id
+                WHERE EUR.user_id = $1 AND EUR.test_id != $2 AND ETM.origin_wl_id = 1 AND EUR.date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
+            ) AS temp;
             ''' % self.eg_hosttable_prefix
         unique_tests_attempted = await connection.fetchval(q, self.current_user, test_id)
         if unique_tests_attempted >= permissible_tests_per_day:
             error_code = 413
             if self.x_device_auth_mech == 'header_based':
                 # For android based
-                msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
+                msg = "You have already given %s tests within 24 hours. Please wait to give more tests.<br>Thank You." % permissible_tests_per_day
             else:
                 # For browser based
                 msg = '''
@@ -976,7 +978,7 @@ async def userTestAccessEligibility(self, test_id):
                                 msg = '''
                                     <p class="nfp_P_Text nfp_desktopText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
                                     <p class="nfp_P_Text nfp_mobileText" ng-bind="vernacularStaticTextContent['test_not_scheduled_text']"></p>
-                                    <button type="button" class="btn center-block nfpBack_btn" onclick="error412Hanlder('%s')"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
+                                    <button type="button" class="btn center-block nfpBack_btn" ng-click="error412Hanlder('%s')"><span ng-bind="vernacularStaticTextContent['contact_btn']"></span></button>
                                     ''' % self.eg_hosttable_meta['contact_email']
                             return (False, error_code, msg)
 
@@ -1490,8 +1492,10 @@ async def generate_external_common_menu_json(pool):
             > Invoked in app.py ('eg_hosttable_prefix' is None in this case)
         b) When eg_whitelabel_client_meta is updated through wl_admin dashboard or new client is added (util/createTables.py)
             > Invoked by upstream_broadcaster.py for all the listening upstreams
+        c) When domain is migrated from old domain to new domain or domain is disabled then we remove old domain from in-memory
+            > Invoked by upstream_broadcaster.py for all the listening upstreams
 '''
-async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
+async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, delete_old_domain=None):
     json_encoded_keys = ('homepage_slider', 'homepage_banner', 'homepage_masthead')
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
@@ -1570,6 +1574,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
+                if delete_old_domain is not None:
+                    config['whitelabel_clientlist'].pop(delete_old_domain, None)
                 if 'ft_disable_portal' in features_remodelled:
                     config['whitelabel_clientlist'].pop(dom, None)
                 else:

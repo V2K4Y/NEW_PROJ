@@ -13,7 +13,7 @@ import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
-import { MdArrowBackIosNew } from 'react-icons/md';
+import MdArrowBackIosNew from '../general_components/EGBackArrow';
 import CartPage from './cart_page/cart_page';
 import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';

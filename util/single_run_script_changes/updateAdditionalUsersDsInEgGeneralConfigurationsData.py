@@ -24,7 +24,10 @@ async def main():
         additional_users = await connection.fetchval(q, 'additional_users')
         additional_users = escape.json_decode(additional_users)
         for additional_user in additional_users:
-            additional_user['allow_to_activate_all_tests'] = additional_user['user_email'] == 'androiddemosupport@testseries.com'
+            if additional_user['user_email'] != 'androiddemosupport@testseries.com':
+                continue
+            additional_user['user_name'] = 'Android Supports'
+            additional_user['user_email'] = 'androidsupports@learningsolutions.com'
 
         async with connection.transaction():
             q = '''

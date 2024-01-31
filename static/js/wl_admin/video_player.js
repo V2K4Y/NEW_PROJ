@@ -183,6 +183,7 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         $('#video_player_modal').modal("show");
         $('#modal_existing_video_in_selected_course').modal('hide');
         $('#modal_existing_classes_in_selected_course').modal('hide');
+        $('#calendar_view_class_details_modal').modal('hide');
     }
 }
 

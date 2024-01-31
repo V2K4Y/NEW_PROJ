@@ -217,7 +217,7 @@
                     </div>
                 </div>
             </div>
-			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction">
+			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 				<div class="NwQs_ExamNameTab">
 					<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
 						<li><h4><b><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
@@ -231,10 +231,10 @@
 					<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleReport()"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
 				</div>
 			</div>
-			<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
+			<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 				<h4><b ng-bind="vernacularStaticTextContent['feature_text'][6]"></b></h4>
 			</div>
-			<div class="container-fluid" ng-show="!insideInstruction">
+			<div class="container-fluid" ng-show="!insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 						<div id="General_Physics" class="NwQs_Content_Open">
@@ -360,7 +360,7 @@
 				</div>
 			</div>
 			<!-- Inside Instructions Start -->
-			<div class="container-fluid" ng-show="insideInstruction">
+			<div class="container-fluid" ng-show="insideInstruction" dir="{{!viewLang === 'AR' ? 'rtl' : 'ltr'}}">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 						<div class="NwQs_Content_Open">
@@ -602,7 +602,7 @@
 							</div> 
 						</div>
 					</div>
-					<div class="scrollIns_Section_first" ng-if="ins_step == 0">
+					<div class="scrollIns_Section_first" ng-if="ins_step == 0" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
 						<div>
 							<ol class="ts_inst_list">
 								<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
@@ -612,7 +612,7 @@
 							</ul>
 						</div>
 					</div>
-					<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
+					<div class="scrollIns_Section_Second" ng-show="ins_step == 1" dir="{{!viewLangINS === 'AR' ? 'rtl' : 'ltr'}}">
 						<div class="Second_pgInstruction" id="scrollTableDiv">
 							<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
 							<table class="table table-bordered ts_inst_marks_table">
@@ -997,11 +997,6 @@
 			$('#Japanese').hide();
 		});
 	});
-	setInterval(function() {
-		if (Object.keys(MathJax).length > 0) {
-			MathJax.typesetPromise();
-		}
-	}, 500);
 </script>
 </body>
 <!-- Client based customization done in the worst way possible -->

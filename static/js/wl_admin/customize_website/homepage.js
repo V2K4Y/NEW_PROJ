@@ -379,15 +379,23 @@ function getClosestPercentFromCurrentCount(current_count, total) {
 };
 
 function sendColorDetails() {
-    let form_data = new FormData();
-    form_data.append('header_background_color', $('#header_container').css('background-color'));
-    form_data.append('footer_background_color', $('#footer_container').css('background-color'));
+    $(`#submit_color, #reset_color`).prop('disabled', true);
+    let color_data = [
+        $('input[name=header_color_palette]').val(),
+        $('input[name=footer_color_palette]').val(),
+        null,
+        null
+    ];
+    if (color_data[0] === color_data[2] || color_data[1] === color_data[3]) {
+        generateAlert(false, "The background color and text color cannot be same.");
+        return;
+    }
     // Send data
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.ajax({
         type: 'POST',
         url: url,
-        data: form_data,
+        data: JSON.stringify(color_data),
         processData: false,
         contentType: false,
         cache: false
@@ -395,19 +403,11 @@ function sendColorDetails() {
 }
 
 function resetHeaderFooterBackgroundColor() {
-    // Hide the color picker tooltip if click outside of the below targetted containers.
-    $(document).click(function(event) {
-        if (!($('#header_container .header_color_container')[0].contains(event.target) || ($('.header_color_picker_tooltip')[0] && $('.header_color_picker_tooltip')[0].contains(event.target)))) {
-            $(`#header_container .header_color_container`).tooltip('hide');
-        }
-        if (!($('#footer_container .footer_color_container')[0].contains(event.target) || ($('.footer_color_picker_tooltip')[0] && $('.footer_color_picker_tooltip')[0].contains(event.target)))) {
-            $('#footer_container .footer_color_container').tooltip('hide');
-        }
-    });
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        updateHeaderFooterUI('header', resp.result.data['custom_header_color_code'] === 'rgb(0, 0, 0)', true);
-        updateHeaderFooterUI('footer', resp.result.data['custom_footer_color_code'] === 'rgb(0, 0, 0)', true);
+        let color_data = JSON.parse(resp.result.data);
+        updateHeaderFooterUI('header', color_data[0] ? color_data[0] : '#ffffff', true);
+        updateHeaderFooterUI('footer', color_data[1] ? color_data[1] : '#000000', true);
     });
 }
 
@@ -615,10 +615,10 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     return html;
 }
 
-function updateHeaderFooterUI(element, is_black_color, called_from_reset_flow = false) {
-    $(`#${element}_container`).css('background-color', is_black_color ? '#000000' : '#fff');
-    $(`#${element}_container .activation_key`).css('filter', is_black_color ? 'invert(0.8)' : 'invert(0)');
-    $(`#${element}_container .${element}_color_container > div:first-child`).css('background-color', is_black_color ? '#000000' : '#ffffff');
+function updateHeaderFooterUI(element, color, called_from_reset_flow = false) {
+    $(`#${element}_container`).css('background-color', color);
+    $(`#${element}_container .activation_key`).css({'color': color, 'filter': 'invert(0.8)'});
+    $(`input[name=${element}_color_palette]`).val(color);
     // Show 'SAVE' button.
     if (!called_from_reset_flow) {
         showHideSaveButton(true);
