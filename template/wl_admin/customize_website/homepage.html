@@ -1793,17 +1793,14 @@
                                 tagName: 'div',
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="py-2">
-                                        <div class="eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>
-                                    </div>`
+                                components: `<div class="py-2 container eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>`
                             }),
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="py-2 text-center">
+                                    <div class="py-2 text-center container">
                                         <div class="eg_gjs_masthead_tagline_sub_heading">Perform | Analyse | Improve</div>
                                     </div>`
                             }),
@@ -1814,6 +1811,8 @@
                                     const doc_script = document.currentScript.previousElementSibling;
                                     doc_script.parentElement.style.background = "url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover";
                                     let window_inner_width = window.innerWidth;
+                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
+                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_heading').style.fontSize = '24px' : '';
                                 }).toString() + ")()"
                             }
                         ]
