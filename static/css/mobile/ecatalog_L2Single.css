@@ -1060,11 +1060,16 @@ padding: 0 0 0 27px;
 .testSunlock_text {
     font-size: 16px;
 }
+.package_section_inner{
+  margin: 0 2%;
+  padding: 0px 4px 0px 0px;
+}
 .tsUn_pkgExamTabs{
   display: flex;
   white-space: nowrap;
   padding-left: 0px;
   overflow-y: scroll;
+  margin-bottom: -2px;
 }
 .tsUn_pkgExamTabs li {
   display: inline-block;
@@ -1086,7 +1091,7 @@ padding: 0 0 0 27px;
   width: 99%;
 }
 .tsUn_pkg_bundleOpen {
-  padding: 10px 3px;
+  padding: 0 3px;
 }
 .tsUn_ExamLevel_first li {
   font-size: 14px;
@@ -1168,8 +1173,10 @@ padding: 0 0 0 27px;
 	    margin: 20px 0;
 	}
 	.tsUn_pkg_bundleOpen {
-		margin: -1px 0 0 0px;
-		border-radius: 0px;
+		border: 1px solid #d2d2d4;
+		border-radius: 5px;
+		position: relative;
+		z-index: 5;
 	}
 	.tsUn_pkg_bundle {
 		margin-top: 20px;
@@ -2234,11 +2241,11 @@ and (max-device-width : 736px) {
 }
 .tsPkg_rgtArrow{
   top: 17px;
-  right: -12px;
+  right: -10px;
 }
 .tsPkg_leftArrow{
   top: 17px;
-  left: -12px;
+  left: -10px;
   z-index:2;
   display: none;
 }
@@ -2293,7 +2300,6 @@ and (max-device-width : 736px) {
   border-radius: 15px;
 }
 .price-container{
-  margin: 0 -5%;
   text-align: center;
   font-family: 'Poppins';
 }
