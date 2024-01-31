@@ -714,7 +714,12 @@
         const component = editor.addComponents(simple_html_object);
         return JSON.parse(JSON.stringify(component));
     }
-    const eg_dynamic_component_properties = {
+    const eg_gjs_parent_component_properties = {
+        droppable: false,
+        copyable: false,
+        propagate: ['droppable', 'copyable']
+    }
+    const eg_gjs_child_component_properties = {
         selectable: false,
         draggable: false,
         droppable: false,
@@ -729,9 +734,7 @@
             id: 'header_navbar',
             label: '<i class="eg_gjs_label_icon fa fa-bars"></i><br/><b>Header Navbar</b>',
             content: {
-                droppable: false,
-                copyable: false,
-                propagate: ['droppable','copyable'],
+                ...eg_gjs_parent_component_properties,
                 components: [
                     {
                         tagName: 'div',
@@ -945,14 +948,12 @@
             id: 'live_courses_component',
             label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
             content: {
-                droppable: false,
-                copyable: false,
-                propagate: ['droppable','copyable'],
+                ...eg_gjs_parent_component_properties,
                 components: [
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
@@ -965,7 +966,7 @@
                     }),
                     {
                         tagName: 'div',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         content: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -990,7 +991,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
@@ -1106,14 +1107,12 @@
             id: 'video_courses_component',
             label: '<i class="eg_gjs_label_icon icon-earphones"></i><br/><b>Video Courses</b>',
             content: {
-                droppable: false,
-                copyable: false,
-                propagate: ['droppable','copyable'],
+                ...eg_gjs_parent_component_properties,
                 components: [
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container">
                                 <div class="container">
@@ -1126,7 +1125,7 @@
                     }),
                     {
                         tagName: 'div',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1151,7 +1150,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="container">
                                 <div class="row eg_gjs_explore_btn_container">
@@ -1261,14 +1260,12 @@
             id: 'e_books_component',
             label: '<i class="eg_gjs_label_icon icon-book-open"></i><br/><b>E-Library</b>',
             content: {
-                droppable: false,
-                copyable: false,
-                propagate: ['droppable','copyable'],
+                ...eg_gjs_parent_component_properties,
                 components: [
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
@@ -1281,7 +1278,7 @@
                     }),
                     {
                         tagName: 'div',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         content: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1306,7 +1303,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
@@ -1414,12 +1411,10 @@
             id: 'daily_updates_component',
             label: '<i class="eg_gjs_label_icon fa fa-newspaper-o"></i><br/><b>Daily Updates</b>',
             content: {
-                droppable: false,
-                copyable: false,
-                propagate: ['droppable','copyable'],
+                ...eg_gjs_parent_component_properties,
                 components: [
                     {
-                        ...eg_dynamic_component_properties,
+                        ...eg_gjs_child_component_properties,
                         "classes": [{"name": "eg_gjs_editable_content_container"}, {"name": "eg_gjs_daily_updates_container"}],
                         "components": [
                             {
@@ -1615,13 +1610,11 @@
                     id: 'banner_component',
                     label: '<i class="eg_gjs_label_icon fa fa-picture-o"></i><br/><b>Banner</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                    ...eg_gjs_parent_component_properties,
                         components: [
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
                                         <div class="carousel-indicators">
@@ -1699,13 +1692,11 @@
                     id: 'product_header_card',
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/product_icon.png"/><br/><b>Product Card</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div style="background: url('/static/eg_dynamics_page/images/header_bg_img.png') no-repeat; background-size: cover; background-position: center;">
                                         <div class="container">
@@ -1796,14 +1787,12 @@
                     id: 'masthead_tagline',
                     label: '<img style="width: 24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/tagline.png"/><br/><b>Masthead Tagline</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable', 'copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="container" style="padding-top: 16px;">
                                         <div class="row pt-2">
@@ -1816,7 +1805,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="container" style="padding-bottom: 16px;">
                                         <div class="d-flex justify-content-center flex-column align-items-center">
@@ -1844,14 +1833,12 @@
                     id: 'testseries_component',
                     label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -1864,7 +1851,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div>
                                         <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1888,7 +1875,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="container">
                                         <div class="row eg_gjs_explore_btn_container">
@@ -1967,14 +1954,12 @@
                     id: 'trending_exams_component',
                     label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/trending_exam.png"/><br/><b>Trending Exams</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -1986,7 +1971,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div class="text-center" style="padding-top: 5px; padding-bottom: 16px;"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
                                     <div class="container" style="padding-bottom: 50px;">
@@ -2046,14 +2031,12 @@
                     id: 'explore_all_products',
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="explore_all_product_container eg_gjs_editable_content_container eg_gjs_dark_bg">
                                         <div class="container">
@@ -2065,7 +2048,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div class="eg_gjs_dark_bg">
                                         <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -2139,14 +2122,12 @@
                     id: 'our_services_component',
                     label: '<i class="eg_gjs_label_icon fa fa-gears"></i><br/><b>Our Services</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -2158,7 +2139,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                 <div style="padding-bottom: 50px;">
                                     <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -2225,13 +2206,11 @@
                     id: 'about_us_component',
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/about_icon.png"/><br/><b>About Us</b>',
                     content: {
-                        droppable: false,
-                        copyable: false,
-                        propagate: ['droppable','copyable'],
+                        ...eg_gjs_parent_component_properties,
                         components: [
                             {
                                 tagName: 'div',
-                                ...eg_dynamic_component_properties,
+                                ...eg_gjs_child_component_properties,
                                 content: `
                                     <div style="background: #FAEDE2;">
                                         <div class="container" style="padding-top: 50px; padding-bottom: 50px;">
