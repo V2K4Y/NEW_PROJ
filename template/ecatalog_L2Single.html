@@ -149,8 +149,8 @@
 												</div>
 											</div> 
 											<div class="exam_notifications_btns" ng-if="key_events_data.indexOf('3') !== -1 || key_events_data.indexOf('4') !== -1">
-												<a class="btn_admit_card" ng-if="key_events_data.indexOf('3') !== -1" style="margin-right: 20px;"  href="{{!exam_calendar_data[0][key_events][3][0]}}" target="_blank">Admit Card</a>
-												<a class="btn_admit_card"  ng-if="key_events_data.indexOf('4') !== -1" href="{{!exam_calendar_data[0][key_events][3][0]}}" target="_blank">Apply Now</a>
+												<a class="btn_admit_card" ng-if="key_events_data.indexOf('3') !== -1" style="margin-right: 20px;"  href="{{!exam_calendar_data[0][3][3][0]}}" target="_blank">Admit Card</a>
+												<a class="btn_admit_card"  ng-if="key_events_data.indexOf('4') !== -1" href="{{!exam_calendar_data[0][4][3][0]}}" target="_blank">Apply Now</a>
 											</div>
 										</div>
 									</div>
@@ -513,7 +513,7 @@
 								<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 modal_slider_left">
 									<div class="img_loading_background">
 										<img ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_top_banner" ng-src="{{!live_class_course_details_modal[3] ? live_class_course_details_modal[3] : live_class_course_details_modal[4]}}" alt="modal_top_banner" style="aspect-ratio: 3/1.5;">
-										<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner" ng-src="{{!video_courses_deatils[current_vdco_id][1][3] ? video_courses_deatils[current_vdco_id][1][3] : video_courses_deatils[current_vdco_id][1][2]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
+										<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner" ng-src="{{!video_courses_deatils[current_vdco_id][1][2] ? video_courses_deatils[current_vdco_id][1][2] : video_courses_deatils[current_vdco_id][1][3]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
 										<img  ng-if="current_product_in_modal === 'ebco'" class="live_class_modal_top_banner" ng-src="{{!e_library_course_details_data[current_ebco_id][0][2] ? e_library_course_details_data[current_ebco_id][0][2] : e_library_course_details_data[current_ebco_id][0][3]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
 									</div>
 									<div class="modal_left_heading" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][1]"></div>

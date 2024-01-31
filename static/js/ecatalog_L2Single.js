@@ -1030,19 +1030,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		};
 		return $http(req).then(function(result) {
 			let data = result.data;
-			$scope.key_events_data = [];
 			let key_event;
 			if (data.status) {
 				data = data.result.data;
 				if ('exam_calender' in data) {
+					$scope.key_events_data = [];
 					$scope.exam_calendar_data = data.exam_calender;
-				}
-				if($scope.exam_calendar_data.length > 0) {
-					key_event = Object.keys($scope.exam_calendar_data[0])[0];
-					Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
-						$scope.key_events_data.push(item)
-					});
-					$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
+					if($scope.exam_calendar_data.length > 0) {
+						key_event = Object.keys($scope.exam_calendar_data[0])[0];
+						Object.keys($scope.exam_calendar_data[0]).forEach((item) => {
+							if ($scope.exam_calendar_data[0][item][3]) {
+								$scope.exam_calendar_data[0][item][3] = JSON.parse($scope.exam_calendar_data[0][item][3]);
+							}
+							$scope.key_events_data.push(item);
+						});
+						$scope.check_events_for_sepration_line = $scope.key_events_data.includes('1') && $scope.key_events_data.includes('4');
+					}
 				}
 				if (subject_name === "all") {
 					$rootScope.root_user_data = result.data.result.user;
