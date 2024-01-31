@@ -505,17 +505,6 @@ function homepageTemplate2Utilities(mode) {
     }
 }
 
-function toggleTextColorMode(obj, target) {
-    if (obj.checked) {
-        $(`#${target}_text_color`).parent().show();
-        $(`.preview_${target}_text_color`).css({'color': `${$(`#${target}_text_color`).val()}`, 'filter': 'unset'});
-    }
-    else {
-        $(`#${target}_text_color`).parent().hide();
-        $(`.preview_${target}_text_color`).css({'color': `${$(`#color_preview_${target}`).css('background-color')}`, 'filter': "invert(1)"});
-    }
-}
-
 $(window).on('scroll',function() { 
     function isInViewPort(el) {
         let scroll = window.scrollY || window.pageYOffset;
