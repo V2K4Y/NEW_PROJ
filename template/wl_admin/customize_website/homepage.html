@@ -6,9 +6,6 @@
 <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
-<link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
-<script src="https://unpkg.com/grapesjs"></script>
-<script src="https://unpkg.com/grapesjs-blocks-basic"></script>
 <style>
     .help-block {
         font-style: italic;
@@ -27,6 +24,18 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .preview_home_color {
+        border: 1px dotted;
+        border-radius: 50%;
+        height: 50px;
+        width: 50px;
+        padding-top: 12px;
+        text-align: center;
+    }
+    .preview_home_color > span {
+        font-weight: bold;
+    }
+    
     h3 {
         background: #000;
         color: #fff;
@@ -61,638 +70,292 @@
         height: 118px;
         margin-left: -4px;
     }
+    #masthead_bg {
+        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
+        background-position: -120px 0px;
+        height : 80px;
+        width: 380px;
+    }
+    #slider_bg {
+        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
+        background-position: -90px -90px;
+        height : 165px;
+        width: 420px;
+    }
+    #banner_bg {
+        background-image: url(static/images/wl_admin/customize_webpage_hint.png);
+        background-position: -90px -250px;
+        height : 110px;
+        width: 420px;
+    }
     .tooltip-inner {
         max-width: 500px;
+        padding: 2px;
     }
-    .vertical_line {
-        border-right: 2px solid #fff;
-        height: 30px;
-        margin-top: 5px;
-    }
-    #v2_masthead_tagline {
-        font-family: Roboto Slab;
-        font-size: 45px;
-        letter-spacing: 3px;
-        font-weight: 700;
-        color: #fff;
-        border: 3px solid #0808085c;
-        border-radius: 9px;
-    }
-
-    .shimmer {
-        background-color: #6c757d;
-        width: 100%;
-        background-clip: content-box;
-        -webkit-mask:linear-gradient(-60deg,#00000094 30%,#0005,#00000094 70%) right/300% 100%;
-        background-repeat: no-repeat;
-        animation: shimmer 2.5s infinite;
-    }
-
-    @keyframes shimmer {
-        100% {-webkit-mask-position:left}
-    }
-
-    .pseudo_homepage_banner_bottom_dots {
-        height: 15px;
-        width: 15px;
-        background-color: #bbb;
-        border-radius: 50%;
-        display: inline-block;
-    }
-
-    .v2_banner_title {
-        color: #282828;
-        font-size: 33px;
-        text-align: left;
-        margin: 40px 0 25px 0;
-        border: 3px solid #0808085c;
-        border-radius: 9px;
-        padding-left: 8px;
-    }
-    #v2_banner_container .trumbowyg-box {
-        margin: 0 !important;
-    }
-    .v2_banner_change_image_btn {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-    }
-    #dn_ca_content_body {
-        position: relative;
-        padding-bottom: 18px;
-    }
-    #dn_ca_content_body:before {
-        background: url(/static/images/new_desktop_homepage/Bgimage.png) no-repeat;
-        content: ' ';
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0.12;
-    }
-    #dn_ca_container_title {
-        color: #000000;
-        font-size: 37px;
-        padding-top: 18px;
-        padding-bottom: 18px;
-    }
-    .dn_ca_test_card {
-        box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.18);
-        padding: 5px;
-        border: 2px solid #fff;
-        margin: 10px 0 10px 0;
-        border-radius: 3px;
-        transition: 0.3s all ease;
-        height: 85%;
-        background-size: cover !important;
-        background-blend-mode: overlay;
-    }
-    .da_ca_test_card_icon {
-        width: 70px;
-        height: auto;
-    }
-    .dn_ca_test_card h4 {
-        color: #A94442;
-        font-size: 21px;
-        margin: 0 0 5px 0;
-    }
-    #our_services_carousal .trumbowyg-box {
-        margin: 0 !important;
-    }
-    .our_services_title {
-        padding: 8px;
-        color: #c04d4d;
-        border: 3px solid #0808085c;
-        border-radius: 9px;
-        font-size: 28px;
-        margin-bottom: 8px;
-    }
-    #v2_slider_container .carousel-indicators li {
-        background-color: rgb(90 83 83 / 50%);
-        width: 8px !important;
-        height: 8px !important;
-        border-radius: 50%;
-    }
-    #v2_slider_container .carousel-indicators .active {
-        background-color: #c04d4d !important;
-        border-radius: 2px !important;
-    }
-    .add_slide:hover {
-        color: #fff;
-    }
-    .popular_exam_card {
-        max-width: 19%;
-        height: 105px;
-    }
-    .exam_card {
-        height: 50px;
-        position: relative;
-        margin-top: 16px;
-        border-radius: 5px;
-    }
-    #explore_exams_container .fa-caret-down {
-        font-size: 18px;
-        border-radius: 50%;
-        color: #060817;
-        text-align: center;
-        cursor: pointer;
-        line-height: 30px;
-        position: absolute;
-        right: 22px;
-        top: 11px;
-    }
-    .arrow_container {
-        position: absolute;
-        top: -5px;
-    }
-    .left_right_arrow {
-        background: #fff;
-        border: none;
-        border-radius: 6px;
-        font-size: 29px;
-        color: #818181;
-        padding: 10px 17px;
-        box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.08);
-    }
-    #explore_exams_container .fa-angle-double-left:before {
-        content: "\f100";
-    }
-    .shimmer_img {
-        width: 18px;
-        height: 18px;
-    }
-    .shimmer_text {
-        width: 32px;
-        height: 13px;
-        margin-left: 4px;
-    }
-    .footer_social_icon {
-        width: 35px;
-        height: 35px;
-        border-radius: 50%;
-        margin-left: 6px;
-    }
-    .footer_bottom_options {
-        width: 42px;
-        height: 8px;
-        margin-top: 16px;
-    }
-    .footer_bottom_option_right_line {
-        height: 20px;
-        background: #6c757d69;
-        width: 1px;
-        margin-top: 10px;
-        margin-left: 12px;
-        margin-right: 12px;
-    }
-    .footer_option {
-        width: 60px;
-        margin-left: 60px;
-        height: 18px;
-    }
-    .footer_option_1 {
-        height: 18px;
-    }
-    .footer_option_2 {
-        height: 12px;
-        margin-top: 24px;
-    }
-    .count_icon {
-        height: 30px;
-        width: 30px;
-        margin: auto;
-    }
-    .count_div {
-        color: #E73F3F;
-        font-size: 20px;
-        margin: 8px auto auto auto;
-        width: 75%;
-        border-radius: 0;
-        height: 35px; 
-    }
-    .header_footer_color_option {
-        background-clip: content-box;
-        margin: 3px;
-        border: 1px solid #80808045;
-    }
-</style>
-<style>
-    /* Custom CSS */
-    .gjs-pn-buttons .fa-code {
+    /* #masthead_tagline_div, #masthead_background_div {
         display: none;
-    }
-    .gjs-pn-buttons .fa-square-o {
-        display: none;
-    }
-    .gjs-pn-buttons .fa-cog {
-        display: none;
-    }
-    .gjs-pn-buttons .fa-bars {
-        display: none;
-    }
-    .gjs-pn-panels .gjs-devices-c {
-        display: none;
-    }
-    .gjs-block-label {
-        margin-top: auto;
-        margin-bottom: auto;
-    }
-    .eg_gjs_label_icon {
-        font-size: 20px !important;
-        margin: 4px;
-    }
+    } */
 </style>
 {% end %}
 
 {% block main %}
-<div class="row justify-content-center" id="template_toggle_buttons" style="display: none;">
-    <div class="col-md-11 col-sm-11 text-center mb-2">
-        <div class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
-            <button class="btn btn-primary" data-placement="left" data-original-title="Please save the previous template changes first.">
-                <input name="homepage_template_id" type="radio" value="1" onchange="homepageTemplate2Utilities(4)"> Template 1
-            </button>
-            <button class="btn btn-primary" data-placement="right" data-original-title="Please save the previous template changes first.">
-                <input name="homepage_template_id" type="radio" value="2" onchange="homepageTemplate2Utilities(4)"> Template 2
-            </button>
-        </div>
-        <button class="btn float-md-right mb-1" id="template_activation_button" data-active_template="" onclick="homepageTemplate2Utilities(2)"></button>
-    </div>
-</div>
-
-<div class="row justify-content-center" id="template_1">
-    <div class="col-md-11 col-sm-11">
-        <div class="card" style="background-color: #e4e5e6; border: none;">
-            <div class="card-body p-0">
-                <div id="homepage_title_container" class="row">
-                        <div class="col-12">
-                            <div class="bg-white" style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px;" data-toggle="tooltip" title="Homepage Title">
-                                <!-- Additional padding left of 5px might seem non-intutive but it has been given because when there is no text then the blinking cursor become invisible -->
-                                <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-left: 5px; background-color: #e4e5e6;">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="header_container" class="row ml-0 mr-0" style="height: 62px; background-color: #fff;">
-                    <div class="col-12">
-                        <div class="row h-100">
-                            <div class="col-2 align-self-center">
-                                <div class="shimmer" style="height: 30px; width: 80%;"></div>
-                            </div>
-                            <div class="col-4 text-align align-self-center">
-                                <div class="shimmer TsH_searchView" style="height: 30px; border-radius: 20px;">
-                                    <div class="position-relative">
-                                        <i class="fa fa-search position-absolute" aria-hidden="true" style="right: 12px; top: 7px;"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 position-relative">
-                                <div class="row h-100">
-                                    <div class="col-9">
-                                        <div class="row h-100 justify-content-end">
-                                            <div class="col-6 d-flex justify-content-end align-items-center">
-                                                <span class="activation_key" style="border: 1px solid #000000; border-radius: 4px; opacity: 0.5; padding: 2px; font-weight: 500;">Activation Key</span>
-                                                <input type="checkbox" name="activation_key_checkbox" style="width: 15px; height: 15px; margin-left: 3px;" data-toggle="tooltip" onclick="enableDisableActivationKey(this.checked);"/>
-                                            </div>
-                                            <div class="col-3 p-0 d-flex justify-content-center align-items-center">
-                                                <span class="shimmer" style="height: 20px; width: 20px; border-radius: 50%;"></span>
-                                                <span class="shimmer" style="height: 13px; width: 49px; margin-left: 4px;"></span>
-                                                <i class="fa fa-angle-down" style="font-weight: 900; color: grey;  margin-left: 3px;"></i>
-                                            </div>
-                                            <div class="align-self-center" style="background-color: #6c757d69; height: 33px; width: 1px; margin-left: 4px;"></div>
-                                        </div>
-                                    </div>
-                                    <div class="col-3 p-0 d-flex justify-content-center align-items-center">
-                                        <span class="shimmer" style="height: 15px; width: 15px; border-radius: 50%;"></span>
-                                        <span class="shimmer" style="height: 10px; width: 65px; margin-left: 1px;"></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
-                            <div class="col-12 d-flex align-items-center">
-                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
-                                <div data-toggle="tooltip" data-original-title="Click to edit header background color">
-                                    <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" value="#ffffff" name="header_color_palette" oninput="updateHeaderFooterUI(`header`, this.value)" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row shimmer m-0" style="height: 300px; font-size: 50px;">
-                    <div class="col-12 m-auto">
-                        <!-- Left-Right Arrows-->
-                        <div style="text-align: left;">
-                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: 0 0; float: left;"></div>
-                        </div>
-                        <div style="text-align: right;">
-                            <div style="width: 32px; height: 32px; background-image: url('/static/node_modules/lightslider/img/controls.png'); background-position: -32px 0; float: right;"></div>
-                        </div>
-                        <!-- Lower Dots -->
-                        <div style="position: absolute; bottom: -110px; left: 50%; transform: translateX(-50%);">
-                            <span class="pseudo_homepage_banner_bottom_dots"></span>
-                            <span class="pseudo_homepage_banner_bottom_dots"></span>
-                            <span class="pseudo_homepage_banner_bottom_dots"></span>
-                        </div>
-                    </div>
-                </div>
-                <div id="v2_masthead_container" class="row">
-                    <div class="col-12">
-                        <div class="row" style="position: absolute; left: 101%; top: 50%; transform: translate(0, -50%);">
-                            <!-- When we disable the click on masterhead tagline container using id 'v2_masthead_container', it will disable the click on checkbox also. So, 'pointer-events: auto' is set here to enable the click on checkbox.-->
-                            <div class="col-12" data-toggle="tooltip" data-placement="left" style="pointer-events: auto;">
-                                <input id="v2_masthead_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="enableDisableMastheadBannerDetailsV2(this);"/>
-                            </div>
-                        </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%;" >
-                            <div class="col-12 d-flex align-items-center p-0">
-                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
-                                <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade1" oninput="previewMastheadColorV2()" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
-                            </div>
-                        </div>
-                        <div style="padding: 20px;">
-                            <div class="form-group row mb-0">
-                                <div class="col-12">
-                                    <div id="v2_masthead_tagline" class="container text-center" contenteditable></div>
-                                </div>
-                                <div class="col-12" style="padding: 0px 15px; margin-top: 20px;">
-                                    <div class="row justify-content-center align-items-center text-center" style="font-size: 24px; color: #fff;">
-                                        <div class="col-2">Perform</div>
-                                        <div class="vertical_line"></div>
-                                        <div class="col-2">Analyse</div>
-                                        <div class="vertical_line"></div>
-                                        <div class="col-2">Improve</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row masthed_backgrounnd_color_capture" style="opacity: 0; position: absolute; left: 100%; bottom: 0%;">
-                            <div class="col-12 d-flex align-items-center p-0">
-                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
-                                <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="masthead_background_shade2" oninput="previewMastheadColorV2()" data-toggle="tooltip" data-placement="bottom" data-toggle="tooltip" data-original-title="Click to edit color gradient from bottom">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="users_tests_container" class="row ml-0 mr-0" style="margin-top: 2px;">
-                    <div class="col-12" style="background-color: #fff; padding: 30px 15px;">
-                        <div class="row">
-                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
-                                <div class="count_icon shimmer"></div>
-                                <div class="count_div shimmer user_count_shimmer" style="width: 65%;"></div>
-                                <select class="count_div" name="custom_user_count_percent_dropdown" style="border-radius: 9px; background: none; border: 3px solid #0808085c; width: 65%; text-align-last:center; display: none;"></select>
-                                <div class="count_div" style="color: #282828; font-size: 18px; height: 27px">Users</div>
-                            </div>
-                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
-                                <div class="count_icon shimmer"></div>
-                                <div class="count_div shimmer" style="width: 65%;"></div>
-                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px;"></div>
-                            </div>
-                            <div class="col-3 text-center" style="border-right: 1px solid #8e959b61;">
-                                <div class="count_icon shimmer"></div>
-                                <div class="count_div shimmer" style="width: 65%;"></div>
-                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px"></div>
-                            </div>
-                            <div class="col-3 text-center">
-                                <div class="count_icon shimmer"></div>
-                                <div class="count_div shimmer" style="width: 65%;"></div>
-                                <div class="count_div shimmer" style="color: #282828; font-size: 18px; height: 27px"></div>
-                            </div>
-                        </div>
-                        <div class="row" style="position: absolute; left: 102%; top: 50%;">
-                            <div class="col-12" data-toggle="tooltip">
-                                <input name="user_count_checkbox" type="checkbox" style="width: 25px; height: 25px" onclick="updateCustomUserUI(this.checked);"/>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="dn_ca_container" class="row" style="padding-top: 2px; padding-bottom: 2px; display: none;">
-                    <div class="col-12">
-                        <div id="dn_ca_content_body">
-                            <div id="dn_ca_container_title">We have it all covered</div>
-                            <div class="row text-center">
-                                <div class="col-xs-6 col-4">
-                                    <div class="dn_ca_test_card" style="background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/images/new_desktop_homepage/book-globe.png) no-repeat;">
-                                        <img class="da_ca_test_card_icon" src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg" alt="Current Affairs">
-                                        <h4>Current Affairs</h4>
-                                        <p>Brief Updates on all the recent happenings</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-4">
-                                    <div class="dn_ca_test_card" style=" background: url(/static/images/new_desktop_homepage/xybr-grey-sm.png) no-repeat;">
-                                        <img class="da_ca_test_card_icon" src="/static/images/mobile_homepage/test-gradient-eg.svg" alt="Test">
-                                        <h4>Explore Test Series</h4>
-                                        <p>The best preparation for your exam</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-4">
-                                    <div class="dn_ca_test_card" style="background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/images/new_desktop_homepage/world-md.png) no-repeat;">
-                                        <img class="da_ca_test_card_icon" src="/static/images/mobile_homepage/news-gradient-eg.svg" alt="News">
-                                        <h4>Daily News</h4>
-                                        <p>Daily nuggets of news for you to ponder on</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="popular_exams_container" class="row" >
-                    <div class="col-12">
-                        <div style="background: #f9f9f95c; padding: 10px 0 20px 0;">
-                            <div style="color: #000000; font-size: 37px; margin-bottom: 12px; padding-left: 8px;">Popular Exams</div>
-                            <div class="row justify-content-between" style="margin-left: 12px; margin-right: 12px;">
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                            </div>
-                            <div class="row justify-content-between" style="margin: 12px 12px 0 12px;">
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                                <div class="p-0 popular_exam_card shimmer"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="explore_exams_container" class="row">
-                    <div class="col-12">
-                        <div style="background: #ffffff0f; padding: 15px 0 20px 0;">
-                            <div style="color: #000000; font-size: 37px; margin-top: 3px; padding-left: 13px;">Explore your Exam</div>
-                            <div class="row" style="margin-left: 15px; margin-right: 15px; padding: 18px 0px; border-radius: 5px;">
-                                <div class="w-100" style="position: relative; background-color: #fff; border-radius: 9px; height: 52px;">
-                                    <!-- Left Arrow -->
-                                    <div class="arrow_container" style="left: -60px;">
-                                        <div class="left_right_arrow">
-                                            <i class="fa fa-angle-double-left" style="font-weight: 900;"></i>
-                                        </div>
-                                    </div>
-                                    <!-- L0 exams name container -->
-                                    <div class="col-12 h-100 p-0">
-                                        <div class="row justify-content-between h-100 p-0 mb-0 ml-0 mr-0">
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="border-radius: 9px; background: #ffd7d7; padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                            <div class="col-1 d-flex justify-content-center align-items-center h-100" style="padding: 0px 7px;">
-                                                <span class="shimmer shimmer_img"></span><span class="shimmer shimmer_text"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Right Arrow -->
-                                    <div class="arrow_container" style="right: -60px;">
-                                        <div class="left_right_arrow">
-                                            <i class="fa fa-angle-double-right" style="font-weight: 900;"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- L2 exams cards -->
-                            <div class="row" style="margin-left: 15px; margin-right: 15px; background-color: #fff; padding: 20px; border-radius: 5px;">
-                                <div class="col-12 exam_card shimmer p-0" style="margin-top: 0px;"><i aria-hidden="true" class="fa fa-caret-down"></i></div>
-                                <div class="col-12 exam_card shimmer p-0"><i aria-hidden="true" class="fa fa-caret-down"></i></div>
-                                <div class="col-12 exam_card shimmer p-0"><i aria-hidden="true" class="fa fa-caret-down"></i></div>
-                                <div class="col-12 exam_card shimmer p-0"><i aria-hidden="true" class="fa fa-caret-down"></i></div>
-                                <div class="col-12 exam_card shimmer p-0"><i aria-hidden="true" class="fa fa-caret-down"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="v2_slider_container" class="row" style="margin: 25px 0 0 0;">
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-12 p-0" style="color: #282828; font-size: 33px; margin-bottom: 9px;">
-                                <span>Our Services</span>
-                                <button class="btn btn-sm btn-outline-info add_slide" type="button" style="margin-left: 10px;" onclick="addSlide(this);">
-                                    <i class="fa fa-plus" aria-hidden="true"></i>
-                                    <span> Add New Slide</span>
-                                </button>
-                            </div>
-                            <div class="carousel slide col-12 p-0" id="our_services_carousal" >
-                                <form class="form-horizontal carousel-inner" action=""></form>
-                                <ol class="carousel-indicators justify-content-start ml-0" style="bottom: -16px;"></ol>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="v2_banner_container" class="row">
-                    <div class="col-12">
-                        <form class="form-horizontal" action="">
-                        </form>
-                    </div>
-                </div>
-                <div id="footer_container" class="row ml-0 mr-0" style="height: 347px;">
-                    <div class="col-12 align-self-center" style="padding-left: 20px;">
-                        <div class="row" style="padding: 12px;">
-                            <div class="col-3 align-self-center">
-                                <div class="row shimmer" style="width: 180px; height: 63px;"></div>
-                                <div class="row shimmer" style="width: 210px; height: 14px; margin-top: 4px;"></div>
-                                <div class="row shimmer" style="width: 90px; height: 20px; margin-top: 4px;"></div>
-                                <div class="row" style="margin-top: 6px;">
-                                    <div class="shimmer footer_social_icon" style="margin-left: 0;"></div>
-                                    <div class="shimmer footer_social_icon"></div>
-                                    <div class="shimmer footer_social_icon"></div>
-                                    <div class="shimmer footer_social_icon"></div>
-                                    <div class="shimmer footer_social_icon"></div>
-                                </div>
-                            </div>
-                            <div class="col-2">
-                                <div class="row shimmer footer_option footer_option_1" style="margin-left: 40px;"></div>
-                                <div class="row shimmer footer_option footer_option_2" style="margin-left: 40px;"></div>
-                            </div>
-                            <div class="col-2">
-                                <div class="row shimmer footer_option footer_option_1"></div>
-                                <div class="row shimmer footer_option footer_option_2"></div>
-                            </div>
-                            <div class="col-2">
-                                <div class="row shimmer footer_option footer_option_1"></div>
-                                <div class="row shimmer footer_option footer_option_2"></div>
-                            </div>
-                            <div class="col-2">
-                                <div class="row shimmer footer_option footer_option_1"></div>
-                                <div class="row shimmer footer_option footer_option_2"></div>
-                                <div class="row shimmer" style="width: 85px; height: 20px; margin-left: 60px; margin-top: 70px; border-radius: 4px;">
-                                    <i class="fa fa-angle-down" aria-hidden="true" style="text-align: right; width: 100%; margin-right: 5px; margin-top: 3px;"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row ml-0 mr-0" style="height: 1px; background-color: #6c757d69;"></div>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="shimmer" style="height: 8px; width: 250px; margin-top: 16px;"></div>
-                            </div>
-                            <div class="col-6">
-                                <div class="row mr-0 justify-content-end">
-                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
-                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
-                                    <div class="shimmer footer_bottom_options"></div><div class="footer_bottom_option_right_line"></div>
-                                    <div class="shimmer footer_bottom_options"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row" style="position: absolute; left: 100%; top: 50%; transform: translate(0, -50%)">
-                            <div class="col-12 d-flex align-items-center">
-                                <span style="width: 30px; border: 1px solid #877d7d87;"></span>
-                                <div data-toggle="tooltip" data-original-title="Click to edit footer background color">
-                                    <input type="color" style="width: 25px; height: 25px; border-radius: 50%;" name="footer_color_palette" oninput="updateHeaderFooterUI(`footer`, this.value)" data-toggle="tooltip" data-placement="top" data-original-title="Click to edit color gradient from top">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div class="row justify-content-center">
+    <div class="col-md-10 col-sm-10">
+        <div id ="title" class="card" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Trademark</b>
             </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_3">
+                <div class="card-body">
+                    <div id="title">
+                        <div class="form-group row" id="homepage_title_div">
+                            <label class="col-md-3 col-form-label" for="homepage_title">Homepage Title</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="homepage_title" type="text" name="homepage_title" required>
+                                <div class="help-block text-muted">Will be displayed as Homepage and Shared URL Title</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" id="meta_submit" type="button" onclick="sendTitleDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetTitleDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-10 col-sm-10">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b id="customize_header_footer">Customized Header and Footer</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" id="form_4">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">Header Color</label>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9" id="header_color_pallets">
+                                    <label for="header_background_color">
+                                        <input type="color" name="header_background_color" id="header_background_color" style="margin-right: 10px;" value="#FFFFFF" onchange="preview_color('header');" required> Bar Color <br>
+                                        <span class="help-block text-muted">Background color used on header</span>
+                                    </label>
+                                    <span style="padding-left: 50px;">
+                                        <label class="switch-sm switch-label switch-pill switch-primary" style="margin-bottom: 17px;">
+                                            <input class="switch-input" type="checkbox" id="header_text_checkbox" name="header_text_checkbox" value="1" onchange="toggleTextColorMode(this, 'header')">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <span style="margin: -43px;" class="text-muted small">Use custom text color otherwise invert color will be used for text.</span>
+                                    </span>
+                                    <label style="padding-left: 100px; display: none;">
+                                        <input type="color" name="header_text_color" id="header_text_color" style="margin-right: 10px;" onchange="previewTextColor('header');" required> Text Color <br>
+                                        <span class="help-block text-muted">Text color used on Header</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview_header" class="preview_home_color">
+                                        <span class="preview_header_text_color"> ABC </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="customized_footer_section">
+                        <label class="col-md-3 col-form-label">Footer Color</label>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9" id="footer_color_pallets">
+                                    <label for="footer_background_color">
+                                        <input type="color" id="footer_background_color" style="margin-right: 10px;" name="footer_background_color" value="#000000" onchange="preview_color('footer');" required> Bar Color <br>
+                                        <span class="help-block text-muted">Background color used on Footer</span>
+                                    </label>
+                                    <span style="padding-left: 50px; width: 200px;">
+                                        <label class="switch-sm switch-label switch-pill switch-primary" style="margin-bottom: 17px;">
+                                            <input class="switch-input" type="checkbox" id="footer_text_checkbox" name="footer_text_checkbox" value="1" onchange="toggleTextColorMode(this, 'footer')">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                        <span style="margin: -43px;" class="text-muted small">Use custom text color otherwise invert color will be used for text.</span>
+                                    </span>
+                                    <label style="padding-left: 100px; display: none;">
+                                        <input type="color" name="footer_text_color" id="footer_text_color" value="#FFFFFF" style="margin-right: 10px;" onchange="previewTextColor('footer');" required> Text Color <br>
+                                        <span class="help-block text-muted">Text color used on Footer</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview_footer" class="preview_home_color">
+                                        <span class="preview_footer_text_color"> ABC </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" id="submit_color" type="button" onclick="sendColorDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <input type="submit" style="display: none;">
+                    <button class="btn btn-sm btn-danger" id="reset_color" type="button" onclick="resetHeaderFooterBackgroundColor();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-10 col-sm-10">
+        <div id="masthead" class="card" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Top Banner</b>
+                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='masthead_bg'></div>">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </div>
+            <form class="form-horizontal" action="" method="post" id="form_0">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3">
+                            <div>Display Top Banner</div>
+                        </label>
+                        <div class="col-md-9">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" id="masthead_show_banner" name="masthead_show_banner" value="1" onchange="showHideMastheadBannerDetails(event)">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <div class="help-block text-muted">Show / Hide <u>Top</u> Banner</div>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="masthead_tagline_div">
+                        <label class="col-md-3 col-form-label" for="masthead_tagline">Tag Line</label>
+                        <div class="col-md-9">
+                                <input class="form-control" id="masthead_tagline" type="text" name="masthead_tagline" required>
+                            <div class="help-block text-muted">Tagline displayed on homepage</div>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="masthead_background_div">
+                        <label class="col-md-3 col-form-label" for="masthead_background" onchange="preview_masthead_color();">Background Color</label>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <label>
+                                        <input type="color" name="masthead_background_shade1" value="c92627" style="margin-right: 10px;" onchange="previewMastheadColor();" required>Shade 1
+                                    </label>
+                                    <label style="padding-left: 20%;">
+                                        <input type="color" name="masthead_background_shade2" value="f8693d" style="margin-right: 10px;" onchange="previewMastheadColor();" required>Shade 2
+                                    </label>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview" class="preview_home_color"></div>
+                                </div>
+                            </div>
+                            <div class="help-block text-muted">Background color used on homepage</div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3">
+                            <div>Displayed User's Count</div>
+                        </label>
+                        <div class="col-md-9">
+                            <div>
+                                <label>
+                                    <input type="radio" name="masthead_usm_so" value="1" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;Original count
+                                </label>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <label>
+                                    <input type="radio" name="masthead_usm_so" value="0" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;
+                                    <select class="form-control" style="display: inline; width: auto;" name="masthead_usm_cceg" id="masthead_usm_cceg" onchange="updateUserCount(this.value)" onclick="enableEGCRadio()"></select>
+                                    &nbsp;&nbsp;% of custom count &nbsp;<span id="custom_user_count"></span>
+                                </label>
+                            </div>
+                            <div class="help-block text-muted">Changes total count of users displayed on homepage</div>
+                        </div>
+                    </div>
+                    <!-- Last "row" in this card shouldn't have class "form-group" to prevent extra padding between "row" and "card-footer" -->
+                    <div class="row">
+                        <label class="col-md-3">
+                            <div>Display Activation Key</div>
+                        </label>
+                        <div class="col-md-9">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" id="masthead_show_actv_key" name="masthead_show_actv_key" value="1">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <div class="help-block text-muted">Show / Hide <u>Activation Key</u> displayed on site header</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendMastheadDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <input type="submit" style="display: none;">
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetMastheadDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-10 col-sm-10" id="our_services_tab">
+        <div class="card" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Our Services</b>
+                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='slider_bg'></div>">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_2">
+                <div class="card-body">
+                    <div id="slider">
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-sm btn-outline-info" type="button" onclick="addSlide(this);">Add new slide</button>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendSliderDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetSliderDetails();">
+                        <i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-10 col-sm-10" id="bottom_banner_tab">
+        <div class="card" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b id ="bottom_banner"></b>
+                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="<div id='banner_bg'></div>">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_1">
+                <div class="card-body">
+                    <div id="banner">
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendBannerDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetBannerDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-
-<!-- Template 2 UI -->
-<div class="justify-content-center" id="template_2" style="display: none;">
-    <div id="gjs"></div>
-    <div class="row justify-content-center">
-        <button id="save_template_2_json" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; cursor: pointer; color: #fff; outline: none;" onclick="homepageTemplate2Utilities(4);">
-            <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
-            <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
-        </button>
-    </div>
-</div>
-
-<!-- Mobile UI -->
-<div class="row justify-content-center" id="mobile_ui" style="width: 100%; position: absolute; top: 50%; transform: translate(0, -50%); display: none;">
-    <div class="col-md-11 col-sm-11">
-        <img class="w-100" src="/static/images/mobile_homepage/mobile_view_not_supported.png" alt="mobile_view">
-        <div class="text-center" style="font-size: 3.5vw; font-weight: 600; margin-top: 10px; line-height: 1.3; color: #ffffff;">
-            <div>Sorry! This page is not compatible with mobile devices.</div>
-            <div>Please access it on a desktop.</div>
-        </div>
-    </div>
-</div>
-
-<!-- Save Button for customization through new UI -->
-<button id="v2_ui_save_icon" class="btn btn-primary justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; display: none; z-index: 100000; width: 100px; height: 50px; border: 1px solid #20a8d8; border-radius: 30px; color: #fff; outline: none;" onclick="saveHomePageDetails();">
-    <i class="fa fa-floppy-o" style="font-size: 1.5em;"></i>
-    <span style="font-weight: 700; margin-left: 10px; font-size: 1.1em;">Save</span>
-</button>
 
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
@@ -707,1563 +370,6 @@
 {% end %}
 
 {% block resources_footer %}
-<script>
-    // Converts a simplified HTML object into a native GrapeJS component because we want to break down a text-type component into individual components initially.
-    function convertToNativeGrapeJSComponent(simple_html_object) {
-        const editor = grapesjs.init({ headless: true });
-        const component = editor.addComponents(simple_html_object);
-        return JSON.parse(JSON.stringify(component));
-    }
-    const eg_gjs_parent_component_properties = {
-        droppable: false,
-        copyable: false,
-        propagate: ['droppable', 'copyable']
-    }
-    const eg_gjs_child_component_properties = {
-        selectable: false,
-        draggable: false,
-        droppable: false,
-        removable: false,
-        copyable: false,
-        propagate: ["draggable", "droppable", "removable", "copyable",],
-    }
-    const optional_blocks_ds = {
-        header_navbar_block: {
-            // We store the header block codes for future used as header navbar blocks
-            category: 'Homepage Components',
-            id: 'header_navbar',
-            label: '<i class="eg_gjs_label_icon fa fa-bars"></i><br/><b>Header Navbar</b>',
-            content: {
-                ...eg_gjs_parent_component_properties,
-                components: [
-                    {
-                        tagName: 'div',
-                        selectable: false,
-                        content: `
-                        <div class="container-fluid">
-                            <div class="row">
-                                <div class="col-12 eg_gjs_header_navbar" style="padding-right: 0px; padding-left: 0px;">
-                                </div>
-                            </div>
-                        </div>`
-                    },
-                    {
-                        tagName: 'script',
-                        selectable: false,
-                        content: "(" + (() => {
-                            function generateHTMLforMenu() {
-                                let html_exam_nav_string = `
-                                    <li class="eg_gjs_exam_dropdown eg_gjs_exams_header_exam_menu-large" style="position: static !important;">
-                                        <a class="dropdown-toggle eg_gjs_exam-nav eg_gjs_exams_header_nav" style="display: inline-block; text-decoration: none !important; padding: 4px 10px 5px 10px; display: table-cell; vertical-align: middle; cursor: pointer; color: #302f2f !important; align-self: center; color: #646f79;" data-toggle="dropdown">Exams</a>
-                                    </li>`;
-                                return html_exam_nav_string;
-                            }
-
-                            function initilizeMenuHoverJs (data) {
-                                function generateHTMLforSubMenu(exam_data) {
-                                    let eg_gjs_exam_sub_menu = "", main_menu_html = '', sub_menu_html = '', l0_count = 0;
-                                    if (Object.entries(exam_data).length > 0) {
-                                        for (let [_, l0_exam] of Object.entries(exam_data)) {
-                                            l0_count += 1;
-                                            main_menu_html += `
-                                                <li class="eg_gjs_main_exam_l0_li test" style="list-style: none; padding-left: 4%; padding-top: 7px; padding-bottom: 7px; cursor: pointer; position: relative;">
-                                                    <span style="width: 10%; display: inline-block;"><img src="${l0_exam[1][1]}" width="23" height="22"></span>
-                                                    <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self" style="display: inline-block; padding: 9px 1px 9px 5px; clear: both; font-weight: normal; line-height: 1.428571429; white-space: nowrap; text-decoration: none; width: 79%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;" class="nav-child eg_gjs_main_exam_l0_name eg_gjs_exams_lo_showSingle" style="color: #000; font-weight: 400; font-size: 15px;" title="${l0_exam[1][0]}">${l0_exam[1][0]}</a>
-                                                    <span class="exam-icon"><i class="fa fa-chevron-right grater-than" styel="font-size: 10px !important;" aria-hidden="true"></i></span>
-                                                </li>
-                                            `;
-                                            let temp_submenu_html = '';
-                                            for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
-                                                temp_submenu_html += `
-                                                    <li>
-                                                        <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self" class="nav-child eg_gjs_main_exam_l1_name" style="color: #000; padding-top: 5% !important; font-weight: 600 !important;">
-                                                            <span class="l1_name" style="max-width: 88%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; display: inline-block;" title="${l1_exam[0]}">${l1_exam[0]}</span>
-                                                            <span class="l1_arrow" style="vertical-align: super;"> <i class="fa fa-chevron-right grater-than-2" styel="color: #86a1ae; font-size: 10px;" aria-hidden="true"></i></span>
-                                                        </a>
-                                                    </li>
-                                                `;
-                                                for (let l2_exam of l1_exam[1]) {
-                                                    temp_submenu_html += `
-                                                        <li>
-                                                            <a href="${generateExamLink(2, l2_exam[0], l2_exam[1])}" target="_self" class="eg_gjs_main_exam_l2_name" style="color: #646f79;" title="${l2_exam[1]}">${l2_exam[1]}</a>
-                                                        </li>
-                                                    `;
-                                                }
-                                            }
-                                            sub_menu_html += `
-                                                <ul class="eg_gjs_exam_sub_menu_target_div hide-div div${l0_count}" style="dispplay: none;">
-                                                    ${temp_submenu_html}
-                                                </ul>
-                                            `;
-                                        }
-                                        eg_gjs_exam_sub_menu  = `
-                                            <ul class="eg_gjs_exam_sub_menu dropdown-menu eg_gjs_exam_submenu row menu-drop" style="overflow:hidden; display: flex; width: 84.5%; left: 15%; top: 60px; padding: 20px 0px;">
-                                                <li class="col-xs-3 col-sm-3 col-md-3 col-lg-3 eg_gjs_main_exam_l0_list" style="padding: 0; overflow-y: scroll; max-height: 500px;">
-                                                    <ul style="padding: 0; margin: 0;">
-                                                        ${main_menu_html}
-                                                    </ul>
-                                                </li>
-                                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9 eg_gjs_main_exam_l0_list_child_exam_div" style="padding: 0 0; overflow-y: scroll; height: 500px; background-color: rgb(245, 248, 250);">
-                                                    <li style="column-count: 3; padding: 0;">
-                                                        ${sub_menu_html}
-                                                    </li>
-                                                </div>
-                                            </ul>`;
-                                    }
-                                    return eg_gjs_exam_sub_menu ;
-                                }
-                                function generateExamLink (exam_level, exam_id, exam_name) {
-                                    let url = '';
-                                    if (exam_level == 0) {
-                                        url = `/exams/${EG_GR_HELPER.seoTransform(exam_name)}/${exam_id}`;
-                                    }
-                                    else if(exam_level == 1){
-                                        url = `/ecatalog/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
-                                    }
-                                    else {
-                                        url = `/tests/${exam_id}/${EG_GR_HELPER.seoTransform(exam_name)}`;
-                                    }
-                                    return url.toLowerCase();
-                                }
-                                $(".eg_gjs_exam_dropdown").hover(function() {
-                                    if ($('.eg_gjs_exam_sub_menu').length === 0) {
-                                        let html_for_sub_menu = generateHTMLforSubMenu(data);
-                                        $('.eg_gjs_exams_header_exam_menu-large').append(html_for_sub_menu);
-                                        $('.eg_gjs_main_exam_l0_li:first').addClass('menu_selected');
-                                        $('.eg_gjs_exams_lo_showSingle').hover(function() {
-                                            $('.eg_gjs_main_exam_l0_li').removeClass('menu_selected');
-                                            $(this).parent().addClass('menu_selected');
-                                            $('.eg_gjs_exam_sub_menu_target_div').hide();
-                                            $('.div'+($(this).parent().index()+1)).show();
-                                        });
-                                        $(".menu_selected").css("background-color","#f5f8fa");
-                                    }
-                                    $(this).find('.eg_gjs_exam_sub_menu').stop().fadeIn('fast');
-                                },
-                                function() {
-                                    $(this).find('.eg_gjs_exam_sub_menu').stop().fadeOut('fast');
-                                });
-                            }
-
-                            const xhr = new XMLHttpRequest();
-                            xhr.open('GET', "/api/v1/generic_handler?action=get_exam_menu_json_url");
-                            xhr.onload = function () {
-                                if (xhr.status === 200) {
-                                    const resp = JSON.parse(xhr.responseText);
-                                    if (resp.status) {
-                                        const json_menu_url = resp.result.data.exam_menu_url;
-                                        const xhr2 = new XMLHttpRequest();
-                                        xhr2.open('GET', `/${json_menu_url}`);
-                                        xhr2.onload = function () {
-                                            if (xhr2.status === 200) {
-                                                const response = JSON.parse(xhr2.responseText);
-                                                $('.eg_gjs_right_menu_link').prepend(generateHTMLforMenu(response));
-                                                initilizeMenuHoverJs(response);
-                                            }
-                                        }
-                                        xhr2.onerror = function () {
-                                            console.error('Request error');
-                                        };
-                                        xhr2.send();
-                                    }
-                                } else {
-                                    console.error('something went wrong');
-                                }
-                            };
-                            xhr.onerror = function () {
-                                console.error('Request error');
-                            };
-                            xhr.send();
-
-                            const doc_script = document.currentScript.previousElementSibling;
-                                // Add random id
-                            const modal_id = EG_GR_HELPER.getRandomId();
-                            let html_header_navbar_string = `
-                                <nav class="navbar navbar-expand-lg navbar-light bg-light pt-0">
-                                    <div class="w-100">
-                                        <div class="row" style="display: flex; align-items: center; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,.1); border: none; min-height: 62px; max-height: 66px; padding: 6px 25px; font-family: Roboto; margin: 0; background-color: #ffff">
-                                            <div class="col-sm-3 col-md-2 col-lg-2 col-xl-2 h-100">
-                                                <a class="navbar-brand" href="#"><img style="height: 50px;" src="" alt="logo"/></a>
-                                            </div>
-                                            <div class="col-sm-4 col-md-2 col-lg-3 col-xl-4 h-100" style="display: flex; align-items: center; padding: 0 7px;">
-                                                <form class="d-flex w-100" style="padding-right: 10px; width: auto; border: 1px solid #d0d0d0; border-radius: 20px; margin: 0 auto; background: #fff;">
-                                                    <input class="form-control eg_gjs_input me-2 border-0" style="margin-left: 10px;" type="search" placeholder="Search" aria-label="Search">
-                                                    <i class="fa fa-search m-auto me-2" style="color: #999" aria-hidden="true"></i>
-                                                </form>
-                                            </div>
-                                            <div class="col-sm-12 col-md-8 col-lg-7 col-xl-6 h-100">
-                                                <div style="flex-direction: row !important; padding-left: 0; margin-bottom: 0; list-style: none;">
-                                                    <ul class="eg_gjs_right_menu_link w-100 me-auto mb-2 mb-lg-0 d-flex align-items-center justify-content-center" style="flex-direction: row !important; color: #535353; font-size: 17px; font-weight: 500; word-wrap: break-word; padding-left: 0; margin-bottom: 0; list-style: none;">
-                                                        <li class="nav-item">
-                                                            <a data-bs-toggle="modal" data-bs-target="#${modal_id}" style="color: #282828 !important; cursor: pointer;" class="nav-link"><span class="lang" key="activation">Activation Key</span></a>
-                                                        </li>
-                                                        <li class="nav-item">
-                                                            <a class="nav-link active" style="color: #282828;" aria-current="page" href="#">
-                                                                <img src="/static/eg_dynamics_page/images/whatsup.png"/> <span class="contact_no header_text" style="color: rgb(0, 0, 0);"> +91-6393216806 </span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </nav>
-                                <div class="modal fade" id="${modal_id}" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog" >
-                                        <div class="modal-content" style="border-radius: 11px; padding: 30px 40px 30px; background-color: #fefefe;">
-                                            <div class="modal-header" style="border-bottom: none; padding: 0px;">
-                                                <button type="button" onclick="EG_GR_HELPER.activationKeyFunctions(2, this)" style="color: #000 !important; opacity: 1; font-size: 25px; font-weight: 700; margin-right: -10px; margin-bottom: -10px; outline: none !important;" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div>
-                                                    <div style="color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">Please enter your 10 digit Activation Key below</div>
-                                                    <form class="text-center">
-                                                        <div class="form-group">
-                                                            <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" style="width: 70%; margin: 35px auto 41px; height: 55px; border: 1px solid #d3d6df; box-shadow: unset; border-radius: 10px;">
-                                                        </div>
-                                                        <button class="btn btn-primary center-block" onclick="EG_GR_HELPER.activationKeyFunctions(1, this)" style="background: #43c45f; border: 1px solid #43c45f; padding: 7px 11px; color: #fff; font-family: 'Poppins'; font-size: 21px; outline: none; ">Submit</button>
-                                                    </form>
-                                                </div>
-                                                <div class="eg_activation_key_packages" style="display: none; color: #060912; text-align: center; line-height: 41px; margin: 0; font-size: 30px; font-family: 'Poppins'; font-weight: 600;">
-                                                    <div>Select your test package and unlock it</div>
-                                                    <ul style="list-style: none; padding: 0px 0 20px 13px; max-height: 210px; overflow-y: auto; margin: 5px -17px 34px -23px;"></ul>
-                                                    <div>
-                                                        <div style="height: 140px; margin: 0 -17px 10px -7px; max-height: 210px; overflow-y: auto;"></div>
-                                                        <div></div>
-                                                    </div>
-                                                    <div style="margin-top: 20px;"></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>`;
-                            doc_script.querySelector('.eg_gjs_header_navbar').innerHTML = html_header_navbar_string;
-                        }).toString() + ")()"
-                    }
-                ]
-            }
-        },
-        live_class_block: {
-            category: 'Homepage Components',
-            id: 'live_courses_component',
-            label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
-            content: {
-                ...eg_gjs_parent_component_properties,
-                components: [
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col-12 text-center eg_gjs_main_heading">LIVE COURSES</div>
-                                        <div class="eg_gjs_sub_heading">Real Time Learning with Our Expert Educators</div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'div',
-                        ...eg_gjs_child_component_properties,
-                        content: `
-                            <div class="eg_gjs_dark_bg">
-                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                <div class="container" style="padding-bottom: 10px;">
-                                    <div class="row align-items-center">
-                                        <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
-                                        </div>
-                                        <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
-                                            <div class="carousel-inner my-3"></div>
-                                        </div>
-                                        <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`
-                    },
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="eg_gjs_dark_bg">
-                                <div class="container">
-                                    <div class="row eg_gjs_explore_btn_container">
-                                        <div class="col-12 w-auto m-auto">
-                                            <div class="eg_gjs_explore_all_btn">Explore All Live Courses</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'script',
-                        selectable: false,
-                        content: "(" + (() => {
-                            // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
-                            const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
-                            const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
-                            // Add a click event listener to the selected button
-                            explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('Live Courses') when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts('Live Courses');
-                            });
-                            const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_live_classes = api_response_data.ft_allow_live_classes;
-                                if (ft_allow_live_classes) {
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const lcco_explore_all_body = carousel.parentElement.nextElementSibling;
-
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev")
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next")
-                                    });
-
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_live_class_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
-                                            if (resp.status) {
-                                                const temp_live_course_data_array = resp.result.data;
-                                                let live_course_data_array = [];
-                                                for (let data of temp_live_course_data_array) {
-                                                    live_course_data_array.push({
-                                                        course_id: data[0],
-                                                        course_name: data[1],
-                                                        lang_supported: data[2],
-                                                        teachers: Object.values(JSON.parse(data[3]).subjects),
-                                                        course_logo_mobile: data[4],
-                                                        course_logo_desktop: data[5],
-                                                        course_start_date: data[6],
-                                                        course_end_date: data[7],
-                                                        class_count: data[8],
-                                                        original_price: data[9],
-                                                        current_price: data[10],
-                                                        live_course_purchased: data[11],
-                                                        l2_id: data[12],
-                                                        l2_name: data[13],
-                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
-                                                    });
-                                                }
-                                                let html_live_course_data_string = '';
-                                                let html_indicator_btn_string = '';
-                                                for (let i = 0; i < live_course_data_array.length; i++) {
-                                                    const lang_code_symbol = lang_code_mapping[live_course_data_array[i].lang_supported].symbol;
-                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                    html_live_course_data_string += `
-                                                    <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                        ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol)}
-                                                    </div>`
-                                                }
-                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_live_course_data_string;
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                            });
-                                    }).catch(error => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of live course when ft_allow_live_classes is false.
-                                    doc_script.parentElement.remove();
-                                }
-                            });
-                        }).toString() + ")()"
-                    }
-                ]
-            },
-        },
-        video_courses_block: {
-            category: 'Homepage Components',
-            id: 'video_courses_component',
-            label: '<i class="eg_gjs_label_icon icon-earphones"></i><br/><b>Video Courses</b>',
-            content: {
-                ...eg_gjs_parent_component_properties,
-                components: [
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="eg_gjs_editable_content_container">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col-12 text-center eg_gjs_main_heading">VIDEO COURSES</div>
-                                        <div class="eg_gjs_sub_heading">Video Lessons for Engaging & Lucid Learning</div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'div',
-                        ...eg_gjs_child_component_properties,
-                        content: `
-                            <div>
-                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                <div class="container" style="padding-bottom: 10px;">
-                                    <div class="row align-items-center">
-                                        <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
-                                        </div>
-                                        <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
-                                            <div class="carousel-inner my-3"></div>
-                                        </div>
-                                        <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`
-                    },
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="container">
-                                <div class="row eg_gjs_explore_btn_container">
-                                    <div class="col-12 w-auto m-auto">
-                                        <div class="eg_gjs_explore_all_btn">Explore All Video Courses</div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'script',
-                        selectable: false,
-                        content: "(" + (() => {
-                            // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
-                            const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
-                            const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
-                            // Add a click event listener to the selected button
-                            explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('Video Courses') when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts('Video Courses');
-                            });
-                            const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_video_course = api_response_data.ft_allow_video_course;
-                                if (ft_allow_video_course) {
-                                    // Custom prev and next button functionality
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    // Custom prev and next button functionality
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const video_course_explore_all_body = carousel.parentElement.nextElementSibling;
-
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev")
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next")
-                                    });
-
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_video_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    }).then(response => { 
-                                        return response.json(); 
-                                    }).then(resp => {
-                                        if (resp.status) {
-                                            const temp_video_course_data_array = resp.result.data;
-                                            let video_course_data_array = [];
-                                            for (let data of temp_video_course_data_array) {
-                                                video_course_data_array.push({
-                                                    course_id: data[0],
-                                                    course_name: data[1],
-                                                    course_logo_mobile: data[2],
-                                                    course_logo_desktop: data[3],
-                                                    video_count: data[4],
-                                                    original_price: data[5],
-                                                    current_price: data[6],
-                                                    validity: data[7],
-                                                    video_course_purchased: data[8],
-                                                    duration: data[9],
-                                                    l2_id: data[10],
-                                                    l2_name: data[11],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[10], data[11]) + "?vdco_id=" + data[0]
-                                                });
-                                            }
-                                            let html_video_course_data_string = '';
-                                            let html_indicator_btn_string = '';
-                                            for (let i = 0; i < video_course_data_array.length; i++) {
-                                                html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                html_video_course_data_string += `
-                                            <div class="carousel-item px-3 ${i === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getVideoCourseHtml(video_course_data_array[i], is_mobile)}
-                                            </div>`
-                                            }
-                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_video_course_data_string;
-                                        } else {
-                                            console.error(resp.msg);
-                                        }
-                                    }).catch(() => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of video course when ft_allow_video_course is false.
-                                    doc_script.parentElement.remove();
-                                }
-                            })
-                        }).toString() + ")()"
-                    }
-                ]
-            }
-        },
-        e_library_courses_block: {
-            category: 'Homepage Components',
-            id: 'e_books_component',
-            label: '<i class="eg_gjs_label_icon icon-book-open"></i><br/><b>E-Library</b>',
-            content: {
-                ...eg_gjs_parent_component_properties,
-                components: [
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col-12 text-center eg_gjs_main_heading">E-LIBRARY</div>
-                                        <div class="eg_gjs_sub_heading">Learn On The Move with 1000+ E-Books</div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'div',
-                        ...eg_gjs_child_component_properties,
-                        content: `
-                            <div class="eg_gjs_dark_bg">
-                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                <div class="container" style="padding-bottom: 10px;">
-                                    <div class="row align-items-center">
-                                        <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
-                                        </div>
-                                        <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
-                                            <div class="carousel-inner my-3"></div>
-                                        </div>
-                                        <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
-                                            <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`
-                    },
-                    convertToNativeGrapeJSComponent({
-                        tagName: 'div',
-                        type: 'text',
-                        ...eg_gjs_child_component_properties,
-                        components: `
-                            <div class="eg_gjs_dark_bg">
-                                <div class="container">
-                                    <div class="row eg_gjs_explore_btn_container">
-                                        <div class="col-12 w-auto m-auto">
-                                            <div class="eg_gjs_explore_all_btn">Explore All E-Library</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`
-                    }),
-                    {
-                        tagName: 'script',
-                        selectable: false,
-                        content: "(" + (() => {
-                            // Select the element with class 'eg_gjs_explore_all_btn' from component 3.
-                            const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
-                            const eg_gjs_explore_btn_container_style = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_btn_container').style;
-                            // Add a click event listener to the selected button
-                            explore_all_btn.addEventListener('click', () => {
-                                // Call the function EG_GR_HELPER.slideToExploreAllProducts('E-Library') when the button is clicked
-                                EG_GR_HELPER.slideToExploreAllProducts('E-Library');
-                            });
-                            const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_allow_e_library = api_response_data.ft_allow_e_library;
-                                if (ft_allow_e_library) {
-                                    let is_mobile = EG_GR_HELPER.isMobile();
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-                                    // Custom prev and next button functionality
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const prev_btn = carousel.previousElementSibling;
-                                    const next_btn = carousel.nextElementSibling;
-                                    const ebooks_explore_all_body = carousel.parentElement.nextElementSibling;
-                                    // Initialize the carousel
-                                    const carousel_instance = $(carousel);
-                                    // Previous button click event
-                                    prev_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("prev");
-                                    });
-                                    // Next button click event
-                                    next_btn.addEventListener('click', function () {
-                                        carousel_instance.carousel("next");
-                                    });
-                                    is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_ebook_courses_with_l2_id');
-                                    form_data.append('l1_id', '-1');
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        if (resp.status) {
-                                            const temp_e_library_course_data_array = resp.result.data;
-                                            let e_library_course_data_array = [];
-                                            for (let data of temp_e_library_course_data_array) {
-                                                e_library_course_data_array.push({
-                                                    course_id: data[0],
-                                                    course_name: data[1],
-                                                    course_logo_mobile: data[2],
-                                                    course_logo_desktop: data[3],
-                                                    ebook_count: data[4],
-                                                    original_price: data[5],
-                                                    current_price: data[6],
-                                                    is_ebook_purchased: data[7],
-                                                    l2_id: data[8],
-                                                    l2_name: data[9],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[8], data[9]) + "?ebco_id=" + data[0]
-                                                });
-                                            }
-                                            let html_ebook_data_string = '';
-                                            let html_indicator_btn_string = '';
-                                            for (let idx = 0; idx < e_library_course_data_array.length; idx++) {
-                                                html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx + `' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
-                                                html_ebook_data_string += `
-                                            <div class="carousel-item px-2 ${idx === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile)}
-                                            </div>`
-                                            }
-                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_ebook_data_string;
-                                        } else {
-                                            console.log(resp.msg);
-                                        }
-                                    }).catch(() => {
-                                        console.error('Request error');
-                                    });
-                                } else {
-                                    // Remove parent div of ebook course
-                                    doc_script.parentElement.remove();
-                                }
-                            });
-                        }).toString() + ")()"
-                    }
-                ]
-            }
-        },
-        daily_news_current_affair_blocks: {
-            category: 'Homepage Components',
-            id: 'daily_updates_component',
-            label: '<i class="eg_gjs_label_icon fa fa-newspaper-o"></i><br/><b>Daily Updates</b>',
-            content: {
-                ...eg_gjs_parent_component_properties,
-                components: [
-                    {
-                        ...eg_gjs_child_component_properties,
-                        "classes": [{"name": "eg_gjs_editable_content_container"}, {"name": "eg_gjs_daily_updates_container"}],
-                        "components": [
-                            {
-                                "classes": [{"name": "container"}],
-                                "components": [
-                                    {
-                                        "classes": [{"name": "row"}],
-                                        "components": [
-                                            {
-                                                "classes": [{"name": "col-12"}, {"name": "text-center"}],
-                                                "components": [
-                                                    {
-                                                        "type": "text",
-                                                        "attributes": {"class" : "eg_gjs_main_heading"},
-                                                        "components": [
-                                                            {
-                                                                "type": "textnode",
-                                                                "content": "Daily Updates"
-                                                            }
-                                                        ]
-                                                    },
-                                                    {
-                                                        "type": "image",
-                                                        "attributes": {
-                                                            "src": "/static/eg_dynamics_page/images/horizontal_line.png"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "classes": [{"name": "row"}, {"name": "eg_gjs_top_margin"}],
-                                        "components": [
-                                            {
-                                                "classes": [{"name": "col-12"}, {"name": "col-md-6"}, {"name": "col-lg-6"}],
-                                                "components": [
-                                                    {
-                                                        "classes": [{"name": "div"}, {"name": "text-center"}],
-                                                        "components": [
-                                                            {
-                                                                "type": "image",
-                                                                "attributes": {
-                                                                    "id": 'eg_gjs_current_affair_id',
-                                                                    "src": "/static/eg_dynamics_page/images/current_affair_banner.png",
-                                                                    "class": "eg_gjs_daily_updates_banner"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "text",
-                                                                "attributes": {
-                                                                    "class": "eg_gjs_daily_updates_sub_heading"
-                                                                },
-                                                                "components": [
-                                                                    {
-                                                                        "type": "textnode",
-                                                                        "content": "Brief Updates on all the recent happening"
-                                                                    }
-                                                                ]
-                                                            }
-                                                        ]
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                "classes": [{"name": "col-12"}, {"name": "col-md-6"}, {"name": "col-lg-6"}],
-                                                "components": [
-                                                    {
-                                                        "classes": [{"name": "text-center"}, {"name": "div"}],
-                                                        "components": [
-                                                            {
-                                                                "type": "image",
-                                                                "attributes": {
-                                                                    "id": 'eg_gjs_news_id',
-                                                                    "src": "/static/eg_dynamics_page/images/daily_news_banner.png",
-                                                                    "class": "eg_gjs_daily_updates_banner"
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "text",
-                                                                "attributes": {
-                                                                    "class": "eg_gjs_daily_updates_sub_heading"
-                                                                },
-                                                                "components": [
-                                                                    {
-                                                                        "type": "textnode",
-                                                                        "content": "Daily nuggets of news for you to ponder on"
-                                                                    }
-                                                                ]
-                                                            },
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        tagName: 'script',
-                        selectable: false,
-                        content: "(" + (() => {
-                            const doc_script = document.currentScript.previousElementSibling;
-                            EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                const ft_show_news_and_current_affairs = api_response_data.ft_show_news_and_current_affairs;
-                                if (ft_show_news_and_current_affairs) {
-                                    doc_script.querySelector('#eg_gjs_current_affair_id').addEventListener('click', () => {
-                                        if (!window.location.href.includes('/wl_admin/')) {
-                                            // In wl_admin template2, when we try to change banner image on click, current affair page is opened for fixing this we add a check for '/wl_admin/' to change image.
-                                            window.location.href = window.location.origin + '/current_affairs';
-                                        }
-                                    });
-                                    doc_script.querySelector('#eg_gjs_news_id').addEventListener('click', () => {
-                                        if (!window.location.href.includes('/wl_admin/')) {
-                                            // In wl_admin template2, when we try to change banner image on click, daily news page is opened for fixing this we add a check for '/wl_admin/' to change image.
-                                            window.location.href = window.location.origin + '/daily_news';
-                                        }
-                                    });
-                                } else {
-                                    doc_script.parentElement.remove();
-                                }
-                            });
-                        }).toString() + ")()"
-                    }
-                ]
-            }
-        }
-    }
-    // We can safely assume that "client_features_status" is already set in local storage by "base.template" of root (not wl-admin), because before wl_admin page is opened, a user will definitely pass through login/signup page.
-    let client_features_status = localStorage.getItem('client_features_status');
-    if (client_features_status !== null) {
-        client_features_status = JSON.parse(client_features_status);
-    } else {
-        throw new Error("Invalid case of feature status being none in local storage");
-    }
-    let optional_blocks_which_are_active = [];
-    if (client_features_status.ft_allow_live_classes) {
-        optional_blocks_which_are_active.push(optional_blocks_ds.live_class_block);
-    }
-    if (client_features_status.ft_allow_video_course) {
-        optional_blocks_which_are_active.push(optional_blocks_ds.video_courses_block);
-    }
-    if (client_features_status.ft_allow_e_library) {
-        optional_blocks_which_are_active.push(optional_blocks_ds.e_library_courses_block);
-    }
-    if (client_features_status.ft_show_news_and_current_affairs) {
-        optional_blocks_which_are_active.push(optional_blocks_ds.daily_news_current_affair_blocks);
-    }
-    const gJeditor = grapesjs.init({
-        // Indicate where to init the editor. You can also pass an HTMLElement
-        container: '#gjs',
-        // Get the content for the canvas directly from the element
-        // As an alternative we could use: `components: '<h1>Hello World Component!</h1>'`,
-        fromElement: true,
-        // Size of the editor
-        height: '100vh',
-        width: 'auto',
-        // Disable the storage manager for the moment
-        storageManager: false,
-        canvas: {
-            styles: [
-                'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css',
-                'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
-                'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
-                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-                '/static/eg_dynamics_page/css/eg_template2.css'
-            ],
-            scripts: [
-                'https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js',
-                'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js',
-                'https://code.jquery.com/jquery-3.6.0.min.js',
-                '/static/eg_dynamics_page/js/eg_template2_helper.js'
-            ],
-        },
-        fromElement: 1,
-        plugins: ["gjs-blocks-basic"],
-        pluginsOpts: {
-            "gjs-blocks-basic": {
-                category: 'Basic Components',
-            }
-        },
-        // In selectorManager, 'componentFirst: true' is set to prioritize components over classes. 
-        // This means that if we change CSS, the styles will be added using component IDs rather than class names.
-        selectorManager: {
-            componentFirst: true,
-        },
-        blockManager: {
-            blocks: [
-                {
-                    category: 'Homepage Components',
-                    id: 'banner_component',
-                    label: '<i class="eg_gjs_label_icon fa fa-picture-o"></i><br/><b>Banner</b>',
-                    content: {
-                    ...eg_gjs_parent_component_properties,
-                        components: [
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
-                                        <div class="carousel-indicators">
-                                        </div>
-                                        <div class="carousel-inner">
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    function parseOfferData(data, key) {
-                                        let json_data = JSON.parse(data);
-                                        return json_data[key];
-                                    };
-
-                                    function generateOfferUrl(ts_pack_id, book_pack_id, pi_pack_id, coupon_code) {
-                                        let url = "";
-                                        if(coupon_code) {
-                                            url = "?q=" + btoa(coupon_code) + "&source=homepage_banner";
-                                        }
-                                        else {
-                                            url = "?source=homepage_banner";
-                                        }
-                                        url = "/cart/exam_package/" + ts_pack_id + url; 
-                                        return url;
-                                    };
-                                    let doc_script = document.currentScript.previousElementSibling;
-                                    // Add random id
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id  = carousel_id;
-                                    const carousel = doc_script.querySelector('#' + carousel_id);
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v3/offers") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const offer_data = resp.result.data;
-                                                let html_indicator_btn_string = '';
-                                                let html_banner_image_string = '';
-                                                for (let i = 0; i < offer_data.length; i++) {
-                                                    html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
-                                                    // Assuming offer_data[i][0] contains a JSON string
-                                                    let image_url = is_mobile ? JSON.parse(offer_data[i][0]).image_urls[1] : JSON.parse(offer_data[i][0]).image_urls[0];
-                                                    let target_link = offer_data[i][1] === 1 ? 'target="_blank"' : '';
-                                                    let href_url = offer_data[i][1] === 1 ? `${parseOfferData(offer_data[i][0], "target_url")}` : `${generateOfferUrl(offer_data[i][2], offer_data[i][3], offer_data[i][4], parseOfferData(offer_data[i][0], "coupon_code"))}`
-                                                    html_banner_image_string += `
-                                                        <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                            <a class="offer_link" ` + target_link + ` href="` + href_url + `"><img src="` + image_url + `" class="d-block w-100" alt="offer_img" height="225px"></a>
-                                                        </div>`;
-                                                }
-                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                                doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_banner_image_string;
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'product_header_card',
-                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/product_icon.png"/><br/><b>Product Card</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div style="background: url('/static/eg_dynamics_page/images/header_bg_img.png') no-repeat; background-size: cover; background-position: center;">
-                                        <div class="container">
-                                            <div class="row pt-4" style="flex-wrap: nowrap; overflow-x: auto;"></div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    const img_static_path = '/static/eg_dynamics_page/images';
-                                    const doc_script = document.currentScript.previousElementSibling.getElementsByClassName('row')[0];
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', `/api/v1/ecatalog/L0`);
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = resp.result.data;
-                                                let currency_symbol = EG_GR_HELPER.getCurrencySymbol();
-                                                let ft_allow_international_currency = currency_symbol !== '₹';
-                                                let analytics_data = {
-                                                    'exams': EG_GR_HELPER.convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
-                                                    'questions_attempted': EG_GR_HELPER.convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
-                                                    'users': EG_GR_HELPER.convertToNumberSystem(data.users_month, ft_allow_international_currency)
-                                                };
-                                                let product_data = [];
-                                                product_data.push(
-                                                    [`${img_static_path}/total_user.png`, '#CF2500', analytics_data.users, 'Users'],
-                                                    [`${img_static_path}/total_exam.png`, '#8211DB', analytics_data.exams, 'Exams']
-                                                )
-
-                                                if ('products' in data) {
-                                                    if ('total_video_courses' in data.products) {
-                                                        let video_courses_count = EG_GR_HELPER.convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_vdo.png`, '#0C8418', video_courses_count, 'Video Courses']);
-                                                    }
-                                                    if ('total_live_classes_courses' in data.products) {
-                                                        let total_live_classes_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_live_class.png`, '#9C2A61', total_live_classes_courses, 'Live Courses']);
-                                                    }
-                                                    if ('total_e_book_courses' in data.products) {
-                                                        let total_e_book_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_ebook.png`, '#038D85', total_e_book_courses, 'E-Books']);
-                                                    }
-                                                }
-
-                                                if (data.tests_available > 0) {
-                                                    let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
-                                                    product_data.push([`${img_static_path}/total_test.png`, '#998100', tests_count, 'Tests']);
-                                                }
-
-                                                let product_card_container_html = '';
-                                                for (let i = 0; i < product_data.length; i++) {
-                                                    let card_sub_container_html = `<div class="col-5 col-sm-4 col-md-3 col-lg-2 text-center" style="padding: 30px 10px;">
-                                                        <div style="width: 100%; height: 100%; margin-top: 15px; background: #FFF; border-radius: 8px; box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.08);">
-                                                            <div style="margin: auto;">
-                                                                <img style="margin-top: -35px; max-width: 90px;" src="${product_data[i][0]}">
-                                                            </div>
-                                                            <div style="text-align: center; margin-top: -7px; line-height: 1.3;">
-                                                                <div style="color: #CF2500; font-size: 18px; font-weight: 600; font-family: 'Poppins';">${product_data[i][2]}</div>
-                                                                <div style="font-size: 16px; font-family: 'Poppins';">${product_data[i][3]}</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>`
-                                                    product_card_container_html += card_sub_container_html;
-                                                }
-                                                doc_script.innerHTML = product_card_container_html;
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'masthead_tagline',
-                    label: '<img style="width: 24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/tagline.png"/><br/><b>Masthead Tagline</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `<div class="py-2 container eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>`
-                            }),
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="py-2 text-center container">
-                                        <div class="eg_gjs_masthead_tagline_sub_heading">Perform | Analyse | Improve</div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    const doc_script = document.currentScript.previousElementSibling;
-                                    doc_script.parentElement.style.background = "url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover";
-                                    let window_inner_width = window.innerWidth;
-                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
-                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_heading').style.fontSize = '24px' : '';
-                                }).toString() + ")()"
-                            }
-                        ]
-                    }
-                },
-                ...optional_blocks_which_are_active,
-                {
-                    category: 'Homepage Components',
-                    id: 'testseries_component',
-                    label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="eg_gjs_editable_content_container">
-                                        <div class="container">
-                                            <div class="row">
-                                                <div class="col-12 text-center eg_gjs_main_heading">TEST SERIES</div>
-                                                <div class="eg_gjs_sub_heading">Complete preparation as per the latest exam pattern</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div>
-                                        <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                        <div class="container">
-                                            <div class="row testseries_body" style="padding-bottom: 12px;">
-                                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-4 testseries_body_left_side align-self-center">
-                                                    <div style="width: 80px; padding: 4px 8px; background: #DDDDDD; border-radius: 4px;  margin-bottom: 8px;">
-                                                        <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700; text-align: center;">Includes</div>
-                                                    </div>
-                                                    <div class="testseries_body_content"></div>
-                                                </div>
-                                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-8">
-                                                    <div>
-                                                        <img class="img-fluid" src="/static/eg_dynamics_page/images/testseries_banner.png" alt="testseries_banner"/>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="container">
-                                        <div class="row eg_gjs_explore_btn_container">
-                                            <div class="col-12 w-auto m-auto">
-                                                <div class="eg_gjs_explore_all_btn">Explore All Test Series</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    // Select the element with class 'eg_gjs_explore_all_btn'
-                                    const explore_all_btn = document.currentScript.previousElementSibling.querySelector('.eg_gjs_explore_all_btn');
-                                    // Add a click event listener to the selected button
-                                    explore_all_btn.addEventListener('click', () => {
-                                        // Call the function EG_GR_HELPER.slideToExploreAllProducts('Test Series') when the button is clicked
-                                        EG_GR_HELPER.slideToExploreAllProducts('Test Series');
-                                    });
-                                    const doc_script = document.currentScript.previousElementSibling.previousElementSibling;
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    // Reverse the flow in mobile view
-                                    is_mobile ? doc_script.querySelector('.testseries_body').style.flexFlow = "column-reverse" : '';
-                                    let testseries_body_left_side_style = doc_script.querySelector('.testseries_body_left_side').style;
-                                    is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
-
-                                    function roundedNumber(number) {
-                                        return number < 10 ? number.toString() : (Math.round(number / 10) * 10).toString() + '+';
-                                    }
-
-                                    let form_data = new FormData();
-                                    form_data.append('action', 'get_testseries_data_with_l1_id');
-                                    form_data.append('l1_id', -1);
-                                    fetch("/api/v3/android/generic_handler", {
-                                        "method": "POST",
-                                        "body": form_data
-                                    })
-                                    .then(response => { return response.json(); })
-                                    .then(resp => {
-                                        if (resp.status) {
-                                            let data = resp.result.data;
-                                            let html_testseries_string = '';
-                                            for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
-                                                html_testseries_string += `
-                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                        <span style="font-weight: 600;">${roundedNumber(value)}</span>
-                                                        <span style="font-weight: 400;"> ${key + 's'}</span>
-                                                    </div>`
-                                            };
-                                            // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
-                                            if ('quizes_count' in data) {
-                                                html_testseries_string += `
-                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word; padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                        <span style="font-weight: 600;">${roundedNumber(data.quizes_count)}</span>
-                                                        <span style="font-weight: 400;">Quizzes</span>
-                                                    </div>`
-                                            }
-                                            doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
-                                        } else {
-                                            console.error(resp.msg);
-                                        }
-                                    })
-                                    .catch(() => {
-                                        console.error('Request error');
-                                    });
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'trending_exams_component',
-                    label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/trending_exam.png"/><br/><b>Trending Exams</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="eg_gjs_editable_content_container">
-                                        <div class="container">
-                                            <div class="row">
-                                                <div class="col-12 text-center eg_gjs_main_heading">TRENDING EXAMS</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div class="text-center" style="padding-top: 5px; padding-bottom: 16px;"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                    <div class="container" style="padding-bottom: 50px;">
-                                        <div class="row justify-content-center flex-wrap trending_exam_body">
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    const doc_script = document.currentScript.previousElementSibling;
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET',"/api/v2/live_stats?p=homepage_popular_exams") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = JSON.parse(resp.result.data.trending_l2s);
-                                                let html_trending_exam_card_string= '';
-                                                for (let idx = 0; idx < data.length; idx++){
-                                                    html_trending_exam_card_string += `
-                                                        <div onclick="EG_GR_HELPER.redirectToL2Url('${data[idx].url}')" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
-                                                            <div style="width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                                                                <img style="width: 49px; height: 49px" src="${data[idx].image}" />
-                                                                <div style="text-align: center; color: #262626; font-size: 14px; font-family: 'Inter'; font-weight: 400; word-wrap: break-word; margin: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 14em;">${data[idx].name}</div>
-                                                            </div>
-                                                        </div>
-                                                    `;
-                                                }
-                                                doc_script.querySelector('.trending_exam_body').innerHTML = html_trending_exam_card_string;
-                                                let card_body_content = doc_script.querySelectorAll('.card_body_content');
-                                                // Handle card width dynamically for mobile and desktop versions
-                                                for(let idx = 0 ; idx < card_body_content.length; idx++){
-                                                    is_mobile ? (card_body_content[idx].style.minWidth = '28%', card_body_content[idx].style.maxWidth = '28%', card_body_content[idx].style.height = '115px') : (card_body_content[idx].style.minWidth = '14%', card_body_content[idx].style.maxWidth = '14%');
-                                                    is_mobile ? card_body_content[idx].classList.add("col-4") : card_body_content[idx].classList.add("col-2");
-                                                }
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'explore_all_products',
-                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="explore_all_product_container eg_gjs_editable_content_container eg_gjs_dark_bg">
-                                        <div class="container">
-                                            <div class="row">
-                                                <div class="col-12 text-center eg_gjs_main_heading">EXPLORE All PRODUCTS</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div class="eg_gjs_dark_bg">
-                                        <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                        <div class="container" style="padding-bottom: 50px;">
-                                            <div class="row" style="margin-top: 16px;background: linear-gradient(180deg, #EDF0F3 0%, #EDF2F8 7%, #F6F8FA 9%, #F6F8FA 100%); box-shadow: 0px 0px 22.330677032470703px rgba(0, 0, 0, 0.15); border-top-left-radius: 4px; border-top-right-radius: 4px; border-width: 1.79px 1.79px 0 1.79px; border-color: #FF9797; border-style: solid;">
-                                                <div class="col-12 explore_all_product_tab_body">
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; role="tablist"></ul>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row m-0">
-                                                        <div class="col-12" style="margin-top: 32px;">
-                                                            <ul class="nav nav-tabs row" style="border-bottom: 0px; flex-wrap: nowrap; overflow-x: auto; padding-bottom:20px;"></ul>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row" style="min-height: 300px; margin-top: 20px;">
-                                                        <div class="col-4 col-lg-3">
-                                                            <ul class="nav nav-tabs d-flex flex-column scrollbar_style" style="max-height: 525px; overflow-y: auto; flex-wrap: nowrap !important; border-bottom: none; margin-top: 4px;"></ul>
-                                                        </div>
-                                                        <div class="col-8 col-lg-9">
-                                                            <div class="row scrollbar_style" style="max-height: 525px; overflow-y: auto; padding-bottom: 25px;"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    const doc_script = document.currentScript.previousElementSibling;
-                                    doc_script.parentElement.style.background = "#F5F5F5";
-                                    EG_GR_HELPER.getClientFeatureDataForLocalStorage((api_response_data) => {
-                                        const is_mobile = EG_GR_HELPER.isMobile();
-                                        let product_array_ft_key_mapping = [
-                                            ['Live Courses', 'ft_allow_live_classes'],
-                                            ['Video Courses', 'ft_allow_video_course'],
-                                            ['E-Library', 'ft_allow_e_library']
-                                        ];
-                                        EG_GR_HELPER.checkIfTestseriesEnabled((is_testseries_enabled) => {
-                                            // Add content basis check that testseries is available or not.
-                                            if (is_testseries_enabled) {
-                                                product_array_ft_key_mapping.push(['Test Series', 'testseries']);
-                                            }
-                                            let html_product_tab_string = '';
-                                            for (let idx = 0; idx < product_array_ft_key_mapping.length; idx++) {
-                                                // Add in HTML only of the product is enabled and 'id === 3' check is added for testseries enabled.
-                                                if (idx === 3 || api_response_data[product_array_ft_key_mapping[idx][1]]) {
-                                                    html_product_tab_string += `
-                                                        <li class="nav-item col" name="${product_array_ft_key_mapping[idx][0]}" role="presentation" onclick="EG_GR_HELPER.exploreAllProductsTabClickHandler(${idx}, this)" style="${is_mobile ? 'border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;' : 'border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;'}; background: #FFF; text-decoration: none; border: 0.85px #F2F2F2 solid; box-shadow: 0px 0px 12.694111824035645px rgba(0, 0, 0, 0.15); border: 0.85px #F2F2F2 solid; height:60px; padding: 0px; overflow: hidden; justify-content: center; align-items: center; display: inline-flex">
-                                                            <div class="nav-link}" data-bs-toggle="tab" type="button" role="tab" aria-controls="home" aria-selected="true">
-                                                                <div style="color: #3F3F3F; ${is_mobile ? 'font-size: 12px' :'font-size: 16px'}; font-family: Poppins; font-weight: 600; word-wrap: break-word">${product_array_ft_key_mapping[idx][0]}</div>
-                                                            </div>
-                                                        </li>`
-                                                }
-                                            }
-                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul").innerHTML = html_product_tab_string;
-                                            doc_script.querySelector(".explore_all_product_tab_body .row:nth-child(1) ul li").click();
-                                        })
-                                    });
-                                }).toString() + ")()"
-                            }
-                        ]
-                    }
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'our_services_component',
-                    label: '<i class="eg_gjs_label_icon fa fa-gears"></i><br/><b>Our Services</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            convertToNativeGrapeJSComponent({
-                                tagName: 'div',
-                                type: 'text',
-                                ...eg_gjs_child_component_properties,
-                                components: `
-                                    <div class="eg_gjs_editable_content_container">
-                                        <div class="container">
-                                            <div class="row">
-                                                <div class="col-12 text-center eg_gjs_main_heading">OUR SERVICES</div>
-                                            </div>
-                                        </div>
-                                    </div>`
-                            }),
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                <div style="padding-bottom: 50px;">
-                                    <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                    <div class="container" style="margin-top: 20px; padding-bottom: 50px; background: #FFFEF5; box-shadow: 0px 4px 19px rgba(129.62, 120.71, 58.33, 0.15); border-radius: 4px;">
-                                        <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-interval="3000">
-                                            <div class="carousel-indicators" style="bottom: -45px;">
-                                            </div>
-                                            <div class="carousel-inner">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    let doc_script = document.currentScript.previousElementSibling;
-                                    const carousel_id = EG_GR_HELPER.getRandomId();
-                                    doc_script.querySelector('.carousel').id = carousel_id;
-
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const data = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_slider);
-                                            let html_indicator_btn_string = '';
-                                            let html_slider_string= '';
-                                            for (let idx = 0; idx < data.length; idx++){
-                                                let img_url = data[idx].img;
-                                                html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' :  ''}' style="height: 10px; width: 10px; border-radius: 50%; background-color: #B40000;" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx +`' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
-                                                html_slider_string += `
-                                                    <div class="carousel-item ${idx === 0 ? 'active' :  ''}">
-                                                        <div class="row mx-3" style="padding-top: 28px; padding-bottom: 28px;">
-                                                            <div class="col-sm-12 col-xs-12 col-md-5 col-lg-6 d-flex flex-column px-1 justify-content-center">
-                                                                <div style="color: #B40000; font-size: 21px; font-family: Poppins; font-weight: 600; word-wrap: break-word;">${data[idx].title}</div>
-                                                                <div style="color: #3B4A54; font-size: 16px; font-family: Poppins; font-weight: 400; word-wrap: break-word; margin-right:20px; margin-bottom: 20px">${data[idx].descr}</div>
-                                                            </div>
-                                                            <div class="col-sm-12 col-xs-12 col-md-7 col-lg-6 d-flex align-items-center">
-                                                                <div style="width: 100%;">
-                                                                    <img class="w-100" style="height: auto; max-height: 300px;" src="`+ img_url +`" alt="slider_img"/>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>`
-                                            }
-                                            doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
-                                            doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_slider_string;
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-                {
-                    category: 'Homepage Components',
-                    id: 'about_us_component',
-                    label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/about_icon.png"/><br/><b>About Us</b>',
-                    content: {
-                        ...eg_gjs_parent_component_properties,
-                        components: [
-                            {
-                                tagName: 'div',
-                                ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div style="background: #FAEDE2;">
-                                        <div class="container" style="padding-top: 50px; padding-bottom: 50px;">
-                                            <div class="row">
-                                                <div class="col-12 text-center about_us_title" style="font-weight: 600; font-size: 30px; color: #B40000; text-align: center; font-family: 'Poppins';"></div>
-                                                <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                            </div>
-                                            <div class="row about_us_body" style="padding-top: 28px;">
-                                            </div>
-                                        </div>
-                                    </div>`
-                            },
-                            {
-                                tagName: 'script',
-                                selectable: false,
-                                content: "(" + (() => {
-                                    const doc_script = document.currentScript.previousElementSibling;
-                                    const is_mobile = EG_GR_HELPER.isMobile();
-                                    const about_us_body = doc_script.querySelector('.about_us_body')
-                                    // Reverse the flow in mobile view
-                                    is_mobile ? about_us_body.style.flexFlow = "column-reverse" : '';
-
-                                    const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage") ;
-                                    xhr.onload = function () {
-                                        if (xhr.status === 200) {
-                                            const resp = JSON.parse(xhr.responseText);
-                                            if (resp.status) {
-                                                const data = JSON.parse(resp.result.data.homepage_banner);
-                                                let html_aboout_us_string = `
-                                                    <div class="col-sm-12 col-xs-12 col-md-12 col-lg-6">
-                                                        <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; font-weight: 400;">${data.descr}</div>
-                                                    </div>
-                                                    <div class="banner_image_container col-sm-12 col-xs-12 col-md-12 col-lg-6 d-flex justify-content-center">
-                                                        <div>
-                                                            <img class="img-fluid" style="height: auto; max-height: 264px;" src="` + data.img + `" alt="about_us_banner"/>
-                                                        </div>
-                                                    </div>`
-                                                doc_script.querySelector('.about_us_title').innerHTML = `<div>`+ data.title +`</div>`;
-                                                about_us_body.innerHTML = html_aboout_us_string;
-                                                is_mobile ? doc_script.querySelector('.banner_image_container').style.marginBottom = "32px" : doc_script.querySelector('.banner_image_container').style.margin = "auto";
-                                            } else {
-                                                console.error(resp.msg);
-                                            }
-                                        } else {
-                                            console.error('something went wrong');
-                                        }
-                                    };
-                                    xhr.onerror = function () {
-                                        console.error('Request error');
-                                    };
-                                    xhr.send();
-                                }).toString() + ")()"
-                            }
-                        ]
-                    },
-                },
-            ]
-        }
-    });
-    gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
-</script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/homepage.js') }}"></script>
