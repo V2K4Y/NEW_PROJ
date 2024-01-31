@@ -1648,7 +1648,7 @@
                                 selectable: false,
                                 content: `
                                     <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
-                                        <div class="carousel-indicators" style="bottom: -45px;">
+                                        <div class="carousel-indicators">
                                         </div>
                                         <div class="carousel-inner">
                                         </div>
@@ -2054,7 +2054,7 @@
                                                 let html_trending_exam_card_string= '';
                                                 for (let idx = 0; idx < data.length; idx++){
                                                     html_trending_exam_card_string += `
-                                                        <div onclick="(()=>{window.location.href = '`+ window.location.origin + data[idx].url +`'})()" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
+                                                        <div onclick="EG_GR_HELPER.redirectToL2Url('${data[idx].url}')" onmouseenter="(()=>{ this.style.border = '1px solid #FF9D9A' })()" onmouseleave="(()=>{ this.style.border = '' })()" class="card_body_content" style="height: 139.82px; background: white; border-radius: 8px; margin: 8px; padding: 10px; filter: drop-shadow(0px 0px 5.377777576446533px rgba(0, 0, 0, 0.15)); cursor: pointer;">
                                                             <div style="width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
                                                                 <img style="width: 49px; height: 49px" src="${data[idx].image}" />
                                                                 <div style="text-align: center; color: #262626; font-size: 14px; font-family: 'Inter'; font-weight: 400; word-wrap: break-word; margin: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 14em;">${data[idx].name}</div>
