@@ -874,6 +874,7 @@ width: 19px;
 	}
 	.ts_lgText_section {
 		margin: 0 0 25px 0;
+		text-align: center;
 	}
 	.ts_lgConnect::before, .ts_lgConnect::after {
 		width: 5rem;
