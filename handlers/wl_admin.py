@@ -5948,22 +5948,34 @@ class ClassroomAssistSchedules(BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""
 
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EUG.ID 
+                    FROM eg_%s_user_groups AS EUG
+                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = EUG.ID
+                    WHERE ETS.ID = $1 AND EUG.name = $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                all_schedule_id = await connection.fetchval(q, sch_id, 'Schedule to all')
+                
+                user_group_mapping_optional_q = ''
+                if not all_schedule_id:
+                    user_group_mapping_optional_q = 'INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id' % self.eg_hosttable_prefix
+
                 # Pick Only the latest test given by student in the schedule interval
                 q = '''
-                    SELECT DISTINCT ON (EGUM.user_id) EGUM.user_id, COALESCE(LL5.test_name, L5.test_name)  AS test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
+                    SELECT DISTINCT ON (EU.ID) EU.ID AS user_id, COALESCE(LL5.test_name, L5.test_name)  AS test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
                     EUR.marks_scored::FLOAT, EUR.time_taken::INTEGER, EUR.test_id, EUR.date_submitted::TEXT, EUR.report_insight, UG.name AS grp_name, EU.user_name, EU.user_email %s
-                    FROM eg_%s_test_schedules AS ETS
-                    INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
-                    INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
-                    INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
-                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                    FROM eg_%s_users AS EU 
+                    INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EU.ID
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = EUR.test_id
                     INNER JOIN eg_tests AS L5 ON L5.id = ETSLM.l5_id
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.id = ETSLM.sch_id
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
                     %s
-                    WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end %s
-                    ORDER BY EGUM.user_id, EUR.date_submitted DESC;
-                    ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_inner_join_for_college_name, mod_optional_q)
+                    %s
+                    WHERE ETS.id = $1 AND EUR.test_id = $2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end %s
+                    ORDER BY EU.ID, EUR.date_submitted DESC;
+                    ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, user_group_mapping_optional_q, optional_inner_join_for_college_name, mod_optional_q)
                 res = await connection.fetch(q, sch_id, test_id)
             data = {'details': dict(), 'users': dict()}
             for dt in res:
