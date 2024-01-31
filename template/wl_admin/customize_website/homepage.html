@@ -720,6 +720,14 @@
         const component = editor.addComponents(simple_html_object);
         return JSON.parse(JSON.stringify(component));
     }
+    const eg_dynamic_component_properties = {
+        selectable: false,
+        draggable: false,
+        droppable: false,
+        removable: false,
+        copyable: false,
+        propagate: ["draggable", "droppable", "removable", "copyable",],
+    }
     const optional_blocks_ds = {
         header_navbar_block: {
             // We store the header block codes for future used as header navbar blocks
@@ -950,11 +958,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
@@ -967,10 +971,7 @@
                     }),
                     {
                         tagName: 'div',
-                        selectable: false,
-                        draggable: false,
-                        droppable: false,
-                        propagate: ["draggable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         content: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -995,11 +996,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
@@ -1122,11 +1119,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container">
                                 <div class="container">
@@ -1139,7 +1132,7 @@
                     }),
                     {
                         tagName: 'div',
-                        selectable: false,
+                        ...eg_dynamic_component_properties,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1164,11 +1157,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="container">
                                 <div class="row eg_gjs_explore_btn_container">
@@ -1285,11 +1274,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="eg_gjs_editable_content_container eg_gjs_dark_bg">
                                 <div class="container">
@@ -1302,7 +1287,7 @@
                     }),
                     {
                         tagName: 'div',
-                        selectable: false,
+                        ...eg_dynamic_component_properties,
                         content: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1327,11 +1312,7 @@
                     convertToNativeGrapeJSComponent({
                         tagName: 'div',
                         type: 'text',
-                        selectable: false,
-                        droppable: false,
-                        removable: false,
-                        copyable: false,
-                        propagate: ["removable", "copyable", "droppable"],
+                        ...eg_dynamic_component_properties,
                         components: `
                             <div class="eg_gjs_dark_bg">
                                 <div class="container">
@@ -1444,9 +1425,7 @@
                 propagate: ['droppable','copyable'],
                 components: [
                     {
-                        droppable: false,
-                        selectable: false,
-                        propagate: ['droppable','selectable'],
+                        ...eg_dynamic_component_properties,
                         "classes": [{"name": "eg_gjs_editable_content_container"}, {"name": "eg_gjs_daily_updates_container"}],
                         "components": [
                             {
@@ -1648,7 +1627,7 @@
                         components: [
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div class="carousel slide" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="3000">
                                         <div class="carousel-indicators">
@@ -1732,7 +1711,7 @@
                         components: [
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div style="background: url('/static/eg_dynamics_page/images/header_bg_img.png') no-repeat; background-size: cover; background-position: center;">
                                         <div class="container">
@@ -1830,11 +1809,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="container" style="padding-top: 16px;">
                                         <div class="row pt-2">
@@ -1847,11 +1822,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="container" style="padding-bottom: 16px;">
                                         <div class="d-flex justify-content-center flex-column align-items-center">
@@ -1886,11 +1857,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -1903,7 +1870,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div>
                                         <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1927,11 +1894,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="container">
                                         <div class="row eg_gjs_explore_btn_container">
@@ -2017,11 +1980,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -2033,7 +1992,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div class="text-center" style="padding-top: 5px; padding-bottom: 16px;"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
                                     <div class="container" style="padding-bottom: 50px;">
@@ -2100,11 +2059,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="explore_all_product_container eg_gjs_editable_content_container eg_gjs_dark_bg">
                                         <div class="container">
@@ -2116,7 +2071,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div class="eg_gjs_dark_bg">
                                         <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -2197,11 +2152,7 @@
                             convertToNativeGrapeJSComponent({
                                 tagName: 'div',
                                 type: 'text',
-                                selectable: false,
-                                droppable: false,
-                                removable: false,
-                                copyable: false,
-                                propagate: ["removable", "copyable", "droppable"],
+                                ...eg_dynamic_component_properties,
                                 components: `
                                     <div class="eg_gjs_editable_content_container">
                                         <div class="container">
@@ -2213,7 +2164,7 @@
                             }),
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                 <div style="padding-bottom: 50px;">
                                     <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -2286,7 +2237,7 @@
                         components: [
                             {
                                 tagName: 'div',
-                                selectable: false,
+                                ...eg_dynamic_component_properties,
                                 content: `
                                     <div style="background: #FAEDE2;">
                                         <div class="container" style="padding-top: 50px; padding-bottom: 50px;">
