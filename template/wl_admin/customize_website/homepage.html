@@ -1794,12 +1794,8 @@
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="container" style="padding-top: 16px;">
-                                        <div class="row pt-2">
-                                            <div class="col-12">
-                                                <div class="tagline_container d-flex justify-content-center flex-column align-items-center eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>
-                                            </div>
-                                        </div>
+                                    <div class="py-2">
+                                        <div class="eg_gjs_masthead_tagline_heading">SAVE YOUR STUDY TIME UPTO 40%</div>
                                     </div>`
                             }),
                             convertToNativeGrapeJSComponent({
@@ -1807,10 +1803,8 @@
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="container" style="padding-bottom: 16px;">
-                                        <div class="d-flex justify-content-center flex-column align-items-center">
-                                            <div class="eg_gjs_masthead_tagline_sub_heading mt-2 px-4 py-2 d-flex justify-content-center align-items-center">Perform | Analyse | Improve</div>
-                                        </div>
+                                    <div class="py-2 text-center">
+                                        <div class="eg_gjs_masthead_tagline_sub_heading">Perform | Analyse | Improve</div>
                                     </div>`
                             }),
                             {
@@ -1820,8 +1814,6 @@
                                     const doc_script = document.currentScript.previousElementSibling;
                                     doc_script.parentElement.style.background = "url('/static/eg_dynamics_page/images/tagline_bg_img.png') no-repeat center/cover";
                                     let window_inner_width = window.innerWidth;
-                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_sub_heading').style.fontSize = '16px' : '';
-                                    window_inner_width < 450 ? doc_script.querySelector('.eg_gjs_masthead_tagline_heading').style.fontSize = '24px' : '';
                                 }).toString() + ")()"
                             }
                         ]

@@ -39,12 +39,9 @@
     cursor: pointer
 }
 .eg_gjs_masthead_tagline_sub_heading {
-    width: auto;
-    max-width: 338px;
-    height: auto;
-    max-height: 40px;
+    display: inline-block;
+    padding: 4px 15px;
     border-radius: 26px;
-    margin-bottom : 11px;
     background: #F53838;
     color: #FFF;
     font-size: 18px;
