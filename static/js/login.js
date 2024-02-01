@@ -63,12 +63,10 @@
             if (!$scope.is_international) {
                 if (!$('#user_name').val()) {
                     enable_login = false;
-                    return false;
                 }
             } else {
                 if (!$('#phone_no').val()) {
                     enable_login = false;
-                    return false;
                 }
             }
             return enable_login;
