@@ -57,7 +57,7 @@
 										<div class="form-group">
 											<input id="email_id" ng-show="is_international" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][0]}}" autocomplete="username" style="display: none" ng-value="username" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 											<!-- Phone input field write in a different way from email input field because we bind it in js file if we use like email field then not working as our expectation -->
-											<input id="phone_no" ng-show="is_international" type="text" class="form-control" name="username" ng-model="username" autocomplete="username">
+											<input id="phone_no" ng-show="is_international" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username" ng-model="username" autocomplete="username">
 											<input type="text" ng-show="!is_international" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="{{!vernacularStaticTextContent['placeholder'][2]}}" autocomplete="username" ng-value="autofill" title="{{!vernacularStaticTextContent['tooltip_text']}}">
 										</div>
 										<div class="form-group ts_lg_seePass">

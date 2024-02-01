@@ -63,17 +63,15 @@
             if (!$scope.is_international) {
                 if (!$('#user_name').val()) {
                     enable_login = false;
-                    return false;
                 }
             } else {
                 if (!$('#phone_no').val()) {
                     enable_login = false;
-                    return false;
                 }
             }
             return enable_login;
         }
-       
+
         $scope.showCountryCodeDropdownForgotPassword = function() {
             $scope.fp = 1
             const node_forgot_phone_no = $("#forgot_phone_no")[0];
