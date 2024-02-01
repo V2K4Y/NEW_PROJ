@@ -974,6 +974,9 @@
         }
         //update profile data
         $scope.update_data = function (event) {
+            if (event.target.form[0].files[0].size > 512000) {
+                return $scope.profileUPdateResult = 'Selected image size is more than 500KB.';
+            }
             if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
                 $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;

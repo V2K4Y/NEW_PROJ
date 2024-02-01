@@ -757,9 +757,7 @@
 												ng-bind="vernacularStaticTextContent['my_account'][4]">
 
 											</label>
-											<input id="file-upload"
-												onchange="angular.element(this).scope().upload_image(event)" type="file"
-												onchange="readURL(this);" />
+											<input id="file-upload" onchange="angular.element(this).scope().upload_image(event)" type="file" onchange="readURL(this);" accept="image/jpeg, image/png" />
 										</div>
 										<div class="row tsMT_EditForm">
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
