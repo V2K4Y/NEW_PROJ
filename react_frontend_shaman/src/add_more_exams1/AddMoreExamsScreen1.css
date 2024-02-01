@@ -32,17 +32,19 @@
 }
 
 .choose_popular_exam_cards {
-    padding: 2% 0 !important;
-    margin: 6% 2% 4% 4%;
+    padding: 7px !important;
     width: 27% !important;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
     border-radius: 10px !important;
+    margin-left: 18px;
+    margin-bottom: 18px;
+    min-height: 122px;
 }
 
 .choose_popular_cards_exam_name {
     font-family: poppins;
     font-weight: 400;
-    font-size: 3vw;
+    font-size: 12px;
     color: black;
     padding: 2%;
     /* Ensure that popular exam card doesn't have more than 3 lines */
@@ -123,7 +125,7 @@
 
 .card_tick {
     color: rgb(167, 18, 18);
-    margin-left: 76%;
-    font-size: 4vw;
-    color: rgb(167, 18, 18);
+    position: absolute;
+    right: 5px;
+    top: 5px;
 }
