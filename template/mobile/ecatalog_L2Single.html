@@ -116,7 +116,7 @@
 						<div class="getTs_mobile_section" id="ts_contentNav">
 							<div class="getTsLink_bg">
 								<div  id="navigation_bar" class="quest_paper_tab">
-									<a style="text-decoration: none;" id="quizzes_scroll" ng-class="scrollClickName=='quizzes_scroll'?'active':''" ng-click="goToUnlock('quizzes_scroll');scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll')" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
+									<a style="text-decoration: none;" id="quizzes_scroll" ng-class="scrollClickName=='quizzes_scroll'?'active':''" ng-click="goToUnlock('quizzes_scroll');scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll'); expandQuizSection();" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
 									<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]' ng-if="all_test.tests_available > 0"></a>
 									<span class="dropdown">
 										<span class="dropdown-toggle quest_topictablinks" ng-class="scrollClickName==article_mapping_with_nav_bar_ids[current_article_id][0]?'active':''" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
