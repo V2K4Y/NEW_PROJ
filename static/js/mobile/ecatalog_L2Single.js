@@ -1661,5 +1661,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$("#navigation_bar").animate({scrollLeft: (elemPosition + navPosition) - 100});
 		}
 	}
+	
+	$scope.expandQuizSection = function() {
+		$('#physics_quiz').show();
+		$('#down_up_icon').attr('class', 'fa fa-caret-up');
+	}
 }]);
 })(angular);
