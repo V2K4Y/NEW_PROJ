@@ -345,6 +345,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.mobEx_testSeies_ExamName').show(300);
 					$('footer').slideDown(300);
 					if ($scope.all_test.tests_available === 0) {
+						$('.app_redirect_container').css('display', 'flex');
 						$scope.showRedirectDataToApp();
 					}
 				}
