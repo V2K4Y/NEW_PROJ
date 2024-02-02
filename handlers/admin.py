@@ -3277,7 +3277,7 @@ class LocalServiceOperation(BaseHandler):
                     return self.write_api_response(response_ds)
 
         elif action == 'get_client_id_from_search_term':
-            search_term = self.get_body_argument('search_term')
+            search_term = self.get_argument('search_term')
             if len(search_term) < 5:
                 return self.write_api_response("", False, "There should be atleaset 5 characters in the serach")
             else:
