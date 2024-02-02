@@ -566,7 +566,7 @@ function getAttendeeStudentData(live_class_schedule_id, lecture_name, is_calenda
             }
 
             $('#modal_student_details .modal-body .container').html(html);
-            $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
+            $('#modal_student_details .modal-title').html(`Lecture Name: ${decodeStringToObject(lecture_name)}`);
             $('#modal_student_details').modal();
             if (is_calendar_view) {
                 $('#calendar_view_class_details_modal').modal('hide');
@@ -610,7 +610,7 @@ function getScheduledLiveClassNetworkData(element, live_class_schedule_id, lectu
                 $('#modal_student_details .modal-body .container').html("No record available");
             }
             createNetworkGraph(network_graph_ds);
-            $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
+            $('#modal_student_details .modal-title').html(`Lecture Name: ${decodeStringToObject(lecture_name)}`);
             $('#modal_student_details').modal();
             if (is_calendar_view) {
                 $('#calendar_view_class_details_modal').modal('hide');
@@ -2210,11 +2210,11 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </button>`;
                 } else {
                     html_btn_schedule_action = `
-                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
+                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getAttendeeStudentData(${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
                             <i class="fa fa-users"></i>
                         </button>`;
                     html_btn_network_data = `
-                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getScheduledLiveClassNetworkData(this, ${row[0]}, '${row[1]}', '${encodeDataToString(row[12])}')" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
+                        <button class="btn btn-sm btn-success mt-1" type="button" onclick="getScheduledLiveClassNetworkData(this, ${row[0]}, '${encodeDataToString(row[1])}', '${encodeDataToString(row[12])}')" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
                             <i class="fa fa-signal"></i>
                         </button>`;
                     if (!row[5]) {
