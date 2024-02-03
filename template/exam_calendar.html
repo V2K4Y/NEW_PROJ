@@ -1,8 +1,22 @@
 {% extends base.template %}
 
 {% block head %}
-<title>Exam Calendar 2024 for Competitive Exams</title>
-<meta name="description" content="Check out the dates to the upcoming exams here and strategize your preparation ahead of time. EduGorilla provides exam calendar 2022 for the major upcoming exams like SSC CGL, CDS, UPTET and more."/>
+{% if r_data.get('whitelabel_priviledge_client') %}
+<title>Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - EduGorilla</title>
+<meta name="description" content="Plan your success with EduGorilla's exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+<meta property="og:title" content="Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - EduGorilla"/>
+<meta property="og:description" content="Plan your success with EduGorilla's exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+<meta name="twitter:title" content="Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - EduGorilla"/>
+<meta name="twitter:description" content="Plan your success with EduGorilla's exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+{% else %}
+<title>Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - {{ r_data['name_brand'] }}</title>
+<meta name="description" content="Plan your success with {{ r_data['name_brand'] }}'s exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+<meta property="og:title" content="Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - {{ r_data['name_brand'] }}"/>
+<meta property="og:description" content="Plan your success with {{ r_data['name_brand'] }}'s exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+<meta name="twitter:title" content="Exam Calendar 2024: Stay Updated with Upcoming Government and Competitive Exams Notification - {{ r_data['name_brand'] }}"/>
+<meta name="twitter:description" content="Plan your success with {{ r_data['name_brand'] }}'s exam calendar. Stay informed about upcoming government and competitive exam dates and notifications. Prepare effectively for your next competitive exam with timely updates. Start planning your journey towards success today."/>
+{% end %}
+<meta name="keywords" content="government exams, upcoming exams, exam calendar, competitive exams, exam dates, exam notifications, exam preparation, competitive exam schedule, government job exams, UPSC Civil Services exam, SSC CGL exam, IBPS PO exam, RBI Grade B Officer exam, SBI Clerk exam, Railway Recruitment Board exams, State PSC exams, LIC AAO exam, CTET, NDA exam"/>
 <link rel="stylesheet" href="{{ static_url('css/exam_calendar.css') }}">
 <script src="{{ static_url('js/exam_calendar.js') }}" defer></script>
 {% end %}
