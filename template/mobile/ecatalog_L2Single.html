@@ -151,7 +151,7 @@
 									<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
 										<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
 											<div class="quest_paper_nobtabcontent hidden-content"  ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quest_paper_UnlockBg'">
-												<div class="exam_course_test_paper">
+												<div class="exam_course_test_paper button_alignment_mult_lines">
 													<div class="exam_course_test_paper_name">
 														<h3 title="{{!quiz.name}}" ng-bind="quiz.name"></h3>
 														<p><span ng-bind="quiz.q_count"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="quiz.marks"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(quiz.duration)"></span></p>
@@ -220,7 +220,7 @@
 												</div>
 												<div class="tst_SubExam_list" ng-show="showValue" ng-style="{'border-top':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}">
 													<div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5">
-														<div class="exam_course_test_paper">
+														<div class="exam_course_test_paper button_alignment_mult_lines">
 															<div class="exam_course_test_paper_name">
 																<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
 																<p><span ng-bind="paper[1]"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
