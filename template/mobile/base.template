@@ -514,18 +514,18 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="about">ABOUT</b> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/about-us/" class="lang" key="aboutus">About Us</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/media/" class="lang" key="media">Media</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/" class="lang" key="aboutus">About Us</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/" class="lang" key="media">Media</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help">HELP</b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
-                        <li><a itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"class="lang" key="examCalendar">Exam Calendar</a></li>
-                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home"class="lang" key="support">Support</a></li>
+                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"class="lang" key="examCalendar">Exam Calendar</a></li>
+                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home"class="lang" key="support">Support</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
