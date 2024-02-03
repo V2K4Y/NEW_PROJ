@@ -163,6 +163,9 @@
             $scope.showL2 = false;
             if ($scope.allExamsData[l0_index_id].L1.length > 0) {
                 $scope.currentL0Data = $scope.allExamsData[l0_index_id];
+                if ($scope.currentL0Data.L1.length === 1) {
+                    Promise.resolve().then(() => document.querySelector(`a[eg_l1d_id='${$scope.currentL0Data.L1[0].id}']`).click());
+                }
             }
             else {
                 $scope.l0AjaxOngoing = true;
@@ -173,6 +176,9 @@
                         if (response.status) {
                             $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
                             $scope.currentL0Data = $scope.allExamsData[l0_index_id];
+                            if ($scope.currentL0Data.L1.length === 1) {
+                                Promise.resolve().then(() => document.querySelector(`a[eg_l1d_id='${$scope.currentL0Data.L1[0].id}']`).click());
+                            }
                         }
                         $scope.l0AjaxOngoing = false;
                     },
