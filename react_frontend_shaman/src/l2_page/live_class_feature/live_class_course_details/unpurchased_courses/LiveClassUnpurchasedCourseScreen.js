@@ -181,7 +181,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                 return (
                                     data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                         return (
-                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => this.joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9], lecture_data[4])}>
+                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`} onClick={() => { lecture_data[7] ? this.playDemoOrRecordedVideo(lecture_data[4], lecture_data[3]) : this.joinLiveClass(lecture_data[5], lecture_data[6], lecture_data[9], lecture_data[4]) }}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
                                                         {lecture_data[5] !== null && lecture_data[6] !== null && lecture_data[9]
@@ -199,7 +199,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                                                 <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {lecture_data[3]} mins</span></div>
                                                             </div>
                                                             {lecture_data[7]
-                                                                ? <div className='col-3 d-flex justify-content-end' onClick={() => { this.playDemoOrRecordedVideo(lecture_data[4], lecture_data[3]) }}>
+                                                                ? <div className='col-3 d-flex justify-content-end'>
                                                                     <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} />
                                                                 </div>
                                                                 : null
