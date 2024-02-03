@@ -15,11 +15,20 @@
 
 <div style="text-align:center;">
     <div>
-        <h2>Activate All Tests for User</h2>
+        <h2>Unlock a Product Type for User</h2>
     </div>
     <div style="border:1px solid; padding:10px; max-width:70%; margin:0 auto;">
         <form id="activate_all_test_form" onsubmit="activateAllTests(); return false;">
             <table align="center">
+                <tr>
+                    <td>Product Type:</td>
+                    <td>
+                        <select name="product_type" id="product_type" onchange="updateFormOnChangeProductType()" required>
+                            <option value="tests" selected>Tests</option>
+                            <option value="video_courses">Video Courses</option>
+                        </select>
+                    </td>
+                </tr>
                 <tr>
                     <td>WL Client Name:</td>
                     <td>
@@ -32,7 +41,7 @@
                         <input type="email" name="user_email" id="user_email" required>
                     </td>
                 </tr>
-                <tr>
+                <tr id="pack_validity">
                     <td>Package Validity:</td>
                     <td>
                         <select name="package_validity" required>
@@ -62,6 +71,8 @@
     
     function init() {
         getWLClientData();
+        $("#product_type").select2();
+        $("#product_type").select2({ width: '100%' }); 
     };
 
     function getWLClientData() {
@@ -95,6 +106,17 @@
         }).always(function() {
             $(`#activate_all_test_btn`).prop('disabled', false);
         });
+    }
+
+    function updateFormOnChangeProductType(selected_option) {
+        let option_selected = $('#product_type').find(':selected').val();
+        if (option_selected == 'tests') {
+            $('#pack_validity select').prop('required', true);
+            $('#pack_validity').show();
+        } else {
+            $('#pack_validity select').prop('required', false);
+            $('#pack_validity').hide();
+        }
     }
 </script>
 {% end %}

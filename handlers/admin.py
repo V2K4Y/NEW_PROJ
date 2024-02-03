@@ -4782,72 +4782,91 @@ class ActivateAllTests(BaseHandler):
     @privdomainauthenticated
     @salesTeam
     async def post(self):
+        product_type = self.get_body_argument('product_type')                    # product_type may be "tests" or "video_courses"
         wl_client_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
-        package_validity = int(self.get_body_argument('package_validity'))
-
-        '''
-        Structure of package_validity_and_package_id_mapping:
-            {
-                <validity>: <package_id>,
-                <validity>: <package_id>
-            }
-        '''
-        package_validity_and_package_id_mapping = {
-            1: 11900,
-            30: 2256,
-            90: 2305
-        }
-
-        # This package id is used to activate all test package for a user.
-        package_id = package_validity_and_package_id_mapping.get(package_validity)
-        if package_id is None:
-            return self.write_api_response("", False, "Choose a valid exam package validity!")
+        package_validity = int(self.get_body_argument('package_validity', None)) if self.get_body_argument('package_validity', None) else None
 
         gateway_type = '-'
         amount = 0
         xda_device_id = 2
-
         async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT meta_value
-                FROM eg_whitelabel_client_meta
-                WHERE client_id = $1 AND meta_key = $2;
-                '''
-            brand_name = await connection.fetchval(q, wl_client_id, 'name_brand')
-            brand_prefix = 'EG'
-            if brand_name and wl_client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-                brand_prefix = brand_name[0:2].upper()
-            txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
-            # Get user ID from user_email and whitelabel client id provided from front-end.
-            q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % wl_client_id
-            user_id = await connection.fetchval(q, user_email)
-            if not user_id:
-                return self.write_api_response("", False, "User Not Found")
-
-            # Check if user has already been alloted all test package.
-            q = "SELECT COUNT(1) FROM eg_%s_user_id_package_map WHERE user_id = $1 AND package_id = $2;" % wl_client_id
-            alloted_package = await connection.fetchval(q, user_id, package_id)
-            if alloted_package:
-                return self.write_api_response("", False, "User has already been allotted all test package!")
-            
-            # Allot the package.
             async with connection.transaction():
+                # Get user ID from user_email and whitelabel client id provided from front-end.
+                q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % wl_client_id
+                user_id = await connection.fetchval(q, user_email)
+                if not user_id:
+                    return self.write_api_response("", False, "User Not Found")
                 q = '''
-                    INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7)
-                    RETURNING ID;
-                    ''' % wl_client_id
-                transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)
-                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wl_client_id
-                await connection.execute(q, user_id, package_id, transaction_id)
-
-                q = '''
-                    INSERT INTO eg_tracking_activate_all_tests (user_id, origin_wl_id, user_id_activated)
-                    VALUES ($1, $2, $3);
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = $2;
                     '''
-                await connection.execute(q, self.current_user, wl_client_id, user_id)
+                brand_name = await connection.fetchval(q, wl_client_id, 'name_brand')
+                brand_prefix = 'EG'
+                if brand_name and wl_client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                    brand_prefix = brand_name[0:2].upper()
+
+                if product_type == 'tests':
+                    '''
+                    Structure of package_validity_and_package_id_mapping:
+                        {
+                            <validity>: <package_id>,
+                            <validity>: <package_id>
+                        }
+                    '''
+                    package_validity_and_package_id_mapping = {
+                        1: 11900,
+                        30: 2256,
+                        90: 2305
+                    }
+                    # This package id is used to activate all test package for a user.
+                    package_id = package_validity_and_package_id_mapping.get(package_validity)
+                    if package_id is None:
+                        return self.write_api_response("", False, "Choose a valid exam package validity!")
+                    txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
+
+                    # Check if user has already been alloted all test package.
+                    q = "SELECT COUNT(1) FROM eg_%s_user_id_package_map WHERE user_id = $1 AND package_id = $2;" % wl_client_id
+                    alloted_package = await connection.fetchval(q, user_id, package_id)
+                    if alloted_package:
+                        return self.write_api_response("", False, "User has already been allotted all test package!")
+                    
+                    # Allot the package.
+                    q = '''
+                        INSERT INTO eg_%s_payment_transactions
+                            (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        RETURNING ID;
+                        ''' % wl_client_id
+                    transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)        
+                    q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wl_client_id
+                    await connection.execute(q, user_id, package_id, transaction_id)
+
+                    q = '''
+                        INSERT INTO eg_tracking_activate_all_tests (user_id, origin_wl_id, user_id_activated)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, self.current_user, wl_client_id, user_id)
+                else:
+                    extra_order_data = escape.json_encode({"packages_price": {"vdco": amount}})
+                    # Get all the video-course on website that are not allotted yet to the user
+                    q = '''
+                        SELECT DISTINCT(VC.ID) AS video_pack_id
+                        FROM eg_video_courses AS VC
+                        LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $2
+                        WHERE VC.origin_wl_id = $1 AND PT.video_course_id IS NULL;
+                        ''' % wl_client_id
+                    db_result_video_courses_not_allotted = await connection.fetch(q, wl_client_id, user_id)
+                    for db_row in db_result_video_courses_not_allotted:
+                        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
+                        q = '''
+                            INSERT INTO eg_%s_payment_transactions
+                                (user_id, video_course_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, extra_order_data)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                            RETURNING ID;
+                            ''' % wl_client_id
+                        transaction_id = await connection.fetchval(q, user_id, db_row['video_pack_id'], txnid, txnid, gateway_type, amount, xda_device_id, extra_order_data)
 
         return self.write_api_response(1)
 
