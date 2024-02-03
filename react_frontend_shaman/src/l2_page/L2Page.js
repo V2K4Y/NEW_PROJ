@@ -48,6 +48,7 @@ export default class L2Page extends Component {
             elibrary_courses_data: [],
             elibrary_course_api_response: null,
             show_api_call_error_msg: null,
+            article_exam_page_data: [],
             classroom_assistance_schedule_test_count: 0,
             app_data: {
                 app_logo: null,
@@ -531,19 +532,41 @@ export default class L2Page extends Component {
     }
 
     async getArticlesData(l2_id) {
-        let opt_req_parameters = {
-            data: {
-                'l2_id': l2_id,
-                'action': 'get_about_exam_url'
-            },
-            method: 'POST'
-        }
-        let url = '/api/v1/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
-        if (resp.status) {
-            this.setState({
-                article_url: resp.result
-            });
+        if (BASE_URL === 'https://testseries.edugorilla.com') {
+            let opt_req_parameters = {
+                data: {
+                    'l2_id': l2_id,
+                    'action': 'get_about_exam_url'
+                },
+                method: 'POST'
+            }
+            let url = '/api/v1/android/generic_handler';
+            let resp = await egAPICall(url, null, null, opt_req_parameters);
+            if (resp.status) {
+                this.setState({
+                    article_url: resp.result
+                });
+            }
+        } else {
+            // API call to get the client id.
+            let opt_req_parameters = {
+                data: {
+                    'action': 'get_client_id_from_search_term',
+                    'search_term': BASE_URL,
+                    'API_KEY': '3562f9b746dad8804efd33eb77bfa7cf82eccf023ee8dda6f15d2677c9edcb5b'
+                },
+                method: 'GET'
+            }
+            let url = '/api/v1/local_service_operation';
+            let resp = await egAPICall(url, null, null, opt_req_parameters);
+            if (resp.status) {
+                // API call to get the exam data.
+                let url = `/static/json/l2_single_pages/${resp.result.data[0][2]}/${l2_id}.json`;
+                let about_exam_resp = await egAPICall(url, null);
+                if (about_exam_resp) {
+                    this.setState({ article_exam_page_data: about_exam_resp.page_data });
+                }
+            }
         }
     }
 
@@ -699,7 +722,7 @@ export default class L2Page extends Component {
                 setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
                     // State reset
-                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [] })
+                    this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [], article_exam_page_data: [], article_url: null })
                     
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.setState({ show_loader_l2_page_modal: true });
@@ -816,7 +839,7 @@ export default class L2Page extends Component {
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
-                                    {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
+                                    {this.state.app_features_data.ft_allow_l2_single && (this.state.article_exam_page_data.length !== 0 || this.state.article_url !== null) ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} article_data={this.state.article_exam_page_data} /> : null}
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
