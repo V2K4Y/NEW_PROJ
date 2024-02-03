@@ -79,6 +79,13 @@
                 }
             });
         </script>
+        <!-- To Remove Loader -->
+        <script>
+            function removeBaseLoader() {
+                $('#ajaxLoadingSignUpBase').fadeOut();
+                $('body').css('overflow-y', 'auto');
+            }
+        </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}" defer></script>
         <script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>

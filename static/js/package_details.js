@@ -1431,6 +1431,7 @@
 				"border": "1px solid #00AFEF !important;"
 			}
 		}
+		window.addEventListener('load', () => removeBaseLoader());
 	}]);
 })(angular);
 var vizLayer;
