@@ -634,13 +634,11 @@
                     <div class="info">
                         <b>Change Language</b>
                     </div>
-                    <div class="language_change_parent">
-                        <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="display:none;">
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
-                            <option ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
-                        </select>
-                    </div>
+                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="display:none;">
+                        <option ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
+                        <option ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
+                        <option ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
+                    </select>
                 </div>
                 <div class="line_footer"></div>
             </div>

@@ -517,15 +517,11 @@
                                 <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                             </ul>
                             <p class="footer_heading footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
-                            <ul class="sub_menu">
-                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
-                                        <option value="1" selected>English</option>
-                                        <option value="2">हिंदी</option>
-                                        <option value="14">Español</option>
-                                    </select>
-                                </li>
-                            </ul>
+                            <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
+                                <option value="1" selected>English</option>
+                                <option value="2">हिंदी</option>
+                                <option value="14">Español</option>
+                            </select>
                         </div>
                         {% else %}
                         <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_about_us">
