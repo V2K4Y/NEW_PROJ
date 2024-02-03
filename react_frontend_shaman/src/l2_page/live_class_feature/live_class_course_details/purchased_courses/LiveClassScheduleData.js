@@ -27,9 +27,25 @@ export default class LiveClassScheduleData extends Component {
         await this.props.playVideo(live_class_schedule_id, video_duration);
     }
 
+    /*
+        Data details of 'this.props.live_class_data'-
+        0 - id
+        1 - subject_id
+        2 - lecture_name
+        3 - zoom_meeting_id
+        4 - zoom_meeting_password
+        5 - meeting_scheduled_date
+        6 - duration_minutes
+        7 - dropbox_video_available
+        8 - attendee_count
+        9 - is_schedule_active
+        10 - live_stream_url
+        11 - ['subject_name', 'teacher_name']
+    */
+
     render() {
         return (
-            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => this.joinLiveClass(this.props.live_class_data[0])}>
+            <Card className={styles.live_class_card} style={{ minHeight: this.props.live_class_data.slice(-1)[0] !== undefined ? '7rem' : '6rem' }} onClick={() => { this.props.live_class_data[7] ? this.playRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[6]) : this.joinLiveClass(this.props.live_class_data[0]) }}>
                 <Card.Body className='d-flex align-items-center' style={{ padding: '1rem 0rem', maxHeight: '7rem' }}>
                     <div className='row w-100 m-0'>
                         <div className='col-6 d-flex flex-column align-items-start justify-content-center' style={{ lineHeight: '1.3', fontFamily: 'poppins', padding: '0px 0px 0px 12px' }}>
@@ -62,8 +78,8 @@ export default class LiveClassScheduleData extends Component {
                                     </>
                                 }
                             </span>
-                            {!this.props.live_class_data[9] && this.props.live_class_data[7]
-                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }} onClick={() => { this.playRecordedVideo(this.props.live_class_data[0], this.props.live_class_data[6]) }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
+                            {this.props.live_class_data[7]
+                                ? <span style={{ fontSize: '0.9rem', color: 'rgba(122, 125, 142, 0.99)' }}>Play <AiFillPlayCircle style={{ color: '#9f1d1d' }} /></span>
                                 : null
                             }
                         </div>
