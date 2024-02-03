@@ -79,7 +79,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			document.getElementById(arg).scrollIntoView({'behavior': "smooth"});
 			return;
 		}
-		$(".exam_course_pattern").css("padding", "10px 0 0 0");
 		var t = 100;
 		$timeout(function(){
 			$location.hash(arg);
