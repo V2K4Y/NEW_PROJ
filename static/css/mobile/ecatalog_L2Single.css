@@ -1298,6 +1298,10 @@ padding: 0 0 0 27px;
   padding: 8px 15px 7px 15px;
   position: relative;
 }
+.button_alignment_mult_lines {
+  display: flex;
+  align-items: center;
+}
 .tst_exam_topic_name_lft {
   width: 79%;
   display: inline-block;
