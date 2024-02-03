@@ -487,8 +487,8 @@
                             <p class="footer_heading"><b class="lang" key="about">About Us</b></p>
                             <ul class="sub_menu" class="lang">
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/"  class="lang" key="aboutus">About Us</a></li>
-                                <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
-                                <li><a itemprop="url" href="https://edugorilla.com/media/"  class="lang" key="media">Media</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/"  class="lang" key="media">Media</a></li>
                             </ul> 
                         </div>
                         <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
