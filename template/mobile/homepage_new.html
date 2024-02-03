@@ -453,7 +453,7 @@
 									</div>
 									<ul class="Explore_mainList" ng-show="!l0AjaxOngoing && currentL0Data.L1.length > 0">
 										<li class="parentmenu" ng-repeat="l1Data in currentL0Data.L1">
-											<a href="javascript:void(0);" class="ExamName_NwH" ng-click="fetchSingleL1ExamData($index); lShowl2 = !lShowl2">
+											<a href="javascript:void(0);" class="ExamName_NwH" ng-click="fetchSingleL1ExamData($index); lShowl2 = !lShowl2" eg_l1d_id="{{!l1Data.id}}">
 												<span class="NwH_YtName" title="{{!l1Data.name}}" ng-bind="l1Data.name"></span>
 												<span class="NwH_arrow"><i class="fa" ng-class="lShowl2 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
 											</a>
