@@ -120,11 +120,11 @@
 									<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]' ng-if="all_test.tests_available > 0"></a>
 									<span class="dropdown">
 										<span class="dropdown-toggle quest_topictablinks" ng-class="scrollClickName==article_mapping_with_nav_bar_ids[current_article_id][0]?'active':''" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-											<a style="text-decoration: none;" class= "navbar_about quest_topictablinks" ng-show="leftSideBar.length>0"><span  ng-bind="article_mapping_with_nav_bar_ids[current_article_id][0]"></span> <span class="caret"></span></a>
+											<a style="text-decoration: none; color: #fff;" class= "navbar_about" ng-show="leftSideBar.length>0"><span  ng-bind="article_mapping_with_nav_bar_ids[current_article_id][0]"></span> <span class="caret"></span></a>
 										</span>
 										<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 										   <li>
-											   <a class="navbar_about {{!$index == 0 ? 'active' : ''}} quest_topictablinks" id="nav_bar_{{!transformSpace(leftBarD[0])}}" ng-click="show_article_individually ? slide_to(transformSpace(leftBarD[0])) : slide_to_next_heading(transformSpace(leftBarD[0]))" ng-repeat="leftBarD in leftSideBar" ng-bind="leftBarD[0]" style="text-decoration: none"></a>
+											   <a class="navbar_about {{!$index == 0 ? 'active' : ''}} quest_topictablinks" id="nav_bar_{{!transformSpace(leftBarD[0])}}" ng-click="scrollClick(leftBarD[0]);show_article_individually ? slide_to(transformSpace(leftBarD[0])) : slide_to_next_heading(transformSpace(leftBarD[0]))" ng-repeat="leftBarD in leftSideBar" ng-bind="leftBarD[0]" style="text-decoration: none"></a>
 										   </li>
 										</ul>
 									</span>
