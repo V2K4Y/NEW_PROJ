@@ -135,7 +135,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.quest_paper_tab_button = false;
 	$scope.quest_paper_tab_l_button = false;
 	$scope.quest_paper_tab_r_button = false;
-	$scope.scrollClickName = "";
+	// Incorporated a default bottom highlight bar for TestSeries, ensuring its visibility upon page load by default.
+	$scope.scrollClickName = "TestSeries";
 	$scope.ft_allow_package_l5_test_limit = false;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
