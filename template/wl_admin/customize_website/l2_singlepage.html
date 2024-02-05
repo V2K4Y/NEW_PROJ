@@ -3,6 +3,9 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.12/dist/css/bootstrap-select.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <style>
     .egAlertTop {
         position: fixed;
@@ -242,7 +245,7 @@
                                 <div class="callout callout-info mt-2" id="exam">
                                     <small class="text-muted">Search By Exam Name</small>
                                     <div class="input-group">
-                                        <input class="form-control" type="text" name="exam_name" onkeyup="showHideCrossBtn(this);">
+                                        <input id="filter_form" class="form-control" type="text" name="exam_name" onkeyup="showHideCrossBtn(this);">
                                         <span class="cross pull-right mt-2 mb-1" onclick="resetFilter(this);" style="display:none">
                                             <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                         </span>
@@ -322,10 +325,16 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
 <script src="{{ static_url('js/wl_admin/content/bootstrap-select.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
-<script src="{{ static_url('js/wl_admin/tinymce_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/l2_singlepage.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=default"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/wiris.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/trumbowyg.mathml.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
+<script src="https://rawcdn.githack.com/RickStrahl/jquery-resizable/0.35/dist/jquery-resizable.min.js"></script>
+<script src="https://rawcdn.githack.com/Alex-D/Trumbowyg/v2.27.3/dist/plugins/resizimg/trumbowyg.resizimg.min.js"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 {% end %}

@@ -190,7 +190,7 @@ function examDetails(l2_id, l2_extra_info, current_page) {
 }
 
 function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
-    let form_handle = $('.extra_exam_input').parent().parent().parent();
+        let form_handle = $('.extra_exam_input').parent().parent().parent();
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return;
@@ -399,7 +399,7 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description <sup class="red">*</sup></label>
                 <div class="col-md-9">
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 100% !important; position: absolute; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 100%;" required></textarea>
                 </div>
             </div>
             <div class="form-group text-center">
@@ -410,8 +410,16 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
         if(card_desc) {
             $(`#exam_desc_${slide_id}`).val(card_desc);     // update textarea with exam_description if editing is done on existing customization
         }
-        $(window).scroll();                                 // trigger scroll event to initialize tinymce-editor
+    $(window).scroll();
+    initializeTrumbowyg(slide_id);
     return slide_id;
+}
+
+function initializeTrumbowyg(slide_id) {
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option': true
+    };
+    init_trumbowyg([`#exam_desc_${slide_id}`], trumbowyg_custom_options);
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
@@ -510,7 +518,7 @@ function updateMetaFormDataFromHTML(data) {
 }
 
 function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
-    // Submit data for both the cards. Ideally its supposed to submit based on either "page_edit" or "meta_edit".
+        // Submit data for both the cards. Ideally its supposed to submit based on either "page_edit" or "meta_edit".
     // But its written like this to allow server to update JSON in a single disk IO call. If this has to happen, then JS should send all the data,
     // and server will just write the data in JSON without any need to read the existing JSON file from disk.
 
@@ -633,7 +641,7 @@ function applyFilter() {
 }
 
 // Make filter form enter button to prevent default submit and choose get
-$('form').on('keypress', function(e) {
+$('#filter_form').on('keypress', function(e) {
     let keyCode = e.keyCode || e.which;
     if (keyCode === 13) {
         applyFilter(this);    
@@ -713,7 +721,6 @@ function getNewSlideID() {
 
 function buttonBackClick() {
     // This function prepares the step 1 card and empties the data in step 2 cards
-    tinymce.remove();
     $('#edit_page_layout').html('');            // Empty the page editing layout
     $('#edit_meta_layout').html('');            // Empty the meta editing layout
     $('#step_2').hide();                        // Hide the card container of editing layout
@@ -787,25 +794,15 @@ $(window).on('scroll',function(){
         }
         return ( bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top );
     }
-
+    
     $('.exam_desc').each(function(_, val) {
         var exam_id = $(val)[0].id;
-        if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
+        if(isInViewPort(val)) {
             // initialize textarea with tinymce if it is in viewport and not already initialized
-            initializeTinyMCE(exam_id);
+            initializeTrumbowyg(exam_id);
         }
     });
 });
-
-function removeInlineCssFromTextOnPasteEvent(el) {
-    // Remove inline css from text-editor when paste event occur on text-editor. 
-    // Text editor will be enabled when 'toggle to editor' will be clicked
-    var pasted_text = el.clipboardData.getData('text');
-    // clean pasted_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
-    var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
-    document.execCommand('insertText', false, style_issue_cleaned);
-    el.preventDefault();
-}
 
 function getArticles(l2_id, l2_name) {
     // Get articles of the L2 id passed
