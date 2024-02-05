@@ -27,6 +27,13 @@ from datetime import datetime
 from dateutil import tz
 
 
+async def getAllL2ExamPackages(pool):
+    # This function fetched all the L2 packages and return it in list. 
+    q = "SELECT ID FROM eg_exam_packages WHERE level_applicable = $1 AND pack_type = $2 AND validity = $3;"
+    async with pool.acquire() as connection:
+        packages = await connection.fetch(q, 2, 'PT_4', 365)
+    return [_['id'] for _ in packages]
+
 async def create_coupongroup(pool, group_name, group_code, description, level_applicable, packages_covered_by_this_group, activation_code_only, date_created, purchasable, validity, db_commit):
     print('>> Generating Group: {1}  -->  {0}'.format(group_name, group_code))
     async with pool.acquire() as connection:
@@ -38,6 +45,7 @@ async def create_coupongroup(pool, group_name, group_code, description, level_ap
             if db_commit:
                 GID = await connection.fetchval(q, group_name, group_code, date_created, description, level_applicable, activation_code_only, purchasable, validity)
                 print(' | Updated table: eg_coupon_groups')
+                print('Please wait updating "eg_coupongroup_package_map" table ...')
                 for pack_id in packages_covered_by_this_group:
                     q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
                     await connection.execute(q, GID, pack_id)
@@ -49,15 +57,15 @@ async def create_coupongroup(pool, group_name, group_code, description, level_ap
 
 async def main(db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    date_created = "12/Jun/2019 12:00:00 AM"
+    date_created = "03/Feb/2024 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    group_name = 'Mega Package Non-Prestigious'
-    group_code = '1038'
-    description = 'This mega package covers all the non-prestigious exams for 12 months'
-    level_applicable = 0
-    packages_covered_by_this_group = [982]
+    group_name = 'All L2 Packages'
+    group_code = '1096'
+    description = 'This package covers all the L2 exams for 12 months'
+    level_applicable = 2
+    packages_covered_by_this_group = await getAllL2ExamPackages(pool)  # Enter exam packages list here , currently we have requirement for all L2 packages thats why we called this function.
     activation_code_only = True
     purchasable = True
     validity = 365
