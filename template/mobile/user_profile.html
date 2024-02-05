@@ -801,7 +801,7 @@
 												<div class="form-group">
 													<label
 														ng-bind="vernacularStaticTextContent['my_account'][8]"></label>
-													<input type="text" ng-model="userData.phone" class="form-control"
+													<input type="text" inputmode="numeric" ng-model="userData.phone" class="form-control"
 														readonly><span id="phone_change_id" class="phone_change"
 														ng-click="showPopUp(2);" style="width:auto;">Change</span>
 												</div>
@@ -1122,7 +1122,7 @@
 
 					<form id="change_number_form" ng-submit="addPhoneNo(0, new_number)">
 						<div class="form-group chngPswd_input">
-							<input type="text" ng-model="new_number" class="form-control" maxlength="10"
+							<input type="text" inputmode="numeric" ng-model="new_number" class="form-control" maxlength="10"
 								onkeypress="return event.charCode >= 48 && event.charCode <= 57"
 								placeholder="New Mobile Number">
 						</div>
@@ -1138,7 +1138,7 @@
 
 					<form id="verify_otp" ng-submit="addPhoneNo(1, new_number, otp_input)">
 						<div class="form-group chngPswd_input">
-							<input type="text" ng-model="otp_input" class="form-control" placeholder="Enter OTP"
+							<input type="text" inputmode="numeric" ng-model="otp_input" class="form-control" placeholder="Enter OTP"
 								maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
 						</div>
 
