@@ -74,7 +74,7 @@
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
 										<div class="form-group has-error" ng-show="default_fields['phone']">
-											<input type="text"  id="phone_no" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="{{!default_fields['phone'][1]}}{{!default_fields['phone'][3] ? '*' : ''}}" ng-required="default_fields['phone'][3]"  ng-keyup="phoneValidate()">
+											<input type="text"  id="phone_no" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="{{!default_fields['phone'][1]}}{{!default_fields['phone'][3] ? '*' : ''}}" ng-required="default_fields['phone'][3]"  ng-keyup="phoneValidate()">
 											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
 											<span class="help-block text-right text-danger remove_margin_top"
 												ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern"
@@ -204,7 +204,7 @@
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_email_text']"></span>
 								</div>
 								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
-									<input type="text" name="email_verification_code" pattern="[0-9]{6}" class="form-control email_verification_code" placeholder="Enter OTP sent to your email*" required>
+									<input type="text" inputmode="numeric" name="email_verification_code" pattern="[0-9]{6}" class="form-control email_verification_code" placeholder="Enter OTP sent to your email*" required>
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 								</div>
 								<button type="submit" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['verify_email']"></span></button>
