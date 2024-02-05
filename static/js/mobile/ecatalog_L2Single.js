@@ -80,9 +80,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			return;
 		}
 		var t = 100;
+		let offset_top = $(`#${arg}`).offset().top - (document.getElementById('Tst_Fixed_navbar').offsetHeight + document.getElementById('navigation_bar').offsetHeight);
 		$timeout(function(){
 			$location.hash(arg);
-			anchorSmoothScroll.scrollTo(arg);
+			$('html,body').animate({scrollTop: offset_top},'slow');
 			$scope.scrollToSelectedNavigation('nav_bar_' + arg)
 		}, t);
 	}
