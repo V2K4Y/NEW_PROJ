@@ -839,8 +839,9 @@ def userAccessByRole(method):
                 if next_url == '/wl_admin/live_classes' and self.request.method == 'POST':
                     action = self.get_body_argument('action', None)
                     if action == 'update_host_last_ping':
+                        live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
                         utc_timestamp = datetime.utcnow()
-                        error_msg = "Client ID - %s\n%s\n\n" % (self.eg_hosttable_prefix, utc_timestamp)
+                        error_msg = "Client ID- %s\t(Live Class ID- %s)\n%s\n\n" % (self.eg_hosttable_prefix, live_class_schedule_id, utc_timestamp)
                         with open('static/media/wl_client/251995/live_class_logged_out_error.log', 'a', encoding="utf-8") as f:                # Logging in static folder for easy accessibility and added a random number in the path to prevent unauthorized access
                             f.write(error_msg)
             self.redirect(url)
