@@ -1204,6 +1204,7 @@
 		}
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
+		window.scrollTo(0, 0);
 	}
 	let url_params = new URLSearchParams(window.location.search);
 	if (url_params.get('type') && url_params.get('type') === 'bought') {
