@@ -1224,8 +1224,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
-						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length-1][3],
-						pack:  $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length-1]
+						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1][3],
+						pack: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length - 1]
+					}
+					if ($scope.is_priveledged_client) {	// Show cheapest package for priviledged client
+						$scope.selectedTsPack.id = $scope.tsBundlePackageArray[0][3];
+						$scope.selectedTsPack.pack = $scope.tsBundlePackageArray[0];
 					}
 
 					// Selected value of test series pack in bundle package is saved here
