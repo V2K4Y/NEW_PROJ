@@ -153,7 +153,8 @@ function couponGroupSelect(coupongroup_id_or_type) {
                 html += `<option value=${pack[0]}>${pack[1].length > 1 ? (school_level_packages_ids.includes(pack[0]) ? pack[1] : "All") : pack[1]}</option>`;
             });
             $('#select_package select').html(html);
-    
+            $('#select_package select').select2();
+           
             // STEP 3: Check if a previous package exists in URL. In which case select it by default.
             // This will be useful when admin is alloting same package to many students. Otherwise select -1 index for onchange property to work properly.
             var prev_pack = null;

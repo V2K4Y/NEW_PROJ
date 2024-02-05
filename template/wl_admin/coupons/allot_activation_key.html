@@ -1,8 +1,9 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
-.egAlertTop {
+    .egAlertTop {
     position: fixed;
     top: 60px;
     z-index: 999999;
@@ -11,6 +12,30 @@
 }
 th, td {
     vertical-align: middle !important;
+}
+.select2-selection__rendered {
+    display: flex;
+    width: 100%;
+    height: calc(2.0625rem + 2px);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #5c6873;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #e4e7ea;
+    border-radius: 0.25rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    align-items: center;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #5c6873;
+    line-height : 20px;
+}
+.select2-container .select2-selection--single .select2-selection__rendered {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--default .select2-selection--single {
+    border: none;
 }
 </style>
 {% end %}
@@ -56,7 +81,7 @@ th, td {
                     <div class="form-group row justify-content-center" id="select_package" style="display:none;">
                         <label class="col-md-3 col-form-label">Select Package</label>
                         <div class="col-md-6">
-                            <select class="form-control" name="package" onchange="packageSelect()" required>
+                            <select class="form-control" name="package" onchange="packageSelect()" style="width: 100%;" required>
                             </select>
                         </div>
                     </div>
@@ -176,5 +201,6 @@ th, td {
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/coupons/allot_activation_key.js') }}"></script>
 {% end %}
