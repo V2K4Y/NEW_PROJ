@@ -313,9 +313,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 					}
 					if ($scope.client_features_configurations.hide_total_users_count) {
-						$scope.key_features_text = "Trusted by students";
+						$scope.key_features_text = "Trusted by Students";
 					} else {
-						$scope.key_features_text = `Trusted by ${convertToIndianNumberSystem($scope.all_test.total_users_count)} students`;
+						$scope.key_features_text = `Trusted by ${convertToIndianNumberSystem($scope.all_test.total_users_count)} Students`;
 					}
 					if ($scope.is_priveledged_client) { 
 						$scope.show_article_individually = $scope.all_test.show_article_individually;
