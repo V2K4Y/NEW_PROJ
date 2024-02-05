@@ -10980,51 +10980,64 @@ class Support(BaseHandler):
             data = escape.json_decode(self.request.body)
             comment = data['message']
             comment += '<br /><br /><a href="http://testseries.edugorilla.com/admin/freshdesk_get_client_details?client_id=%s">Open Client Details</a>' % (self.eg_hosttable_meta['id'])
-            url = os.getenv('FRESHDESK_URL')+ "/api/v2/tickets"
-            headers = {'Content-Type':'application/json'}
-            
-            freshdesk_ticket_id = None
-            freshdesk_ticket_status = 2
-            freshdesk_ticket_source = None
-            freshdesk_ticket_type ='WL Client Query'
-            freshdesk_ticket_type_id = None
-            
-            ticket = {
-                'subject': data['subject'],
-                'description' : comment,
-                'email': self.eg_hosttable_meta['contact_email'],
-                'type': freshdesk_ticket_type,
-                'priority': 4,
-                'status': freshdesk_ticket_status
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'generic_mail_access_key';"
+                generic_mail_access_key = await connection.fetchval(q)
+            json_data = {
+                'action' : 'send_generic_mail_notification',
+                'user_ids' : escape.json_encode([1, 4853998]),
+                'client_id' : 1,
+                'generic_mail_access_key' : generic_mail_access_key,
+                'generic_mail_subject' : data['subject'],
+                'generic_mail_body' : comment
             }
-            
-
+            url = '%s/api/v1/generic_handler' % os.getenv('HOME_URL')
             async with aiohttp.ClientSession() as session:
-                res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-                response_data = await res.json()
-                if res.status == 201:
-                    freshdesk_ticket_id = response_data['id']
-                    freshdesk_ticket_source = response_data['source']
+                await session.put(url, data=json_data)
+
+            '''
+            Below code is used for calling Freshdesk api to raise the ticket and then saved the insight data according to response in eg_freshdesk_ticket_insight table,
+            but due to some technical issue freshdesk api is not working hence we are commenting the below code untill the problem gets resolved. For temporary
+            solution we are sending mail to the support team for raising ticket manually.
+            '''
+            # freshdesk_ticket_id = None
+            # freshdesk_ticket_status = 2
+            # freshdesk_ticket_source = None
+            # freshdesk_ticket_type ='WL Client Query'
+            # freshdesk_ticket_type_id = None
+            # ticket = {
+            #     'subject': data['subject'],
+            #     'description' : comment,
+            #     'email': self.eg_hosttable_meta['contact_email'],
+            #     'type': freshdesk_ticket_type,
+            #     'priority': 4,
+            #     'status': freshdesk_ticket_status
+            # }
+            
+            # async with aiohttp.ClientSession() as session:
+            #     res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+            #     response_data = await res.json()
+            #     if res.status == 201:
+            #         freshdesk_ticket_id = response_data['id']
+            #         freshdesk_ticket_source = response_data['source']
                     
-            if freshdesk_ticket_id:
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = 'SELECT id FROM eg_freshdesk_ticket_types WHERE ticket_type=$1;'
-                        freshdesk_ticket_type_id = await connection.fetchval(q, freshdesk_ticket_type)
+            # if freshdesk_ticket_id:
+            #     async with self.settings['pool'].acquire() as connection:
+            #         async with connection.transaction():
+            #             q = 'SELECT id FROM eg_freshdesk_ticket_types WHERE ticket_type=$1;'
+            #             freshdesk_ticket_type_id = await connection.fetchval(q, freshdesk_ticket_type)
                         
-                        if not freshdesk_ticket_type_id:
-                            q = 'INSERT INTO eg_freshdesk_ticket_types (ticket_type) VALUES ($1) RETURNING ID;'
-                            freshdesk_ticket_type_id = await connection.fetchval(q, freshdesk_ticket_type)
+            #             if not freshdesk_ticket_type_id:
+            #                 q = 'INSERT INTO eg_freshdesk_ticket_types (ticket_type) VALUES ($1) RETURNING ID;'
+            #                 freshdesk_ticket_type_id = await connection.fetchval(q, freshdesk_ticket_type)
                                     
-                        q = '''
-                            INSERT INTO eg_freshdesk_ticket_insight
-                            (freshdesk_ticket_id, freshdesk_ticket_type_id, freshdesk_ticket_source, freshdesk_ticket_status,last_update_date)
-                            VALUES ($1, $2, $3, $4, $5);
-                            '''
-                        await connection.execute(q, freshdesk_ticket_id, freshdesk_ticket_type_id, freshdesk_ticket_source, freshdesk_ticket_status, datetime.utcnow().replace(tzinfo=timezone.utc))
-                return self.write_api_response(1)
-            else:
-                return self.write_api_response("", False, "Failed to submit your issue!")
+            #             q = '''
+            #                 INSERT INTO eg_freshdesk_ticket_insight
+            #                 (freshdesk_ticket_id, freshdesk_ticket_type_id, freshdesk_ticket_source, freshdesk_ticket_status,last_update_date)
+            #                 VALUES ($1, $2, $3, $4, $5);
+            #                 '''
+            #             await connection.execute(q, freshdesk_ticket_id, freshdesk_ticket_type_id, freshdesk_ticket_source, freshdesk_ticket_status, datetime.utcnow().replace(tzinfo=timezone.utc))
+            return self.write_api_response(1)
         else:
             return self.write_api_response("", False, "Invalid request!")
 
