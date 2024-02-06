@@ -117,7 +117,7 @@
 							</span>
 							<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 							   <li>
-								   <a class="navbar_about {{!$index == 0 ? 'active' : ''}} quest_topictablinks" id="nav_bar_{{!transformSpace(leftBarD[0])}}" ng-click="scrollClick(leftBarD[0]);show_article_individually ? slide_to(transformSpace(leftBarD[0])) : slide_to_next_heading(transformSpace(leftBarD[0]))" ng-repeat="leftBarD in leftSideBar" ng-bind="leftBarD[0]" style="text-decoration: none"></a>
+								   <a class="navbar_about {{!$index == 0 ? 'active' : ''}} quest_topictablinks" id="nav_bar_{{!transformSpace(leftBarD[0])}}" ng-click="scrollClick(leftBarD[0]);show_article_individually ? slide_to(transformSpace(leftBarD[0])) : slide_to_next_heading(transformSpace(leftBarD[0])); showTabArrow()" ng-repeat="leftBarD in leftSideBar" ng-bind="leftBarD[0]" style="text-decoration: none"></a>
 							   </li>
 							</ul>
 						</span>
