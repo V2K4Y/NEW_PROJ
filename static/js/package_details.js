@@ -351,8 +351,10 @@
 						}
 						parent.postMessage(msg_parent, "*");
 					}
+					removeBaseLoader();
 				} else {
 					console.log(response.data.msg);
+					removeBaseLoader();
 				}
 			},
 	        function(error) {
@@ -1431,7 +1433,6 @@
 				"border": "1px solid #00AFEF !important;"
 			}
 		}
-		window.addEventListener('load', () => removeBaseLoader());
 	}]);
 })(angular);
 var vizLayer;

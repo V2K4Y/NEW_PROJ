@@ -149,6 +149,7 @@
                         speed:500
                     });
                 }, 300);
+                removeBaseLoader();
             });
         };
 
@@ -361,7 +362,6 @@
                                     });
                                 }
                             });
-                            $(".update_loading").fadeOut(1000);
                         }
                         resolve(1);
                     },
