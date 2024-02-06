@@ -10400,8 +10400,8 @@ class DiscountCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # As a security check, make sure that its only type 1 coupon before deleting
-                    q = "SELECT ID FROM eg_%s_coupons WHERE coupon_code=$1 AND coupon_type=1;" % self.eg_hosttable_prefix
-                    coupon_id = await connection.fetchval(q, coupon_code)
+                    q = "SELECT ID FROM eg_%s_coupons WHERE coupon_code = $1 AND coupon_type = ANY($2::INT[]);" % self.eg_hosttable_prefix
+                    coupon_id = await connection.fetchval(q, coupon_code, [1, 5])
                     if not coupon_id:
                         return self.write_api_response("", False, "Invalid coupon code")
                     # Remove any coupon refernce from transaction table
