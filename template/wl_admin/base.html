@@ -163,7 +163,7 @@
                         </a>
                         <ul class="nav-dropdown-items">
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item tab-option">
+                            <li class="nav-item tab-option d-none"> <!--Hiding android analytics because it is not updating currently-->
                                 <a class="nav-link" href="/wl_admin/analytics/android">
                                     <i class="nav-icon fa fa-android"></i></i>Android
                                 </a>
