@@ -330,7 +330,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if($scope.all_test.L3.length > 0) {
 						$scope.sub_data = $scope.all_test.L3[0];
 						$scope.toggle_div($scope.sub_data.name);
-						$scope.quest_paper_tab_button = true;
+						$scope.showTabArrow();
 						if($location.search().id) {
 							var searchId = $location.search().id;
 							var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
@@ -1193,6 +1193,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$('#getTs_right_button').parent().hide();
 		}
 	}
+
+	$scope.showTabArrow = function () {
+        $timeout(function(){
+            let scrollable_div = document.querySelector('#navigation_bar');
+            if (scrollable_div.scrollWidth > scrollable_div.clientWidth) {
+                $scope.quest_paper_tab_button = true;
+            } else {
+                $scope.quest_paper_tab_button = false;
+            }
+        }, 0);
+    }
 
 	//Scrolling paddles for navigation bar end
 	$scope.scrollClick = function(name) {
