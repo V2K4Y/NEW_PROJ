@@ -103,7 +103,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'impact': 'Impact Stories',
                 'media': 'Media',
                 'help': 'HELP',
-                'contact': 'Contact',
+                'contact': 'Contact Us',
                 'career': 'Career With Us',
                 'examCalendar': 'Exam Calendar',
                 'support': 'Support',
