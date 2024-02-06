@@ -1095,14 +1095,11 @@
 			content_type: "product"
 		});
 
-		function slide_to(id) {
+		function slide_to_selected(id) {
 			// Create $scope to access angular properties
 			let $scope = angular.element($('#ng_cotroller_div')).scope();
-			$scope.goToUnlock(id);
-			$scope.scrollClick(id)
 			if($scope.show_article_individually){
-				$scope.goToUnlock(id);
-			   // $scope.scrollClick(id)
+				$scope.slide_to(id);
 			}else{
 				$scope.slide_to_next_heading(id);
 			}
