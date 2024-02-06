@@ -1625,7 +1625,7 @@ padding: 0 0 0 27px;
   }
   .btn_getTs_paddle_box {
     position: absolute;
-    bottom: 29px;
+    bottom: 22px;
     background: transparent;
     display: block;
   }
@@ -1996,6 +1996,7 @@ and (max-device-width : 736px) {
     height: 22px;
     width: 22px;
     line-height: 19px;
+    padding: 0;
   }
 }
 /* Customize the label (the container) */
