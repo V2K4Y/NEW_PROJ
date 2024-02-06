@@ -254,7 +254,10 @@
 			</div>
 			<div class="MobNQs_stickyDiv MobNIns_stickyDiv">
 				<div ng-if="!cookie_for_iPhone" class="stickyDiv_CenterButton" ng-show="ins_step == 0">
-                    <button type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')"><span ng-bind="vernacularStaticTextContent['instructions'][1]"></span><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+                    <button type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">
+                        <span ng-bind="vernacularStaticTextContent['instructions'][1]"></span>&nbsp;&nbsp;
+                        <i class="fa fa-angle-right" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div ng-if="cookie_for_iPhone" class="stickyDiv_CenterButton" ng-show="ins_step == 0">
                     <button type="button" class="btn NwQs_ResponseBtn" style="display:inline-block;margin-left: 17%;" ng-click="exitTestIphone();" ><i class="fa fa-angle-left" aria-hidden="true"></i><span>Exit</span></button>
