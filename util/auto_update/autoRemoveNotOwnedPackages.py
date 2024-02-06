@@ -217,7 +217,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [11888, 11891],                 # Newly created packages for L0 "Online Test"
         *np_6_month_package_range,
         [3807, 3807],                   # Mega Pack 6 month
-        [11900, 11900]                   # Premium Packages with 1 day validity
+        [11900, 11900],                 # Premium Packages with 1 day validity
+        [13108, 13108],                 # Newly created packages for CUET L0s
+        [13110, 13111],
+        [13113, 13113]
     ]
     package_owners = {
         # Kendrika
