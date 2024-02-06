@@ -44,7 +44,7 @@ body{
 }
 .MobQs_ins {
 	position: relative;
-	top: 66px;
+	top: max(8vh, 80px);
 	padding: 8px 10px;
 }
 .MobQsIns_head {
