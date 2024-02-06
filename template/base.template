@@ -494,7 +494,7 @@
                         <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
                             <p class="footer_heading"><b class="lang" key="help">HELP</b></p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/" class="lang" key="contact">Contact</a></li>
+                                <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/" class="lang" key="contact">Contact Us</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"  class="lang" key="examCalendar">Exam Calendar</a></li>
                                 <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu" class="lang" key="support">Support</a></li>
@@ -533,7 +533,7 @@
                         <div class="col-xs-12 col-sm-3 col-md-2" id="help_section_footer">
                             <p class="footer_heading" id="footer_article_heading_help">HELP</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="" style="display: none;" id="eg_contact_us_url">Contact</a></li>
+                                <li><a target="_blank" itemprop="url" href="" style="display: none;" id="eg_contact_us_url">Contact Us</a></li>
                                 <li id="exam_calendar_footer_link"><a target="_blank" itemprop="url" href="/exam_calendar">Exam Calendar</a></li>
                             </ul> 
                         </div>

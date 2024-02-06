@@ -529,7 +529,7 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help">HELP</b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact</a></li>
+                        <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/" class="lang" key="contactus">Contact Us</a></li>
                         <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
                         <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"class="lang" key="examCalendar">Exam Calendar</a></li>
                         <li><a target="_blank" itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home"class="lang" key="support">Support</a></li>
