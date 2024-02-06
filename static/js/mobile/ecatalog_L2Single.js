@@ -890,6 +890,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$timeout(function(){
 				observer.observe();
 			}, 300);
+			$(".quest_paper_tab").scroll(() => {
+				hideRightLeftArrow();
+			});
 		},
 		function(error) {
 			console.log("Something went wrong! Please try again later!");
@@ -1161,30 +1164,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.parseYourJSON = function (arg) {
 		return arg ? JSON.parse(arg) : arg;
 	}
-	//Scrolling paddles for navigation bar start
-	angular.element('.quest_paper_tab').bind("scroll", function(e) {
-		$timeout(function() {
-			var elmnt = document.getElementsByClassName("quest_paper_tab");
-			if(elmnt[0].scrollLeft > 0) {
-				$scope.quest_paper_tab_l_button = true;
-			}
-			else {
-				$scope.quest_paper_tab_l_button = false;
-			}
-			if(elmnt[0].clientWidth + elmnt[0].scrollLeft < elmnt[0].scrollWidth) {
-				$scope.quest_paper_tab_r_button = true;
-			}
-			else {
-				$scope.quest_paper_tab_r_button = false;
-			}
-		}, 600);
-	});
 	$scope.left_scroll_ques = function() {
-		$(".quest_paper_tab").animate( { scrollLeft: '-=150' }, 500);
+		let element = $(".quest_paper_tab");
+		element.animate( { scrollLeft: '-=150' }, 500);
 	}
 	$scope.right_scroll_ques = function() {
-		$(".quest_paper_tab").animate( { scrollLeft: '+=150' }, 500);
+		let element = $(".quest_paper_tab");
+		element.animate( { scrollLeft: '+=150' }, 500);
 	}
+
+	function hideRightLeftArrow() {
+		if($(".quest_paper_tab")[0].scrollLeft > 0) {
+			$('#getTs_left_button').parent().show();
+		} else {
+			$('#getTs_left_button').parent().hide();
+		}
+		if($(".quest_paper_tab")[0].scrollWidth - $(".quest_paper_tab")[0].clientWidth > Math.ceil($(".quest_paper_tab")[0].scrollLeft)) {   // when the remaining width is greater than the scroll unit
+			$('#getTs_right_button').parent().show();
+		} else {
+			$('#getTs_right_button').parent().hide();
+		}
+	}
+
 	//Scrolling paddles for navigation bar end
 	$scope.scrollClick = function(name) {
 		$scope.scrollClickName = name;

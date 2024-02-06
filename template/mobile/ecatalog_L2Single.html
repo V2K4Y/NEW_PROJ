@@ -123,15 +123,15 @@
 						</span>
 					</div>	
 				</div>
-				 <div class="getTs_paddles" ng-show="quest_paper_tab_button">
-					<div class="btn_getTs_paddle_box left-getTs_paddle" ng-click="left_scroll_ques()" ng-show="quest_paper_tab_l_button"> 
-						<button class="getTs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
+				<div class="getTs_paddles" ng-show="quest_paper_tab_button">
+					<div class="btn_getTs_paddle_box left-getTs_paddle" ng-click="left_scroll_ques()" style="display: none;"> 
+						<button class="getTs_paddle" id="getTs_left_button"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
 					</div>
 					<div class="btn_getTs_paddle_box right-getTs_paddle" ng-click="right_scroll_ques()" ng-show="quest_paper_tab_r_button"> 
-						<button class="getTs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
+						<button class="getTs_paddle" id="getTs_right_button"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
 					</div>
-				</div> 
-			</div>
+				</div>
+			</div> 
 		</div>
 		<!-- mobile navigation end-->
 		<div class="mobExm_tab" ng-if="false" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
