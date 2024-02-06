@@ -1,3 +1,20 @@
+/* Base loader animation */
+#ajax_loading_base_mobile {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #25343cea;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(80px);
+    z-index: 9999;
+    top: 0;
+    justify-content: center;
+    align-items: center;
+}
+#ajax_loading_base_mobile img {
+    width: 10%;
+}
 #ex_exams, #ex_courses {
 	display: none;
 }

@@ -79,11 +79,26 @@
                 }
             });
         </script>
-        <!-- To Remove Loader -->
+        <!-- To Add Loader -->
         <script>
+            function showBaseLoader() {
+                function getCookie(key) {
+                    let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                    return keyValue ? keyValue[2].replace(/"/g, '') : null;
+                }
+                // Show loader in mobile when the device is not an iPhone
+                if (getCookie("pextn") === null) {
+                    // Add display flex for loader horizontal and vertically center
+                    $('#ajax_loading_base_mobile').css('display', 'flex');
+                    // Disable scrolling when loader is showing
+                    $('body').css('overflow-y', 'hidden');
+                }
+            }
             function removeBaseLoader() {
-                $('#ajaxLoadingSignUpBase').fadeOut();
-                $('body').css('overflow-y', 'auto');
+                $("#ajax_loading_base_mobile").fadeOut(function() {
+                    // Enable scrolling when loader is hidden
+                    $('body').css('overflow-y', 'auto');
+                });
             }
         </script>
         <!-- Mo Engage End -->
@@ -495,6 +510,9 @@
         {% end %}
     </header>
     <content>
+        <div id="ajax_loading_base_mobile">
+            <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
+        </div>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
                 <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
             </div>

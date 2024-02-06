@@ -379,6 +379,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					$scope.check_l5_zero();
 					$scope.sub_data.L4 = temp;
+				} else {
+					removeBaseLoader();
 				}
 				$scope.ajaxLoading = false;
 			}
@@ -879,10 +881,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
 					$scope.package_loader_animation = false;
+					removeBaseLoader();
 				}, 1000);
 			} else {
 				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
+				removeBaseLoader();
 			}
 			// Hiding iPhone loader after the page is loaded using post message
 			if ($scope.cookie_for_iPhone !== null) {

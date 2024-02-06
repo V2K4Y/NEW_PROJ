@@ -409,6 +409,7 @@
                     }
                     parent.postMessage(msg_parent, "*");
                 }
+                removeBaseLoader();
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
