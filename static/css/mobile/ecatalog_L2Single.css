@@ -1677,7 +1677,7 @@ padding: 0 0 0 27px;
   }
   .ContentNav_sticky {
     position: sticky;
-    top: 57px;
+    top: 54px;
     width: 100%;
     z-index: 99;
   }
