@@ -41,27 +41,6 @@ body{
   width: 64px;
   margin: 0 auto 17px;
 }
-.Mob_slctExam_list {
-  list-style: none;
-  padding-left: 0px;
-  margin-top: 15px;
-  margin-bottom: 30px;
-}
-.Mob_slctExam_list li {
-  padding: 10px 7px;
-  cursor: pointer;
-}
-.Mob_slctExam_Name a {
-  color: #0e121d;
-  font-size: 19px;
-  text-decoration: none;
-  outline: none;
-  font-family: 'Raleway-Medium';
-}
-.Mob_slctExam_Name a .fa {
-  float: right;
-  font-size: 27px;
-}
 .Mob_slctExam_nob {
   color: #96a4b6;
   font-size: 18px;
@@ -73,32 +52,10 @@ body{
 .morelink {
     display: block;
 }
-.Mob_attempt_testBtn {
-  background: #43c45f;
-  border: 1px solid #43c45f;
-  font-family: 'Raleway-semibold';
-  font-size: 17px;
-  padding: 6px 30px;
-  margin: 28px auto 19px;
-}
-.Mob_attempt_testBtn:hover {
-    background: #3eab56;
-    border: 1px solid #3eab56;
-}
 .mobslct_exam_more,.mobslct_less {
   color: #3392e3 !important;
   font-family: 'Raleway-Medium' !important;
   font-size: 16px !important;
-}
-.mob_minimize {
-  color: #404040;
-  font-size: 18px;
-  line-height: 30px;
-}
-.Mob_slctExam_list_explore {
-    padding: 10px 15px;
-    background-color: #e8f2fe;
-    margin: 10px 0 10px 0;
 }
 .active {
   background-color: #e8f2fe;
@@ -118,13 +75,6 @@ body{
 }
 .update_loading img {
   width: 10%;
-}
-.Mob_slctExam_list li a span {
-   white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   width: 92%;
-   display: inline-block;
 }
 .mobEx_Series_Breadcrumb {
  background-color: #495271;
@@ -166,4 +116,43 @@ ul.mobEx_breadcrumb_div li + li::before {
 /* Hide footer to solve the CLS issue */
 footer {
   display: none;
+}
+
+.slct_exam_series_exam {
+  width: 43%;
+  float: left;
+  display: flex;
+  text-align: center;
+  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.2), 0 6px 20px 0 rgba(146, 146, 146, 0.2);
+  background-color: #fff;
+  font-family: 'Raleway-semibold';
+  border-radius: 6px;
+  padding: 10px 10px;
+  transition: all .3s ease-in;
+  margin: 18px 10px;
+  height: 124px;
+  cursor: pointer;
+}
+.slct_exam_series_exam h4 {
+  color: #555555;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.slct_exam_series_exam:hover {
+  background-color: #fff;
+}
+.slct_exam_series_exam:hover.slct_exam_series_exam h4 {
+  color: #555555;
+}
+.tst_exam_center {
+  align-items: center;
+  margin: auto;
+  justify-content: center;
+}
+.buttom_space {
+  margin-bottom: 100px;
 }

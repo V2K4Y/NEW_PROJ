@@ -52,26 +52,14 @@
 					<h1 class="Mob_slctExam_heading">{{ data['L1_name'] }}</h1>
 					<div class="Mob_slctExam_border_line"></div>
 				</div>
-				<div class="col-xs-12">
-					<ul class="Mob_slctExam_list">
-						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-init="($index==0)?show=true:show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x[0]" title="{{!x[0]}}"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
-				   			<div class="Mob_slctExam_list_explore" ng-show="show">
-				   				<div class="Mob_slctExam_detail">
-					   				<p class="mob_minimize" ng-if="false">Prepare for your exams with best online test series platform. We offer more than 500 exams covering every topic of your syllabus. 	Go ahead, platform, analyse and improve. Bank PO/Clerk Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-									Vestibulum laoreet, nunc eget laoreet sagittis,
-									quam ligula sodales orci, congue imperdiet eros tortor ac lectus.
-									Duis eget nisl orci. Aliquam mattis purus non mauris
-									blandit id luctus felis convallis.
-									Integer varius egestas vestibulum.
-									Nullam a dolor arcu, ac tempor elit. Donec.
-									</p>
-									<a target="_self" ng-href="{{!x[1]}}">
-										<button class="btn btn-primary center-block Mob_attempt_testBtn">Attempt Test Now</button>
-									</a>
-				   				</div>
-				   			</div> 
-						</li>
-					</ul>
+        <div class="col-xs-12" ng-class="!whitelabel_priviledge_client ? 'buttom_space' : ''">
+					<a ng-repeat="x in allData" ng-href="{{!x[1]}}" target="_self">
+						<span title="{{!x[0]}}" class="btn-info center-block slct_exam_series_exam">
+							<span class="tst_exam_center">
+								<h4 ng-bind="x[0]"></h4>
+							</span>
+						</span>
+					</a>
 				</div>
 				<div ng-if="whitelabel_priviledge_client && show_post_exam_requirements_button" class="col-xs-12" style="margin-bottom: 17px;">
 					<a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank"><img class="img-responsive" src="{{ static_url('images/post-exam-requirements-mobile.png') }}" /></a>
