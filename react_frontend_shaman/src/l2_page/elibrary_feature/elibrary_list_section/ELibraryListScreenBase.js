@@ -1,11 +1,12 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, importAllImages } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, importAllImages } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import lock from '../../../assests/lock.svg';
 import styles from './ELibraryListScreenBase.module.css';
 import CartPage from '../../cart_page/cart_page';
 import { Loader } from '../../../general_components/loader/Loader';
 import ErrorHandling from '../../../general_components/ErrorHandling';
+import CardImages from '../../../general_components/CardImage';
 
 const images = importAllImages(require.context('./asset', false, /\.(gif|jpe?g|svg)$/));
 
@@ -114,7 +115,9 @@ export default class ELibraryListScreenBase extends Component {
                 }
                 {this.props.elibrary_course_api_response.length > 0 && this.state.downloaded_ebooks_ids !== null
                     ? <div className="col-12">
-                        <img src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} className={styles.elibrary_list_banner} alt="course banner" />
+                        <div style={banner_styles}>
+                            <CardImages image_src={`${BASE_URL}${this.props.elibrary_course_api_response[3]}`} />
+                        </div>
                         <div style={{ margin: '3.5% 3%' }}>
                             {this.props.elibrary_course_api_response[6].filter(elib_ds => elib_ds[3] === this.props.folder_id).map((data) => {
                                 return (

@@ -74,6 +74,7 @@
 .l2_data_cards_img_container {
     padding: 2% 2% !important;
     border-radius: 5px;
+    height: 55px;
 }
 
 .l2_data_cards_img {

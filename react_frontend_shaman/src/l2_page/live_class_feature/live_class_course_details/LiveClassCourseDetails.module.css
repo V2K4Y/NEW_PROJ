@@ -66,9 +66,3 @@
     padding: 0 !important;
     background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
 }
-
-.live_class_course_img {
-    width: 100% !important;
-    height: 100%; 
-    object-fit: contain;
-}

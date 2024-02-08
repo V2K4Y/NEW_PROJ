@@ -4,7 +4,7 @@ import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-boo
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
 import { AiOutlineHourglass, AiFillPlayCircle } from "react-icons/ai";
-import image_loader from "../../../video_course_feature/video_list_section/assets/thumbnail_loader.gif";
+import image_loader from "../../../../general_components/loader/iPhone_loading.gif";
 import LiveClassLectures from './LiveClassLectures';
 
 const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
@@ -158,7 +158,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                         <Card.Body style={{ padding: '0rem' }}>
                             <div className="row">
                                 <div className={`col-3 ${styles.demo_video_img_container}`}>
-                                    <img className={styles.img_loader} loading='lazy' src={image_loader} alt='img-loader' style={{ display: this.state.show_loader_img ? 'block' : 'none' }}></img>
+                                    <img className={styles.img_loader} loading='lazy' src={image_loader} alt='img-loader' style={{ display: this.state.show_loader_img ? 'block' : 'none', width: '1.7em' }}></img>
                                     <img className={styles.demo_video_img} loading='lazy' src={this.props.live_class_unpurchased_course_details[10].replace("www.dropbox.com", "dl.dropbox.com")} alt='demo-img' onLoad={() => { this.setState({ show_loader_img: false }) }}></img>
                                 </div>
                                 <div className="col-7 d-flex flex-column" style={{ margin: 'auto 0' }}>
