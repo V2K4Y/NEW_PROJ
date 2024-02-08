@@ -3533,6 +3533,7 @@ CREATE TABLE eg_l3_tag_name_mapping (
     ID SERIAL NOT NULL,
     l3_id INTEGER NOT NULL,
     section_tag INTEGER NOT NULL,
+    cutoff NUMERIC(5, 2) DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(l3_id) REFERENCES eg_sections(ID),
     FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
