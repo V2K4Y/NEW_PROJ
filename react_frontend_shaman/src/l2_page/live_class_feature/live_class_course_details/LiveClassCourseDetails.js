@@ -9,6 +9,7 @@ import LiveClassUnpurchasedCourseScreen from './unpurchased_courses/LiveClassUnp
 import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchasedCourseScreen';
 import CartPage from '../../cart_page/cart_page';
 import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
+import CardImages from '../../../general_components/CardImage';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {
@@ -302,7 +303,7 @@ export default class LiveClassCourseDetails extends Component {
                                 <MdArrowBackIosNew onClick={() => { this.setState({ show_modal_course_details_screen: false }); }} />
                             </div>
                             <div className={`col-2 ${styles.live_class_course_img_container}`}>
-                                <img className={styles.live_class_course_img} src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} alt='live_class_img'></img>
+                                <CardImages image_src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} />
                             </div>
                             <div className='col-9' style={{ lineHeight: '1.2' }}>
                                 <div className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.state.live_class_selected_course_data[1]}</div>

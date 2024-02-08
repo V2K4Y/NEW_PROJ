@@ -3,6 +3,7 @@ import { BASE_URL, overflow_multiline_text_style } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './LiveClassCoursesCards.module.css';
 import LiveClassCourseDetails from '../live_class_course_details/LiveClassCourseDetails';
+import CardImages from '../../../general_components/CardImage';
 
 export default class LiveClassCoursesCards extends Component {
     constructor(props) {
@@ -34,7 +35,7 @@ export default class LiveClassCoursesCards extends Component {
                         }
                         <div className="row align-items-center" style={{ height: '100%' }}>
                             <div className={`col-3 d-flex align-items-center p-0 ${styles.live_class_course_cards_img_container}`}>
-                                <img className={styles.live_class_course_cards_img} loading='lazy' src={`${BASE_URL}${this.props.data[5]}`} alt='course-img'></img>
+                                <CardImages image_src={`${BASE_URL}${this.props.data[5]}`} />
                             </div>
                             <div className="col-9 d-flex flex-column justify-content-center" style={{ height: '100%', fontFamily: 'poppins', padding: '0 0.6rem' }}>
                                 <span className={styles.live_class_course_name} style={overflow_multiline_text_style}>{this.props.data[1].toUpperCase()}</span>

@@ -6,6 +6,7 @@ import video_completed from './assets/video-completed-check.svg'
 import CartPage from '../../cart_page/cart_page';
 import styles from './VideoListScreenBase.module.css';
 import VideoListImages from './VideoListImages';
+import CardImages from '../../../general_components/CardImage';
 
 export default class VideosListScreenBase extends Component {
     constructor(props) {
@@ -234,7 +235,9 @@ export default class VideosListScreenBase extends Component {
                 <div>
                     <div className='row'>
                         <div className='col-12'>
-                            <img src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} style={banner_styles} alt="course banner" />
+                            <div style={banner_styles}>
+                                <CardImages image_src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} />
+                            </div>
                             <div className={styles.video_module_info}>
                                 <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Videos: {Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</h6>
                                 {this.props.video_course_api_response.video_course_details[8] !== null

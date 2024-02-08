@@ -3,6 +3,7 @@ import { BASE_URL, formatDate } from '../Constant';
 import { Card } from 'react-bootstrap';
 import styles from './CoursesScreen.module.css';
 import arrow from '../assests/video_arrow.svg';
+import CardImages from './CardImage';
 
 export default class CoursesScreen extends Component {
 
@@ -16,7 +17,7 @@ export default class CoursesScreen extends Component {
                                 <Card.Body style={{ padding: '0.4rem' }}>
                                     <div className="row">
                                         <div className={`col-3 ${styles.course_cards_img_container}`}>
-                                            <img className={`${styles.course_cards_img}`} loading='lazy' src={`${BASE_URL}${data[2]}`} alt='course-img'></img>
+                                            <CardImages image_src={`${BASE_URL}${data[2]}`} />
                                         </div>
                                         <div className="col-7" style={{ margin: 'auto 0' }}>
                                             <div className="row">
