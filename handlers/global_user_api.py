@@ -1157,6 +1157,9 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'add_new_client':
+            if os.path.exists('/home/ubuntu/certbot/work/.certbot.lock'):
+                return self.write_api_response("", False, "Domain Migration/On-boarding or SSL renewal for another domain is in process. Please try again later.")
+
             is_domain_migration = self.get_body_argument('is_domain_migration', None)
             name_domain = self.get_body_argument('name_domain').strip().lower()
             if is_domain_migration:
