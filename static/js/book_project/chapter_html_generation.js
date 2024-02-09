@@ -22,7 +22,7 @@ function fixHTMLContentPresentation(book_font_size, pdf_width, pdf_height, colum
     appendAllQuestionNumber();
     optionInTwoColumnAccordingToWidthOfContent(max_option_width);
     if (combat_mode !== 0) {
-        removeSolutionInCombatMode(combat_mode);
+        removeSolutionInCombatMode(combat_mode, column_count, pdf_width);
     }
     document.body.innerHTML += `<div id="all_script_loaded"></div>`;
 }
@@ -380,7 +380,7 @@ function imageSizeReducer(pdf_width, pdf_height, column_count, column_width) {
     }
 }
 
-function removeSolutionInCombatMode(combat_mode) {
+function removeSolutionInCombatMode(combat_mode, column_count, pdf_width) {
     // This function is used to remove 40% of solution in book if combat_mode is ON
     let solutions = document.querySelectorAll('.eg_solution_string');
     let solutions_heights = [];
@@ -392,10 +392,27 @@ function removeSolutionInCombatMode(combat_mode) {
     let no_of_node_need_to_remove = Math.round((combat_mode/100) * solutions.length);
     for (let i = 0; i < no_of_node_need_to_remove; i++) {
         const max_index = solutions_heights.indexOf(Math.max(...solutions_heights));
+
+        let div_width = pdf_width === 8.4 ? 0.4136 : 0.44;
+        let span_width = 0.35;
+        if (column_count === 2) {
+            div_width = pdf_width === 8.4 ? 0.445 : 0.485;
+        }
+        if (max_index > 98) {
+            div_width =  0.524
+            if (column_count === 2) {
+                div_width = pdf_width === 8.4 ? 0.53 : 0.58;
+            }
+            span_width = 0.46;
+        }
+
         let solution_number_html = solutions[max_index].querySelector('.eg_sol_number');
-        solutions[max_index].style.width = '';
+        solutions[max_index].style.width = `${div_width}in`;
         solutions[max_index].style.display = 'inline-block';
+        solution_number_html.style.width = `${span_width}in`;
+        solution_number_html.style.display = 'inline-block';
         solutions[max_index].innerHTML = solution_number_html.outerHTML;
         solutions_heights[max_index] = -1;
     }
+    $('.eg_sol_number b').attr('style', 'font-size: 8.5pt !important;');
 }
