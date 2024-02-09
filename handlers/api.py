@@ -10554,6 +10554,29 @@ class GenericHandler(BaseHandler):
             asyncio.ensure_future(createTests(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.current_user, form_data_dict, test_name_list, self.get_cookie('eg_user'), mode))
 
             self.redirect(self.request.headers['Referer'])  # Redirect user to page of origin using Referer header
+        
+        elif action == 'update_ios_app_id':
+            api_key = self.get_body_argument('api_key')
+            ios_app_id = self.get_body_argument('ios_app_id')
+            client_id = int(self.get_body_argument('client_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                ios_app_id_updation_api_key = await connection.fetchval(q, 'ios_app_id_updation_api_key')
+
+                q = "SELECT user_email FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
+                user_email = await connection.fetchval(q, self.current_user)
+                if user_email not in ['shalinisingh@edugorilla.org', 'shashwat@edugorilla.com'] or api_key != ios_app_id_updation_api_key:
+                    return self.write_api_response('', False, 'Invalid credentials')
+
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                        '''
+                    await connection.execute(q, client_id, 'ft_ios_app_created', escape.json_encode({"ios_main_app_url":"", "app_id" : ios_app_id}))
+            return self.write_api_response("Success")
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
