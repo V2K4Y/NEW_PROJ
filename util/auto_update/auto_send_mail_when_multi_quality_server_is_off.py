@@ -43,8 +43,9 @@ async def main():
         1           - Shashwat Vikram
         901         - Kshitij Srivastava
         4370791     - Shivam Singh
+        4673781     - Shaban Khan
         '''
-        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [1, 901, 4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key)
+        await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [1, 901, 4370791, 4673781], PRIVILEDGE_CLIENT_ID, generic_mail_access_key)
 
 
 if __name__ == '__main__':
