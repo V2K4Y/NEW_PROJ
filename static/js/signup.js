@@ -320,11 +320,13 @@
 					if (!signup_data.custom_fields[key]) {
 						delete signup_data.custom_fields[key];
 					}
-					let date = new Date(signup_data.custom_fields[key]);
-					if (!isNaN(date) && date.toString() !== "Invalid Date") {
-						let isoDate = date.toISOString().split('T')[0];
-						date = new Date(isoDate);
-						signup_data.custom_fields[key] = date.toLocaleDateString('en-GB');
+					if ($scope.signup_form_fields[2] === 'date') {	// If only the type is date do convert it to date convention
+						let date = new Date(signup_data.custom_fields[key]);
+						if (!isNaN(date) && date.toString() !== "Invalid Date") {
+							let isoDate = date.toISOString().split('T')[0];
+							date = new Date(isoDate);
+							signup_data.custom_fields[key] = date.toLocaleDateString('en-GB');
+						}
 					}
 				});
 			}
