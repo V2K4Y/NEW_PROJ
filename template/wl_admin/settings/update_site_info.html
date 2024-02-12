@@ -9,6 +9,35 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .btn-twitter {
+        background-color: black;
+        border-color: black;
+        width: 100px;
+        text-align: center;
+    }
+    .btn-twitter:hover {
+        background-color: #323333;
+        border-color: #323333;
+    }
+    .twitter_logo_style {
+        height: 25%;
+        width:20%;
+        margin-top: 3%;
+        float: left;
+    }
+    .btn-twitter:focus, .btn-twitter.focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.5);
+    }
+    .btn-twitter:not(:disabled):not(.disabled):active, .btn-twitter:not(:disabled):not(.disabled).active,
+    .show > .btn-twitter.dropdown-toggle {
+        color: #fff;
+        background-color: #323333;
+        border-color: #323333;
+    }
+    .btn-twitter:not(:disabled):not(.disabled):active:focus, .btn-twitter:not(:disabled):not(.disabled).active:focus,
+    .show > .btn-twitter.dropdown-toggle:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 13, 14, 0.5);
+    }
 </style>
 {% end %}
 
@@ -437,8 +466,8 @@
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">
                                             <button class="btn btn-brand btn-sm btn-twitter" type="button" style="cursor: default;">
-                                                <i class="fa fa-twitter"></i>
-                                                <span>Twitter</span>
+                                                <img class="twitter_logo_style" src="{{static_url('images/Social_media_icons/twitter.png')}}"/>
+                                                <span>X</span>
                                             </button>
                                         </label>
                                         <div class="col-md-9">
