@@ -14,8 +14,13 @@ function init() {
 
 function zoomInitialize() {
     ZoomMtg.preLoadWasm();
-    ZoomMtg.prepareJssdk();
-
+    /* 
+    As per the changelog documentation: https://developers.zoom.us/changelog/meeting-sdk/web/3.0.0
+    Removed prepareJssdk, use prepareWebSDK instead. 
+    Must call ZoomMtg.i18n.load before ZoomMtg.init to make internationalization and localization (i18n) work. 
+    */
+    ZoomMtg.prepareWebSDK();
+    ZoomMtg.i18n.load();
     ZoomMtg.init({
         leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
         isSupportAV: true,
@@ -245,7 +250,7 @@ function meetingExplicitlyEnded() {
 function whiteboardButtonHandler() {
     let html =`
         <div feature-type="whiteboards" class="footer__button-wrap">
-            <div class="footer-whiteboard-button" onclick="renderWhiteboard()">
+            <div class="custom-whiteboard-button" onclick="renderWhiteboard()">
                 <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Whiteboards">
                     <div class="footer-button-base__img-layer">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="SvgWhiteboardsDefault">
