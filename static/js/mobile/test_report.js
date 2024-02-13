@@ -1152,9 +1152,9 @@
             $scope.add_zero_front = function(arg) {
                 return arg < 10 ? "0" + arg : arg;
             };
-            $scope.toggleFeedbackDiv = function() {
-                $scope.showReport = !$scope.showReport;
-                $scope.errorMSG = "";
+            $scope.toggleFeedbackDiv = () => {
+                [$scope.showReport, $scope.errorMSG, $scope.reportType, $scope.commentBox] = [!$scope.showReport, '', null, ''];
+                $('#ReportQuesModal').modal($scope.showReport ? 'show' : 'hide');
                 $scope.initializeSelect2();
                 // $scope.reportOn = false;
             };
@@ -1283,6 +1283,9 @@
                     $scope.ongoingDownloadPDF = false;
                 });
             }
+            $('#ReportQuesModal').on('hide.bs.modal', () => {
+                [$scope.showReport, $scope.reportType, $scope.commentBox, $scope.reportOn] = [false, '', '', false];
+            });
         }
     ]);
 })(angular);
