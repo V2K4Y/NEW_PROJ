@@ -162,7 +162,7 @@ function addNewL5Section() {
     }
     // General section add
     if (SEC_COUNT < max_allowed_sections) {
-        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 5, additional_attributes = { 'onclick': null, 'hide': false, 'required': true }) {
+        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 20, additional_attributes = { 'onclick': null, 'hide': false, 'required': true }) {
             let elem = "";
             let required_text = "";
             if (type == 'text') {
