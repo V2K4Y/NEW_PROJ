@@ -45,12 +45,28 @@ def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
         return directory_location
     else:
         return None
+ 
+def dublicateCourseBannerImage(client_id, original_image, image_type, client_image = None):
+    path_prefix = '../..'
+    directory_location = getWhitelabelClientMediaLocation("video_course_images", client_id)
+    new_course_logo = "/%s/%s" % (directory_location, os.path.basename(original_image))
+    reachable_path_new_course_logo = path_prefix + new_course_logo
+    reachable_path_original_course_logo = path_prefix + original_image
+    if client_image:
+        reachable_path_existing_client_course_logo = path_prefix + client_image
+        if os.path.exists(reachable_path_existing_client_course_logo):
+            print('      | Deleting old course %s image:' % image_type, reachable_path_existing_client_course_logo)
+            os.remove(reachable_path_existing_client_course_logo)
+    print('      | Copying original course %s image:' % image_type, reachable_path_original_course_logo, '-->', reachable_path_new_course_logo)
+    if not os.path.exists(os.path.dirname(reachable_path_new_course_logo)):
+        os.makedirs(os.path.dirname(reachable_path_new_course_logo))
+    shutil.copyfile(reachable_path_original_course_logo, reachable_path_new_course_logo)
+    return new_course_logo
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     priviledge_client_id = 1
-    path_prefix = '../..'
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoUpdateDuplicateVideoCourse.py'"
         CRON_ID = await connection.fetchval(q)
@@ -104,7 +120,7 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT VC.ID, VC.course_name, VC.origin_wl_id, VC.course_logo_mobile, VC.date_created, VC.l2_id, ARRAY_AGG(CVM.ID) AS cvm_ids, ARRAY_AGG(CVM.video_id) AS video_ids, ARRAY_AGG(CVM.is_free) AS is_free_array, ARRAY_AGG(CDV.video_name) AS video_id_names
+                SELECT VC.ID, VC.course_name, VC.origin_wl_id, VC.course_logo_mobile, VC.date_created, VC.l2_id, ARRAY_AGG(CVM.ID) AS cvm_ids, ARRAY_AGG(CVM.video_id) AS video_ids, ARRAY_AGG(CVM.is_free) AS is_free_array, ARRAY_AGG(CDV.video_name) AS video_id_names, VC.course_logo_desktop
                 FROM eg_video_courses AS VC
                 INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                 INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -120,7 +136,7 @@ async def main():
             for db_row_original_course in db_result_original_priviledge_client_courses_having_duplication:
                 # We have intentionally done a check on "l2_id" to prevent probability of 2 different cousrses having same date
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.origin_wl_id, VC.course_logo_mobile, ARRAY_AGG(CVM.video_id) AS video_ids
+                    SELECT VC.ID, VC.course_name, VC.origin_wl_id, VC.course_logo_mobile, ARRAY_AGG(CVM.video_id) AS video_ids, VC.course_logo_desktop
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     WHERE VC.ID != $1 AND VC.date_created = $2 AND VC.l2_id = $3
@@ -146,22 +162,12 @@ async def main():
                     # Update the course images (Its being done only when content team changes a substantial number of banners. Otherwise it will end up updating the banners for cases when it has been manually changed by the end-user)
                     if commit_changes and 1:
                         # Copy the course image so that any deletions in the video course is not affecting the original course
-                        directory_location = getWhitelabelClientMediaLocation("video_course_images", db_row_duplicated_course['origin_wl_id'])
-                        new_course_logo_mobile = "/%s/%s" % (directory_location, os.path.basename(db_row_original_course['course_logo_mobile']))
-                        reachable_path_new_course_logo_mobile = path_prefix + new_course_logo_mobile
-                        reachable_path_original_course_logo_mobile = path_prefix + db_row_original_course['course_logo_mobile']
-                        reachable_path_existing_client_course_logo_mobile = path_prefix + db_row_duplicated_course['course_logo_mobile']
-                        if os.path.exists(reachable_path_existing_client_course_logo_mobile):
-                            print('      | Deleting old course image:', reachable_path_existing_client_course_logo_mobile)
-                            os.remove(reachable_path_existing_client_course_logo_mobile)
-                        print('      | Copying original course image:', reachable_path_original_course_logo_mobile, '-->', reachable_path_new_course_logo_mobile)
-                        if not os.path.exists(os.path.dirname(reachable_path_new_course_logo_mobile)):
-                            os.makedirs(os.path.dirname(reachable_path_new_course_logo_mobile))
-                        shutil.copyfile(reachable_path_original_course_logo_mobile, reachable_path_new_course_logo_mobile)
-                        db_update_duplicated_course_banners.append([new_course_logo_mobile, db_row_duplicated_course['id']])
+                        new_course_logo_desktop = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_desktop'], 'desktop', db_row_duplicated_course['course_logo_desktop']) if db_row_original_course['course_logo_desktop'] else None
+                        new_course_logo_mobile = dublicateCourseBannerImage(db_row_duplicated_course['origin_wl_id'], db_row_original_course['course_logo_mobile'], 'mobile', db_row_duplicated_course['course_logo_mobile'])
+                        db_update_duplicated_course_banners.append([new_course_logo_mobile, new_course_logo_desktop, db_row_duplicated_course['id']])
 
             if commit_changes and len(db_update_duplicated_course_banners):
-                q = "UPDATE eg_video_courses SET course_logo_mobile = $1 WHERE ID = $2;"
+                q = "UPDATE eg_video_courses SET course_logo_mobile = $1, course_logo_desktop = $2 WHERE ID = $3;"
                 await connection.executemany(q, db_update_duplicated_course_banners)
 
             if commit_changes and len(db_add_new_video_in_existing_duplicate_courses):
@@ -200,17 +206,9 @@ async def main():
 
                         print('      | Mapping user id', db_course['user_id'], '-->', new_user_id)
 
-                        # Copy the course image so that any deletions in the video course is not affecting the original course
-                        directory_location = getWhitelabelClientMediaLocation("video_course_images", new_origin_wl_id)
-                        new_course_logo_mobile = "/%s/%s" % (directory_location, os.path.basename(db_course['course_logo_mobile']))
-                        reachable_path_new_course_logo_mobile = path_prefix + new_course_logo_mobile
-                        reachable_path_existing_course_logo_mobile = path_prefix + db_course['course_logo_mobile']
-                        print('      | Copying mobile image', reachable_path_existing_course_logo_mobile, '-->', reachable_path_new_course_logo_mobile)
-
                         if commit_changes:
-                            if not os.path.exists(os.path.dirname(reachable_path_new_course_logo_mobile)):
-                                os.makedirs(os.path.dirname(reachable_path_new_course_logo_mobile))
-                            shutil.copyfile(reachable_path_existing_course_logo_mobile, reachable_path_new_course_logo_mobile)
+                            new_course_logo_desktop = dublicateCourseBannerImage(new_origin_wl_id, db_course['course_logo_desktop'], 'desktop') if db_course['course_logo_desktop'] else None
+                            new_course_logo_mobile = dublicateCourseBannerImage(new_origin_wl_id, db_course['course_logo_mobile'], 'mobile')
 
                         # Add course in "eg_video_courses"
                         cleaned_course_name = ""
