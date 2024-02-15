@@ -342,7 +342,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.exam_course_pattern').show(100);
 					$('.mobExm_tab').show(200);
 					$('.tsP_package').show(300);
-					$('.mobEx_testSeies_media_coverage').show(300);
 					$('.mobEx_testSeies_ExamName').show(300);
 					$('footer').slideDown(300);
 					if ($scope.all_test.tests_available === 0) {
