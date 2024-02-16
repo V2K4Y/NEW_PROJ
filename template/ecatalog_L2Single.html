@@ -564,23 +564,10 @@
 											<img class="static_img_icon" src="/static/images/l2_page/top_content.png">
 											<div class="course_highlight_text">Top-notch Content Tailored by Experts</div>
 										</div>
-										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
-											<img class="static_img_icon" src="/static/images/l2_page/total_duration.png">
-											<div class="course_highlight_text"><span ng-bind="timeConversionHrsAndMinsGivenInSeconds(total_videos_duration)"></span><span>Duration Videos</span></div>
-										</div>
-										<div class="course_highlight_content">
+										<div class="course_highlight_content" ng-if="current_product_in_modal !== 'vdco'">
 											<img class="static_img_icon" src="/static/images/l2_page/positive_review.png">
 											<div class="course_highlight_text">100% Positive Reviews by Students</div>
 										</div>
-										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
-											<img class="static_img_icon" src="/static/images/l2_page/star_icon.png">
-											<div class="course_highlight_text">High Quality and Engaging Content</div>
-										</div>
-										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'">
-											<img class="static_img_icon" src="/static/images/l2_page/top_content.png">
-											<div class="course_highlight_text">Latest Syllabus Covered by Experienced Educators</div>
-										</div>
-										
 										<div class="course_highlight_content" ng-if="current_product_in_modal === 'ebco'">
 											<img class="static_img_icon" src="/static/images/l2_page/star_icon.png">
 											<div class="course_highlight_text">Updated as per the Latest Syllabus</div>
@@ -589,13 +576,18 @@
 											<img class="static_img_icon" src="/static/images/l2_page/available_app.png">
 											<div class="course_highlight_text"><span>Live Streaming also on </span><span ng-bind="app_available.join(' and ')"></span> App</div>
 										</div>
-										<div class="course_highlight_content" ng-if="app_available.length > 0 && (current_product_in_modal === 'vdco' || current_product_in_modal === 'ebco')">
+										<div class="course_highlight_content" ng-if="app_available.length > 0 && current_product_in_modal === 'ebco'">
 											<img class="static_img_icon" src="/static/images/l2_page/available_app.png">
 											<div class="course_highlight_text"><span>Also Available on </span><span ng-bind="app_available.join(' and ')"></span> App</div>
 										</div>
+										<div class="course_highlight_content" ng-if="current_product_in_modal === 'vdco'" ng-repeat="highlight in video_courses_deatils[current_vdco_id][3]">
+											<img class="static_img_icon" src="/static/images/l2_page/star_icon.png">
+											<div class="course_highlight_text" ng-bind="highlight"></div>
+										</div>
 									</div>
-									<div ng-if="current_product_in_modal === 'lcco'" class="live_class_free_live_class" style="margin: 4px 0 2px 0 !important; font-size: 14px !important; font-weight: 600 !important;">Description:</div>
+									<div ng-if="current_product_in_modal === 'lcco' || (current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][9])" class="live_class_free_live_class" style="margin: 4px 0 2px 0 !important; font-size: 14px !important; font-weight: 600 !important;">Description:</div>
 									<p class="live_class_description_paxragraph" ng-if="current_product_in_modal === 'lcco'" ng-bind="live_class_course_details_modal[2].about"></p>
+									<p class="video_course_description_paragraph" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][9].about"></p>
 								</div>
 							</div>
 							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true">

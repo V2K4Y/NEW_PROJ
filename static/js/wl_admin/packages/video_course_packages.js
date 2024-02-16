@@ -13,6 +13,7 @@ let INTERNATIONAL_CURRENCY = false;
 let ATTACHED_VIDEO_DS = {};
 let FOLDERS = [];
 let CURRENCY_SYMBOL = '₹';
+let VIDEO_COURSE_DAFALUT_HIGHLIGHTS = null;
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -90,6 +91,11 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
+            // On API call, trying to load video course default highlights in Global variable VIDEO_COURSE_DAFALUT_HIGHLIGHTS to update create new video course form.
+            if (json_data['default_highlights']) {
+                VIDEO_COURSE_DAFALUT_HIGHLIGHTS = json_data['default_highlights'];
+                enableCustomHighlights();
+            }
             VDCO_BASE_PRICE = json_data.vdco_base_price
             let min_base_price = INTERNATIONAL_CURRENCY ? 1 : VDCO_BASE_PRICE;            
             $("input[name='current_price']").attr("min", min_base_price);
@@ -332,11 +338,25 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
         'current_price': parseFloat(form_node_step_1.find("input[name='current_price']").val()),
         'course_image_mobile': form_node_step_1.find("input[name='course_image_mobile']")[0].files[0],
         'course_image_desktop': form_node_step_1.find("input[name='course_image_desktop']")[0].files[0],
-        'attached_video_data': JSON.stringify(attached_video_data)
+        'attached_video_data': JSON.stringify(attached_video_data),
     }
 
     if (form_node_step_1.find("input[name='validity_duration']").val()) {
         request_ds['validity_duration'] = parseInt(form_node_step_1.find("input[name='validity_duration']").val());
+    }
+    if ($($('input[name="enable_custom_highlights"]')).prop('checked')) {
+        let course_highlights_list = [];
+        $.each($('.course_highlight'), function (_, element) {
+            course_highlights_list.push($(this).find('input').val().trim());
+        });
+        request_ds['description'] = JSON.stringify({
+            'about' : form_node_step_1.find("textarea[name='about_course']").val(),
+            'custom_highlights' : course_highlights_list
+        });
+    } else {
+        request_ds['description'] = JSON.stringify({
+            'about' : form_node_step_1.find("textarea[name='about_course']").val()
+        });
     }
     let form_data = new FormData();
     $.each(request_ds, function (key, value) {
@@ -356,6 +376,7 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
                 form_node_step_1.find("input[name='course_name']").val("");
                 form_node_step_1.find("input[name='original_price']").val("");
                 form_node_step_1.find("input[name='current_price']").val("");
+                form_node_step_1.find("textarea[name='about_course']").val("");
                 $(`#validity_duration`).prop("required", false).val("");
                 $('#validity_duration').parent().parent().hide();
                 $("#enable_validity").prop("checked", false);
@@ -2882,6 +2903,62 @@ function toggleOptionalSection() {
     if ($(`#enable_validity`).is(":checked")) {
         $(`#validity_duration`).prop("required", true);
     }
+}
+
+function enableCustomHighlights() {
+    let defalut_highlight_html = `
+        <div class="d-flex flex-row justify-content-center mb-2 course_highlight">
+            <input class="form-control" type="text" name="custom_highlights" value="" disabled>
+            <button class="btn btn-sm btn-danger ml-2 my-auto delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%; display: none;" onclick="removeCustomHighlight(this)">
+                <i class="fa fa-trash" aria-hidden="true"></i>
+            </button>
+        </div>`;
+
+    if ($($('input[name="enable_custom_highlights"]')).prop('checked')) {
+        $('#add_custom_highlights, .delete_custom_highlights').show();
+        $('input[name="custom_highlights"]').prop({'required': true, 'disabled': false});
+    } else {
+        $('#add_custom_highlights, .delete_custom_highlights').hide();
+        $('input[name="custom_highlights"]').prop({'required': false, 'disabled': true});
+        $('input[name="custom_highlights"]').parent().remove();
+        VIDEO_COURSE_DAFALUT_HIGHLIGHTS.forEach(hightlight => {
+            $('#empty_highlight_alert').before(defalut_highlight_html.replace('value=""', 'value="' + hightlight + '"'))
+        });
+    }
+}
+
+function removeCustomHighlight(element) {
+    if ($('.delete_custom_highlights').length > 1) {
+        $(element).parent().remove();
+    } else {
+        $('#atleast_one_highlight_alert').show();
+        $('#atleast_one_highlight_alert').delay(3000).fadeOut();
+    }
+}
+
+function addCustomHighlights() {
+    let checke_empty_custom_highlight = false;
+    $.each($('.course_highlight'), function (_, element) {
+        if (!$(this).find('input').val().trim()) {
+            // Show alert message on previous empty highlight field.
+            $('#empty_highlight_alert').show();
+            $('#empty_highlight_alert').delay(3000).fadeOut();
+            checke_empty_custom_highlight = true;
+            return;
+        }
+    });
+    // Skip adding a new input for custom highlights if the previous ones are already empty.
+    if (checke_empty_custom_highlight) return;
+    $('#empty_highlight_alert').hide();
+    $('input[name="custom_highlights"]:last').parent().after(
+        `<div class="d-flex flex-row justify-content-center mb-2 course_highlight">
+            <input class="form-control" type="text" name="custom_highlights">
+            <button class="btn btn-sm btn-danger ml-2 my-auto delete_custom_highlights" title="Delete Selected Highlights" type="button" style="border-radius: 50%;" onclick="removeCustomHighlight(this)">
+                <i class="fa fa-trash" aria-hidden="true"></i>
+            </button>
+        </div>`
+    );
+
 }
 
 // The function used to show the full screen loader placed at base.html.

@@ -417,7 +417,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 									is_all_videos_free = false;
 								}
 							});
-							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free];
+							let video_course_highlights;
+							// Check video course description data is available and assign custom highlights to variable video_course_highlights
+							if (data.result.data.video_course_details[9]) {
+								data.result.data.video_course_details[9] = JSON.parse(data.result.data.video_course_details[9]);
+								video_course_highlights = data.result.data.video_course_details[9].custom_highlights;
+							}
+							// Assign default highlights in a variable video_course_highlights, if custom highlights is not available 
+							if (!video_course_highlights) {
+								video_course_highlights = data.result.data.video_course_details[10];
+							}
+							$scope.video_courses_deatils[vdco_id] = [data.result.data.folder_details, data.result.data.video_course_details, is_all_videos_free, video_course_highlights];
 						}
 					},
 					function (error) {

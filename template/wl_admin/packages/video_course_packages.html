@@ -173,6 +173,29 @@
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <textarea class="form-control" rows="2" name="about_course" required></textarea>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">
+                            Custom Highlights <sup class="optional">optional</sup>
+                            <p class="small text-muted mt-2 mb-0">The highlights will resemble the image <a href="/static/images/wl_admin/preview_video_course_highlights.png" target="_blank">as shown here</a></p>
+                        </label>
+                        <div class="col-md-6">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" name="enable_custom_highlights" value="0" onchange="enableCustomHighlights()">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <p class="text-danger" id="empty_highlight_alert" style="display: none;">Please fill content in Custom Highlights.</p>
+                            <p class="text-danger" id="atleast_one_highlight_alert" style="display: none;">Minimum of one highlight is required.</p>
+                            <button class="btn btn-sm btn-success" id="add_custom_highlights" title="Add A New Highlights" type="button" style="border-radius: 50%;  display: none; button:hover{cursor: pointer;}" onclick="addCustomHighlights()">
+                                <i class="fa fa-plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label mt-1">Choose target exam for this course <sup class="red">*</sup></label>
                         <div class="col-md-6" id="create_new_course_l2_selection">
                             <div class="row">

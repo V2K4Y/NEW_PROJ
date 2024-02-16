@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
-                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
@@ -13822,6 +13822,7 @@ class VideoCoursePackages(BaseHandler):
                         row['validity']
                     ] for row in db_result_courses
                 ],
+                'default_highlights' : getCoursesDefaultHighlights('video_course') if page == 1 else None
             }
             return self.write_api_response(response_ds)
 
@@ -14121,7 +14122,7 @@ class VideoCoursePackages(BaseHandler):
             original_price = float(self.get_body_argument("original_price"))
             current_price = float(self.get_body_argument("current_price"))
             attached_video_data = escape.json_decode(self.get_body_argument("attached_video_data"))
-
+            description = self.get_body_argument("description")
             if validity_duration is not None:
                 validity_duration = int(validity_duration)
             # As the desktop version of the video course is not ready, we are disabling making it desktop banner image mandatory in the request body
@@ -14138,11 +14139,11 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, validity)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, validity, description)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                         RETURNING ID;
                         '''
-                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price, validity_duration)
+                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price, validity_duration, description)
                     if len(attached_video_data[0]) == 2:
                         # If only 'video_id' and 'is_free' is sent from front-end
                         q = '''

@@ -1569,6 +1569,12 @@ Important columns notes:
     • course_logo_desktop
         Course logo desktop column is not kept madaory because we don't have the web version ready yet.
         Therefore for the time being we allow NULL values in it.
+    • description
+        description contains the JSON of about course and custom highlights. We allow column NULL because of existing course description is not available and custom_highlights will be optional.
+        {
+            "about": "Stored description of course", 
+            "custom_highlights": ["Stored highlights of course"]
+        }
 '''
 eg_video_courses = '''
 CREATE TABLE eg_video_courses (
@@ -1584,6 +1590,7 @@ CREATE TABLE eg_video_courses (
     active BOOLEAN DEFAULT TRUE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     validity INTEGER,
+    description JSON,
     PRIMARY KEY (ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
