@@ -2160,7 +2160,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Calculate existing sol_passage id count
                 for single_section in qdata['sec_details']:
                     # Counting total no of passages in this test
-                    if len(sol_passage[single_section['sec_id']].keys()):
+                    if single_section['sec_id'] in sol_passage and len(sol_passage[single_section['sec_id']].keys()):
                         has_sol_passage = True
                         break
 
