@@ -1091,6 +1091,16 @@ body {
   text-align: justify;
   margin-left: 2px;
 }
+.video_course_description_paragraph {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+  font-size: 12px;
+  color: #535353;
+  text-align: justify;
+  margin-left: 2px;
+}
 .live_class_demo_video_desc {
   font-size: 1.3vw;
   font-weight: 600;

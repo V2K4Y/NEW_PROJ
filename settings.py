@@ -1924,3 +1924,15 @@ async def getDefaultUsers(self):
         additional_users_data = await connection.fetchval(q, 'additional_users')
     additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
     return additional_users
+
+def getCoursesDefaultHighlights(course_type):
+    '''
+    Function used to provide default highlights of video course (course_type - video_course).
+    '''
+    course_highlights = {
+        "video_course" : ["100% Positive Reviews by Students", "High Quality and Engaging Content", "Latest Syllabus Covered by Experienced Educators"]
+    }
+    if course_type in course_highlights:
+        return course_highlights[course_type]
+    else:
+        return None

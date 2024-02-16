@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
-                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId)
+                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons, getDropboxAppsBasePaths, getDropboxAppsBasePaths, getLiveStreamURLFromId, getCoursesDefaultHighlights)
 
 from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
@@ -5174,7 +5174,7 @@ class PackageDetailsAjax(BaseHandler):
                 if vdco_id:
                     # Get video course details
                     q = '''
-                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity, VC.description
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -5389,7 +5389,9 @@ class PackageDetailsAjax(BaseHandler):
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
                     video_course_purchased,
-                    video_course_validity
+                    video_course_validity,
+                    db_result_video_course_details["description"],
+                    getCoursesDefaultHighlights('video_course')
                 ]
 
                 if db_result_video_course_details["folder_ids"][0] is not None:
