@@ -417,7 +417,9 @@ function createOption(id, custom_option) {
                 '11pt',
                 '12pt',
                 '13pt',
-                '14pt'
+                '14pt',
+                '18pt',
+                '22pt',
             ],
             allowCustomSize: false
         }

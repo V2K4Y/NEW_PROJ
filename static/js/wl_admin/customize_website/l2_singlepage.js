@@ -417,7 +417,8 @@ function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card
 
 function initializeTrumbowyg(slide_id) {
     let trumbowyg_custom_options = {
-        'enable_fullscreen_option': true
+        'enable_fullscreen_option': true,
+        'fontsize': true
     };
     init_trumbowyg([`#exam_desc_${slide_id}`], trumbowyg_custom_options);
 }
