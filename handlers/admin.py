@@ -1455,11 +1455,17 @@ class TaxonomyDeleteL5(BaseHandler):
                     await connection.execute(q, L5_id)
                     q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % wlc['id']
                     await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
+                    # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                    q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;"  % wlc['id']
+                    await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = $1;"  % wlc['id']
+                    await connection.execute(q, L5_id)
                 # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
                 q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
-                await connection.execute(q, L5_id)
-                # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
-                q = "DELETE FROM eg_1_question_input_analytics WHERE test_id = $1;"
                 await connection.execute(q, L5_id)
                 # Delete entry from quiz table that might have been created
                 q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
@@ -1475,6 +1481,14 @@ class TaxonomyDeleteL5(BaseHandler):
                 q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
                 await connection.execute(q, L5_id)
                 q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
+                await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
+                await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
+                await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = $1;"
+                await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
                 await connection.execute(q, L5_id)
                 q = "DELETE FROM eg_tests WHERE ID = $1;"
                 await connection.execute(q, L5_id)
