@@ -71,7 +71,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('body').on('client_meta_created', function() {
 		$scope.getClientCookieMetaData();
 	});
-	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com'].includes(location.host);
+	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com', 'skillkrafterz.anshinfotech.org'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
