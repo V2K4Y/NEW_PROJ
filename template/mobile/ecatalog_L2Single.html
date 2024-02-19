@@ -918,7 +918,8 @@
 				$(".TStopic_sub_links").slideToggle();
 			});
 			setTimeout(function(){$(".tsUn_ExamScroll").scroll(function(){var a=$(this);a[0].scrollTop+a[0].clientHeight>=a[0].scrollHeight?a[0].nextElementSibling.style.display="none":0<a[0].scrollTop?(a[0].previousElementSibling.style.display="block",a[0].nextElementSibling.style.display="block"):0==a[0].scrollTop&&(a[0].previousElementSibling.style.display="none")}),$(".un_pkg_up").click(function(){$(this).next().animate({scrollTop:"-=80px"})}),$(".un_pkg_down").click(function(){$(this).prev().animate({scrollTop:"+=80px"})})},1000);
-			showBaseLoader();
+		});
+		showBaseLoader();
 	</script>
 	{% if r_data.get('id') == 1 %}
 	<script type="application/ld+json">
