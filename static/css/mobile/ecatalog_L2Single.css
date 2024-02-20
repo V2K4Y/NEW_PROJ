@@ -1127,8 +1127,6 @@ padding: 0 0 0 27px;
 	.tsUn_pkg_bundleOpen {
 		border: 1px solid #d2d2d4;
 		border-radius: 5px;
-		position: relative;
-		z-index: 5;
 	}
 	.tsUn_pkg_bundle {
 		margin-top: 20px;
