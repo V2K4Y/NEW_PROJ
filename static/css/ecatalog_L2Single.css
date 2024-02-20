@@ -3377,8 +3377,7 @@ cursor: pointer;
 .menu-label {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
-  font-size: 0.9rem;
+  font-size: 12px;
 }
 .lighter-price{
   font-size: 1.2rem;
