@@ -1304,6 +1304,9 @@ h3.tst_banner_text {
    background: #EA691C;
 }
 /*Partners CSSSprites*/
+.NwPartnerSlider li {
+  min-width: 110px;
+}
 .bg-youngtutorials {
     width: 103px; height: 103px;
     background: url('../images/Partners_image.png') -644px -2px;
