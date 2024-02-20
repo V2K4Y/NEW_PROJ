@@ -1743,48 +1743,41 @@
 <div hidden id="L1_id">{{ data['L1_id'] }}</div>
 <div hidden id="L1_url">{{ data['L1_url'] }}</div>
 <script type="text/javascript">
+	$(window).scroll(() => {
+        // Whenever the Nav bar runs out of the viewport, the sticky bar should appear and vice-versa
+        if (document.querySelector('#navbar_l2_page').getBoundingClientRect().bottom > document.querySelector('#Tst_Fixed_navbar').offsetHeight) {
+            $('#sticky_navbar').fadeOut(0);
+        } else {
+            $('#sticky_navbar').fadeIn();
+        }
+    });
+	jQuery(document).ready(function ($) {
+		let title = document.getElementById('L2_name').textContent;
+		let brand_name = document.getElementById('brand_name').textContent;
 
-$(window).scroll(function () {
-	if ($(this).scrollTop() > 285) {
-		$('.sticky_nav_container').css('display','block');
-		$('.nav_main_containerr').css('display','none');
-	} else {
-		$('.sticky_nav_container').css('display','none')
-		$('.nav_main_containerr').css('display','block');
-	}
-});
-
-jQuery(document).ready(function($){
-	var title = document.getElementById('L2_name').textContent;
-	var brand_name = document.getElementById('brand_name').textContent;
-	
-	$("#head_div, #quizzes_scroll").click(function () {
-		
-		if($(this).attr("id") == "head_div"){
-			if ( $( physics_quiz ).is( ":hidden" ) ) {
-				$( physics_quiz ).slideDown( "slow" );
-				$("#down_up_icon").attr('class', 'fa fa-caret-up'); 
-			} 
-			else {
-				$( physics_quiz ).slideUp( 'slow');
-				$("#down_up_icon").attr('class', 'fa fa-caret-down');
+		$("#head_div, #quizzes_scroll").click(function () {
+			if ($(this).attr("id") == "head_div") {
+				if ($(physics_quiz).is(":hidden")) {
+					$(physics_quiz).slideDown("slow");
+					$("#down_up_icon").attr('class', 'fa fa-caret-up');
+				} else {
+					$(physics_quiz).slideUp('slow');
+					$("#down_up_icon").attr('class', 'fa fa-caret-down');
+				}
+			} else if ($(this).attr("id") == "quizzes_scroll") {
+				if ($(physics_quiz).is(":hidden")) {
+					$(physics_quiz).slideDown("slow");
+					$("#down_up_icon").attr('class', 'fa fa-caret-up');
+				}
 			}
-		}
-		else if($(this).attr("id") == "quizzes_scroll"){
-			if ( $( physics_quiz ).is( ":hidden" ) ) {
-				$( physics_quiz ).slideDown( "slow" ); 
-				$("#down_up_icon").attr('class', 'fa fa-caret-up');
-			} 
-		}
-	});
+		});
 
-	$('.lead_scroll').on('click', function(e){
-		var scrollTopStoppingPoint = 100;
-		$('html, body').animate({ scrollTop: ($('#quizes-section').offset().top - scrollTopStoppingPoint) }, 'slow');
-		return false;
+		$('.lead_scroll').on('click', function (e) {
+			let scrollTopStoppingPoint = 100;
+			$('html, body').animate({ scrollTop: ($('#quizes-section').offset().top - scrollTopStoppingPoint) }, 'slow');
+			return false;
+		});
 	});
-
-});
 </script>
 {% if r_data.get('id') == 1 %}
 <script type="application/ld+json">
