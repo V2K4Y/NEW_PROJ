@@ -2261,6 +2261,13 @@ and (max-device-width : 736px) {
 .price-container p{
   margin: 0;
 }
+.img_loading_background {
+  min-height: 3em;
+  background: url(/static/images/wl_admin/iphone-spinner.gif);
+  background-position: center;
+  background-repeat: no-repeat;
+  min-width: 3em;
+}
 .price-header{
   display: flex;
   border-top: 1px solid darkgrey;
