@@ -47,6 +47,7 @@ current_question_num = 0
 current_element = ""
 language_id = 0
 create_new_exam = True
+adding_internal_content_style = False
 
 HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
 
@@ -146,12 +147,13 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 
 def remove_internal_style_tag( text ):
 	soup = bs4.BeautifulSoup( text, "html.parser" )
-	all_style_tag = soup.find_all( 'style' )
-	files = []
-	for tag in all_style_tag:
-		text_span = Tag( soup, name="span" )
-		text_span.insert( 0, "" )
-		tag.replaceWith( text_span )
+	if not adding_internal_content_style:
+		all_style_tag = soup.find_all( 'style' )
+		files = []
+		for tag in all_style_tag:
+			text_span = Tag( soup, name="span" )
+			text_span.insert( 0, "" )
+			tag.replaceWith( text_span )
 	return re.sub( r"</font[^>]*>", "", re.sub( r"<font[^>]*>", "", str( soup ) ) ).replace( "�", "&times;" ).replace( "&apos;","'" )
 
 def read_json_file_and_submit( start, limit, base_api_url, import_id, user_cookie ):
@@ -559,7 +561,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map, import_id ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, L4, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, L4, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported, adding_internal_content_style
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -577,6 +579,7 @@ def import_json_with( data_map, import_id ) :
 	merge_five_opt = data_map[ "merge_five_opt" ]
 	shuffling_arr = data_map[ "shuffle_on" ]
 	lang_import_arr = data_map[ "Test_Langs" ]
+	adding_internal_content_style = data_map.get("adding_internal_content_style", False)
 	# base_api_url = "http://localhost:8001/"
 	# user_cookie = "2|1:0|10:1550470167|7:eg_user|48:MzIyO2Q2NGNjYzRkMmVjYzQ4Mjk4MjlkYTE3NjhlOWVlZDRl|796a95d7a8b08d341abfd678ad3f8615075547d88f8870aa50f032425ba23656"
 
