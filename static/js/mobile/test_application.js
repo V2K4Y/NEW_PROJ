@@ -940,6 +940,13 @@
 						"background" : state,
 					};
 				}
+				if(state == 'white') {
+					return_style['border'] = '1px solid #00000082';
+					return_style['color'] = 'black';
+				}
+				if($scope.show_single_question.qid == qid) {
+					return_style['border-radius'] = '15px';
+				}
 				return return_style;
 			} catch (e) {}
 		}
