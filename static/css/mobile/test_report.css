@@ -570,13 +570,13 @@ label.star:before {
 }
 
 .mob_pf_Ts_ques_explanation {
-    background: #f7f7f7;
+    background: rgba(247, 247, 247, 0.54);
     border: 1px solid #e4e4e4;
     padding: 0 15px 9px;
 }
 
 .mob_pf_Ts_ques_explanation p {
-    color: #989898;
+    color: #655555;
 }
 
 .mob_pf_students_right_ans {
