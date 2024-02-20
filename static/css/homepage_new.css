@@ -575,6 +575,9 @@ body {
 }
 .Nhm_Mda {
   margin: 0 0 0 0;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
 }
 .NwH_mediaC .NwH_MediaImg img {
   margin: 0px auto 0px;
