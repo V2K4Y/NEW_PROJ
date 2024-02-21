@@ -38,6 +38,21 @@
     .show > .btn-twitter.dropdown-toggle:focus {
         box-shadow: 0 0 0 0.2rem rgba(13, 13, 14, 0.5);
     }
+    .card-header h5 a {
+        text-decoration: none !important;
+        width: 100%;
+        display: inline-block;
+    }
+    .accordion_tab {
+        padding: 0.75rem 1.25rem;
+    }
+    .card-header .arrow_container {
+        float: right;
+        font-size: 20px;
+    }
+    .accordion_tab:not(.collapsed) .rotate-icon {
+        transform: rotate(180deg);
+    }
 </style>
 {% end %}
 
@@ -352,10 +367,12 @@
                 <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_2">
                     <div id="accordion" role="tablist">
                         <div class="card">
-                            <div class="card-header" id="headingOne" role="tab">
+                            <div class="card-header p-0" id="headingOne" role="tab">
                                 <h5 class="mb-0">
-                                    <a data-toggle="collapse" href="#collapseOne" aria-expanded="false" aria-controls="collapseOne"
-                                        class="collapsed">About</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                       <span>About</span>
+                                       <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseOne" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
@@ -371,10 +388,12 @@
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header" id="headingTwo" role="tab">
+                            <div class="card-header p-0" id="headingTwo" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseTwo" aria-expanded="false"
-                                        aria-controls="collapseTwo">Help</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                        <span>Help</span>
+                                       <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseTwo" role="tabpanel" aria-labelledby="headingTwo" data-parent="#accordion">
@@ -390,10 +409,12 @@
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header" id="headingThree" role="tab">
+                            <div class="card-header p-0" id="headingThree" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">Student</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                        <span>Student</span>
+                                        <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseThree" role="tabpanel" aria-labelledby="headingThree"
@@ -410,10 +431,12 @@
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header" id="headingFour" role="tab">
+                            <div class="card-header p-0" id="headingFour" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseFour" aria-expanded="false"
-                                        aria-controls="collapseFour">Business</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                        <span>Business</span>
+                                       <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseFour" role="tabpanel" aria-labelledby="headingFour"
@@ -430,10 +453,12 @@
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header" id="headingFive" role="tab">
+                            <div class="card-header p-0" id="headingFive" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseFive" aria-expanded="false"
-                                        aria-controls="collapseFive">Social Handles</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                        <span>Social Handles</span>
+                                       <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseFive" role="tabpanel" aria-labelledby="headingFive"
@@ -515,10 +540,12 @@
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header" id="headingSix" role="tab">
+                            <div class="card-header p-0" id="headingSix" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseSix" aria-expanded="false"
-                                        aria-controls="collapseSix">General</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                                        <span>General</span>
+                                        <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseSix" role="tabpanel" aria-labelledby="headingSix"
@@ -561,10 +588,12 @@
                             </div>
                         </div>
                         <div class="card mb-0">
-                            <div class="card-header" id="headingSeven" role="tab">
+                            <div class="card-header p-0" id="headingSeven" role="tab">
                                 <h5 class="mb-0">
-                                    <a class="collapsed" data-toggle="collapse" href="#collapseSeven" aria-expanded="false"
-                                        aria-controls="collapseSeven">App</a>
+                                    <a class="collapsed accordion_tab" data-toggle="collapse" href="#collapseSeven" aria-expanded="false" aria-controls="collapseSeven">
+                                        <span>App</span>
+                                        <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="collapse" id="collapseSeven" role="tabpanel" aria-labelledby="headingSeven"
