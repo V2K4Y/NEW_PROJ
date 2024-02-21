@@ -392,31 +392,37 @@ body{
   width: 10%;
 }
 .mobEx_Series_Breadcrumb {
- background-color: #495271;
+ background: rgba(255,242,240,.9);
+ box-shadow: 0 0 19px 0 rgba(180,0,0,.15);
 }
 ul.mobEx_breadcrumb_div {
- padding: 16px 0px 8px 0;
+ padding: 16px 0px 2px 0;
  list-style: none;
  margin: 0;
 }
 ul.mobEx_breadcrumb_div li {
  display: inline-block;
  font-size: 14px;
- color: #fefffd;
+ color: #420c0c;
  font-family: raleway-semibold;
  overflow: hidden;
  text-overflow: ellipsis;
  white-space: nowrap;
  max-width: 27%;
 }
+@media (min-width: 481px) and (max-width: 992px) {
+ ul.mobEx_breadcrumb_div li {
+  max-width: 50%;
+ }
+}
 ul.mobEx_breadcrumb_div li a {
- color: #c8c9ce;
+ color: #420c0c;
  text-decoration: none !important;
  font-family: raleway-medium;
 }
 ul.mobEx_breadcrumb_div li + li::before {
  padding: 0 4px 0 0px;
- color: #e0dedf;
+ color: #420c0c;
  content: "\003e";
 }
 .mobEx_Ts_search {
@@ -1674,12 +1680,6 @@ padding: 0 0 0 27px;
     overflow: hidden;
   }
  }
-
- .TS_head_bg {
-  background: url(../../images/slice_bg.png) no-repeat;
-  background-size: cover;
-  padding: 15px 0;
- }
  .exam_course_heading {
      text-align: center;
      font-family: Roboto Slab;
@@ -1687,13 +1687,13 @@ padding: 0 0 0 27px;
      text-transform: uppercase;
      letter-spacing: 3px;
      font-weight: 700;
-     color: #fff;
+     color: #000;
  }
  .tst_user_exam_seprator::before {
   display: none;
  }
  .tst_user_exam_nob p {
-     color: #fff;
+     color: #000;
      font-size: 13px;
      font-family: 'Raleway-semibold';
  }
@@ -1703,7 +1703,7 @@ padding: 0 0 0 27px;
      font-family: Roboto;
  }
 .tst_user_exam_nob b {
- color: #fff;
+ color: #000;
  font-size: 18px;
  font-family: Roboto;
  font-weight: 700;
@@ -1723,7 +1723,7 @@ padding: 0 0 0 27px;
     font-size: 2.7vw;
     font-family: 'Raleway-semibold';
     padding: 12px 20px;
-    margin-top: 3%;
+    margin-top: 1.5%;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
     position: absolute;
     left: 44%;
