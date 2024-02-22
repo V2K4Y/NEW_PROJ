@@ -1139,7 +1139,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.check_l5_zero();
 					$scope.sub_data.L4 = temp;
 				} else {
-					removeBaseLoader();
+					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 				}
 				$scope.ajaxLoading = false;
 			}
@@ -1604,7 +1604,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					// For disable the package wait animation after loading unlocktest. 
 					$scope.package_loader_animation = false;
-					removeBaseLoader();
+					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 					// For Successfull Login from redirect open Modal.
 					$scope.openModalOnRedirectSuccessLogin();
 				}, 1000);
@@ -1612,7 +1612,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			else {
 				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
-				removeBaseLoader();
+				$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 			}
 		},
         function(error) {
@@ -2364,6 +2364,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			'quiz_name': quiz_name
 		}
 	}
-
+    $scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable = () => {
+        // Add event listeners such that the body is and isn't scroll-able when modal is visible and not respectively
+        $('.modal').on('show.bs.modal', () => {
+            $('body').css('overflow-y', 'hidden')
+        });
+        $('.modal').on('hide.bs.modal', () => {
+            $('body').css('overflow-y', 'auto')
+        });
+        removeBaseLoader();
+    }
 }]);
 })(angular);

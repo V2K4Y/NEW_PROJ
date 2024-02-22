@@ -379,7 +379,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.check_l5_zero();
 					$scope.sub_data.L4 = temp;
 				} else {
-					removeBaseLoader();
+					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 				}
 				$scope.ajaxLoading = false;
 			}
@@ -880,12 +880,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
 					$scope.package_loader_animation = false;
-					removeBaseLoader();
+					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 				}, 1000);
 			} else {
 				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
-				removeBaseLoader();
+				$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
 			}
 			// Hiding iPhone loader after the page is loaded using post message
 			if ($scope.cookie_for_iPhone !== null) {
@@ -1686,5 +1686,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$('#physics_quiz').show();
 		$('#down_up_icon').attr('class', 'fa fa-caret-up');
 	}
+    $scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable = () => {
+        // Add event listeners such that the body is and isn't scroll-able when modal is visible and not respectively
+        $('.modal').on('show.bs.modal', () => {
+            $('body').css('overflow-y', 'hidden')
+        });
+        $('.modal').on('hide.bs.modal', () => {
+            $('body').css('overflow-y', 'auto')
+        });
+        removeBaseLoader();
+    }
 }]);
 })(angular);
