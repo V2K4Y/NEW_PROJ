@@ -813,104 +813,102 @@
                         let scorecard = response.data.result.data.scorecard;
                         get_time_analytics(scorecard);
                         $timeout(() => {
-                            let dataArray =  getFormattedTimeAnalysis($scope.secdata);
-                            
-                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
-                            
-                            var barOptions_stacked = {
+                            let dataArray = getFormattedTimeAnalysis($scope.secdata);
+                            $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
+
+                            // Calculations relating to whether or not to show the time in horizontal bar graph
+                            let zipped_vals = dataArray[1].map((element, index) => [element, dataArray[2][index]]);
+                            let max_sum = zipped_vals.reduce((max_sum, element) => {
+                                return Math.max(max_sum, element[0] + element[1])
+                            }, 0);
+                            let upper_limit_scale = Math.ceil(max_sum / 60);
+
+                            let barOptions_stacked = {
                                 tooltips: {
                                     enabled: false
                                 },
-                                hover :{
-                                    animationDuration:0
+                                hover: {
+                                    animationDuration: 0
                                 },
                                 barThickness: 2,
                                 scales: {
                                     xAxes: [{
-                                        
                                         ticks: {
                                             display: true,
                                             precision: 0,
-                                            beginAtZero:true,
+                                            beginAtZero: true,
                                             fontFamily: "'Nunito', sans-serif",
-                                            fontSize:11
+                                            fontSize: 11
                                         },
-                                        scaleLabel:{
-                                            display:true
+                                        scaleLabel: {
+                                            display: true
                                         },
                                         gridLines: {
-                                        }, 
+                                        },
                                         stacked: true
                                     }],
                                     yAxes: [{
-                                    
                                         gridLines: {
-                                            display:false,
+                                            display: false,
                                             color: "#fff",
                                             zeroLineColor: "#fff",
                                             zeroLineWidth: 0
                                         },
                                         ticks: {
                                             fontFamily: "'Nunito', sans-serif",
-                                            fontSize:11
+                                            fontSize: 11
                                         },
                                         stacked: true
                                     }]
                                 },
-                                legend:{
-                                    display:false,
+                                legend: {
+                                    display: false,
                                 },
-                                
                                 animation: {
                                     onComplete: function () {
-                                        var chartInstance = this.chart;
-                                        var ctx = chartInstance.ctx;
-                                        ctx.textAlign = "left";
+                                        let chartInstance = this.chart;
+                                        let ctx = chartInstance.ctx;
+                                        ctx.textAlign = "end";
                                         ctx.font = "12px Nunito";
                                         ctx.fillStyle = "#7C7C7C";
-                                        
+
                                         Chart.helpers.each(this.data.datasets.forEach(function (dataset, i) {
-                                            var meta = chartInstance.controller.getDatasetMeta(i);
+                                            let meta = chartInstance.controller.getDatasetMeta(i);
                                             Chart.helpers.each(meta.data.forEach(function (bar, index) {
                                                 data = $scope.convertHMS(parseFloat(dataset.data[index] * 60));
-                                                if(i==0){
-                                                    if (parseFloat(dataset.data[index]) > 0.3)
-                                                        ctx.fillText(data, 55, bar._model.y+4);
-                                                } else {
-                                                    if (parseFloat(dataset.data[index]) > 0.3) {
-                                                        ctx.fillText(data, bar._model.x-35, bar._model.y+4);
-                                                    }
+                                                let scale_to_val_conversion_factor = 0.04;
+                                                if (parseFloat(dataset.data[index]) > upper_limit_scale * scale_to_val_conversion_factor) {
+                                                    ctx.fillText(data, bar._model.x - 1, bar._model.y + 4);
                                                 }
-                                            }),this)
-                                        }),this);
+                                            }), this)
+                                        }), this);
                                     }
                                 },
-                                pointLabelFontFamily : "Quadon Extra Bold",
-                                scaleFontFamily : "Quadon Extra Bold",
+                                pointLabelFontFamily: "Quadon Extra Bold",
+                                scaleFontFamily: "Quadon Extra Bold",
                                 maintainAspectRatio: false,
                             };
-                            
-                            var ctx = document.getElementById("marksChart");
-                            var myChart = new Chart(ctx, {
+
+                            let ctx = document.getElementById("marksChart");
+                            let chart_options_object = {
                                 type: 'horizontalBar',
                                 data: {
                                     labels: dataArray[0],
-                                    
                                     datasets: [{
-                                        data: dataArray[2].map(x => (x/60).toFixed(2)),
+                                        data: dataArray[2].map(x => (x / 60).toFixed(2)),
                                         label: 'Time wasted',
                                         backgroundColor: "#f19292",
-                                        barPercentage: 0.5
-                                    },{
-                                        data: dataArray[1].map(x => (x/60).toFixed(2)),
+                                        barPercentage: 0.7
+                                    }, {
+                                        data: dataArray[1].map(x => (x / 60).toFixed(2)),
                                         label: 'Time Utilised',
                                         backgroundColor: "#baf1a1",
-                                        barPercentage: 0.5
+                                        barPercentage: 0.7
                                     }]
                                 },
-                            
                                 options: barOptions_stacked,
-                            });
+                            };
+                            let myChart = new Chart(ctx, chart_options_object);
                         }, 500);
 
 
