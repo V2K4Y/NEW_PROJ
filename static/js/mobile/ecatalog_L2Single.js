@@ -410,6 +410,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.toggleCategoryPopUp = function () {
 		$scope.categoryPopupStatus = !$scope.categoryPopupStatus;
+		$('body').css('overflow-y', $scope.categoryPopupStatus ? 'hidden' : 'auto');
 	}
 
 	$scope.check_l5_zero = function () {
