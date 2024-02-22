@@ -94,6 +94,7 @@ body {
     width: 100%;
     border-top-left-radius: calc(1.25rem - 1px) !important;
     border-top-right-radius: calc(1.25rem - 1px) !important;
+    object-fit: contain;
 }
 
 .edith .card-footer {
