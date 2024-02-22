@@ -14870,6 +14870,11 @@ class VideoCoursePackages(BaseHandler):
                 course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
+                # Check if the video id is owned by the client. Prevent to update duplicated video course videos.
+                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not video_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this video is not owned by you.")
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses_dropbox_videos
