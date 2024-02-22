@@ -4659,6 +4659,7 @@ details summary::-webkit-details-marker {
     width: 100%;
     border-top-left-radius: calc(0.35rem - 1px);
     border-top-right-radius: calc(0.35rem - 1px);
+    object-fit: contain;
 }
 
 .edith .card-img-bottom {
