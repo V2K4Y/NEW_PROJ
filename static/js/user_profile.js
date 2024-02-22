@@ -1027,6 +1027,7 @@
 							}
 							parent.postMessage(msg_parent, "*");
 						}
+						$('.TsH_rightMenu_nav .TsH_prof img, #tsN_sidebar .eg_user_section img').attr("src", $scope.updated_image);
 					}
 					else {
 						$scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
