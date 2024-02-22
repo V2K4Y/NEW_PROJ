@@ -49,6 +49,7 @@ async def getInshortsData(pool, image_path):
         if not os.path.exists('json'):
             os.mkdir('json')
     async with aiohttp.ClientSession() as session:
+        news_hash_id_list = []                      # One news belong to many categories that's why to remove duplicate news we need to skip those news data which have already store in prepared data
         print("Completed Categories from inshorts:")
         for current_category in INSHORTS_CATEGORIES:
             article_count, page_number, last_article_time, current_attempt, max_attempts = 0, 1, history_data.get(current_category['name']), 0, 3
@@ -60,6 +61,10 @@ async def getInshortsData(pool, image_path):
                     if not result['error'] and len(result['data']['news_list']):
                         for current_article in result['data']['news_list']:
                             if 'news_obj' in current_article:
+                                news_hash_id = current_article['news_obj']['hash_id']
+                                if news_hash_id in news_hash_id_list:
+                                    page_number += 1
+                                    continue
                                 # get article date and time
                                 current_article_datetime = current_article['news_obj']['created_at']
                                 # break if the article already fetched
@@ -92,6 +97,7 @@ async def getInshortsData(pool, image_path):
                                     }
                                     news_data.append(current_article_info)
                                     article_count += 1
+                                    news_hash_id_list.append(news_hash_id)
                             page_number += 1
                     else:
                         page_number = 0
