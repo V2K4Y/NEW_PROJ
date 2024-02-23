@@ -231,17 +231,17 @@ class ECatalog_L1Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, COALESCE(LL0.exam_name, L0.exam_name) AS L0_name, COALESCE(LL1.exam_name, L1.exam_name) AS L1_name, COUNT(L5.id) AS L5_count
+                    SELECT L0.ID AS L0_id, COALESCE(LL0.exam_name, L0.exam_name) AS L0_name, COALESCE(LL1.exam_name, L1.exam_name) AS L1_name, COUNT(L5.ID) AS L5_count
                     FROM eg_exams AS L0
                     INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.id
-                    LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.id
-                    LEFT JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L1.id = $1 AND L5_META.visibility = 9
+                    LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+                    LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    LEFT JOIN eg_test_meta AS L5_META ON L5_META.ID = L5.ID AND L5_META.visibility = 9
+                    WHERE L1.ID = $1
                     GROUP BY L0.ID, L0.exam_name, L1.exam_name, LL0.exam_name, LL1.exam_name;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L1_id))
