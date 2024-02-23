@@ -612,35 +612,35 @@
             if (event.target.form[0].files[0] && event.target.form[0].files[0].size > 512000) {
                 return $scope.profileUPdateResult = 'Selected image size is more than 500KB.';
             }
-        	// $scope.ajaxLoading = true;
-        	$scope.profileUPdateResult = "";
+            // $scope.ajaxLoading = true;
+            $scope.profileUPdateResult = "";
             var coi_ids = [];
            /*  for (var i=0; i<$scope.COI.length; i++) {
                 coi_ids.push($scope.COI[i][0]);
             } */
-            if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
-                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
-                $scope.is_success = false;
-                $scope.city_required_msg = true;
-                $timeout(function() { 
-                    $scope.city_required_msg = false;
-                    $scope.profileUPdateResult = "";
-                }, 1500);
-                $scope.ajaxLoading = false;
-                return;
-            }
             if (!$scope.userName || $scope.userName === 'undefined' || $scope.userName === 'null') {
                 $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
                 $scope.is_success = false;
                 $scope.username_required_msg = true;
-                $timeout(function() { 
+                $timeout(function () {
+                    $scope.username_required_msg = false;
+                    $scope.profileUPdateResult = "";
+                }, 1500);
+                $scope.ajaxLoading = false;
+                return;
+            }
+            if (!$scope.cityID || $scope.cityID === 'undefined' || $scope.cityID === 'null') {
+                $scope.profileUPdateResult = $scope.vernacularStaticTextContent['alert_message'][1];
+                $scope.is_success = false;
+                $scope.city_required_msg = true;
+                $timeout(function () {
                     $scope.city_required_msg = false;
                     $scope.profileUPdateResult = "";
                 }, 1500);
                 $scope.ajaxLoading = false;
                 return;
             }
-            var payload = new FormData();
+            let payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.userName);
             payload.append('city', $scope.cityID);
