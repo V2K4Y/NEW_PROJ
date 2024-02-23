@@ -934,40 +934,39 @@
 						</div>
 					</div>
 					<div class="mtSt_liveCount Mtest_filterSlct" ng-show="liveData">
-						<h3 class="mtStCount_heading"><span><img
-									src="{{ static_url('images/my_test_page/live_count.png')}}" class="img-responsive"
-									alt="Icon"></span> <span
-								ng-bind="vernacularStaticTextContent['Mtest_sidebar'][2]"></span></h3>
+						<h3 class="mtStCount_heading">
+							<span>
+								<img src="{{ static_url('images/my_test_page/live_count.png')}}" class="img-responsive" alt="Icon">
+							</span>
+							<span ng-bind="vernacularStaticTextContent['Mtest_sidebar'][2]"></span>
+						</h3>
 						<div class="mtSt_bottom_line"></div>
 						<div class="Mtest_Count_nob">
 							<div class="Count_nobLeft">
-								<img src="{{ static_url('images/my_test_page/side_icon.png')}}" class="img-responsive"
-									alt="countIcon">
+								<img src="{{ static_url('images/my_test_page/side_icon.png')}}" class="img-responsive" alt="countIcon">
 							</div>
 							<div class="Count_nobRight">
-								<h3 ng-bind="liveData.total_exams"></h3>
+								<h3 ng-bind="formatStringToLocalNumbers(liveData.total_exams)"></h3>
 								<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][3]"></p>
 							</div>
 						</div>
 						<div class="mtSt_bottom_line"></div>
 						<div class="Mtest_Count_nob">
 							<div class="Count_nobLeft">
-								<img src="{{ static_url('images/my_test_page/side_icon2.png')}}" class="img-responsive"
-									alt="countIcon">
+								<img src="{{ static_url('images/my_test_page/side_icon2.png')}}" class="img-responsive" alt="countIcon">
 							</div>
 							<div class="Count_nobRight">
-								<h3 ng-bind="liveData.total_tests"></h3>
+								<h3 ng-bind="formatStringToLocalNumbers(liveData.total_tests)"></h3>
 								<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][4]"></p>
 							</div>
 						</div>
 						<div class="mtSt_bottom_line"></div>
 						<div class="Mtest_Count_nob">
 							<div class="Count_nobLeft">
-								<img src="{{ static_url('images/my_test_page/side_icon3.png')}}" class="img-responsive"
-									alt="countIcon">
+								<img src="{{ static_url('images/my_test_page/side_icon3.png')}}" class="img-responsive" alt="countIcon">
 							</div>
 							<div class="Count_nobRight">
-								<h3 ng-bind="liveData.total_question_attempted"></h3>
+								<h3 ng-bind="formatStringToLocalNumbers(liveData.total_question_attempted)"></h3>
 								<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][5]"></p>
 							</div>
 						</div>
