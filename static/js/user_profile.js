@@ -102,6 +102,7 @@
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
+        $scope.is_international = false;
         $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
         $scope.city_required_msg = false;
         $scope.username_required_msg = false;
@@ -116,7 +117,8 @@
             let features_value = localStorage.getItem('client_features_status');
             if(features_value != null) {
                 let features_value_data = JSON.parse(decodeURIComponent(features_value));
-                $scope.currency_symbol = 'currency_symbol' in features_value_data ? features_value_data['currency_symbol'] : '₹';
+                $scope.is_international = features_value_data.hasOwnProperty('currency_symbol');
+                $scope.currency_symbol = $scope.is_international ? features_value_data['currency_symbol'] : '₹';
                 if ('ft_ios_app_created' in  features_value_data && features_value_data['ft_ios_app_created']){
                     $('#app_url_container, #ios_app_download').show();
                     $('#ios_app_download').attr('href', features_value_data["ft_ios_app_created"]);
@@ -1449,5 +1451,8 @@
 			}
 			return languageCode
 		}
+
+        // Parse numbers to show in local format
+        $scope.formatStringToLocalNumbers = (number_in_string_format) => parseInt(number_in_string_format).toLocaleString($scope.is_international ? navigator.language : 'en-IN');
     }]);
 })(angular);
