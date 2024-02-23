@@ -1172,41 +1172,37 @@
             }
             $scope.rot_v = 1;
             
-            if (step == 0 ) {
+            if (step == 0) {
                 let isnum = /^\d+$/
-                
-                if (!isnum.test(new_phone_no)){
+
+                if (!isnum.test(new_phone_no)) {
                     $scope.add_phone_no_error = "Invalid Mobile Number";
                     return;
                 }
                 if (checkPhoneNoValid(new_phone_no)) {
-					$http({
-						method: 'POST',
-						url: '/api/v1/add_phone_no?action=send_otp',
-						data: {
-							'phone_no': new_phone_no
-						},
-						headers: {
-							'Content-Type': 'application/json'
-						}
-                    })
-                    .then(function(response) {
+                    $http({
+                        method: 'POST',
+                        url: '/api/v1/add_phone_no?action=send_otp',
+                        data: {
+                            'phone_no': new_phone_no
+                        },
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    }).then(function (response) {
                         if (response.data.status) {
                             set_timer(60);
                             $scope.msg_for_chnage = "Verify OTP";
                             $("#change_number_form").hide();
                             $("#verify_otp").show();
                         }
-                        else {
-							$scope.add_phone_no_error = response.data.msg;
-                        }
+                        $scope.add_phone_no_error = response.data.msg;
                         $scope.rot_v = 0;
-                        
-					},
-					function(error) {
-						console.log("Something went wrong! Please try again later!");
-					});
-				}
+                    },
+                        function (error) {
+                            console.log("Something went wrong! Please try again later!");
+                        });
+                }
             }
             if (step == 1){
                 $scope.rot_s = 1;
