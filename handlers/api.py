@@ -10013,6 +10013,7 @@ class GenericHandler(BaseHandler):
             elif sub_action == 'get_videos_for_conversion':
                 # The cutoff date signifies the last date on which the Zoom cloud storage has been emptied. No recordings will be available in Zoom for auto-pulling before this date.
                 cutoff_date = datetime.strptime("19-12-2023 +0530", "%d-%m-%Y %z")
+                only_update_last_ping = self.get_argument('only_update_last_ping', None)
 
                 async def getLiveCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_live_class_ids=[]):
                     # Get all live course's videos for the above clients whose multi-quality conversion is not done and are after a cut-off date
@@ -10043,9 +10044,21 @@ class GenericHandler(BaseHandler):
                         WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS';
                         '''
                     return await connection.fetch(q, cutoff_date)
-
-
+                
+                # Set last ping from multi quality server
                 async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_general_configurations_data(meta_key, meta_value)
+                            VALUES($1, $2)
+                            ON CONFLICT(meta_key) DO UPDATE
+                            SET meta_value=$2
+                            '''
+                        await connection.execute(q, 'last_ping_multi_quality_server', str(datetime.utcnow().replace(tzinfo=timezone.utc)))
+
+                    if only_update_last_ping:
+                        return self.write_api_response(1)
+
                     # Get clients with multi-res feature enabled for them
                     q = '''
                         SELECT ARRAY_AGG(client_id)
@@ -10116,17 +10129,6 @@ class GenericHandler(BaseHandler):
                                     # The multi-quality server can start a maximum of 4 tasks at a time
                                     if len(live_class_missed_recording_download_credentials_list) == 4:
                                         break
-
-                # Set last ping from multi quality server
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            INSERT INTO eg_general_configurations_data(meta_key, meta_value)
-                            VALUES($1, $2)
-                            ON CONFLICT(meta_key) DO UPDATE
-                            SET meta_value=$2
-                            '''
-                        await connection.execute(q, 'last_ping_multi_quality_server', str(datetime.utcnow().replace(tzinfo=timezone.utc)))
 
                 dropbox_apps_base_paths = await getDropboxAppsBasePaths(self.settings['pool'])
                 response_ds = {
