@@ -20,6 +20,7 @@ function zoomInitialize() {
         leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
         isSupportAV: true,
         disablePreview: true,
+        enableHD: true,      // Used to allow HD video quality in live class. Documentation - https://marketplacefront.zoom.us/sdk/meeting/web/modules.html#InMeetingEvent:~:text=Optional-,enableHD,-%3F%3A%20boolean
         success: (success) => {
             zoomJoinMeet();
         },
