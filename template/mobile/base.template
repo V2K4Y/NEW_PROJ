@@ -740,6 +740,13 @@
                     closeNav();
                 }
             });
+            document.addEventListener('mousedown', (e) => {
+                if (document.querySelector('.tsN_rgt_List').contains(e.target)) {
+                    $('.testS_examSearch_list').show();
+                } else {
+                    $('.testS_examSearch_list').hide();
+                }
+            });
         });
     </script>
 
