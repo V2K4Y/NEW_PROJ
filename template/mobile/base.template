@@ -1295,7 +1295,7 @@
             if (header_footer_color[3]) {
                 html = `<span class="dividersMobo" style="color: ${header_footer_color[3]} !important;">|</span>`;
             } else {
-                html = `<span class="dividersMobo" style="color: ${header_footer_color[1]} !important; filter: invert(1);">|</span>`;
+                html = `<span class="dividersMobo" ${header_footer_color[1] ? `style="color: ${header_footer_color[1]} !important; filter: invert(1);"` : ''}>|</span>`;
             }
         } else {
             html = '<span class="dividersMobo">|</span>';
