@@ -32,7 +32,7 @@ function searchOnEnterKey(event) {
 }
 
 function checkDataState(element, old_value) {
-    $('#updateEmailPhone').prop('disabled', element.value === old_value);
+    $('#updateEmailPhone').prop('disabled', element.value === decodeStringToObject(old_value));
 }
 
 function loadCityDistrict(key, obj=null) {
@@ -115,12 +115,12 @@ function fillSearchTable(search_type = null) {
             4: 'Admin'
         };
         if(resp.result.data.user_details.length > 0) {
-            let signup_form_fields = resp.result.data.signup_form_fields.replaceAll('"',"'");
+            let signup_form_fields = JSON.parse(resp.result.data.signup_form_fields);
             loadDefaultDropdown(resp.result.data.signup_form_fields);
             CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
             let sub_admin_remaining_count = 'sub_admin_access_role_remaining_count' in resp.result.data ? resp.result.data.sub_admin_access_role_remaining_count : 0;
             $.each(resp.result.data.user_details, function(idx, student) {
-                let user_meta = student[0] in resp.result.data.user_meta ? JSON.stringify(resp.result.data.user_meta[student[0]]).replaceAll('"',"'") : '{}';
+                let user_meta = student[0] in resp.result.data.user_meta ? resp.result.data.user_meta[student[0]] : {};
                 let country_code = student[5] ? `+${student[5]}` : "+91";
                 html += `
                     <tr>
@@ -128,7 +128,7 @@ function fillSearchTable(search_type = null) {
                         <td class="text-center">${(student[2])}</td>
                         <td class="text-center">${(student[3] === null ? 'N/A' : is_international === true ? `${country_code}-${student[3]}` : student[3])}</td>
                         <td class="text-center">${roles[student[4]] == undefined ? '-' : roles[student[4]]}</td>
-                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count}, '${(country_code)}', ${user_meta}, ${signup_form_fields});"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
+                        <td class="text-center"><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}', ${sub_admin_remaining_count}, '${(country_code)}', '${encodeDataToString(user_meta)}', '${encodeDataToString(signup_form_fields)}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
             });
             html = `
@@ -155,12 +155,23 @@ function fillSearchTable(search_type = null) {
 
 }
 
+function decodeStringToObject(str) {
+    return JSON.parse(decodeURIComponent(atob(str)));
+}
+
+function encodeDataToString(custom_object) {
+    //We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(encodeURIComponent(JSON.stringify(custom_object)));
+}
+
 function fillDetails(user_id, user_name, user_email, user_phone, access_level, sub_admin_remaining_count, country_code, user_meta, signup_form_fields) {
     USER_OLD_VALUE = {
         'current_email' : user_email,
         'current_phone' : user_phone,
         'current_access_role': access_level
     }
+    user_meta = decodeStringToObject(user_meta);
+    signup_form_fields = decodeStringToObject(signup_form_fields);
     let custom_form_html = '';
     let email_props;
     $.each(signup_form_fields, function(_, field) {
@@ -171,18 +182,18 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
             let field_html = '';
             let field_value = field[0] in user_meta ? user_meta[field[0]] : '';
             if (field[2] === 'text') {
-                field_html = `<input class="form-control" type="text" id="${field[0]}" value="${field_value}" onkeyup="checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}>`;
+                field_html = `<input class="form-control" type="text" id="${field[0]}" value="${field_value}" onkeyup="checkDataState(this, '${encodeDataToString(field_value)}');" ${field[3] ? 'required' : ''}>`;
             } else if (field[2] === 'date') {
                 let dateParts = field_value.split('/');
                 field_value = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
-                field_html = `<input class="form-control" type="date" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${field_value}');" onclick="this.showPicker();" ${field[3] ? 'required' : ''}>`;
+                field_html = `<input class="form-control" type="date" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${encodeDataToString(field_value)}');" onclick="this.showPicker();" ${field[3] ? 'required' : ''}>`;
             } else if (field[2] === 'dropdown') {
                 let dropdown_value = !(field[0] in user_meta) ? `<option value="" selected="true" disabled style="display:none;"> </option>` : '';
                 $.each(field[4], function(_, val) {
                     dropdown_value += `<option value='${val}' ${field[0] in user_meta && val == user_meta[field[0]] ? 'selected="true"' : ''}>${val}</option>`;
                 });
                 field_html = `
-                    <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}>
+                    <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${encodeDataToString(field_value)}');" ${field[3] ? 'required' : ''}>
                         ${dropdown_value}
                     </select>`;
             } else if (field[2] === 'default_dropdown') {
@@ -192,7 +203,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                         dropdown_value += `<option value='${val.text}' ${field[0] in user_meta && val.text == user_meta[field[0]] ? 'selected="true"' : ''}>${val.text}</option>`;
                     });
                     field_html = `
-                        <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}>
+                        <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${encodeDataToString(field_value)}');" ${field[3] ? 'required' : ''}>
                             ${dropdown_value}
                         </select>`;
                 } else if (field[0] === 'state') {
@@ -200,11 +211,11 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level, s
                         dropdown_value += `<option value='${index}' ${field[0] in user_meta && user_meta[field[0]] === index ? 'selected="true"' : ''}>${index}</option>`;
                     });
                     field_html = `
-                        <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="loadCityDistrict('${field[0]}', this);checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}>
+                        <select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="loadCityDistrict('${field[0]}', this);checkDataState(this, '${encodeDataToString(field_value)}');" ${field[3] ? 'required' : ''}>
                             ${dropdown_value}
                         </select>`;
                 } else {
-                        field_html = `<select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${field_value}');" ${field[3] ? 'required' : ''}></select>`;
+                        field_html = `<select class="form-control" type="text" id="${field[0]}" value="${field_value}" onchange="checkDataState(this, '${encodeDataToString(field_value)}');" ${field[3] ? 'required' : ''}></select>`;
                 }
             }
             custom_form_html += `
