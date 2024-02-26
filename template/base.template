@@ -636,6 +636,17 @@
             $("#admin_li").css('display', 'block');
             $(".alert_container").css('display', 'table-cell');
             $(".TsH_examSearch_list").show();
+            document.addEventListener('mousedown', (e) => {
+                if (document.querySelector('.TsH_searchBar').contains(e.target)) {
+                    $('.TsH_examSearch_list').show();
+                    if ($('.TsH_searchView input').val().length) {
+                        $('.TsH_searchView').addClass('searchViewFocus');
+                    }
+                } else {
+                    $('.TsH_examSearch_list').hide();
+                    $('.TsH_searchView').removeClass('searchViewFocus');
+                }
+            });
             $(".TsH_text_seprator").show();
             $(window).bind('scroll', function(e) {
                 var navHeight = $( window ).height() - 70;
