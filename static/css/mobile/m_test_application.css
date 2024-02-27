@@ -692,6 +692,7 @@ ul.mobQS_quest_ans_click {
 
 /*popup css start*/
 .mBques_reviewModal {
+    display: flex;
     position: fixed; 
     z-index: 9999999; 
     padding-top: 10px; 
@@ -747,13 +748,13 @@ ul.mobQS_quest_ans_click {
 }
 .mBques_review_modal-header h3 {
   color: #000;
-  font-family: 'Raleway-semibold';
+  font-family: 'Roboto';
   margin: 15px 0 12px 0;
   font-size: 23px;
 }
 .mBques_review_modal-header p {
   color: #797979;
-  font-family: 'Raleway-Regular';
+  font-family: 'Roboto';
   font-size: 16px;
 }
 .mBques_review_modal-body {
@@ -761,7 +762,7 @@ ul.mobQS_quest_ans_click {
 }
 .mBques_review_tabel{
   font-size: 16px;
-  font-family: 'Raleway-semibold';
+  font-family: 'Roboto';
   color: #000000;
 }
 .mBques_review_tabel > tbody > tr > th, .mBques_review_tabel > tbody > tr > td {
@@ -791,7 +792,8 @@ ul.mobQS_quest_ans_click {
   padding: 7px 19px;
   font-size: 18px;
   width: 100%;
-  font-family: 'Raleway-Medium';
+  font-family: 'Roboto';
+  margin-bottom: 15px;
   width: auto;
 }
 .mB_review_proceed:hover{
@@ -913,9 +915,9 @@ ul.mobQS_quest_ans_click {
   border: 1px solid #bc1f18;
   border-radius: 5px;
   color: #fff;
-  padding: 6px 12px;
-  font-size: 16px;
-  font-family: 'Raleway-Medium';
+  padding: 4px 10px 2px 10px;
+  font-size: 14px;
+  font-family: 'Roboto';
   margin: 6px 0 4px 0;
 }
 .mobQS_report_submit button[disabled] {
@@ -942,9 +944,6 @@ ul.mobQS_quest_ans_click {
   .submitCnf.ng-hide {
 	opacity: 0;
 }
-  .submitCnfContent {
-	margin-top: 30%;
-  }
   .submitCnfContent .yes {
 	background: #2c802c;
 	border-color: #2c802c; 
