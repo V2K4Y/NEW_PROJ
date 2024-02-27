@@ -2553,7 +2553,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
         <div class="row form-group justify-content-center">
             <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
             <div class="col-md-6">
-                <textarea class="form-control" rows="2" name="about_course" data-value="${description}" required>${(decodeStringToObject(description)).about}</textarea>
+                <textarea class="form-control" rows="4" name="about_course" data-value="${description}" required>${(decodeStringToObject(description)).about}</textarea>
             </div>
         </div>
         <div class="text-center">
