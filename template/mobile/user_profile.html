@@ -1008,8 +1008,7 @@
 		<!-- modal start -->
 		<div id="exam_preP_Modal" class="usrMT_modal">
 			<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
-				<span onclick="$('#exam_preP_Modal').hide();" class="usrMT_close" title="Close Modal"
-					ng-show="userData.coi.length > 0 && !show_prep">×</span>
+				<span onclick="$('#exam_preP_Modal').hide();$('body').css('overflow-y', 'auto');" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span>
 				<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
 					<div class="usrMT_modal-header">
 						<div class="usrMT_MheaderLeft">
@@ -1091,8 +1090,7 @@
 		<!-- password popup start -->
 		<div id="Usr_changePswd" class="usrMT_modal">
 			<div class="usrMT_modal-content animate">
-				<span onclick="document.getElementById('Usr_changePswd').style.display='none'" ng-click="loader()"
-					class="usrMT_close" title="Close Modal">×</span>
+				<span onclick="$('#Usr_changePswd').hide();$('body').css('overflow-y', 'auto');" ng-click="loader()" class="usrMT_close" title="Close Modal">×</span>
 				<div class="usrMT_modal-header">
 					<div class="usrMT_MheaderLeft">
 						<h3 ng-bind="msg_for_chnage"></h3>
@@ -1348,9 +1346,6 @@
 	$(document).ready(function () {
 		$('.Userform_select').select2({
 			placeholder: "Add more exams..."
-		});
-		$('.usrMT_close').on('click', function (e) {
-			jQuery('html, body').css('overflowY', '');
 		});
 
 		let url_all_params = new URLSearchParams(window.location.search);
