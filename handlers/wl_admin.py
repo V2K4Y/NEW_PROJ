@@ -6935,8 +6935,12 @@ class HomePage(BaseHandler):
                     response_ds['remaining_sub_admin_count'] = int(feature_data['ft_allow_sub_admin_access']) + 1 - sub_admin_count
                 
                 if feature_data.get('ft_allow_affiliated_dashboard'):
-                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
-                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                    q = '''
+                        SELECT COUNT(DISTINCT(alloted_user_id))
+                        FROM eg_%s_coupons
+                        WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1 AND coupon_type = ANY($2::INT[]);
+                        ''' % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44, [1, 5])
                 
                     response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
                     response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
@@ -10302,8 +10306,12 @@ class DiscountCoupons(BaseHandler):
             
             if 'ft_allow_affiliated_dashboard' in coupons_feature_data:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix 
-                    dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                    q = '''
+                        SELECT COUNT(DISTINCT(alloted_user_id))
+                        FROM eg_%s_coupons
+                        WHERE alloted_user_id IS NOT NULL AND coupongroup_id = $1 AND coupon_type = ANY($2::INT[]);
+                        ''' % self.eg_hosttable_prefix 
+                    dashboard_alloted_users_count = await connection.fetchval(q, 44, [1, 5])
             
                 response_ds['ft_allow_affiliated_dashboard'] = coupons_feature_data['ft_allow_affiliated_dashboard']
                 response_ds['remaining_allotment'] = int(coupons_feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
@@ -10367,11 +10375,14 @@ class DiscountCoupons(BaseHandler):
                 if alloted_user_mail:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
                     affiliated_dashboard_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_affiliated_dashboard')
-                    
                     if affiliated_dashboard_count:
                         # fetching the number of users who have alloted affiliated dashboard and 44 is the special type of coupongroup which is used to create discount coupon.
-                        q = "SELECT COUNT(DISTINCT(alloted_user_id)) FROM eg_%s_coupons WHERE alloted_user_id is not NULL AND coupongroup_id = $1;" % self.eg_hosttable_prefix
-                        dashboard_alloted_users_count = await connection.fetchval(q, 44)
+                        q = '''
+                            SELECT COUNT(DISTINCT(alloted_user_id))
+                            FROM eg_%s_coupons
+                            WHERE alloted_user_id is not NULL AND coupongroup_id = $1 AND coupon_type = ANY($2::INT[]);
+                            ''' % self.eg_hosttable_prefix
+                        dashboard_alloted_users_count = await connection.fetchval(q, 44, [1,5])
 
                     if dashboard_alloted_users_count < int(affiliated_dashboard_count):
                         # Get Owner User ID from 'alloted_user_mail'
