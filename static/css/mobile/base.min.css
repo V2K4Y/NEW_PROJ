@@ -2170,7 +2170,7 @@ body.eg_mobile_menu_expanded {
 }
 .eg-footer-social>li {
 	display: inline-block;
-	margin: 0 0.5px;
+	margin: 4.5px 0.5px;
 }
 .eg-footer-social>li>a {
 	color: #eee;
