@@ -644,7 +644,7 @@
                     </div>
                     {% end %}
                     <div class="info" id="footer_follow_us_section">
-                        <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
+                        <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br>
                         <ul class="eg-footer-social">
                             <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" class="facebook_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
                             <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" class="twitter_hover" href="" target="_blank"><img  src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
@@ -655,7 +655,7 @@
                         </ul>
                     </div>
                 </div>
-                <div style="text-align: center; margin-top: 40px">
+                <div style="text-align: center; margin-top: 30px">
                     <div class="info">
                         <b>Change Language</b>
                     </div>
