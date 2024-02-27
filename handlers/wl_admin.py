@@ -12273,7 +12273,7 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count, COUNT(SLC.ID) AS live_classes_count, LCC.description
                     FROM eg_live_class_courses AS LCC
                     LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
@@ -12306,7 +12306,8 @@ class LiveClasses(BaseHandler):
                         row['course_start_date'],
                         row['course_end_date'],
                         row['live_classes_count'],
-                        row['course_logo_desktop']
+                        row['course_logo_desktop'],
+                        row['description']
                     ] for row in db_result_courses
                 ],
             }
@@ -12365,9 +12366,9 @@ class LiveClasses(BaseHandler):
             # Convert date_start and date_end into a format acceptable by postgresql
             start_date =  parser.parse(self.get_body_argument('course_start_date'))
             end_date =  parser.parse(self.get_body_argument('course_end_date'))
+            description = self.get_body_argument("description")
             additional_q = ""
-            arguments_list = [course_name, curr_price, orig_price, is_active, start_date, end_date, self.eg_hosttable_prefix, course_id]
-            query_argument_count = 8
+            arguments_list = [course_name, curr_price, orig_price, is_active, start_date, end_date, description, self.eg_hosttable_prefix, course_id]
             response_file_path = dict()
 
             async with self.settings['pool'].acquire() as connection:
@@ -12381,9 +12382,8 @@ class LiveClasses(BaseHandler):
                     return self.write_api_response("", False, "You are not allowed to rename this course.")
 
                 if raw_file_course_image is not None:
-                    query_argument_count += 1
                     file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
-                    additional_q += ", course_logo_mobile = $%s" % query_argument_count
+                    additional_q += ", course_logo_mobile = $%s" % (len(arguments_list) + 1)
                     arguments_list.append(file_path_course_image)
                     response_file_path['mobile_logo'] = file_path_course_image
                     if previous_course_banner_img_path:
@@ -12392,9 +12392,8 @@ class LiveClasses(BaseHandler):
                             deleteImageFileUsingIdFilename('live_class_course_images', self.eg_hosttable_prefix, image_file_name)
 
                 if raw_file_course_desktop_image is not None:
-                    query_argument_count += 1
                     file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_desktop_image[0])
-                    additional_q += ", course_logo_desktop = $%s" % query_argument_count
+                    additional_q += ", course_logo_desktop = $%s" % (len(arguments_list) + 1)
                     arguments_list.append(file_path_course_image)
                     response_file_path['desktop_logo'] = file_path_course_image
                     if previous_course_desktop_banner_img_path:
@@ -12406,8 +12405,8 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_live_class_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, course_start_date = $5, course_end_date = $6 %s
-                        WHERE origin_wl_id = $7 AND ID = $8;
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4, course_start_date = $5, course_end_date = $6, description = $7 %s
+                        WHERE origin_wl_id = $8 AND ID = $9;
                         ''' % additional_q
                     await connection.execute(q, *arguments_list)
             if raw_file_course_image is not None or raw_file_course_desktop_image is not None:
