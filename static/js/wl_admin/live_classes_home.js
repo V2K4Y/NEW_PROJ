@@ -986,10 +986,13 @@ function toggleLoadAnimation(container_node, state) {
     }
 }
 
-function showFormattedDate(date, include_time = false) {
+function showFormattedDate(date, include_time = false, include_weekday = true) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     date = getStandardDate(date);
-    let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let options = { year: 'numeric', month: 'long', day: 'numeric' };
+    if (include_weekday) {
+        options['weekday'] = 'long';
+    }
     if (include_time) {
         Object.assign(options, { hour: 'numeric', minute: 'numeric', hour12: true });
     }
@@ -1396,6 +1399,8 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 11: course_start_date
                 12: course_end_date
                 13: live_classes_count
+                14: course_logo_desktop
+                15: description
             `
             let lang_code = row[10].toString();
             let html_img = '';
@@ -1427,29 +1432,22 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                     <i class="fa fa-trash"></i>
                 </button>
-                <button class="btn btn-sm btn-warning edit_course_details mt-1" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                <button class="btn btn-sm btn-warning edit_course_details mt-1" type="button" onclick="editSelectedCourseDetails(${row[0]}, '${encodeDataToString(row[1])}', ${row[2]}, ${row[3]}, ${row[4]}, '${getComparableDate(row[11])}', '${getComparableDate(row[12])}', '${row[14]}', '${row[8]}', '${encodeDataToString(JSON.parse(row[15]))}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                     <i class="fa fa-pencil"></i>
-                </button>
-                <button class="btn btn-sm btn-success save_course_details mt-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
-                    <i class="fa fa-save"></i>
                 </button>` : '';
             html += `
 
             <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
+                    <td>${row[1]}</td>
                     <td>
-                        <input class="form-control live_class_name" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                        <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
                     </td>
+                    <td>${row[2]}</td>
+                    <td>${row[3]}</td>
                     <td>
-                    <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
+                        <div class="${row[4] ? 'bg-success' : 'bg-danger'}" style="padding: 2px 5px; font-size: 8px; border-radius: 3px" disabled>${row[4] ? 'Active' : 'Inactive'}</div>
                     </td>
-                    <td>
-                        <input class="form-control" type="number" name="orig_price" min="${LCCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
-                    </td>
-                    <td>
-                        <input class="form-control" type="number" name="curr_price" min="${LCCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
-                    </td>
-                    <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
                     <td style="max-width:120px;">
                         <div id="carouselExampleIndicators${row[0]}" class="${carousel_class} logo_img py-1" data-ride="carousel"> 
                             <ol class="carousel-indicators" style="${arrow_scroll_style}">
@@ -1471,19 +1469,6 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                                 </div>
                             </div>
                         </div>
-                        <div class="upload_btn_wrapper" style="display: none;">
-                            <div class="mb-1" ><strong>Desktop</strong></div>
-                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
-                        </div>
-                        <img class="pt-2" name="new_selected_desktop_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
-                        <hr style="margin: 0.45rem 0 0 0; display: none;">
-                        <div class="upload_btn_wrapper" style="display: none;">
-                            <div class="mb-1"><strong>Mobile</strong></div>
-                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg">
-                        </div>
-                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
                     <td>
                         <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
@@ -1500,12 +1485,12 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="small text-muted">${getTimeDifference(row[7])}</div>
                     </td>
                     <td>
-                        <input class="form-control" type="date" name="live_class_course_start_date" required value="${getComparableDate(row[11])}" min="${getComparableDate(row[11])}" onchange="setMinEndDate('${row[0]}')" style="text-align: center; min-width: 88%" disabled> To <input class="form-control" type="date" name="live_class_course_end_date" required value="${getComparableDate(row[12])}" min="${getComparableDate(new Date())}" style="text-align: center; min-width: 88%" disabled>
+                        <div style="text-wrap: nowrap;">${showFormattedDate(row[11], false, false)}</div> To <div style="text-wrap: nowrap;">${showFormattedDate(row[12], false, false)}</div>
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1, true, ${getTimeDifference(row[12], true) < 0}, true, true)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
-                            <span>Details (${row[13]})</span>
+                            <span>Classes (${row[13]})</span>
                         </button>
                         <br>
                         ${delete_and_edit_live_class_button_html}
@@ -2486,21 +2471,98 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
     }
 }
 
-function setMinEndDate(course_id) {
-    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
-    let course_start_date = new Date(tr_handle.find("input[name='live_class_course_start_date']").val());
+function setMinEndDate() {
+    let form_node = $('#edit_live_class_course_modal form');
+    let course_start_date = new Date(form_node.find("input[name='live_class_course_start_date']").val());
     if (course_start_date > new Date()) {
-        tr_handle.find("input[name='live_class_course_end_date']").attr('min', `${getComparableDate(course_start_date)}`);
+        form_node.find("input[name='live_class_course_end_date']").attr('min', `${getComparableDate(course_start_date)}`);
     }
 }
 
-function editSelectedCourseDetails(course_id) {
-    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
-    // Enable the disabled input fields
-    tr_handle.find("input").attr("disabled", false);
-    // Show the save button
-    tr_handle.find(".edit_course_details, .course_banner_img, .course_banner_desktop_img, .logo_img").hide();
-    tr_handle.find(".save_course_details, .upload_btn_wrapper, .mobile_logo_name, .desktop_logo_name, hr").show();
+function editSelectedCourseDetails(course_id, course_name, original_price, current_price, is_active, course_start_date, course_end_date, desktop_image_url, mobile_image_url, description) {
+    course_name = decodeStringToObject(course_name);
+    let live_class_course_details_html = `
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Course Name <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <input class="form-control" type="text" name="course_name" minlength="4" value="${course_name}" title="${course_name}" required>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Active <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <input type="checkbox" name="active" value="1" ${is_active ? "checked" : ""}>    
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Original Price <sup class="red">*</sup></label>
+            <div class="col-md-6 form-inline">
+                <div class="currency_box">${CURRENCY_SYMBOL}</div>
+                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${LCCO_BASE_PRICE}" step="0.01" max="99999" name="orig_price" value="${original_price}" required>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Current Price <sup class="red">*</sup></label>
+            <div class="col-md-6 form-inline">
+                <div class="currency_box">${CURRENCY_SYMBOL}</div>
+                <input class="form-control d-inline" style="width:calc(100% - 30px);" type="number" min="${LCCO_BASE_PRICE}" step="0.01" name="curr_price" value="${current_price}" required>
+            </div>
+        </div>
+        <div class="form-group row justify-content-center" id="update_image_upload">
+            <label class="col-md-3 col-form-label">Upload Course Banner Image <sup class="red">*</sup><br>
+                <span class="small text-muted">Image size must be less than 1 MB.</span>
+            </label>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
+                    <div class="upload_btn_wrapper">
+                        <div class="mb-1" ><strong>Desktop</strong></div>
+                        <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                        <input type="file" onchange="loadUploadedImageFile(event, ${course_id}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                    </div>
+                    <img class="pt-2 d-block" src="${desktop_image_url}" name="new_selected_desktop_img_${course_id}" style="max-height: 240px; max-width: 100%;"/>
+                </div>
+                <hr style="margin: 0.45rem 0 0 0; display: none;">
+                <div class="form-group">
+                    <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
+                    <div class="upload_btn_wrapper">
+                        <div class="mb-1"><strong>Mobile</strong></div>
+                        <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                        <input type="file" onchange="loadUploadedImageFile(event, ${course_id}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                    </div>
+                    <img class="pt-2 d-block" src="${mobile_image_url}" name="new_selected_img_${course_id}" style="max-height: 120px; max-width: 100%;"/>
+                </div>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Course Duration <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-5">
+                        <input class="form-control" type="date" name="live_class_course_start_date" value="${course_start_date}" min="${course_start_date}" onchange="setMinEndDate()" required>
+                    </div>
+                    <div class="col-md-2">
+                        <div style="text-align:center; padding-top:4px;">To</div>
+                    </div> 
+                    <div class="col-md-5">
+                        <input class="form-control" type="date" name="live_class_course_end_date" onchange="calculateDurationOfCourse();" value="${course_end_date}" min="${getComparableDate(new Date())}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">About Course <sup class="red">*</sup></label>
+            <div class="col-md-6">
+                <textarea class="form-control" rows="2" name="about_course" data-value="${description}" required>${(decodeStringToObject(description)).about}</textarea>
+            </div>
+        </div>
+        <div class="text-center">
+            <button class="btn btn-success" onclick="saveEditedCourseDetails(this, ${course_id})">Submit</button>
+        </div>
+        <input type="submit" hidden>`;
+
+    $('#edit_live_class_course_modal form').html(live_class_course_details_html);
+    $('#edit_live_class_course_modal').modal('show');
 }
 
 function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_class_id) {
@@ -2601,21 +2663,27 @@ function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_cla
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
-    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
-    let course_name = tr_handle.find("input[name='course_name']").val().trim();
-    let is_active = tr_handle.find("input[name='active']").is(":checked");
-    let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
-    let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
-    let course_start_date = new Date(tr_handle.find("input[name='live_class_course_start_date']").val());
-    let course_end_date = new Date(tr_handle.find("input[name='live_class_course_end_date']").val());
+    let form_node = $('#edit_live_class_course_modal form');
+    let course_name = form_node.find("input[name='course_name']").val().trim();
+    let is_active = form_node.find("input[name='active']").is(":checked");
+    let orig_price = parseFloat(form_node.find("input[name='orig_price']").val());
+    let curr_price = parseFloat(form_node.find("input[name='curr_price']").val());
+    let course_start_date = new Date(form_node.find("input[name='live_class_course_start_date']").val());
+    let course_end_date = new Date(form_node.find("input[name='live_class_course_end_date']").val());
+    let about_course = form_node.find('textarea[name="about_course"]').val().trim();
+    let description = decodeStringToObject(form_node.find('textarea[name="about_course"]').data("value"));
+    // Empty course name or about course, if its have only blank spaces
+    if (!course_name) form_node.find("input[name='course_name']").val("");
+    if (!about_course) form_node.find('textarea[name="about_course"]').val("");
     // Validate input
-    tr_handle.find("input[name='orig_price']").attr("min", LCCO_BASE_PRICE);
-    tr_handle.find("input[name='curr_price']").attr("max", orig_price);
-    let form_node = tr_handle.parents("form");
+    form_node.find("input[name='orig_price']").attr("min", LCCO_BASE_PRICE);
+    form_node.find("input[name='curr_price']").attr("max", orig_price);
     if (!form_node[0].checkValidity()) {
-        form_node.find(':submit').click();
+        form_node.find('input[type="submit"]').click();
         return;
     }
+    description.about = about_course;
+    description = JSON.stringify(description);
     if (course_start_date > course_end_date) {
         alert(`Please select the end date of the course equal to or later than the start date`);
         return;
@@ -2631,13 +2699,14 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "curr_price": curr_price,
         "is_active": is_active ? 1 : 0,
         "course_start_date": course_start_date.toISOString(),
-        "course_end_date": course_end_date.toISOString()
+        "course_end_date": course_end_date.toISOString(),
+        "description": description
     }
 
-    let course_banner_image = tr_handle.find("input[type=file]")[1].files[0];
-    let course_banner_desktop_image = tr_handle.find("input[type=file]")[0].files[0];
-    let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
-    let previous_course_desktop_banner_img_path = tr_handle.find(".course_banner_desktop_img").prop('src');
+    let course_banner_image = form_node.find("input[type=file]")[1].files[0];
+    let course_banner_desktop_image = form_node.find("input[type=file]")[0].files[0];
+    let previous_course_banner_img_path = $(`#tr_existing_course_id_${course_id}`).find(".course_banner_img").prop('src');
+    let previous_course_desktop_banner_img_path = $(`#tr_existing_course_id_${course_id}`).find(".course_banner_desktop_img").prop('src');
     if (course_banner_image) {
         request_ds['course_banner_image'] = course_banner_image;
         request_ds['previous_course_banner_img_path'] = previous_course_banner_img_path;
@@ -2666,6 +2735,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
                 current_pagination_page_number = 1;
             }
             updateExistingCoursesCard(current_pagination_page_number);
+            // Close edit live class course details modal.
+            $('#edit_live_class_course_modal').modal('hide');
             alert("Successfully updated!");
         } else {
             alert(response.msg);
