@@ -3800,7 +3800,7 @@ class LoginHandler(BaseHandler):
             q = '''
                 SELECT ID, user_name, access_level, user_pass
                 FROM eg_%s_users
-                WHERE user_phone = $1%s OR LOWER(user_email) = $1;
+                WHERE user_phone = $1%s OR user_email = $1;
                 ''' % (self.eg_hosttable_prefix, additional_q)
             res = await connection.fetchrow(q, *args)
             if not res:
