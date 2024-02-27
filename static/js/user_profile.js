@@ -242,27 +242,26 @@
                 $scope.langData = response.data;
             }, function(error){});
         }
-        $scope.getL0 = function(){
-            jQuery('html, body').css('overflowY', 'hidden');
+        $scope.getL0 = function () {
+            $('body').css('overflow-y', 'hidden');
             url = '/api/v2/get_update_coi?action=get_all_l0_l1';
-            var req = {
+            let req = {
                 method: 'GET',
                 url: url,
                 headers: {
                     'Content-Type': 'application/json'
                 }
             };
-            $http(req).then(function(response){
-                if(response.data.status){
+            $http(req).then(function (response) {
+                if (response.data.status) {
                     $scope.allL0 = response.data.result.data;
-                    for(var i=0; i < $scope.allL0.length; i++){
-                        if($scope.selectedTags[$scope.allL0[i][0]] == null)
+                    for (let i = 0; i < $scope.allL0.length; i++) {
+                        if ($scope.selectedTags[$scope.allL0[i][0]] == null)
                             $scope.selectedTags[$scope.allL0[i][0]] = 0;
-                        
                     }
                 }
                 // console.log($scope.selectedTags);
-            }, function(error){
+            }, function (error) {
                 console.log('Something went wrong!!');
             });
         }
@@ -1451,6 +1450,9 @@
 			}
 			return languageCode
 		}
+
+        // Stop the modal from being dismissed by a click outside
+        $('#exam_preP_Modal').on('click', (e) => e.stopPropagation());
 
         // Parse numbers to show in local format
         $scope.formatStringToLocalNumbers = (number_in_string_format) => parseInt(number_in_string_format).toLocaleString($scope.is_international ? navigator.language : 'en-IN');
