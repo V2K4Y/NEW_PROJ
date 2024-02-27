@@ -645,7 +645,7 @@
             </div>
         </div>
     </div>
-    <div class="modal mobQS_reportQModel submitCnf" ng-show="onSubmitTestConf" style="display: block;">
+    <div class="modal mobQS_reportQModel submitCnf" ng-show="onSubmitTestConf" style="display: flex; align-items: center; justify-content: center;">
         <div class="modal-dialog submitCnfContent">
             <div class="modal-content">
                 <div class="modal-body">
@@ -654,7 +654,7 @@
                             <div class="form-group mobQS_report_input">
                                 <center>
                                     <h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1"><span ng-bind="vernacularStaticTextContent['section_text'][0]"></span> <span ng-bind="sections.length - currentSecIndex - 1"></span> <span ng-bind="vernacularStaticTextContent['section_text'][1]"></span><span ng-if="sections.length - currentSecIndex - 1 > 1">s</span> <span ng-bind="vernacularStaticTextContent['section_text'][2]"></span></h4>
-                                    <h3 ng-bind="vernacularStaticTextContent['section_text'][3]"></h3>
+                                    <h4 ng-bind="vernacularStaticTextContent['section_text'][3]"></h4>
                                 </center>	
                             </div>
                             <div class="mobQS_report_submit">
