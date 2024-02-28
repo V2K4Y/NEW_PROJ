@@ -2975,6 +2975,8 @@ function clearSchedules() {
     //Unchecked YouTube Lime Stream Checkbox
     $('#checkbox_live_stream').prop("checked", false);
     selectLiveStreamMode($('#checkbox_live_stream'));
+    // Remove the onfocus event which used to update live class modals with the latest data upon closing the live class details modal.
+    window.onfocus = null;
 }
 
 //Function to check whether the user is on Mobile or not
