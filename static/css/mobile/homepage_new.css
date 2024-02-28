@@ -888,3 +888,8 @@ h3.mbH_tst_banner_text {
 .mbH_testSeies_head, .Nw_mbHomeContent, footer {
 	display: none;
 }
+
+.slider img {
+    width: 100%;
+    height: auto;
+}
