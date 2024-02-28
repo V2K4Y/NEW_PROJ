@@ -63,7 +63,7 @@
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com', 'skillkrafterz.anshinfotech.org'].includes(location.host);
-        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com', 'purpleframes.net', 'namoics.com', 'theinvestmaster.in', 'learn.devincept.com', 'www.prodigytech.in', 'pranavayoga.online', 'sharebazarshastra.com'].includes(location.host);
+        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com', 'purpleframes.net', 'namoics.com', 'theinvestmaster.in', 'learn.devincept.com', 'www.prodigytech.in', 'pranavayoga.online', 'sharebazarshastra.com', 'mannpreetmusicacademy.com'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
