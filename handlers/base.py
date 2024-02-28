@@ -844,6 +844,7 @@ def userAccessByRole(method):
                         error_msg = "Client ID- %s\t(Live Class ID- %s)\n%s\n\n" % (self.eg_hosttable_prefix, live_class_schedule_id, utc_timestamp)
                         with open('static/media/wl_client/251995/live_class_logged_out_error.log', 'a', encoding="utf-8") as f:                # Logging in static folder for easy accessibility and added a random number in the path to prevent unauthorized access
                             f.write(error_msg)
+                        return self.write_api_response("", False, "You have been logged out. Please go back to login.")       # Show error message during a live class if user has been logged out.
             self.redirect(url)
 
         # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
