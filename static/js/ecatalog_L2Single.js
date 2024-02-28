@@ -1748,7 +1748,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		result_html += `<ul style="background: #fff;padding-left: 30px;border-radius: 0 0 2% 2%;" class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
 		for (let [key, value] of Object.entries(rawData)) {
-			result_html += `<li class="tsUn_ExamHover"><span title="${key}"><i class="fa fa-check-circle"></i>${key}</span>`;
+            result_html += `
+                <li class="tsUn_ExamHover">
+                    <span>
+                        <i class="fa fa-check-circle"></i>${key}
+                    </span>`;
 				result_html += `<div class="Exam_Hoverblock">
 				<ul class="Hover_allExam">`;
 				for (let [key1, value1] of Object.entries(value)) {
