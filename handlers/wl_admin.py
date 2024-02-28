@@ -11052,6 +11052,11 @@ class Support(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
+def convertDropboxViewUrlToDownloadableUrl(url):
+    '''
+    function used to convert dropbox view url (url + dl=0) to downloadable url (url + dl=1).
+    '''
+    return url.replace('?dl=0', '?dl=1').replace('&dl=0', '&dl=1')
 
 class LiveClasses(BaseHandler):
     async def checkIfLiveClassEnabled(self):
@@ -12763,11 +12768,11 @@ class LiveClasses(BaseHandler):
                     resp_json = await resp.json()
                     if "error" in resp_json:
                         if "shared_link_already_exists" in resp_json["error"]:
-                            dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                            dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["error"]["shared_link_already_exists"]["metadata"]["url"])
                         else:
                             raise Exception("Unknown file sharing error")
                     else:
-                        dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+                        dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["url"])
 
             demo_video_file_ds = [demo_video_title, video_duration]
             demo_video_thumbnail_ds = [dropbox_thumbnail_file_id, dropbox_thumbnail_file_path]
@@ -13999,11 +14004,11 @@ class VideoCoursePackages(BaseHandler):
                 resp_json = await resp.json()
                 if "error" in resp_json:
                     if "shared_link_already_exists" in resp_json["error"]:
-                        dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                        dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["error"]["shared_link_already_exists"]["metadata"]["url"])
                     else:
                         raise Exception("Unknown file sharing error")
                 else:
-                    dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+                    dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["url"])
 
             # Insert the new video entry in DB
             async with self.settings['pool'].acquire() as connection:
@@ -14072,11 +14077,11 @@ class VideoCoursePackages(BaseHandler):
                 resp_json = await resp.json()
                 if "error" in resp_json:
                     if "shared_link_already_exists" in resp_json["error"]:
-                        dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                        dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["error"]["shared_link_already_exists"]["metadata"]["url"])
                     else:
                         raise Exception("Unknown file sharing error")
                 else:
-                    dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+                    dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["url"])
 
             # Update live class thumbnail
             async with self.settings['pool'].acquire() as connection:
@@ -14672,11 +14677,11 @@ class VideoCoursePackages(BaseHandler):
                         resp_json = await resp.json()
                         if "error" in resp_json:
                             if "shared_link_already_exists" in resp_json["error"]:
-                                dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                                dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["error"]["shared_link_already_exists"]["metadata"]["url"])
                             else:
                                 raise Exception("Unknown file sharing error")
                         else:
-                            dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+                            dropbox_video_thumbnail_preview_url = convertDropboxViewUrlToDownloadableUrl(resp_json["url"])
 
                     if previous_dropbox_video_thumbnail_path is not None:
                         async with aiohttp.ClientSession() as session:
