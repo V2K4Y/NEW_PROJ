@@ -148,6 +148,14 @@
                         auto:true,
                         speed:500
                     });
+                    $(".slider").lightSlider({
+                        loop: true,
+                        keyPress: true,
+                        item: 4,
+                        auto: true,
+                        speed: 500,
+                        slideMargin: 10,
+                    });
                 }, 300);
                 removeBaseLoader();
             });
