@@ -1338,12 +1338,6 @@ h3.tst_banner_text {
     width: 103px; height: 103px;
     background: url('../images/Partners_image.png') -2px -2px;
 }
-
-.slider img {
-  width: 100%;
-  height: auto;
-}
-
 /* CLS issue fixes */
 .testSeies_head, .Nhm_TestCounter, .Nhm_tsFeature, .Nhm_popularExam,
 .Nhm_examList, .Nh_whIblDiv, .Nhm_Media, .Nhm_partners, footer {
