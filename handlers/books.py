@@ -2,6 +2,7 @@ import re
 from os import getenv
 from collections import OrderedDict
 from tornado.web import escape
+from datetime import datetime, timezone
 
 from . import services
 from .base import (BaseHandler, userLevel8)
@@ -361,6 +362,15 @@ class ManageBookOperations(BaseHandler):
                 This action is used to get the queue of those book ids which are waiting or in-progress.
                 '''
                 async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_general_configurations_data(meta_key, meta_value)
+                            VALUES($1, $2)
+                            ON CONFLICT(meta_key) DO UPDATE
+                            SET meta_value = $2;
+                            '''
+                        await connection.execute(q, 'last_ping_project_everest_server', str(datetime.utcnow().replace(tzinfo=timezone.utc)))
+
                     q = "SELECT book_id, regenerate_code::INTEGER, enable_shuffling, generate_images FROM eg_book_queue ORDER BY ID ASC;"
                     db_result_queue_data = await connection.fetch(q)
 
