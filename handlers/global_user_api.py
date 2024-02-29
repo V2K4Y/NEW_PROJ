@@ -1243,10 +1243,11 @@ class Clients(GlobalUser_BaseHandler):
                     4239327     - Ritik Dwivedi
                     4853785     - Shalini Singh
                     4853998     - Bhanu Pratap Singh
+                    4988429     - Anushika Saxena
                     '''
                     mail_recipient_members = []
                     ft_key_and_poc_user_id_mapping = {
-                        'ft_allow_erp': [1, 901, 4853998],
+                        'ft_allow_erp': [1, 901, 4853998, 4988429],
                         'android_main_app_url': [1, 901, 4239327, 4853998],
                         'ft_ios_app_created': [1, 901, 4853785]
                     }
