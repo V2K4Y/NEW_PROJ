@@ -386,7 +386,6 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#sales_representative_details').html(sales_representative_details_html);
         $('#customer_success_representative_details').html(customer_success_representative_details_html);
         $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
-        $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button').hide();
         if ('affiliate_dashboard_total_count' in json_data) {
             $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
             $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
