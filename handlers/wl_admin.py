@@ -10994,9 +10994,13 @@ class Support(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'generic_mail_access_key';"
                 generic_mail_access_key = await connection.fetchval(q)
+                # 1         - Shashwat Vikram
+                # 901       - Kshitij
+                # 4853998   - Bhanu Pratap Singh
             json_data = {
                 'action' : 'send_generic_mail_notification',
-                'user_ids' : escape.json_encode([1, 4853998]),
+                'user_ids' : escape.json_encode([4853998]),
+                'cc_user_ids': escape.json_encode([1, 901]),
                 'client_id' : 1,
                 'generic_mail_access_key' : generic_mail_access_key,
                 'generic_mail_subject' : data['subject'],
