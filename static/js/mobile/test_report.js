@@ -531,35 +531,32 @@
 
                                 $scope.sec_home[i] = $scope.report_data.scorecard[i];
                             }
+
+                            let air_data = $scope.report_data.overall_performance.air;
                             $scope.your_data["Overall"] = {
-                                your_score: a.toFixed(2),
+                                your_score: a !== 0 ? a.toFixed(2) : 0,
                                 total_score: b,
                                 total_questions: c,
                                 attempted: d,
                                 correct: e,
                                 not_visited: f,
-                                percentile: (
-                                    (($scope.report_data.overall_performance.air[1] -
-                                            $scope.report_data.overall_performance.air[0]) *
-                                        100) /
-                                    $scope.report_data.overall_performance.air[1]
-                                ).toFixed(2),
+                                percentile: (((air_data[1] - air_data[0]) * 100) / air_data[1]) !== 0 ? (((air_data[1] - air_data[0]) * 100) / air_data[1]).toFixed(2) : 0,
                                 percentage: a > 0 ? ((a * 100) / b).toFixed(2) : 0,
                                 incorrect: d - e,
                                 not_attempted: c - d - f,
                                 avg_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time / d) ?
                                     ($scope.report_data.overall_performance.total_time / d) : 0
                                 ),
-                                accuracy: $scope.nu_ex(((e * 100) / d).toFixed(2)),
+                                accuracy: $scope.nu_ex(((e * 100) / d)) !== 0 ? $scope.nu_ex(((e * 100) / d)).toFixed(2) : 0,
                                 total_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time) ?
                                 ($scope.report_data.overall_performance.total_time) : 0),
                             };
                             $scope.topper_data["Overall"] = {
-                                score: g.toFixed(2),
+                                score: g !== 0 ? g.toFixed(2) : 0,
                                 total_score: hhh,
                                 attempted: h,
                                 correct: hh,
-                                accuracy: $scope.nu_ex(((hh * 100) / h).toFixed(2)),
+                                accuracy: $scope.nu_ex((hh * 100) / h) !== 0 ? $scope.nu_ex((hh * 100) / h).toFixed(2) : 0,
                                 incorrect: h - hh,
                                 total_time: $scope.min_converter(isFinite($scope.report_data.comparison.topper_timing) ?
                                 ($scope.report_data.comparison.topper_timing) : 0),
