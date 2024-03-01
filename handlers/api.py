@@ -10215,6 +10215,7 @@ class GenericHandler(BaseHandler):
             generic_mail_body = self.get_body_argument('generic_mail_body')
             generic_mail_access_key = self.get_body_argument('generic_mail_access_key')
             user_ids = escape.json_decode(self.get_body_argument('user_ids'))
+            cc_user_ids = self.get_body_argument('cc_user_ids', None)
             client_id = int(self.get_body_argument('client_id'))
 
             async with self.settings['pool'].acquire() as connection:
@@ -10228,6 +10229,8 @@ class GenericHandler(BaseHandler):
                         'generic_mail_body': generic_mail_body,
                         'user_id': user_id
                     }
+                    if cc_user_ids:
+                        generic_mail_data['cc_user_ids'] =  escape.json_decode(cc_user_ids)
                     await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
                 return self.write_api_response(1)
             else:
