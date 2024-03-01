@@ -426,7 +426,7 @@
                                             <td>
                                                 <div class="indicator__progress indicator indicator--accuracy" style="width: {{!nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'}}">
                                                 </div>
-                                                <div ng-bind="nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'">
+                                                <div ng-bind="(x[5] === 0) ? '0%' : nu_ex(((x[5]*100)/x[4])).toFixed(2) + '%'">
 
                                                 </div>
                                             </td>
