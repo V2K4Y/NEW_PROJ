@@ -8,6 +8,19 @@ let NETWORK_AND_WHITEBOARD_SETTINGS = {
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
+function checkSystemRequirements(support_features) {
+    let requirement_list = ["Audio", "Video", "Screen Share (send)", "Screen Share (receive)"];
+    let unsupported_list = [];
+    requirement_list.forEach((feature) => {
+        if (!(support_features.includes(feature))) {
+            unsupported_list.push(feature);
+        }
+    });
+    if (requirement_list.length > unsupported_list.length && unsupported_list.length > 0) {
+        alert('Your minimum system requirements failed to access ' + unsupported_list.join("& "));
+    }
+}
+
 function init() {
     zoomInitialize();
 }
@@ -15,6 +28,8 @@ function init() {
 function zoomInitialize() {
     ZoomMtg.preLoadWasm();
     ZoomMtg.prepareJssdk();
+    // Check system requirements and alert users accordingly.
+    checkSystemRequirements(ZoomMtg.checkFeatureRequirements().supportFeatures);
 
     ZoomMtg.init({
         leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
