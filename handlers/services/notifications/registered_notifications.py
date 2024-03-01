@@ -473,6 +473,7 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
             # In testing cases, ds_userdetails is: ""
             ds_userdetails = {'user_id': None, 'generic_mail_subject': None, 'generic_mail_body': None}
         self.user_id = ds_userdetails.get('user_id')
+        self.cc_user_ids = ds_userdetails.get('cc_user_ids')
         self.generic_mail_subject = ds_userdetails['generic_mail_subject']
         self.generic_mail_body = ds_userdetails['generic_mail_body']
         self.ds_userdetails = ds_userdetails
@@ -483,13 +484,15 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
         if 'user_email' in self.ds_userdetails:   # If target_email is given then send the mail notification directly without going via user_id
             shortcode_audience = self.ds_userdetails
         else:
-            shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+            shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id, self.cc_user_ids)
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
         self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
+            if 'cc_users_emails' in self.shortcodes:
+                self.mail_data['cc'] = {'cc_users_emails' : self.shortcodes['cc_users_emails']}
 
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         self.user_id = 1                    # 1 is choosen for historical purpose
