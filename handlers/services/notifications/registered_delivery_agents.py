@@ -151,6 +151,8 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
     destination = {
         'ToAddresses': [mail_data['to']['email']]
     }
+    if 'cc' in mail_data:
+        destination['CcAddresses'] = mail_data['cc']['cc_users_emails']
     # From data should be in 'name <email>' fomat
     source = '%s <%s>' % (mail_data['from']['name'], mail_data['from']['email'])
     # Email body, you have to add email content and message in this format
