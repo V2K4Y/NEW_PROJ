@@ -2520,7 +2520,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                         <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
                         <input type="file" onchange="loadUploadedImageFile(event, ${course_id}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
                     </div>
-                    <img class="pt-2 d-block" src="${desktop_image_url}" name="new_selected_desktop_img_${course_id}" style="max-height: 240px; max-width: 100%;"/>
+                    <img class="pt-2 desktop_banner_image" src="${desktop_image_url}" name="new_selected_desktop_img_${course_id}" style="max-height: 240px; max-width: 100%; display: block;"/>
                 </div>
                 <hr style="margin: 0.45rem 0 0 0; display: none;">
                 <div class="form-group">
@@ -2563,6 +2563,10 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
 
     $('#edit_live_class_course_modal form').html(live_class_course_details_html);
     $('#edit_live_class_course_modal').modal('show');
+    // Hide desktop image icon if image url is not available
+    if (desktop_image_url === 'null') {
+        $('#update_image_upload img.desktop_banner_image').hide();
+    }
 }
 
 function deleteSelectedCourseOrLiveClass(btn_node, course_id, scheduled_live_class_id) {
