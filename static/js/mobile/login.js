@@ -61,11 +61,11 @@
         $scope.enableLoginButton = function () {
             let enable_login = true;
             if (!$scope.is_international) {
-                if (!$('#user_name').val()) {
+                if (!$('#user_name').val()) {   // if phone_no is empty
                     enable_login = false;
                 }
             } else {
-                if (!$('#phone_no').val()) {
+                if (!$('#phone_no').val() && !$('#email_id').val()) {   // if both phone_no and email_id are empty
                     enable_login = false;
                 }
             }
