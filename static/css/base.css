@@ -3961,18 +3961,16 @@ div.our-partners > a > span {
       display: table;
       width: 100%;
   }
-  .TsH_logo_image {
-      width: 18%;
-  }
   .TsH_searchBar {
       width: 32%;
       padding: 0 7px;
   }
   .TsH_rightMenu_nav {
-      width: 46%;
+      width: auto;
+      margin-right: 40px;
+      float: right;
   }
   .TsH_logo_image a {
-      width: 200px;
       display: block;
   }
   .TsH_logo_image, .TsH_searchBar, .TsH_rightMenu_nav {
@@ -4002,9 +4000,6 @@ div.our-partners > a > span {
       border-bottom-right-radius: 50px;
       outline: none;
       color: #999;
-  }
-  .TsH_rightMenu_nav {
-      margin-right: 40px;
   }
   .TsH_text_seprator {
       display: none;
@@ -4380,7 +4375,9 @@ div.our-partners > a > span {
   }
   @media (min-width:801px) and (max-width:1231px){
       .TsH_rightMenu_nav {
+          width: auto;
           margin-right: 2px;
+          float: right;
       }
       .TsH_rgtMenu_link > li > a {
           padding: 10px 7px;
@@ -4406,12 +4403,6 @@ div.our-partners > a > span {
       }
   }
   @media (min-width:801px) and (max-width:1000px){
-      .TsH_logo_image {
-          width: 15%;
-      }
-      .TsH_logo_image a {
-          width: 102px;
-      }
       .TsH_searchBar {
           width: 25%;
       }
@@ -4419,7 +4410,8 @@ div.our-partners > a > span {
           width: auto;
       }
       .TsH_rightMenu_nav {
-          width: 57%;
+          width: auto;
+          float: right;
       }
       .TsH_rgtMenu_link > li {
           font-size: 14px;
@@ -4446,7 +4438,9 @@ div.our-partners > a > span {
           width: 335px;
       }
       .TsH_rightMenu_nav {
-          margin-right: 0px;
+        width: auto;
+        margin-right: 0px;
+        float: right;
       }
       .TsH_rgtMenu_link > li {
           margin-right: 0px;
@@ -4521,27 +4515,23 @@ div.our-partners > a > span {
       .TsH_Navigation {
           padding: 6px 8px;
       }
-      .TsH_logo_image {
-          width: 15%;
-      }
       .TsH_searchBar {
           width: 21%;
       }
       .TsH_rightMenu_nav {
-          width: 60%;
+          width: auto;
+          margin-right: 1px;
+          float: right;
       }
       .TsH_rgtMenu_link > li > a {
           padding: 4px 3px 5px 3px;
       }
       .TsH_rgtMenu_link > li {
           font-size: 14px;
-          margin-right: 2px;
+          margin-right: 15px;
       }
       .tS_Phone_modal {
           margin-left: 12px;
-      }
-      .TsH_rightMenu_nav {
-          margin-right: 1px;
       }
   }
 /* test_series_menu.css -> end */
