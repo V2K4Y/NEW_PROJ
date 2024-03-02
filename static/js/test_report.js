@@ -109,7 +109,7 @@
         "$compile",
         function($scope, $http, $location, $timeout, $rootScope, $compile) {
             $scope.full_screen_opened = false;
-            $scope.ajaxLoading = true;
+            $scope.ajaxLoading = false;
             $scope.reviewed = true;
             $scope.show_one = true;
             $scope.report_data = {};
@@ -789,7 +789,6 @@
                             if ($scope.report_data.test_details.rating) {
                                 $scope.reviewed = false;
                             }
-                            $scope.ajaxLoading = false;
 
                             /************** Mo Engage event *************/
                             let test_name = $scope.report_data['test_details']['L5'];
@@ -804,7 +803,6 @@
                                 "percentage": $scope.your_data["Overall"].percentage,
                             });
                             /************** Mo Engage event end *************/
-
                         }
 
                         //data - scorecard
@@ -907,6 +905,10 @@
                                 options: barOptions_stacked,
                             };
                             let myChart = new Chart(ctx, chart_options_object);
+                            let url_params = new URLSearchParams(window.location.search);
+                            if (url_params.get('view') !== 'solution') {
+                                removeBaseLoader();
+                            }
                         }, 500);
 
 
@@ -1320,6 +1322,7 @@
                             setMathJaxWithTimeout();
                         }
                         $scope.ajaxLoading = false;
+                        removeBaseLoader();
                         // $scope.initializeSelect2();
                     },
                     function(error) {
@@ -2163,7 +2166,7 @@
             }
             $('#ReportQuesModal').on('hide.bs.modal', () => {
                 [$scope.showReport, $scope.reportType, $scope.commentBox, $scope.reportOn] = [false, '', '', false];
-        });
+            });
         }
 
     ]);

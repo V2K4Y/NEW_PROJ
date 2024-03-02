@@ -24,6 +24,11 @@
 
 body {
     font-family: 'Roboto';
+    overflow-y: hidden;
+}
+/* Base loader animation */
+#ajax_loading_base {
+    display: block;
 }
 
 .tset_series_header {
