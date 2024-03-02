@@ -749,6 +749,7 @@
                                     options: barOptions_stacked
                                 };
                                 let myChart = new Chart(ctx, chart_options_object);
+                                removeBaseLoader();
                             }, 500);
                         });
 
