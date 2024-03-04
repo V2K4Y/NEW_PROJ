@@ -1088,7 +1088,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 								slidesToScroll: 1,
 								arrows: true
 							});
-							$('.slick-prev, .slick-next').css('background','#B40000').css('border-radius','50%').css('color','white');
+							$('.slick-prev').css('background','#e4e4e4');
+							$('.slick-prev').css('border-radius','50%');
+							$('.slick-next').css('background', '#e4e4e4');
+							$('.slick-next').css('border-radius','50%');
 						}, 500)
 					}
 					if($scope.all_test.L3.length > 0) {
