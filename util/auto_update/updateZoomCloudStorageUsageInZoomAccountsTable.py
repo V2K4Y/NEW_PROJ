@@ -69,7 +69,7 @@ async def main():
                     <br>
                     <p>Please take the necessary actions.</p>
                 ''' % (db_row_zoom_account['account_email'], max_zoom_cloud_storage_usage_percentage_limit_for_notification, zoom_cloud_storage_usage_percentage)
-            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [1, 901, 4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key)
+            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, [4370791], PRIVILEDGE_CLIENT_ID, generic_mail_access_key, [1, 901])
 
     async with pool.acquire() as connection:
         async with connection.transaction():
