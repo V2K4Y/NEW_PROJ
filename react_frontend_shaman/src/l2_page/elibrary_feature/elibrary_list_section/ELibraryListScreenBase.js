@@ -149,6 +149,63 @@ export default class ELibraryListScreenBase extends Component {
 }
 
 export class ELibraryCard extends Component {
+    /*
+        This class is defined to show e-book card.
+        Props received:
+        1. When called from ELibraryListScreenBase-
+            (i) course_api_response - ELibrary Course Data
+                DS-
+                    0 - course_id
+                    1 - course name
+                    2 - course logo desktop
+                    3 - course logo mobile
+                    4 - original price
+                    5 - current price
+                    6 - [
+                            [
+                                ebook_id,
+                                ebook_name,
+                                is_ebook_free,
+                                folder_id
+                            ]
+                    ]
+                    7 - is_course_purchased
+            (ii) data - ELibrary card data
+                    DS- [ebook_id, ebook_name, is_ebook_free, folder_id]
+            (iii) updateLoaderState - Function which is responsible to show/hide loader
+            (iv) updateLoaderText - Function responsible to update loader text
+            (v) errorStateHandler - Function responsible to show error dialog
+            (vi) openCartPage - Function responsible to open the cart page for purchase
+            (vii) downloaded_ebooks_ids - Ids of downloaded ebooks
+        2. When called from VideoListScreenBase-
+            (i) course_api_response - Video Course Data
+                DS-
+                    0 - course_id
+                    1 - course name
+                    2 - course logo desktop
+                    3 - course logo mobile
+                    4 - original price
+                    5 - current price
+                    6 - [
+                            [
+                                video_id,
+                                video_name,
+                                video_duration,
+                                video_thumbnail_link,
+                                is_video_free,
+                                study_material_data,
+                                folder_id,
+                                folder_name
+                            ]
+                    ]
+                    7 - is_course_purchased
+                    8 - course_validity
+            (ii) data - Video's study material pdf data
+                DS of data = [pdf_id, pdf_name, video_id, video_name]
+            (iii) video_pdf - It contains a boolean value to decide whether it is called to show video's pdf or ebook's pdf.
+            (iv) updateLoaderState - Function which is responsible to show/hide loader
+            (v) errorStateHandler - Function responsible to show error dialog
+    */
     constructor(props) {
         super(props);
 

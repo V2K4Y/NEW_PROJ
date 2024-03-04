@@ -13,6 +13,35 @@ import { ELibraryCard } from '../../elibrary_feature/elibrary_list_section/ELibr
 import ErrorHandling from '../../../general_components/ErrorHandling';
 
 export default class VideosListScreenBase extends Component {
+    /*
+        This class is defined to show the list of videos present inside a course.
+        Props received by this class-
+        1. refreshParentResponseState - It's a function which is called to refresh the parent response after purchase.
+        2. folder_id - It's value depends on the parent component:
+            (i) null - when received from L2Page or from VideoCourseScreen component because in these cases, it is obvious that video course has no folders in it.
+            (ii) not null - when received from ParentFolderScreen component.
+        3. video_course_api_response - DS of 'video_course_api_response.video_course_details' is mentioned below:
+            0 - course_id
+            1 - course name
+            2 - course logo desktop
+            3 - course logo mobile
+            4 - original price
+            5 - current price
+            6 - [
+                    [
+                        video_id,
+                        video_name,
+                        video_duration,
+                        video_thumbnail_link,
+                        is_video_free,
+                        study_material_data,
+                        folder_id,
+                        folder_name
+                    ]
+            ]
+            7 - is_course_purchased
+            8 - course_validity
+    */
     constructor(props) {
         super(props);
 
@@ -26,7 +55,7 @@ export default class VideosListScreenBase extends Component {
             video_thumbnail_loader: {},
             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
             show_modal_study_material: false,
-            show_loader_study_material: false,
+            show_loader_pdf_viewer: false,
             show_api_call_error_msg: null
         };
         this.ref_iframe_video_player = createRef();
@@ -244,40 +273,11 @@ export default class VideosListScreenBase extends Component {
         this.setState({ show_modal_study_material: true });
     }
 
-    updateLoaderState = (loader_state) => {
-        // To update loader state of study material pdfs.
-        this.setState({ show_loader_study_material: loader_state });
-    }
-
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
         // It will either set/reset the error message state or return the error message based on the arguments it received.
         if (return_error_msg) { return this.state.show_api_call_error_msg; }
         this.setState({ show_api_call_error_msg: error_msg });
     }
-
-    /*
-        DS of prop 'video_course_api_response'-
-        0- course_id
-        1 - course name
-        2 - course logo desktop
-        3 - course logo mobile
-        4 - original price
-        5 - current price
-        6 - [
-                [
-                    video_id,
-                    video_name,
-                    video_duration,
-                    video_thumbnail_link,
-                    is_video_free,
-                    study_material_data,
-                    folder_id,
-                    folder_name
-                ]
-        ]
-        7 - is_course_purchased
-        8 - course_validity
-    */
 
     render() {
         return (
@@ -385,7 +385,7 @@ export default class VideosListScreenBase extends Component {
                         <div style={{ fontWeight: '600' }}>{this.study_material_data[3]}</div>
                     </Modal.Header>
                     <Modal.Body style={custom_modal_styles.modal_body}>
-                        {this.state.show_loader_study_material
+                        {this.state.show_loader_pdf_viewer
                             ? <Loader />
                             : null
                         }
@@ -394,7 +394,7 @@ export default class VideosListScreenBase extends Component {
                                 course_api_response={this.props.video_course_api_response.video_course_details}
                                 data={this.study_material_data}
                                 video_pdf={true}
-                                updateLoaderState={this.updateLoaderState}
+                                updateLoaderState={(loader_state) => this.setState({ show_loader_pdf_viewer: loader_state })}
                                 errorStateHandler={this.errorStateHandler}
                             />
                         </div>
