@@ -367,7 +367,7 @@
 							<div class="scrollIns_Section_first" ng-show="instructionPage == 1">
 								<div>
 									<ol class="ts_inst_list">
-										<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>										
+										<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>										
 									</ol>
 									<ul class="ts_inst_quest_instrcn">
 										<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLang]"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
@@ -403,13 +403,13 @@
 														<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
 													</li>
 												</td>
-												<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
+												<td ng-if="sec.sec_time" ng-bind="setSectionalTime(viewLangINS, sec.sec_time)"></td>
 												<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
 											</tr>
 										</tbody>
 									</table>
 									<ol class="ts_inst_list">
-										<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+										<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+test_time_default:list"></li>
 										<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 											{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
 											<ul>
@@ -641,7 +641,7 @@
 												<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
 											</li>
 										</td>
-										<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
+										<td ng-if="sec.sec_time" ng-bind="setSectionalTime(viewLangINS, sec.sec_time)"></td>
 										<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
 									</tr>
 								</tbody>
@@ -661,7 +661,7 @@
 								</table>
 							</div>
 							<ol class="ts_inst_list">
-								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+test_time_default:list"></li>
 								<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
 									<ul>

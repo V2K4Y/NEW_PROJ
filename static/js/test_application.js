@@ -14,7 +14,11 @@
 		$rootScope.min_converter = function(sec_) {
 			var min = Math.floor(sec_/60);
 			var sec = Math.floor(sec_ - (min*60));
-			return min + " Min " + ((sec>0) ? sec + " Sec": "");
+			let time = {'min' : min};
+			if (sec > 0) {
+				time['sec'] = sec;
+			}
+			return time;
 		};
 	}]);
 	
@@ -181,10 +185,12 @@
 			if (index_id > -1) {
 				$scope.viewLangInt = index_id + 1;
 			}
+			$scope.setTestDefaultTime($scope.viewLang, $scope.test_data['test_time']);
 		}
 
 		$scope.changeLangINS = function (arg) {
 			$scope.viewLangINS = arg;
+			$scope.setTestDefaultTime($scope.viewLangINS, $scope.test_data['test_time']);
 		}
 		
 		$scope.load = function () {
@@ -520,7 +526,7 @@
 							}
 						});
 					}
-					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
+					$scope.setTestDefaultTime($scope.viewLangINS, $scope.test_data['test_time']);
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));
 					}
@@ -572,6 +578,19 @@
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
 			});
+		}
+
+		function setTime (lang, time) {
+			let calculated_time = $scope.min_converter(time); // For NaN Remov
+			return `${calculated_time['min']} ${$scope.all_lang_instructions.page_1.time_unit_min[lang]}` + ('sec' in calculated_time ? ` ${calculated_time['sec']} ${$scope.all_lang_instructions.page_1.time_unit_sec[lang]}` : '');
+		}
+
+		$scope.setTestDefaultTime = function (lang, time) {
+			$scope.test_time_default = setTime(lang, time);
+		}
+
+		$scope.setSectionalTime = function (lang, time) {
+			return setTime(lang, time)
 		}
 
 		function autoBackupDataToLocalStorage() {
@@ -1350,6 +1369,7 @@
 			$timeout(function(){
 				$scope.instructionPage = 1;
 			}, 500);
+			$scope.setTestDefaultTime($scope.viewLang, $scope.test_data['test_time']);
 		}
 		$scope.checkOptionalSectionChecked = function () {
 			if($scope.optionalCats.length > 0) {
