@@ -47,7 +47,8 @@ async def main():
                 4673781     - Shaban Khan
                 '''
                 server_name = 'Multi Quality'
-                team_members = [1, 901, 4370791, 4673781]
+                to_user_ids = [4370791]
+                cc_user_ids = [1, 901, 4673781]
             elif 'last_ping_project_everest_server' in meta_key:
                 '''
                 Send a mail notification to below mentioned team members when the project everest server is off'.
@@ -56,11 +57,12 @@ async def main():
                 4627617     - Ritesh
                 '''
                 server_name = 'Project Everest'
-                team_members = [1, 901, 4627617]
+                to_user_ids = [4627617]
+                cc_user_ids = [1, 901]
 
             generic_mail_subject = "Alert: %s Server is Off" % server_name
             generic_mail_body = "%s Server is off, Please look into it.<br>Last Ping time is <b>%s</b>." % (server_name, last_ping_time.strftime('%d %B %Y %I:%M %p'))
-            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, team_members, PRIVILEDGE_CLIENT_ID, generic_mail_access_key)
+            await sendGenericMailNotification(generic_mail_subject, generic_mail_body, to_user_ids, PRIVILEDGE_CLIENT_ID, generic_mail_access_key, cc_user_ids)
             print("Mail sent for server %s" % server_name)
 
 if __name__ == '__main__':
