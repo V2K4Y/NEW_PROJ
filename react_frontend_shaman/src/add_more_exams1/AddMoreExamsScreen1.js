@@ -35,13 +35,15 @@ export class AddMoreExamsScreen1 extends Component {
                 this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/live_stats?p=homepage_popular_exams";
                 let callback = (eg_this, resp) => {
-                    if (resp.status) {
+                    // Parsing trending_l2s if response is true and 'trending_l2s' key is available.
+                    const trending_l2s = resp.status && resp.result.data.trending_l2s ? JSON.parse(resp.result.data.trending_l2s) : [];
+                    if (resp.status && trending_l2s.length !== 0) {
                         eg_this.setState({
-                            popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
+                            popular_exams_data: trending_l2s,
                         });
                     } else {
                         /*
-                        When the response status is false, it implies that the popular exam could have been disabled. Hence we trigger opening "All Exams" tab.
+                        When the response status is false, it implies that the popular exam could have been disabled. And if tredning_l2s length is 0 then it implies that no popular exam is available. Hence we trigger opening "All Exams" tab.
                         Also we are explicitly setting "popular_exams_data" to empty array knowing that the original default was empty array, because when the toggling of feature from server happens
                         after the the componenet has been loaded, then it will not become empty array automatically as React will continue to carry last updated value.
                         */
