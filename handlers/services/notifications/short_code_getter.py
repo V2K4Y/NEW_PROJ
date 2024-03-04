@@ -7,11 +7,17 @@ import json
 from tornado.web import escape
 ####################################### AUDIENCE SHORTCODES GETTER ###########################################
 
-async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
+async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id, cc_user_ids = None):
     """ Get `USER` audience shortcodes using `user_id` """
     # Get user basic deails
     q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     res = await connection.fetchrow(q, user_id)
+
+    # Get CC user emails
+    db_result_cc_user_emails = None
+    if cc_user_ids:
+        q = "SELECT ARRAY_AGG(user_email) FROM eg_%s_users WHERE ID = ANY($1::INT[]);" % eg_hosttable_prefix
+        db_result_cc_user_emails = await connection.fetchval(q, cc_user_ids)
     # Get company basic details
     meta_keys = ['name_brand', 'contact_email', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key=ANY($2::text[]);"
@@ -31,6 +37,8 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
         'company_youtube_url': meta_values['url_youtube'],
         'company_linkedin_url': meta_values['url_linkedin']
     }
+    if db_result_cc_user_emails:
+        DS['cc_users_emails'] = db_result_cc_user_emails
     return DS
 
 async def AUD_USER_BY_temp_user_id(connection, eg_hosttable_prefix, user_id):

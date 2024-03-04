@@ -48,13 +48,17 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
     email_components['To'] = mail_data['to']['email']
     email_components.attach(MIMEText(mail_data['message'], 'html'))
 
+    to_addr = mail_data['to']['email']
+    if 'cc' in mail_data:
+        email_components['CC'] = ",".join(mail_data['cc']['cc_users_emails'])
+        to_addr = [mail_data['to']['email'], *mail_data['cc']['cc_users_emails']]
     #########################################################
     if port == 587:
         session  = smtplib.SMTP(hostname, port)
     else:
         session = smtplib.SMTP_SSL(hostname, port)
     r = session.login(GMAIL_USER, GMAIL_PASS)
-    r = session.sendmail(mail_data['from']['email'], mail_data['to']['email'], email_components.as_string())
+    r = session.sendmail(mail_data['from']['email'], to_addr , email_components.as_string())
 
 
 async def delivery_GMAIL(mail_data, delivery_agent_info):
@@ -151,6 +155,8 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
     destination = {
         'ToAddresses': [mail_data['to']['email']]
     }
+    if 'cc' in mail_data:
+        destination['CcAddresses'] = mail_data['cc']['cc_users_emails']
     # From data should be in 'name <email>' fomat
     source = '%s <%s>' % (mail_data['from']['name'], mail_data['from']['email'])
     # Email body, you have to add email content and message in this format
