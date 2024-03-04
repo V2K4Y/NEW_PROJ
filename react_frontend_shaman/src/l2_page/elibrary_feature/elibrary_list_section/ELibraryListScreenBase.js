@@ -7,6 +7,7 @@ import CartPage from '../../cart_page/cart_page';
 import { Loader } from '../../../general_components/loader/Loader';
 import ErrorHandling from '../../../general_components/ErrorHandling';
 import CardImages from '../../../general_components/CardImage';
+import arrow from '../../../assests/video_arrow.svg';
 
 const images = importAllImages(require.context('./asset', false, /\.(gif|jpe?g|svg)$/));
 
@@ -123,7 +124,7 @@ export default class ELibraryListScreenBase extends Component {
                                 return (
                                    <ELibraryCard
                                         key={data[0]}
-                                        elibrary_course_api_response={this.props.elibrary_course_api_response}
+                                        course_api_response={this.props.elibrary_course_api_response}
                                         data={data}
                                         updateLoaderState={this.updateLoaderState}
                                         updateLoaderText={this.updateLoaderText}
@@ -147,7 +148,7 @@ export default class ELibraryListScreenBase extends Component {
     }
 }
 
-class ELibraryCard extends Component {
+export class ELibraryCard extends Component {
     constructor(props) {
         super(props);
 
@@ -158,18 +159,31 @@ class ELibraryCard extends Component {
         };
     }
 
-    async getEbookData(ebook_file_id, callback, is_downloaded = false) {
-        // To get the url of e-book pdf.
-        let opt_req_parameters = {
-            data: {
-                'action': 'get_ebook_course_selected_ebook_open_url',
-                'course_id': this.props.elibrary_course_api_response[0],
-                'dropbox_ebook_file_id': ebook_file_id
-            },
-            method: 'POST'
-        };
-        if (is_downloaded) {
-            opt_req_parameters['data']['request_for_download'] = 'download_ebook';
+    async getEbookData(ebook_file_id, callback, is_downloaded = false, is_video_pdf = false) {
+        // To get the url of e-book/video pdf.
+        let opt_req_parameters = {};
+        if (is_video_pdf) {
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_study_material_dropbox_file_url',
+                    'course_id': this.props.course_api_response[0],
+                    'video_id': this.props.data[2],
+                    'dropbox_file_id': ebook_file_id
+                },
+                method: 'POST'
+            };
+        } else {
+            opt_req_parameters = {
+                data: {
+                    'action': 'get_ebook_course_selected_ebook_open_url',
+                    'course_id': this.props.course_api_response[0],
+                    'dropbox_ebook_file_id': ebook_file_id
+                },
+                method: 'POST'
+            };
+            if (is_downloaded) {
+                opt_req_parameters['data']['request_for_download'] = 'download_ebook';
+            }
         }
         // API call for pdf url
         let url = '/api/v1/android/generic_handler';
@@ -186,14 +200,14 @@ class ELibraryCard extends Component {
         }
     }
 
-    async eBookClickHandler(dropbox_ebook_file_id) {
+    async eBookClickHandler(dropbox_ebook_file_id, is_video_pdf = false) {
         // Open the e-book pdf.
         this.props.updateLoaderState(true);
         await this.getEbookData(dropbox_ebook_file_id, () => {
             // Sending msg to Swift to open pdf
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
-                'wv_data': this.state.download_ebook_api_response
+                'wv_data': is_video_pdf ? this.state.download_ebook_api_response.dropbox_temp_link : this.state.download_ebook_api_response
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 
@@ -205,7 +219,7 @@ class ELibraryCard extends Component {
                 }
                 this.props.updateLoaderState(false);
             };
-        });
+        }, false, is_video_pdf);
     }
 
     async downloadEbook(course_id, course_name, item_id, item_name) {
@@ -332,19 +346,21 @@ class ELibraryCard extends Component {
                             </div>
                         </div>
                         <div className="col-3 ps-0" style={{ margin: 'auto 0' }}>
-                            {this.props.data[2] || this.props.elibrary_course_api_response[7]
-                                ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
-                                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
-                                        ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
-                                            ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
-                                            : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.elibrary_course_api_response[0], this.props.elibrary_course_api_response[1], this.props.data[0], this.props.data[1])}></img>
-                                        : null
-                                    }
-                                    <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
-                                </div>
-                                : <div>
-                                    <img className="d-block m-auto" loading='lazy' src={lock} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.elibrary_course_api_response[0]}`); }}></img>
-                                </div>
+                            {this.props.video_pdf
+                                ? <img style={{ width: '25px', float: 'right' }} src={arrow} alt='arrow' onClick={() => { this.eBookClickHandler(this.props.data[0], true) }}></img>
+                                : this.props.data[2] || this.props.course_api_response[7]
+                                    ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
+                                        {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
+                                            ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
+                                                ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
+                                                : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
+                                            : null
+                                        }
+                                        <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
+                                    </div>
+                                    : <div>
+                                        <img className="d-block m-auto" loading='lazy' src={lock} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`); }}></img>
+                                    </div>
                             }
                         </div>
                     </div>
