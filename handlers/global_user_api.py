@@ -1245,12 +1245,8 @@ class Clients(GlobalUser_BaseHandler):
                     4853998     - Bhanu Pratap Singh
                     4988429     - Anushika Saxena
                     '''
-                    mail_recipient_members = []
-                    ft_key_and_poc_user_id_mapping = {
-                        'ft_allow_erp': [1, 901, 4853998, 4988429],
-                        'android_main_app_url': [1, 901, 4239327, 4853998],
-                        'ft_ios_app_created': [1, 901, 4853785]
-                    }
+                    to_mail_recipient_members = 4853998
+                    cc_mail_recipient_members = [1, 901]
                     q = '''
                         SELECT meta_key
                         FROM eg_whitelabel_client_features
@@ -1258,7 +1254,7 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     ft_allow_erp = await connection.fetchval(q, 'ft_allow_erp', client_id)
                     if ft_allow_erp is not None:
-                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping['ft_allow_erp'])
+                        cc_mail_recipient_members.append(4988429)
 
                     q = '''
                         SELECT meta_key
@@ -1267,18 +1263,21 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     db_result_meta_keys = await connection.fetch(q, ['android_main_app_url', 'ft_ios_app_created'], client_id)
                     for row in db_result_meta_keys:
-                        mail_recipient_members.extend(ft_key_and_poc_user_id_mapping[row['meta_key']])
-
-                    for mail_recipient_user_id in set(mail_recipient_members):
-                        ds_userdetails = {
-                            'generic_mail_subject': "Alert: Domain migrated",
-                            'generic_mail_body': "Domain is migrated for the client- <br><b>Old domain:</b> %s <br><b>New domain:</b> %s <br><b>Client id:</b> %s" % (old_domain, name_domain, client_id),
-                            'user_id': mail_recipient_user_id,
-                            'company_logo_header_url' : 'https://%s%s' % (self.request.host, logo_header)
-                        }
-                        if ft_allow_erp is not None and mail_recipient_user_id in ft_key_and_poc_user_id_mapping['ft_allow_erp']:
-                            ds_userdetails['generic_mail_body'] += "<br>ERP is enabled for the client, please migrate domain for ERP also."
-                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
+                        if row['meta_key'] == 'android_main_app_url':
+                            cc_mail_recipient_members.append(4239327)
+                        if row['meta_key'] == 'ft_ios_app_created':
+                            cc_mail_recipient_members.append(4853785)
+                    ds_userdetails = {
+                        'generic_mail_subject': "Alert: Domain migrated",
+                        'generic_mail_body': "Domain is migrated for the client- <br><b>Old domain:</b> %s <br><b>New domain:</b> %s <br><b>Client id:</b> %s" % (old_domain, name_domain, client_id),
+                        'user_id': to_mail_recipient_members,
+                        'company_logo_header_url' : 'https://%s%s' % (self.request.host, logo_header)
+                    }
+                    if cc_mail_recipient_members:
+                        ds_userdetails['cc_user_ids'] = cc_mail_recipient_members
+                    if ft_allow_erp is not None:
+                        ds_userdetails['generic_mail_body'] += "<br>ERP is enabled for the client, please migrate domain for ERP also."
+                    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
                 await broadcastUpdate(self.settings['log'], client_id, delete_old_domain=old_domain)
                 return self.write_api_response("", True, "Domain Migrated")
             else:
