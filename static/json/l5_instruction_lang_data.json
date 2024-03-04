@@ -135,6 +135,30 @@
                 "You have answered the question but have marked for review.",
                 "You have not visited the question yet."
             ]
+        },
+        "time_unit_min" : {
+            "ENG": "Min",
+            "HIN": "मिनट",
+            "TEL": "నిమిషం",
+            "BEN": "মিনিট",
+            "SAN": "मिनट",
+            "MAR": "मिनिटे",
+            "GUJ": "મિનિટ",
+            "KAN": "ಮಿನಟ್",
+            "BIL": "Min",
+            "ODI": "मिनट"
+        },
+        "time_unit_sec" : {
+            "ENG": "Sec",
+            "HIN": "सेकंड",
+            "TEL": "సె",
+            "BEN": "সেকেন্ড",
+            "SAN": "सेकंड",
+            "MAR": "सेकंद",
+            "GUJ": "સેકન્ડ",
+            "KAN": "ಸೆಕೆಂಡುಗಳು",
+            "BIL": "Sec",
+            "ODI": "ସେକେଣ୍ଡ୍"
         }
     },
     "page_2": {
