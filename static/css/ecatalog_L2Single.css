@@ -1955,23 +1955,14 @@ body {
   background: #ffffff;
   padding: 0;
 }
-.quiz_cover {
-  padding: 20px 0px 20px;
-  outline: none;
-}
 .quiz_cover .quizzes {
   border-radius: 5px;
   margin: 0 5px;
-  background-color: #e8f4fa;
+  background-color: #ffffff;
   border: 1px solid #e4e4e4;
   padding: 15px 10px;
   height: auto;
   width: fit-content;
-}
-.quiz_details_sectoin {
-  background-color: #f7f7f7;
-  border-radius: 5px;
-  margin-top:2%;
 }
 .quiz_name {
   display: flow-root;
@@ -3612,4 +3603,10 @@ footer {
 .pdf_modal_dialog_styles ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
+}
+
+.slick-list {
+  padding: 10px 5px !important; 
+  background-color: #f7f7f7;
+  border-radius: 5px;
 }
