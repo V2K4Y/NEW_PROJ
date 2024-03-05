@@ -1145,7 +1145,18 @@ class GenericHandler(BaseHandler):
                     ORDER BY VC.date_created DESC;
                     ''' % self.eg_hosttable_prefix
                 db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id, self.current_user)
-            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['course_logo_desktop'], db_row['total_videos'], db_row['orig_price'], db_row['curr_price'], db_row['validity'], db_row['video_course_purchased']] for db_row in db_result_video_course_details]
+                response_ds = []
+                for course_data in db_result_video_course_details:
+                    video_course_validity = course_data['validity']
+                    if course_data['video_course_purchased'] and video_course_validity:
+                        q = '''
+                            SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE video_course_id = $2 AND user_id = $3;
+                            ''' % self.eg_hosttable_prefix
+                        video_course_expiry = await connection.fetchval(q, video_course_validity, course_data['id'], self.current_user)
+                        video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased.
+                    response_ds.append([course_data['id'], course_data['course_name'], course_data['course_logo_mobile'], course_data['course_logo_desktop'], course_data['total_videos'], course_data['orig_price'], course_data['curr_price'], video_course_validity, course_data['video_course_purchased']])
             return self.write_api_response(response_ds)
         
         elif action == 'get_ebook_courses_with_l2_id':
