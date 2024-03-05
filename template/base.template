@@ -236,15 +236,30 @@
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal">
-                                    <a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');">
-                                        <i class="fa fa-phone-alt" aria-hidden="true"></i> <span class="contact_no header_text"> {{ r_data['contact_no'] }} </span> <small style="display: block; text-align: center;" class="lang header_text" key="timings">(10 AM to 7 PM)</small>
+                                    <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');">
+                                        <img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
+                                        <div style="margin-left: 10px;">
+                                            <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
+                                            <p style="margin-bottom: 0;" class="lang header_text" key="timings">(10 AM to 7 PM)</p>
+                                        </div>
                                     </a>
                                 </li>
                                 {% else %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:{{ r_data['contact_no'] }}"><i class="fa fa-phone-alt" aria-hidden="true"></i><span class="contact_no header_text">{{ r_data['contact_no'] }}</span></a></li>
+                                <li class="tS_Phone_modal">
+                                    <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}">
+                                        <img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
+                                        <div style="margin-left: 10px;">
+                                            <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
+                                        </div>
+                                    </a>
+                                </li>
                                 {% end %}
                                 {% elif r_data.get('contact_email') %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" data-toggle="tooltip" data-placement="bottom" title="{{ r_data['contact_email'] }}" href="mailto:{{ r_data['contact_email'] }}" id="email"><i class="fa fa-envelope" aria-hidden="true"></i></a></li>
+                                <li class="tS_Phone_modal">
+                                    <a id="phoneMenu" data-toggle="tooltip" data-placement="bottom" title="{{ r_data['contact_email'] }}" href="mailto:{{ r_data['contact_email'] }}" id="email">
+                                        <i class="fa fa-envelope" aria-hidden="true"></i>
+                                    </a>
+                                </li>
                                 {% end %}
                             </ul>
                         </div>
