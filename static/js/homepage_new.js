@@ -146,7 +146,30 @@
                         });
                     }
                 });
-                
+                $('.slider').lightSlider({
+                    loop: true,
+                    keyPress: true,
+                    item: 6,
+                    auto: true,
+                    pauseOnHover: true,
+                    responsive: [
+                        {
+                            breakpoint: 800,
+                            settings: {
+                                item: 4,
+                                slideMove: 1
+                            }
+                        },
+                        {
+                            breakpoint: 480,
+                            settings: {
+                                item: 2,
+                                slideMove: 1
+                            }
+                        }
+                    ],
+                    pager: false
+                });
                 let ref = new URLSearchParams(window.location.search).get('ref');
                 if (ref == 'popular_exams') {
                     document.getElementById("popular_exam_tracker").scrollIntoView();

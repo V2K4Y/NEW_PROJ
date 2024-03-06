@@ -891,3 +891,20 @@ h3.mbH_tst_banner_text {
 .mbH_testSeies_head, .Nw_mbHomeContent, footer {
 	display: none;
 }
+
+.slider li,
+.slider div,
+.slider div a {
+	display: flex;
+	height: 100%;
+	width: 100%;
+	justify-content: center;
+	align-items: center;
+}
+
+.slider img {
+	max-height: 65px;
+	width: unset;
+	max-width: 100%;
+	margin: auto;
+}
