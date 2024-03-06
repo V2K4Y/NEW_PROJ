@@ -644,6 +644,7 @@ class ClassroomAssistEditUser(BaseHandler):
         if action == 'update_email_phone':
             user_id = int(self.get_body_argument('user_id'))
             user_email = self.get_body_argument('user_email')
+            user_email = user_email.lower()
             user_name = self.get_body_argument('user_name')
             user_phone = self.get_body_argument('user_phone')
             access_level = self.get_body_argument('access_level', None)
@@ -5535,6 +5536,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             user_name = await self.sanitize_input(self.get_body_argument('user_name'))
             user_phone = await self.sanitize_input(self.get_body_argument('user_phone'))
             user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            user_email = user_email.lower()
             user_pass = await self.sanitize_input(self.get_body_argument('user_password'))
             country_code = await self.sanitize_input(self.get_body_argument('country_code', None))
             # Below are optional fields, and should follow a constant default value convention
