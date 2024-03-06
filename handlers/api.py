@@ -3926,6 +3926,7 @@ class LoginSignUpWithWithoutOTPHandler(BaseHandler):
                     return self.write_api_response('', False, 'This phone no already exists!')
 
                 if email:
+                    email = email.lower()
                     # Check the email already exists or not & if exists then check access level
                     q = "SELECT access_level FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
                     user_access_level = await connection.fetchval(q, email)
