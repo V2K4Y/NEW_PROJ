@@ -324,7 +324,9 @@ class ELibraryCard extends Component {
                 <Card.Body style={{ padding: '0rem' }}>
                     <div className="row" >
                         <div className={`col-2  ${styles.ebook_pdf_img_container}`}>
-                            <img className={`text-center ${styles.ebook_pdf_img}`} loading='lazy' src={images['pdf.svg']} alt='pdf-img'></img>
+                            <div className='d-flex h-100'>
+                                <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={images['pdf.svg']} alt='pdf-img'></img>
+                            </div>
                         </div>
                         <div className="col-7" style={{ margin: 'auto 0' }}>
                             <div className="row">
