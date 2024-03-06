@@ -11440,6 +11440,16 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
 
+            # Resetting the 'eg_user' cookie to extend its expiry.
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT token
+                    FROM eg_%s_login_session
+                    WHERE user_id = $1;
+                    ''' % self.eg_hosttable_prefix
+                token = await connection.fetchval(q, self.current_user)
+            self.auth_data_set(self.current_user, token, mode=1)
+            
             # Retrieve live class URL
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live

@@ -651,6 +651,15 @@ class GenericHandler(BaseHandler):
                         return self.write_api_response("", False, "Meeting has already ended")
                     if db_result_data['zoom_sdk_client_id'] is None or db_result_data['zoom_sdk_client_secret'] is None:
                         return self.write_api_response("", False, "Meeting credentials not available")
+                    # Resetting the 'eg_user' cookie to extend its expiry for host.
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT token
+                            FROM eg_%s_login_session
+                            WHERE user_id = $1;
+                            ''' % self.eg_hosttable_prefix
+                        token = await connection.fetchval(q, self.current_user)
+                    self.auth_data_set(self.current_user, token, mode=1)
                     response_ds = await getZoomSDKCredentials(db_result_data['zoom_meeting_id'], db_result_data['zoom_meeting_password'], db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'])
                     return self.write_api_response(response_ds)
                 if db_result_data['host_join_time'] is None:
