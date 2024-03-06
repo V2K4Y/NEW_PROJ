@@ -11330,13 +11330,13 @@ class LiveClasses(BaseHandler):
                     elif paid_zoom_account_participants == 500 and db_zoom_accounts_data['available_zoom_accounts_500_participants'] <= zoom_pool_usage_mail_push_threshold:
                         available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_500_participants']
                     if available_zoom_accounts is not None:
-                        for team_member_id in [1, 901, 4370791]:
-                            ds_userdetails = {
+                        ds_userdetails = {
                             'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
                             'generic_mail_body': "Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful." % (available_zoom_accounts, paid_zoom_account_participants),
-                            'user_id': team_member_id
-                            }
-                            await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
+                            'user_id': 4370791,
+                            'cc_user_ids' : [1, 901]
+                        }
+                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             req_headers = {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer %s' % db_result_zoom_account['zoom_s2s_oauth_access_token']
