@@ -1007,9 +1007,17 @@ class Clients(GlobalUser_BaseHandler):
                     q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::text[]);"
                     await connection.execute(q, client_id, ft_key_names)
                     # delete key from eg_affiliate_client_revenue_relationship 
-                    q = "UPDATE eg_affiliate_client_revenue_relationship SET currently_active = NULL WHERE origin_wl_id = $1;"
-                    await connection.execute(q, client_id)
-            return self.write_api_response(1)   
+                    q = '''
+                        UPDATE eg_affiliate_client_revenue_relationship
+                        SET currently_active = NULL
+                        WHERE currently_active = TRUE AND origin_wl_id = $1
+                        RETURNING ID;
+                        '''
+                    relationship_id = await connection.fetchval(q, client_id)
+                    # tracking of t+2 deactivation
+                    q = "INSERT INTO eg_generic_event_tracking (origin_wl_id, user_id, event_code, event_id, event_meta) VALUES ($1, $2, $3, $4, $5);"
+                    await connection.execute(q, client_id, self.current_user, 7, relationship_id, self.current_user_name)
+            return self.write_api_response(1)
 
         elif action == 'bank_account_details_submit':
             json_data = escape.json_decode(self.request.body.decode())
