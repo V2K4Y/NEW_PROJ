@@ -49,10 +49,12 @@
 						$(".Ts_loginPage").show();
 						// Manually trigger changed in form's state which will inturn trigger "enableSignupButton" for signup button to look enabled
 						$scope.$apply();
-					} else if (e.data.if_action === 'set_ios_app_build_version') {
+					} else if (e.data.if_action === 'set_ios_app_build_version_and_check_google_login') {
 						// Event received from React to check app build version.
                         $scope.$apply(() => {
-                            $scope.eg_new_app_build_version_check = e.data.if_data
+                            $scope.eg_new_app_build_version_check = e.data.if_data.eg_version,
+							// Will show google login only either if client id stored in DB and client id configured in XCode are same or if priviledged client.
+							$scope.is_google_login_allowed = (e.data.if_data.eg_google_client_id === $('.ios_google_client_id').text()) || WHITELABEL_PRIVILEDGE_CLIENT;
                         });
 						// Send msg to parent that login page laoded.
 						let msg_parent = {
@@ -726,7 +728,7 @@
 				}
 				if ($scope.cookie_for_iPhone !== null) {
 					let msg_parent = {
-						'if_action': 'get_ios_app_build_version'
+						'if_action': 'get_ios_app_build_version_and_check_google_login'
 					}
 					parent.postMessage(msg_parent, "*");
 				}
