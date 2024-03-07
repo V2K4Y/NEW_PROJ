@@ -10,6 +10,7 @@ import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchas
 import CartPage from '../../cart_page/cart_page';
 import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import CardImages from '../../../general_components/CardImage';
+import ErrorHandling from '../../../general_components/ErrorHandling';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {
@@ -26,7 +27,8 @@ export default class LiveClassCourseDetails extends Component {
             show_loader_video_player: false,
             show_modal_video_player: false,
             show_video_player_error_dialog: null,
-            video_player_url: null
+            video_player_url: null,
+            show_api_call_error_msg: null
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
@@ -224,53 +226,12 @@ export default class LiveClassCourseDetails extends Component {
         let url = '/api/v2/android/generic_handler';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         // Set video URL so that modal will show
-        this.setState({
-            video_player_url: resp.result.data
-        }, () => {
-            if (this.cookie_for_iphone_version_4 !== null) {
-                fetchVideoData(this.state.video_player_url, () => {
-                    // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
-                    if (video_duration === null) {
-                        this.setState({
-                            show_video_player_error_dialog: "Support for WebM demo video is coming soon."
-                        });
-                        return;
-                    }
-                    // Open the 'webm' alert modal while video getting converted to 'mp4' format and hide the loader
-                    this.setState({
-                        show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>,
-                        api_call_data_loading: false
-                    });
-                })
-                // Global function called from Swift to hide the loader.
-                window.videoPlayerClosed = () => {
-                    this.setState({ api_call_data_loading: false });
-                }
-            } else {
-                // Set iframe event listener
-                const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
-                getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, async (e) => {
-                    if (e.data.if_action === 'close_video_player') {
-                        // Change the screen orientation back to portrait when video closed
-                        let msg_wv = {
-                            'wv_action': 'change_screen_orientation',
-                            'wv_data': 'portrait'
-                        }
-                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                        this.setState({
-                            video_player_url: null,
-                            show_modal_video_player: false,
-                            show_loader_video_player: false
-                        });
-                    } else if (e.data.if_action === 'video_playing') {
-                        // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
-                        // So delay of 2 seconds will hide the 'JS Player' behind loader
-                        setTimeout(() => {
-                            this.setState({
-                                show_loader_video_player: false
-                            });
-                        }, 2000)
-                    } else if (e.data.if_action === 'webm_video_format') {
+        if (resp.status) {
+            this.setState({
+                video_player_url: resp.result.data
+            }, () => {
+                if (this.cookie_for_iphone_version_4 !== null) {
+                    fetchVideoData(this.state.video_player_url, () => {
                         // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
                         if (video_duration === null) {
                             this.setState({
@@ -278,15 +239,75 @@ export default class LiveClassCourseDetails extends Component {
                             });
                             return;
                         }
-                        let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2) + ' hrs';
-                        // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                        // Open the 'webm' alert modal while video getting converted to 'mp4' format and hide the loader
                         this.setState({
-                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
+                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>,
+                            api_call_data_loading: false
                         });
+                    })
+                    // Global function called from Swift to hide the loader.
+                    window.videoPlayerClosed = () => {
+                        this.setState({ api_call_data_loading: false });
                     }
+                } else {
+                    // Set iframe event listener
+                    const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
+                    getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, async (e) => {
+                        if (e.data.if_action === 'close_video_player') {
+                            // Change the screen orientation back to portrait when video closed
+                            let msg_wv = {
+                                'wv_action': 'change_screen_orientation',
+                                'wv_data': 'portrait'
+                            }
+                            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                            this.setState({
+                                video_player_url: null,
+                                show_modal_video_player: false,
+                                show_loader_video_player: false
+                            });
+                        } else if (e.data.if_action === 'video_playing') {
+                            // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                            // So delay of 2 seconds will hide the 'JS Player' behind loader
+                            setTimeout(() => {
+                                this.setState({
+                                    show_loader_video_player: false
+                                });
+                            }, 2000)
+                        } else if (e.data.if_action === 'webm_video_format') {
+                            // Currently we don't get video duration for demo video. Until API support is not ready we can't handle it.
+                            if (video_duration === null) {
+                                this.setState({
+                                    show_video_player_error_dialog: "Support for WebM demo video is coming soon."
+                                });
+                                return;
+                            }
+                            let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2) + ' hrs';
+                            // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                            this.setState({
+                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
+                            });
+                        }
+                    });
+                }
+            });
+        } else {
+            // Hide loader and show error message.
+            this.errorStateHandler(resp.msg);
+            if (this.cookie_for_iphone_version_4 !== null) {
+                this.setState({ api_call_data_loading: false });
+            } else {
+                this.setState({
+                    show_loader_video_player: false,
+                    show_modal_video_player: false
                 });
             }
-        });
+        }
+    }
+
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
     }
 
     render() {
@@ -376,6 +397,10 @@ export default class LiveClassCourseDetails extends Component {
                     </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.buyCourseSuccessCallback} /> : null}
+                {this.state.show_api_call_error_msg !== null
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
             </>
         )
     }
