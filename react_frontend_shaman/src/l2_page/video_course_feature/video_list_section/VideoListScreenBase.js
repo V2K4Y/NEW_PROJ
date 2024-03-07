@@ -1,14 +1,47 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, custom_modal_styles } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
 import CartPage from '../../cart_page/cart_page';
 import styles from './VideoListScreenBase.module.css';
 import VideoListImages from './VideoListImages';
+import study_material from './assets/study_material.png'
 import CardImages from '../../../general_components/CardImage';
+import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
+import { ELibraryCard } from '../../elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
+import ErrorHandling from '../../../general_components/ErrorHandling';
 
 export default class VideosListScreenBase extends Component {
+    /*
+        This class is defined to show the list of videos present inside a course.
+        Props received by this class-
+        1. refreshParentResponseState - It's a function which is called to refresh the parent response after purchase.
+        2. folder_id - It's value depends on the parent component:
+            (i) null - when received from L2Page or from VideoCourseScreen component because in these cases, it is obvious that video course has no folders in it.
+            (ii) not null - when received from ParentFolderScreen component.
+        3. video_course_api_response - DS of 'video_course_api_response.video_course_details' is mentioned below:
+            0 - course_id
+            1 - course name
+            2 - course logo desktop
+            3 - course logo mobile
+            4 - original price
+            5 - current price
+            6 - [
+                    [
+                        video_id,
+                        video_name,
+                        video_duration,
+                        video_thumbnail_link,
+                        is_video_free,
+                        study_material_data,
+                        folder_id,
+                        folder_name
+                    ]
+            ]
+            7 - is_course_purchased
+            8 - course_validity
+    */
     constructor(props) {
         super(props);
 
@@ -20,12 +53,16 @@ export default class VideosListScreenBase extends Component {
             video_player_url: null,
             iframe_url_cart_page: null,
             video_thumbnail_loader: {},
-            vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
+            vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
+            show_modal_study_material: false,
+            show_loader_pdf_viewer: false,
+            show_api_call_error_msg: null
         };
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
         this.ref_cart_page = createRef();
         this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
+        this.study_material_data = [];
     }
 
     async handleVideoClick(video_id, is_video_free, video_duration) {
@@ -225,6 +262,23 @@ export default class VideosListScreenBase extends Component {
         return currently_relevant_videos_data;
     }
 
+    showStudyMaterialModal(data) {
+        // Show modal of study material pdfs.
+        if (this.state.show_modal_study_material) {
+            this.setState({ show_modal_study_material: false });
+            return;
+        }
+        // DS of data = [pdf_id, pdf_name, video_id, video_name]
+        this.study_material_data = data;
+        this.setState({ show_modal_study_material: true });
+    }
+
+    errorStateHandler = (error_msg = null, return_error_msg = false) => {
+        // It will either set/reset the error message state or return the error message based on the arguments it received.
+        if (return_error_msg) { return this.state.show_api_call_error_msg; }
+        this.setState({ show_api_call_error_msg: error_msg });
+    }
+
     render() {
         return (
             <div>
@@ -255,10 +309,10 @@ export default class VideosListScreenBase extends Component {
                     <div style={{ margin: '3.5% 3%' }}>
                         {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data) => {
                             return (
-                                <Card className={styles.video_list_card} key={data[0]} onClick={() => this.handleVideoClick(data[0], data[4], data[2])}>
+                                <Card className={styles.video_list_card} key={data[0]}>
                                     <Card.Body style={{ padding: '0rem' }}>
                                         <div className="row">
-                                            <div className={`col-3  ${styles.video_list_card_img_container}`}>
+                                            <div className={`col-3  ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(data[0], data[4], data[2])}>
                                                 <VideoListImages video_thumbnail={data[3]} vc_cookie_value={this.state.vc_play_resume_cookie_data[this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || data[4]} />
                                             </div>
                                             <div className="col-7" style={{ margin: 'auto 0' }}>
@@ -294,6 +348,14 @@ export default class VideosListScreenBase extends Component {
                                                     </div>
                                                     : null}
                                             </div>
+                                            {data[5] !== null && (this.props.video_course_api_response.video_course_details[7] || data[4])
+                                                ? <div className='col-2'>
+                                                    <div className='d-flex h-100 justify-content-center align-items-center'>
+                                                        <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.showStudyMaterialModal([ data[5][0][0], data[5][0][1], data[0], data[1] ])}></img>
+                                                    </div>
+                                                </div>
+                                                : null
+                                            }
                                         </div>
                                     </Card.Body>
                                 </Card>
@@ -316,7 +378,33 @@ export default class VideosListScreenBase extends Component {
                         <button style={error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: null }) }}>OK</button>
                     </Modal.Footer>
                 </Modal>
+                {/* Modal for study material pdfs */}
+                <Modal show={this.state.show_modal_study_material} fullscreen={true}>
+                    <Modal.Header style={{ justifyContent: 'unset' }}>
+                        <MdArrowBackIosNew onClick={() => this.showStudyMaterialModal()}></MdArrowBackIosNew>
+                        <div style={{ fontWeight: '600' }}>{this.study_material_data[3]}</div>
+                    </Modal.Header>
+                    <Modal.Body style={custom_modal_styles.modal_body}>
+                        {this.state.show_loader_pdf_viewer
+                            ? <Loader />
+                            : null
+                        }
+                        <div style={{ margin: '13px 11px' }}>
+                            <ELibraryCard
+                                course_api_response={this.props.video_course_api_response.video_course_details}
+                                data={this.study_material_data}
+                                video_pdf={true}
+                                updateLoaderState={(loader_state) => this.setState({ show_loader_pdf_viewer: loader_state })}
+                                errorStateHandler={this.errorStateHandler}
+                            />
+                        </div>
+                    </Modal.Body>
+                </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}
+                {this.state.show_api_call_error_msg !== null
+                    ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
             </div>
         )
     }
