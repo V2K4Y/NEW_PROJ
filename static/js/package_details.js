@@ -888,8 +888,10 @@
 						});
 					});
 				} else {
-					console.log('Something went wrong! Please try again later!');
+					alert("Something went wrong!");
 				}
+			}).finally(function() {
+				$("#signupLoadingPayment").hide();
 			});
 		}
 
@@ -1018,10 +1020,14 @@
 							currency: 'INR'
 						});
 					}
+				} else {
+					alert("Something went wrong!");
 				}
 			},
 			function () {
 				console.log('Something went wrong! Please try again later!');
+			}).finally(function (){
+				$("#signupLoadingPayment").hide();
 			});
 		};
 		var razorpay_response = function (result) {
