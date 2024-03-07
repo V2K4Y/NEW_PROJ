@@ -488,8 +488,8 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress, upload_failure_counter);
             });
     } else {
-        // File is bigger than 20 Mb - use filesUploadSession API
-        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        // File is bigger than 20 MB - use filesUploadSession API
+        const max_blob = 4 * 1024 * 1024; // 4MB - Dropbox JavaScript API suggested max file / chunk size and also suggested by dropbox support team.
         let work_items = [], offset = 0;
         while (offset < original_video_blob.size) {
             let chunk_size = Math.min(max_blob, original_video_blob.size - offset);

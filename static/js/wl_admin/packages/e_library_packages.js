@@ -1854,8 +1854,8 @@ function uploadFileToDropBox(ebook_file_object, ebook_title, callback = null) {
                 alert("Error uploading file");
             });
     } else {
-        // File is bigger than 10 Mb - use filesUploadSession API
-        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        // File is bigger than 10 MB - use filesUploadSession API
+        const max_blob = 4 * 1024 * 1024; // 4MB - Dropbox JavaScript API suggested max file / chunk size and also suggested by dropbox support team.
         let work_items = [], offset = 0;
         while (offset < ebook_file_object.size) {
             let chunk_size = Math.min(max_blob, ebook_file_object.size - offset);
