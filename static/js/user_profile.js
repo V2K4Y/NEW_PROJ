@@ -1143,15 +1143,14 @@
             }
         }
         
-        $scope.showPopUp = function (val){
-            $("#Usr_changePswd").css("display", "block"); 
+        $scope.showPopUp = function (val) {
+            $("#Usr_changePswd").css("display", "block");
             $("#change_number_form, #verify_otp, #change_password_form, #verify_email_otp, #change_email_form").hide();
             if (val == 1) {
                 $scope.msg_for_chnage = "Change Password";
                 $("#change_password_form").show();
-            }
-            else if (val == 2) {
-                $scope.msg_for_chnage = "Change Mobile Number";
+            } else if (val == 2) {
+                $scope.msg_for_chnage = $scope.userData.phone ? $scope.vernacularStaticTextContent['my_account'][19] : $scope.vernacularStaticTextContent['my_account'][20];    // Change Number : Add Number depending on user's phone number availability
                 $("#change_number_form").show();
             } else if (val == 3) {
                 $scope.msg_for_chnage = "Change Email";

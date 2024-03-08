@@ -799,11 +799,9 @@
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][8]"></label>
-													<input type="text" inputmode="numeric" ng-model="userData.phone" class="form-control"
-														readonly><span id="phone_change_id" class="phone_change"
-														ng-click="showPopUp(2);" style="width:auto;">Change</span>
+													<label ng-bind="vernacularStaticTextContent['my_account'][8]"></label>
+													<input type="text" inputmode="numeric" ng-model="userData.phone" class="form-control" readonly>
+													<span id="phone_change_id" class="phone_change" ng-click="showPopUp(2);" style="width:auto;" ng-bind="userData.phone ? vernacularStaticTextContent['my_account'][7] : vernacularStaticTextContent['my_account'][17]"></span>
 												</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
@@ -1119,14 +1117,15 @@
 
 					<form id="change_number_form" ng-submit="addPhoneNo(0, new_number)">
 						<div class="form-group chngPswd_input">
-							<input type="text" inputmode="numeric" ng-model="new_number" class="form-control" maxlength="10"
-								onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-								placeholder="New Mobile Number">
+							<input type="text" inputmode="numeric" ng-model="new_number" class="form-control" maxlength="10" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="{{!vernacularStaticTextContent['my_account'][18]}}"/>
 						</div>
-						<button class="btn center-block"
-							ng-disabled="!new_number || new_number.length != 10 || rot_v==1" type="submit"
-							class="btn Edit_save center-block">ADD NUMBER <span ng-show="rot_v==1"><span><i
-										class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
+						<button class="btn center-block" ng-disabled="!new_number || new_number.length != 10 || rot_v==1" type="submit" class="btn Edit_save center-block"  ng-bind="userData.phone ? vernacularStaticTextContent['my_account'][15] : vernacularStaticTextContent['my_account'][16]">
+							<span ng-show="rot_v==1">
+								<span>
+									<i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+								</span>
+							</span>
+						</button>
 						<div ng-if="add_phone_no_error" style="text-align: center; margin-top: 35px;">
 							<p class="text-danger" ng-bind="add_phone_no_error"></p>
 
