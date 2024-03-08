@@ -27,7 +27,13 @@ function init() {
 
 function zoomInitialize() {
     ZoomMtg.preLoadWasm();
-    ZoomMtg.prepareJssdk();
+    /* 
+    As per the changelog documentation: https://developers.zoom.us/changelog/meeting-sdk/web/3.0.0
+    Removed prepareJssdk, use prepareWebSDK instead. 
+    Must call ZoomMtg.i18n.load before ZoomMtg.init to make internationalization and localization (i18n) work. 
+    */
+    ZoomMtg.prepareWebSDK();
+    ZoomMtg.i18n.load();    
     // Check system requirements and alert users accordingly.
     checkSystemRequirements(ZoomMtg.checkFeatureRequirements().supportFeatures);
 
@@ -244,6 +250,7 @@ function egParticipantMeetingAutoRenewService() {
 
 function meetingExplicitlyEnded() {
     let element = $("button.leave-meeting-options__btn--default");
+    let meet_end_btn_element = $('button.leave-meeting-options__btn--default.leave-meeting-options__btn--danger');
     if (element.length == 0) {
         // If the leave meeting button is not found try agin after 150 ms
         setTimeout(meetingExplicitlyEnded, 150);
@@ -253,13 +260,23 @@ function meetingExplicitlyEnded() {
                 'if_action': 'meeting_explicitly_ended_by_user'
             }, '*');
         });
+        // End live class on click of end meeting button
+        if (ZOOM_URL_DS.role === "1" && meet_end_btn_element.length === 1) {
+            meet_end_btn_element.click(function () {
+                let msg_parent = {
+                    'if_action': 'meeting_ended',
+                    'allow_meeting_end': true            // allow_meeting_end will enable the meeting to be ended instead of closing duplicate window.
+                }
+                parent.postMessage(msg_parent, "*");
+            })
+        }
     }
 }
 
 function whiteboardButtonHandler() {
     let html =`
         <div feature-type="whiteboards" class="footer__button-wrap">
-            <div class="footer-whiteboard-button" onclick="renderWhiteboard()">
+            <div class="custom-whiteboard-button" onclick="renderWhiteboard()">
                 <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="Whiteboards">
                     <div class="footer-button-base__img-layer">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="SvgWhiteboardsDefault">
@@ -349,7 +366,7 @@ function setUserNameInCanvas() {
     parent.postMessage(msg_parent, '*');
 }
 
-function startRecording() {
+function startRecording() {   
     // For Desktop view
     $('div[feature-type="record"]').hide();
     $('button[aria-label="Resume Recording"]').attr('onClick', 'pauseRecording()');
