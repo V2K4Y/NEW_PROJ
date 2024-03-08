@@ -27,6 +27,7 @@ let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of
 };
 let USER_NAME = null;
 let CANVAS_VIDEO_TRACKS = null; // Used for holding canvas video tracks placed in DOM for audio only recording
+let HOST_END_MEETING = false;
 
 async function init() {
     // Here we check this condition because firefox and safari do not support wakeLock.
@@ -187,26 +188,39 @@ async function init() {
         } else if (e.data.if_action == 'meeting_ended') {
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
             if (role === "1") {
-                // For a host, end mending is multi-step process
-                classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
-                    if (resp.status) {
-                        if (SCREEN_AWAKE !== null) {
-                            SCREEN_AWAKE.release();
-                        }
-                        // Stop EduGorilla recording service if it was running
-                        if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                            egRecordingStop();
+                if (e.data.allow_meeting_end) {
+                    // HOST_END_MEETING will be true if host explicitely ended meeting.
+                    HOST_END_MEETING = true
+                    // For a host, end mending is multi-step process
+                    classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
+                        if (resp.status) {
+                            if (SCREEN_AWAKE !== null) {
+                                SCREEN_AWAKE.release();
+                            }
+                            // Stop EduGorilla recording service if it was running
+                            if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                                egRecordingStop();
+                            } else {
+                                // When recording is not enabled then we directly close the window as meeting is ended
+                                removeEventListenerOnBeforeUnload();
+                                window.close();
+                            }
                         } else {
-                            // When recording is not enabled then we directly close the window as meeting is ended
+                            alert(resp.msg);
+                        }
+                    }).fail(function () {
+                        alert("Server side error");
+                    });
+                } else {
+                    setTimeout(() => {
+                        // Zoom leaveURL will call this action to close meeting. On host ending meeting, HOST_END_MEETING will be true and no need to close the window.
+                        if (!HOST_END_MEETING) {
+                            // Close duplicate window.
                             removeEventListenerOnBeforeUnload();
                             window.close();
                         }
-                    } else {
-                        alert(resp.msg);
-                    }
-                }).fail(function () {
-                    alert("Server side error");
-                });
+                    }, 150);
+                }
             } else if (role === "0") {
                 // For normal participant window can be closed directly
                 removeEventListenerOnBeforeUnload();
