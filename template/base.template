@@ -649,7 +649,6 @@
             $(".TS_Search_Modal_head").show();
             $(".testS_examSearch_list").show();
             $("#admin_li").css('display', 'block');
-            $(".alert_container").css('display', 'table-cell');
             $(".TsH_examSearch_list").show();
             document.addEventListener('mousedown', (e) => {
                 if (document.querySelector('.TsH_searchBar').contains(e.target)) {
