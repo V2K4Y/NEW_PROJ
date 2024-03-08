@@ -8,6 +8,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
     $rootScope.root_user_data;
     $rootScope.setAlertBoxTimeout = function (title, msg) {
         $rootScope.boughtPackageExpired = true;
+        // Show the alert box
+        $(".alert_container").css('display', 'table-cell');
         $rootScope.errorTitle = title;
         $rootScope.errorIMsg = msg;
         $timeout(function(){

@@ -734,7 +734,6 @@
             $(".tsN_rgt_List").css('display', 'inline-block');
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
             $("#admin_li").css('display', 'block');
-            $(".alert_container").css('display', 'table-cell');
             $(window).click(function(event) {
                 if (event.target.id == "menu_overlay") {
                     closeNav();
