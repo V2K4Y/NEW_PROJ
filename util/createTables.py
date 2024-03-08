@@ -5070,6 +5070,7 @@ Columns:
             > 4 : Both Email_id and Phone no.
             > 5 : Access Level
         >> 6: For enabling T+2
+        >> 7: For deactivating T+2
             
     • event_id : Represents ID of current event.
         >> In the case of bulk import event_id will be 0 if we import all exams.
