@@ -4445,9 +4445,11 @@ div.our-partners > a > span {
       .TsH_rgtMenu_link > li {
           margin-right: 0px;
       }
-      .TsH_rgtMenu_link > li a {
+
+      .TsH_rgtMenu_link > li > a {
           padding: 10px 9px;
       }
+
       .TsH_rgtMenu_link > li .TsH_login {
           margin-right: -4px;
       }
@@ -4540,8 +4542,9 @@ div.our-partners > a > span {
 .exam-head{
     color: #646f79;
 }
-.exam-head:hover{
-    color: #0ad0f4;
+
+.exam-head:hover {
+    color: #a94442;
     background-color: #fff !important;
 }
 
@@ -4589,24 +4592,30 @@ div.our-partners > a > span {
     cursor: pointer;
     position: relative;
 }
-.main-li:hover{
+
+.main-li:hover {
     background-color: #f5f8fa;
-    
 }
-.side-main{
+
+.side-main {
     color: #000;
-    padding-top: 5% !important;
+    padding-top: 2% !important;
     font-weight: 600 !important;
 }
-.side-main:hover{
-    color: #0ad0f4;
+
+.side-main:hover {
+    color: #a94442;
 }
-.side-not-main{
+
+.side-not-main {
     color: #646f79;
 }
-.side-not-main:hover{
-    color: #0ad0f4;
+
+.side-not-main:hover {
+    color: #a94442;
+    text-decoration: none;
 }
+
 .menu-large {
     position: static !important;
 }
@@ -4654,10 +4663,13 @@ div.our-partners > a > span {
 .menu_selected {
     background-color: #f5f8fa;
 }
+
 .child_exams {
     column-count: 3;
-    padding: 0;
+    list-style: none;
+    padding: 3px 3px 3px 14px;
 }
+
 .menu_lo_list {
     padding: 0;
     overflow-y: scroll;

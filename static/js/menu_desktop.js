@@ -705,28 +705,36 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                     l0_count += 1;
                     main_menu_html += `
                         <li class="main-li test">
-                            <span class="exam-img"><img src="${l0_exam[1][1]}" width="23" height="22"></span>
+                            <span class="exam-img">
+                                <img src="${l0_exam[1][1]}" width="23" height="22"/>
+                            </span>
                             <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self" class="nav-child main-exam showSingle" title="${l0_exam[1][0]}">${l0_exam[1][0]}</a>
-                            <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
-                        </li>
-                    `;
+                            <span class="exam-icon">
+                                <i class="fa fa-chevron-right grater-than" aria-hidden="true"></i>
+                            </span>
+                        </li>`;
                     let temp_submenu_html = '';
                     for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
                         temp_submenu_html += `
                             <li>
                                 <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self" class="nav-child side-main">
                                     <span class="l1_name" title="${l1_exam[0]}">${l1_exam[0]}</span>
-                                    <span class="l1_arrow"> <i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i></span>
+                                    <span class="l1_arrow">
+                                        <i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i>
+                                    </span>
                                 </a>
-                            </li>
-                        `;
+                            </li>`;
+                        let temp_submenu_L2_html = '';
                         for (let l2_exam of l1_exam[1]) {
-                            temp_submenu_html += `
+                            temp_submenu_L2_html += `
                                 <li>
                                     <a href="${generateExamLink(2, l2_exam[0], l2_exam[1])}" target="_self" class="side-not-main" title="${l2_exam[1]}">${l2_exam[1]}</a>
-                                </li>
-                            `;
+                                </li>`;
                         }
+                        temp_submenu_html += `
+                            <ul class="child_exams">
+                                ${temp_submenu_L2_html}
+                            </ul>`;
                     }
                     sub_menu_html += `
                         <ul class="targetDiv hide-div div${l0_count}">
@@ -743,7 +751,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                             </ul>
                         </li>
                         <div class="col-xs-9 col-9 child_exam_div">
-                            <li class="child_exams">
+                            <li>
                                 ${sub_menu_html}
                             </li>
                         </div>
