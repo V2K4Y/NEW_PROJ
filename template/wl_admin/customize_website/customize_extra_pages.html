@@ -1,6 +1,9 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <style>
 .egAlertTop {
     position: fixed;
@@ -201,5 +204,14 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
+<script src="https://rawcdn.githack.com/Alex-D/Trumbowyg/v2.27.3/dist/plugins/resizimg/trumbowyg.resizimg.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=default"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/wiris.min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.26.0/plugins/fontsize/trumbowyg.fontsize.min.js"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/trumbowyg.mathml.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
+<script src="https://rawcdn.githack.com/RickStrahl/jquery-resizable/0.35/dist/jquery-resizable.min.js"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/customize_extra_pages.js') }}"></script>
 {% end %}

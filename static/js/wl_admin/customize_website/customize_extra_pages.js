@@ -1,10 +1,10 @@
 "use strict";
 
-window.onload = init;
+window.onload = init();
 
 
 function init() {
-    // Update existing data
+        // Update existing data
     let url = "/wl_admin/customize_website/customize_extra_pages?action=get_meta_values";
     $.get(url, function (resp) {
         if (resp.status) {
@@ -19,6 +19,7 @@ function init() {
     }).fail(function () {
         generateAlert(false, "Server side error");
     })
+    initializeTrumbowyg();
 }
 
 
@@ -34,9 +35,13 @@ function submitForm(click_object, page_type) {
         alert(`No ${value_radio_button} data provided for ${page_type}!`);
         return;
     }
-    if (value_radio_button === 'url' && !isURLValid(value_textarea)) {
-        alert(`Invalid URL for ${page_type}!`);
-        return;
+
+    if (value_radio_button === 'url') {
+        value_textarea = value_textarea.replace(/<[^>]*>/g, '');
+        if (!isURLValid(value_textarea)) {
+            alert(`Invalid URL for ${page_type}!`);
+            return;
+        }
     }
 
     let url = "/wl_admin/customize_website/customize_extra_pages"
@@ -59,6 +64,14 @@ function submitForm(click_object, page_type) {
 
 /********************* UTILITY FUNCTIONS *************************/
 
+function initializeTrumbowyg() {
+    let trumbowyg_custom_options = {
+        'enable_fullscreen_option': true,
+        'fontsize': true,
+        'viewHTML': true
+    };
+    init_trumbowyg([`textarea`], trumbowyg_custom_options);
+}
 
 function updateCardData(api_response, card_id, page_type) {
     /*
@@ -77,12 +90,12 @@ function updateCardData(api_response, card_id, page_type) {
                 let html = $.parseHTML(resp);
                 let custom_html_url = $(html).find('iframe').attr('src');
                 $.get(custom_html_url, function (res) {
-                    $(`#${card_id} textarea`).val(res);
+                    $(`#${card_id} textarea`).trumbowyg('html', res);
                 });
                 $(`#${card_id} input[type="radio"][value="html"]`).prop("checked",true);
             });
         } else {
-            $(`#${card_id} textarea`).val(data_handle['current_url']);
+            $(`#${card_id} textarea`).trumbowyg('html', data_handle['current_url']);
             $(`#${card_id} input[type="radio"][value="url"]`).prop("checked",true);
         }
     }
