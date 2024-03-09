@@ -536,7 +536,8 @@
 											<div ng-if="current_product_in_modal === 'lcco'" class="live_class_highlight_text_modal" style="background: #07C269; margin-left: 10px; color: #FFFFFF;" ng-bind="langObj[live_class_course_details_modal[13]].fullname"></div>
 										</div>
 									</div>
-									<p ng-if="current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][8] !== null" class="video_course_modal_validity"><span style="font-weight: 700;">Valid till:&nbsp;</span><span ng-bind="dateConversion(video_courses_deatils[current_vdco_id][1][8])"></span></p>
+									<p ng-if="current_product_in_modal === 'vdco' && video_courses_deatils[current_vdco_id][1][7] && video_courses_deatils[current_vdco_id][1][8] !== null" class="video_course_modal_validity"><span style="font-weight: 700;">Valid till:&nbsp;</span><span ng-bind="dateConversion(video_courses_deatils[current_vdco_id][1][8])"></span></p>
+									<p ng-if="current_product_in_modal === 'vdco' && !video_courses_deatils[current_vdco_id][1][7] && video_courses_deatils[current_vdco_id][1][8] !== null" class="video_course_modal_validity"><span style="font-weight: 700;">Validity:&nbsp;</span><span ng-bind="video_courses_deatils[current_vdco_id][1][8] + (video_courses_deatils[current_vdco_id][1][8] === 1 ?' Day' : ' Days')"></span></p>
 									<p ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_batch"><span style="font-weight: 600;">Batch: </span><span ng-bind="dateConversion(live_class_course_details_modal[7])"></span> to <span ng-bind="dateConversion(live_class_course_details_modal[8])"></span></p>
 									<div class="live_class_modal_bottom_line" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'"></div>
 									<div class="modal_demo_video_container" ng-if="live_class_course_details_modal[10] && current_product_in_modal === 'lcco'">
