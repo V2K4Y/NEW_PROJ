@@ -3610,3 +3610,69 @@ footer {
   background-color: #f7f7f7;
   border-radius: 5px;
 }
+
+.Nwh_showPartnr .lSAction>a {
+    background-image: url('../images/new_desktop_homepage/controls1.png');
+}
+
+.Nwh_showPartnr .lSAction>a {
+    width: 25px;
+    height: 25px;
+}
+
+.Nwh_showPartnr .lSAction .lSPrev {
+    background-position: 4px -1px;
+    left: -13px;
+}
+
+.Nwh_showPartnr .lSAction .lSNext {
+    background-position: 20px -1px;
+    right: -13px;
+}
+
+.Nwh_showPartnr .lSPager.lSpg,
+.ts_QualitySlide .lSAction {
+    display: none !important;
+}
+
+.Nhm_Mda {
+    margin: 0 0 0 0;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.Nhm_heading-1 {
+    color: #000000;
+    font-size: 37px;
+    margin: 32px 0 32px 0;
+}
+
+.Nhm_heading-2 {
+    color: #282828;
+    font-size: 33px;
+    text-align: left;
+    margin: 40px 0 25px 0;
+}
+
+.Nhm_Media {
+    background: #f9f9f9;
+    padding: 0 0 45px 0;
+}
+
+.slider li,
+.slider div,
+.slider div a {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.slider img {
+    max-height: 65px;
+    width: unset;
+    max-width: 100%;
+    margin: auto;
+}
