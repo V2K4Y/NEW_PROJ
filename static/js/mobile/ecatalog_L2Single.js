@@ -245,6 +245,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 			});
 		}
+		Promise.resolve().then(() => {
+			if ($scope.is_priveledged_client) {
+				$(".slider").lightSlider({
+					loop: true,
+					keyPress: true,
+					item: 4,
+					auto: true,
+					pager: false
+				});
+			}
+		});
 	}
 
 	$scope.convertDayToMonthAndYear = function(days) {

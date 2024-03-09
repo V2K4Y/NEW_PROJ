@@ -2471,3 +2471,63 @@ footer {
      font-size: 18px;
   }
 }
+
+.Nw_mbH-heading {
+    color: #1f1f1f;
+    margin: 20px 0 10px 0;
+    line-height: 25px;
+}
+
+.NwH-bottomLine {
+    background: #dd4645;
+    height: 2px;
+    width: 50px;
+    margin: 0px auto 18px;
+}
+
+.NwH_mediaDiv {
+    background: #fff;
+    margin: 30px -15px 1px -15px;
+}
+
+.Nw_mbH-heading {
+    color: #1f1f1f;
+    margin: 20px 0 10px 0;
+    line-height: 25px;
+}
+
+.NwH_mediaC {
+    display: block;
+    margin: 8px 0 8px 0;
+}
+
+.NwH_mediaC .NwH_MediaImg {
+    width: 19%;
+    display: inline-block;
+    padding: 0 4%;
+}
+
+.NwH_mediaC .NwH_MediaImg img {
+    margin: 0px auto 0px;
+}
+
+.lSAction {
+    display: none !important
+}
+
+.slider li,
+.slider div,
+.slider div a {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.slider img {
+    max-height: 65px;
+    width: unset;
+    max-width: 100%;
+    margin: auto;
+}
