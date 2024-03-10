@@ -11,8 +11,8 @@
             .footer-whiteboard-button, a[aria-label="Whiteboards"], a[aria-label="Share Whiteboards Options"],
             /* This CSS is used to hide Stop recording button provided by zoom as it will be of no significance to us and also create multiple cloud recordings for a meeting */
             button[aria-label="Stop Recording"], a[aria-label="Stop Recording"],
-            /* This CSS is used to hide the recording popups and alerts provided by Zoom that create confusion and don't serve a real purpose for us */
-            div[aria-label="This meeting is being recorded"],
+            /* This CSS is used to hide the recording popup alerts content provided by Zoom that create confusion and don't serve a real purpose for us */
+            div[aria-label="This meeting is being recorded"] div.zm-modal-body-content,
             /* This CSS used to hide the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
             .meeting-info-container--left-side,
             /* This CSS is used to hide the Zoom's 'about' section from the settings popup */
