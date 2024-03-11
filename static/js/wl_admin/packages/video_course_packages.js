@@ -2694,6 +2694,21 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
         });
     }
 
+    function retryableUploadDropboxSessionAppendV2(cursor, blob, session_id, error_count = 0) {
+        // The function used to upload the video will automatically retry after a 3 seconds delay if the API fails for up to 3 attempts.
+        return new Promise((resolve, reject) => {
+            dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => resolve(session_id)).catch((error) => {
+                setTimeout(() => {
+                    if (error_count > 3) {
+                        reject(error);
+                    } else {
+                        retryableUploadDropboxSessionAppendV2(cursor, blob, session_id, error_count + 1).then(resolve).catch(reject);
+                    }
+                }, 3000);
+            });
+        });
+    }
+
     // Update modal HTML and show it
     let html = `
         <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
@@ -2743,7 +2758,7 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
                     let progress_width_percent = Math.round(idx * 100 / work_items.length);
                     updateProgressBarWidth(progress_width_percent);
                     let cursor = { session_id: session_id, offset: idx * max_blob };
-                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                    return retryableUploadDropboxSessionAppendV2(cursor, blob, session_id).then((session_id) => session_id);
                 });
             } else {
                 // Last chunk of data, close session
