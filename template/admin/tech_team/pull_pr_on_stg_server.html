@@ -1,0 +1,71 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    /* Below CSS is just to make sure that the "select" and "input" containers inside table are of same width. Else the UI looks bad */
+    table input, table select {
+    -webkit-box-sizing: border-box;
+       -moz-box-sizing: border-box;
+            box-sizing: border-box;
+                 width: 100%
+}
+
+</style>
+{% end %}
+
+{% block body %}
+<div class="text-center">
+    <form>
+        <table align="center">
+            <tr>
+                <td>PR Number</td>
+                <td><input name="pr_id" required></td>
+            </tr>
+        </table>
+        <p><input type="button" value="Pull PR" onclick="pullPR()"></p>
+        <input type="submit" hidden>
+    </form>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script>
+    // Un-select the assignee list dropdown because by default it will have the first item selected
+    $('select[name="assignee_id"')[0].selectedIndex = -1;
+
+    /* ---------------------- Functions ------------------- */
+    function pullPR() {
+        if (!$('form')[0].checkValidity()) {
+            $('input[type="submit"]').click();
+            return;
+        }
+        let url = "/admin/tech_team"
+        let request_ds = {
+            'action': 'pull_pr_on_stg_server',
+            'pr_id': $('input[name="pr_id"]').val()
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                // Empty the input fields
+                $('input[name="pr_id"]').val("");
+                // Show message to user
+                alert(resp.msg);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+</script>
+{% end %}

@@ -17,7 +17,7 @@ from uuid import uuid4
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId, requestHandlerErrorLogging)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -4966,6 +4966,8 @@ class TechTeam(BaseHandler):
             return self.render("admin/tech_team/assign_pr_gitlab.html")
         elif action == 'get_error_logs':
             return self.render("admin/get_error_logs.html")
+        elif action == 'pull_pr_on_stg_server':
+            return self.render("admin/tech_team/pull_pr_on_stg_server.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -5020,5 +5022,68 @@ class TechTeam(BaseHandler):
                 return self.write_api_response(out.decode('utf-8').strip())
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+        if action == 'pull_pr_on_stg_server':
+            '''
+            This action pull the PR and autoreload the STG server.
+            Note: This feature working only on STG server not working on Live Server.
+            '''
+            def executeGitCommand(cmd, cmd_type=None):
+                try:
+                    out = subprocess.run(cmd, check=True, shell=True, stderr=subprocess.PIPE, stdout=subprocess.PIPE)
+                    output, err = out.stdout.decode('utf-8'), out.stderr.decode('utf-8')
+                except subprocess.CalledProcessError as e:
+                    output, err = e.stdout.decode('utf-8'), e.stderr.decode('utf-8')
+                finally:
+                    if cmd_type == 'checkout':
+                        if "error" in err or "error" in output:
+                            return False
+                    elif cmd_type == 'pr_no_fetch':
+                        if "fatal" in err or "fatal" in output:
+                            return False
+                    elif cmd_type == 'merge_pr':
+                        if "CONFLICT" in err or "CONFLICT" in output:
+                            return False
+                    return True
+
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
+
+            # Process body arguments
+            pr_number = int(self.get_body_argument('pr_id'))
+
+            master_branch_name = "whitelabel"
+            local_branch = "local_%s" % master_branch_name
+            remote_name = "shaman-mirror-ssh"
+            
+            checkout_status = executeGitCommand('git checkout %s' % local_branch, cmd_type='checkout')
+            if not checkout_status:
+                executeGitCommand('git checkout -b %s -t %s/%s' % (local_branch, remote_name, master_branch_name))
+
+            try:
+                executeGitCommand('git branch -D pr_%s' % pr_number)
+                pr_branch_pull_cmd = "merge-requests/%s/head:pr_%s" % (pr_number, pr_number)
+                status = executeGitCommand('git fetch %s %s' % (remote_name, pr_branch_pull_cmd), cmd_type='pr_no_fetch')
+                if not status:
+                    return self.write_api_response("", False, "Make sure you have entered correct PR Number")
+                merge_status = executeGitCommand('git merge --no-ff pr_%s' % pr_number, cmd_type = 'merge_pr')
+                if merge_status:
+                    return self.write_api_response(1, True, "PR pulled successfully!")
+                else:
+                    executeGitCommand('git merge --abort')
+                    executeGitCommand('git fetch %s' % remote_name)
+                    executeGitCommand('git checkout %s' % master_branch_name)
+                    executeGitCommand('git branch -D  %s' % local_branch)
+                    executeGitCommand('git checkout -b %s -t %s/%s' % (local_branch, remote_name, master_branch_name))
+
+                    executeGitCommand('git branch -D pr_%s' % pr_number)
+                    pr_branch_pull_cmd = "merge-requests/%s/head:pr_%s" % (pr_number, pr_number)
+                    executeGitCommand('git fetch %s %s' % (remote_name, pr_branch_pull_cmd))
+                    executeGitCommand('git merge --no-ff pr_%s' % pr_number)
+                    return self.write_api_response(1, True, "PR pulled successfully and due to merge conflict, All existing PRs from staging have been removed.")
+            except subprocess.CalledProcessError as e:
+                executeGitCommand('git merge --abort')
+                requestHandlerErrorLogging(self, e)
+                return self.write_api_response("", False, "Sorry. An internal error occured during pulling PR.")
+
         else:
             return self.write_api_response("", False, "Invalid action")
