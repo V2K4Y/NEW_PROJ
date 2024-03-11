@@ -176,7 +176,7 @@ async def get_config():
     with open('grm_haat_secret_key', 'rb') as f:
         grm_haat_secret_key = f.read()
 
-    return {
+    config_dict = {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
@@ -196,6 +196,9 @@ async def get_config():
         'default_handler_class': common.Default404Handler,
         'grm_haat_secret_key': grm_haat_secret_key
     }
+    if getenv('DB_HOST') == 'ts-staging.c6xeo6e0wsc5.ap-south-1.rds.amazonaws.com':
+        config_dict['autoreload'] = True
+    return config_dict
 ################################################################################################################################
 
 
