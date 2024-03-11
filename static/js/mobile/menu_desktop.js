@@ -322,7 +322,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
           };
           let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
-            client_with_course = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org'].includes(location.host);
+            client_with_course = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online'].includes(location.host);
             let menu_element =  client_with_course ? $("#ex_exams") : $("#ex_courses");
             $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
             menu_element.remove()
@@ -392,7 +392,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
         $scope.showNoDataInSearchResult = false;
-        $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com',  'skillkrafterz.anshinfotech.org'].includes(location.host);
+        $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com',  'skillkrafterz.anshinfotech.org', 'literatureworld.online'].includes(location.host);
 
         // Menu URL & response
         let EXAM_MENU_URL = null;
