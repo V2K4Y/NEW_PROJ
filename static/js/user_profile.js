@@ -103,7 +103,6 @@
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
         $scope.is_international = false;
-        $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
         $scope.city_required_msg = false;
         $scope.username_required_msg = false;
         $scope.other_user_email = '';

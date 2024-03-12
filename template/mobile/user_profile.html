@@ -808,8 +808,8 @@
 												<div class="form-group">
 													<label
 														ng-bind="vernacularStaticTextContent['my_account'][9]"></label>
-													<input type="email" ng-model="userData.email" class="form-control"
-														readonly>
+													<input type="email" ng-model="userData.email" class="form-control" readonly>
+													<span id="email_change_id" class="phone_change" ng-click="showPopUp(3);" style="width:auto; display:unset;">Change</span>
 												</div>
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs usrS_MT_select2">
@@ -1128,7 +1128,33 @@
 						</button>
 						<div ng-if="add_phone_no_error" style="text-align: center; margin-top: 35px;">
 							<p class="text-danger" ng-bind="add_phone_no_error"></p>
+						</div>
+					</form>
 
+					<form id="change_email_form" ng-submit="updateVerifiedEmailID(0, new_email)">
+						<div class="form-group chngPswd_input">
+							<input type="text" ng-model="new_email" class="form-control" placeholder="New Email">
+						</div>
+						<button class="btn Edit_save center-block" ng-disabled="!new_email || rot_v==1" type="submit">Change Email
+							<span ng-show="rot_v==1">
+								<span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span>
+							</span>
+						</button>
+						<div ng-if="add_email_error" style="text-align: center; margin-top: 35px;">
+							<p class="text-danger" ng-bind="add_email_error"></p>
+						</div>
+					</form>
+
+					<form id="verify_email_otp" ng-submit="updateVerifiedEmailID(1, new_email, email_otp_input)">
+						<div class="form-group chngPswd_input">
+							<input type="text" ng-model="email_otp_input" class="form-control" placeholder="Enter OTP" maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+						</div>
+						<button class="btn Edit_save center-block" ng-disabled="!email_otp_input || email_otp_input.length != 6 ||  rot_s==1">VERIFY OTP 
+							<span ng-show="rot_s==1"><span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
+						<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn" ng-click="updateVerifiedEmailID(0, new_email)">
+							<span>RESEND OTP </span><span ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
+						<div ng-if="add_email_error" style="text-align: center; margin-top: 35px;">
+							<p class="text-danger" ng-bind="add_email_error"></p>
 						</div>
 					</form>
 
