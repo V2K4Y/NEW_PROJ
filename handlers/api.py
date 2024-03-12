@@ -10012,8 +10012,8 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(1)
 
             elif sub_action == 'get_videos_for_conversion':
-                # The cutoff date signifies the last date on which the Zoom cloud storage has been emptied. No recordings will be available in Zoom for auto-pulling before this date.
-                cutoff_date = datetime.strptime("19-12-2023 +0530", "%d-%m-%Y %z")
+                # The cutoff date signifies the last date starting from which, all the tasks for multi quality server get started.
+                cutoff_date = datetime.strptime("11-03-2024 +0530", "%d-%m-%Y %z")
                 only_update_last_ping = self.get_argument('only_update_last_ping', None)
 
                 async def getLiveCoursesVideosForConversion(connection, clent_ids, cutoff_date, ignore_live_class_ids=[]):
