@@ -385,7 +385,11 @@ class BaseHandler(RequestHandler):
         if self.x_device_auth_mech == 'header_based':
             self.set_header(auth_mech_value, auth_data_raw)
         else:
-            self.set_secure_cookie(auth_mech_value, auth_data_raw, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=MULTIUSE_AUTH_MODES[mode]['lifetime'])
+            expires_days = MULTIUSE_AUTH_MODES[mode]['lifetime']
+            # Here we want to increase the lifetime of logged in auth cookie for 20x for the iOs app
+            if self.isMobile() == 'ios' and mode == 1:
+                expires_days = expires_days * 20
+            self.set_secure_cookie(auth_mech_value, auth_data_raw, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=expires_days)
 
     def auth_data_delete(self, mode):
         '''
