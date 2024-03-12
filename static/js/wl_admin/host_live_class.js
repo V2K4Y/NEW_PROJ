@@ -181,6 +181,12 @@ async function init() {
                     // When leave system audio, disconnect to system audio node
                     SYSTEM_AUDIO_NODE.disconnect();
                 }
+            } else if (e.data.if_action == 'connect_mic_audio') {
+                if (EG_MEDIA_STREAMS.media_stream !== null && MIC_AUDIO_NODE) {
+                    // Reconnect MIC Audio Node When eg_audio_stream Changes During Microphone Switch
+                    MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_audio_stream);
+                    MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+                }
             }
         }
         if (e.data.if_action == 'meeting_autorenew_reload_iframe') {
