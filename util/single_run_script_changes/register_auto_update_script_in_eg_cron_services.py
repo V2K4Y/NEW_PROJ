@@ -27,8 +27,8 @@ async def main():
                 INSERT INTO eg_cron_services (script_name)
                 VALUES ($1);
                 '''
-            await connection.execute(q, 'auto_send_mail_when_multi_quality_server_is_off.py')
-    print(">> auto_send_mail_when_multi_quality_server_is_off.py registerd in eg_cron_services_log Table!")
+            await connection.execute(q, 'autoAlertMailOnDelayAutoPullZoomRecording.py')
+    print(">> autoAlertMailOnDelayAutoPullZoomRecording.py registerd in eg_cron_services Table!")
 
 
 if __name__ == '__main__':
