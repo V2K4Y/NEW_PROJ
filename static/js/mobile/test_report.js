@@ -1125,10 +1125,10 @@
                 user_inputs
             ) {
                 if (correct_ans_keys.indexOf(index) > -1) {
-                    return ".mob_pf_ts_right_ans";
+                    return "mob_pf_ts_right_ans";
                 } else if (user_inputs) {
                     if (user_inputs.indexOf(index.toString()) > -1) {
-                        return ".mob_pf_ts_wrong_ans";
+                        return "mob_pf_ts_wrong_ans";
                     } else {
                         return "";
                     }
