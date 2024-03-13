@@ -1287,6 +1287,7 @@ Columns:
 
     • test_rating        : Represents the user experience of giving the test rated between 1 to 5, 1 being worst and 5 being the best.
     • test_comment       : Any comment left by the user for the test
+    • time_taken         : Total time taken by the user to complete the test
 '''
 eg_user_report = '''
 CREATE TABLE eg_%s_user_report (
