@@ -10158,12 +10158,37 @@ class GenericHandler(BaseHandler):
                 dropbox_file_id = self.get_argument('dropbox_file_id')
                 dropbox_file_path = self.get_argument('dropbox_file_path')
                 async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes AS SLC
+                            SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
+                            FROM eg_live_class_courses AS LCC
+                            WHERE LCC.ID = SLC.course_id AND SLC.ID = $3
+                            RETURNING SLC.lecture_name, SLC.scheduler_user_id, LCC.origin_wl_id, LCC.course_name;
+                            '''
+                        db_result_live_class_data = await connection.fetchrow(q, dropbox_file_path, dropbox_file_id, live_class_id)
+
+                    # Get Email of the live class scheduler user to sent the email notification
                     q = '''
-                        UPDATE eg_zoom_scheduled_live_classes
-                        SET dropbox_recorded_video_path = $1, dropbox_recorded_video_id = $2
-                        WHERE ID = $3;
-                        '''
-                    await connection.execute(q, dropbox_file_path, dropbox_file_id, live_class_id)
+                        SELECT user_name
+                        FROM eg_%s_users
+                        WHERE ID = $1;
+                        ''' % db_result_live_class_data['origin_wl_id']
+                    target_user_name = await connection.fetchval(q, db_result_live_class_data['scheduler_user_id'])
+                # Send email notification to live class scheduler user that live class recording is auto pulled successfully.
+                email_body = '''
+                    Dear %s,<br/><br/>
+                    This is to inform you that the recording of your Live Class named <b>%s</b> for the Course named <b>%s</b> is now available.<br/><br/>
+                    Thank you for your continued support of EduGorilla.<br/><br/>
+                    Sincerely,<br/>
+                    The EduGorilla Team
+                ''' % (target_user_name, db_result_live_class_data['lecture_name'], db_result_live_class_data['course_name'])
+                email = {
+                        'user_id': db_result_live_class_data['scheduler_user_id'],
+                        'generic_mail_subject': "Recording for the Live Class named %s is now available" % db_result_live_class_data['lecture_name'],
+                        'generic_mail_body': email_body
+                    }
+                await sendMailNotification(self.settings['pool'], db_result_live_class_data['origin_wl_id'], "GENERIC_MAIL", "USER", email)
                 return self.write_api_response(1)
 
             else:
