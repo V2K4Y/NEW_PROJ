@@ -81,6 +81,9 @@ function zoomJoinMeet() {
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
                 if (ZOOM_URL_DS.recording_enabled_at_website_level) {   // Add a button to start recording for free zoom accounts
                     addStartRecordingButton();
+                    if (ZOOM_URL_DS.recording_enabled) {
+                        autoRecording();
+                    }
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
@@ -92,6 +95,21 @@ function zoomJoinMeet() {
         error: (error) => {
         }
     })
+}
+
+function autoRecording() {
+   /* 
+      We connot not start recording untill zoom connects with the audio device.
+      After the conncetion, window.eg_audio_stream gets populated. Hence we are checking for its value.
+      If its set then we start the recording.
+    */
+   if (!window.eg_audio_stream) {
+        setTimeout(() => {
+            autoRecording();
+        }, 300)
+   } else {
+        startRecording();
+   }
 }
 
 function egHostPingService(action) {
@@ -359,7 +377,7 @@ function setUserNameInCanvas() {
 }
 
 function startRecording() {   
-    // For Desktop view
+        // For Desktop view
     $('div[feature-type="record"]').hide();
     $('button[aria-label="Resume Recording"]').attr('onClick', 'pauseRecording()');
     $('div[feature-type="pasue-stop-record"]').show();
@@ -373,19 +391,21 @@ function startRecording() {
         parent.postMessage(msg_parent, '*');
     }
 
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: "enable_recording_for_active_live_class ",
-        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
-    };
-    // Post API for enable recording
-    $.post(url, request_ds, function (resp) {
-        if (!resp.status) {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    });
+    // If recording is alredy enabled the we do not need to call this  post API for enable recording
+    if (!ZOOM_URL_DS.recording_enabled) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: "enable_recording_for_active_live_class ",
+            live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+        };
+        $.post(url, request_ds, function (resp) {
+            if (!resp.status) {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
 }
 
 function pauseRecording() {
