@@ -4651,10 +4651,17 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = $1;
+                        FROM eg_whitelabel_client_features
+                        WHERE meta_key = $1 AND client_id = $2;
                         '''
-                    apple_appstore_admin_account_config = await connection.fetchval(q, 'apple_social_signup_configuration')
+                    apple_appstore_admin_account_config = await connection.fetchval(q, 'apple_social_signup_conf', self.eg_hosttable_prefix)
+                    if not apple_appstore_admin_account_config:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = $1;
+                            '''
+                        apple_appstore_admin_account_config = await connection.fetchval(q, 'apple_social_signup_configuration')
 
                 # Generating JWT Token
                 if apple_appstore_admin_account_config:
@@ -6964,13 +6971,17 @@ async def appleInAppPrePayment(self, txnid, final_price):
         # Generate JWT token that will be used in API calls.
         # We are using the global configuration saved in table "eg_general_configurations_data", as it will remain same until the account from which app gets published is not changed.
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
-            apple_appstore_admin_account_config = await connection.fetchval(q)
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-            ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+            db_result_features_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_ios_app_created', 'apple_appstore_admin_acc'])
+            features_data_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_features_data}
+            if 'apple_appstore_admin_acc' in features_data_dict:
+                apple_appstore_admin_account_config = features_data_dict['apple_appstore_admin_acc']
+            else:
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
+                apple_appstore_admin_account_config = await connection.fetchval(q)
             ios_app_id = None
-            if ft_ios_app_created:
-                ios_app_json_data = escape.json_decode(ft_ios_app_created)
+            if features_data_dict.get('ft_ios_app_created'):
+                ios_app_json_data = escape.json_decode(features_data_dict['ft_ios_app_created'])
                 ios_app_id = ios_app_json_data.get('app_id')
         if apple_appstore_admin_account_config is None or ios_app_id is None:
             # Returning "None" would stop the payment from proceeding.
@@ -7176,13 +7187,17 @@ class AppleInAppPostPayment(BaseHandler):
 
             # Get appstore config and generate JWT token
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
-                apple_appstore_admin_account_config = await connection.fetchval(q)
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_features_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_ios_app_created', 'apple_appstore_admin_acc'])
+                features_data_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_features_data}
+                if 'apple_appstore_admin_acc' in features_data_dict:
+                    apple_appstore_admin_account_config = features_data_dict['apple_appstore_admin_acc']
+                else:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
+                    apple_appstore_admin_account_config = await connection.fetchval(q)
                 ios_app_id = None
-                if ft_ios_app_created:
-                    ios_app_json_data = escape.json_decode(ft_ios_app_created)
+                if features_data_dict.get('ft_ios_app_created'):
+                    ios_app_json_data = escape.json_decode(features_data_dict['ft_ios_app_created'])
                     ios_app_id = ios_app_json_data.get('app_id')
             if apple_appstore_admin_account_config is None or ios_app_id is None:
                 return self.write_api_response("", False, "Invalid account config in database.")
