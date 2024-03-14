@@ -11351,6 +11351,11 @@ class LiveClasses(BaseHandler):
                 "duration": db_result_schedule_details['duration_minutes'],
                 "default_password": True
             }
+            if db_result_schedule_details['recording_enabled']:
+            # When the recording is enabled for a class, we will be passing the following setting to start cloud recording automatically.
+                req_body['settings'] = {
+                    'auto_recording': 'cloud'
+                }
             url = "https://api.zoom.us/v2/users/me/meetings"
             async with aiohttp.ClientSession() as session:
                 resp = await session.post(url, headers=req_headers, json=req_body)
@@ -11535,7 +11540,8 @@ class LiveClasses(BaseHandler):
                     int(cur_live_class_data.get('duration_minutes')) if cur_live_class_data.get('duration_minutes') else None,
                     course_id,
                     cur_live_class_data.get('subject_id'),
-                    cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None
+                    cur_live_class_data.get('live_stream_id') if cur_live_class_data.get('live_stream_id') else None,
+                    True if cur_live_class_data.get('recording_enabled') else None
                 ]
                 # Required to schedule multiple classes if weekly schedule live class available.
                 if cur_live_class_data.get('weekly_schedule_live_class_days'):
@@ -11556,8 +11562,8 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, course_id, subject_id, live_stream_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, course_id, subject_id, live_stream_id, recording_enabled)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
                     await connection.executemany(q, scheduled_live_classes_data_list)
 
@@ -11828,15 +11834,18 @@ class LiveClasses(BaseHandler):
             }
             return self.write_api_response(response_ds)
 
-        elif action == "check_youtube_live_stream_enabled":
+        elif action == "check_live_class_enabled_features":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = 'ft_allow_youtube_livestreaming';
+                    WHERE client_id = $1 AND meta_key IN ('ft_allow_youtube_livestreaming', 'ft_allow_live_class_recording');
                     '''
-                youtube_live_stream_enabled = await connection.fetchval(q, self.eg_hosttable_prefix)
-            return self.write_api_response(youtube_live_stream_enabled)
+                db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix)
+
+            if db_result_live_class_enabled_features:
+                live_class_enabled_features_dict = {_['meta_key']:_['meta_value'] for _ in db_result_live_class_enabled_features}
+            return self.write_api_response(live_class_enabled_features_dict)
 
         elif action == "get_temp_dropbox_upload_config":
             async with self.settings['pool'].acquire() as connection:
