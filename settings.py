@@ -198,6 +198,8 @@ async def get_config():
     }
     if getenv('DB_HOST') == 'ts-staging.c6xeo6e0wsc5.ap-south-1.rds.amazonaws.com':
         config_dict['autoreload'] = True
+        config_dict['compiled_template_cache'] = False
+        config_dict['static_hash_cache'] = False
     return config_dict
 ################################################################################################################################
 
