@@ -35,14 +35,14 @@ async def main():
             # Return if the cron id is not valid
             return
 
-        # Get list of Live classes whose auto-pull recording delayed by 12 Hours.
+        # Get list of Live classes whose auto-pull recording delayed by 5 Hours.
         q = '''
             SELECT ARRAY_AGG(SLC.ID::TEXT)
             FROM eg_zoom_scheduled_live_classes AS SLC 
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
             WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL 
-            AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '12 HOURS' AND ZAP.is_account_paid;
+            AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '5 HOURS' AND ZAP.is_account_paid;
             '''
         missed_live_class_recordings_list = await connection.fetchval(q, cutoff_date)
 
