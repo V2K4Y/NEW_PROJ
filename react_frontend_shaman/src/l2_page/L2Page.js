@@ -242,8 +242,10 @@ export default class L2Page extends Component {
                 this.l3_insight_l2_id = this.state.l2_id;
                 tabSwitchPostReady();
             });
-            // API call offer banner data
-            this.getOfferBannerData(this.state.l2_id);
+            // API call offer banner data for all except 'wikiexams' for the time being app is not live.
+            if (BASE_URL !== "https://wikiexams.com") {
+                this.getOfferBannerData(this.state.l2_id);
+            }
         } else if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
         } else if (idx_tab === 2) {
