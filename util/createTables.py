@@ -997,6 +997,13 @@ Columns details:
     • live_stream_id
         This column stores the unique identifier for a live stream on YouTube, which is provided by the host. 
         If the live_stream_id is not empty, it indicates that the class is being conducted through a live stream on YouTube, and the details for a Zoom meeting are not necessary.
+    • client_feedback
+        The column is used to store live class rating and feedback. It stores the data into dictionary with rating and feedback in string format.
+        Sample DS:
+            {
+                rating: 1 to 5 in interger format,
+                feedback: string used to store user feedback
+            }
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
@@ -1025,6 +1032,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     is_free BOOLEAN,
     multi_quality_data TEXT,
     live_stream_id TEXT,
+    client_feedback TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
