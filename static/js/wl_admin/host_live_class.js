@@ -234,6 +234,8 @@ async function init() {
             } else {
                 alert("Invalid role provided");
             }
+        } else if (e.data.if_action == 'meeting_explicitly_ended_by_user') {
+            removeEventListenerOnBeforeUnload();
         } else if (e.data.if_action && e.data.if_action.set_user_name) {
             USER_NAME = e.data.if_action.set_user_name;
         } else if (e.data.if_action == 'start_recording_meeting') {
