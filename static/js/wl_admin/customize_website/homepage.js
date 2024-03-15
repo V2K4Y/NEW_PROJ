@@ -1,14 +1,216 @@
 "use strict";
 let EXAM_CARD_COUNT = 0
-let HOMEPAGE_MASTHEAD_USERS_COUNT = null;
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
+const TEMPLATE_INITIALIZATION_STATE = {
+    '1': false,
+    '2': false,
+}
+let BLOCK_DRAG_HAPPENED_BY_USER = false;
 
 window.onload = init();
+
+function activeTemplate() {
+    return $('#template_activation_button').data().active_template;
+}
 function init() {
+    if (window.location.host === 'demo-site-bd801b.edugorilla.com') {
+        $('#template_toggle_buttons').show();
+    }
+    function enableDisableMobileDesktopUI(website_features_status) {
+        // As currently WL Admin homepage doesn't supports mobile view, so update UI accordingly.
+        $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
+        $('#mobile_ui').css('display', window.innerWidth < 992 ? '' : 'none');
+        $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
+        // This check has been added due to issue, in the absence of the key,the ternary operator "window.innerWidth < 992 ? 'none' : ''" causes the display property of template2 to be set to 'block'.
+        if (getActiveHomepageTemplateTab() === '2') {
+            $('#template_2').css('display', window.innerWidth < 992 ? 'none' : '');
+        }
+        $('#template_toggle_buttons div').css('display', window.innerWidth < 992 ? 'none' : '');
+    }
+    $('body').on('website_feature_loaded', () => {
+        let website_features_status = JSON.parse(getCookie('website_features_status'));
+        // Called it here to update UI when opened in mobile directly.
+        enableDisableMobileDesktopUI(website_features_status);
+        window.addEventListener('resize', () => {
+            // Also update UI during screen resize.
+            enableDisableMobileDesktopUI(website_features_status);
+        });
+        homepageTemplate2Utilities(4);
+        let template_value = '1';
+        if ('ft_allow_homepage_customization' in website_features_status) {
+            let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+            template_value = homepage_customization_data[0];
+        }
+        $('#template_activation_button').data().active_template = template_value;
+        $(`input[name=homepage_template_id][value=${template_value}]`).click();
+        let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+        if (!homepage_customization_data[1]) {
+            previewTemplate2Html();
+            $('#template_2_customizable_iframe').remove();
+        } else {
+            function createLineUI(start_node, end_node, line_text, timeout=0, end_label='') {
+                setTimeout(() => {
+                    const line = new LeaderLine(
+                        LeaderLine.pointAnchor(start_node, {x: '50%', y: '50%'}),
+                        end_node,
+                        {
+                            startSocket: 'bottom',
+                            startPlug: 'square',
+                            endPlug: 'hand',
+                            dash: {animation: true},
+                            dropShadow: true,
+                            gradient: true,
+                            startLabel: LeaderLine.pathLabel(line_text, {
+                                'fontWeight': 'bold',
+                                'lineOffset': 40,
+                                'textShadow': 'white 0px 0px 10px'
+                            }),
+                            endLabel: end_label
+                        }
+                    );
+                    // Hide the line when clicked anywhere else
+                    document.addEventListener("mousedown", () => {
+                        line.remove();
+                    });
+                }, timeout);
+            }
+            // iFrame and overall container needs to be resized so that scrolling doesn't happen.
+            // If scrolling will happen, then line arrow UI gets broken and it wasn't getting fixed by using the re-rendering option.
+            const editor_iframe_node = document.querySelector("#gjs iframe");
+            window.setInterval(() => {
+                editor_iframe_node.style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
+                document.querySelector("#gjs .gjs-editor").style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
+                document.querySelector("main div.container-fluid").style.minHeight = document.querySelector("main div.container-fluid").scrollHeight + 'px';
+            }, 1000);
+            gJeditor.on('component:add', model => {
+                // Component add event is also triggered when already saved element is rendered on canvas.
+                // Therefore to distiguish, we only want show helper texts, when it gets created after user has dropped manually.
+                if (BLOCK_DRAG_HAPPENED_BY_USER) {
+                    const model_name = model.getName();
+                    if (model_name === 'Container (Editable)') {
+                        $("span[title='Open Style Manager']").show();
+                        // As a quick hack, we have kept API based components to show after 2.5 seconds as API call can change the height of element.
+                        // However this logic needs to be changed to detect after API call is complete, and height has been updated.
+                        createLineUI(
+                            model.getEl(),
+                            document.querySelector("span[title='Open Style Manager']"),
+                            'To customise UI, click on it and goto Style Manager',
+                            2500,
+                            'Style Manager');
+                    }
+                    else if (model_name === 'Link') {
+                        // Timeout has been set for 1000ms because the target icons are conditionally shown
+                        // and if we enable arrow before the target element is present, then arrow UI will look broken.
+                        createLineUI(
+                            model.getEl(),
+                            document.querySelector("span[title='Settings']"),
+                            'You can update the link URL from Settings',
+                            1000);
+                    }
+                    else {
+                        $("span[title='Open Style Manager']").show();
+                        // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
+                        // We don't want to show text for our "Text" node because they are so high in quantity that UI looks very crowded.
+                        if (model.getInnerHTML() === 'Insert your text here') {
+                            // Timeout has been set for 1000ms because the target icons are conditionally shown
+                            // and if we enable arrow before the target element is present, then arrow UI will look broken.
+                            createLineUI(
+                                model.getEl(),
+                                document.querySelector("span[title='Open Style Manager']"),
+                                'To customise UI, click on it and goto Style Manager',
+                                1000,
+                                'Style Manager');
+                        }
+                    }
+                } 
+            });
+            gJeditor.on('block:drag:start', () => {
+                BLOCK_DRAG_HAPPENED_BY_USER = true;
+            });
+            // Event listener for showing save button on updating components.
+            gJeditor.on('component:update', () => {
+                showHideSaveButton(true);
+    
+                let get_selected_component = gJeditor.getSelected();
+                if (get_selected_component) {
+                    $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
+
+                    let style_manager_button = $(`.fa-paint-brush`);
+                    if (get_selected_component.attributes.classes.toJSON().includes('hide_style_manager')) {
+                        style_manager_button.hide();
+                    } else {
+                        style_manager_button.show();
+                    }
+                }
+            });
+            // Event listener for showing save button on dragging the components onto the canvas.
+            gJeditor.on('block:drag:stop', () => {
+                showHideSaveButton(true);
+            });
+            $('#template_2_non_customizable_iframe').remove();
+        }
+    });
+}
+
+function clearCanvasTemplate2 () {
+    // Hiding toolbar that is not hiding on clearing the complete content.
+    gJeditor.selectRemove(gJeditor.getSelected());
+    gJeditor.setComponents([]);
+    showHideSaveButton(true);
+}
+
+function previewTemplate2Html () {
+    let iframe = document.getElementById('iframe_template2_preview');
+    iframe.style.height = '100vh';
+    $('#template_2_non_customizable_iframe').css('display', window.innerWidth < 992 ? 'none' : '')
+    // template2 html 
+    let html_preview_template2_preview_string = `<!DOCTYPE html>
+        <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+                <title>{{ r_data['homepage_title'] }}</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+                    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+                    as="style" onload="this.onload=null;this.rel='stylesheet'">
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+                    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+                    crossorigin="anonymous"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+                <script src="https://unpkg.com/grapesjs"></script>
+                <script src="/static/eg_dynamics_page/js/eg_template2_helper.js"></script>
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+                <link rel="stylesheet" href="/static/eg_dynamics_page/css/eg_template2.css">
+            </head>
+            <body>
+                <div id="ajax_loading_base">
+                    <img src="/static/images/gif/loading.gif" alt="loader_img" />
+                </div>
+                <div id="main"></div>
+                <script src="/static/js/wl_admin/customize_website/homepage_template_2_helper.js"></script>
+            </body>
+        </html>`;
+    // Set the srcdoc attribute of the iframe with the HTML content
+    iframe.srcdoc = html_preview_template2_preview_string;
+}
+
+function initializeTemplate1() {
+    function getLocalStorageByName(session_name) {
+        // Function to retrieve data from local storage
+        let local_storage_data = localStorage.getItem(session_name);
+        if (local_storage_data) {
+            return JSON.parse(local_storage_data);
+        }
+        return null;
+    }
+
     removeCustomizedFooterSection();
     resetTitleDetails();
     updatePercentDropdownOptions();
-    resetMastheadDetails();
+    resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
     resetHeaderFooterBackgroundColor();
@@ -19,141 +221,110 @@ function init() {
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#masthead_tagline_div, #our_services_tab, #bottom_banner_tab').remove();
+        $('#v2_slider_container, #v2_banner_container').remove();
     }
+    // Check if news or current affairs are active or not
+    if (getLocalStorageByName('client_features_status').ft_show_news_and_current_affairs) {
+        $('#dn_ca_container').css('display', 'block');
+    };
+    TEMPLATE_INITIALIZATION_STATE['1'] = true;
+    $('#template_1').show();
 }
 
 function removeCustomizedFooterSection() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $('#customized_footer_section').remove();
-        $('#customize_header_footer').html('Customize Header');
+        $('#footer_container').remove();
+    }
+}
+
+function getActiveHomepageTemplateTab() {
+    const active_template = $('input[name="homepage_template_id"]:checked').val();
+    if (active_template) {
+        return active_template;
+    } else {
+        // Control comes here when the feature is not enabled.
+        return '1';
     }
 }
 
 function resetTitleDetails() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
-    let card_id = "title";
 
     $.getJSON(url, function (json_data) {
-        // Update card
-        $(`#homepage_title`).val(json_data.result.data.homepage_title)
-        $(`#${card_id}`).fadeIn(500);
+        // Update homepage title.
+        $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
     });
 }
 
 function sendTitleDetails() {
-    $('#meta_submit').prop('disabled', true);
-    let formData = new FormData($('#form_3')[0]);
+    let form_data = new FormData();
+    form_data.append('homepage_title', $('#homepage_title_container .homepage_name').text());
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
-        },
-        complete: function (xhr, status, err) {
-            $('#meta_submit').prop('disabled', false);
-        }
+        cache: false
     });
 }
 
-function showHideMastheadBannerDetails (e) {
-    if (e.target.checked) {
-        $('#masthead_tagline_div').fadeIn(400);
-        $('#masthead_background_div').fadeIn(400);
-    }
-    else {
-        $('#masthead_tagline_div').fadeOut(400);
-        $('#masthead_background_div').fadeOut(400);
-    }
-}
-
-function resetMastheadDetails () {
+function resetMastheadDetails(called_on_page_load=false) {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
     $.getJSON(url, function (resp) {
         let json_data = JSON.parse(resp['meta']);
-        
-        if(json_data.show_banner == '1') { $('#masthead_show_banner').prop('checked', true); }
-        // Show or Hide Masthead Banner Details
-        if(json_data.show_banner != '1') { 
-            $('#masthead_tagline_div').hide();
-            $('#masthead_background_div').hide();
+
+        if (called_on_page_load) {
+            resetMastheadDetailsV2(json_data);
         }
-        // Tagline & Background changes
-        $('#masthead_tagline').val(json_data.tagline);
-        $('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
-        $('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
-        previewMastheadColor();
-        // User metric changes
-        $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
-        HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
-        if(json_data.usm_so == '0') {
-            $('#masthead_usm_cceg').val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
-            $('#masthead_usm_cceg').prop('required', true);
-            updateUserCount(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
-        } else {
-            $('#masthead_usm_cceg').prop("selectedIndex", -1);
-        }
-        if(json_data.show_actv_key == '1') { $('#masthead_show_actv_key').prop('checked', true) };
-        $('#masthead').fadeIn(500);
+        // Set the dropdown saved value.
+        $("#users_tests_container select[name='custom_user_count_percent_dropdown']").val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
+        updateCustomUserUI(json_data.usm_so === '0', true);
+        enableDisableActivationKey(json_data.show_actv_key === '1', true);
     });
 }
 
 function sendMastheadDetails () {
-    // Ensure validity
-    if(!$('#form_0')[0].checkValidity()) {
-        $("#form_0 input[type='submit']").click();
-        return;
-    }
-    let formData = new FormData($('#form_0')[0]);
+    let formData = new FormData();
     // ############### Add missing keys #################################################
     /*
     Below keys are directly / indirectly related with "checkbox" and are not sent to the server when checkbox is in false state.
     But as the server expects them, it needs to be sent in False default state. Those keys are discussed below:
-        1. "masthead_usm_cceg"
-            When its choosen to "show original", required attribute is removed from it along with previous selection. Hence send in default state with value 0.
+        1. "masthead_usm_cceg" and "masthead_usm_so"
+            When its choosen to "show original", required attribute is hidden from UI. Hence "masthead_usm_cceg" send in default state with value 0 and "masthead_usm_so" is send with value 1.
             This 0 carries the idea of number 0. Though it won't make any difference.
         2. "masthead_show_actv_key"
-            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
-            This "0" carries the idea of Boolean.
-        3. "masthead_show_banner"
-            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
+            When the checkbox is in un-checked state, explicitly the default state of "0" is passed otherwise "1" is passed.
             This "0" carries the idea of Boolean.
     */
-    if(!formData.has('masthead_usm_cceg')) {
+    if ($("#users_tests_container input[name='user_count_checkbox']")[0].checked) {
+        formData.append('masthead_usm_cceg', $( "#users_tests_container select[name='custom_user_count_percent_dropdown']").val());
+        formData.append('masthead_usm_so', '0');
+    } else {
         formData.append('masthead_usm_cceg', '0');
+        formData.append('masthead_usm_so', '1');
     }
-    if(!formData.has('masthead_show_actv_key')) {
+    if($("#header_container input[name='activation_key_checkbox']")[0].checked) {
+        formData.append('masthead_show_actv_key', '1');
+    } else {
         formData.append('masthead_show_actv_key', '0');
     }
-    if(!formData.has('masthead_show_banner')) {
-        formData.append('masthead_show_banner', '0');
-    }
-   formData.set('masthead_background_shade1', formData.get('masthead_background_shade1').slice(1)); //Remove starting index value '#' from string
-   formData.set('masthead_background_shade2', formData.get('masthead_background_shade2').slice(1));
+    // Add keys expected by server but not covered in this form due to new V2 Ui changes
+    formData.append('masthead_show_banner', document.getElementById('v2_masthead_checkbox').checked ? '1' : '0');
+    formData.append('masthead_background_shade1', $("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val().slice(1));
+    formData.append('masthead_background_shade2', $("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val().slice(1));
+    formData.append('masthead_tagline', document.getElementById("v2_masthead_tagline").innerText);
     // ##################################################################################
     // Send data
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
-    $.ajax({
+    return $.ajax({
         type: 'POST',
         url: url,
         data: formData,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
-        }
+        cache: false
     });
 }
 
@@ -162,33 +333,32 @@ function resetBannerDetails() {
     let card_id = "banner";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        let html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
+        let html = getBannerElementV2(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
-        $(`#${card_id}`).html(html);
+        $(`#v2_banner_container .v2_banner_title`).html(json_data['title']);
+        $(`#v2_banner_container form`).html(html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
-        $('#bottom_banner').html((json_data['title'].length > 0) ? json_data['title'] : "Bottom Banner");
     });
 }
 
 function sendBannerDetails() {
-    let formData = new FormData($('#form_1')[0]);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=banner";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            $('#bottom_banner').html(($('#banner_title').val().length > 0) ? $('#banner_title').val() : "Bottom Banner")
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
+    let about_us_title = document.getElementById('banner_title');
+    if (about_us_title) {
+        // we need to add this condition because in case of 'WHITELABEL_PRIVILEDGE_CLIENT' about us section is hidden.
+        let form_data = new FormData($('#v2_banner_container form')[0]);
+        // Add 'banner_title' key expected by server but not covered in this form due to new V2 UI changes.
+        form_data.append('banner_title', about_us_title.innerHTML)
+        let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=banner";
+        return $.ajax({
+            type: 'POST',
+            url: url,
+            data: form_data,
+            processData: false,
+            contentType: false,
+            cache: false
+        });
+    }
 }
 
 function resetSliderDetails() {
@@ -196,100 +366,70 @@ function resetSliderDetails() {
     let card_id = "slider";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        let html = "";
+        let indicator_html = "", carousel_html = "";
         $.each(json_data, function(s_idx, data) {
-            html += getSlide(s_idx, data['title'], data['descr'], data['img'], s_idx);
+            const slider_ds = getSlide(s_idx, data['title'], data['descr'], data['img'], s_idx);
+            carousel_html += slider_ds[0];
+            indicator_html += slider_ds[1];
         });
         // Update card
-        $(`#${card_id}`).html(html);
+        $(`#v2_slider_container form`).html(carousel_html);
+        $(`#our_services_carousal .carousel-indicators`).html(indicator_html);
         $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
 
-
 function sendSliderDetails() {
-    // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
-    // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
-    if (!isLastSlideValid()) {
-        $('#slider .callout:last-child').remove();
-    }
-    let formData = new FormData($('#form_2')[0]);
+    let form_data = new FormData($('#v2_slider_container form')[0]);
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=slider";
     // Send the index of sliders that are present
-    let indexes_present = new Set()
-    $.each($('#form_2').serializeArray(), function(_, node) {
+    let indexes_present = new Set();
+    $.each($('#v2_slider_container form').serializeArray(), function(_, node) {
         indexes_present.add(parseInt(node['name'].split('_')[1]));
     });
     // Sort before sending to server
-    indexes_present = JSON.stringify(Array.from(indexes_present).sort());
-    formData.append("indexes_present", indexes_present);
-    $.ajax({
+    indexes_present = Array.from(indexes_present).sort();
+    form_data.append("indexes_present", JSON.stringify(indexes_present));
+    // Add slider title key based on index expected by server but not covered in this form due to new V2 UI changes.
+    for (let index of indexes_present) {
+        form_data.append(`slider_${index}_title`, document.getElementById(`slider_${index}_title`).innerHTML);
+    }
+    return $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
+        data: form_data,
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
+        cache: false
     });
-}
-
-function getBlockElement(id, title, descr, img) {
-    let html = `
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Title</label>
-        <div class="col-md-10 title">
-            <input class="form-control" type="text" name="${id}_title" id="${id}_title" value="${title}" required>
-            <span class="help-block text-muted">Supports HTML tags</span>
-        </div>
-    </div>
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Description</label>
-        <div class="col-md-10 descr">
-            <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
-        </div>
-    </div>
-    <div class="form-group row">
-        <label class="col-md-2 col-form-label" for="text-input">Image</label>
-        <div class="col-md-10">
-            <!-- To show old existing file, or locally selected file yet to be uploaded -->
-            <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${ img }" />
-            &nbsp;&nbsp;
-            <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
-            <!-- For new file -->
-            <input type="file" name="${id}_img" id="${id}_img" style="display: none" onchange="showAddedImage(this);">
-        </div>
-        <!-- Old file -->
-        <input class="form-control" type="text" name="${id}_img" id="${id}_img" value="${img}" style="display: none">
-    </div>
-    `;
-    return html;
 }
 
 function getSlide(s_idx, title, descr, img, last_element) {
     let id = `slider_${last_element}`;
-    let temp = getBlockElement(id, title, descr, img);
-    return `
-    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-        <small class="text-muted">Slide ${s_idx+1}</small><br>
-        ${temp}
-        <div class="form-group text-center">
-            <button class="btn btn-sm btn-outline-danger delete_slide" type="button" onclick="deleteSlide(this);">Delete Slide ${s_idx+1}</button>
-        </div>
-    </div>
-    `;
+    let temp = getBannerElementV2(id, title, descr, img, true);
+    let carousel_html = `
+        <div class="carousel-item ${s_idx === 0 ? 'active': ''}">
+            <div class="col-12 p-0">
+                ${temp}
+                <div class="form-group" style="margin-top: -15px;">
+                    <button class="btn btn-sm delete_slide ml-2" style="background-color: #F53838; color: white;" id="delete_slide_${s_idx+1}" type="button" onclick="deleteSlide(this, ${s_idx});">Delete Slide</button>
+                </div>
+            </div>
+        </div>`;
+    let indicator_html = `<li data-target="#our_services_carousal" data-slide-to="${s_idx}" class="slider_indicator ${s_idx === 0 ? 'active': ''}"></li>`
+    return [carousel_html, indicator_html];
 }
 
 function imageChangeHandlerButtonClick(btn_obj) {
     // When the button to change image is clicked
     $(btn_obj).fadeOut(200);
-    $(btn_obj).parent().find('img').fadeOut(200);
+    // Check if 'img' tag's display style is block or not.
+    if ($(btn_obj).parent().find('img').css('display') === 'block') {
+        $(btn_obj).parent().find('img').fadeOut(200);
+    } else {
+        $(btn_obj).parent().find('div').fadeOut(200);
+    }
     $(btn_obj).parent().find('input').fadeIn(1500);
 }
 
@@ -301,11 +441,17 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
 }
 
 function showAddedImage(input) {
+    // Show "SAVE" button in UI.
+    document.getElementById('v2_ui_save_icon').style.display = '';
     let file;
     if (file = input.files[0]) {
         let reader = new FileReader();
         reader.onload = function(e) {
             let img_handle = $(input).parent().find('img');
+            // If 'img' display's style is not block, then set the display to blcok.
+            if ($(input).parent().find('img').css('display') !== 'block') {
+                $(input).parent().find('img').css('display', 'block');
+            }
             img_handle.attr('src', e.target.result);
             imageChangeHandlerImageFileChoosen(input);
         }
@@ -313,15 +459,27 @@ function showAddedImage(input) {
     }
 }
 
-function deleteSlide(obj) {
-    // Delete current
-    $(obj).parent().parent().remove();
-    // Update slide number for remaining
-    $('#slider .callout').each(function(idx, node) {
-        $(node).find('small').html(`Slide ${idx+1}`);
-        $(node).find('.delete_slide').html(`Delete slide ${idx+1}`);
-    });
-
+function deleteSlide(delete_slide_node) {
+    // Show 'SAVE' button.
+    document.getElementById('v2_ui_save_icon').style.display = '';
+    // If only one item is present then will delete the carousel item and carousel indicators, otherwise shift to the previous one first and then delete the selected item.
+    if ($('#our_services_carousal .carousel-indicators li').length > 1) {
+        $(`#our_services_carousal`).carousel('prev');
+        const handler = () => {
+            $(delete_slide_node).parents('.carousel-item').remove();
+            $('#our_services_carousal .carousel-indicators li:last-child').remove();
+            // Update carousel indicators index.
+            $('#our_services_carousal .carousel-indicators li').each(function(idx, node) {
+                $(node).attr('data-slide-to', idx);
+            });
+            // Remove the event handler otherwise, it will run and delete once initialized.
+            $("#our_services_carousal").off("slid.bs.carousel", handler);
+        }
+        $('#our_services_carousal').on('slid.bs.carousel', handler);
+    } else {
+        $('#our_services_carousal .carousel-item').remove();
+        $('#our_services_carousal .carousel-indicators li').remove();
+    }
 }
 
 function isLastSlideValid() {
@@ -330,9 +488,9 @@ function isLastSlideValid() {
         1. Before adding new slide, it helps to verify that the last slide was valid to prevent creating un-necessary slides
         2. Before submitting the form, any garbage slide should be deleted
     */
-    if ($('.callout:last-child').length){
-        let last_title = $('#slider .callout:last-child .title input').val().trim();
-        let last_description = $('#slider .callout:last-child .descr textarea').val().trim();
+    if ($('.carousel-item:last-child').length){
+        let last_title = $('#v2_slider_container .carousel-item:last-child .our_services_title').text().trim();
+        let last_description = $('#v2_slider_container .carousel-item:last-child .descr textarea').val().trim();
         return last_title && last_description;
     } else {
         // Return true if the first slide
@@ -342,51 +500,34 @@ function isLastSlideValid() {
 
 function addSlide() {
     // Before adding, check if last slider was filled
-    let card_id = "slider";
-    let s_idx = $('#slider .callout').length;
+    let s_idx = $('#v2_slider_container .carousel-item').length;
     // In case if all the slides are deleted index of last element will be 0.
-    let last_element = s_idx > 0 ? parseInt($('#slider').find('textarea')[s_idx - 1].id[7]) + 1 : 0;
+    let last_element = s_idx > 0 ? parseInt($('#v2_slider_container').find('textarea')[s_idx - 1].id[7]) + 1 : 0;
     if (s_idx > 9) {
         generateAlert(false, "Max 10 slides allowed !");
     } else {
         if(isLastSlideValid()) {
-            $(`#${card_id}`).append(getSlide(s_idx, "", "", "static/images/user_profile.png", last_element)); 
-            window.scroll();
+            let slider_ds = getSlide(s_idx, "", "", "static/images/user_profile.png", last_element);
+            $(`#v2_slider_container form`).append(slider_ds[0]); 
+            $(`#our_services_carousal .carousel-indicators`).append(slider_ds[1]);
+            $(`#our_services_carousal`).carousel(s_idx);
+            // Initializing 'trumbowyg' library here also as it is defined in window scrolling function which will not be executed when we add slide.
+            init_trumbowyg([`#slider_${s_idx}_descr`], {'viewHTML': true});
         } else {
             generateAlert(false, "Complete the last slide !");
         }
     }
-    $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
+    $(`#v2_slider_container form input[type='file']`).attr('accept','.jpg, .png');
 }
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
-function enableEGCRadio() {
-    // To enable the explicitly enable radio.
-    $(`input[type="radio"][name=masthead_usm_so][value='0']`).prop("checked", true);
-}
-
-function usmSORadioChange(obj) {
-    $('#custom_user_count').text("");
-    if(obj.value == '0') {
-        // Add attribute to % dropdown
-        $("#masthead_usm_cceg").prop('required',true);
-    } else if(obj.value == '1') {
-        /*
-        1. Remove the required attribute to % dropdown
-        2. Remove any selection from the dropdown
-        */
-        $('#masthead_usm_cceg').prop("selectedIndex", -1);
-        $('#masthead_usm_cceg').removeAttr('required');
-    }
-}
-
 function updatePercentDropdownOptions() {
     let html = "";
     $.each(PERCENT_DROPDOWN_VALUES, function(_, node) {
-        html += `<option value=${node}>${node}</option>`;
+        html += `<option value=${node}>${node}&nbsp;%</option>`;
     });
-    $('#masthead_usm_cceg').html(html);
+    $("#users_tests_container select[name='custom_user_count_percent_dropdown']").html(html);
 }
 
 function getClosestPercentFromCurrentCount(current_count, total) {
@@ -399,17 +540,13 @@ function getClosestPercentFromCurrentCount(current_count, total) {
     return closest;
 };
 
-function previewMastheadColor () {
-    $("#color_preview").css('background', `linear-gradient(${$('input[name="masthead_background_shade1"]').val()}, ${$('input[name="masthead_background_shade2"]').val()})`);
-}
-
 function sendColorDetails() {
     $(`#submit_color, #reset_color`).prop('disabled', true);
     let color_data = [
-        $('#header_background_color').val(),
-        $('#footer_background_color').val(),
-        $('#header_text_checkbox').prop('checked') ? $('#header_text_color').val() : null,
-        $('#footer_text_checkbox').prop('checked') ? $('#footer_text_color').val() : null
+        $('input[name=header_color_palette]').val(),
+        $('input[name=footer_color_palette]').val(),
+        null,
+        null
     ];
     if (color_data[0] === color_data[2] || color_data[1] === color_data[3]) {
         generateAlert(false, "The background color and text color cannot be same.");
@@ -423,71 +560,16 @@ function sendColorDetails() {
         data: JSON.stringify(color_data),
         processData: false,
         contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
-        },
-        complete: function (xhr, status, err) {
-            $(`#submit_color, #reset_color`).prop('disabled', false);
-        }
+        cache: false
     });
-}
-
-function preview_color (target) {
-    let current_color = $(`#${target}_background_color`).val();
-    // If color code not found then set default white color
-    if (current_color == '' || !current_color) current_color = "#ffffff";
-    $(`#color_preview_${target}`).css('background-color', `${current_color}`);
-    if (!$(`#${target}_text_checkbox`).prop('checked')) {
-        $(`.preview_${target}_text_color`).css({'color': `${current_color}`, 'filter': 'invert(1)'});
-    }
-}
-
-function previewTextColor (target) {
-    let current_color = $(`#${target}_text_color`).val();
-    // If color code not found then set default white color
-    if (current_color == '' || !current_color) current_color = "#ffffff";
-    $(`.preview_${target}_text_color`).css('color', `${current_color}`);
 }
 
 function resetHeaderFooterBackgroundColor() {
     let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
         let color_data = JSON.parse(resp.result.data);
-        if (color_data) {
-            if (color_data[0]) {
-                $(`#header_background_color`).val(color_data[0]);
-            }
-            if (color_data[1]) {
-                $(`#footer_background_color`).val(color_data[1]);
-            }
-            if (color_data[2]) {
-                let checkbox_obj = $("#header_text_checkbox");
-                checkbox_obj.prop("checked", true);
-                toggleTextColorMode(checkbox_obj[0], 'header');
-                $('#header_text_color').val(color_data[2]);
-                $('.preview_header_text_color').css('color', color_data[2]);
-            } else {
-                $(`.preview_header_text_color`).css({'color': `${$(`#header_background_color`).val()}`, 'filter': "invert(1)"});
-            }
-            if (color_data[3]) {
-                let checkbox_obj = $("#footer_text_checkbox");
-                checkbox_obj.prop("checked", true);
-                toggleTextColorMode(checkbox_obj[0], 'footer');
-                $('#footer_text_color').val(color_data[3]);
-                $('.preview_footer_text_color').css('color', color_data[3]);
-            } else {
-                $(`.preview_footer_text_color`).css({'color': `${$(`#footer_background_color`).val()}`, 'filter': "invert(1)"});
-            }
-        } else {
-            $(`.preview_header_text_color`).css({'color': `${$(`#header_background_color`).val()}`, 'filter': "invert(1)"});
-            $(`.preview_footer_text_color`).css({'color': `${$(`#footer_background_color`).val()}`, 'filter': "invert(1)"});
-        }
-        $(`#color_preview_header`).css('background-color', `${$(`#header_background_color`).val()}`);
-        $(`#color_preview_footer`).css('background-color', `${$(`#footer_background_color`).val()}`);
+        updateHeaderFooterUI('header', color_data[0] ? color_data[0] : '#ffffff', true);
+        updateHeaderFooterUI('footer', color_data[1] ? color_data[1] : '#000000', true);
     });
 }
 
@@ -499,7 +581,7 @@ function buttonBackClick() {
     $('#buttonBack').fadeOut(500);
 }
 
-function generateAlert(status, msg) {
+function generateAlert(status, msg, msg_delay_time = 2000) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
     if (status) {
@@ -509,22 +591,81 @@ function generateAlert(status, msg) {
         $('.egAlertTop div').addClass('alert-danger');
         $('.egAlertTop div strong').html(msg);
     }
-    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+    $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
 }
 
-function updateUserCount(user_percent) {
-    let custom_user_count = Math.round(HOMEPAGE_MASTHEAD_USERS_COUNT * user_percent / 100);
-    $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
-}
-
-function toggleTextColorMode(obj, target) {
-    if (obj.checked) {
-        $(`#${target}_text_color`).parent().show();
-        $(`.preview_${target}_text_color`).css({'color': `${$(`#${target}_text_color`).val()}`, 'filter': 'unset'});
-    }
-    else {
-        $(`#${target}_text_color`).parent().hide();
-        $(`.preview_${target}_text_color`).css({'color': `${$(`#color_preview_${target}`).css('background-color')}`, 'filter': "invert(1)"});
+function homepageTemplate2Utilities(mode) {
+    /*
+    This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
+        1 - Reset template 2 changes.
+        2 - Activate the current selected template on homepage.
+        4 - Toggle template
+    */
+    if (mode === 1) {
+        // Reset template 2 changes.
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_template_2`;
+        $.get(url, function(resp) {
+            if(resp.status) {
+                const data = JSON.parse(resp.result.data);
+                gJeditor.setComponents(data.comps);
+                gJeditor.setStyle(data.style);
+            }
+            else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+        TEMPLATE_INITIALIZATION_STATE['2'] = true;
+    } else if (mode === 2) {
+        // Activate the current selected template on homepage.
+        let template = $('.btn-group-toggle .active input').val();
+        let url = `/wl_admin/customize_website/customize_web_pages?action=activate_homepage_template&activated_template=${template}`;
+        $.post(url, function(resp) {
+            if(resp.status) {
+                document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${window.location.hostname};`;
+                $('#template_activation_button').data().active_template = $('#template_activation_button').data().active_template === '2' ? '1' : '2';
+                $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${$('#template_activation_button').data().active_template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+                generateAlert(true, `Successfully Activated Template ${template}`);
+            }
+            else {
+                generateAlert(false, "Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+    } else if (mode === 4) {
+        // Toggle template
+        const template = getActiveHomepageTemplateTab();
+        if (template === '1') {
+            // Initialize template 1 if not already initialized
+            if (!TEMPLATE_INITIALIZATION_STATE['1']) {
+                initializeTemplate1();
+            }
+            // Re-enable template 1 tooltips
+            resetMastheadDetails(true);
+            // Do rest of the changes
+            $('#template_1').show();
+            $('#template_2').hide();
+        } else {
+            // Initialize template 2 if not already initialized
+            if (!TEMPLATE_INITIALIZATION_STATE['2']) {
+                homepageTemplate2Utilities(1);
+            }
+            // Disable template 1 tooltips
+            $(".masthed_backgrounnd_color_capture input").tooltip('hide');
+            // Do rest of the changes
+            if (window.innerWidth > 992) {
+                $('#template_2').show();
+            }
+            $('#template_1').hide();
+        }
+        let activated_template = $('#template_activation_button').data().active_template;
+        if(template === activated_template) {
+            $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+        } else {
+            $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Template ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
+        }
     }
 }
 
@@ -550,3 +691,230 @@ $(window).on('scroll',function() {
         }
     });
 });
+
+function previewMastheadColorV2() {
+    // Set the background color of master head tagline container.
+    $("#v2_masthead_container > .col-12")
+    .css('background', `linear-gradient(${$("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val()}, ${$("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val()})`)
+    .css('background-clip', 'content-box');
+}
+
+function enableDisableMastheadBannerDetailsV2(checkbox_node, called_from_reset_flow=false) {
+    /*
+    Changes needed as per state of checkbox:
+        1. Update masthead UI opacity and click functionality to give it a disabled/enabled feel.
+        2. Add/Remove tooltip on container to show why click are not working it and how to enable.
+    */
+    let opacity;
+    if (!checkbox_node.checked) {
+        opacity = 0.65;
+        // Disable click on master head tagline container.
+        $("#v2_masthead_container")[0].style.pointerEvents = "none";
+        // Update the checkbox tooltip message.
+        $(checkbox_node).parent().attr('data-original-title', " Click to add left element in homepage ");
+        // Hide color picker.
+        $('#v2_masthead_container .masthed_backgrounnd_color_capture').hide();
+    } else {
+        opacity = 1;
+        // Enable click on master head tagline container.
+        $("#v2_masthead_container")[0].style.pointerEvents = "auto";
+        // Update the checkbox tooltip message.
+        $(checkbox_node).parent().attr('data-original-title', " Click to remove left element in homepage ");
+        // Show color picker.
+        $('#v2_masthead_container .masthed_backgrounnd_color_capture').show();
+    }
+    $("#v2_masthead_container").css({"opacity": opacity});
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip
+    if (!called_from_reset_flow) {
+        $(checkbox_node).parent().tooltip('hide').tooltip('show');
+    }
+}
+
+function resetMastheadDetailsV2(json_data) {
+    // Update masthead checkbox and its associated functionalities
+    document.getElementById('v2_masthead_checkbox').checked = json_data.show_banner === '1';
+    enableDisableMastheadBannerDetailsV2(document.getElementById('v2_masthead_checkbox'), true);
+    // Tagline & Background changes
+    document.getElementById('v2_masthead_tagline').innerText = json_data.tagline !== undefined ? json_data.tagline : `SAVE YOUR STUDY TIME UPTO 40%`;
+    $("#v2_masthead_container").find('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
+    $("#v2_masthead_container").find('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
+    previewMastheadColorV2();
+    $(".masthed_backgrounnd_color_capture").css({'opacity': 1});
+}
+
+function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
+    let title_html = '';
+    // In slider case, we need editable title inside card, so updating and appending the title html accordingly.
+    if (is_slider_case) {
+        title_html = `<div class="our_services_title" id="${id}_title" contenteditable>${title}</div>`
+    } else {
+        title_html = `<div>
+            <div class="v2_banner_title" id="${id}_title" contenteditable>${title}</div>
+        </div>`;
+    }
+    let html = `
+    ${!is_slider_case ? title_html : ''}
+    <div class="card" style="padding: 9px;">
+        <div class="form-group row mb-0">
+            <div class="col-md-7 descr">
+                ${is_slider_case ? title_html : ''}
+                <textarea class="form-control description_data" name="${id}_descr" id="${id}_descr" required>${descr}</textarea>
+            </div>
+            <div class="col-md-5 text-center align-self-center" style="position: relative;">
+                <div class="d-flex">
+                    <!-- To show old existing file, or locally selected file yet to be uploaded -->
+                    ${img === 'static/images/user_profile.png' ? '<div class="blank_img" style="width: 100%; background-color: #6c757d; height: 376px;"></div>' : ''}
+                    <img class="img-responsive" style="max-width: 100%; max-height: 376px; margin: auto; display: ${img === 'static/images/user_profile.png' ? 'none' : 'block'}" src="${img}"/>
+                    &nbsp;&nbsp;
+                    <button class="btn btn-sm btn-warning v2_banner_change_image_btn" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
+                    <!-- For new file -->
+                    <input type="file" name="${id}_img" id="${id}_img" style="display: none; margin: auto; width: 200px;" onchange="showAddedImage(this);">
+                </div>
+            </div>
+            <!-- Old file -->
+            <input class="form-control" type="text" name="${id}_img" id="${id}_img" value="${img}" style="display: none">
+        </div>
+    </div>
+    `;
+    return html;
+}
+
+function updateHeaderFooterUI(element, color, called_from_reset_flow = false) {
+    $(`#${element}_container`).css('background-color', color);
+    $(`#${element}_container .activation_key`).css({'color': color, 'filter': 'invert(0.8)'});
+    $(`input[name=${element}_color_palette]`).val(color);
+    // Show 'SAVE' button.
+    if (!called_from_reset_flow) {
+        showHideSaveButton(true);
+    }
+}
+
+function updateCustomUserUI(is_checked, called_from_reset_flow = false) {
+    // Enable/Disable check on checkbox.
+    $("#users_tests_container input[name='user_count_checkbox']").attr('checked', is_checked ? true : false);
+    // Hide/Show user count shimmer.
+    $("#users_tests_container .user_count_shimmer").css('display', is_checked ? 'none' : '');
+    // Hide/Show select dropdown.
+    $("#users_tests_container select[name='custom_user_count_percent_dropdown']").css('display', is_checked ? '' : 'none');
+    // Update tooltip message
+    $("#users_tests_container input[name='user_count_checkbox']").parent().attr('data-original-title', is_checked ? "Click to enable original count on homepage" : "Click to enter % of custom user's count");
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $("#users_tests_container input[name='user_count_checkbox']").parent().tooltip('hide').tooltip('show');
+    }
+}
+
+function enableDisableActivationKey(is_checked, called_from_reset_flow = false) {
+    // UI and tooltip text update.
+    $("#header_container input[name='activation_key_checkbox']").prop('checked', is_checked ? true : false);
+    $("#header_container .activation_key").css('opacity', is_checked ? '1' : '0.5');
+    $("#header_container input[name='activation_key_checkbox']").attr('data-original-title', is_checked ? 'Click to hide "Activation Key"' : 'Click to show "Activation Key"');
+    // To "hide" & "show" everytime when control hasn't come from reset flow so that updated text reflects in tooltip.
+    if (!called_from_reset_flow) {
+        $("#header_container input[name='activation_key_checkbox']").tooltip('hide').tooltip('show');
+    }
+}
+
+function showHideSaveButton(show) {
+    // Show - Hide save button
+    $('#v2_ui_save_icon').css({'display': show ? '' : 'none'});
+    /*
+    When save button is getting shown we need to disable the input which allows changing the template and
+    also enable a helpful tooltip to express why its disabled. And we do the reverse when its not getting shown.
+    */
+    if (show) {
+        $('input[name="homepage_template_id"]:not(:checked)').parent().attr('disabled', 'disabled').tooltip();
+    } else {
+        $('input[name="homepage_template_id"]:not(:checked)').parent().removeAttr('disabled').tooltip('disable');
+    }
+}
+
+function saveHomePageDetails() {
+    let v2_ui_save_icon = document.getElementById('v2_ui_save_icon');
+
+    if (getActiveHomepageTemplateTab() === '1') {
+        // Ensure that the last slide of 'Our Services' is valid before doing api calls.
+        if (!isLastSlideValid()) {
+            generateAlert(false, 'Last slide title or description is empty. Either remove it or fill completely to save the changes.', 5000);
+            return;
+        }
+        if ($('#banner_img').val() !== '' && $('#banner_descr').val() === '') {
+            generateAlert(false, 'About us description is empty. Fill it to save the changes.', 5000);
+            return;
+        }
+        // Disabling "SAVE" button during API call.
+        v2_ui_save_icon.disabled = true;
+        Pace.track(function () {
+            $.when(sendMastheadDetails(), sendBannerDetails(), sendSliderDetails(), sendColorDetails(), sendTitleDetails())
+            .done(() => {
+                    // Hiding "SAVE" button after changes are saved.
+                    showHideSaveButton(false);
+                    // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+                    v2_ui_save_icon.disabled = false;
+                    activeTemplate() === '1' ? generateAlert(true, "Changes saved!") : generateAlert(true, "Changes saved! These changes will not be reflected on homepage until 'Template 1' is not activated.", 5000);
+            })
+            .fail(() => {
+                generateAlert(false, "Something went wrong");
+            });
+        });
+    } else {
+        // Disabling "SAVE" button during API call.
+        v2_ui_save_icon.disabled = true;
+
+        let data = {
+            comps: gJeditor.getComponents(),
+            style: gJeditor.getCss()
+        }
+
+        Pace.track(function () {
+            let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
+            $.post(url, JSON.stringify(data), function(resp) {
+                if(resp.status) {
+                    showHideSaveButton(false);
+                    // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
+                    v2_ui_save_icon.disabled = false;
+                    activeTemplate() === '2' ? generateAlert(true, "Changes saved!") : generateAlert(true, "Changes saved! These changes will not be reflected on homepage until 'Template 2' is not activated.", 5000);
+                }
+                else {
+                    generateAlert(false, "Something went wrong, try again later!");
+                }
+            }).fail(function() {
+                generateAlert(false, "Something went wrong");
+            });
+        });
+    }
+}
+
+//  Event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically.
+
+for (let v2_ui_node of document.getElementById('v2_masthead_container').getElementsByTagName("input")) {
+    v2_ui_node.addEventListener('input', function() {
+        showHideSaveButton(true);
+    });
+}
+document.getElementById('v2_masthead_tagline').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('v2_banner_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('v2_slider_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('header_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('homepage_title_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('users_tests_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+
+// Event listener for cleaning the content for pasting.
+$(gJeditor.Canvas.getBody()).on("paste", '[contenteditable="true"]', function(e) {
+    e.preventDefault();
+    let text = e.originalEvent.clipboardData.getData('text');
+    e.target.ownerDocument.execCommand("insertText", false, text);
+});
+// ############################################################################################

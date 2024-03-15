@@ -1216,6 +1216,9 @@ Currently listed configurations:
     • phonepe_api_url
         The idea of this key is to store the production api url of the phonepe.
 
+    • default_homepage_template_2_json
+        The idea of this key is to store the default JSON of homepage template 2 that will render when template 2 enabled and no customization done.
+
     • default_base_price_sharing_prices_map
         Stores JSON string having base prices of revenue breakdown modal for base price sharing. 
         {
@@ -2597,6 +2600,9 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
+    • homepage_template_2_json
+        This key is used to store the customized JSON of the homepage that we are using in template 2.
+        This key should be deleted on disabling the feature allow homepage customization.
     • header_footer_color_data
         This key is used for saving the background and text color data of header and footer.
         Data will be saved in the array as-
@@ -2938,6 +2944,14 @@ Currently below are the defined feature keys:
     • ft_allow_youtube_livestreaming
         Presence of this key represnts that YouTube Live Stream is Enabled for the clients.
         This feature will be accessible exclusively to clients who have already enabled 'ft_allow_live_classes'.
+
+    • ft_allow_homepage_customization
+        Idea:
+            Presence of this key represents that client has saved any template on its own and may have ability to customize the template 2 on the basis of second index of the array.
+            If the value of second index will be true than client can be able to customize the homepage template 2.
+        Value:
+            ["active_template_number", true/false]
+        NOTE: Delete the key 'homepage_template_2_json' on disabling this feature.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
