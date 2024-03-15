@@ -128,8 +128,10 @@ function init() {
                 BLOCK_DRAG_HAPPENED_BY_USER = true;
             });
             // Event listener for showing save button on updating components.
-            gJeditor.on('component:update', () => {
-                showHideSaveButton(true);
+            gJeditor.on('component:update', (model) => {
+                if (!model._changing) {
+                    showHideSaveButton(true);
+                }
     
                 let get_selected_component = gJeditor.getSelected();
                 if (get_selected_component) {
