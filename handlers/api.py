@@ -10649,8 +10649,8 @@ class GenericHandler(BaseHandler):
                 async with aiohttp.ClientSession(cookies={'eg_user': user_cookie}) as session:
                     for idx_test, test_name in enumerate(test_name_list):
                         # Update form data as per current loop iteration
-                        if 'create_blueprint' in form_data_dict and idx_test > 0:
-                            form_data_dict.pop('create_blueprint')
+                        if 'create_blueprint_from_test_config' in form_data_dict and idx_test > 0:
+                            form_data_dict.pop('create_blueprint_from_test_config')
                         form_data_dict['test_name'] = test_name
                         form_data_dict['L4'] = l4_id_list[idx_test]
                         # Do API call and create test
