@@ -248,7 +248,8 @@ function addSection() {
         $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
         $('#optional_que_in_sec').attr("disabled", true);       // Disable optional section toggle
-        $('#add_section_btn_txt').html('Add New section');    // Update the text for "Add Section"
+        $('#all_que_mandatory').attr("disabled", true);     // Disable prevent skipping qno toggle
+        $('#add_section_btn_txt').html('Add New section');      // Update the text for "Add Section"
         $('.card_003').show();                                  // Unhide section card
     }
     SEC_LEVEL_ROW_COUNT = 0;
@@ -1269,6 +1270,16 @@ function toggleOptionalSection() {
     });
 }
 
+function toggleOptionalQuestion() {
+    $('#all_que_mandatory').parent().parent().toggle(duration = 600, complete = function () {});
+    $('#all_que_mandatory').prop('checked', false);
+}
+
+function toggleQueMandatory() {
+    $('#optional_que_in_sec').parent().parent().toggle(duration = 600, complete = function () {});
+    $('#optional_que_in_sec').prop('checked', false);
+}
+
 function updateProgressBarWidth(width_percentage, text_to_show_above_progress_bar = '') {
     $('#progress_bar').css('width', `${width_percentage}%`);
     if (width_percentage === 1) {   // Update text to show the progress bar title
@@ -1977,9 +1988,9 @@ function resetCardOnTaxonomyChange() {
     $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add New Section" when section is created
     $("input[name=test_name], input[name=blueprint_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
     $('#duration').parent().parent().show();
-    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec]").prop('checked', false);
+    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec], input[name=all_que_mandatory]").prop('checked', false);
     $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
-    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
+    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec], input[name=all_que_mandatory], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
 }
 
 $('#id_modal_for_all_test_names').on('hidden.bs.modal', function () {

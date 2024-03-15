@@ -124,7 +124,7 @@
 		</div>
 	</div>
 	<div class="SectionFirst" ng-show="test_status != 0">
-		<div id="mySidenav" class="sidenav">
+		<div id="mySidenav" class="sidenav" ng-show="!test_data['all_que_mandatory']">
 			<a href="javascript:void(0)" class="mobQS_closebtn" onclick="closeNav()"></a>
 			<div class="quest_profile_ans">
 				<div class="row user_detail">
@@ -145,7 +145,7 @@
 				</div>
 				<div class="quest_nobs_details">
 					<ul class="question_nob_list">
-						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
+						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="!test_data['all_que_mandatory'] && show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 					</ul>
 					<!-- <div class="NwQs_report_submit">
 						<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></button>
@@ -160,7 +160,7 @@
 				</div>
 			</div>
 		</div>
-		<div id="main">
+		<div id="main" ng-style="{'width':(test_data['all_que_mandatory'])?'100%':''}">
             <div class="NwQs_ExamTopic" ng-if="sec_parent_details.length">
                 <div class="NwQs_ExamNameTab">
                     <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][13]"></span>
@@ -189,7 +189,7 @@
                     <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
                     <div class="NwQs_ExamName_scroll">
                         <div ng-repeat="sec in sections track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
-                            <button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
+                            <button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="!test_data['all_que_mandatory'] && load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
                                 <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id || test_data.sec_timing" class="fa fa-lock"></i>
                                 <span ng-bind="sec['sec_name'][viewLangInt]"></span>
                             </button>
@@ -425,9 +425,9 @@
 				</div>
 			</div>
 		</div>
-		<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction">
+		<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction" ng-style="{'width':(test_data['all_que_mandatory'])?'100%':''}">
 			<div class="row">
-				<div class="stickyDiv_left">
+				<div class="stickyDiv_left" ng-if="!test_data['all_que_mandatory']">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
 				</div>
@@ -891,6 +891,21 @@
 		</div>
 	</div>
 	<!-- All optional questions attempted modal end -->
+
+	<!-- All questions mandatory modal start -->
+	<div class="modal all_que_mandatory_section">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal_all_que_mandatory_section">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+				</div>
+				<div class="modal-body">
+					<h4 class="text-center text-danger" ng-bind="vernacularStaticTextContent['all_que_mandatory']"></h4>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- All questions mandatory modal end -->
 
 	<!-- Client Name -->
 	<div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>

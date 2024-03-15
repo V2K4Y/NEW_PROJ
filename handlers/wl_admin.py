@@ -2662,6 +2662,7 @@ class TaxonomyCreateL5(BaseHandler):
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
             optional_que_in_sec = self.get_body_argument('optional_que_in_sec', None) == '1'
+            all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
             mn_non_comp = self.get_body_argument('mn_non_comp', None)
             mx_non_comp = self.get_body_argument('mx_non_comp', None)
             # Bevioural change based on "origin_source"
@@ -2741,6 +2742,9 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_DATA['qdata']['optional_sec'] = enable_optional_sec
                 L5_DATA['qdata']['mn_non_comp'] = mn_non_comp
                 L5_DATA['qdata']['mx_non_comp'] = mx_non_comp
+
+            if all_que_mandatory:
+                L5_DATA['qdata']['all_que_mandatory'] = all_que_mandatory
 
             # Section count is variable. So keep iterating until the next in pattern is not found.
             sec_details, sec_count = [], 0
@@ -2899,6 +2903,7 @@ class ContentEditTestProperties(BaseHandler):
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
             show_calculator = self.get_body_argument('show_calculator', None) == '1'
             show_custom_instruction = self.get_body_argument('show_custom_instruction', None) == '1'
+            all_que_mandatory = self.get_body_argument('all_que_mandatory', None) == '1'
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -2946,6 +2951,8 @@ class ContentEditTestProperties(BaseHandler):
             qdata['sec_timing'] = enable_sec_timing
             # Update Test duration
             qdata['test_time'] = duration
+            # Update all qno mandatory field
+            qdata['all_que_mandatory'] = all_que_mandatory
             # Update Show/Hide Calculator
             custom_features['show_calculator'] = show_calculator
             # Update Show/Hide Calculator

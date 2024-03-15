@@ -480,6 +480,7 @@
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.test_data['sec_parent_details'] = 'sec_parent_details' in json_data[0] ? json_data[0]['sec_parent_details'] : [];
 					$scope.hasOptionalSection = json_data[0]['optional_sec'];
+					$scope.test_data['all_que_mandatory'] = json_data[0].hasOwnProperty("all_que_mandatory") ? json_data[0]["all_que_mandatory"] : false;
 					$scope.test_data['mn_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mn_non_comp']) ? json_data[0]['mn_non_comp'] : 0;
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
@@ -496,7 +497,11 @@
 							localStorage.removeItem(localstorage_key);
 						}
 					}
-					
+
+					if ($scope.test_mode) {
+						$scope.test_data['all_que_mandatory'] = false;
+					}
+
 					if (json_data[4]) {
 						$scope.availablePausedTest = true;
 						$scope.test_data['test_time'] = ($scope.test_data['test_time'] - json_data[4].used_test_time);
@@ -744,6 +749,10 @@
 				else if(document.getElementsByName('nonNumAnswers').length > 0 && document.getElementsByName('nonNumAnswers')[0].value) {
 					$scope.answer_key = document.getElementsByName('nonNumAnswers')[0].value;
 				}
+				if ($scope.test_data['all_que_mandatory'] && $scope.answer_key === "ch_none") {
+					$(".all_que_mandatory_section").modal('show');
+					return;
+				}
 				if (save_on == 1) {
 					$scope.save_answers(sec_id, question_id, $scope.answer_key, 'MRA');
 				}
@@ -768,6 +777,11 @@
 					else {
 						let next_sec_id = $scope.sections[sec_index + 1].sec_id;
 						if ((!$scope.sec_parent_details.length && !$scope.show_questions.sec_timing) || ($scope.sec_parent_details.length && $scope.sec_id_to_parent_index_mapping[next_sec_id] == $scope.show_current_parent_index)) {
+							if ($scope.test_data['all_que_mandatory']) {
+								$(".all_que_mandatory_section .modal-body h4").text('You cannot proceed to the next section until the time allotted for this section is completed.')
+								$(".all_que_mandatory_section").modal('show');
+								return;
+							}
 							$scope.load_questions(sec_index+1);
 							$scope.change_counter('res');
 						}

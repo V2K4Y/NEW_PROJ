@@ -969,13 +969,13 @@ ul.mobQS_quest_ans_click {
 	z-index: 9999999999999999;
   }
 
-  .modal_optional_question_attempted {
+  .modal_optional_question_attempted, .modal_all_que_mandatory_section {
 	padding-top: 10px;
 	padding-right: 15px;
 	padding-bottom: 10px;
   }
   
-  .optional_question_attempted {
+  .optional_question_attempted, .all_que_mandatory_section {
 	display: none;
 	z-index: 9999999999999999;
   }
