@@ -179,8 +179,15 @@
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label" for="optional_que_in_sec">Enable Optional Questions In Section <sup class="optional">optional</sup></label>
                                 <div class="col-md-9" style="text-align:left">
-                                    <input type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1">
+                                    <input type="checkbox" id="optional_que_in_sec" name="optional_que_in_sec" value="1" onclick="toggleOptionalQuestion()">
                                     <div class="text-muted small">Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.</div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="all_que_mandatory">All Question Mandatory <sup class="optional">optional</sup></label>
+                                <div class="col-md-9" style="text-align:left">
+                                    <input type="checkbox" id="all_que_mandatory" name="all_que_mandatory" value="1" onclick="toggleQueMandatory()">
+                                    <div class="text-muted small">Prevent User Skipping Question for the test. Student will not be able to skipp questions.</div>
                                 </div>
                             </div>
                         </div>

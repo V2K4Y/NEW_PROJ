@@ -142,6 +142,17 @@ function createTestSectionCards(qdata, custom_features) {
         $('input[name="disable_partial_marking"]').prop('checked', true);
     }
 
+    if(qdata.all_que_mandatory) {
+        // Check if all que mandetory is enabled
+        $('input[name="all_que_mandatory"]').prop('checked', true);
+    }
+
+    if(qdata.optional_que_in_sec) {
+        // Check if optional question in section is enabled then disable all que mandetory
+        $('input[name="all_que_mandatory"]').prop('checked', false);
+        $('#all_que_mandatory_sec').hide();
+    }
+
     if(qdata.sec_timing) {
         // Trigger onclick event to show section timing for each section
         $('input[name="enable_sec_timing"]').trigger('click');

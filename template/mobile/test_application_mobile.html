@@ -275,7 +275,7 @@
     <div class="MobN_ExamStart_2" id="wrapper" ng-show="test_status != 0">
 		<div class="overlay" onclick="closeNav(true)"></div>
 		<!-- Sidebar -->
-        <nav class="navbar navbar-inverse navbar-fixed-top" id="sidebar-wrapper" role="navigation">
+        <nav class="navbar navbar-inverse navbar-fixed-top" id="sidebar-wrapper" role="navigation" ng-show="!test_data['all_que_mandatory']">
             <a href="#" class="close" onclick="closeNav()"><img src="{{ static_url('images/side_arrow1.png') }}" class="img-responsive" alt="arrow"></a>
             <div class="row MobN_user_detail">
 				<div class="MobN_user_image">
@@ -304,7 +304,7 @@
 			</div>
 			<div class="MobN_nobs_details">
 				<ul class="MobN_nob_list">
-					<li class="Qs_tick_green" ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])">
+					<li class="Qs_tick_green" ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="!test_data['all_que_mandatory'] && show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])">
                         <span ng-bind="in + $index"></span> 
 						<div class="Qs_checkmark Qs_mark_top" ng-if="get_SLA_question(show_questions.sec_id, q_i_count['qid'])=='sla'">
 						    <div class="Qs_checkmark_stem"></div>
@@ -355,7 +355,7 @@
                             <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu" style="width: 95vw;">
-						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
+						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="!test_data['all_que_mandatory'] && load_questions(sec_count + $index);clear_response(show_single_question.qtmpl);" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
                                 <a style="white-space: normal;">
                                     <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id" class="fa fa-lock"></i>
                                     <span ng-bind="sec['sec_name'][viewLangInt]"></span>
@@ -529,8 +529,8 @@
             </div>
 			<div class="MobNQs_stickyDiv MobNIns_stickyDiv" ng-show="!insideInstruction">
 				<div class="stickyDiv_CenterButton text-center">
-                    <button type="button" class="btn MobN_reviewBtn" style="width:39%; white-space:pre-line;" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0].replace(' & Next', '')"></button>
-                    <button type="button" class="btn MobN_reviewBtn" style="width:23%; white-space:pre-line;" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1].replace(' Response', '')"></button>
+                    <button type="button" class="btn MobN_reviewBtn" style="width:39%; white-space:pre-line;" ng-if="!test_data['all_que_mandatory']" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0].replace(' & Next', '')"></button>
+                    <button type="button" class="btn MobN_reviewBtn" style="width:23%; white-space:pre-line;" ng-if="!test_data['all_que_mandatory']" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1].replace(' Response', '')"></button>
 					<button type="button" class="btn MobN_reviewBtn MobN_next" style="width:32%; white-space:pre-line;" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
 				</div>
             </div>
@@ -850,6 +850,21 @@
 		</div>
 	</div>
 	<!-- All optional questions attempted modal end -->
+
+	<!-- All questions mandatory modal start -->
+    <div class="modal all_que_mandatory_section">
+		<div class="modal-dialog">
+			<div class="modal-content">
+                <div class="modal_all_que_mandatory_section">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+				</div>
+				<div class="modal-body">
+					<h4 class="text-center text-danger" ng-bind="vernacularStaticTextContent['all_que_mandatory']"></h4>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- All questions mandatory modal end -->
     
     <!-- Client Name -->
 	<div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>
