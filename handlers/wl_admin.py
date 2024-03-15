@@ -12912,6 +12912,36 @@ class LiveClasses(BaseHandler):
                     await connection.execute(q, updated_live_class_status, live_class_schedule_id)
             return self.write_api_response(1)
 
+        elif action == 'save_client_feedback_live_class':
+            rating = int(self.get_body_argument('rating'))
+            feedback = self.get_body_argument('feedback', None)
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            client_feedback = {
+                "rating": rating
+            }
+            if feedback:
+                client_feedback['feedback'] = feedback
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_zoom_scheduled_live_classes AS SLA
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLA.course_id
+                    WHERE SLA.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
+                
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET client_feedback = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, escape.json_encode(client_feedback), live_class_schedule_id)
+            return self.write_api_response(1)   
+
         else:
             return self.write_api_response("", False, "Invalid action")
 

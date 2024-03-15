@@ -209,7 +209,8 @@ async function init() {
                             } else {
                                 // When recording is not enabled then we directly close the window as meeting is ended
                                 removeEventListenerOnBeforeUnload();
-                                window.close();
+                                // Show live class feedback modal.
+                                $('#live_class_feedback_modal').modal('show');
                             }
                         } else {
                             alert(resp.msg);
@@ -449,7 +450,8 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                             $("#overall_file_upload_progress_area").html(html).show();
                             setTimeout(() => {
                                 removeEventListenerOnBeforeUnload();
-                                window.close();
+                                // Show live class feedback modal.
+                                $('#live_class_feedback_modal').modal('show');
                             }, 5000);
                         });
                     }, 1850);
@@ -588,3 +590,41 @@ window.onbeforeunload = (event) => {
     event.preventDefault();
     event.returnValue = null;
 };
+
+function submitLiveClassFeedbackForm(btn_node) {
+    let rating = $("input[name='star']:checked").val();
+    if (!rating) {
+        return alert("Select stars to rate live class.");
+    }
+    // Disable the button before making API call
+    $(btn_node).prop("disabled", true);
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        'action': 'save_client_feedback_live_class',
+        'rating': rating,
+        'live_class_schedule_id': JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id']
+    }
+    let feedback = $('#live_class_feedback_modal .tS_suggDiv textarea').val();
+    if (feedback) {
+        request_ds['feedback'] = feedback;
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            $(btn_node).prop("disabled", false);
+            $('#live_class_feedback_modal').modal('hide');
+            $("body iframe").remove();              // Remove iframe to display message at center.
+            // Show message to success feedback.
+            $('#feedback_success_msg').css('display', 'flex');
+            setTimeout(()=> {
+                $('#feedback_success_msg').fadeOut(1000, 'linear', () => window.close());
+            }, 2000)
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the button after API call
+        $(btn_node).prop("disabled", false);
+    });
+}
