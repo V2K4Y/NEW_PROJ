@@ -267,11 +267,20 @@ function egParticipantMeetingAutoRenewService() {
 }
 
 function meetingExplicitlyEnded() {
-    setTimeout(() => {
-        let meet_end_button_element = $('button.leave-meeting-options__btn--default.leave-meeting-options__btn--danger');
+    let element = $("button.leave-meeting-options__btn--default");
+    let meet_end_btn_element = $('button.leave-meeting-options__btn--default.leave-meeting-options__btn--danger');
+    if (element.length == 0) {
+        // If the leave meeting button is not found try agin after 150 ms
+        setTimeout(meetingExplicitlyEnded, 150);
+    } else {
+        element.click(function () {
+            parent.postMessage({
+                'if_action': 'meeting_explicitly_ended_by_user'
+            }, '*');
+        });
         // End live class on click of end meeting button
-        if (ZOOM_URL_DS.role === "1" && meet_end_button_element.length === 1) {
-            meet_end_button_element.click(function () {
+        if (ZOOM_URL_DS.role === "1" && meet_end_btn_element.length === 1) {
+            meet_end_btn_element.click(function () {
                 let msg_parent = {
                     'if_action': 'meeting_ended',
                     'allow_meeting_end': true            // allow_meeting_end will enable the meeting to be ended instead of closing duplicate window.
@@ -279,8 +288,7 @@ function meetingExplicitlyEnded() {
                 parent.postMessage(msg_parent, "*");
             })
         }
-        meetingExplicitlyEnded();
-    }, 150);
+    }
 }
 
 function whiteboardButtonHandler() {
