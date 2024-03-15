@@ -311,7 +311,7 @@
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" /></center>
 		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
-				<div class="container-fluid">
+				<div class="container">
 					<div class="row">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
 							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="clientWithCourse ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>

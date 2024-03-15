@@ -9465,7 +9465,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization']
 
             if sub_action == 'get_admin_features':
                 meta_keys.append('ft_allow_app_theme_customisation')
@@ -9498,7 +9498,7 @@ class GenericHandler(BaseHandler):
                         ft_ios_app_json_data = escape.json_decode(row['meta_value'])
                         if 'ios_main_app_url' in ft_ios_app_json_data:
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
-                    elif row['meta_key'] == 'url_telegram':
+                    elif row['meta_key'] in ['url_telegram', 'ft_allow_homepage_customization']:
                         response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
@@ -9667,7 +9667,7 @@ class GenericHandler(BaseHandler):
                     FROM eg_whitelabel_client_meta
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_meta = await connection.fetch(q, ['homepage_title', 'name_brand'], self.eg_hosttable_prefix)
+                db_result_client_meta = await connection.fetch(q, ['homepage_title', 'name_brand', 'homepage_masthead', 'homepage_slider', 'homepage_banner'], self.eg_hosttable_prefix)
 
             response_ds = dict()
             for _ in db_result_ft_allowed:
@@ -10246,6 +10246,81 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(escape.json_encode(taxonomy_data))
             else:
                return self.write_api_response('', False, 'Unauthorised Request')
+
+        elif action == 'get_v2_homepage_customized_json':
+            # Here we are not implementing the condition for checking the presence of key 'ft_allow_homepage_customization' because on disabling this feature, key 'homepage_template_2_json' will also be deleted.
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                customized_homepage_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
+                if customized_homepage_json is None:
+                    q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
+                    customized_homepage_json = await connection.fetchval(q, 'default_homepage_template_2_json')
+                customized_homepage_data = escape.json_decode(customized_homepage_json)
+            if customized_homepage_data is not None:
+                return self.write_api_response(customized_homepage_data)
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
+
+        elif action == 'get_product_data_on_homepage':
+            sub_action = self.get_argument('sub_action', None)
+            optional_q_args = []
+            if sub_action in ['get_live_class_data', 'get_video_course_data', 'get_ebook_data']:
+                action_table_mapping = {
+                    'get_live_class_data': ["eg_live_class_courses", "eg_zoom_scheduled_live_classes"],
+                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping"],
+                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping"]
+                }
+
+                optional_table_join_q = '''
+                                        INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active
+                                        INNER JOIN %s AS CMT ON CMT.course_id = EPT.id
+                                        ''' % (action_table_mapping[sub_action][0], action_table_mapping[sub_action][1])
+                optional_q_args.append(self.eg_hosttable_prefix)
+            elif sub_action == 'get_test_series_data':
+                allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                allowed_visiblity = [9]
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+                    show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
+                    if show_in_review_tests:
+                        allowed_visiblity.append(7)
+                optional_table_join_q = '''
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                optional_q_args.extend([allowed_visiblity, allowed_origin_wl_ids])
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COALESCE(LL0.ID, L0.ID) AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(COALESCE(LL0.image_url, L0.image_url), 'static/images/default_exam.png') AS l0_img_url, ARRAY_AGG(DISTINCT (COALESCE(LL1.ID, L1.ID), COALESCE(LL1.exam_name, L1.exam_name))) AS l1_data
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    %s
+                    GROUP BY l0_name, l0_id, l0_img_url, LL0.popularity
+                    ORDER BY LL0.popularity;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_table_join_q)
+                db_result_product_data = await connection.fetch(q, *optional_q_args)
+                response_ds = []
+                '''
+                Structure of this response_ds will be-
+                    [
+                        ['l0_id', "l0_name", "l0_image_url", [[l1_id, "l1_name"]]],
+                    ]
+                '''
+                for row in db_result_product_data:
+                    response_ds.append([row['l0_id'], row['l0_name'], row['l0_img_url'], row['l1_data']])
+                self.write_api_response(response_ds)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
