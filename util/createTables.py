@@ -5141,6 +5141,28 @@ CREATE TABLE eg_global_user_offline_transaction (
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
+
+'''
+Holds the analytics of ebooks
+    • ebook_id                        : Stored the id of ebook id stored in eg_ebook_courses_dropbox_ebooks
+    • user_id                         : Stored the id of user who download the ebook
+    • date_created                    : Time at which user download the ebook course
+    • origin_wl_id                    : whitelabel client id to which the above user_id belongs
+'''
+eg_dropbox_ebook_analytics = '''
+CREATE TABLE eg_dropbox_ebook_analytics (
+    ID SERIAL NOT NULL,
+    ebook_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    xda_device_id  INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 
