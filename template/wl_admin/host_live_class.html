@@ -178,8 +178,10 @@
         </style>
     </head>
     <body>
-        <!-- Zoom iFrame -->
-        <iframe frameBorder="0" style="width: 100%; height: 100%;"></iframe>
+        <!-- Zoom iFrame
+            As suggested by Zoom Best practices at https://developers.zoom.us/blog/meeting-sdk-iframe
+            The allow attribute on the iFrame needs to include the permissions. -->
+        <iframe allow="camera; microphone; display-capture" frameBorder="0" style="width: 100%; height: 100%;"></iframe>
         <!-- Overall file upload area -->
         <div id="overall_file_upload_progress_area" style="text-align: center; display: none;">
             <h2 style="margin-top: 0; color: #4e3f3f;">Please wait! Finalizing the live class recording.</h2>
