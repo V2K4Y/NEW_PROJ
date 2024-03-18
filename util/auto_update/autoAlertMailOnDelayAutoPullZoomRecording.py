@@ -37,16 +37,17 @@ async def main():
 
         # Get list of Live classes whose auto-pull recording delayed by 5 Hours.
         q = '''
-            SELECT ARRAY_AGG(SLC.ID::TEXT)
+            SELECT SLC.ID::TEXT, LCC.course_name, SLC.lecture_name, SLC.zoom_meeting_host_email, SLC.zoom_meeting_id::TEXT, EWC.domain
             FROM eg_zoom_scheduled_live_classes AS SLC 
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
-            WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL 
-            AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '5 HOURS' AND ZAP.is_account_paid;
+            INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = LCC.origin_wl_id
+            WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL
+            AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '5 HOURS' AND ZAP.is_account_paid AND SLC.host_join_time < SLC.last_ping_from_host - INTERVAL '5 MINUTES';
             '''
-        missed_live_class_recordings_list = await connection.fetchval(q, cutoff_date)
-
-        if missed_live_class_recordings_list:
+        db_result_delayed_live_class_data = await connection.fetch(q, cutoff_date)
+        
+        if db_result_delayed_live_class_data:
             q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'generic_mail_access_key';"
             generic_mail_access_key = await connection.fetchval(q)
 
@@ -61,7 +62,37 @@ async def main():
             cc_user_ids = [1, 901, 5205768]
 
             generic_mail_subject = "Alert: Delayed Live Class Auto-Pulled Recording"
-            generic_mail_body = "The auto-pulling of live class recordings from the cloud has been delayed.<br>Please look into it.<br><br>The Live class IDs &#45; <b>%s</b>." % ((", ".join(missed_live_class_recordings_list)))
+            table_body = ''
+            for live_class_data in db_result_delayed_live_class_data:
+                row_data = '''
+                    <tr>
+                        <td>%s</td>
+                        <td>%s</td>
+                        <td>%s</td>
+                        <td>%s</td>
+                        <td>%s</td>
+                        <td>%s</td>
+                    </tr>''' % (live_class_data['id'], live_class_data['lecture_name'], live_class_data['zoom_meeting_host_email'], live_class_data['zoom_meeting_id'], live_class_data['course_name'], live_class_data['domain'])
+                table_body += row_data
+            generic_mail_body = '''
+                <p>Hello Team</p><br>
+                <p>The auto-pulling of live class recordings from the cloud has been delayed.</p>
+                <p> Please find the details below:</p><br>
+                <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                    <thead>
+                        <tr>
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Class ID</th>                            
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Name</th>
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Zoom Email</th>
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Zoom ID</th>
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Course</th>
+                            <th style="white-space:nowrap; background-color:#DDDDE3;">Domain</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        %s
+                    </tbody>
+                </table>''' % table_body
             await sendGenericMailNotification(generic_mail_subject, generic_mail_body, to_user_ids, PRIVILEDGE_CLIENT_ID, generic_mail_access_key, cc_user_ids)
             print("Mail sent for delay in auto pull live class recording.")
         
