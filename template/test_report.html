@@ -108,97 +108,158 @@
                 <!-- Content Row -->
                 <div ng-show="show_one">
                     <div class="row">
-                        <div class="col mb-4">
-                            <div class="card border-left-primary shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][6]">
+                        <div ng-if="report_data.test_details.cutoff" class="col-lg-6 col-12 mb-4">
+                            <div class="card shadow">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <img src="/static/images/desk-trophy.png" alt="sample-image" class="img-responsive">
+                                    </div>
+                                    <div class="col-6 my-auto">
+                                        <div class="h-100 p-4">
+                                            <div ng-if="your_data['Overall'].your_score >= report_data.test_details.cutoff" class="mb-3">
+                                                <span class="h2 font-weight-bold text-success text-uppercase">Congratulations!</span>
                                             </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-clipboard text-gray-300" style="font-size: x-large;"></i>
+                                            <div ng-if="your_data['Overall'].your_score < report_data.test_details.cutoff" class="mb-3">
+                                                <span class="h3 font-weight-bold text-danger text-uppercase">Alas!</span>
+                                            </div>
+                                            <div class="mb-3">
+                                                <span ng-bind="user.name" class="h3 text-sm font-weight-bold text-purple text-uppercase"></span>
+                                            </div>
+                                            <div ng-if="your_data['Overall'].your_score >= report_data.test_details.cutoff">
+                                                You've exceeded the cut-off.
+                                                <br> Well done!
+                                            </div>
+                                            <div ng-if="your_data['Overall'].your_score < report_data.test_details.cutoff">
+                                                You fell short of the cut-off.
+                                                <br> Keep striving for improvement!
+                                            </div>
+                                            <div>
+                                                Your Score:
+                                                <span ng-bind="your_data['Overall'].your_score" class="text-sm font-weight-bold text-purple mb-1"></span> |
+                                                Cutoff:
+                                                <span ng-bind="report_data.test_details.cutoff" class="text-sm font-weight-bold text-danger mb-1"></span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="col mb-4">
-                            <div class="card border-left-info shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][7]">
-                                            </div>
+                        <div ng-class="report_data.test_details.cutoff ? 'col-lg-6' : ''" class="col-12">
+                            <div class="row">
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-primary shadow h-100 py-2">
+                                        <div class="card-body">
                                             <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][6]">
+                                                    </div>
+                                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                        <span ng-bind="your_data['Overall'].your_score"></span>/
+                                                        <span ng-bind="your_data['Overall'].total_score | ceil">
+                                                    </div>
+                                                </div>
                                                 <div class="col-auto">
-                                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800"><span
-                                                            ng-bind="your_data['Overall'].accuracy"></span>%</div>
+                                                    <i class="fas fa-clipboard text-gray-300" style="font-size: x-large;"></i>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-bullseye text-gray-300" style="font-size: x-large;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col mb-4">
-                    <div class="card border-left-success shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row no-gutters align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1" ng-if="global_ranking_enabled===false" ng-bind="vernacularStaticTextContent['content'][8]"></div>
-                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1" ng-if="global_ranking_enabled" ng-bind="vernacularStaticTextContent['content'][11]"></div>
-                                    <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span>
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-info shadow h-100 py-2">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][7]">
+                                                    </div>
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col-auto">
+                                                            <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">
+                                                                <span ng-bind="your_data['Overall'].accuracy"></span>%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-bullseye text-gray-300" style="font-size: x-large;"></i>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-list-ol text-gray-300" style="font-size: x-large;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col mb-4">
-                    <div class="card border-left-danger shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row no-gutters align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][9]">
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-success shadow h-100 py-2">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1" ng-if="global_ranking_enabled===false" ng-bind="vernacularStaticTextContent['content'][8]">
+                                                    </div>
+                                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1" ng-if="global_ranking_enabled" ng-bind="vernacularStaticTextContent['content'][11]"></div>
+                                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                        <span ng-bind="report_data.overall_performance.air[0]"></span>
+                                                        <span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-list-ol text-gray-300" style="font-size: x-large;"></i>
+                                                </div>
+                                            </div>
                                         </div>
-                                    <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].percentage"></span>%</div>
+                                    </div>
                                 </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-percent text-gray-300" style="font-size: x-large;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col mb-4">
-                    <div class="card border-left-warning shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row no-gutters align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][10]">
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-danger shadow h-100 py-2">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][9]">
+                                                    </div>
+                                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                        <span ng-bind="your_data['Overall'].percentage"></span>%
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-percent text-gray-300" style="font-size: x-large;"></i>
+                                                </div>
+                                            </div>
                                         </div>
-                                    <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].percentile"></span>%</div>
+                                    </div>
                                 </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-users text-gray-300" style="font-size: x-large;"></i>
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-warning shadow h-100 py-2">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][10]">
+                                                    </div>
+                                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                        <span ng-bind="your_data['Overall'].percentile"></span>%
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-users text-gray-300" style="font-size: x-large;"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div ng-class="report_data.test_details.cutoff ? 'col-4' : 'col-2'" class="mb-4">
+                                    <div class="card border-left-purple shadow h-100 py-2">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-purple text-uppercase mb-1" ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][1]"></div>
+                                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                        <span class="col-auto" ng-bind="your_data['Overall'].avg_time"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
             <!-- Content Row -->
             <div class="row">

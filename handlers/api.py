@@ -1530,11 +1530,14 @@ class TestReport(BaseHandler):
                 return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
-                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free, UR.default_language, L5.qdata
+                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free, UR.default_language, L5.qdata, L3TNM.cutoff::FLOAT
                 FROM eg_tests AS L5
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                LEFT JOIN eg_l3_tag_name_mapping AS L3TNM ON L3TNM.l3_id = L3.ID
                 WHERE UR.ID = $1;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_user_report = await connection.fetchrow(q, rid)
@@ -1578,7 +1581,8 @@ class TestReport(BaseHandler):
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
                 'rating': res_user_report['test_rating'],
-                'test_free': res_user_report['test_free']
+                'test_free': res_user_report['test_free'],
+                'cutoff': res_user_report['cutoff']
             },
             'overall_performance': {
                 'air': None,            # [1, 100]

@@ -113,6 +113,7 @@
             $scope.reviewed = true;
             $scope.show_one = true;
             $scope.report_data = {};
+            $scope.user = {};
             $scope.secdata = [];
             $scope.wastedMinutes = $scope.min_converter(0);
             $scope.your_data = [];
@@ -468,6 +469,7 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.user = response.data.result.user;
                             $scope.sec_parent_details = $scope.report_data['sec_parent_details'];
                             $scope.sec_id_to_parent_index_mapping = {};
                             $scope.parent_index_to_sec_id_mapping = {};
