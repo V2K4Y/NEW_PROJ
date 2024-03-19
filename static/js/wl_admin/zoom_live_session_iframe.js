@@ -8,17 +8,51 @@ let NETWORK_AND_WHITEBOARD_SETTINGS = {
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
+function checkBrowserVersion() {
+    let user_agent = navigator.userAgent;
+    let version, is_old_version;
+    // As of March 18, 2024, the latest version of Opera, Chrome, Firefox and Safari are mention. User browser version older than the second latest version are considered outdated.
+    let latest_versions = {
+        "OPR": 108,
+        "Chrome": 122,
+        "Firefox": 123,
+        "Safari": 17
+    };
+    // Check for different browsers and consider last two latest veriosn as an updated version because of zoom mention in documentation https://developers.zoom.us/docs/meeting-sdk/web/browser-support/
+    for (let browser in latest_versions) {
+        if (user_agent.indexOf(browser) !== -1) {
+            version = user_agent.substring(user_agent.indexOf(browser + "/") + browser.length + 1).split(".")[0];
+            is_old_version = parseInt(version) < latest_versions[browser] - 1;
+            break;
+        }
+    }
+    if (is_old_version) {
+        // Message for older browser version.
+        return "Your browser is not updated. Please update it to the latest version for better user experience."
+    }
+}
+
 function checkSystemRequirements(support_features) {
+    // Inform user, if browser version is older than the second latest version.
+    let browser_version_message = checkBrowserVersion();
     let requirement_list = ["Audio", "Video", "Screen Share (send)", "Screen Share (receive)"];
     let unsupported_list = [];
+    let system_requirement_message, alert_message;
     requirement_list.forEach((feature) => {
         if (!(support_features.includes(feature))) {
             unsupported_list.push(feature);
         }
     });
     if (requirement_list.length > unsupported_list.length && unsupported_list.length > 0) {
-        alert('Your minimum system requirements failed to access ' + unsupported_list.join("& "));
+        system_requirement_message = 'Your minimum system requirements failed to access ' + unsupported_list.join("& ");
     }
+    alert_message = system_requirement_message ? system_requirement_message : '';
+    if (alert_message !== '' && browser_version_message) {
+        alert_message += ' and ' + browser_version_message;
+    } else if (alert_message === '' && browser_version_message) {
+        alert_message = browser_version_message
+    }
+    if (alert_message !== '') alert(alert_message);
 }
 
 function init() {
