@@ -104,7 +104,7 @@ function showScheduleNewClassCard() {
         action: 'check_live_class_enabled_features'
     }
     $.post(url, request_ds, function (resp) {
-                if (resp.status) {
+        if (resp.status) {
             let data = resp.result.data;
             if ('ft_allow_youtube_livestreaming' in data) {
                 CHECK_YOUTUBE_LIVE_STREAM_ENABLED = true;
@@ -116,6 +116,12 @@ function showScheduleNewClassCard() {
                 $('.row_checkbox_recording_enabled').show();
             }
             $("#card_live_classes").fadeIn();
+            // Display an alert message indicating that local recording upload is not available, but cloud recording will be accessible within 24 hours for clients with multi-resolution feature or using the iOS app.  
+            if ('enable_feature_multi_res_video_or_ios_app' in data) {
+                $('.only_cloud_recording_alert').show();
+            } else {
+                $('.only_cloud_recording_alert').remove();
+            }
         } else {
             alert(resp.msg);
         }
