@@ -354,6 +354,10 @@
     .gjs-block {
         justify-content: center;
     }
+    .card-select-active {
+        box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+    }
+
 </style>
 {% end %}
 
@@ -796,6 +800,9 @@
     const eg_gjs_container_non_editable = {
         name: 'Container (Non-Editable)'
     }
+    const eg_gjs_container_non_editable_extra_msg = {
+        name: 'Container (Non-Editable) If you want to update course list for that delete the component and again drag this component.'
+    }
     const optional_blocks_ds = {
         header_navbar_block: {
             // We store the header block codes for future used as header navbar blocks
@@ -1035,7 +1042,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1195,7 +1202,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1350,7 +1357,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
