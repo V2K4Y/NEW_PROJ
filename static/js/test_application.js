@@ -762,7 +762,7 @@
 					else {
 						let next_sec_id = $scope.sections[sec_index + 1].sec_id;
 						if ((!$scope.sec_parent_details.length && !$scope.show_questions.sec_timing) || ($scope.sec_parent_details.length && $scope.sec_id_to_parent_index_mapping[next_sec_id] == $scope.show_current_parent_index)) {
-							if ($scope.test_data['all_que_mandatory']) {
+							if ($scope.test_data['all_que_mandatory'] && $scope.test_data.sec_timing) {
 								$(".all_que_mandatory_section .modal-body h4").text('You cannot proceed to the next section until the time allotted for this section is completed.')
 								$(".all_que_mandatory_section").modal('show');
 								return;
