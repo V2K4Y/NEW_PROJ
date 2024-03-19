@@ -771,6 +771,49 @@
         const component = editor.addComponents(simple_html_object);
         return JSON.parse(JSON.stringify(component));
     }
+    function generateProductCardComponents() {
+        // Generate product card
+        const productData = [
+            { imgSrc: '/static/eg_dynamics_page/images/total_user.png', productName: 'Users' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_exam.png', productName: 'Exams' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_live_class.png', productName: 'Live Courses' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_vdo.png', productName: 'Video Courses' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_ebook.png', productName: 'E-Books' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_test.png', productName: 'Tests' }
+        ];
+
+        return productData.map(data => ({
+            ...eg_gjs_container_editable,
+            ...eg_gjs_child_component_deletable,
+            classes: [{"name": "col-5"}, {"name": "col-sm-4"}, {"name": "col-lg-2"}, {"name": "col-md-3"}, {"name": "m-0"}, {"name": "eg_gjs_card_container"}],
+            components: [
+                {
+                    ...eg_gjs_child_component_properties,
+                    classes: [{"name": "eg_gjs_product_card"}],
+                    components: [
+                        {
+                            type: "image",
+                            classes: [{"name": "eg_gjs_card_img"}, {"name": "Mw-100"}],
+                            attributes: {
+                                src: data.imgSrc
+                            }
+                        },
+                        {
+                            ...eg_gjs_container_non_editable,
+                            classes: [{"name": "eg_gjs_card_count"}, {"name": "hide_style_manager"}],
+                            selectable: false,
+                            components: [{ content: "" }]
+                        },
+                        {
+                            classes: [{"name": "eg_gjs_card_product_name"}, {"name" : "text-truncate"}],
+                            type: "text",
+                            components: [{ type: "textnode", content: data.productName }]
+                        }
+                    ]
+                }
+            ]
+        }));
+    }
     const eg_gjs_parent_component_properties = {
         droppable: false,
         copyable: false,
@@ -783,6 +826,12 @@
         removable: false,
         copyable: false,
         propagate: ["draggable", "droppable", "removable", "copyable",],
+    }
+    const eg_gjs_child_component_deletable = {
+        draggable: false,
+        droppable: false,
+        copyable: false,
+        propagate: ["draggable", "droppable",  "copyable",],
     }
     const eg_gjs_hide_style_manager_parent_component_properties = {
         droppable: false,
@@ -1788,20 +1837,22 @@
                     id: 'product_header_card',
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/product_icon.png"/><br/><b>Product Card</b>',
                     content: {
-                        classes: [{"name": "hide_style_manager"}],
-                        ...eg_gjs_hide_style_manager_parent_component_properties,
+                        name: 'Product Card (Editable)',
+                        ...eg_gjs_parent_component_properties,
                         style: {'background': 'url("/static/eg_dynamics_page/images/header_bg_img.png") no-repeat center/cover'},
                         components: [
                             {
-                                name: `Product Card${extra_msg_with_drag_icon}`,
-                                tagName: 'div',
                                 ...eg_gjs_child_component_properties,
-                                content: `
-                                    <div>
-                                        <div class="container">
-                                            <div class="row pt-4" style="flex-wrap: nowrap; overflow-x: auto;"></div>
-                                        </div>
-                                    </div>`
+                                ...eg_gjs_container_editable,
+                                "classes": [{"name": "container"}],
+                                "components": [
+                                    {
+                                        ...eg_gjs_container_editable,
+                                        ...eg_gjs_child_component_properties,
+                                        "classes": [{"name": "row"}, {"name": "eg_gjs_card_container_row"}],
+                                        components: generateProductCardComponents()
+                                    }
+                                ]
                             },
                             {
                                 tagName: 'script',
@@ -1825,46 +1876,36 @@
                                                 };
                                                 let product_data = [];
                                                 product_data.push(
-                                                    [`${img_static_path}/total_user.png`, '#CF2500', analytics_data.users, 'Users'],
-                                                    [`${img_static_path}/total_exam.png`, '#8211DB', analytics_data.exams, 'Exams']
+                                                    ['#CF2500', analytics_data.users],
+                                                    ['#8211DB', analytics_data.exams]
                                                 )
+                                                let eg_gjs_product_card = doc_script.querySelectorAll('.eg_gjs_product_card');
+                                                const productTypes = [
+                                                    { key: 'total_live_classes_courses', index: 2, color: '#9C2A61' },
+                                                    { key: 'total_video_courses', index: 3, color: '#0C8418' },
+                                                    { key: 'total_e_book_courses', index: 4, color: '#038D85' }
+                                                ];
 
-                                                if ('products' in data) {
-                                                    if ('total_live_classes_courses' in data.products) {
-                                                        let total_live_classes_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_live_class.png`, '#9C2A61', total_live_classes_courses, 'Live Courses']);
-                                                    }
-                                                    if ('total_video_courses' in data.products) {
-                                                        let video_courses_count = EG_GR_HELPER.convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_vdo.png`, '#0C8418', video_courses_count, 'Video Courses']);
-                                                    }
-                                                    if ('total_e_book_courses' in data.products) {
-                                                        let total_e_book_courses = EG_GR_HELPER.convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
-                                                        product_data.push([`${img_static_path}/total_ebook.png`, '#038D85', total_e_book_courses, 'E-Books']);
+                                                for (const { key, index, color } of productTypes) {
+                                                    if (key in data.products) {
+                                                        const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
+                                                        product_data.push([color, count]);
+                                                    } else {
+                                                        eg_gjs_product_card[index].parentElement.remove();
                                                     }
                                                 }
 
                                                 if (data.tests_available > 0) {
                                                     let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
-                                                    product_data.push([`${img_static_path}/total_test.png`, '#998100', tests_count, 'Tests']);
+                                                    product_data.push(['#998100', tests_count]);
                                                 }
 
                                                 let product_card_container_html = '';
-                                                for (let i = 0; i < product_data.length; i++) {
-                                                    let card_sub_container_html = `<div class="col-5 col-sm-4 col-md-3 col-lg-2 text-center" style="padding: 30px 10px;">
-                                                        <div style="width: 100%; height: 100%; margin-top: 15px; background: #FFF; border-radius: 8px; box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.08);">
-                                                            <div style="margin: auto;">
-                                                                <img style="margin-top: -35px; max-width: 90px;" src="${product_data[i][0]}">
-                                                            </div>
-                                                            <div style="text-align: center; margin-top: -7px; line-height: 1.3;">
-                                                                <div style="color: #CF2500; font-size: 18px; font-weight: 600; font-family: 'Poppins';">${product_data[i][2]}</div>
-                                                                <div style="font-size: 16px; font-family: 'Poppins';">${product_data[i][3]}</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>`
-                                                    product_card_container_html += card_sub_container_html;
+                                                let eg_gjs_card_count = doc_script.querySelectorAll('.eg_gjs_card_count');
+                                                for (let i = 0; i < Math.min(eg_gjs_card_count.length, product_data.length); i++) {
+                                                    eg_gjs_card_count[i].style.color = product_data[i][0];
+                                                    eg_gjs_card_count[i].innerHTML = product_data[i][1];
                                                 }
-                                                doc_script.innerHTML = product_card_container_html;
                                             } else {
                                                 console.error(resp.msg);
                                             }
