@@ -5,6 +5,28 @@
 {% end %}
 
 {% block main %}
+<!-- New Hoempage Notification -->
+<div class="alert alert-success mx-auto w-75" role="alert" id="homepage_message" style="display: none;">
+    <div class="row">
+        <div class="col-lg-1 col-md-2 col-12 text-center my-auto">
+            <img src="/static/images/wl_admin/gift_icon.gif">
+        </div>
+        <div class="col-lg-9 col-md-10 col-12 mx-auto pr-0">
+            <div class="font-weight-bold font-lg">🎉 Big News! 🚀 Our Homepage Just Got a Makeover! ✨</div>
+            <div class="font-md">
+                Introducing our fresh, innovative design template for your homepage! 🖥️
+                <br>Now, you have the power to switch between the new and old homepage templates! Explore the new design or stick with the familiar - it's up to you!
+                <br>Dive in and experience the difference today! 🚀🌐
+            </div>
+        </div>
+        <div class="col-lg-2 col-12 text-center my-lg-auto my-1">
+            <button class="btn btn-success"
+                onclick="(()=>{window.location.href = '/wl_admin/customize_website/customize_web_pages?action=render_customize_homepage'})()">
+                Let's get started!</button>
+        </div>
+    </div>
+</div>
+
 <div class="row justify-content-center mx-auto">
         <div class="card text-white bg-primary col-lg-2 col-md-3 col-5 mx-1 p-0" style="opacity: 0; cursor: pointer;" onclick="(()=>{window.location.href = '/wl_admin/analytics/signups'})()">
             <div class="card-body">
