@@ -42,6 +42,9 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
+    if (['demo-site-bd801b.edugorilla.com'].includes(window.location.host)) {
+        $('#homepage_message').show();
+    }
 }
 
 function updateHomepageElements(days) {
