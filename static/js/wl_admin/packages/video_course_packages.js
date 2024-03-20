@@ -298,6 +298,50 @@ function previousStepEditCourseDetails() {
     }
 }
 
+function validateSelectedImages(file1 , image_name1 = "", file2 = null, image_name2 = "") {
+    return new Promise((resolve, reject) => {
+        // Check a file 1 is provided. 
+        if (!file1) {
+            // Reject the promise with an error message if any file is not provided
+            reject("Please select an image");
+            return;
+        }
+        let reader1 = new FileReader();         // Create a new FileReader object for file 1
+
+        // Set up event listener for file 1 when reading is complete
+        reader1.onload = function () {
+            // Check for file 2 if provided
+            if (file2) {
+                let reader2 = new FileReader();                // Create a new FileReader object for file 2
+
+                // Set up event listener for file 2 when reading is complete
+                reader2.onload = function () {
+                    resolve(true);          // If reading of both files is successful, resolve the promise
+                };
+                // Set up event listener for errors during file 2 reading
+                reader2.onerror = function (err) {
+                    // Log error to console for better understanding
+                    console.error(`Error reading ${image_name2} ${err.target.error}`);
+                    // Reject the promise with an error message
+                    reject(`The ${image_name2 !== "" ? image_name2 + " " : ""}image has been modified or the path has changed. Please reselect it.`);
+                };
+                reader2.readAsDataURL(file2);
+            } else {
+                resolve(true);          // If reading of file1 is successful, resolve the promise
+            }
+
+        };
+        // Set up event listener for errors during file 1 reading
+        reader1.onerror = function (err) {
+            // Log error to console for better understanding
+            console.error(`Error reading ${image_name1} ${err.target.error}`);
+            // Reject the promise with an error message
+            reject(`The ${image_name1 !== "" ? image_name1 + " " : ""}image has been modified or the path has changed. Please reselect it.`);
+        };
+        reader1.readAsDataURL(file1);
+    });
+}
+
 function sendNewVideoCourseDetailsToServer(btn_node) {
     // Make sure that there is at-lesst 1 video added to the course.
     let slides_count = $("#create_video_course_step_2 .finalized_video_selection").length;
@@ -362,50 +406,57 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
     $.each(request_ds, function (key, value) {
         form_data.append(key, value);
     });
-    // Upload to server
-    let url = "/wl_admin/packages/video_course_packages"
-    $.ajax({
-        url: url,
-        type: "POST",
-        data: form_data,
-        contentType: false,
-        processData: false,
-        success: function (resp) {
-            if (resp.status) {
-                // Empty the contents of step 1
-                form_node_step_1.find("input[name='course_name']").val("");
-                form_node_step_1.find("input[name='original_price']").val("");
-                form_node_step_1.find("input[name='current_price']").val("");
-                form_node_step_1.find("textarea[name='about_course']").val("");
-                $(`#validity_duration`).prop("required", false).val("");
-                $('#validity_duration').parent().parent().hide();
-                $("#enable_validity").prop("checked", false);
-                resetUploadedImage("course_image_mobile");
-                resetUploadedImage("course_image_desktop");
-                updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-                // Empty the contents of step 2
-                $("#create_video_course_step_1_5").html("");
-                ATTACHED_VIDEO_DS = {};
-                $(`#checkbox_filter`).prop('checked', false);   // Default back to video courses without folders
-                $("#create_video_course_step_2").html("");
-                // Hide step 2 and show step 1
-                $(".create_video_course_step_2_items").fadeOut(400, function () {
-                    $(".create_video_course_step_1_items").fadeIn();
-                });
-                // Update the existing video courses card
-                resetExistingCoursesFilters();
-                // Alert user of the update
-                alert('New video course created successfully.');
+    // Check if the mobile or desktop image has been modified or not found.
+    validateSelectedImages(form_node_step_1.find("input[name='course_image_desktop']")[0].files[0], "desktop banner", form_node_step_1.find("input[name='course_image_mobile']")[0].files[0], "mobile banner").then((res) => {
+        // Upload to server
+        let url = "/wl_admin/packages/video_course_packages"
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: form_data,
+            contentType: false,
+            processData: false,
+            success: function (resp) {
+                if (resp.status) {
+                    // Empty the contents of step 1
+                    form_node_step_1.find("input[name='course_name']").val("");
+                    form_node_step_1.find("input[name='original_price']").val("");
+                    form_node_step_1.find("input[name='current_price']").val("");
+                    form_node_step_1.find("textarea[name='about_course']").val("");
+                    $(`#validity_duration`).prop("required", false).val("");
+                    $('#validity_duration').parent().parent().hide();
+                    $("#enable_validity").prop("checked", false);
+                    resetUploadedImage("course_image_mobile");
+                    resetUploadedImage("course_image_desktop");
+                    updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+                    // Empty the contents of step 2
+                    $("#create_video_course_step_1_5").html("");
+                    ATTACHED_VIDEO_DS = {};
+                    $(`#checkbox_filter`).prop('checked', false);   // Default back to video courses without folders
+                    $("#create_video_course_step_2").html("");
+                    // Hide step 2 and show step 1
+                    $(".create_video_course_step_2_items").fadeOut(400, function () {
+                        $(".create_video_course_step_1_items").fadeIn();
+                    });
+                    // Update the existing video courses card
+                    resetExistingCoursesFilters();
+                    // Alert user of the update
+                    alert('New video course created successfully.');
+                }
+                else {
+                    alert(resp.msg);
+                }
+                toggleLoadAnimation(btn_node, "off");
+            },
+            error: function () {
+                alert("Server side error");
+                toggleLoadAnimation(btn_node, "off");
             }
-            else {
-                alert(resp.msg);
-            }
-            toggleLoadAnimation(btn_node, "off");
-        },
-        error: function () {
-            alert("Server side error");
-            toggleLoadAnimation(btn_node, "off");
-        }
+        });
+    }).catch((error) => {
+        toggleLoadAnimation(btn_node, "off");
+        // Show an alert if desktop or mobile image not found.
+        alert(error);
     });
 }
 
