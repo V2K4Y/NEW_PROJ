@@ -13696,6 +13696,13 @@ class CustomizeWebPages(BaseHandler):
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json', self.request.body.decode())
                 return self.write_api_response(1)
+            
+            elif sub_action == 'restore_default_template':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
+                return self.write_api_response(1)
 
         ##################### Customize App #####################
         elif action == 'app_theme_color':
