@@ -1,0 +1,143 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+<style>
+    /**************************** Load animation related CSS ***********************/
+    .load-amination-modal {
+        background-color: black;
+        opacity: 0.6;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+    .load-animation {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: auto;
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% {
+        transform: rotate(0deg);
+        }
+        100% {
+        transform: rotate(360deg);
+        }
+    }
+    /*******************************************************************************/
+
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+        }
+    }
+
+    th, td {
+        vertical-align: middle !important;
+    }
+
+    @media only screen and (max-width: 600px) {
+        .help_text {
+            text-align: left;
+            margin-top: 10px;
+        }
+        li:first-child span {
+            margin-left: 0px !important;
+        }
+        li:first-child {
+            margin-bottom: 10px !important;
+        }
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header text-center pb-0">
+                <div class="pull-left-md" style="margin-top: 10px;">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>Transactions</strong>
+                </div>
+                <div class="samll-text text-muted help_text" style="float: right;">
+                    <ul style="list-style-type: none;">
+                        <li> <span class="point_one" style="margin-left: 29px;">🍎 🗸 ⇢ &nbsp;🏢 (n) &nbsp;</span>: This represents payment received from Apple and pending for 'n' clients.</li>
+                        <li>🍎 🗸 ⇢ &nbsp;🏢 🗸 &nbsp; :  This represents payment received from Apple and settled for clients.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-body">
+                <div>
+                    <form>
+                        <div class="row justify-content-center">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="callout callout-info margin-tb">
+                                    <small class="text-muted">Filter By Apple Fiscal Date Range</small>
+                                    <div class="input-group">
+                                        <select class="form-control mt-1" id="date_filter" name="date_filter" onchange="applyFilters()"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+                <!-- Table -->
+                <div class="text-center mr-3">
+                    <button id="update_settlement_button" class='btn btn-primary' onclick="updateSettlement(0)" style="display: none;">
+                        Mark Payment Received From Apple
+                    </button>
+                </div>
+                <div id="table_data" class="mt-3" style="display: none;">
+                </div>
+                <div class="no_data text-center" style="display: none;">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Activity</div>
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+<div id="add_loader" class="settlement_loader" style="display: none;">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img">
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/global_user/wl_client_analytics/settlement.js') }}"></script>
+{% end %}
