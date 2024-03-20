@@ -429,11 +429,16 @@ function startRecording() {
         and for those clients using paid pools and enabled multi-res feature or having IOS app, we are migrating to the server side recordings instead of client side recording. 
         This is the first step towards that migration. */
         if (!(['www.edu-diet.com'].includes(window.location.hostname) || ZOOM_URL_DS.allow_only_cloud_recording)) {
-        let msg_parent = {
-            'if_action': 'start_recording_meeting'
-        };
-        parent.postMessage(msg_parent, '*');
-    }
+            let msg_parent = {
+                'if_action': 'start_recording_meeting'
+            };
+            parent.postMessage(msg_parent, '*');
+        } else {
+            let msg_parent = {
+                'if_action': 'enabled_only_cloud_recording'
+            };
+            parent.postMessage(msg_parent, '*');
+        }
 
     // If recording is alredy enabled the we do not need to call this  post API for enable recording
     if (!ZOOM_URL_DS.recording_enabled) {
