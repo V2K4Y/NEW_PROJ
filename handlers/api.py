@@ -343,7 +343,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             %s
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
         q_data = '''
-            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name %s
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, PT.settlement_date, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name %s
             FROM eg_%s_payment_transactions AS PT
             LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
             INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -364,6 +364,8 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             ''' % (erp_optional_school_args[0], self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, erp_optional_school_args[1], mod_optional_q, max_items_per_page, offset)
         paged_results = await connection.fetch(q_data, *optional_q_args)
         count = await connection.fetchval(q_count, *optional_q_args)
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+        ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
     response_ds['paged_results'] = [
         [
             _['user_name'],
@@ -386,9 +388,12 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             _['ebook_course_name'],
             _['live_class_course_name'],
             _['fees_name'] if erp_optional_school_args[0] else None,
+            _['settlement_date']
         ] for _ in paged_results
     ]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
+    if ft_ios_app_created:
+        response_ds['apple_gateway_charge'] = float(os.getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE'))
     return response_ds
 
 async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, eg_hosttable_prefix, whitelabel_priviledge_client_id, show_count = False, limit = 0, show_next_available_passage_group_que_count = False):
@@ -6231,7 +6236,7 @@ class PaymentHandler(BaseHandler):
                 The revenue share of the client
         '''
         account_route_ds = None
-        if (gateway_type == 'razor' or gateway_type == 'stripe') and affiliate_client_revenue_relationship is not None:
+        if (gateway_type == 'razor' or gateway_type == 'stripe' or gateway_type == 'apple') and affiliate_client_revenue_relationship is not None:
             # Currently runtime payment settlement should only be calculated when Testseries package or video courses are getting purchased, as the revenue relationship discussed with WL Clients is limited to that.
             # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
             if pi_package_id is not None or book_id is not None:
@@ -6244,6 +6249,8 @@ class PaymentHandler(BaseHandler):
                 # if INR : gateway_charge = amount * 0.03 + amount * 0.03 * 0.18 = amount * 0.03 (1 + 0.18) = amount * 0.03 * 1.18 = amount * 0.0354
                 # if Non-INR : gateway_charge = amount * 0.043 + amount * 0.043 * 0.18 = amount * 0.043 (1 + 0.18) = amount * 0.043 * 1.18 = amount * 0.05074
                 payment_gateway_charge = 0.05074 * final_amount if 'ft_allow_international_currency' in revenue_sharing_data else 0.0354 * final_amount
+            if gateway_type == 'apple':
+                payment_gateway_charge = float(os.getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE')) * final_amount            # 30% payment gateway charge
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                 overall_transaction_base_price = 0

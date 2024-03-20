@@ -38,7 +38,11 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
 class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
-        self.render("global_user/wl_client_analytics/sales.html")
+        action = self.get_argument('action', None)
+        if action == 'get_settlement_details':
+            self.render("global_user/wl_client_analytics/settlement.html")
+        else:
+            self.render("global_user/wl_client_analytics/sales.html")
 
 
 class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):

@@ -9395,6 +9395,18 @@ class PaymentAnalytics(BaseHandler):
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
             response_ds = await getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args)
+            if page_no == 1:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+                    if ft_ios_app_created:
+                        q = '''
+                            SELECT meta_value 
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = $1;
+                            '''
+                        fiscal_calendar_data = await connection.fetchval(q, 'fiscal_calendar_data')
+                        response_ds['apple_fiscal_calendar_data'] = fiscal_calendar_data
         self.write_api_response(response_ds)
 
 

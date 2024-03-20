@@ -327,6 +327,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
             (r"/api/v1/global_user/wl_client_analytics/sales", handlers.global_user_api.WL_Client_Analytics_Sales),
+            (r"/api/v1/global_user/wl_client_analytics/settlement", handlers.global_user_api.WL_Client_Analytics_Settle_iOS_Transactions),
             (r"/api/v1/global_user/wl_client_analytics/earnings", handlers.global_user_api.WL_Client_Analytics_Earnings),
             (r"/api/v1/global_user/sales_team/target", handlers.global_user_api.Sales_Team_Target),
             (r"/api/v1/global_user/sales_team/performance", handlers.global_user_api.Sales_Team_Performance),
