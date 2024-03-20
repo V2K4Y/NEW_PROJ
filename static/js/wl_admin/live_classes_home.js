@@ -116,12 +116,6 @@ function showScheduleNewClassCard() {
                 $('.row_checkbox_recording_enabled').show();
             }
             $("#card_live_classes").fadeIn();
-            // Display an alert message indicating that local recording upload is not available, but cloud recording will be accessible within 24 hours for clients with multi-resolution feature or using the iOS app.  
-            if ('enable_feature_multi_res_video_or_ios_app' in data) {
-                $('.only_cloud_recording_alert').show();
-            } else {
-                $('.only_cloud_recording_alert').remove();
-            }
         } else {
             alert(resp.msg);
         }
