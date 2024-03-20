@@ -97,8 +97,7 @@ function init() {
                             'To customise UI, click on it and goto Style Manager',
                             2500,
                             'Style Manager');
-                    }
-                    else if (model_name === 'Link') {
+                    } else if (model_name === 'Link') {
                         // Timeout has been set for 1000ms because the target icons are conditionally shown
                         // and if we enable arrow before the target element is present, then arrow UI will look broken.
                         createLineUI(
@@ -106,8 +105,19 @@ function init() {
                             document.querySelector("span[title='Settings']"),
                             'You can update the link URL from Settings',
                             1000);
-                    }
-                    else {
+                    } else if (model_name === 'Map') {  // Show arrow to settings if Map is selected
+                        createLineUI(
+                            model.getEl(),
+                            document.querySelector("span[title='Settings']"),
+                            'You can update the Address from Settings',
+                            1000);
+                    } else if (model_name === 'Video') {    // Show arrow to settings if Video is selected
+                        createLineUI(
+                            model.getEl(),
+                            document.querySelector("span[title='Settings']"),
+                            'You can update the Video URL from Settings',
+                            1000);
+                    } else {
                         $("span[title='Open Style Manager']").show();
                         // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
                         // We don't want to show text for our "Text" node because they are so high in quantity that UI looks very crowded.
@@ -122,7 +132,7 @@ function init() {
                                 'Style Manager');
                         }
                     }
-                } 
+                }
             });
             gJeditor.on('block:drag:start', () => {
                 BLOCK_DRAG_HAPPENED_BY_USER = true;
