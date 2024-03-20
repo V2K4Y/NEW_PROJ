@@ -171,6 +171,23 @@ function clearCanvasTemplate2 () {
     showHideSaveButton(true);
 }
 
+function restoreDefaultTemplate () {
+    if (!confirm("Are you sure you want to restore the default template?\nThis action will erase any customizations you have made.")) {
+        return;
+    }
+    let url = '/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=restore_default_template';
+    $.post(url, function(resp) {
+        if (resp.status) {
+            homepageTemplate2Utilities(1);
+            generateAlert(true, "Changes saved!");
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
 function previewTemplate2Html () {
     let iframe = document.getElementById('iframe_template2_preview');
     iframe.style.height = '100vh';

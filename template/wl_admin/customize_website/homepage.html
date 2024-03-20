@@ -2322,11 +2322,21 @@
     });
     gJeditor.Panels.getButton('views', 'open-blocks').set('active', true);
     gJeditor.Panels.addButton('options', {
+        id: 'delete_button',
         className: 'fa fa-trash',
         command: function(gJeditor) {
             clearCanvasTemplate2();
         },
         attributes: { title: 'Remove All Components' },
+        active: false
+    });
+    gJeditor.Panels.addButton('options', {
+        id: 'restore_button',
+        className: 'fa fa-undo',
+        command: function(gJeditor) {
+            restoreDefaultTemplate();
+        },
+        attributes: { title: 'Restore Default Template.' },
         active: false
     });
     gJeditor.on('component:selected', function(selectedComponent) {
