@@ -16,7 +16,7 @@ function checkBrowserVersion() {
         "OPR": 108,
         "Chrome": 122,
         "Firefox": 123,
-        "Safari": 17
+        "Version": 17        // For safari browser, we will check version.
     };
     // Check for different browsers and consider last two latest veriosn as an updated version because of zoom mention in documentation https://developers.zoom.us/docs/meeting-sdk/web/browser-support/
     for (let browser in latest_versions) {
