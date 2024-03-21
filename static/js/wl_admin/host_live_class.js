@@ -221,7 +221,7 @@ async function init() {
                                             <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
                                         </svg>
                                         <br/><br/>
-                                        <h3 style="margin-top: 0; color: #4e3f3f;">Your recording has been saved successfully. For quality optimization, it will be processed and made available within 24 hours.</h3>`;
+                                        <h3 style="margin-top: 0; color: #4e3f3f;">Your recording has been saved successfully. For quality optimisation, it will be processed and made available within 24 hours.</h3>`;
                                     $("#overall_file_upload_progress_area").html(html).fadeIn();
                                     setTimeout(() => {
                                         removeEventListenerOnBeforeUnload();
