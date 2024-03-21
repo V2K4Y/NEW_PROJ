@@ -1081,6 +1081,15 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 carousel_item = "";
                 arrow_scroll_style = "display: none;";
             }
+            let video_course_share_url = '';
+            // share link will show only for active courses and which have at least one video in Scheduled video course Model.
+            if (row[4] && row[5] !== 0) {
+                // Using the link copied from this button, we can directly open the live class course in the Android app.
+                video_course_share_url = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseOrVideoShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy video course share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>`;
+            }
             html += `
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
@@ -1152,6 +1161,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-danger" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
+                        ${video_course_share_url}
                     </td>
                 </tr>`;
         });
@@ -1178,6 +1188,20 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             </form>`;
     }
     return html;
+}
+
+function copyCourseOrVideoShareUrl(course_id, video_id) {
+    let message_type, data;
+    if (video_id !== null) {
+        data = {"act_code": 21, "act_data": [course_id, video_id]};         // act_code 21 and course_id and video_id both required to redirect to video of video course
+        message_type = "Video";
+    } else {
+        data = {"act_code": 22, "act_data": course_id};                     // act_code 22 and course_id is required to redirect to video course
+        message_type = "Video Course";
+    }
+    let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+    generateAlert(true, `${message_type} share URL copied to clipboard.`);
+    navigator.clipboard.writeText(share_url);
 }
 
 function editSelectedFolderName(edit_folder_name_icon) {
@@ -1505,6 +1529,14 @@ function showVideosInFolder(folder_id) {
                         <span id="study_material_delete_${row[0]}"></span>
                         <div id="show_study_material_${row[0]}"></div>`;
                 }
+                let video_share_url ='';
+                if (row[7]) {
+                    // Using the link copied from this button, we will redirect you to the selected video in the Android app. Also this button should be visible only if video visibility is on.
+                    video_share_url = `
+                        <button class="btn btn-sm btn-success share_video_url_button" type="button" onclick="copyCourseOrVideoShareUrl(${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy video share URL">
+                            <i class="fa fa-share-alt"></i>
+                        </button>`;
+                }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
@@ -1547,6 +1579,7 @@ function showVideosInFolder(folder_id) {
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
+                            ${video_share_url}
                         </td>
                     </tr>`
             });
@@ -1769,6 +1802,14 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <span id="study_material_delete_${row[0]}"></span>
                         <div id="show_study_material_${row[0]}"></div>`;
                 }
+                let video_share_url ='';
+                if (row[7]) {
+                    // Using the link copied from this button, we will redirect you to the selected video in the Android app. Also this button should be visible only if video visibility is on.
+                    video_share_url = `
+                        <button class="btn btn-sm btn-success share_video_url_button" type="button" onclick="copyCourseOrVideoShareUrl(${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy video share URL">
+                            <i class="fa fa-share-alt"></i>
+                        </button>`;
+                }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
@@ -1811,6 +1852,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
+                            ${video_share_url}
                         </td>
                     </tr>`
             });
@@ -2370,6 +2412,12 @@ function changeVideoVisibilityStatus(element, course_id, video_id) {
         $.post(url, request_ds, function(resp) {
             if (resp.status) {
                 alert("Successfully Updated");
+                // Show or hide share video button according to the video visibility status changed.
+                if (element.checked) {
+                    $(element).parent().parent().find('.share_video_url_button').show();
+                } else {
+                    $(element).parent().parent().find('.share_video_url_button').hide();
+                }
             } else {
                 alert(resp.msg);
                 $(element).prop('checked', !element.checked);
