@@ -897,20 +897,20 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showEbooksInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See ebooks added to the course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showEbooksInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See ebooks added to the course" style="width:100px">
                             <i class="fa fa-film"></i> <span>Ebooks (${row[5]})</span>
                         </button>
                         <br>
-                        <button class="btn btn-sm btn-warning edit_course_details cuorse_action_btn" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                             <i class="fa fa-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-success save_course_details cuorse_action_btn" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
+                        <button class="btn btn-sm btn-success save_course_details" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrEbookOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                        <button class="btn btn-sm btn-danger" type="button" onclick="deleteSelectedCourseOrEbookOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
-                        ${row[4] ? `<button class="btn btn-sm btn-success mt-1 ebook_share_link" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy E-library course share URL">
+                        ${row[4] ? `<button class="btn btn-sm btn-success ebook_share_link" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy E-library course share URL">
                                         <i class="fa fa-share-alt"></i>
                                     </button>` : ''}
                     </td>
