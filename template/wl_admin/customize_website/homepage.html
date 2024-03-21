@@ -362,6 +362,7 @@
 {% end %}
 
 {% block main %}
+<input id="update_list_input_id" type="hidden" name="myInput" placeholder="Enter your text here">
 <div class="row justify-content-center" id="template_toggle_buttons" style="display: none;">
     <div class="col-md-11 col-sm-11 text-center mb-2">
         <div class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
@@ -1113,7 +1114,6 @@
 
                                     const is_mobile = EG_GR_HELPER.isMobile();
                                     is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
                                     let form_data = new FormData();
                                     form_data.append('action', 'get_live_class_courses_with_l2_id');
                                     form_data.append('l1_id', '-1');
@@ -2290,7 +2290,7 @@
     gJeditor.Panels.addButton('options', {
         className: 'fa fa-trash',
         command: function(gJeditor) {
-            clearCanvasTemplate2();
+            homepageTemplate2Utilities(7);
         },
         attributes: { title: 'Remove All Components' },
         active: false

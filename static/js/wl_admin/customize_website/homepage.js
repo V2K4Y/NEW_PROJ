@@ -146,27 +146,6 @@ function init() {
                 }
             });
 
-            function courseData(url, request_ds) {
-                $.post(url, request_ds, function (resp) {
-                    if (resp.status) {
-                        let html_card_string = '';
-                        let course_data = resp.result.data.courses_data;
-                        for (let idx = 0; idx < course_data.length; idx++) {
-                            html_card_string += `
-                                    <div class="col-3">
-                                    <div class="card card-select" style="height: 135px; cursor: pointer;" onclick="cardSelectToggle(this, `+ course_data[idx][0]  +`)">
-                                        <img src="${course_data[idx][9]}" style="height: 90px" />
-                                        <div class="card-section di-flex align-items-center">
-                                            <div style="color: #282828; font-family: 'Poppins'; font-size: 16px; font-weight: 600; padding: 2px 5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis;" title="${course_data[idx][1]}">${course_data[idx][1]}</div>
-                                        </div>
-                                    </div>
-                                </div>`
-                        }
-                        document.getElementById('course_card_idd').innerHTML = html_card_string;
-                    }
-                });
-            }
-
             gJeditor.on('sorter:drag:end', (model) => {
                 if (['Video Courses (Editable)'].includes(model.modelToDrop.name) || ['Live Courses (Editable)'] .includes(model.modelToDrop.name) || ['E-Library (Editable)'] .includes(model.modelToDrop.name)) {
                     let page_id = 1;
@@ -188,16 +167,16 @@ function init() {
                         'page_id': page_id,
                     }
                     let ebco_url = "/wl_admin/packages/e_library_packages";
-                    ['Video Courses (Editable)'].includes(model.modelToDrop.name) ? courseData(vcco_url, vcco_request_ds) : '';
-                    ['Live Courses (Editable)'].includes(model.modelToDrop.name) ? courseData(lcco_url, lcco_request_ds) : '';
-                    ['E-Library (Editable)'].includes(model.modelToDrop.name) ? courseData(ebco_url, ebco_request_ds) : '';
+                    ['Video Courses (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
+                    ['Live Courses (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
+                    ['E-Library (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
                     // Open Modal
                     gJeditor.Modal.open({
                         title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
                         content: ` 
                             <div class="container text-center">
                                 <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;"></div>
-                                <button id="update_list_btn_id" type="button" class="btn my-2" disabled style="background-color: #F53838; color: white;" onclick="updateCoursedata()">Update Course List</button>
+                                <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
                             </div>`
                     });
                     // Add event listener for modal close button click event
@@ -214,37 +193,6 @@ function init() {
             $('#template_2_non_customizable_iframe').remove();
         }
     });
-}
-let courses_data_ids = [];
-function cardSelectToggle(card_obj, course_id) {
-    const update_list_btn_id = document.getElementById('update_list_btn_id');
-    if (!card_obj.classList.contains("card-select-active")) {
-        if (courses_data_ids.indexOf(course_id) === -1) {
-            courses_data_ids.push(course_id);
-        }
-    } else {
-        const index = courses_data_ids.indexOf(course_id);
-        if (index !== -1) {
-            courses_data_ids.splice(index, 1);
-        }
-    }
-    courses_data_ids.length > 0 ? update_list_btn_id.removeAttribute("disabled") : update_list_btn_id.setAttribute("disabled", "true");
-    if (courses_data_ids.length > 10) {
-        alert('You can select only max 10 course.');
-        return;
-    }
-    card_obj.classList.toggle("card-select-active");
-}
-
-function updateCoursedata() {
-    // Update the courses data as per top 10 selected courses data.
-    courses_data_ids.length === 0 ? alert("Please select the top courses first") : '';
-}
-function clearCanvasTemplate2 () {
-    // Hiding toolbar that is not hiding on clearing the complete content.
-    gJeditor.selectRemove(gJeditor.getSelected());
-    gJeditor.setComponents([]);
-    showHideSaveButton(true);
 }
 
 function previewTemplate2Html () {
@@ -682,7 +630,7 @@ function generateAlert(status, msg, msg_delay_time = 2000) {
     $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
 }
 
-function homepageTemplate2Utilities(mode) {
+function homepageTemplate2Utilities(mode, optional_arguments={}) {
     /*
     This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
         1 - Reset template 2 changes.
@@ -754,6 +702,37 @@ function homepageTemplate2Utilities(mode) {
         } else {
             $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Template ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
         }
+    } else if (mode === 5) {
+        // Getting the cards of courses.
+        $.post(optional_arguments.url, optional_arguments.request_ds, function (resp) {
+            if (resp.status) {
+                let html_card_string = '';
+                let course_data = resp.result.data.courses_data;
+                for (let idx = 0; idx < course_data.length; idx++) {
+                    html_card_string += `
+                            <div class="col-3">
+                            <div class="card card-select" style="height: 135px; cursor: pointer;" onclick="(()=>{$(this).toggleClass('card-select-active')})()" data-course_id=${course_data[idx][0]}>
+                                <img src="${course_data[idx][9]}" style="height: 90px" />
+                                <div class="card-section di-flex align-items-center">
+                                    <div style="color: #282828; font-family: 'Poppins'; font-size: 16px; font-weight: 600; padding: 2px 5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis;" title="${course_data[idx][1]}">${course_data[idx][1]}</div>
+                                </div>
+                            </div>
+                        </div>`
+                }
+                document.getElementById('course_card_idd').innerHTML = html_card_string;
+            }
+        });
+    } else if (mode === 6) {
+        // Update the courses data as per top 10 selected courses data.
+        let courses_data_ids = [];
+        $('.card-select-active').each((idx, node)=>{courses_data_ids.push($(node).data().course_id)});
+        document.getElementById('update_list_input_id').value = courses_data_ids
+        gJeditor.Modal.close();
+    } else if (mode === 7) {
+        // Hiding toolbar that is not hiding on clearing the complete content.
+        gJeditor.selectRemove(gJeditor.getSelected());
+        gJeditor.setComponents([]);
+        showHideSaveButton(true);
     }
 }
 
