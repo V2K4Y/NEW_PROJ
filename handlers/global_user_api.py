@@ -233,7 +233,7 @@ class Clients(GlobalUser_BaseHandler):
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
             
-                live_class_enabled  = True if 'ft_allow_live_classes' in client_features_dict else False
+                live_class_enabled  = client_features_dict['ft_allow_live_classes'] if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
