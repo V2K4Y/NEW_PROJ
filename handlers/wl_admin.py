@@ -9395,6 +9395,18 @@ class PaymentAnalytics(BaseHandler):
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
             response_ds = await getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args)
+            if page_no == 1:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+                    if ft_ios_app_created:
+                        q = '''
+                            SELECT meta_value 
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = $1;
+                            '''
+                        fiscal_calendar_data = await connection.fetchval(q, 'fiscal_calendar_data')
+                        response_ds['apple_fiscal_calendar_data'] = fiscal_calendar_data
         self.write_api_response(response_ds)
 
 
@@ -11164,14 +11176,20 @@ class LiveClasses(BaseHandler):
                         return False, msg, None
 
                     q = '''
-                        SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
+                        SELECT meta_key, meta_value
                         FROM eg_whitelabel_client_features
-                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording';
+                        WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                         '''
-                    recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_live_class_recording', 'ft_allow_multi_res_video', 'ft_ios_app_created'])
+                    recording_enabled_at_website_level, is_clients_multi_res_enabled_or_ios_app = False, False
+                    for client_enabled_feature in db_result_client_enabled_features:
+                        if client_enabled_feature['meta_key'] == 'ft_allow_live_class_recording':
+                            recording_enabled_at_website_level = True
+                        else:
+                            is_clients_multi_res_enabled_or_ios_app = True
                     q = '''
                         SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.recording_enabled,
-                               ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
+                               ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret, ZAP.is_account_paid
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
@@ -11196,7 +11214,8 @@ class LiveClasses(BaseHandler):
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
                             'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
                             'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret'],
-                            'recording_enabled_at_website_level': recording_enabled_at_website_level
+                            'recording_enabled_at_website_level': recording_enabled_at_website_level,
+                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False
                         }
                         return True, None, meeting_details
 
@@ -11278,8 +11297,14 @@ class LiveClasses(BaseHandler):
                                 > When a client has been given access to paid account, allot only paid zoom account.
                                 > Also when picking up the paid account, pick the one as per the client's "max_participants" requirement.
                     '''
-                    q = "SELECT meta_value::INT FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                    paid_zoom_account_participants = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_paid_zoom_account_live_class')
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                    db_result_client_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_paid_zoom_account_live_class','ft_allow_multi_res_video', 'ft_ios_app_created'])
+                    paid_zoom_account_participants, is_clients_multi_res_enabled_or_ios_app = None, False
+                    for client_feature in db_result_client_enabled_features:
+                        if client_feature['meta_key'] == 'ft_paid_zoom_account_live_class':
+                            paid_zoom_account_participants = int(client_feature['meta_value'])
+                        else:
+                            is_clients_multi_res_enabled_or_ios_app = True
                     if paid_zoom_account_participants is None:
                         # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
                         q = '''
@@ -11381,7 +11406,8 @@ class LiveClasses(BaseHandler):
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
                 'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret'],
-                'recording_enabled_at_website_level': recording_enabled_at_website_level
+                'recording_enabled_at_website_level': recording_enabled_at_website_level,
+                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -11452,8 +11478,19 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
 
-            # Resetting the 'eg_user' cookie to extend its expiry.
             async with self.settings['pool'].acquire() as connection:
+                # Check the live class is already hosting
+                if live_class_schedule_id:
+                    q = '''
+                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS'
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    check_live_class_already_in_progress = await connection.fetchval(q, live_class_schedule_id)
+                    if check_live_class_already_in_progress:
+                        return self.write_api_response("", False, "This live class is already in progress.")
+                
+                # Resetting the 'eg_user' cookie to extend its expiry.
                 q = '''
                     SELECT token
                     FROM eg_%s_login_session
@@ -11497,7 +11534,8 @@ class LiveClasses(BaseHandler):
                 'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
                 'role': role,
                 'user_name': self.current_user_name,
-                'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level')
+                'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level'),
+                'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording')
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
@@ -11846,12 +11884,22 @@ class LiveClasses(BaseHandler):
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key IN ('ft_allow_youtube_livestreaming', 'ft_allow_live_class_recording');
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix)
+                db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_allow_live_class_recording'])
 
-            if db_result_live_class_enabled_features:
-                live_class_enabled_features_dict = {_['meta_key']:_['meta_value'] for _ in db_result_live_class_enabled_features}
+            paid_zoom_live_class_recording_allowed, enable_feature_multi_res_video_or_ios_app, live_class_enabled_features_dict = None, None, {}
+            for meta_data in db_result_live_class_enabled_features:
+                if meta_data['meta_key'] == 'ft_paid_zoom_account_live_class':
+                    paid_zoom_live_class_recording_allowed = meta_data['meta_value']
+                elif meta_data['meta_key'] in ['ft_ios_app_created', 'ft_allow_multi_res_video']:
+                    enable_feature_multi_res_video_or_ios_app = True
+                else:
+                    live_class_enabled_features_dict[meta_data['meta_key']] = meta_data['meta_key']
+
+            if paid_zoom_live_class_recording_allowed and enable_feature_multi_res_video_or_ios_app:
+                live_class_enabled_features_dict['enable_feature_multi_res_video_or_ios_app'] = enable_feature_multi_res_video_or_ios_app
+
             return self.write_api_response(live_class_enabled_features_dict)
 
         elif action == "get_temp_dropbox_upload_config":
@@ -13213,6 +13261,23 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response(return_ds)
 
         elif action == 'customize_homepage_template_2':
+            if sub_action == 'get_contact_info_for_enabling_feature':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT GU.user_name, GU.user_email
+                        FROM eg_global_user_assigned_clients AS UAC
+                        INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
+                        WHERE UAC.origin_wl_id = $1;
+                        '''
+                    db_result_global_user = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_global_user:
+                        response_ds = {
+                            'user_name': db_result_global_user['user_name'],
+                            'contact_info': db_result_global_user['user_email']
+                        }
+                        return self.write_api_response(response_ds)
+                    return self.write_api_response("", False, "No Contact Info Found")
+            
             if sub_action == 'get_template_2':
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
@@ -13670,6 +13735,13 @@ class CustomizeWebPages(BaseHandler):
                             DO UPDATE SET meta_value = $3;
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json', self.request.body.decode())
+                return self.write_api_response(1)
+            
+            elif sub_action == 'restore_default_template':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
                 return self.write_api_response(1)
 
         ##################### Customize App #####################

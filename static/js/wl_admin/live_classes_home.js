@@ -104,7 +104,7 @@ function showScheduleNewClassCard() {
         action: 'check_live_class_enabled_features'
     }
     $.post(url, request_ds, function (resp) {
-                if (resp.status) {
+        if (resp.status) {
             let data = resp.result.data;
             if ('ft_allow_youtube_livestreaming' in data) {
                 CHECK_YOUTUBE_LIVE_STREAM_ENABLED = true;
@@ -1446,11 +1446,11 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </button>`;
             }
             let delete_and_edit_live_class_button_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
-                    <i class="fa fa-trash"></i>
-                </button>
                 <button class="btn btn-sm btn-warning edit_course_details mt-1" type="button" onclick="editSelectedCourseDetails(${row[0]}, '${encodeDataToString(row[1])}', ${row[2]}, ${row[3]}, ${row[4]}, '${getComparableDate(row[11])}', '${getComparableDate(row[12])}', '${row[14]}', '${row[8]}', '${encodeDataToString(JSON.parse(row[15]))}')" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                     <i class="fa fa-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger mt-1 iphone_not_compatible" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                    <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
 
@@ -1506,7 +1506,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1, true, ${getTimeDifference(row[12], true) < 0}, true, true)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                        <button class="btn btn-sm btn-primary" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1, true, ${getTimeDifference(row[12], true) < 0}, true, true)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100px">
                             <span>Classes (${row[13]})</span>
                         </button>
                         <br>

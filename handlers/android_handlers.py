@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib, sys
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId
+from settings import getFormattedXDAHeaders, getCurrentTime, getDeviceIdsUsingXDAHeaders, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -1130,13 +1130,18 @@ class GenericHandler(BaseHandler):
             # Update database with ebook play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for ebook opening URL only when its getting opened.
             async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_ebook_courses_dropbox_ebooks
                         SET total_views = total_views + 1
-                        WHERE dropbox_ebook_file_id = $1;
+                        WHERE dropbox_ebook_file_id = $1
+                        RETURNING ID;
                         '''
-                    await connection.execute(q, dropbox_ebook_file_id)
+                    ebook_id = await connection.fetchval(q, dropbox_ebook_file_id)
+
+                    q = "INSERT INTO eg_dropbox_ebook_analytics(ebook_id, origin_wl_id, user_id, xda_device_id) VALUES ($1, $2, $3, $4);"
+                    await connection.execute(q, ebook_id, self.eg_hosttable_prefix, self.current_user, xda_device_ids_ds['xda_device_id'])
             if request_for_download is not None:
                 return self.write_api_response({"dropbox_temp_link":dropbox_temp_link, "l2_id":db_row_dropbox_data["l2_id"], "l2_name":db_row_dropbox_data["l2_name"]})
             return self.write_api_response(dropbox_temp_link)

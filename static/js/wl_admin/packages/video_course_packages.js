@@ -298,6 +298,50 @@ function previousStepEditCourseDetails() {
     }
 }
 
+function validateSelectedImages(file1 , image_name1 = "", file2 = null, image_name2 = "") {
+    return new Promise((resolve, reject) => {
+        // Check a file 1 is provided. 
+        if (!file1) {
+            // Reject the promise with an error message if any file is not provided
+            reject("Please select an image");
+            return;
+        }
+        let reader1 = new FileReader();         // Create a new FileReader object for file 1
+
+        // Set up event listener for file 1 when reading is complete
+        reader1.onload = function () {
+            // Check for file 2 if provided
+            if (file2) {
+                let reader2 = new FileReader();                // Create a new FileReader object for file 2
+
+                // Set up event listener for file 2 when reading is complete
+                reader2.onload = function () {
+                    resolve(true);          // If reading of both files is successful, resolve the promise
+                };
+                // Set up event listener for errors during file 2 reading
+                reader2.onerror = function (err) {
+                    // Log error to console for better understanding
+                    console.error(`Error reading ${image_name2} ${err.target.error}`);
+                    // Reject the promise with an error message
+                    reject(`The ${image_name2 !== "" ? image_name2 + " " : ""}image has been modified or the path has changed. Please reselect it.`);
+                };
+                reader2.readAsDataURL(file2);
+            } else {
+                resolve(true);          // If reading of file1 is successful, resolve the promise
+            }
+
+        };
+        // Set up event listener for errors during file 1 reading
+        reader1.onerror = function (err) {
+            // Log error to console for better understanding
+            console.error(`Error reading ${image_name1} ${err.target.error}`);
+            // Reject the promise with an error message
+            reject(`The ${image_name1 !== "" ? image_name1 + " " : ""}image has been modified or the path has changed. Please reselect it.`);
+        };
+        reader1.readAsDataURL(file1);
+    });
+}
+
 function sendNewVideoCourseDetailsToServer(btn_node) {
     // Make sure that there is at-lesst 1 video added to the course.
     let slides_count = $("#create_video_course_step_2 .finalized_video_selection").length;
@@ -362,50 +406,57 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
     $.each(request_ds, function (key, value) {
         form_data.append(key, value);
     });
-    // Upload to server
-    let url = "/wl_admin/packages/video_course_packages"
-    $.ajax({
-        url: url,
-        type: "POST",
-        data: form_data,
-        contentType: false,
-        processData: false,
-        success: function (resp) {
-            if (resp.status) {
-                // Empty the contents of step 1
-                form_node_step_1.find("input[name='course_name']").val("");
-                form_node_step_1.find("input[name='original_price']").val("");
-                form_node_step_1.find("input[name='current_price']").val("");
-                form_node_step_1.find("textarea[name='about_course']").val("");
-                $(`#validity_duration`).prop("required", false).val("");
-                $('#validity_duration').parent().parent().hide();
-                $("#enable_validity").prop("checked", false);
-                resetUploadedImage("course_image_mobile");
-                resetUploadedImage("course_image_desktop");
-                updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-                // Empty the contents of step 2
-                $("#create_video_course_step_1_5").html("");
-                ATTACHED_VIDEO_DS = {};
-                $(`#checkbox_filter`).prop('checked', false);   // Default back to video courses without folders
-                $("#create_video_course_step_2").html("");
-                // Hide step 2 and show step 1
-                $(".create_video_course_step_2_items").fadeOut(400, function () {
-                    $(".create_video_course_step_1_items").fadeIn();
-                });
-                // Update the existing video courses card
-                resetExistingCoursesFilters();
-                // Alert user of the update
-                alert('New video course created successfully.');
+    // Check if the mobile or desktop image has been modified or not found.
+    validateSelectedImages(form_node_step_1.find("input[name='course_image_desktop']")[0].files[0], "desktop banner", form_node_step_1.find("input[name='course_image_mobile']")[0].files[0], "mobile banner").then((res) => {
+        // Upload to server
+        let url = "/wl_admin/packages/video_course_packages"
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: form_data,
+            contentType: false,
+            processData: false,
+            success: function (resp) {
+                if (resp.status) {
+                    // Empty the contents of step 1
+                    form_node_step_1.find("input[name='course_name']").val("");
+                    form_node_step_1.find("input[name='original_price']").val("");
+                    form_node_step_1.find("input[name='current_price']").val("");
+                    form_node_step_1.find("textarea[name='about_course']").val("");
+                    $(`#validity_duration`).prop("required", false).val("");
+                    $('#validity_duration').parent().parent().hide();
+                    $("#enable_validity").prop("checked", false);
+                    resetUploadedImage("course_image_mobile");
+                    resetUploadedImage("course_image_desktop");
+                    updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+                    // Empty the contents of step 2
+                    $("#create_video_course_step_1_5").html("");
+                    ATTACHED_VIDEO_DS = {};
+                    $(`#checkbox_filter`).prop('checked', false);   // Default back to video courses without folders
+                    $("#create_video_course_step_2").html("");
+                    // Hide step 2 and show step 1
+                    $(".create_video_course_step_2_items").fadeOut(400, function () {
+                        $(".create_video_course_step_1_items").fadeIn();
+                    });
+                    // Update the existing video courses card
+                    resetExistingCoursesFilters();
+                    // Alert user of the update
+                    alert('New video course created successfully.');
+                }
+                else {
+                    alert(resp.msg);
+                }
+                toggleLoadAnimation(btn_node, "off");
+            },
+            error: function () {
+                alert("Server side error");
+                toggleLoadAnimation(btn_node, "off");
             }
-            else {
-                alert(resp.msg);
-            }
-            toggleLoadAnimation(btn_node, "off");
-        },
-        error: function () {
-            alert("Server side error");
-            toggleLoadAnimation(btn_node, "off");
-        }
+        });
+    }).catch((error) => {
+        toggleLoadAnimation(btn_node, "off");
+        // Show an alert if desktop or mobile image not found.
+        alert(error);
     });
 }
 
@@ -1030,6 +1081,15 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 carousel_item = "";
                 arrow_scroll_style = "display: none;";
             }
+            let video_course_share_url = '';
+            // share link will show only for active courses and which have at least one video in Scheduled video course Model.
+            if (row[4] && row[5] !== 0) {
+                // Using the link copied from this button, we can directly open the live class course in the Android app.
+                video_course_share_url = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseOrVideoShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy video course share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>`;
+            }
             html += `
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
@@ -1088,19 +1148,20 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course" style="width:100px">
                             <i class="fa fa-film"></i> <span>Videos (${row[5]})</span>
                         </button>
                         <br>
-                        <button class="btn btn-sm btn-warning edit_course_details cuorse_action_btn" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                        <button class="btn btn-sm btn-warning edit_course_details" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                             <i class="fa fa-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-success save_course_details cuorse_action_btn" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
+                        <button class="btn btn-sm btn-success save_course_details" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                        <button class="btn btn-sm btn-danger" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
+                        ${video_course_share_url}
                     </td>
                 </tr>`;
         });
@@ -1127,6 +1188,20 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             </form>`;
     }
     return html;
+}
+
+function copyCourseOrVideoShareUrl(course_id, video_id) {
+    let message_type, data;
+    if (video_id !== null) {
+        data = {"act_code": 21, "act_data": [course_id, video_id]};         // act_code 21 and course_id and video_id both required to redirect to video of video course
+        message_type = "Video";
+    } else {
+        data = {"act_code": 22, "act_data": course_id};                     // act_code 22 and course_id is required to redirect to video course
+        message_type = "Video Course";
+    }
+    let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+    generateAlert(true, `${message_type} share URL copied to clipboard.`);
+    navigator.clipboard.writeText(share_url);
 }
 
 function editSelectedFolderName(edit_folder_name_icon) {
@@ -1454,6 +1529,14 @@ function showVideosInFolder(folder_id) {
                         <span id="study_material_delete_${row[0]}"></span>
                         <div id="show_study_material_${row[0]}"></div>`;
                 }
+                let video_share_url ='';
+                if (row[7]) {
+                    // Using the link copied from this button, we will redirect you to the selected video in the Android app. Also this button should be visible only if video visibility is on.
+                    video_share_url = `
+                        <button class="btn btn-sm btn-success share_video_url_button" type="button" onclick="copyCourseOrVideoShareUrl(${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy video share URL">
+                            <i class="fa fa-share-alt"></i>
+                        </button>`;
+                }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
@@ -1496,6 +1579,7 @@ function showVideosInFolder(folder_id) {
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
+                            ${video_share_url}
                         </td>
                     </tr>`
             });
@@ -1718,6 +1802,14 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <span id="study_material_delete_${row[0]}"></span>
                         <div id="show_study_material_${row[0]}"></div>`;
                 }
+                let video_share_url ='';
+                if (row[7]) {
+                    // Using the link copied from this button, we will redirect you to the selected video in the Android app. Also this button should be visible only if video visibility is on.
+                    video_share_url = `
+                        <button class="btn btn-sm btn-success share_video_url_button" type="button" onclick="copyCourseOrVideoShareUrl(${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy video share URL">
+                            <i class="fa fa-share-alt"></i>
+                        </button>`;
+                }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
@@ -1760,6 +1852,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideoOrFolder(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
+                            ${video_share_url}
                         </td>
                     </tr>`
             });
@@ -2319,6 +2412,12 @@ function changeVideoVisibilityStatus(element, course_id, video_id) {
         $.post(url, request_ds, function(resp) {
             if (resp.status) {
                 alert("Successfully Updated");
+                // Show or hide share video button according to the video visibility status changed.
+                if (element.checked) {
+                    $(element).parent().parent().find('.share_video_url_button').show();
+                } else {
+                    $(element).parent().parent().find('.share_video_url_button').hide();
+                }
             } else {
                 alert(resp.msg);
                 $(element).prop('checked', !element.checked);

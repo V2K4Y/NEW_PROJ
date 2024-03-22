@@ -9,6 +9,7 @@ let CURRENCY_SYMBOL = '₹';
 
 var SEARCH_FIELDS = ['transaction_id', 'user_info', 'xda_device', 'package_name', 'coupon_code'];
 var TRANSACTION_GRAPH = null;
+let APPLE_FISCAL_DATE_RANGES = null;
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -20,6 +21,7 @@ function init() {
     drawPaymentGraph();
     updatePaymentTable();
     showProductFilter();
+    addCustomClassInTooltip();
     let features_cookie = getCookie('website_features_status');
     if(features_cookie != null) {
         let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
@@ -57,9 +59,12 @@ function updatePaymentTable(page_id=1, is_pagination = false) {
     $.post(url, request_ds, function(response) {
         var json_data = response.result.data;
         var html_table = "", html_footer = "";
+        if ('apple_fiscal_calendar_data' in json_data) {
+            APPLE_FISCAL_DATE_RANGES = JSON.parse(json_data['apple_fiscal_calendar_data']);
+        }
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id, WHITELABEL_PRIVILEDGE_CLIENT);
+            html_table = generateTableHTML(json_data, page_id, WHITELABEL_PRIVILEDGE_CLIENT);
             // Update pagination numbers with correct URLs
             var no_of_pages = json_data['page_count'];
             if(no_of_pages > 1) {
@@ -70,7 +75,7 @@ function updatePaymentTable(page_id=1, is_pagination = false) {
                         html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                     } else {
                         html_footer += `
-                            <li onclick="updatePaymentTable(${data}, false);" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <li onclick="updatePaymentTable(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                                 <a class="page-link">${data}</a>
                             </li>`;
                     }
@@ -97,6 +102,15 @@ function updatePaymentTable(page_id=1, is_pagination = false) {
             window.scrollTo(0, 600);
         }
     });
+}
+
+function addCustomClassInTooltip(){
+    let tooltip = $.fn.tooltip.Constructor;
+    let tooltip_prototype_show = tooltip.prototype.show;
+    tooltip.prototype.show = function () {
+        tooltip_prototype_show.apply(this);
+        $(this.getTipElement()).addClass(this.config.customClass);
+    };
 }
 
 // Get last 30 days payment data
@@ -172,10 +186,105 @@ function getPaymentReport() {
     });
 }
 
+//Function to check whether the user is on Mobile or not
+function isMobile() {
+    let check = false;
+    // For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
+    (function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
+    return check;
+}
+
 function generateTableHTML(filter_data, page_id = null, priviledge_client) {
+    function convertEpochTimeInUTC(epoch_time) {
+        let date = new Date(epoch_time);
+        let year = date.getUTCFullYear();
+        let month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+        let day = date.getUTCDate().toString().padStart(2, '0');
+        let hours = date.getUTCHours().toString().padStart(2, '0');
+        let minutes = date.getUTCMinutes().toString().padStart(2, '0');
+        let seconds = date.getUTCSeconds().toString().padStart(2, '0');
+        let milliseconds = date.getUTCMilliseconds().toString().padStart(6, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}+00`;
+    }
+
+    function generateClientEarningTooltipButtonHtml(da, client_earning) {
+        let client_earning_tooltip_button_html = '';
+        let settlement_date = da[20] !== null ? JSON.parse(da[20]) : '';
+        if (!isMobile() && da[5] === 'apple') {
+            let payment_date =  new Date(getStandardDate(da[6]));
+            let estimated_settlement_date_html = '';
+            APPLE_FISCAL_DATE_RANGES.forEach(year_data => {
+                if (estimated_settlement_date_html !== '') {
+                    return;
+                }
+                year_data.forEach(date_range => {
+                    let start_day_fiscal_month = new Date(getStandardDate(date_range[0]));
+                    let last_day_fiscal_month = new Date(getStandardDate(date_range[1]));
+                    if (!(payment_date >= start_day_fiscal_month && payment_date <= last_day_fiscal_month)) {
+                        return;
+                    }
+                    // Add 32 days to the last day of fiscal month for EduGorilla.
+                    let settlement_date_timestamp_for_eduGorilla = new Date(last_day_fiscal_month).setDate(last_day_fiscal_month.getDate() + 32);
+                    // Add 32 + 5 days to to the last day of fiscal month for client.
+                    let settlement_date_timestamp_for_client = new Date(last_day_fiscal_month).setDate(last_day_fiscal_month.getDate() + 37);
+
+                    let apple_credited_to_eg = settlement_date && 'eg' in settlement_date;
+                    let eg_credited_to_client = settlement_date && 'cl' in settlement_date;
+
+                    estimated_settlement_date_html = `
+                        <hr style='border-top: dotted 1px;' />
+                        <div class='font-weight-bold text-left pl-1 pb-2'> Estimated Dates</div>
+                        <div class='col-12 pb-2'>
+                            <div class='row'>
+                                <div class='order-tracking col-6 ${apple_credited_to_eg ? 'completed' : ''}'>
+                                    <span class='is-complete'></span>
+                                    <p><span>${localDatetimeString(convertEpochTimeInUTC(settlement_date_timestamp_for_eduGorilla), false)}</span><br/>(Gateway${apple_credited_to_eg ? ' Credited' : ' will Credit'} to EduGorilla)</p>
+                                </div>
+                                <div class='order-tracking col-6 ${eg_credited_to_client ? 'completed' : ''}'>
+                                    <span class='is-complete'></span>
+                                    <p><span>${localDatetimeString(convertEpochTimeInUTC(settlement_date_timestamp_for_client), false)}</span><br/>(EduGorilla${eg_credited_to_client ? ' Credited' : ' will Credit'} to Me)</p>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            });
+            // Transfer charge should be substract in "EG Rev Share" when we use in future for razorpay gateway.
+            let tooltip_html = `
+                <div class='font-weight-bold text-left pl-1 pr-1 pt-1'> Amount Breakup</div>
+                <div class='pl-2'>
+                    <table style='text-align: left' align='center' width='98%'>
+                        <tr>
+                            <td>Transaction Amount:</td>
+                            <td style='padding-left:17px;'>${CURRENCY_SYMBOL} ${da[3].toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td>Gateway Charges:</td>
+                            <td style='padding-left:9px;'>- ${CURRENCY_SYMBOL} ${(filter_data['apple_gateway_charge'] * da[3]).toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding-bottom:7px;'>EG Rev Share:</td>
+                            <td  style='padding-bottom:7px; padding-left:9px;'>- ${CURRENCY_SYMBOL} ${(parseFloat((da[3] - (filter_data['apple_gateway_charge'] * da[3])).toFixed(2)) - (client_earning == null ? 0.00 : client_earning)).toFixed(2)}</td>
+                        </tr>
+                        <tr style='border-top: solid white 1px;'>
+                            <td style='padding-top:5px;'>My Earnings:</td>
+                            <td style='padding-top:5px; padding-left:18px;'>${CURRENCY_SYMBOL} ${client_earning == null ? 0 : client_earning.toFixed(2)}</td>
+                        </tr>
+                    </table>
+                </div>
+                ${estimated_settlement_date_html}
+                `;
+
+            client_earning_tooltip_button_html = ` 
+                <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-custom-class="my_earning_tooltip" data-html="true" data-original-title="${tooltip_html}" style="vertical-align: baseline;">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>`;
+        }
+        return client_earning_tooltip_button_html;
+    }
+
     let html = ``;
     let current_page = page_id || 1;
-    $.each(filter_data, function (index, da) {
+    $.each(filter_data['paged_results'], function (index, da) {
         let device_name = deviceNameInterpret(da[9], da[10]);
         let items_html = ``;
         let coupon_html = ``;
@@ -202,10 +311,9 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             if (da[16]) {
                 client_earning = da[16];
                 let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
-                amount_transferred = da[5] === 'stripe' ? client_earning : client_earning - gateway_routing_charge;
+                amount_transferred = ['stripe', 'apple'].includes(da[5]) ? client_earning : client_earning - gateway_routing_charge;
             }
-            client_earning_html = `
-                <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`
+            client_earning_html = `<td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)} ${generateClientEarningTooltipButtonHtml(da, client_earning)}</td>`;
         }
 
         if(da[11]) {
@@ -265,7 +373,6 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         </div>`;
     return html;
 }
-
 // ######################################### Transactions Graph #########################################
 
 function drawPaymentGraph() {
@@ -567,9 +674,12 @@ function getPaginationArrayWithDots(current, last) {
     return paginationData;
 }
 
-function localDatetimeString(date) {
+function localDatetimeString(date, show_time=true) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+    if (show_time) {
+        options = Object.assign({}, options, {hour: 'numeric', minute: 'numeric', hour12: true});
+    }
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
 }

@@ -233,7 +233,7 @@ class Clients(GlobalUser_BaseHandler):
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
             
-                live_class_enabled  = True if 'ft_allow_live_classes' in client_features_dict else False
+                live_class_enabled  = client_features_dict['ft_allow_live_classes'] if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
@@ -1529,7 +1529,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 clients_meta = await connection.fetch(q, *optional_q_args)
             response_ds = [[cm['client_id'], cm['meta_value']] for cm in clients_meta]
             return self.write_api_response(response_ds)
-
+    
 
     @userAccessRoleManager
     async def post(self):
@@ -1797,6 +1797,253 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
                 'date_unit': date_unit,
             }
             return self.write_api_response(response_ds)
+
+
+class WL_Client_Analytics_Settle_iOS_Transactions(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'get_fiscal_calendar_month_data':
+            '''
+            calender_data will be like:
+            [
+                [`From Date`, 'To Date', `Payment received from Apple (True/False)`, `No. of clients having unsettled payments`]
+            ]
+            '''
+            calender_data = []
+            async with self.settings['pool'].acquire() as connection:
+                # Getting calendar data
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                fiscal_calendar_data = await connection.fetchval(q, 'fiscal_calendar_data')
+                fiscal_calendar_data_json = escape.json_decode(fiscal_calendar_data)
+                
+            current_date = getCurrentTime()
+            for year_wise_data in fiscal_calendar_data_json:
+                for date_range_list in year_wise_data:
+                    from_date = datetime.strptime(date_range_list[0], "%Y-%m-%d %H:%M:%S%z")
+                    to_date = datetime.strptime(date_range_list[1], "%Y-%m-%d %H:%M:%S%z")
+                    date_range_data = [date_range_list[0], date_range_list[1]]
+                    if (current_date-to_date).days > 0:
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT origin_wl_id, COUNT(1) OVER() AS total_origin_wl_id
+                                FROM all_wl_client_payment_transactions
+                                WHERE date_created >= $1 AND date_created <= $2 AND is_settled IS FALSE
+                                GROUP BY origin_wl_id
+                                HAVING SUM(sale_amount) > 0;
+                                '''
+                            db_result_payments = await connection.fetch(q, from_date, to_date)
+                        if db_result_payments:
+                            # If apple transactions are available in db
+                            if len(date_range_list) >= 3:
+                                # Apple payments recevied (True)
+                                date_range_data.append(True)
+                                date_range_data.append(int(db_result_payments[0]['total_origin_wl_id']) if db_result_payments else 0)
+                            else:
+                                # If apple payment was not received (False).
+                                date_range_data.append(False)
+                            calender_data.append(date_range_data)
+            return self.write_api_response(calender_data)
+
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'get_settlement_table_data_for_fiscal_month':
+            date_range = escape.json_decode(self.get_body_argument('date_range'))
+            from_date = datetime.strptime(date_range[0], "%Y-%m-%d %H:%M:%S%z")
+            to_date = datetime.strptime(date_range[1], "%Y-%m-%d %H:%M:%S%z")
+            '''
+            response_ds will be like:
+            {
+                <origin_wl_id>: [<brand_name>, <total_transaction_amount>, <total_client_earning>, <date_range>, <status>, <supported_currency_symbol>],
+                <origin_wl_id>: [<brand_name>, <total_transaction_amount>, <total_client_earning>, <date_range>, <status>, <supported_currency_symbol>]
+                .......
+            }
+            '''
+            response_ds = dict()
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT T1.client_id, T2.meta_value
+                    FROM eg_whitelabel_client_features AS T1
+                    LEFT JOIN eg_whitelabel_client_features AS T2 ON T1.client_id = T2.client_id AND T2.meta_key = $1
+                    WHERE T1.meta_key = $2;
+                    '''
+                db_result_client_ids_currency = await connection.fetch(q, 'ft_allow_international_currency', 'ft_ios_app_created')
+                currency_client_id_mapping = {_['client_id'] : _['meta_value'] for _ in db_result_client_ids_currency}
+
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+                supported_currency_json = await connection.fetchval(q, 'supported_currency_mapping')
+                supported_currency = escape.json_decode(supported_currency_json)
+
+                q = '''
+                    SELECT origin_wl_id, SUM(sale_amount)::FLOAT as total_transaction_amount, SUM(client_earning)::FLOAT as total_client_earning, is_settled
+                    FROM all_wl_client_payment_transactions
+                    WHERE date_created >= $1 AND date_created <= $2 AND is_settled IS NOT NULL
+                    GROUP BY origin_wl_id, is_settled
+                    HAVING SUM(sale_amount) > 0;
+                    '''
+                db_result_settlement_data = await connection.fetch(q, from_date, to_date)
+                
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                fiscal_calendar_data = await connection.fetchval(q, 'fiscal_calendar_data')
+                fiscal_calendar_data_json = escape.json_decode(fiscal_calendar_data)
+                
+                fiscal_date_range = ''
+                date_range_found = False
+                for year_wise_data in fiscal_calendar_data_json:
+                    for date_range_list in year_wise_data:
+                        if date_range_list[0] == date_range[0] and date_range_list[1] == date_range[1]:
+                            fiscal_date_range = date_range_list
+                            date_range_found = True
+                            break
+                    if date_range_found:
+                        break
+    
+                if db_result_settlement_data:
+                    for data in db_result_settlement_data:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_meta
+                            WHERE client_id = $1 AND meta_key = $2;
+                            '''
+                        brand_name = await connection.fetchval(q, data['origin_wl_id'], 'name_brand')
+
+                        status = 0
+                        if len(fiscal_date_range) >= 3:
+                            if not data['is_settled']: # If payment settled for Edugorilla and not settled for client
+                                status = 1
+                            elif data['is_settled']:  # If payment settled for Edugorilla and settled for client
+                                status = 2
+                        response_ds[data['origin_wl_id']] = [brand_name, data['total_transaction_amount'], data['total_client_earning'], date_range, status, supported_currency[currency_client_id_mapping[data['origin_wl_id']]]['symbol'] if currency_client_id_mapping[data['origin_wl_id']] else '₹']
+            self.write_api_response(response_ds)
+        
+        elif action == 'ios_payment_settlement_from_apple_to_eg_to_wl_client':
+            client_id  = self.get_argument('client_id', None) 
+            date_range = escape.json_decode(self.get_argument('date_range'))
+            settlement_type = int(self.get_argument('settlement_type'))
+            transaction_id = self.get_argument('transaction_id', None)
+            amount_received = self.get_argument('amount_received', None)
+            utr = self.get_argument('utr', None)
+
+            from_date = datetime.strptime(date_range[0], "%Y-%m-%d %H:%M:%S%z")
+            to_date = datetime.strptime(date_range[1], "%Y-%m-%d %H:%M:%S%z")
+            
+            # Get the current UTC time
+            current_utc_time = getCurrentTime()
+            # Format the current UTC time as a string
+            current_utc_time_string = current_utc_time.strftime('%Y-%m-%d %H:%M:%S%z')
+            client_id_settlement_date_mapping = dict()
+            client_ids_list = [client_id]
+            if settlement_type == 0:
+                async with self.settings['pool'].acquire() as connection:
+                    # checking wether received apple payment is less than sum of clients earning.
+                    q = '''
+                        SELECT COUNT(client_earning)
+                        FROM all_wl_client_payment_transactions
+                        WHERE date_created >= $1 AND date_created <= $2 AND is_settled = $3
+                        HAVING SUM(client_earning) >= $4;
+                        '''
+                    client_earning_data = await connection.fetchval(q, from_date, to_date, False, amount_received)
+                    if client_earning_data:
+                        return self.write_api_response({'status' : 3})
+
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    fiscal_calendar_data = await connection.fetchval(q, 'fiscal_calendar_data')
+                    fiscal_calendar_data_json = escape.json_decode(fiscal_calendar_data)
+
+                date_range_found = False
+                for year_wise_data in fiscal_calendar_data_json:
+                    for date_range_list in year_wise_data:
+                        if date_range_list[0] == date_range[0] and date_range_list[1] == date_range[1]:
+                            date_range_list.extend([current_utc_time_string, transaction_id, amount_received])
+                            date_range_found = True
+                            break
+                    if date_range_found:
+                        break
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                    SELECT T1.client_id
+                    FROM eg_whitelabel_client_features AS T1
+                    LEFT JOIN eg_whitelabel_client_features AS T2 ON T1.client_id = T2.client_id
+                    WHERE T1.meta_key = $1;
+                    '''
+                    db_result_client_ids = await connection.fetch(q, 'ft_ios_app_created')
+                if db_result_client_ids:
+                    client_ids_list = [_['client_id'] for _ in db_result_client_ids]
+            async with self.settings['pool'].acquire() as connection:
+                for client_id in client_ids_list:
+                    # change gateway type
+                    q = '''
+                        SELECT ID, settlement_date
+                        FROM eg_%s_payment_transactions
+                        WHERE date_created >= $1 AND date_created <= $2 AND gateway_type = $3;
+                        ''' % (client_id)
+                    db_result_settlement_data = await connection.fetch(q, from_date, to_date, 'apple')
+                    if db_result_settlement_data:
+                        client_id_settlement_date_mapping[client_id] = [[data['settlement_date'], data['id']] for data in db_result_settlement_data]
+
+            for client_id in client_id_settlement_date_mapping:
+                settlement_data_list = client_id_settlement_date_mapping[client_id]
+                updated_settlement_data = []
+                settlement_data_json = dict()
+                for settlement_data in settlement_data_list:
+                    if settlement_type == 0:
+                        settlement_data_json['eg'] = current_utc_time_string
+                    else:
+                        settlement_data_json = escape.json_decode(settlement_data[0])
+                        settlement_data_json['cl'] = current_utc_time_string
+                    settlement_data_json['utr'] = utr
+                    updated_settlement_data.append([escape.json_encode(settlement_data_json), settlement_data[1]])
+                client_id_settlement_date_mapping[client_id] = updated_settlement_data
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if settlement_type == 0:
+                        q = '''
+                            UPDATE eg_general_configurations_data
+                            SET meta_value = $1
+                            WHERE meta_key = $2;
+                            '''
+                        await connection.execute(q, escape.json_encode(fiscal_calendar_data_json), 'fiscal_calendar_data')
+                    
+                    if settlement_type == 1:
+                        q = '''
+                            UPDATE all_wl_client_payment_transactions
+                            SET is_settled = $1
+                            WHERE origin_wl_id = $2 AND date_created >= $3 AND date_created <= $4 AND is_settled = $5;
+                            '''
+                        await connection.execute(q, True, int(client_id), from_date, to_date, False)
+                    
+                    for client_id in client_id_settlement_date_mapping:
+                        q = '''
+                            UPDATE eg_%s_payment_transactions
+                            SET settlement_date = $1
+                            WHERE ID = $2;
+                            ''' % (client_id)
+                        await connection.executemany(q, client_id_settlement_date_mapping[client_id])
+            
+            response_ds = dict()
+            if settlement_type == 0:
+                response_ds = {
+                    'status' : 1
+                }
+            else:
+                response_ds = {'status' : 2}
+            self.write_api_response(response_ds)
 
 
 class Sales_Team_Target(GlobalUser_BaseHandler):

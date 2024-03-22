@@ -8,17 +8,51 @@ let NETWORK_AND_WHITEBOARD_SETTINGS = {
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
+function checkBrowserVersion() {
+    let user_agent = navigator.userAgent;
+    let version, is_old_version;
+    // As of March 18, 2024, the latest version of Opera, Chrome, Firefox and Safari are mention. User browser version older than the second latest version are considered outdated.
+    let latest_versions = {
+        "OPR": 108,
+        "Chrome": 122,
+        "Firefox": 123,
+        "Version": 17        // For safari browser, we will check version.
+    };
+    // Check for different browsers and consider last two latest veriosn as an updated version because of zoom mention in documentation https://developers.zoom.us/docs/meeting-sdk/web/browser-support/
+    for (let browser in latest_versions) {
+        if (user_agent.indexOf(browser) !== -1) {
+            version = user_agent.substring(user_agent.indexOf(browser + "/") + browser.length + 1).split(".")[0];
+            is_old_version = parseInt(version) < latest_versions[browser] - 1;
+            break;
+        }
+    }
+    if (is_old_version) {
+        // Message for older browser version.
+        return "Your browser is not updated. Please update it to the latest version for better user experience."
+    }
+}
+
 function checkSystemRequirements(support_features) {
+    // Inform user, if browser version is older than the second latest version.
+    let browser_version_message = checkBrowserVersion();
     let requirement_list = ["Audio", "Video", "Screen Share (send)", "Screen Share (receive)"];
     let unsupported_list = [];
+    let system_requirement_message, alert_message;
     requirement_list.forEach((feature) => {
         if (!(support_features.includes(feature))) {
             unsupported_list.push(feature);
         }
     });
     if (requirement_list.length > unsupported_list.length && unsupported_list.length > 0) {
-        alert('Your minimum system requirements failed to access ' + unsupported_list.join("& "));
+        system_requirement_message = 'Your minimum system requirements failed to access ' + unsupported_list.join("& ");
     }
+    alert_message = system_requirement_message ? system_requirement_message : '';
+    if (alert_message !== '' && browser_version_message) {
+        alert_message += ' and ' + browser_version_message;
+    } else if (alert_message === '' && browser_version_message) {
+        alert_message = browser_version_message
+    }
+    if (alert_message !== '') alert(alert_message);
 }
 
 function init() {
@@ -62,8 +96,6 @@ function zoomJoinMeet() {
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
-            // Place the listener to detect explicit meeting end by user
-            meetingExplicitlyEnded();
             // Send user name to be set in the canvas
             setUserNameInCanvas();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
@@ -266,31 +298,6 @@ function egParticipantMeetingAutoRenewService() {
     });
 }
 
-function meetingExplicitlyEnded() {
-    let element = $("button.leave-meeting-options__btn--default");
-    let meet_end_btn_element = $('button.leave-meeting-options__btn--default.leave-meeting-options__btn--danger');
-    if (element.length == 0) {
-        // If the leave meeting button is not found try agin after 150 ms
-        setTimeout(meetingExplicitlyEnded, 150);
-    } else {
-        element.click(function () {
-            parent.postMessage({
-                'if_action': 'meeting_explicitly_ended_by_user'
-            }, '*');
-        });
-        // End live class on click of end meeting button
-        if (ZOOM_URL_DS.role === "1" && meet_end_btn_element.length === 1) {
-            meet_end_btn_element.click(function () {
-                let msg_parent = {
-                    'if_action': 'meeting_ended',
-                    'allow_meeting_end': true            // allow_meeting_end will enable the meeting to be ended instead of closing duplicate window.
-                }
-                parent.postMessage(msg_parent, "*");
-            })
-        }
-    }
-}
-
 function whiteboardButtonHandler() {
     let html =`
         <div feature-type="whiteboards" class="footer__button-wrap">
@@ -391,13 +398,20 @@ function startRecording() {
     $('div[feature-type="pasue-stop-record"]').show();
     // For Mobile view
     $('li.dropdown_recording_button a').html('Pause Recording').attr('onClick', 'pauseRecording()').attr('aria-label', 'Pause Recording');
-    // For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client.
-    if (!(['www.edu-diet.com'].includes(window.location.hostname))) {
-        let msg_parent = {
-            'if_action': 'start_recording_meeting'
-        };
-        parent.postMessage(msg_parent, '*');
-    }
+        /* For www.edu-diet.com, the client requests participant voice in recording; therefore, local recording is unnecessary as we'll retrieve it from Zoom Cloud for the client 
+        and for those clients using paid pools and enabled multi-res feature or having IOS app, we are migrating to the server side recordings instead of client side recording. 
+        This is the first step towards that migration. */
+        if (!(['www.edu-diet.com'].includes(window.location.hostname) || ZOOM_URL_DS.allow_only_cloud_recording)) {
+            let msg_parent = {
+                'if_action': 'start_recording_meeting'
+            };
+            parent.postMessage(msg_parent, '*');
+        } else {
+            let msg_parent = {
+                'if_action': 'enabled_only_cloud_recording'
+            };
+            parent.postMessage(msg_parent, '*');
+        }
 
     // If recording is alredy enabled the we do not need to call this  post API for enable recording
     if (!ZOOM_URL_DS.recording_enabled) {

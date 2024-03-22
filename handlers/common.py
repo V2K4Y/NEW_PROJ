@@ -183,7 +183,7 @@ class HomePage(BaseHandler):
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template == '2':
-                    return self.render('homepage_template_2.html', r_data=self.eg_hosttable_meta)
+                    return self.render('mobile/homepage_template_2_iframe.html', r_data=self.eg_hosttable_meta)
                 else:
                     return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
@@ -193,7 +193,7 @@ class HomePage(BaseHandler):
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template == '2':
-                    return self.render('homepage_template_2.html', r_data=self.eg_hosttable_meta)
+                    return self.render('homepage_template_2_iframe.html', r_data=self.eg_hosttable_meta)
                 else:
                     return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 

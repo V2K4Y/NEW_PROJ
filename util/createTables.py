@@ -1245,6 +1245,40 @@ Currently listed configurations:
                 'PT_2000' : {'365' : 50}                                    E-Library Course Package
             }
         }
+    
+    • fiscal_calendar_data
+        This meta key stores the apple's fiscal calendar data as a value.
+        Note: Index 2-3 of the sublist is optional and will be inserted upon receiving the amount from apple.
+        Sample data for the key:
+        [   # 2023 calender
+            ["2022-09-25 00:00:00+0000", "2022-10-29 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 1
+            ["2022-10-30 00:00:00+0000", "2022-11-26 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2022-11-27 00:00:00+0000", "2022-12-31 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-01-01 00:00:00+0000", "2023-02-04 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 2
+            ["2023-02-05 00:00:00+0000", "2023-03-04 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-03-05 00:00:00+0000", "2023-04-01 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-04-02 00:00:00+0000", "2023-05-06 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 3
+            ["2023-05-07 00:00:00+0000", "2023-06-03 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-06-04 00:00:00+0000", "2023-07-01 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-07-02 00:00:00+0000", "2023-08-05 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 4
+            ["2023-08-06 00:00:00+0000", "2023-09-02 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-09-03 00:00:00+0000", "2023-09-30 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>]
+        ],
+        [   # 2024 calender
+            ["2023-10-01 00:00:00+0000", "2023-11-04 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 1
+            ["2023-11-05 00:00:00+0000", "2023-12-02 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-12-03 00:00:00+0000", "2023-12-30 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2023-12-31 00:00:00+0000", "2024-02-03 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 2
+            ["2024-02-04 00:00:00+0000", "2024-03-02 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2024-03-03 00:00:00+0000", "2024-03-30 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2024-03-31 00:00:00+0000", "2024-05-04 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 3
+            ["2024-05-05 00:00:00+0000", "2024-06-01 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2024-06-02 00:00:00+0000", "2024-06-29 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2024-06-30 00:00:00+0000", "2024-08-03 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>], #Quarter 4
+            ["2024-08-04 00:00:00+0000", "2024-08-31 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>],
+            ["2024-09-01 00:00:00+0000", "2024-09-28 23:59:59+0000", <UTC Datetime of settlement date>, <Apple Transaction Id>, <Amount Received>]
+        ]
+    ]
     '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2237,6 +2271,14 @@ The idea of the following fields are expressed below:
     • amount_received_in_inr       : It stores the base price(in INR) of clients that support the international currency.
                                      The value for this column will be sent by Razorpay when we will bring a transaction in international currency.
                                      Note: Razorpay will send the amount in INR into the "base_amount" key after the success of the payment.
+    
+    • settlement_date               : This coloums holds the settlement date for edugorilla and client as well and also UTR NO. It holds a json which has 'eg' and 'cl' and 'utr', where 
+                                      'eg' key holds EduGoriulla's settlement date , 'cl' key holds clients's settlement date and 'utr' holds UTR NO.
+                                      {
+                                        "eg" : "2023-10-16 10:17:53.482702+00",  # settlement date for edugorilla
+                                        "cl" : "2023-10-18 10:17:53.482702+00", # settlement date for client
+                                        "utr" : <UTR No>
+                                      }
 
 Now we have introduced the idea of optional columns in this table to prevent overloading tables of all clients, for features that we know will be enabled only for a substantial lower number of clients.
 Below listed columm correspond to features belonging to that optional category:
@@ -2271,6 +2313,7 @@ CREATE TABLE eg_%s_payment_transactions (
     order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
     order_status_book_history TEXT,
     order_processed_date_pi TIMESTAMP WITH TIME ZONE,
+    settlement_date TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -3448,6 +3491,10 @@ Idea of other columns:
     • vdco_amount       : The amount paid by user for the Video Course
     • ebco_amount       : The amount paid by user for the eBooks
     • lcco_amount       : The amount paid by user for the Live Class Course
+    • is_settled        : This key indicates whether the payment for the client has been settled or not. The meaning of the values is explained below:
+                            1. True: Payment gateway is Apple, and EduGorilla has received the amount from Apple. The client has also received the amount from EduGorilla.
+                            2. False: Payment gateway is Apple, and EduGorilla has received the amount from Apple, but the client has not received the amount from EduGorilla.
+                            3. NULL: Payment gateway is not Apple.
 '''
 all_wl_clients_transactions = '''
 CREATE TABLE all_wl_client_payment_transactions (
@@ -3464,6 +3511,7 @@ CREATE TABLE all_wl_client_payment_transactions (
     vdco_amount NUMERIC(8, 2),
     ebco_amount NUMERIC(8, 2),
     lcco_amount NUMERIC(8, 2),
+    is_settled BOOLEAN,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
@@ -5138,6 +5186,28 @@ CREATE TABLE eg_global_user_offline_transaction (
     transaction_amount NUMERIC(10, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     feature_expiry_date TIMESTAMP WITH TIME ZONE,
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Holds the analytics of ebooks
+    • ebook_id                        : Stored the id of ebook id stored in eg_ebook_courses_dropbox_ebooks
+    • user_id                         : Stored the id of user who download the ebook
+    • date_created                    : Time at which user download the ebook course
+    • origin_wl_id                    : whitelabel client id to which the above user_id belongs
+'''
+eg_dropbox_ebook_analytics = '''
+CREATE TABLE eg_dropbox_ebook_analytics (
+    ID SERIAL NOT NULL,
+    ebook_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    xda_device_id  INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''

@@ -15,6 +15,44 @@
     text-align: center;
     word-wrap: break-word;
 }
+.eg_gjs_card_container_row {
+    justify-content: center;
+}
+.eg_gjs_card_container {
+    padding: 40px 10px 30px 10px;
+}
+.eg_gjs_product_card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    word-wrap: break-word;
+    margin-top: 15px;
+    background: #FFF;
+    border-radius: 8px;
+    box-shadow: 0px 0px 15px 0px rgba(180, 0, 0, 0.08);
+    padding-bottom: 3px;
+}
+.eg_gjs_card_img {
+    margin-top: -45px;
+    max-width: 100%;
+}
+.eg_gjs_card_count {
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Poppins';
+    text-align: center;
+    word-wrap: break-word;
+}
+.eg_gjs_card_product_name {
+    width: 100%;
+    font-size: 16px;
+    font-family: 'Poppins';
+    text-align: center;
+    word-wrap: break-word;
+    padding: 0 5px;
+}
 .eg_gjs_sub_heading {
     text-align: center;
     color: #3B4A54;
@@ -202,12 +240,11 @@
 #ajax_loading_base img {
     width: 4%;
 }
-@media screen and (max-width: 480px) {
-    .eg_gjs_masthead_tagline_sub_heading  {
-        font-size: 16px;
-    }
-    .eg_gjs_masthead_tagline_heading {
-        font-size: 24px;
+@media screen and (max-width: 992px) {
+    .eg_gjs_card_container_row {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        justify-content: start;
     }
 }
 @media screen and (max-width: 992px) {
