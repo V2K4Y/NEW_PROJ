@@ -330,6 +330,11 @@ EG_GR_HELPER = {
         document.documentElement.style.scrollBehavior = 'smooth';
         document.body.scrollTop = offset_top;
         document.documentElement.scrollTop = offset_top;
+        let msg_parent = {
+            'if_action': 'scroll_top',
+            'scroll_position': offset_top
+        };
+        parent.postMessage(msg_parent, '*');
     },
     getRandomId: () => {
         return "x" + Math.random().toString(36).substr(2, 6);
@@ -354,6 +359,11 @@ EG_GR_HELPER = {
         if (!window.location.href.includes('/wl_admin/') && window.location.href !== 'about:srcdoc') {
             window.location.href = redirect_url;
         }
+        let msg_parent = {
+            'if_action': 'redirect_url',
+            'redirect_url': redirect_url
+        };
+        parent.postMessage(msg_parent, '*');
     },
     convertToNumberSystem: (number, ft_allow_international_currency) => {
         if (ft_allow_international_currency) {
@@ -688,6 +698,20 @@ EG_GR_HELPER = {
             callback(l0_l1_ds.length !== 0);
         });
     },
+    checkDataIsLoaded: () => {
+        const checkContentInterval = setInterval(() => {
+            let loader = document.getElementById("ajax_loading_base");
+            let loader_style = window.getComputedStyle(loader);
+            let display_value = loader_style.getPropertyValue("display");
+            if (display_value === 'none') {
+                let msg_parent = {
+                    'if_action': 'set_iframe_height'
+                };
+                parent.postMessage(msg_parent, '*');
+                clearInterval(checkContentInterval);
+            }
+        }, 100);
+    },
     exploreAllProductL0ClickHandler: (idx_tab, l0_node_clicked, b64_encoded_l1_ds) => {
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
@@ -715,6 +739,9 @@ EG_GR_HELPER = {
         $(l0_node_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0].innerHTML = html_l1_side_bar_string;
         // Click on 1st L1
         $(l0_node_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul li")[0].click();
+        if (!window.location.href.includes('/wl_admin/')) {
+            EG_GR_HELPER.checkDataIsLoaded();
+        }
     },
     getProductDataFromL1Id: (idx_tab, clicked_l1_node, l1_id) => {
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
@@ -745,6 +772,9 @@ EG_GR_HELPER = {
             // Remove disabled from L1 container
             clicked_l1_node.parentElement.classList.remove("eg_disabled");
         });
+        if (!window.location.href.includes('/wl_admin/')) {
+            EG_GR_HELPER.checkDataIsLoaded();
+        }
     },
     exploreAllProductsTabClickHandler: (idx_tab, node_tab_clicked) => {
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
@@ -793,5 +823,8 @@ EG_GR_HELPER = {
             // Click on 1st L0 card
             $(node_tab_clicked).parents(".explore_all_product_tab_body").find(".row:nth-child(2) ul li")[0].click();
         });
+        if (!window.location.href.includes('/wl_admin/')) {
+            EG_GR_HELPER.checkDataIsLoaded();
+        }
     }
 }
