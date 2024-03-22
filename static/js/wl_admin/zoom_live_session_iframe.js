@@ -96,8 +96,6 @@ function zoomJoinMeet() {
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
-            // Place the listener to detect explicit meeting end by user
-            meetingExplicitlyEnded();
             // Send user name to be set in the canvas
             setUserNameInCanvas();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
@@ -298,31 +296,6 @@ function egParticipantMeetingAutoRenewService() {
     }).fail(function () {
         alert("Server side error");
     });
-}
-
-function meetingExplicitlyEnded() {
-    let element = $("button.leave-meeting-options__btn--default");
-    let meet_end_btn_element = $('button.leave-meeting-options__btn--default.leave-meeting-options__btn--danger');
-    if (element.length == 0) {
-        // If the leave meeting button is not found try agin after 150 ms
-        setTimeout(meetingExplicitlyEnded, 150);
-    } else {
-        element.click(function () {
-            parent.postMessage({
-                'if_action': 'meeting_explicitly_ended_by_user'
-            }, '*');
-        });
-        // End live class on click of end meeting button
-        if (ZOOM_URL_DS.role === "1" && meet_end_btn_element.length === 1) {
-            meet_end_btn_element.click(function () {
-                let msg_parent = {
-                    'if_action': 'meeting_ended',
-                    'allow_meeting_end': true            // allow_meeting_end will enable the meeting to be ended instead of closing duplicate window.
-                }
-                parent.postMessage(msg_parent, "*");
-            })
-        }
-    }
 }
 
 function whiteboardButtonHandler() {

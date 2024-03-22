@@ -27,7 +27,6 @@ let STREAM_RECORDING_STATUS = { // Used to get the current recording statuses of
 };
 let USER_NAME = null;
 let CANVAS_VIDEO_TRACKS = null; // Used for holding canvas video tracks placed in DOM for audio only recording
-let HOST_END_MEETING = false;
 let ALLOW_ONLY_CLOUD_RECORDING = null;          // Used to check recording is enabled for the class and recording will be auto pull.
 
 async function init() {
@@ -195,60 +194,46 @@ async function init() {
         } else if (e.data.if_action == 'meeting_ended') {
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
             if (role === "1") {
-                if (e.data.allow_meeting_end) {
-                    // HOST_END_MEETING will be true if host explicitely ended meeting.
-                    HOST_END_MEETING = true
-                    // For a host, end mending is multi-step process
-                    classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
-                        if (resp.status) {
-                            if (SCREEN_AWAKE !== null) {
-                                SCREEN_AWAKE.release();
-                            }
-                            // Stop EduGorilla recording service if it was running
-                            if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                                egRecordingStop();
-                            } else {
-                                removeEventListenerOnBeforeUnload();
-                                /* For www.edu-diet.com, the client requests participant voice in recording; therefore and for those clients using paid pools and enabled multi-res feature or having IOS app, 
-                                we will show a clear message that the recording will be auto pulled from cloud. */
-                                if (ALLOW_ONLY_CLOUD_RECORDING) {
-                                    $("body iframe").remove();              // Remove iframe to display message at center.
-                                    verticalCenterElement("overall_file_upload_progress_area");
-                                    // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
-                                    let html = `
-                                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-                                            <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
-                                            <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
-                                        </svg>
-                                        <br/><br/>
-                                        <h3 style="margin-top: 0; color: #4e3f3f;">Your recording has been saved successfully. For quality optimisation, it will be processed and made available within 24 hours.</h3>`;
-                                    $("#overall_file_upload_progress_area").html(html).fadeIn();
-                                    setTimeout(() => {
-                                        removeEventListenerOnBeforeUnload();
-                                        // Show live class feedback modal.
-                                        $('#live_class_feedback_modal').modal('show');
-                                    }, 5000);
-                                } else {
-                                    // When recording is not enabled then we directly close the window as meeting is ended and Show live class feedback modal.
-                                    $('#live_class_feedback_modal').modal('show');
-                                }
-                            }
+                // For a host, end mending is multi-step process
+                classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
+                    if (resp.status) {
+                        if (SCREEN_AWAKE !== null) {
+                            SCREEN_AWAKE.release();
+                        }
+                        // Stop EduGorilla recording service if it was running
+                        if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                            egRecordingStop();
                         } else {
-                            alert(resp.msg);
-                        }
-                    }).fail(function () {
-                        alert("Server side error");
-                    });
-                } else {
-                    setTimeout(() => {
-                        // Zoom leaveURL will call this action to close meeting. On host ending meeting, HOST_END_MEETING will be true and no need to close the window.
-                        if (!HOST_END_MEETING) {
-                            // Close duplicate window.
                             removeEventListenerOnBeforeUnload();
-                            window.close();
+                            /* For www.edu-diet.com, the client requests participant voice in recording; therefore and for those clients using paid pools and enabled multi-res feature or having IOS app, 
+                            we will show a clear message that the recording will be auto pulled from cloud. */
+                            if (ALLOW_ONLY_CLOUD_RECORDING) {
+                                $("body iframe").remove();              // Remove iframe to display message at center.
+                                verticalCenterElement("overall_file_upload_progress_area");
+                                // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                                let html = `
+                                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                        <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                                        <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                                    </svg>
+                                    <br/><br/>
+                                    <h3 style="margin-top: 0; color: #4e3f3f;">Your recording has been saved successfully. For quality optimisation, it will be processed and made available within 24 hours.</h3>`;
+                                $("#overall_file_upload_progress_area").html(html).fadeIn();
+                                setTimeout(() => {
+                                    // Show live class feedback modal.
+                                    $('#live_class_feedback_modal').modal('show');
+                                }, 5000);
+                            } else {
+                                // When recording is not enabled then we directly close the window as meeting is ended and Show live class feedback modal.
+                                $('#live_class_feedback_modal').modal('show');
+                            }
                         }
-                    }, 150);
-                }
+                    } else {
+                        alert(resp.msg);
+                    }
+                }).fail(function () {
+                    alert("Server side error");
+                });
             } else if (role === "0") {
                 // For normal participant window can be closed directly
                 removeEventListenerOnBeforeUnload();
@@ -256,8 +241,6 @@ async function init() {
             } else {
                 alert("Invalid role provided");
             }
-        } else if (e.data.if_action == 'meeting_explicitly_ended_by_user') {
-            removeEventListenerOnBeforeUnload();
         } else if (e.data.if_action && e.data.if_action.set_user_name) {
             USER_NAME = e.data.if_action.set_user_name;
         } else if (e.data.if_action == 'start_recording_meeting') {
