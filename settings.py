@@ -1930,6 +1930,47 @@ async def getDefaultUsers(self):
     additional_users = [_['user_email'] for _ in escape.json_decode(additional_users_data)]
     return additional_users
 
+# this function return product wise sales data for graph
+async def getProductWiseSalesData(self, mod_optional_q, optional_q_args, db_inner_join_query_as_per_access_level = None, date_unit = None):
+    if not db_inner_join_query_as_per_access_level:
+        db_inner_join_query_as_per_access_level = ''
+    if not mod_optional_q:
+        mod_optional_q = ''
+    product_graph_data_ds = []
+    async with self.settings['pool'].acquire() as connection:
+        # Get from_date and to_date from the server and aggregate data according to date_unit
+        # which is calculated from days_gap between from_date and to_date
+        q = '''
+            SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+            FROM all_wl_client_payment_transactions AS PT
+            %s
+            %s
+            ''' %  (db_inner_join_query_as_per_access_level, mod_optional_q)
+
+        calibrated_date_range = await connection.fetchrow(q, *optional_q_args)
+        db_result_product_category = []
+        if calibrated_date_range['from_date'] and calibrated_date_range['to_date']:
+            # Get product category data in required timeframe
+            if not date_unit:
+                date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
+            q = '''
+                SELECT date_trunc('%s', PT.date_created AT TIME ZONE '-05:30')::TEXT AS truncated_date, SUM(PT.ts_amount)::FLOAT AS ts_amount, SUM(PT.pi_amount)::FLOAT AS pi_amount, SUM(PT.book_amount)::FLOAT AS book_amount,
+                    SUM(PT.vdco_amount)::FLOAT AS vdco_amount, SUM(PT.ebco_amount)::FLOAT AS ebco_amount, SUM(PT.lcco_amount)::FLOAT AS lcco_amount, COUNT(1)
+                FROM all_wl_client_payment_transactions AS PT
+                %s
+                %s
+                GROUP BY truncated_date ORDER BY truncated_date;
+                ''' % (date_unit, db_inner_join_query_as_per_access_level, mod_optional_q)
+            db_result_product_category = await connection.fetch(q, *optional_q_args)
+    if db_result_product_category:
+        product_graph_data_ds = [(res['truncated_date'], res['ts_amount'], res['pi_amount'], res['book_amount'], res['vdco_amount'], res['ebco_amount'], res['lcco_amount']) for res in db_result_product_category]
+    response_ds = {
+        'data': product_graph_data_ds,
+        'date_unit': date_unit
+    }
+    return response_ds
+
+
 def getCoursesDefaultHighlights(course_type):
     '''
     Function used to provide default highlights of video course (course_type - video_course).

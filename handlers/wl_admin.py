@@ -17,8 +17,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
-                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights)
-
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights, getProductWiseSalesData)
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
                   fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess, getExamsCalendarEventTypeDefinition)
@@ -6872,7 +6871,9 @@ class HomePage(BaseHandler):
             return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
         days = int(self.get_argument('days'))
-        allowed_courses = escape.json_decode(self.get_argument('allowed_courses'))
+        allowed_courses = self.get_argument('allowed_courses', None)
+        if allowed_courses:
+            allowed_courses = escape.json_decode(allowed_courses)
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
@@ -6883,7 +6884,6 @@ class HomePage(BaseHandler):
             'total_books_count' : 0,
             'total_pi_count' : 0,
             'exam_distribution': None,
-            'user_test_attempted': None,
             'signup_distribution': None,
             'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
             'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
@@ -6898,7 +6898,6 @@ class HomePage(BaseHandler):
         else:
             datetime_end = getCurrentTime()             # Now at UTC timezone
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
-
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
@@ -6957,7 +6956,7 @@ class HomePage(BaseHandler):
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
 
-        if action in ['signup_distribution', 'payment_vs_signup_graph', 'all']:
+        if action in ['signup_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
@@ -6988,7 +6987,7 @@ class HomePage(BaseHandler):
                 resp = await connection.fetch(q)
             response_ds['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
 
-        if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
+        if action in ['payment_distribution', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
@@ -7005,15 +7004,16 @@ class HomePage(BaseHandler):
                     response_ds['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
 
                 optional_q, optional_course_count_key, courses_count= "", [], dict()
-                if allowed_courses['ft_allow_e_library']:
-                    optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
-                    optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
-                if allowed_courses['ft_allow_video_course']:
-                    optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
-                    optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
-                if allowed_courses['ft_allow_live_classes']:
-                    optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
-                    optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
+                if allowed_courses:
+                    if allowed_courses['ft_allow_e_library']:
+                        optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                        optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+                    if allowed_courses['ft_allow_video_course']:
+                        optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                        optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
+                    if allowed_courses['ft_allow_live_classes']:
+                        optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                        optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
                 optional_course_count_key = ", ".join(optional_course_count_key)
                 if optional_course_count_key:
                     q = '''
@@ -7027,7 +7027,7 @@ class HomePage(BaseHandler):
                 response_ds['live_class_courses_count'] = courses_count.get('total_live_class_courses')
                 response_ds['video_courses_count'] = courses_count.get('total_video_courses')
                 # extract data for payment_distribution
-                if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
+                if payment_graph_type == 'transaction' or action in ['all']:
                     q = '''
                         SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(PT.user_id)
                         FROM eg_%s_payment_transactions AS PT
@@ -7056,30 +7056,32 @@ class HomePage(BaseHandler):
                     response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
 
-        if action in ['free_tests_attempted_distribution', 'all']:
+        if action in ['free_tests_attempted_distribution', 'free_ebook_reading_distribution', 'free_video_play_distribution', 'free_live_class_attend_distribution', 'all']:
+            key_mapping = {
+                'free_tests_attempted_distribution' : 'analytics_free_test_attempted_%s_days',
+                'free_ebook_reading_distribution' : 'analytics_free_ebook_reading_%s_days',
+                'free_video_play_distribution' : 'analytics_free_video_play_%s_days',
+                'free_live_class_attend_distribution' : 'analytics_free_attended_live_class_%s_days'
+            }
+            key_name = key_mapping[action if not action == 'all' else 'free_tests_attempted_distribution'] % days
             async with self.settings['pool'].acquire() as connection:
-                key_name = 'analytics_free_test_attempted_%s_days' % days
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
             if res:
-                response_ds['free_tests_attempted_distribution'] = {
+                response_ds[action if not action == 'all' else 'free_tests_attempted_distribution'] = {
                     'data': escape.json_decode(res['key_value']),
                     'last_update_date': res['last_update_date']
                 }
 
-        if action in ['user_test_attempted', 'all']:
-            async with self.settings['pool'].acquire() as connection:
-                key_name = 'analytics_user_test_attempted_%s_days' % days
-                # Idea of this query is to get all the users who give test without purchasing package
-                q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
-                res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            if res:    
-                response_ds['user_test_attempted'] = {
-                    'data': escape.json_decode(res['key_value']),
-                    'last_update_date': res['last_update_date']
-                } 
-
+        if action in ['get_product_wise_graph_data', 'all']:
+            datetime_end = datetime_end.replace(hour=23, minute=59, second=59)
+            datetime_start -= timedelta(days=days-1)
+            datetime_start = datetime_start.replace(hour=00, minute=00, second=00)
+            mod_optional_q = "WHERE PT.date_created >= $1 AND PT.date_created <= $2 AND PT.origin_wl_id = $3"
+            optional_q_args = [datetime_start, datetime_end, self.eg_hosttable_prefix]
+            response_ds['product_wise_sales_data'] = await getProductWiseSalesData(self, mod_optional_q, optional_q_args, date_unit = 'days')
+          
         self.write_api_response(response_ds)
 
 
@@ -9581,9 +9583,9 @@ class SignupsAnalytics(BaseHandler):
 
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
-        user_info = self.get_body_argument('user_info')
-        xda_device = self.get_body_argument('xda_device')
-        android_device = self.get_body_argument('android_device')
+        user_info = self.get_body_argument('user_info', None)
+        xda_device = self.get_body_argument('xda_device', None)
+        android_device = self.get_body_argument('android_device', None)
         show_overall_graph = self.get_body_argument('show_overall_graph', None)
         only_android_package = self.get_body_argument('only_android_package', None)
         ###################################################
@@ -9652,7 +9654,9 @@ class SignupsAnalytics(BaseHandler):
 
                 if results['from_date'] and results['to_date']:
                     # Get signup data in required timeframe.
-                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    date_unit = self.get_body_argument('date_unit', None)
+                    if not date_unit:
+                        date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     if show_overall_graph is not None:
                         q = '''
                             SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
