@@ -139,7 +139,7 @@ function init() {
             });
             // Event listener for showing save button on updating components.
             gJeditor.on('component:update', (model) => {
-                if (!model._changing) {
+                if (JSON.stringify(gJeditor.getComponents()) !== localStorage.getItem('default_json_2')) {
                     showHideSaveButton(true);
                 }
     
@@ -154,6 +154,7 @@ function init() {
                         style_manager_button.show();
                     }
                 }
+                localStorage.removeItem('default_json_2');
             });
             // Event listener for showing save button on dragging the components onto the canvas.
             gJeditor.on('block:drag:stop', () => {
@@ -638,6 +639,7 @@ function homepageTemplate2Utilities(mode) {
                 const data = JSON.parse(resp.result.data);
                 gJeditor.setComponents(data.comps);
                 gJeditor.setStyle(data.style);
+                localStorage.setItem("default_json_2", JSON.stringify(data.comps));
             }
             else {
                 generateAlert(false, resp.msg);
