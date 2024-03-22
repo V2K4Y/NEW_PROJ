@@ -7,7 +7,8 @@ $('#support_form').submit(function (e) {
     let url = "/wl_admin/support?action=submit_ticket";
     let data = {
         'subject': $('#subject').val(),
-        'message': $('#message').val()
+        'message': $('#message').val(),
+        'department': $('#department').val()
     };
 
     $.post(url, JSON.stringify(data)).done(function(response) {
