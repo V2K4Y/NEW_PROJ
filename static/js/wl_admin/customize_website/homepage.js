@@ -37,14 +37,15 @@ function init() {
         });
         homepageTemplate2Utilities(4);
         let template_value = '1';
+        let homepage_customization_allowed = false;
         if ('ft_allow_homepage_customization' in website_features_status) {
             let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
             template_value = homepage_customization_data[0];
+            homepage_customization_allowed = homepage_customization_data[1];
         }
         $('#template_activation_button').data().active_template = template_value;
         $(`input[name=homepage_template_id][value=${template_value}]`).click();
-        let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
-        if (!homepage_customization_data[1]) {
+        if (!homepage_customization_allowed) {
             previewTemplate2Html();
             $('#template_2_customizable_iframe').remove();
         } else {
