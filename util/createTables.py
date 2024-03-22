@@ -3294,6 +3294,44 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
                                                 • analytics_user_test_attempted_90_days
                                                 • analytics_user_test_attempted_180_days
                                                 • analytics_user_test_attempted_365_days
+    
+    • analytics_free_ebook_reading_x_days : Store data for which the ebook_reading graph will be drawn in wl_admin_homepage for x number of days.
+                                            Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_free_ebook_reading_x_days" will have following variations
+                                                • analytics_free_ebook_reading_1_days
+                                                • analytics_free_ebook_reading_3_days
+                                                • analytics_free_ebook_reading_7_days
+                                                • analytics_free_ebook_reading_14_days
+                                                • analytics_free_ebook_reading_30_days
+                                                • analytics_free_ebook_reading_60_days
+                                                • analytics_free_ebook_reading_90_days
+                                                • analytics_free_ebook_reading_180_days
+                                                • analytics_free_ebook_reading_365_days
+    
+    
+    • analytics_free_video_play_x_days : Store data for which the video_play graph will be drawn in wl_admin_homepage for x number of days.
+                                         Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_free_video_play_x_days" will have following variations
+                                                • analytics_free_video_play_1_days
+                                                • analytics_free_video_play_3_days
+                                                • analytics_free_video_play_7_days
+                                                • analytics_free_video_play_14_days
+                                                • analytics_free_video_play_30_days
+                                                • analytics_free_video_play_60_days
+                                                • analytics_free_video_play_90_days
+                                                • analytics_free_video_play_180_days
+                                                • analytics_free_video_play_365_days
+    
+    • analytics_free_attended_live_class_x_days : Store data for which the attended_live_class graph will be drawn in wl_admin_homepage for x number of days.
+                                                  Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_free_attended_live_class_x_days" will have following variations
+                                                • analytics_free_attended_live_class_1_days
+                                                • analytics_free_attended_live_class_3_days
+                                                • analytics_free_attended_live_class_7_days
+                                                • analytics_free_attended_live_class_14_days
+                                                • analytics_free_attended_live_class_30_days
+                                                • analytics_free_attended_live_class_60_days
+                                                • analytics_free_attended_live_class_90_days
+                                                • analytics_free_attended_live_class_180_days
+                                                • analytics_free_attended_live_class_365_days
+
     • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
 
     • check_duplicate_que_proc_count : It store count of running processes for check duplicate question by test
