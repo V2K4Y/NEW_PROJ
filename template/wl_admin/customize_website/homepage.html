@@ -288,6 +288,13 @@
         margin: 3px;
         border: 1px solid #80808045;
     }
+    #id_encourage_buying_homepage_cutomization_alert:focus {
+        outline: none;
+        border: none;
+    }
+    #id_encourage_buying_homepage_cutomization_alert > img {
+        cursor: pointer;
+    }
 </style>
 <style>
     /* Custom CSS */
@@ -358,6 +365,11 @@
 {% end %}
 
 {% block main %}
+<!-- Floating Gift Button to trigger modal -->
+<button id="id_encourage_buying_homepage_cutomization_alert" type="button" class="border-0" data-toggle="modal" data-target="#teaser_modal" class="justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; z-index: 100000; width: 100px; background: transparent; display: none;">
+    <img src="{{ static_url('images/wl_admin/gift_icon_large.gif') }}" alt="teaser_gif" />
+</button>
+
 <div class="row justify-content-center" id="template_toggle_buttons" style="display: none;">
     <div class="col-md-11 col-sm-11 text-center mb-2">
         <div class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
@@ -759,6 +771,28 @@
         <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
             <span aria-hidden="true">&times;</span>
         </button>
+    </div>
+</div>
+
+<!-- An Modal to encourage users to buy homepage cutomization -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="alert alert-success text-center" role="alert">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <div class="font-weight-bold font-md mx-auto">🎁 There is more to the new UI: Complete Control on Customization 🎉</div>
+                    <div class="font-md mx-auto">Transform your new UI with our exclusive customization editor, and shape your digital presence that way you want.
+                        <br/>Connect with our representative<span class="contact_info"></span> to learn more and purchase it for your portal.
+                    </div>
+                </div>
+                <video controls class="w-100">
+                    <source src="https://www.dropbox.com/scl/fi/24mrp5l7nqiux2867y8is/homepage_customization_demo.mp4?rlkey=dz9m7sipm1qz8okn2t6aerujj&dl=1" type="video/mp4">
+                </video>
+            </div>
+        </div>
     </div>
 </div>
 {% end %}
@@ -2347,6 +2381,11 @@
             selectedComponent.set('style', { color: 'auto' });
         }
     });
+
+    // Play and pause the teaser video on modal open and close
+    const [teaser_modal, teaser_video] = [$('#teaser_modal'), $('#teaser_modal video')];
+    teaser_modal.on('shown.bs.modal', () => teaser_video[0].play());
+    teaser_modal.on('hidden.bs.modal', () => teaser_video[0].pause());
 </script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>

@@ -13261,6 +13261,23 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response(return_ds)
 
         elif action == 'customize_homepage_template_2':
+            if sub_action == 'get_contact_info_for_enabling_feature':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT GU.user_name, GU.user_email
+                        FROM eg_global_user_assigned_clients AS UAC
+                        INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
+                        WHERE UAC.origin_wl_id = $1;
+                        '''
+                    db_result_global_user = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_global_user:
+                        response_ds = {
+                            'user_name': db_result_global_user['user_name'],
+                            'contact_info': db_result_global_user['user_email']
+                        }
+                        return self.write_api_response(response_ds)
+                    return self.write_api_response("", False, "No Contact Info Found")
+            
             if sub_action == 'get_template_2':
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"

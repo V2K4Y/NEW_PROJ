@@ -691,6 +691,7 @@ function homepageTemplate2Utilities(mode) {
             }
             $('#template_1').hide();
         }
+        getContactInfo(template === '2');   // Get contact info for the alert message
         let activated_template = $('#template_activation_button').data().active_template;
         if(template === activated_template) {
             $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
@@ -913,6 +914,35 @@ function saveHomePageDetails() {
                 generateAlert(false, "Something went wrong");
             });
         });
+    }
+}
+
+function getContactInfo(template_2_active = false) {  // Get contact info for the alert and show it in the alert if template 2 is active and homepage customization is allowed.
+    let website_features_status = JSON.parse(getCookie('website_features_status'));
+    if ('ft_allow_homepage_customization' in website_features_status) {
+        let homepage_customization_allowed = JSON.parse(website_features_status.ft_allow_homepage_customization)[1];
+        if (!homepage_customization_allowed && template_2_active) {
+            let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_contact_info_for_enabling_feature`;
+            $.get(url, (response) => {
+                let [data, href] = [{}, ''];
+                if (response.status) {
+                    data = response.result.data;
+                    if (data.contact_info && data.contact_info.includes('@')) {    // If contact info is not present, then default contact info is shown
+                        href = `mailto:${data.contact_info}`
+                    }
+                } else {
+                    data.contact_info = '+918303174768';
+                    href = `https://wa.me/${data.contact_info}`;
+                }
+                let contact_info_for_span = `${data.user_name ? `, ${data.user_name},` : ''} at <a href=${href} target="_blank">${data.contact_info}</a>`;
+                $('#teaser_modal div.modal-body span.contact_info').html(contact_info_for_span);
+                $('#id_encourage_buying_homepage_cutomization_alert').fadeIn(); // Show the alert
+            }).fail(() => {
+                generateAlert(false, "Something went wrong");
+            });
+        } else {
+            $('#id_encourage_buying_homepage_cutomization_alert').fadeOut();    // Hide the alert
+        }
     }
 }
 
