@@ -11478,8 +11478,19 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
 
-            # Resetting the 'eg_user' cookie to extend its expiry.
             async with self.settings['pool'].acquire() as connection:
+                # Check the live class is already hosting
+                if live_class_schedule_id:
+                    q = '''
+                        SELECT last_ping_from_host > NOW() - INTERVAL '10 SECONDS'
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    check_live_class_already_in_progress = await connection.fetchval(q, live_class_schedule_id)
+                    if check_live_class_already_in_progress:
+                        return self.write_api_response("", False, "This live class is already in progress.")
+                
+                # Resetting the 'eg_user' cookie to extend its expiry.
                 q = '''
                     SELECT token
                     FROM eg_%s_login_session
