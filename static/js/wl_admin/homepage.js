@@ -224,31 +224,36 @@ function updateGraphCharts(interval, graph_id, response_data) {
         let datasets_array = [preceding_dataset, current_dataset];
     let labels = getLabels(interval);
     prepareGraphChart(labels, datasets_array, interval, graph_id);
+    let preceding_value = 0;
+    let current_value = 0;
+    preceding_dataset.forEach((element) => {
+        preceding_value += element[1];
+    });
+    current_dataset.forEach((element) => {
+        current_value += element[1];
+    });
+    let diff = current_value - preceding_value;
+    let currency_symbol = ''
     if (graph_id == 'payment_graph') {
-        let preceding_value = 0;
-        let current_value = 0;
-        preceding_dataset.forEach((element) => {
-            preceding_value += element[1];
-        });
-        current_dataset.forEach((element) => {
-            current_value += element[1];
-        });
-        let diff = current_value - preceding_value;
+        currency_symbol = '₹';
         let features_cookie_value =  getCookies();
-        let currency_symbol = '₹';
         if (features_cookie_value && 'currency_symbol' in features_cookie_value) {
             currency_symbol  = features_cookie_value['currency_symbol'];
         }
-        if (diff !==0) {
-            if (preceding_value > 0) {
-                let difference_html =  `<span style="color : ${diff > 0 ? 'green' : 'red'};"> (${diff > 0 ? '+' : ''}${((diff/preceding_value)*100).toFixed(2)}% ${diff > 0 ? '<i class="fa fa-caret-up"></i>' : '<i class="fa fa-caret-down"></i>'})</span>`;
-                $('#payment_difference').html(`${currency_symbol}${current_value} <span style="font-size:10px">${difference_html}</span>`);
-            } else if (preceding_value === 0) {
-                $('#payment_difference').html(`${currency_symbol} ${current_value} <span style="color:green; font-size:10px">(+100% <i class="fa fa-caret-up"></i>)</span>`);
-            }
-        } else {
-            $('#payment_difference').html(`${currency_symbol} ${current_value} <span style="font-size:10px">(0%)</span>`);
+    }
+    let difference_holder_ids = {
+        'user_graph' : 'user_difference',
+        'payment_graph' : 'payment_difference'
+    };
+    if (diff !== 0) {
+        if (preceding_value > 0) {
+            let difference_html =  `<span style="color : ${diff > 0 ? 'green' : 'red'};"> (${diff > 0 ? '+' : ''}${((diff/preceding_value)*100).toFixed(2)}% ${diff > 0 ? '<i class="fa fa-arrow-up"></i>' : '<i class="fa fa-arrow-down"></i>'})</span>`;
+            $(`#${difference_holder_ids[graph_id]}`).html(`${currency_symbol ? currency_symbol : ''}${current_value} <span style="font-size:10px">${difference_html}</span>`);
+        } else if (preceding_value === 0) {
+            $(`#${difference_holder_ids[graph_id]}`).html(`${currency_symbol ? currency_symbol : ''} ${current_value} <span style="color:green; font-size:10px">(- <i class="fa fa-arrow-up"></i>)</span>`);
         }
+    } else {
+        $(`#${difference_holder_ids[graph_id]}`).html(`${currency_symbol ? currency_symbol : ''} ${current_value} <span style="font-size:10px">(0%)</span>`);
     }
     toggleLoadAnimation($(`#${graph_id} .canvasWrapper`), 'off');
 }
