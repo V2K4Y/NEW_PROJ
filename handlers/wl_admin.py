@@ -9098,15 +9098,29 @@ class ajaxAllotActivationKey(BaseHandler):
             coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
             coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
             coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
-            if coupon_for_live_class:
-                live_class_course_id = int(self.get_body_argument("live_class_course_id"))
-                status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
-            elif coupon_for_video_courses:
-                video_course_id = int(self.get_body_argument("video_course_id"))
-                status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
-            elif coupon_for_ebook_courses:
-                ebook_course_id = int(self.get_body_argument("ebook_course_id"))
-                status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
+            
+            # Check live class course,video course and E-Library coupon has already been alloted to the selected user.
+            if coupon_for_live_class or coupon_for_video_courses or coupon_for_ebook_courses:
+                live_class_course_id = int(self.get_body_argument("live_class_course_id", None)) if self.get_body_argument("live_class_course_id", None) else None
+                video_course_id = int(self.get_body_argument("video_course_id", None)) if self.get_body_argument("video_course_id", None) else None
+                ebook_course_id = int(self.get_body_argument("ebook_course_id", None)) if self.get_body_argument("ebook_course_id", None) else None
+                additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
+                course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions
+                        WHERE user_id = $1 AND %s = $2;
+                        ''' %(self.eg_hosttable_prefix, additional_q)
+                    course_purchased_by_user = await connection.fetchval(q, user_id, course_id)
+                    if course_purchased_by_user:
+                        return self.write_api_response("", False, "This course is already allocated to the selected user.")
+                if coupon_for_live_class:
+                    status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+                elif coupon_for_video_courses:
+                    status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
+                elif coupon_for_ebook_courses:
+                    status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
             else:
                 pack_id = int(self.get_body_argument("pack_id"))
                 coupongroup_id = int(self.get_body_argument("coupongroup_id"))
