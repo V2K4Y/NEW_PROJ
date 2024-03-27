@@ -5,7 +5,7 @@ from tornado.web import escape
 from bs4 import BeautifulSoup
 import requests, re
 
-dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../../../.env')
 load_dotenv(dotenv_path)
 
 
@@ -17,7 +17,7 @@ PG_CONFIG = {
     'port': os.getenv('DB_PORT')
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
-BASE_URL = None  # For example you want to run this script on Live server then use 'https://testseries.edugorilla.com' instead of None
+BASE_URL = os.getenv('HOME_URL')
 
 async def getEgUserCookie():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -46,10 +46,6 @@ async def getEgUserCookie():
         return eg_user_cookie_val[0].replace('"','')
 
 async def main():
-    if not BASE_URL:
-        print("Please enter Base URL")
-        return
-
     L0 = "528"
     L1 = "539"
     L2 = "290"
@@ -132,7 +128,18 @@ async def main():
                 q_html = qsoup.find(class_='floatright')
                 if q_html and q_html.string:
                     q_html.string.wrap(qsoup.new_tag('b'))
-                
+
+                # Remove Youtube button and its hyper Link in question.
+                y_html = qsoup.find('a', class_='yticon')
+                if y_html:
+                    y_html.extract()
+
+                # Remove Youtube button and its hyper Link in solution.
+                sol_soup = BeautifulSoup(item[2], 'html.parser')
+                sol_youtube_element = sol_soup.find('a', class_='yticon')
+                if sol_youtube_element:
+                    sol_youtube_element.extract()
+
                 q_language, qtmpl_status = 1, 0
                 final_question_data['max_marks'] = 1
                 final_question_data['neg_marks'] = 0
@@ -163,7 +170,7 @@ async def main():
                 final_question_data['que'][q_language] = {
                         "q_option": q_option,
                         "q_string": str(qsoup),
-                        "q_answer": {"q_ans": correct_option, "q_exp": item[2]},
+                        "q_answer": {"q_ans": correct_option, "q_exp": str(sol_soup)},
                         "answer_type": qtmpl
                     }
                 sec_questions.append(final_question_data)
