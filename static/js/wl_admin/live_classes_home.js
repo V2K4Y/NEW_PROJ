@@ -2531,23 +2531,36 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
             </label>
             <div class="col-md-6">
                 <div class="form-group">
-                    <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
-                    <div class="upload_btn_wrapper">
-                        <div class="mb-1" ><strong>Desktop</strong></div>
-                        <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                        <input type="file" onchange="loadUploadedImageFile(event, ${course_id}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
+                    <div class="mb-1" ><strong>Desktop</strong></div>
+                    <div class="preview_image_container desktop_banner_image">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <img class="img-responsive" src="${desktop_image_url}" style="max-width: 100%;"/>
+                                <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('edit_course_image_desktop')">Change Image</button>
+                            </div>
+                        </div>
                     </div>
-                    <img class="pt-2 desktop_banner_image" src="${desktop_image_url}" name="new_selected_desktop_img_${course_id}" style="max-height: 240px; max-width: 100%; display: block;"/>
+                    <div class="input_image_container desktop_banner_image" style="display: none;">
+                        <input class="custom-form-file" type="file" name="edit_course_image_desktop" accept=".png, .jpg" onchange="showImagePreview(this)">
+                        <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
+                    </div>
                 </div>
-                <hr style="margin: 0.45rem 0 0 0; display: none;">
                 <div class="form-group">
-                    <!-- The upload icon will become visible once the image is uploaded, allowing for the option to replace it by re-uploading. -->
-                    <div class="upload_btn_wrapper">
-                        <div class="mb-1"><strong>Mobile</strong></div>
-                        <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                        <input type="file" onchange="loadUploadedImageFile(event, ${course_id}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                    <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                    <div class="mb-1"><strong>Mobile</strong></div>
+                    <div class="preview_image_container" style="max-width: 50%;">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <img class="img-responsive" src="${mobile_image_url}" style="max-width: 100%;"/>
+                                <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('edit_course_image_mobile')">Change Image</button>
+                            </div>
+                        </div>
                     </div>
-                    <img class="pt-2 d-block" src="${mobile_image_url}" name="new_selected_img_${course_id}" style="max-height: 120px; max-width: 100%;"/>
+                    <div class="input_image_container" style="display: none;">
+                        <input class="custom-form-file" type="file" name="edit_course_image_mobile" accept=".png, .jpg" onchange="showImagePreview(this)">
+                        <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2582,7 +2595,8 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
     $('#edit_live_class_course_modal').modal('show');
     // Hide desktop image icon if image url is not available
     if (desktop_image_url === 'null') {
-        $('#update_image_upload img.desktop_banner_image').hide();
+        $('#update_image_upload div.preview_image_container.desktop_banner_image').hide();
+        $('#update_image_upload div.input_image_container.desktop_banner_image').show();
     }
 }
 
