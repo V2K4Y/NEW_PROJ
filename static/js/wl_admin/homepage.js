@@ -88,6 +88,7 @@ function updateHomepageElements(days) {
         let resp_data = resp.result.data;
         // Prepare dataset for bar-chart, line-chart & pie-charts
         QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
+        updateNotificationCard(resp_data);
         updateGlobalPieChartDataset(resp_data, days);
         // Update all homepage elements
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
@@ -1282,4 +1283,57 @@ function consumedCouponProgressBarData() {
                                                                                   </div>`);
         }
     });
+}
+
+function updateNotificationCard(response_data) {
+    let notification_html = '';
+    if ('content_announcement_list' in response_data) {
+        response_data.content_announcement_list.forEach((element) => {
+            notification_html += `
+                <div class="alert alert-primary p-1 mb-2" role="alert">
+                    <div class="row">
+                        <div class="col-md-12 notification_text">${element[0]}</div>
+                    </div>
+                    <div class="row text-right">
+                        <div class="col-md-12 notification_text font-italic"><small>${element[1]}</small></div>
+                    </div> 
+                </div>`;
+        });
+    }
+    $('#announcements').html(notification_html + notification_html);
+    startUpdatesInterval();
+}
+
+function findFirstVisibleChildHeight() {
+let container = $('#announcements')[0]
+    // Loop through each child of the container
+    for (let i = 0; i < container.children.length; i++) {
+        let child = container.children[i];
+        let childTopPosition = child.offsetTop - container.scrollTop;
+        // Check if the child is visible at the top of the container
+        if (childTopPosition >= 0) {
+            // This is the first visible element, return its height
+            return child.offsetHeight;
+        }
+    }
+    // In case no child is visible at the top
+    return 0;
+}
+
+function startUpdatesInterval() {
+    let announcement_list_interval = "";
+    function startInterval() {
+        announcement_list_interval = setInterval(function(){
+            $('#announcements').stop().animate({scrollTop: findFirstVisibleChildHeight() + 10}, 400, 'swing', function(){
+            $(this).scrollTop(0).find('.alert:last').after($('.alert:first', this));
+            });
+        }, 3000);
+    }
+    $('#announcements').hover(() => {
+        clearInterval(announcement_list_interval);
+    });
+    $('#announcements').mouseleave(() => {
+        startInterval();
+    });
+    startInterval();
 }
