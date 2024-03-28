@@ -10069,7 +10069,7 @@ class GenericHandler(BaseHandler):
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
                         WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL 
-                        AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS' AND ZAP.is_account_paid;
+                        AND SLC.meeting_scheduled_date > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS' AND ZAP.is_account_paid;
                         '''
                     return await connection.fetch(q, cutoff_date)
                 

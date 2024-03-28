@@ -43,7 +43,7 @@ async def main():
             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
             INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = LCC.origin_wl_id
             WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL
-            AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '5 HOURS' AND ZAP.is_account_paid AND SLC.host_join_time < SLC.last_ping_from_host - INTERVAL '5 MINUTES';
+            AND SLC.meeting_scheduled_date > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '5 HOURS' AND ZAP.is_account_paid AND SLC.host_join_time < SLC.last_ping_from_host - INTERVAL '5 MINUTES';
             '''
         db_result_delayed_live_class_data = await connection.fetch(q, cutoff_date)
         
