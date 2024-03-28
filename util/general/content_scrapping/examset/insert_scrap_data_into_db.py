@@ -7,6 +7,7 @@ import requests, re
 import cv2
 import numpy as np
 import base64
+import time
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../../../.env')
 load_dotenv(dotenv_path)
@@ -116,7 +117,8 @@ async def main():
 
         for test_index in range(0, test_idx_details[1]):
             if total_test_created == task_batch:
-                return
+                # When we have inserting test at a same time then server load going to high that's why we sleep 10 min after every 5 test inserting
+                time.sleep(600)
 
             final_test_data = dict()
             final_input_file_path = 'data/%s/test_%s_%s.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
@@ -214,6 +216,7 @@ async def main():
 
                 if item[3] == 2:
                     qtmpl = 'input'
+                    correct_option = (q_option[0].split('Correct Answer:'))[1].strip()
                 else:
                     qtmpl = 'single_select'
                 final_question_data['que'][q_language] = {
