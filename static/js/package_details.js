@@ -569,12 +569,12 @@
 		const get_payment_details_argument = function() {
 			let payment_details_arg = {};
 			if($scope.is_v2_url) {
+				let coupon_code = $("#coupon_code").val();
+				if(coupon_code !== '') {
+					payment_details_arg['coupon_code'] = coupon_code;
+				}
 				if($scope.package.ts_package !== null) {
 					payment_details_arg['pack_id'] = $scope.package.ts_package[5];
-					let coupon_code = $("#coupon_code").val();
-					if(coupon_code !== '') {
-						payment_details_arg['coupon_code'] = coupon_code;
-					}
 				}
 				if($scope.package.book_package !== null) {
 					payment_details_arg['book_id'] = $scope.package.book_package[0];
