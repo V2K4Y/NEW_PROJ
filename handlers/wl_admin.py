@@ -15991,8 +15991,11 @@ class ELibraryPackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR course_id = $2;"
                             await connection.execute(q, delete_ebook_ids_from_dropbox, delete_course_id)
-
-                        # In the below query we can directly reference using "delete_ebook_ids_from_dropbox"
+                        # In the below queries, we can directly reference using "delete_ebook_ids_from_dropbox"
+                        # Deleting ebook from 'eg_dropbox_ebook_analytics' table
+                        q = "DELETE FROM eg_dropbox_ebook_analytics WHERE ebook_id = ANY($1::INT[]);"
+                        await connection.execute(q, delete_ebook_ids_from_dropbox)
+                        # Deleting ebook from 'eg_ebook_courses_dropbox_ebooks' table
                         q = '''
                             DELETE FROM eg_ebook_courses_dropbox_ebooks
                             WHERE ID = ANY($1::INT[])
