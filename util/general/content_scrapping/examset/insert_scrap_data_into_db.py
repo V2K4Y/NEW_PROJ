@@ -4,6 +4,9 @@ import asyncpg, asyncio, aiohttp
 from tornado.web import escape
 from bs4 import BeautifulSoup
 import requests, re
+import cv2
+import numpy as np
+import base64
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../../../.env')
 load_dotenv(dotenv_path)
@@ -18,6 +21,41 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 BASE_URL = os.getenv('HOME_URL')
+
+def hasBlackAndWhiteImage(grayscale_image, threshold=200):
+    unique_values = np.unique(grayscale_image)
+    return all(value < threshold or value > 255 - threshold for value in unique_values)
+
+def removeBackground(base64_image):
+    '''
+    This block of code used to remove background of an image. This function take argument as a base64 image string and return base64 image string.
+    Note:- This code skip those images which background have colored instead of black and white.
+    '''
+    decoded_image = base64.b64decode(base64_image.split(",")[1])
+    file_bytes = np.asarray(bytearray(decoded_image), dtype=np.uint8)
+    im = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+    grayscale = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    # Skip those images which have not black and white
+    if not hasBlackAndWhiteImage(grayscale):
+        # Return the original image without any processing
+        _, encoded_original = cv2.imencode(".png", im)
+        base64_original = base64.b64encode(encoded_original).decode("utf-8")
+        return 'data:image/png;base64,' + base64_original
+
+    _, mask = cv2.threshold(grayscale, 200, 255, cv2.THRESH_BINARY_INV)
+    mask_inv = cv2.bitwise_not(mask)
+    im[mask_inv > 0] = [255, 255, 255]
+    _, encoded_image = cv2.imencode(".png", im)
+    base64_output = base64.b64encode(encoded_image).decode("utf-8")
+    return ('data:image/png;base64,' + base64_output)
+
+def updateSrcImage(soup):
+    for img_tag in soup:
+        if 'src' not in img_tag.attrs:
+            continue
+        if not img_tag['src'].startswith('data:image'):
+            continue
+        img_tag['src'] = removeBackground(img_tag['src'])
 
 async def getEgUserCookie():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -128,7 +166,10 @@ async def main():
                 q_html = qsoup.find(class_='floatright')
                 if q_html and q_html.string:
                     q_html.string.wrap(qsoup.new_tag('b'))
-
+                # Remove background of an image which is in question.
+                q_html_img_tags = qsoup.find_all('img')
+                if q_html_img_tags:
+                    updateSrcImage(q_html_img_tags)
                 # Remove Youtube button and its hyper Link in question.
                 y_html = qsoup.find('a', class_='yticon')
                 if y_html:
@@ -139,6 +180,10 @@ async def main():
                 sol_youtube_element = sol_soup.find('a', class_='yticon')
                 if sol_youtube_element:
                     sol_youtube_element.extract()
+                # Remove background of an image which is in solution.
+                sol_html_img_tags = sol_soup.find_all('img')
+                if sol_html_img_tags:
+                    updateSrcImage(sol_html_img_tags)
 
                 q_language, qtmpl_status = 1, 0
                 final_question_data['max_marks'] = 1
@@ -157,6 +202,10 @@ async def main():
                     br_tag = soup.find_all('br')
                     if br_tag:
                         br_tag[-1].unwrap()
+                    # Remove background of an image which is in option.
+                    option_html_img_tags = soup.find_all('img')
+                    if option_html_img_tags:
+                        updateSrcImage(option_html_img_tags)
 
                     q_option.append(str(soup))
                     correct_option.append(str(option[1]))
