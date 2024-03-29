@@ -948,12 +948,13 @@ class Clients(GlobalUser_BaseHandler):
                 ft_key_exists = {}
                 # Live Class, Video Course, and E-Library data have been included in the uncovered_packs_breakdown. If these features are enabled for a client, we will update this information in the revenue relation modal.
                 for ft_key_value in db_result_ft_key_exists:
-                    if ft_key_value['meta_key'] == 'ft_allow_video_course':
-                        revenue_model_ds['model_breakdown'][os.getenv('VIDEO_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('VIDEO_COURSE_PACK_TYPE'))
-                    elif ft_key_value['meta_key'] == 'ft_allow_e_library':
-                        revenue_model_ds['model_breakdown'][os.getenv('EBOOK_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('EBOOK_COURSE_PACK_TYPE'))
-                    elif ft_key_value['meta_key'] == 'ft_allow_live_classes':
-                        revenue_model_ds['model_breakdown'][os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'))
+                    if revenue_model_ds['model_code'] == 1 and ft_key_value['meta_key'] in ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes']:
+                        if ft_key_value['meta_key'] == 'ft_allow_video_course':
+                            revenue_model_ds['model_breakdown'][os.getenv('VIDEO_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('VIDEO_COURSE_PACK_TYPE'))
+                        elif ft_key_value['meta_key'] == 'ft_allow_e_library':
+                            revenue_model_ds['model_breakdown'][os.getenv('EBOOK_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('EBOOK_COURSE_PACK_TYPE'))
+                        elif ft_key_value['meta_key'] == 'ft_allow_live_classes':
+                            revenue_model_ds['model_breakdown'][os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')] = base_price_share_modal_data['uncovered_packs_breakdown'].get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'))
                     else:
                         ft_key_exists[ft_key_value['meta_key']] = ft_key_value['meta_value']
                 if "ft_allow_runtime_revenue_sharing" not in ft_key_exists:
