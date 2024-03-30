@@ -49,7 +49,7 @@ th, td {
 /* Small devices  (767px and low) */
 @media (max-width: 767px) {
     .margin-top-sm {
-        margin-top: 0.3rem;
+        margin-top: 0.4rem;
     }
 }
 
