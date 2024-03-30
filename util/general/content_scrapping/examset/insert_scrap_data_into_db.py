@@ -88,7 +88,7 @@ async def main():
     L0 = "528"
     L1 = "539"
     L2 = "290"
-    L3 = "81804"
+    L3 = "83416"
     lang_supported = '1'
 
     user_cookie = await getEgUserCookie()
@@ -132,17 +132,17 @@ async def main():
                 test_data = json.load(f)
             test_name = test_data['test_name']
             if test_name in math_class_XII:
-                L4 = "81810"
+                L4 = "83420"
             elif test_name in math_class_XI:
-                L4 = "81809"
+                L4 = "83419"
             elif test_name in chemistry_class_XII:
-                L4 = "81808"
+                L4 = "83422"
             elif test_name in chemistry_class_XI:
-                L4 = "81807"
+                L4 = "83421"
             elif test_name in physics_class_XII:
-                L4 = "81806"
+                L4 = "83418"
             elif test_name in physics_class_XI:
-                L4 = "81805"
+                L4 = "83417"
             else:
                 print("Not valid L4 Id")
                 continue
