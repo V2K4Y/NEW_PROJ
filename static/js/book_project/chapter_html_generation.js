@@ -111,12 +111,15 @@ function isDescendantOfMathTag(node) {
 
 function optionInTwoColumnAccordingToWidthOfContent(max_option_width) {
     var option_main_content = document.getElementsByClassName('option_main_content');
+    let width_of_2_digit_option_number
     for (var i = 0; i < option_main_content.length; i++) {
         var main_content_element = option_main_content[i];
         var string_width_elements = main_content_element.getElementsByClassName('option_string_width');
         var opt_width_list = [];
         if (i === 98) {
-            var width_of_2_digit_option_number = main_content_element.parentElement.parentElement.previousElementSibling.getBoundingClientRect().width
+            let width_of_2_digit_option_number_98 = option_main_content[97].parentElement.parentElement.previousElementSibling.getBoundingClientRect().width
+            let width_of_2_digit_option_number_99 = option_main_content[98].parentElement.parentElement.previousElementSibling.getBoundingClientRect().width
+            width_of_2_digit_option_number = width_of_2_digit_option_number_98 < width_of_2_digit_option_number_99 ? width_of_2_digit_option_number_98 : width_of_2_digit_option_number_99;
         }
         if (i >= 99) {
             var difference_of_option_width = main_content_element.parentElement.parentElement.previousElementSibling.getBoundingClientRect().width - width_of_2_digit_option_number
