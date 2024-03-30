@@ -488,3 +488,7 @@ function sessionStorageDumpData(msg) {
         });
     sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});

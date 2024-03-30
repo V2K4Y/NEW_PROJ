@@ -2003,3 +2003,7 @@ function enterKeyPressEventHandller(event) {
         $('button[name="add_test_name_input_fields"]').click();
     }
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});

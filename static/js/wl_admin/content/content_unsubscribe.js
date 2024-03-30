@@ -125,3 +125,7 @@ function getBtnElement(level, node) {
             </div>
         `;
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});

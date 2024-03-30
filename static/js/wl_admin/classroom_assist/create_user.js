@@ -663,3 +663,7 @@ function verifyUserData(field, value) {
         return /^\d{10}$/.test(value.trim());
     }
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});

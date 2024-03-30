@@ -728,4 +728,8 @@ function getGateWayNameFromType(gateway_type) {
     return gateway_type.charAt(0).toUpperCase() + gateway_type.slice(1);
 }
 
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
+
 // ####################################################################################################

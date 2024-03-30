@@ -208,3 +208,7 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
     $('#news_thumbnail').fadeIn(200);
     $(input_obj).parent().find('button').fadeIn(1500);
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
