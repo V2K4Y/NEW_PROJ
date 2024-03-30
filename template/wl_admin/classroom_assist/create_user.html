@@ -40,6 +40,9 @@
         .right-border-md {
             border-right: 1px dashed #333;
         }
+        #help_video_div {
+            margin-right: 3% !important; 
+        }
     }
     /* Small devices  (767px and low) */
     @media (max-width: 767px) {
@@ -59,7 +62,7 @@
             <div class="card-header">
                 <div class="pull-left-md">
                     <i class="fa fa-align-justify"></i>
-                    <strong>Create New User</strong>
+                    <strong id="card_title">Create New User</strong>
                 </div>
                 <div class="pull-right-md" id="bulk_import_user" style="display:none;">
                     <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="showImportUsersModal()">
@@ -298,6 +301,24 @@
                 <button type="button" id="importUsersBtn" class="btn btn-sm btn-primary" onclick="importUsers()" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Submit">
                     <i class="fa fa-dot-circle-o"></i> Submit
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- An Modal to encourage users to buy homepage cutomization -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>How To Add Users To Your Portal - A Step-By-Step Guide</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1">
+                <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/uTjDsG0zzVc?start=39&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2" style="height: 500px; width: 100%;"></iframe>
             </div>
         </div>
     </div>

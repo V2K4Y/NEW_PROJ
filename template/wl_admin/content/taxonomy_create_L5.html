@@ -26,6 +26,11 @@
             margin-top: 1em;
         }
     }
+    @media (max-width: 767px) {
+        .icon_margin_md {
+            margin-right: 10% !important;
+        }
+    }
     .select2-selection__rendered {
         text-align: left;
     }
@@ -99,6 +104,11 @@
                     <div class="card text-center card_001" id="step_create_test" style="display: none;">
                         <div class="card-header">
                             <i class="fa fa-align-justify"></i> Taxonomy
+                            <div class="icon_margin_md" style="float: right; margin-right:3%;">
+                                <span id="help_video_button" title="Create Tests Video Tutorial" style="position: absolute; top:0px; margin-left:2px; cursor: pointer; float: right;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-left: 24%;"/>
+                                </span>
+                            </div>
                         </div>
                         <div class="card-body taxonomy_band">
                         </div>
@@ -419,6 +429,23 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Tutorial On How To Create Tests On Your Portal</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1">
+                <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/iRRdow6NXb0?start=44&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2" style="height: 500px; width: 100%;"></iframe>
             </div>
         </div>
     </div>
