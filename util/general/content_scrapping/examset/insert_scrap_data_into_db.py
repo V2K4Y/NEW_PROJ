@@ -216,7 +216,9 @@ async def main():
 
                 if item[3] == 2:
                     qtmpl = 'input'
-                    correct_option = (q_option[0].split('Correct Answer:'))[1].strip()
+                    correct_option = ""
+                    if item[1]:
+                        correct_option = (q_option[0].split('Correct Answer:'))[1].strip()
                 else:
                     qtmpl = 'single_select'
                 final_question_data['que'][q_language] = {
