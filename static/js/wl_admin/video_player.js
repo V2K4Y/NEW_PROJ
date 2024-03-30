@@ -1,7 +1,7 @@
 // After any modifications to this file, please ensure the revised version is shared with the Android team for inclusion as assets for offline video playback.
 let VIDEO_PLAYER_INSTANCE = null;
 
-function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_name='', called_from_android_web_view=false) {
+function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_name='', called_from_android_web_view=false, allow_download_live_class=false) {
     let src_html = '';
     if ('multi_temp_links_ds' in api_response_data) {
         api_response_data.multi_temp_links_ds.forEach(function (link_ds) {
@@ -150,10 +150,15 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             }, 100);
         }
         $("#video_player_modal .modal-body").html(html);
+        let controls = ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay', 'fullscreen'];
+        if (allow_download_live_class) {
+            // Show download button to download live class recording
+            controls.push('download');
+        }
         VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal .modal-body video")[0], {
             'title': lecture_name,
             'duration': api_response_data.duration_seconds,
-            'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay', 'fullscreen'],
+            'controls': controls,
             'quality': { default: 360 }
         });
         // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
@@ -184,6 +189,10 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
         $('#modal_existing_video_in_selected_course').modal('hide');
         $('#modal_existing_classes_in_selected_course').modal('hide');
         $('#calendar_view_class_details_modal').modal('hide');
+        if (allow_download_live_class) {
+            // To allow download live class recording for wl admin
+            VIDEO_PLAYER_INSTANCE.download = api_response_data.temp_link;
+        }
     }
 }
 
