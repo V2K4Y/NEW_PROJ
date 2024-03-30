@@ -6906,12 +6906,12 @@ class HomePage(BaseHandler):
                 FROM eg_1_question_input_analytics AS QIA
                 INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID = L4.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                INNER JOIN eg_1_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 WHERE L4.origin_wl_id = 1 AND QIA.date_created BETWEEN $1 AND $2
                 GROUP BY L2.exam_name, LL2.exam_name, date;
-                '''
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
             
             q = '''
@@ -6919,12 +6919,12 @@ class HomePage(BaseHandler):
                 FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
                 INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID = L4.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                INNER JOIN eg_1_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 WHERE ETTVAPU.activity_type = 1 AND ETTVAPU.date_created BETWEEN $1 AND $2
                 GROUP BY L2.exam_name, LL2.exam_name, date;
-                '''
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_fetch_test_visibility_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
 
             q = '''
