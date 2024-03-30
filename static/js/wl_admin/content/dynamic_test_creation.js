@@ -881,3 +881,7 @@ function toggleOptionalQuestionsInSection(sec_index) {
         $(`input[name=mx_que_attempt_${sec_index}]`).removeAttr('required');
     }
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
