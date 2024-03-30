@@ -134,6 +134,64 @@ function init() {
                                 'Style Manager');
                         }
                     }
+                    if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
+                        let page_id = 1;
+                        // Live Course
+                        let lcco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let lcco_url = "/wl_admin/live_classes";
+                        // Video Course
+                        let vcco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let vcco_url = "/wl_admin/packages/video_course_packages";
+                        // E-Library
+                        let ebco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let ebco_url = "/wl_admin/packages/e_library_packages";
+                        ['Video Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
+                        ['Live Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
+                        ['E-Library (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
+                        // Open Modal
+                        gJeditor.Modal.open({
+                            title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
+                            content: ` 
+                                <div class="container text-center">
+                                    <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;"></div>
+                                    <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
+                                </div>`
+                        });
+                        let course_key = {
+                            'Video Courses (Editable)': 'video_course_id',
+                            'Live Courses (Editable)': 'live_class_course_id',
+                            'E-Library (Editable)': 'ebook_id'
+                        }
+                        gJeditor.on('modal:close', props => {
+                            let courses_data_ids = []
+                            $('.card-select-active').each((idx, node)=>{courses_data_ids.push(parseInt($(node).data().course_id))});
+                            if (courses_data_ids.length > 0) {
+                                let script_tag_old = model.getEl().querySelectorAll("script")[0];
+                                let script_tag_new = document.createElement("script");
+                                courses_data_ids = JSON.stringify(courses_data_ids)
+                                let form_data_string = `form_data.append('${course_key[model_name]}', JSON.stringify(${courses_data_ids}));`;
+                                let indexToUpdate = script_tag_old.innerHTML.indexOf('new FormData()');
+                                let charArray = script_tag_old.innerHTML.split('');
+                                charArray.splice(indexToUpdate + 'new FormData();'.length, 0, '\n' + form_data_string);
+                                const script_text = document.createTextNode(charArray.join(''));
+                                model.attributes.components.models[3].attributes.content = charArray.join('');
+                                script_tag_new.appendChild(script_text);
+                                script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                            }
+                        });
+                    }
                 }
             });
             gJeditor.on('block:drag:start', () => {
@@ -159,46 +217,6 @@ function init() {
                 localStorage.removeItem('default_json_2');
             });
 
-            gJeditor.on('sorter:drag:end', (model) => {
-                if (['Video Courses (Editable)'].includes(model.modelToDrop.name) || ['Live Courses (Editable)'] .includes(model.modelToDrop.name) || ['E-Library (Editable)'] .includes(model.modelToDrop.name)) {
-                    let page_id = 1;
-                    // Live Course
-                    let lcco_request_ds = {
-                        'action': 'get_existing_courses',
-                        'page_id': page_id,
-                    }
-                    let lcco_url = "/wl_admin/live_classes";
-                    // Video Course
-                    let vcco_request_ds = {
-                        'action': 'get_existing_courses',
-                        'page_id': page_id,
-                    }
-                    let vcco_url = "/wl_admin/packages/video_course_packages";
-                    // E-Library
-                    let ebco_request_ds = {
-                        'action': 'get_existing_courses',
-                        'page_id': page_id,
-                    }
-                    let ebco_url = "/wl_admin/packages/e_library_packages";
-                    ['Video Courses (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
-                    ['Live Courses (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
-                    ['E-Library (Editable)'].includes(model.modelToDrop.name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
-                    // Open Modal
-                    gJeditor.Modal.open({
-                        title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
-                        content: ` 
-                            <div class="container text-center">
-                                <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;"></div>
-                                <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
-                            </div>`
-                    });
-                    // Add event listener for modal close button click event
-                    document.querySelector('.gjs-mdl-btn-close').addEventListener('click', function() {
-                        // Updated the array to be empty
-                        courses_data_ids = [];
-                    });
-                }
-            });
             // Event listener for showing save button on dragging the components onto the canvas.
             gJeditor.on('block:drag:stop', () => {
                 showHideSaveButton(true);
@@ -758,7 +776,10 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         // Update the courses data as per top 10 selected courses data.
         let courses_data_ids = [];
         $('.card-select-active').each((idx, node)=>{courses_data_ids.push($(node).data().course_id)});
-        document.getElementById('update_list_input_id').value = courses_data_ids
+        if (courses_data_ids.length <= 0) {
+            generateAlert(false, "Please select courses if you want to update otherwise close the modal.");
+            return;
+        }
         gJeditor.Modal.close();
     } else if (mode === 7) {
         // Hiding toolbar that is not hiding on clearing the complete content.
