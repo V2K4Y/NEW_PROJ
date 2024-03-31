@@ -169,7 +169,7 @@ function init() {
                             content: ` 
                                 <div class="container text-center">
                                     <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
-                                    <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;"></div>
+                                    <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;" data-model_name="${model_name}"></div>
                                     <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
                                 </div>`
                         });
@@ -182,7 +182,7 @@ function init() {
                             $('body').css('overflow', 'auto');
                             let courses_data_ids = []
                             $('.card-select-active').each((idx, node)=>{courses_data_ids.push(parseInt($(node).data().course_id))});
-                            if (courses_data_ids.length > 0) {
+                            if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
                                 let script_tag_old = model.getEl().querySelectorAll("script")[0];
                                 let script_tag_new = document.createElement("script");
                                 courses_data_ids = JSON.stringify(courses_data_ids)
