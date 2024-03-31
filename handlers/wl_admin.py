@@ -12334,8 +12334,6 @@ class LiveClasses(BaseHandler):
 
         elif action == "get_existing_courses":
             page = int(self.get_body_argument('page_id', 1))
-            max_rows_per_page = 15
-            offset = (page - 1) * max_rows_per_page
             # Get exam filter args
             exam_filter_level = self.get_body_argument('exam_filter_level', None)
             if exam_filter_level is not None:
@@ -12345,8 +12343,20 @@ class LiveClasses(BaseHandler):
             course_name = self.get_body_argument('course_name', None)
 
             # Start preparing the optional query args structure
-            optional_argument_start_idx = 4
+            max_rows_per_page = 0
+            optional_argument_start_idx = 2
+            offset = 0
             optional_q, optional_q_args = [], []
+            result_limit_query = ''
+            if not page == -1:
+                max_rows_per_page = 15
+                offset = (page - 1) * max_rows_per_page
+                result_limit_query = 'LIMIT $2 OFFSET $3'
+                optional_q_args.extend([max_rows_per_page, offset])
+                optional_argument_start_idx = 4
+            else:
+                q = "LCC.active = true"
+                optional_q.append(q)
             # Add optional fiter "exam_filter_level"
             if exam_filter_level is not None:
                 q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
@@ -12372,10 +12382,9 @@ class LiveClasses(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE LCC.origin_wl_id = $1 %s
                     GROUP BY LCC.ID
-                    ORDER BY date_created DESC
-                    LIMIT $2 OFFSET $3;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+                    ORDER BY date_created DESC %s;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
             response_ds = {
                 'lcco_base_price' : float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
@@ -13973,7 +13982,6 @@ class VideoCoursePackages(BaseHandler):
         elif action == "get_existing_courses":
             page = int(self.get_body_argument('page_id', 1))
             max_rows_per_page = 15
-            offset = (page - 1) * max_rows_per_page
             # Get exam filter args
             exam_filter_level = self.get_body_argument('exam_filter_level', None)
             if exam_filter_level is not None:
@@ -13983,8 +13991,18 @@ class VideoCoursePackages(BaseHandler):
             course_name = self.get_body_argument('course_name', None)
 
             # Start preparing the optional query args structure
-            optional_argument_start_idx = 4
+            optional_argument_start_idx = 2
+            offset = 0
             optional_q, optional_q_args = [], []
+            result_limit_query = ''
+            if not page == -1:
+                offset = (page - 1) * max_rows_per_page
+                result_limit_query = 'LIMIT $2 OFFSET $3'
+                optional_q_args.extend([max_rows_per_page, offset])
+                optional_argument_start_idx = 4
+            else:
+                q = "VC.active = true"
+                optional_q.append(q)
             # Add optional fiter "exam_filter_level"
             if exam_filter_level is not None:
                 q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
@@ -14010,10 +14028,10 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE origin_wl_id = $1 %s
                     GROUP BY VC.ID
-                    ORDER BY date_created DESC
-                    LIMIT $2 OFFSET $3;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+                    ORDER BY date_created DESC %s;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
+                print(q, self.eg_hosttable_prefix, *optional_q_args)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
             response_ds = {
                 'vdco_base_price' : float(os.getenv('VIDEO_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
@@ -15511,8 +15529,6 @@ class ELibraryPackages(BaseHandler):
 
         elif action == "get_existing_courses":
             page = int(self.get_body_argument('page_id', 1))
-            max_rows_per_page = 15
-            offset = (page - 1) * max_rows_per_page
             # Get exam filter args
             exam_filter_level = self.get_body_argument('exam_filter_level', None)
             if exam_filter_level is not None:
@@ -15522,8 +15538,20 @@ class ELibraryPackages(BaseHandler):
             course_name = self.get_body_argument('course_name', None)
 
             # Start preparing the optional query args structure
-            optional_argument_start_idx = 4
+            max_rows_per_page = 0
+            optional_argument_start_idx = 2
+            offset = 0
             optional_q, optional_q_args = [], []
+            result_limit_query = ''
+            if not page == -1:
+                max_rows_per_page = 15
+                offset = (page - 1) * max_rows_per_page
+                result_limit_query = 'LIMIT $2 OFFSET $3'
+                optional_q_args.extend([max_rows_per_page, offset])
+                optional_argument_start_idx = 4
+            else:
+                q = "EBC.active = true"
+                optional_q.append(q)
             # Add optional fiter "exam_filter_level"
             if exam_filter_level is not None:
                 q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
@@ -15549,10 +15577,9 @@ class ELibraryPackages(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE origin_wl_id = $1 %s
                     GROUP BY EBC.ID
-                    ORDER BY date_created DESC
-                    LIMIT $2 OFFSET $3;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+                    ORDER BY date_created DESC %s;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
                 # Hardcoded client ID 3056 for "ixammr.com" to remove e-library base price
