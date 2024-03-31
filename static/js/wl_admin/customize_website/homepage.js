@@ -135,7 +135,7 @@ function init() {
                         }
                     }
                     if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
-                        let page_id = 1;
+                        let page_id = -1;
                         // Live Course
                         let lcco_request_ds = {
                             'action': 'get_existing_courses',
@@ -161,10 +161,14 @@ function init() {
                         ['Live Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
                         ['E-Library (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
                         // Open Modal
+                        gJeditor.on('modal:open', props => {
+                            $('body').css('overflow', 'hidden');
+                        });
                         gJeditor.Modal.open({
                             title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
                             content: ` 
                                 <div class="container text-center">
+                                    <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
                                     <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;"></div>
                                     <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
                                 </div>`
@@ -175,6 +179,7 @@ function init() {
                             'E-Library (Editable)': 'ebook_id'
                         }
                         gJeditor.on('modal:close', props => {
+                            $('body').css('overflow', 'auto');
                             let courses_data_ids = []
                             $('.card-select-active').each((idx, node)=>{courses_data_ids.push(parseInt($(node).data().course_id))});
                             if (courses_data_ids.length > 0) {
@@ -777,7 +782,10 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         let courses_data_ids = [];
         $('.card-select-active').each((idx, node)=>{courses_data_ids.push($(node).data().course_id)});
         if (courses_data_ids.length <= 0) {
-            generateAlert(false, "Please select courses if you want to update otherwise close the modal.");
+            $('#selection_message').css('color', 'red');
+            setTimeout(() => {
+                $('#selection_message').css('color', 'white')
+            }, 2000);
             return;
         }
         gJeditor.Modal.close();
