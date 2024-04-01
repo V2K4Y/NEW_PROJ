@@ -191,3 +191,7 @@ function alertUpdate(status, msg) {
     // Alert
     $(".egAlertTop").fadeIn(500).delay(2000).fadeOut();
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
