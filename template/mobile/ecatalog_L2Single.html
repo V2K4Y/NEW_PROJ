@@ -296,13 +296,20 @@
 				</div>
 				<div id="footer"></div>
 			</div>
-			<div id="unlockTest">&nbsp;</div>
+			<div id="unlockTest"></div>
 		</div>
 		<!-- App redirect-->
-		<div class="app_redirect_container" style="display: none;">
-			<img src="/static/images/l2_page/bus_img.png" alt="bus_img" style="width: 80%; margin: auto;">
-			<p class="explore_app_paragraph">Explore on the app for better experience</p>
-			<a class="Go_to_app_btn" id="go_to_app" target="_blank" style="text-decoration: none; color: #FFFFFF;">Go to the App</a>
+		<div class="no_testseries_container" style="display: none;">
+			<div class="app_redirect_container" style="display: none;">
+				<img src="/static/images/l2_page/phone.png" alt="phone_img" style="width: 100px; margin: auto;">
+				<p class="explore_app_paragraph">Explore on the app for better experience</p>
+				<a class="Go_to_app_btn" id="go_to_app" target="_blank" style="text-decoration: none; color: #FFFFFF;">Go to the App</a>
+			</div>
+			<div class="desktop_version_container" style="display: none;">
+				<img src="/static/images/l2_page/computer.png" alt="desktop_img" style="width: 100px; margin: auto;">
+				<p class="explore_app_paragraph">Please switch to the desktop to watch the courses</p>
+			</div>
+
 		</div>
 		<div ng-if="noPackMsg">
 			<h2 class="text-center" ng-bind="noPackMsg"></h2>
