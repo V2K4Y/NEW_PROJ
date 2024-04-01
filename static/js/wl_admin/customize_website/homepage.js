@@ -921,7 +921,7 @@ function saveHomePageDetails() {
 
 function getContactInfo(template_2_active = false) {  // Get contact info for the alert and show it in the alert if template 2 is active and homepage customization is allowed.
     let website_features_status = JSON.parse(getCookie('website_features_status'));
-    if ('ft_allow_homepage_customization' in website_features_status) {
+    if (website_features_status && 'ft_allow_homepage_customization' in website_features_status) {
         let homepage_customization_allowed = JSON.parse(website_features_status.ft_allow_homepage_customization)[1];
         if (!homepage_customization_allowed && template_2_active) {
             let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_contact_info_for_enabling_feature`;
