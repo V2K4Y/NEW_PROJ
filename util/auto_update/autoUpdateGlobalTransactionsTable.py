@@ -115,13 +115,14 @@ async def updateRevenueEarning(pool):
                     '''
                 currency_id = await connection.fetchval(q, wlc['id'], 'ft_allow_international_currency')
 
-                additional_query = ''
+                additional_query, international_currency_enabled = '', False
                 if currency_id and currency_id != 1:
+                    international_currency_enabled = True
                     additional_query = 'AND PT.amount_received_in_inr IS NOT NULL'
 
                 # Get only those rows for which the client earning is not calculated
                 q = '''
-                    SELECT WCPT.ID, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
+                    SELECT WCPT.ID, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.gateway_type, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                     INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID
@@ -140,7 +141,19 @@ async def updateRevenueEarning(pool):
                         continue
 
                     sales_amount = row['amount']
-                    payment_gateway_charge = 0.02 * sales_amount
+
+                    # Below logic of payment gateway charge calculation is written with the exact same idea as already written in payment handler of "api.py"
+                    payment_gateway_charge = None
+                    if row['gateway_type'] == 'razor':
+                        payment_gateway_charge = 0.02 * sales_amount
+                    elif row['gateway_type'] == 'stripe':
+                        payment_gateway_charge = 0.05074 * sales_amount if international_currency_enabled else 0.0354 * sales_amount
+                    elif row['gateway_type'] == 'apple':
+                        payment_gateway_charge = float(os.getenv('APPLE_GATEWAY_CHARGE_PERCENTAGE')) * sales_amount
+                    else:
+                        # Instead of rasining exception we have choosen to skip transaction in order to prevent this cron script from stopping.
+                        continue
+
                     unaccounted_sales, client_earning, edugorilla_earning_without_gst = None, None, None
 
                     if row['client_earning']:
