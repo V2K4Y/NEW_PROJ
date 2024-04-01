@@ -181,7 +181,10 @@ function init() {
                         gJeditor.on('modal:close', props => {
                             $('body').css('overflow', 'auto');
                             let courses_data_ids = []
-                            $('.card-select-active').each((idx, node)=>{courses_data_ids.push(parseInt($(node).data().course_id))});
+                            $('.card-select-active').each((idx, node)=>{
+                                courses_data_ids.push(parseInt($(node).data().course_id));
+                            });
+                            // After closing modal scripts of all elements are coming so adding condtion "$('#course_card_idd').data().model_name === model_name" to take only those script which is to be updated.
                             if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
                                 let script_tag_old = model.getEl().querySelectorAll("script")[0];
                                 let script_tag_new = document.createElement("script");
@@ -194,6 +197,10 @@ function init() {
                                 model.attributes.components.models[3].attributes.content = charArray.join('');
                                 script_tag_new.appendChild(script_text);
                                 script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                                $('.card-select-active').each((idx, node)=>{
+                                    // Removing active class to unselect all cards.
+                                    $(node).removeClass('card-select-active');
+                                });
                             }
                         });
                     }
@@ -766,7 +773,7 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
                 for (let idx = 0; idx < course_data.length; idx++) {
                     html_card_string += `
                             <div class="col-3">
-                            <div class="card card-select" style="height: 135px; cursor: pointer;" onclick="(()=>{$(this).toggleClass('card-select-active')})()" data-course_id=${course_data[idx][0]}>
+                            <div class="card card-select" style="height: 135px; cursor: pointer;" onclick="selectCard(this)" data-course_id=${course_data[idx][0]}>
                                 <img src="${course_data[idx][9]}" style="height: 90px" />
                                 <div class="card-section di-flex align-items-center">
                                     <div style="color: #282828; font-family: 'Poppins'; font-size: 16px; font-weight: 600; padding: 2px 5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis;" title="${course_data[idx][1]}">${course_data[idx][1]}</div>
@@ -795,6 +802,15 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         gJeditor.setComponents([]);
         showHideSaveButton(true);
     }
+}
+
+function selectCard(node) {
+    if ($('.card-select-active').length >= 10 && !$(node).hasClass('card-select-active')){
+        generateAlert(false, "You can select only maximum of 10 courses.");
+        return;
+    }
+    $(node).toggleClass('card-select-active');
+    $('#update_list_btn_id').text(`Update Course List (${$('.card-select-active').length})`)
 }
 
 $(window).on('scroll',function() { 
