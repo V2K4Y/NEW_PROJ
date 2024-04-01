@@ -1202,6 +1202,10 @@
                                         EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
                                             if (resp.status) {
                                                 const temp_live_course_data_array = resp.result.data;
+                                                if (temp_live_course_data_array.length === 0) {
+                                                    // Remove parent div of live course
+                                                    doc_script.parentElement.remove();
+                                                }
                                                 let live_course_data_array = [];
                                                 for (let data of temp_live_course_data_array) {
                                                     const parsed_data = data[3] ? JSON.parse(data[3]) : null;
@@ -1362,6 +1366,10 @@
                                     }).then(resp => {
                                         if (resp.status) {
                                             const temp_video_course_data_array = resp.result.data;
+                                            if (temp_video_course_data_array.length === 0) {
+                                                // Remove parent div of video course
+                                                doc_script.parentElement.remove();
+                                            }
                                             let video_course_data_array = [];
                                             for (let data of temp_video_course_data_array) {
                                                 video_course_data_array.push({
@@ -1515,6 +1523,10 @@
                                     .then(resp => {
                                         if (resp.status) {
                                             const temp_e_library_course_data_array = resp.result.data;
+                                            if (temp_e_library_course_data_array.length === 0) {
+                                                // Remove parent div of ebook course
+                                                doc_script.parentElement.remove();
+                                            }
                                             let e_library_course_data_array = [];
                                             for (let data of temp_e_library_course_data_array) {
                                                 e_library_course_data_array.push({
@@ -2148,7 +2160,11 @@
                                         if (xhr.status === 200) {
                                             const resp = JSON.parse(xhr.responseText);
                                             if (resp.status) {
-                                                const data = JSON.parse(resp.result.data.trending_l2s);
+                                                const data = resp.result.data.trending_l2s ? JSON.parse(resp.result.data.trending_l2s) : [];
+                                                if (data.length === 0) {
+                                                    // Remove parent div of live course
+                                                    doc_script.parentElement.remove();
+                                                }
                                                 let html_trending_exam_card_string= '';
                                                 for (let idx = 0; idx < data.length; idx++){
                                                     html_trending_exam_card_string += `
