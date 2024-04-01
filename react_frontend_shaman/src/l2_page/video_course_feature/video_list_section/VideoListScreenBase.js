@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, custom_modal_styles } from '../../../Constant';
+import { egAPICall, BASE_URL, setCookie, getCookie, banner_styles, error_dialog_button, fetchVideoData, randString, getIframeEventHandler, formatDate, custom_modal_styles, importAllImages, downloadData, getDownloadedData, isAppUpdatedToLatestVersion } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -11,6 +11,8 @@ import CardImages from '../../../general_components/CardImage';
 import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import { ELibraryCard } from '../../elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import ErrorHandling from '../../../general_components/ErrorHandling';
+
+const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
 export default class VideosListScreenBase extends Component {
     /*
@@ -46,173 +48,31 @@ export default class VideosListScreenBase extends Component {
         super(props);
 
         this.state = {
-            api_call_data_loading: false,
+            api_call_data_loading: isAppUpdatedToLatestVersion(5.5) ? true : false,
             show_loader_video_player: false,
             show_modal_video_player: false,
             show_video_player_error_dialog: null,
-            video_player_url: null,
             iframe_url_cart_page: null,
-            video_thumbnail_loader: {},
             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
             show_modal_study_material: false,
             show_loader_pdf_viewer: false,
-            show_api_call_error_msg: null
+            show_api_call_error_msg: null,
+            loader_text: null,
+            downloaded_videos_ids: []
         };
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
         this.ref_cart_page = createRef();
-        this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
         this.study_material_data = [];
-    }
-
-    async handleVideoClick(video_id, is_video_free, video_duration) {
-        // Show video if it is free to play or user purchase the video course package
-        if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
-            /* 
-            We are checking the version cookie for the time being new update has not been pushed 
-            to all the apps, so that old app will not break when we release this version.
-            */
-            if (this.cookie_for_iphone_version_4 !== null) {
-                // To show the loader
-                this.setState({ api_call_data_loading: true });
-                let opt_req_parameters = {
-                    data: {
-                        'action': 'get_video_course_selected_video_play_url',
-                        'course_id': this.props.video_course_api_response.video_course_details[0],
-                        'video_id': video_id
-                    },
-                    method: 'POST'
-                };
-                // Get url of video player
-                let url = '/api/v1/android/generic_handler';
-                let resp = await egAPICall(url, null, null, opt_req_parameters);
-                // Set video URL
-                this.setState({
-                    video_player_url: resp.result.data
-                }, () => {
-                    // Getting cookie key to fetch the 'start_time' if available
-                    let current_video_cookie_key_name = this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-                    let current_video_cookie_key_value = this.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
-                    let start_time = 0;
-                    if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
-                        start_time = current_video_cookie_key_value[0];
-                    }
-                    // Calling function to fetch relevant video data.
-                    fetchVideoData(this.state.video_player_url, () => {
-                        this.setState({
-                            show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>,
-                            api_call_data_loading: false
-                        });
-                    }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
-                    // Global function called from Swift to store start_time of video in cookie and hide the loader.
-                    window.videoPlayerClosed = (data) => {
-                        let video_data = JSON.parse(data);
-                        let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                        if (play_resume_cookie_value !== null) {
-                            play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                        } else {
-                            play_resume_cookie_value = {};
-                        }
-                        // Storing start time of the video.
-                        play_resume_cookie_value[this.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
-                        // Set the cookie for storing video player start time.
-                        // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
-                        setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                        this.setState({
-                            vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
-                            api_call_data_loading: false
-                        });
-                    }
+        if (isAppUpdatedToLatestVersion(5.5)) {
+            // Only get executed when app is updated.
+            // Get the downloaded data and remove loader.
+            getDownloadedData('video_ds', this.props.video_course_api_response.video_course_details[0], (downloaded_videos_ids) => {
+                this.setState({ 
+                    downloaded_videos_ids: downloaded_videos_ids,
+                    api_call_data_loading: false
                 });
-            } else {
-                // Change the screen orientation to landscape when clicked on video
-                let msg_wv = {
-                    'wv_action': 'change_screen_orientation',
-                    'wv_data': 'landscape'
-                }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                // To show the video player loader and modal
-                this.setState({
-                    show_loader_video_player: true,
-                    show_modal_video_player: true
-                });
-                // Getting cookie key to fetch the 'start_time' if available
-                let current_video_cookie_key_name = this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-                let start_time = this.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
-                let opt_req_parameters = {
-                    data: {
-                        'action': 'get_video_course_selected_video_play_url',
-                        'course_id': this.props.video_course_api_response.video_course_details[0],
-                        'video_id': video_id
-                    },
-                    method: 'POST'
-                };
-                // Pass 'start_time' only when it is relevant
-                if (start_time !== undefined) {
-                    opt_req_parameters['data']['start_time'] = start_time[0];
-                }
-                // Get url of video player
-                let url = '/api/v1/android/generic_handler';
-                let resp = await egAPICall(url, null, null, opt_req_parameters);
-                // Set video URL so that modal will show
-                this.setState({
-                    video_player_url: resp.result.data
-                }, () => {
-                    // Set iframe event listener
-                    const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
-                    getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, async (e) => {
-                        if (e.data.if_action === 'close_video_player') {
-                            // Change the screen orientation back to portrait when video closed
-                            let msg_wv = {
-                                'wv_action': 'change_screen_orientation',
-                                'wv_data': 'portrait'
-                            }
-                            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                            if (e.data.if_data !== undefined) {
-                                // As we are receiving this event in two cases
-                                // Get the data from the cookie if present and append new data
-                                let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                                if (play_resume_cookie_value !== null) {
-                                    play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                                } else {
-                                    play_resume_cookie_value = {};
-                                }
-                                play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
-                                // Set the cookie for storing video player resume time
-                                // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
-                                setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                                this.setState({
-                                    vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
-                                });
-                            }
-                            this.setState({
-                                video_player_url: null,
-                                show_modal_video_player: false,
-                                show_loader_video_player: false
-                            });
-                        } else if (e.data.if_action === 'video_playing') {
-                            // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
-                            // So delay of 2 seconds will hide the 'JS Player' behind loader
-                            setTimeout(() => {
-                                this.setState({
-                                    show_loader_video_player: false
-                                });
-                            }, 2000)
-                        } else if (e.data.if_action === 'webm_video_format') {
-                            let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2) + ' hrs';
-                            // Open the 'webm' alert modal while video getting converted to 'mp4' format
-                            this.setState({
-                                show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${conversion_waiting_time}.`}</>
-                            });
-                        }
-                    });
-                });
-            }
-        } else {
-            // If video is not free then open the cart page
-            this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?vdco_id=${this.props.video_course_api_response.video_course_details[0]}` }, () => {
-                this.ref_cart_page.current.cartPageToggleModal();
-            });
+            })
         }
     }
 
@@ -223,21 +83,11 @@ export default class VideosListScreenBase extends Component {
         });
     }
 
-    videoThumbnailLoad(video_id) {
-        this.setState({
-            video_thumbnail_loader: {
-                ...this.state.video_thumbnail_loader,
-                [video_id]: false
-            }
-        });
-    }
-
-    getCookieJSONVideoKeyName(video_course_id, video_id) {
+    getCookieJSONVideoKeyName = (video_course_id, video_id) => {
         return `${video_course_id}_${video_id}`;
     }
 
-
-    getLatestVideoPlayDataFromCookies() {
+    getLatestVideoPlayDataFromCookies = () => {
         // This function is called in constructor so that data will persist even after refresh
         let currently_relevant_videos_data = {}, play_resume_cookie_value = getCookie('eg_vc_play_resume');
         if (play_resume_cookie_value !== null) {
@@ -262,7 +112,7 @@ export default class VideosListScreenBase extends Component {
         return currently_relevant_videos_data;
     }
 
-    showStudyMaterialModal(data) {
+    showStudyMaterialModal = (data) => {
         // Show modal of study material pdfs.
         if (this.state.show_modal_study_material) {
             this.setState({ show_modal_study_material: false });
@@ -279,11 +129,39 @@ export default class VideosListScreenBase extends Component {
         this.setState({ show_api_call_error_msg: error_msg });
     }
 
+    updateVideoLoaderAndModalState = (loader_state, modal_state) => {
+        this.setState({
+            show_loader_video_player: loader_state,
+            show_modal_video_player: modal_state
+        });
+    }
+
+    openCartPage = (cart_page_url) => {
+        // Open the cart page when to purchase the course.
+        this.setState({
+            iframe_url_cart_page: cart_page_url
+        }, () => {
+            this.ref_cart_page.current.cartPageToggleModal();
+        });
+    }
+
+    updateLoaderText = (loader_text) => {
+        this.setState({ loader_text: loader_text });
+    }
+
+    updateLoaderState = (loader_state) => {
+        this.setState({ api_call_data_loading: loader_state });
+        // Reset the loader text state to null.
+        if (!loader_state) {
+            this.updateLoaderText(null);
+        }
+    }
+
     render() {
         return (
             <div>
                 {this.state.api_call_data_loading
-                    ? <Loader />
+                    ? <Loader loader_text={this.state.loader_text} />
                     : null
                 }
                 <div>
@@ -295,70 +173,42 @@ export default class VideosListScreenBase extends Component {
                             <div className={styles.video_module_info}>
                                 <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Videos: {Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</h6>
                                 {this.props.video_course_api_response.video_course_details[8] !== null
-                                    ?  <span style={{ fontWeight: '520', fontSize: '0.85em' }}>
+                                    ? <span style={{ fontWeight: '520', fontSize: '0.85em' }}>
                                         {this.props.video_course_api_response.video_course_details[7]
                                             ? `Valid till: ${formatDate(this.props.video_course_api_response.video_course_details[8])}`
                                             : `Validity: ${this.props.video_course_api_response.video_course_details[8]} ${(this.props.video_course_api_response.video_course_details[8] > 1 ? 'Days' : 'Day')}`
                                         }
                                     </span>
                                     : null
-                                }   
+                                }
                             </div>
                         </div>
                     </div>
                     <div style={{ margin: '3.5% 3%' }}>
                         {this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).map((data) => {
                             return (
-                                <Card className={styles.video_list_card} key={data[0]}>
-                                    <Card.Body style={{ padding: '0rem' }}>
-                                        <div className="row">
-                                            <div className={`col-3  ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(data[0], data[4], data[2])}>
-                                                <VideoListImages video_thumbnail={data[3]} vc_cookie_value={this.state.vc_play_resume_cookie_data[this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || data[4]} />
-                                            </div>
-                                            <div className="col-7" style={{ margin: 'auto 0' }}>
-                                                <div className="row">
-                                                    <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{data[1]}</span>
-                                                </div>
-                                                <div className="row">
-                                                    <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{(Math.ceil(data[2] / 60)) > 1 ? `${Math.ceil(data[2] / 60)} mins` : `${Math.ceil(data[2] / 60)} min`}</span>
-                                                </div>
-                                                {(data[4] || this.props.video_course_api_response.video_course_details[7])
-                                                    ? <div>
-                                                        <div className="row">
-                                                            <span >
-                                                                <div style={{ backgroundColor: '#c5c5c5a6' }}>
-                                                                    <div style={{ width: this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`] !== undefined ? `${this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`][1]}%` : '0%', height: '2px', backgroundColor: '#bd122d' }} />
-                                                                </div>
-                                                            </span>
-                                                        </div>
-                                                        <div className="row">
-                                                            {(this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`] !== undefined) && (this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`][1] === 100)
-                                                                ? <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440', display: 'flex' }}>
-                                                                    <img src={video_completed} alt='video-completed'></img>
-                                                                    <span style={{ marginLeft: '4px' }}>Completed</span>
-                                                                </span>
-                                                                : <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440' }}>
-                                                                    {this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`] !== undefined
-                                                                        ? this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`][1]
-                                                                        : 0}
-                                                                    % Completed
-                                                                </span>
-                                                            }
-                                                        </div>
-                                                    </div>
-                                                    : null}
-                                            </div>
-                                            {data[5] !== null && (this.props.video_course_api_response.video_course_details[7] || data[4])
-                                                ? <div className='col-2'>
-                                                    <div className='d-flex h-100 justify-content-center align-items-center'>
-                                                        <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.showStudyMaterialModal([ data[5][0][0], data[5][0][1], data[0], data[1] ])}></img>
-                                                    </div>
-                                                </div>
-                                                : null
-                                            }
-                                        </div>
-                                    </Card.Body>
-                                </Card>
+                                <VideoListCard
+                                    key={data[0]}
+                                    video_course_api_response={this.props.video_course_api_response}
+                                    data={data}
+                                    getLatestVideoPlayDataFromCookies={this.getLatestVideoPlayDataFromCookies}
+                                    getCookieJSONVideoKeyName={this.getCookieJSONVideoKeyName}
+                                    updateVideoLoaderAndModalState={this.updateVideoLoaderAndModalState}
+                                    openCartPage={this.openCartPage}
+                                    updateLoaderState={this.updateLoaderState}
+                                    updateVideoCoursePlayResumeCookieData={() => this.setState({ vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies() })}
+                                    showVideoPlayerErrorDialogMsg={
+                                        (duration) => this.setState({ show_video_player_error_dialog: <>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${duration + ' hrs'}.`}</> })
+                                    }
+                                    showStudyMaterialModal={this.showStudyMaterialModal}
+                                    refs={{
+                                        ref_iframe_video_player: this.ref_iframe_video_player, 
+                                        ref_modal_video_player: this.ref_modal_video_player
+                                    }}
+                                    errorStateHandler={this.errorStateHandler}
+                                    updateLoaderText={this.updateLoaderText}
+                                    downloaded_videos_ids={this.state.downloaded_videos_ids}
+                                />
                             )
                         })}
                     </div>
@@ -406,6 +256,271 @@ export default class VideosListScreenBase extends Component {
                     : null
                 }
             </div>
+        )
+    }
+}
+
+class VideoListCard extends Component {
+    /*
+        This class is defined to show the video list cards.
+        Props:
+            1. video_course_api_response - video course api data
+            2. data - video list card data
+            3. getLatestVideoPlayDataFromCookies - Function to get video play resume time from cookie
+            4. getCookieJSONVideoKeyName - Function to get cookie name which stored resume time of the video
+            5. updateVideoLoaderAndModalState - Function to show/hide loader and modal of video player
+            6. openCartPage - Function to open the cart page
+            7. updateLoaderState - Function to show/hide api call loader
+            8. updateVideoCoursePlayResumeCookieData - Function to update the state of resume cookie data
+            9. showVideoPlayerErrorDialogMsg - Function to show the webm video alert modal 
+            10. showStudyMaterialModal -  Function to show the study material modal
+            11. refs - Video player refs of modal and iframe
+    */
+    constructor(props) {
+        super(props);
+
+        this.state = {
+            video_player_url: null,
+            video_download_completed: false
+        };
+        this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
+    }
+
+    async handleVideoClick(video_id, is_video_free, video_duration) {
+        // Show video if it is free to play or user purchase the video course package
+        if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
+            /* 
+            We are checking the version cookie for the time being new update has not been pushed 
+            to all the apps, so that old app will not break when we release this version.
+            */
+            if (this.cookie_for_iphone_version_4 !== null) {
+                // To show the loader
+                this.props.updateLoaderState(true);
+                let opt_req_parameters = {
+                    data: {
+                        'action': 'get_video_course_selected_video_play_url',
+                        'course_id': this.props.video_course_api_response.video_course_details[0],
+                        'video_id': video_id
+                    },
+                    method: 'POST'
+                };
+                // Get url of video player
+                let url = '/api/v1/android/generic_handler';
+                let resp = await egAPICall(url, null, null, opt_req_parameters);
+                // Set video URL
+                this.setState({
+                    video_player_url: resp.result.data
+                }, () => {
+                    // Getting cookie key to fetch the 'start_time' if available
+                    let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
+                    let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
+                    let start_time = 0;
+                    if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
+                        start_time = current_video_cookie_key_value[0];
+                    }
+                    // Calling function to fetch relevant video data.
+                    fetchVideoData(this.state.video_player_url, () => {
+                        this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
+                        this.props.updateLoaderState(false);
+                    }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
+                    // Global function called from Swift to store start_time of video in cookie and hide the loader.
+                    window.videoPlayerClosed = (data) => {
+                        let video_data = JSON.parse(data);
+                        let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                        if (play_resume_cookie_value !== null) {
+                            play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                        } else {
+                            play_resume_cookie_value = {};
+                        }
+                        // Storing start time of the video.
+                        play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
+                        // Set the cookie for storing video player start time.
+                        // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
+                        setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                        this.props.updateVideoCoursePlayResumeCookieData();
+                        this.props.updateLoaderState(false);
+                    }
+                });
+            } else {
+                // Change the screen orientation to landscape when clicked on video
+                let msg_wv = {
+                    'wv_action': 'change_screen_orientation',
+                    'wv_data': 'landscape'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                // To show the video player loader and modal
+                this.props.updateVideoLoaderAndModalState(true, true)
+                // Getting cookie key to fetch the 'start_time' if available
+                let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
+                let start_time = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
+                let opt_req_parameters = {
+                    data: {
+                        'action': 'get_video_course_selected_video_play_url',
+                        'course_id': this.props.video_course_api_response.video_course_details[0],
+                        'video_id': video_id
+                    },
+                    method: 'POST'
+                };
+                // Pass 'start_time' only when it is relevant
+                if (start_time !== undefined) {
+                    opt_req_parameters['data']['start_time'] = start_time[0];
+                }
+                // Get url of video player
+                let url = '/api/v1/android/generic_handler';
+                let resp = await egAPICall(url, null, null, opt_req_parameters);
+                // Set video URL so that modal will show
+                this.setState({
+                    video_player_url: resp.result.data
+                }, () => {
+                    // Set iframe event listener
+                    const ev_sign = randString(); this.props.refs.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
+                    getIframeEventHandler(this.props.refs.ref_modal_video_player, this.props.refs.ref_iframe_video_player, ev_sign, async (e) => {
+                        if (e.data.if_action === 'close_video_player') {
+                            // Change the screen orientation back to portrait when video closed
+                            let msg_wv = {
+                                'wv_action': 'change_screen_orientation',
+                                'wv_data': 'portrait'
+                            }
+                            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                            if (e.data.if_data !== undefined) {
+                                // As we are receiving this event in two cases
+                                // Get the data from the cookie if present and append new data
+                                let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                                if (play_resume_cookie_value !== null) {
+                                    play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                                } else {
+                                    play_resume_cookie_value = {};
+                                }
+                                play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
+                                // Set the cookie for storing video player resume time
+                                // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
+                                setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                                this.props.updateVideoCoursePlayResumeCookieData();
+                            }
+                            this.setState({ video_player_url: null });
+                            this.props.updateVideoLoaderAndModalState(false, false);
+                        } else if (e.data.if_action === 'video_playing') {
+                            // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                            // So delay of 2 seconds will hide the 'JS Player' behind loader
+                            setTimeout(() => {
+                                this.props.updateVideoLoaderAndModalState(false)
+                            }, 2000)
+                        } else if (e.data.if_action === 'webm_video_format') {
+                            let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2);
+                            // Open the 'webm' alert modal while video getting converted to 'mp4' format
+                            this.props.showVideoPlayerErrorDialogMsg(conversion_waiting_time);
+                        }
+                    });
+                });
+            }
+        } else {
+            // If video is not free then open the cart page
+            this.props.openCartPage(BASE_URL + `/cart/exam_package/0?vdco_id=${this.props.video_course_api_response.video_course_details[0]}`);
+        }
+    }
+
+    async downloadVideo(course_id, course_name, download_item_id, download_item_name, video_duration) {
+        this.props.updateLoaderState(true);
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_video_course_selected_video_play_url',
+                'course_id': course_id,
+                'video_id': download_item_id,
+                'request_for_download': 'download_video'
+            },
+            method: 'POST'
+        };
+        // Get url of video player
+        let url = '/api/v1/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            const download_video_api_response = JSON.parse(atob(new URLSearchParams(new URL(resp.result.data).search).get('digest')));
+            let download_video_url = download_video_api_response.temp_link;
+            // If multi_temp_links_ds is not available and video is of webm format then show the alert modal and return.
+            if (download_video_api_response.multi_temp_links_ds === undefined && download_video_api_response.container_format === 'webm') {
+                this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
+                this.props.updateLoaderState(false);
+                return;
+            }
+            // If multi quality DS available, then will download the video in 2nd highest quality.
+            // Here we are assigning the video url of that quality.
+            if ('multi_temp_links_ds' in download_video_api_response) {
+                // If multi-quality is available for videos then 2nd highest quality will be used
+                if (download_video_api_response.multi_temp_links_ds.length > 1) {
+                    download_video_url = download_video_api_response.multi_temp_links_ds[download_video_api_response.multi_temp_links_ds.length - 2][1];
+                } else {
+                    download_video_url = download_video_api_response.multi_temp_links_ds[0][1];
+                }
+            }
+
+            // Message send to Swift to start the download and execute post download function.
+            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, course_id, course_name, download_item_id, download_item_name, download_video_url, 'video_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
+                this.setState({ video_download_completed: true });
+            });
+        } else {
+            this.props.errorStateHandler(resp.msg);
+            this.props.updateLoaderState(false);
+        }
+    }
+
+    render() {
+        return (
+            <Card className={styles.video_list_card} key={this.props.data[0]}>
+                <Card.Body style={{ padding: '0rem' }}>
+                    <div className="row">
+                        <div className={`col-3  ${styles.video_list_card_img_container}`} onClick={() => this.handleVideoClick(this.props.data[0], this.props.data[4], this.props.data[2])}>
+                            <VideoListImages video_thumbnail={this.props.data[3]} vc_cookie_value={this.props.getLatestVideoPlayDataFromCookies()[this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], this.props.data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || this.props.data[4]} />
+                        </div>
+                        <div className="col-6" style={{ margin: 'auto 0' }}>
+                            <div className="row">
+                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{this.props.data[1]}</span>
+                            </div>
+                            <div className="row">
+                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.75em', color: '#995229', marginTop: '-2%' }}>{(Math.ceil(this.props.data[2] / 60)) > 1 ? `${Math.ceil(this.props.data[2] / 60)} mins` : `${Math.ceil(this.props.data[2] / 60)} min`}</span>
+                            </div>
+                            {(this.props.data[4] || this.props.video_course_api_response.video_course_details[7])
+                                ? <div>
+                                    <div className="row">
+                                        <span >
+                                            <div style={{ backgroundColor: '#c5c5c5a6' }}>
+                                                <div style={{ width: this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`] !== undefined ? `${this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`][1]}%` : '0%', height: '2px', backgroundColor: '#bd122d' }} />
+                                            </div>
+                                        </span>
+                                    </div>
+                                    <div className="row">
+                                        {(this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`] !== undefined) && (this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`][1] === 100)
+                                            ? <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440', display: 'flex' }}>
+                                                <img src={video_completed} alt='video-completed'></img>
+                                                <span style={{ marginLeft: '4px' }}>Completed</span>
+                                            </span>
+                                            : <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440' }}>
+                                                {this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`] !== undefined
+                                                    ? this.props.getLatestVideoPlayDataFromCookies()[`${this.props.video_course_api_response.video_course_details[0]}_${this.props.data[0]}`][1]
+                                                    : 0}
+                                                % Completed
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                                : null}
+                        </div>
+                        <div className='col-3'>
+                            <div className='d-flex h-100 justify-content-center align-items-center'>
+                                {this.props.data[5] !== null
+                                    ? <img loading='lazy' src={study_material} alt='study_material' style={{ width: '32px', height: '32px' }} onClick={() => this.props.showStudyMaterialModal([ this.props.data[5][0][0], this.props.data[5][0][1], this.props.data[0], this.props.data[1] ])}></img>
+                                    : null
+                                }
+                                {(isAppUpdatedToLatestVersion(5.5) && (this.props.video_course_api_response.video_course_details[7] || this.props.data[4])) 
+                                    ? this.state.video_download_completed || this.props.downloaded_videos_ids.includes(`${this.props.data[0]}`)
+                                        ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '32px', marginLeft: '6px' }} ></img>
+                                        : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '32px', marginLeft: '6px' }} onClick={() => this.downloadVideo(this.props.video_course_api_response.video_course_details[0], this.props.video_course_api_response.video_course_details[1], this.props.data[0], this.props.data[1], this.props.data[2])}></img>
+                                    : null
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </Card.Body>
+            </Card>
         )
     }
 }
