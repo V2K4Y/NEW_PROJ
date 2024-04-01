@@ -1234,6 +1234,7 @@ class GenericHandler(BaseHandler):
         elif action == 'get_video_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
+            video_course_id = self.get_body_argument('video_course_id', None)
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
             optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
@@ -1245,6 +1246,9 @@ class GenericHandler(BaseHandler):
                 # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                 if l1_id == '-1':
                     optional_limit_q = "LIMIT 10"
+                    if video_course_id is not None:
+                        conditional_where_q = "AND VC.ID = ANY($3::INT[])"
+                        q_arguments.append(escape.json_decode(video_course_id))
                 else:
                     conditional_where_q = "AND L2.parent_id = $3"
                     exam_id = int(l1_id)
@@ -1310,6 +1314,7 @@ class GenericHandler(BaseHandler):
         elif action == 'get_ebook_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
+            ebook_id = self.get_body_argument('ebook_id', None)
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
@@ -1322,6 +1327,9 @@ class GenericHandler(BaseHandler):
                  # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                 if l1_id == '-1':
                     optional_limit_q = "LIMIT 10"
+                    if ebook_id is not None:
+                        conditional_where_q = "AND EBC.ID = ANY($3::INT[])"
+                        q_arguments.append(escape.json_decode(ebook_id))
                 else:
                     conditional_where_q = "AND L2.parent_id = $3"
                     exam_id = int(l1_id)
@@ -1378,6 +1386,7 @@ class GenericHandler(BaseHandler):
             if version == '3':
                 l2_id = self.get_body_argument('l2_id', None)
                 l1_id = self.get_body_argument('l1_id', None)
+                live_class_course_id = self.get_body_argument('live_class_course_id', None)
                 if l1_id is None and l2_id is None:
                     return self.write_api_response("", False, "Invalid action")
 
@@ -1390,6 +1399,9 @@ class GenericHandler(BaseHandler):
                      # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                     if l1_id == '-1':
                         optional_limit_q = "LIMIT 10"
+                        if live_class_course_id is not None:
+                            conditional_where_q = "AND LCC.ID = ANY($3::INT[])"
+                            q_arguments.append(escape.json_decode(live_class_course_id))
                     else:
                         conditional_where_q = "AND L2.parent_id = $3"
                         exam_id = int(l1_id)
