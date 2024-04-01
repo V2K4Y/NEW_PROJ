@@ -210,3 +210,156 @@ export function formatDate(date_string) {
         .join(',');
     return formatted_date;
 }
+
+export function downloadData(l2_id, l2_name, course_id, course_name, download_item_id, download_item_name, download_item_url, ns_user_default_key_name, updateLoaderStateCallback, updateLoaderTextCallback, errorCallback, downloadCompletedCallback) {
+    window.downloadSuccess = (ns_user_default, core_data, document_file_path) => {
+        // Function to be called post successful download.
+        function updateNSDefaultData(ns_user_default, core_data, document_file_path, ns_user_default_key_name){
+            // Preparing downloaded course DS to send it to Swift to store it in UserDefault.
+            /* 
+                DS structure-
+                {
+                    <l2_id>: {
+                        date: <Integer>,
+                        name: <String>,
+                        data: {
+                            <course_id>: {
+                                date: <Integer>,
+                                name: <String>,
+                                data: {
+                                    <ebook_id>: [ebook_name, file_path]
+                                }
+                            }
+                        }
+                    }
+                }
+            */
+            if (!(core_data[0] in ns_user_default)) {
+                ns_user_default[core_data[0]] = {
+                    "name": core_data[1],
+                    "date": +(new Date()),
+                    "data": {}
+                };
+            }
+            if (!(core_data[2] in ns_user_default[core_data[0]]["data"])) {
+                ns_user_default[core_data[0]]["data"][core_data[2]] = {
+                    "name": core_data[3],
+                    "date": +(new Date()),
+                    "data": {}
+                }
+            }
+            ns_user_default[core_data[0]]["data"][core_data[2]]["data"][core_data[4]] = [core_data[5], document_file_path];
+            let msg_wv = {
+                'wv_action': 'update_ns_user_default_key_data',
+                'wv_data': `${JSON.stringify({
+                    'ns_user_default_data': btoa(JSON.stringify(ns_user_default)),
+                    'ns_user_default_key': ns_user_default_key_name
+                })}`
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        }
+        // Prepare Data and update user default.
+        updateNSDefaultData(JSON.parse(atob(ns_user_default)), JSON.parse(atob(core_data)), document_file_path, ns_user_default_key_name);
+        downloadCompletedCallback();
+    };
+
+    window.downloadProgress = (progress_percent) => {
+        // To show download progress.
+        if (progress_percent >= 100) {
+            updateLoaderTextCallback("Downloading Complete");
+            setTimeout(() => {
+                updateLoaderTextCallback(null);
+                updateLoaderStateCallback(false);
+            }, 2400);
+        } else {
+            // Only update the download progress in UI if diference if greater than 2400 ms. This ensures that progress percent will be shown smoothly rather than updating it again and again, which makes the UI look bad due to continuous transition.
+            if (window.last_download_update_call && (new Date()).getTime() - window.last_download_update_call < 2400) {
+                return;
+            }
+            updateLoaderTextCallback(`Downloading: ${progress_percent}%`);
+            window.last_download_update_call = (new Date()).getTime();
+        }
+    }
+
+    window.downloadError = (error_code) => {
+         /*
+            Meaning of different "error_code":
+                1.1: JS error when calling 'downloadSuccess' function i.e. download success function call.
+                1.2: JS error when calling 'downloadProgress' function i.e. download progress function call.
+                2: Error in downloading video/ebook or in moving dwonloaded video/ebook to the location.
+                3: Invalid video/ebook or may be due to network.
+        */
+        errorCallback(`File download. Error Code ${error_code}`);
+        updateLoaderStateCallback(false);
+    }
+
+    /*
+     1. Send message to Swift to download ebook/video.
+     2. File name format- <course_id>-<download_item_id>-<random_number>.pdf
+     3. The download_item_id format for ebook is like 'id:<id>' but as colon(:) is not supported for file name, it gets converted into 'id/<id>' when getting saved.
+        But when Swift will find the file to open, it will find with original name i.e. id:<id>. That's why we are replacing the colon(:) from download_item_id.
+    */
+    const core_data = [
+        l2_id,
+        l2_name,
+        course_id,
+        course_name,
+        download_item_id,
+        download_item_name
+    ];
+    let msg_wv = {
+        'wv_action': 'start_download_and_get_ns_user_default_key_data',
+        'wv_data': `${JSON.stringify({
+            'core_data': btoa(JSON.stringify(core_data)),
+            'item_url': download_item_url,
+            'ns_user_default_key': ns_user_default_key_name,
+            'file_name': `${ns_user_default_key_name === 'elib_ds'
+                            ? `${core_data[2]}-${core_data[4].replace(':','')}-${Math.floor(10000 + Math.random() * 90000)}.pdf`
+                            : `${core_data[2]}-${core_data[4]}-${Math.floor(10000 + Math.random() * 90000)}.mp4`
+                        }`,
+            'download_success_function': 'downloadSuccess',
+            'download_progress_function': 'downloadProgress',
+            'download_error_function': 'downloadError'
+        })}`
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
+
+export function getDownloadedData(ns_user_default_key_name, course_id, callback) {
+    window.getDownloadedDataFromUserDefault = (data) => {
+        let ns_user_default_data = Object.values(JSON.parse(atob(data)));
+        let downloaded_data_ids = [];
+        // To check whether we have downloaded data or not.
+        if (ns_user_default_data.length !== 0) {
+            for (let data of ns_user_default_data) {
+                // Retrieving data of selected active course only.
+                if (data['data'][course_id] !== undefined) {
+                    downloaded_data_ids = Object.keys(data['data'][course_id]['data']);
+                    callback(downloaded_data_ids);
+                    break;
+                }
+            }
+            // As in case of downloaded data, we only render the component once we retrieve the downloaded data ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
+            if (!downloaded_data_ids.length) {
+                callback(downloaded_data_ids);
+            }
+        } else {
+            // As in case of downloaded data, we only render the component once we retrieve the downloaded data ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
+            callback(downloaded_data_ids);
+        }
+    }
+    // Send message to Swift to get downloaded content
+    let msg_wv = {
+        'wv_action': 'get_ns_user_default_key_data',
+        'wv_data': JSON.stringify({
+            'ns_user_default_key': ns_user_default_key_name,
+            'global_function_name': 'getDownloadedDataFromUserDefault'
+        })
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
+
+export function isAppUpdatedToLatestVersion(version) {
+    // Returns boolean value based on the app build version.
+    return window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= version;
+}
