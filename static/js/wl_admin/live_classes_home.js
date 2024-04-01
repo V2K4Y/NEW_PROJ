@@ -3082,3 +3082,7 @@ $('.filter_courses').on('keypress', function(e) {
         return false;
     }
 });
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
