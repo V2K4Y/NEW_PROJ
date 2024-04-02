@@ -12383,7 +12383,6 @@ class LiveClasses(BaseHandler):
                 offset = (page - 1) * max_rows_per_page
                 result_limit_query = 'LIMIT $2 OFFSET $3'
                 optional_q_args.extend([max_rows_per_page, offset])
-                optional_argument_start_idx = 4
             else:
                 q = "LCC.active = true"
                 optional_q.append(q)
@@ -14029,7 +14028,6 @@ class VideoCoursePackages(BaseHandler):
                 offset = (page - 1) * max_rows_per_page
                 result_limit_query = 'LIMIT $2 OFFSET $3'
                 optional_q_args.extend([max_rows_per_page, offset])
-                optional_argument_start_idx = 4
             else:
                 q = "VC.active = true"
                 optional_q.append(q)
@@ -14060,7 +14058,6 @@ class VideoCoursePackages(BaseHandler):
                     GROUP BY VC.ID
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
-                print(q, self.eg_hosttable_prefix, *optional_q_args)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
             response_ds = {
                 'vdco_base_price' : float(os.getenv('VIDEO_COURE_BASE_PRICE')),
@@ -15578,7 +15575,6 @@ class ELibraryPackages(BaseHandler):
                 offset = (page - 1) * max_rows_per_page
                 result_limit_query = 'LIMIT $2 OFFSET $3'
                 optional_q_args.extend([max_rows_per_page, offset])
-                optional_argument_start_idx = 4
             else:
                 q = "EBC.active = true"
                 optional_q.append(q)
