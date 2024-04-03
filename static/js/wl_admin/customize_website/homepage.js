@@ -734,6 +734,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
     } else if (mode === 4) {
         // Toggle template
         const template = getActiveHomepageTemplateTab();
+        // Adjusts the minimum height of the container fluid to match the current template's height. This prevents additional space in other templates caused by setting the container fluid's minimum height to a value greater than the current template's height.
+        document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_${template}`).style.height;
         if (template === '1') {
             // Initialize template 1 if not already initialized
             if (!TEMPLATE_INITIALIZATION_STATE['1']) {
