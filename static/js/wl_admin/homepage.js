@@ -1299,45 +1299,12 @@ function updateNotificationCard(response_data) {
                     </div> 
                 </div>`;
         });
-        $('#announcements').html(response_data.content_announcement_list.length > 4 ? notification_html + notification_html : notification_html);
-        if (response_data.content_announcement_list.length > 4) {
-            startUpdatesInterval();
-        }
-        $('#recent_updates_card').show();
+        $('#announcements').html(notification_html);
+        $('.badge').text(response_data.content_announcement_list.length);
     }
-
+    $('.notifier').show();
 }
 
-function findFirstVisibleChildHeight() {
-let container = $('#announcements')[0]
-    // Loop through each child of the container
-    for (let i = 0; i < container.children.length; i++) {
-        let child = container.children[i];
-        let childTopPosition = child.offsetTop - container.scrollTop;
-        // Check if the child is visible at the top of the container
-        if (childTopPosition >= 0) {
-            // This is the first visible element, return its height
-            return child.offsetHeight;
-        }
-    }
-    // In case no child is visible at the top
-    return 0;
-}
-
-function startUpdatesInterval() {
-    let announcement_list_interval = "";
-    function startInterval() {
-        announcement_list_interval = setInterval(function(){
-            $('#announcements').stop().animate({scrollTop: findFirstVisibleChildHeight() + 10}, 400, 'swing', function(){
-            $(this).scrollTop(0).find('.alert:last').after($('.alert:first', this));
-            });
-        }, 3000);
-    }
-    $('#announcements').hover(() => {
-        clearInterval(announcement_list_interval);
-    });
-    $('#announcements').mouseleave(() => {
-        startInterval();
-    });
-    startInterval();
+function setRecentDownAlignment() {
+    $('.dropdown-menu').css({'right' : '0', 'left' : 'auto'});
 }

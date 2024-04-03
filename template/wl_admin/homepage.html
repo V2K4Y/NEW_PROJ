@@ -3,10 +3,30 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
 <style>
-    #announcements {
-        overflow: hidden;
-        height: 392px;
-        padding: 10px;
+    @media (max-width: 1017px) {
+        #payment_graph_product_category {
+            margin: 1em 0em;
+        }
+    }
+    @media (max-width: 860px) {
+        .user_graph_time_interval {
+            margin: 1% 1em !important;
+        }
+        #payment_graph_product_category {
+            margin: 1% 0em !important;
+        }
+        .set_title_alignment {
+            margin-right: 25%;
+        }
+        #payment_difference {
+            display: block;
+            margin-top: 1%;
+            margin-right: 35%;
+        }
+        #user_difference {
+            margin-right: 12%;
+        }
+        
     }
 </style>
 {% end %}
@@ -41,7 +61,7 @@
                     <div class="card-header text-center">
                         <div class="row">
                             <div class="col-sm-6 col-md-6 text-right">
-                                <strong> User Signup Trend
+                                <strong class="set_title_alignment"> User Signup Trend
                                     <span class="small text-muted data_last_fetch"></span>
                                 </strong>
                             </div>
@@ -73,7 +93,7 @@
                     <div class="card-header text-center">
                         <div class="row">
                             <div class="col-sm-6 col-md-6 text-right">
-                                <strong> Payment Graph
+                                <strong class="set_title_alignment"> Payment Trend
                                     <span class="small text-muted data_last_fetch"></span>
                                 </strong>
                             </div>
@@ -183,11 +203,9 @@
                                 <strong>Device Distribution - Free Products</strong>
                                 <div class="small text-muted data_last_fetch"></div>
                             </div>
-                            <div class="col-sm-6 col-md-6 mt-1 text-right">
+                            <div class="col-sm-12 col-md-12 mt-1 text-center">
                                 <select id="time_interval_for_prod_dist" class="time_interval" onchange="setAllProductsDisributionPieChart()" required>
                                 </select>
-                            </div>
-                            <div class="col-sm-6 col-md-6 mt-1 text-left">
                                 <select id="prdouct_list" onchange="setAllProductsDisributionPieChart()" required>
                                 </select>
                             </div>
@@ -254,21 +272,6 @@
         </div>
     </div>
     <div class="col-md-2 order-md-2 order-1">
-        <div class="row" id="recent_updates_card" style="display: none;">
-            <div class="col-sm-12 col-md-12">
-                <div class="card">
-                    <div class="card-header text-center">
-                        <div class="row">
-                            <div class="col-sm-12 col-md-12">
-                                <strong>Recent Updates</strong>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body p-2" id="announcements">
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="row">
             <div class="col-md-12 col-6">
                 <div class="card text-white bg-primary" style="opacity: 0; cursor:pointer; min-height: 87%;" onclick="(()=>{window.location.href = '/wl_admin/analytics/signups'})()">
