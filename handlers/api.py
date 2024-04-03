@@ -4533,11 +4533,19 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                 params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
             async with aiohttp.ClientSession() as session:
                 result = await session.get(url, params=params)
+                if from_r == 'fb':
+                    facebook_me_info_url, params = 'https://graph.facebook.com/me', {
+                        'fields': 'email',
+                        'access_token': idToken_r
+                    }
+                    mail_request_from_fb = await session.get(facebook_me_info_url, params=params)
 
             # Signup / Auto-Login user as per the case
-            if result:
+            if result and result.status == 200:
                 result_cnf_data = await result.json()
-                if result_cnf_data and (result.status == 200 and from_r == 'google' and result_cnf_data['email'] == email_r) or (result_cnf_data['data']['app_id'] == FB_ID):
+                if mail_request_from_fb and mail_request_from_fb.status == 200:
+                    email_data_from_fb = await mail_request_from_fb.json()
+                if result_cnf_data and (from_r == 'google' and result_cnf_data['email'] == email_r) or (result_cnf_data['data']['app_id'] == FB_ID and email_data_from_fb['email'] == email_r):
                     # Check if user already exists
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
@@ -4645,13 +4653,16 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                     'input_token': social_login_idToken,
                     'access_token': '%s|%s' % (FB_ID, FB_SECRET)
                 }
+                facebook_me_info_url, params = 'https://graph.facebook.com/me', {
+                    'fields': 'email',
+                    'access_token': social_login_idToken
+                }
                 async with aiohttp.ClientSession() as session:
-                    token_result = await session.get(url, params=request_payload)
-                    if token_result.status == 200:
-                        token_verified_data = await token_result.json()
-                        if token_verified_data['data']['is_valid']:
-                            if token_verified_data['data']['app_id'] == FB_ID:
-                                data_verified = True
+                    token_result, mail_request_from_fb = await session.get(url, params=request_payload), await session.get(facebook_me_info_url, params=params)
+                    if token_result.status == 200 and mail_request_from_fb.status == 200:
+                        token_verified_data, email_data_from_fb = await token_result.json(), await mail_request_from_fb.json()
+                        if token_verified_data['data']['is_valid'] and token_verified_data['data']['app_id'] == FB_ID and email_data_from_fb['email'] == user_email:
+                            data_verified = True
             
             elif social_login_type == 'apple':
                 client_id = await self.sanitize_input(self.get_body_argument('bundle_id'))
