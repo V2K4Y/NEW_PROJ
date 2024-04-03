@@ -131,13 +131,13 @@
         <h2>6. HOW YOU MAY REQUEST DELETION OF YOUR PERSONAL INFORMATION?</h2>
         <p>ALL INFORMATION THAT IS PROVIDED TO ORGANIZATION BY YOU IS ERASABLE.<br>There may be a variety of ways you can delete your personal information from Organization. You can remove all the information that you have voluntarily provided us through the following steps.</p>
         <ol>
-            <li>Fill <a href="https://forms.gle/EnaFxPKGQVYiAshD7"><span style="text-decoration: underline">this attested Google form</span></a>, to initiate the process of your information/profile deletion from Organization.</li>
+            <li>Fill <a href="" class="deletion_form"><span style="text-decoration: underline">this attested Google form</span></a>, to initiate the process of your information/profile deletion from Organization.</li>
             <li>Fill it as per your preferences and specify to us all the information that you would like to erase from the organisation.</li>
             <li>Your request will be processed within a day and all the information specified by you will be permanently deleted from Organization and all its extensions.</li>
-            <li id="app_name">Contact Organization in case of any discrepancy, Email us at- <a href="mailto:onlinetestserieshelp@gmail.com" id="developer_emailId"><span style="text-decoration: underline">onlinetestserieshelp@gmail.com</span></a></li>
+            <li id="app_name">Contact Organization in case of any discrepancy, Email us at- <a href="" class="helping_email_id"></a></li>
         </ol>
         <h2>7. AMENDMENTS TO THE PRIVACY POLICY</h2>Organisation may amend the Privacy Policy posted on the Website from time to time at its sole discretion. Your continued access or use of the Platform or Services constitute your acceptance of the amendments. Your access and use of the Platform and Services will be subject to the most current version of the Terms of Use, rules and guidelines posted on the Website at the time of such use. Please regularly check the link on the home page to view the most current Privacy Policy.
-        <h2>8. CONTACT US</h2>If you have any questions or concerns regarding this Privacy Policy, kindly contact us at: <a href="mailto:onlinetestserieshelp@gmail.com" id="developer_emailId"><span style="text-decoration: underline">onlinetestserieshelp@gmail.com</span></a>
+        <h2>8. CONTACT US</h2>If you have any questions or concerns regarding this Privacy Policy, kindly contact us at: <a href="" class="helping_email_id"></a>
         <h2>9. DISCLAIMER</h2>Our App is not affiliated with any Government or the Government entity.<br>Also, we are not providing any government related information or data (inside our app) to our customer/user.
     </body>
     <script>
@@ -149,6 +149,13 @@
         }
         for (let node of document.getElementsByClassName('eg_dev_name')) {
             node.innerHTML = data[1];
+        }
+        for (let node of document.getElementsByClassName('deletion_form')) {
+            node.href = data[2];
+        }
+        for (let node of document.getElementsByClassName('helping_email_id')) {
+            node.href = `mailto:${data[3]}`;
+            node.innerHTML = `<span style="text-decoration: underline">${data[3]}</span>`;
         }
     } else {
         document.getElementById('eg_dev_details_section').remove();

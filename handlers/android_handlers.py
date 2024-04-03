@@ -774,7 +774,19 @@ class GenericHandler(BaseHandler):
 
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
-
+            request_for_download = self.get_body_argument('request_for_download', None)         # This variable is optional and serves to include L2 ID and name within the response URL.
+            additional_select_q1, additional_select_q2, additional_join_q = "", "", ""
+            if request_for_download is not None:
+                additional_select_q1 = ", x2.l2_id, x2.exam_name"
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    additional_select_q2 = ", LCC.l2_id, EE.exam_name"
+                    additional_join_q = "INNER JOIN eg_exams AS EE ON EE.ID = LCC.l2_id"
+                else:
+                    additional_select_q2 = ", LCC.l2_id, COALESCE(EES.exam_name, EE.exam_name) AS exam_name"
+                    additional_join_q = '''
+                        INNER JOIN eg_exams AS EE ON EE.ID = LCC.l2_id
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                        ''' % self.eg_hosttable_prefix
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT COUNT(PT.ID) AS is_purchased, SLC.is_free, SLC.course_id
@@ -794,18 +806,19 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("", False, "", user_authorized['course_id'])
                 
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data %s
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path, SLC.multi_quality_data
+                        SELECT SLC.dropbox_recorded_video_path, SLC.multi_quality_data %s
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        %s
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
                     ) AS x2;
-                    '''
+                    ''' % (additional_select_q1, additional_select_q2, additional_join_q)
                 db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
             if db_row_dropbox_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
@@ -817,6 +830,9 @@ class GenericHandler(BaseHandler):
                 video_duration_seconds = float(file_name_properties.group(1))
                 video_container_format = file_name_properties.group(2)
                 dropbox_videos_ds = dict()
+                if request_for_download is not None:
+                    dropbox_videos_ds['l2_id'] = db_row_dropbox_data['l2_id']
+                    dropbox_videos_ds['l2_name'] = db_row_dropbox_data['exam_name']
                 if db_row_dropbox_data['multi_quality_data'] is not None:
                     # Get multi quality links for the video
                     dropbox_videos_ds['multi_temp_links_ds'] = []
@@ -1218,6 +1234,7 @@ class GenericHandler(BaseHandler):
         elif action == 'get_video_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
+            video_course_id = self.get_body_argument('video_course_id', None)
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
             optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
@@ -1229,6 +1246,9 @@ class GenericHandler(BaseHandler):
                 # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                 if l1_id == '-1':
                     optional_limit_q = "LIMIT 10"
+                    if video_course_id is not None:
+                        conditional_where_q = "AND VC.ID = ANY($3::INT[])"
+                        q_arguments.append(escape.json_decode(video_course_id))
                 else:
                     conditional_where_q = "AND L2.parent_id = $3"
                     exam_id = int(l1_id)
@@ -1294,6 +1314,7 @@ class GenericHandler(BaseHandler):
         elif action == 'get_ebook_courses_with_l2_id':
             l2_id = self.get_body_argument('l2_id', None)
             l1_id = self.get_body_argument('l1_id', None)
+            ebook_id = self.get_body_argument('ebook_id', None)
             if l1_id is None and l2_id is None:
                 return self.write_api_response("", False, "Invalid action")
 
@@ -1306,6 +1327,9 @@ class GenericHandler(BaseHandler):
                  # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                 if l1_id == '-1':
                     optional_limit_q = "LIMIT 10"
+                    if ebook_id is not None:
+                        conditional_where_q = "AND EBC.ID = ANY($3::INT[])"
+                        q_arguments.append(escape.json_decode(ebook_id))
                 else:
                     conditional_where_q = "AND L2.parent_id = $3"
                     exam_id = int(l1_id)
@@ -1362,6 +1386,7 @@ class GenericHandler(BaseHandler):
             if version == '3':
                 l2_id = self.get_body_argument('l2_id', None)
                 l1_id = self.get_body_argument('l1_id', None)
+                live_class_course_id = self.get_body_argument('live_class_course_id', None)
                 if l1_id is None and l2_id is None:
                     return self.write_api_response("", False, "Invalid action")
 
@@ -1374,6 +1399,9 @@ class GenericHandler(BaseHandler):
                      # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                     if l1_id == '-1':
                         optional_limit_q = "LIMIT 10"
+                        if live_class_course_id is not None:
+                            conditional_where_q = "AND LCC.ID = ANY($3::INT[])"
+                            q_arguments.append(escape.json_decode(live_class_course_id))
                     else:
                         conditional_where_q = "AND L2.parent_id = $3"
                         exam_id = int(l1_id)

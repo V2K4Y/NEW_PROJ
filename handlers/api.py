@@ -4536,9 +4536,8 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
 
             # Signup / Auto-Login user as per the case
             if result:
-                if from_r == 'fb':
-                    result_cnf_data = await result.json()
-                if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
+                result_cnf_data = await result.json()
+                if result_cnf_data and (result.status == 200 and from_r == 'google' and result_cnf_data['email'] == email_r) or (result_cnf_data['data']['app_id'] == FB_ID):
                     # Check if user already exists
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
@@ -4637,7 +4636,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                     if token_result.status == 200:
                         token_verified_data = await token_result.json()
                         google_client_id_full = '%s.apps.googleusercontent.com' % GOOGLE_CLIENT_ID
-                        if token_verified_data['aud'] == google_client_id_full:
+                        if token_verified_data['aud'] == google_client_id_full and token_verified_data['email'] == user_email:
                             data_verified = True
             elif social_login_type == 'fb':
                 # FB token verification process
@@ -10069,7 +10068,7 @@ class GenericHandler(BaseHandler):
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.account_email = SLC.zoom_meeting_host_email
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.Course_id
                         WHERE SLC.dropbox_recorded_video_path IS NULL AND SLC.recording_enabled IS TRUE AND SLC.zoom_account_id IS NULL AND SLC.last_ping_from_host IS NOT NULL 
-                        AND SLC.date_created > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS' AND ZAP.is_account_paid;
+                        AND SLC.meeting_scheduled_date > $1 AND SLC.last_ping_from_host < NOW() - INTERVAL '4 HOURS' AND ZAP.is_account_paid;
                         '''
                     return await connection.fetch(q, cutoff_date)
                 

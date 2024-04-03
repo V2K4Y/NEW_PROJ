@@ -361,6 +361,10 @@
     .gjs-block {
         justify-content: center;
     }
+    .card-select-active {
+        box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+    }
+
 </style>
 {% end %}
 
@@ -879,6 +883,9 @@
     const eg_gjs_container_non_editable = {
         name: 'Container (Non-Editable)'
     }
+    const eg_gjs_container_non_editable_extra_msg = {
+        name: 'Container (Non-Editable) - If you want to update course list for that delete the component and again drag this component.'
+    }
     const optional_blocks_ds = {
         header_navbar_block: {
             // We store the header block codes for future used as header navbar blocks
@@ -1118,7 +1125,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1189,7 +1196,6 @@
 
                                     const is_mobile = EG_GR_HELPER.isMobile();
                                     is_mobile ? (next_btn.style.display = 'none', prev_btn.style.display = 'none', carousel.classList.add("col-12"), eg_gjs_explore_btn_container_style.paddingTop = '32px', explore_all_btn.style.fontSize = '16px') : (next_btn.style.display = 'block', prev_btn.style.display = 'block', carousel.classList.add("col-10"));
-
                                     let form_data = new FormData();
                                     form_data.append('action', 'get_live_class_courses_with_l2_id');
                                     form_data.append('l1_id', '-1');
@@ -1202,6 +1208,10 @@
                                         EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
                                             if (resp.status) {
                                                 const temp_live_course_data_array = resp.result.data;
+                                                if (temp_live_course_data_array.length === 0) {
+                                                    // Remove parent div of live course
+                                                    doc_script.parentElement.remove();
+                                                }
                                                 let live_course_data_array = [];
                                                 for (let data of temp_live_course_data_array) {
                                                     const parsed_data = data[3] ? JSON.parse(data[3]) : null;
@@ -1278,7 +1288,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1362,6 +1372,10 @@
                                     }).then(resp => {
                                         if (resp.status) {
                                             const temp_video_course_data_array = resp.result.data;
+                                            if (temp_video_course_data_array.length === 0) {
+                                                // Remove parent div of video course
+                                                doc_script.parentElement.remove();
+                                            }
                                             let video_course_data_array = [];
                                             for (let data of temp_video_course_data_array) {
                                                 video_course_data_array.push({
@@ -1433,7 +1447,7 @@
                     {
                         tagName: 'div',
                         ...eg_gjs_child_component_properties,
-                        ...eg_gjs_container_non_editable,
+                        ...eg_gjs_container_non_editable_extra_msg,
                         content: `
                             <div>
                                 <div class="text-center"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
@@ -1515,6 +1529,10 @@
                                     .then(resp => {
                                         if (resp.status) {
                                             const temp_e_library_course_data_array = resp.result.data;
+                                            if (temp_e_library_course_data_array.length === 0) {
+                                                // Remove parent div of ebook course
+                                                doc_script.parentElement.remove();
+                                            }
                                             let e_library_course_data_array = [];
                                             for (let data of temp_e_library_course_data_array) {
                                                 e_library_course_data_array.push({
@@ -2148,7 +2166,11 @@
                                         if (xhr.status === 200) {
                                             const resp = JSON.parse(xhr.responseText);
                                             if (resp.status) {
-                                                const data = JSON.parse(resp.result.data.trending_l2s);
+                                                const data = resp.result.data.trending_l2s ? JSON.parse(resp.result.data.trending_l2s) : [];
+                                                if (data.length === 0) {
+                                                    // Remove parent div of live course
+                                                    doc_script.parentElement.remove();
+                                                }
                                                 let html_trending_exam_card_string= '';
                                                 for (let idx = 0; idx < data.length; idx++){
                                                     html_trending_exam_card_string += `
@@ -2361,7 +2383,7 @@
         id: 'delete_button',
         className: 'fa fa-trash',
         command: function(gJeditor) {
-            clearCanvasTemplate2();
+            homepageTemplate2Utilities(7);
         },
         attributes: { title: 'Remove All Components' },
         active: false

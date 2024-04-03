@@ -355,9 +355,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.tsP_package').show(300);
 					$('.mobEx_testSeies_ExamName').show(300);
 					$('footer').slideDown(300);
+					let client_features_status_cookie_value = JSON.parse(localStorage.getItem('client_features_status'));
+					let client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta'));
 					if ($scope.all_test.tests_available === 0) {
-						$('.app_redirect_container').css('display', 'flex');
-						$scope.showRedirectDataToApp();
+						$('.no_testseries_container').css('display', 'flex');
+						if ('ft_ios_app_created' in client_features_status_cookie_value || client_meta_cookie_value['android_main_app_url']) {
+							$('.app_redirect_container').css('display', 'grid');
+							$scope.showRedirectDataToApp();
+						} else {
+							$('.desktop_version_container').css('display', 'grid');
+						}
 					}
 				}
 				else {

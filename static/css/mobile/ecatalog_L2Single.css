@@ -306,7 +306,7 @@ body{
   padding: 5px 0 20px 0;
 }
 /* App redirect container */
-.app_redirect_container {
+.no_testseries_container {
   background: #FDF2C3;
   display: flex;
   flex-direction: column;

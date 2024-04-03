@@ -117,10 +117,28 @@ function updateTestsTable(page_id=1) {
             let minimun_qc_review_pass_percentage = TEST_DATA['minimun_qc_review_pass_percentage'];
             let minimun_qa_failed_question_count = TEST_DATA['minimun_qa_failed_question_count'];
             $('#qa_fail_div').attr('title', `Minimun QA failed question count is ${minimun_qa_failed_question_count}`);
+            let video_tutorial_html = `
+                <div class="icon_margin_md" style="float: right; margin-right:${WHITELABEL_PRIVILEDGE_CLIENT ? '21%' : '3%'};">
+                    <span id="help_video_button" title="Status Update Of Test and Price Video Tutorial" style="position: absolute; top:${WHITELABEL_PRIVILEDGE_CLIENT ? '-8px' : '-13px'}; margin-left:2px; cursor: pointer; float: right;" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                        <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-top: 25%; margin-left: 24%;"/>
+                    </span>
+                </div>`;
             if (WHITELABEL_PRIVILEDGE_CLIENT){
                 $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`);
                 $(".qp_qc_qa_checkbox").show();
+                $('#qc_qcr_last_updated').after(video_tutorial_html);
+                if(window.innerWidth <= 754) {
+                    let style_html = `
+                        <style>
+                            #help_video_button img {
+                                margin-top: 91% !important;
+                                margin-left: 36%  !important;
+                            }
+                        </style>`;
+                    $('head').append(style_html);
+                }
             } else {
+                $('.qp_qc_qa_checkbox:first-child').before(video_tutorial_html);
                 $('#extra_filter_option').children('option[value="qp_pass_perform"], option[value="qp_fail_perform"], option[value="qc_pass_perform"], option[value="qa_pass_perform"], option[value="qa_fail_perform"]').remove();
             }
             $('#qa_pass_percent_html').html(`Show >= ${minimun_qc_review_pass_percentage}% QA Passed Test(s)`);
@@ -938,4 +956,7 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
 // ####################################################################################################

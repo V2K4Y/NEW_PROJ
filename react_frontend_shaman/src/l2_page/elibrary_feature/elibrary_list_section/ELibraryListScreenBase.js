@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, importAllImages } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData } from '../../../Constant';
 import { Card } from 'react-bootstrap';
-import lock from '../../../assests/lock.svg';
+import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
 import CartPage from '../../cart_page/cart_page';
 import { Loader } from '../../../general_components/loader/Loader';
@@ -9,7 +9,7 @@ import ErrorHandling from '../../../general_components/ErrorHandling';
 import CardImages from '../../../general_components/CardImage';
 import arrow from '../../../assests/video_arrow.svg';
 
-const images = importAllImages(require.context('./asset', false, /\.(gif|jpe?g|svg)$/));
+const images = importAllImages(require.context('../../../assests', false, /\.(gif|jpe?g|svg)$/));
 
 export default class ELibraryListScreenBase extends Component {
     constructor(props) {
@@ -27,49 +27,14 @@ export default class ELibraryListScreenBase extends Component {
             // Only get executed when app is updated.
             this.state.api_call_data_loading = true;
             this.state.downloaded_ebooks_ids = null;
-            this.getDownloadedEbooksDataAndRemoveLoader();
-        }
-    }
-
-    getDownloadedEbooksDataAndRemoveLoader() {
-        window.getElibDSData = (data) => {
-            let elib_ns_user_default_data = Object.values(JSON.parse(atob(data)));
-            // To check whether we have downloaded data or not.
-            if (elib_ns_user_default_data.length !== 0) {
-                for (let data of elib_ns_user_default_data) {
-                    // Retrieving data of selected active course only.
-                    if (data['data'][this.props.elibrary_course_api_response[0]] !== undefined) {
-                        this.setState({
-                            downloaded_ebooks_ids: Object.keys(data['data'][this.props.elibrary_course_api_response[0]]['data']),
-                            api_call_data_loading: false
-                        });
-                        break;
-                    } else {
-                        // As in case of downloaded data, we only render the component once we retrieve the downloaded ebook ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
-                        this.setState({
-                            downloaded_ebooks_ids: [],
-                            api_call_data_loading: false
-                        });
-                    }
-                }
-            } else {
-                // As in case of downloaded data, we only render the component once we retrieve the downloaded ebook ids. So setting state of 'downloaded_ebooks_ids' to '[]' and hiding loader is necessary so that component will get rendered if we don't have downloaded data for that selected active course.
-                this.setState({
-                    downloaded_ebooks_ids: [],
+            // Get the downloaded data and remove loader.
+            getDownloadedData('elib_ds', this.props.elibrary_course_api_response[0], (downloaded_ebooks_ids) => {
+                this.setState({ 
+                    downloaded_ebooks_ids: downloaded_ebooks_ids,
                     api_call_data_loading: false
                 });
-            }
-        }
-
-        // Get the elibrary data from local storage of app, so that we can get the id of downloaded ebooks.
-        let msg_wv = {
-            'wv_action': 'get_ns_user_default_key_data',
-            'wv_data': JSON.stringify({
-                'ns_user_default_key': 'elib_ds',
-                'global_function_name': 'getElibDSData'
             })
         }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     }
 
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
@@ -211,12 +176,11 @@ export class ELibraryCard extends Component {
 
         this.state = {
             ebook_download_completed: false,
-            download_ebook_api_response: null,
             show_api_call_error_msg: null
         };
     }
 
-    async getEbookData(ebook_file_id, callback, is_downloaded = false, is_video_pdf = false) {
+    async getEbookData(ebook_file_id, callback, is_download = false, is_video_pdf = false) {
         // To get the url of e-book/video pdf.
         let opt_req_parameters = {};
         if (is_video_pdf) {
@@ -238,7 +202,7 @@ export class ELibraryCard extends Component {
                 },
                 method: 'POST'
             };
-            if (is_downloaded) {
+            if (is_download) {
                 opt_req_parameters['data']['request_for_download'] = 'download_ebook';
             }
         }
@@ -246,11 +210,8 @@ export class ELibraryCard extends Component {
         let url = '/api/v1/android/generic_handler';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         if (resp.status) {
-            this.setState({
-                download_ebook_api_response: resp.result.data
-            }, () => {
-                callback();
-            })
+            // Callback to be executed either to download ebook or open it directly.
+            callback(resp.result.data);
         } else {
             this.props.errorStateHandler(resp.msg);
             this.props.updateLoaderState(false);
@@ -260,11 +221,11 @@ export class ELibraryCard extends Component {
     async eBookClickHandler(dropbox_ebook_file_id, is_video_pdf = false) {
         // Open the e-book pdf.
         this.props.updateLoaderState(true);
-        await this.getEbookData(dropbox_ebook_file_id, () => {
+        await this.getEbookData(dropbox_ebook_file_id, (ebook_data) => {
             // Sending msg to Swift to open pdf
             let msg_wv = {
                 'wv_action': 'open_ebook_pdf',
-                'wv_data': is_video_pdf ? this.state.download_ebook_api_response.dropbox_temp_link : this.state.download_ebook_api_response
+                'wv_data': is_video_pdf ? ebook_data.dropbox_temp_link : ebook_data
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 
@@ -279,113 +240,16 @@ export class ELibraryCard extends Component {
         }, false, is_video_pdf);
     }
 
-    async downloadEbook(course_id, course_name, item_id, item_name) {
+    async downloadEbook(course_id, course_name, download_item_id, download_item_name) {
         // Show the loader.
         this.props.updateLoaderState(true);
-        // Update download progress percent.
-        window.downloadEbookProgress = (progress_percent) => {
-            if (progress_percent >= 100) {
-                this.props.updateLoaderText(`Downloading Complete`);
-                setTimeout(() => {
-                    this.props.updateLoaderState(false);
-                }, 2400);
-            } else {
-                // Only update the download progress in UI if diference if greater than 2400 ms. This ensures that progress percent will be shown smoothly rather than updating it again and again, which makes the UI look bad due to continuous transition.
-                if (window.last_download_update_call && (new Date()).getTime() - window.last_download_update_call < 2400) {
-                    return;
-                }
-                this.props.updateLoaderText(`Downloading: ${progress_percent}%`);
-                window.last_download_update_call = (new Date()).getTime();
-            }
-        }
-
-        // To show the error.
-        window.downloadEbookError = (error_code) => {
-            /*
-            Meaning of different "error_code":
-                1.1: JS error when calling 'downloadedEbookData' function i.e. download success function call.
-                1.2: JS error when calling 'downloadEbookProgress' function i.e. download progress function call.
-                2: Error in downloading file or in moving dwonloaded file to the location.
-                3: Invalid PDF or may be due to network.
-            */
-            this.props.errorStateHandler(`File download. Error Code ${error_code}`)
-            this.props.updateLoaderState(false);
-        }
 
         // Get the e-book url and send message to Swift to download it.
-        await this.getEbookData(item_id, () => {
-            // Global function which Swift can call with the relevant data of the downloaded e-book.
-            window.downloadedEbookData = (elib_ns_user_default, core_data, document_file_path) => {
-                const prepareNewNSDefaultDSAndUpdateSwift = (elib_ns_user_default, core_data, document_file_path) => {
-                    // Preparing downloaded e-book DS to send it to Swift to store it in UserDefault.
-                    /* 
-                        DS structure-
-                        {
-                            l2_id: {
-                                date: <Integer>,
-                                name: <String>,
-                                type: "elibs"
-                                data: {
-                                    course_id: {
-                                        date: <Integer>,
-                                        name: <String>,
-                                        type: "ebooks"
-                                        data: {
-                                            ebook_id: [ebook_name, file_path]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    */
-                    if (!(core_data[0] in elib_ns_user_default)) {
-                        elib_ns_user_default[core_data[0]] = {
-                            "name": core_data[1],
-                            "date": +(new Date()),
-                            "type": "elibs",
-                            "data": {}
-                        };
-                    }
-                    if (!(core_data[2] in elib_ns_user_default[core_data[0]]["data"])) {
-                        elib_ns_user_default[core_data[0]]["data"][core_data[2]] = {
-                            "name": core_data[3],
-                            "date": +(new Date()),
-                            "type": "ebooks",
-                            "data": {}
-                        }
-                    }
-                    elib_ns_user_default[core_data[0]]["data"][core_data[2]]["data"][core_data[4]] = [core_data[5], document_file_path];
-                    let msg_wv = {
-                        'wv_action': 'update_ns_user_default_key_data',
-                        'wv_data': `${JSON.stringify({
-                            'ns_user_default_data': btoa(JSON.stringify(elib_ns_user_default)),
-                            'ns_user_default_key': 'elib_ds'
-                        })}`
-                    }
-                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                }
-                prepareNewNSDefaultDSAndUpdateSwift(JSON.parse(atob(elib_ns_user_default)), JSON.parse(atob(core_data)), document_file_path);
+        await this.getEbookData(download_item_id, (ebook_data) => {
+            // Message send to Swift to start the download and execute post download function.
+            downloadData(ebook_data.l2_id, ebook_data.l2_name, course_id, course_name, download_item_id, download_item_name, ebook_data.dropbox_temp_link, 'elib_ds', this.props.updateLoaderState, this.props.updateLoaderText, this.props.errorStateHandler, () => {
                 this.setState({ ebook_download_completed: true });
-            };
-
-            /*
-             1. Sending data to Swift to download e-book and get data from NS UserDefault.
-             2. The item_id format is like 'id:<id>' but as colon(:) is not supported for file name, it gets converted into 'id/<id>' when getting saved.
-                But when Swift will find the file to open, it will find with original name i.e. id:<id>. That's why we are replacing the colon(:) from item_id.
-            */
-            let msg_wv = {
-                'wv_action': 'start_download_and_get_ns_user_default_key_data',
-                'wv_data': `${JSON.stringify({
-                    'core_data': btoa(JSON.stringify([this.state.download_ebook_api_response.l2_id, this.state.download_ebook_api_response.l2_name, course_id, course_name, item_id, item_name])),
-                    'item_url': this.state.download_ebook_api_response.dropbox_temp_link,
-                    'ns_user_default_key': 'elib_ds',
-                    'file_name': `${course_id}-${item_id.replace(':','')}-${Math.floor(10000 + Math.random() * 90000)}.pdf`,
-                    'download_success_function': 'downloadedEbookData',
-                    'download_progress_function': 'downloadEbookProgress',
-                    'download_error_function': 'downloadEbookError'
-                })}`
-            }
-            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            })
         }, true);
     }
 
@@ -396,7 +260,7 @@ export class ELibraryCard extends Component {
                     <div className="row" >
                         <div className={`col-2  ${styles.ebook_pdf_img_container}`}>
                             <div className='d-flex h-100'>
-                                <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={images['pdf.svg']} alt='pdf-img'></img>
+                                <img className='m-auto' style={{ width: '35px' }} loading='lazy' src={pdf} alt='pdf-img'></img>
                             </div>
                         </div>
                         <div className="col-7" style={{ margin: 'auto 0' }}>
@@ -418,7 +282,7 @@ export class ELibraryCard extends Component {
                                         <span className={styles.ebook_view_option} onClick={() => { this.eBookClickHandler(this.props.data[0]) }}>View</span>
                                     </div>
                                     : <div>
-                                        <img className="d-block m-auto" loading='lazy' src={lock} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`); }}></img>
+                                        <img className="d-block m-auto" loading='lazy' src={images['lock.svg']} alt='lock-img' onClick={() => { this.props.openCartPage(BASE_URL + `/cart/exam_package/0?ebco_id=${this.props.course_api_response[0]}`); }}></img>
                                     </div>
                             }
                         </div>

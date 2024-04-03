@@ -4,8 +4,12 @@ import asyncpg, asyncio, aiohttp
 from tornado.web import escape
 from bs4 import BeautifulSoup
 import requests, re
+import cv2
+import numpy as np
+import base64
+import time
 
-dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../../../.env')
 load_dotenv(dotenv_path)
 
 
@@ -17,7 +21,42 @@ PG_CONFIG = {
     'port': os.getenv('DB_PORT')
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
-BASE_URL = None  # For example you want to run this script on Live server then use 'https://testseries.edugorilla.com' instead of None
+BASE_URL = os.getenv('HOME_URL')
+
+def hasBlackAndWhiteImage(grayscale_image, threshold=200):
+    unique_values = np.unique(grayscale_image)
+    return all(value < threshold or value > 255 - threshold for value in unique_values)
+
+def removeBackground(base64_image):
+    '''
+    This block of code used to remove background of an image. This function take argument as a base64 image string and return base64 image string.
+    Note:- This code skip those images which background have colored instead of black and white.
+    '''
+    decoded_image = base64.b64decode(base64_image.split(",")[1])
+    file_bytes = np.asarray(bytearray(decoded_image), dtype=np.uint8)
+    im = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+    grayscale = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    # Skip those images which have not black and white
+    if not hasBlackAndWhiteImage(grayscale):
+        # Return the original image without any processing
+        _, encoded_original = cv2.imencode(".png", im)
+        base64_original = base64.b64encode(encoded_original).decode("utf-8")
+        return 'data:image/png;base64,' + base64_original
+
+    _, mask = cv2.threshold(grayscale, 200, 255, cv2.THRESH_BINARY_INV)
+    mask_inv = cv2.bitwise_not(mask)
+    im[mask_inv > 0] = [255, 255, 255]
+    _, encoded_image = cv2.imencode(".png", im)
+    base64_output = base64.b64encode(encoded_image).decode("utf-8")
+    return ('data:image/png;base64,' + base64_output)
+
+def updateSrcImage(soup):
+    for img_tag in soup:
+        if 'src' not in img_tag.attrs:
+            continue
+        if not img_tag['src'].startswith('data:image'):
+            continue
+        img_tag['src'] = removeBackground(img_tag['src'])
 
 async def getEgUserCookie():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -46,14 +85,10 @@ async def getEgUserCookie():
         return eg_user_cookie_val[0].replace('"','')
 
 async def main():
-    if not BASE_URL:
-        print("Please enter Base URL")
-        return
-
     L0 = "528"
     L1 = "539"
     L2 = "290"
-    L3 = "81804"
+    L3 = "83416"
     lang_supported = '1'
 
     user_cookie = await getEgUserCookie()
@@ -82,7 +117,8 @@ async def main():
 
         for test_index in range(0, test_idx_details[1]):
             if total_test_created == task_batch:
-                return
+                # When we have inserting test at a same time then server load going to high that's why we sleep 10 min after every 5 test inserting
+                time.sleep(600)
 
             final_test_data = dict()
             final_input_file_path = 'data/%s/test_%s_%s.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
@@ -96,17 +132,17 @@ async def main():
                 test_data = json.load(f)
             test_name = test_data['test_name']
             if test_name in math_class_XII:
-                L4 = "81810"
+                L4 = "83420"
             elif test_name in math_class_XI:
-                L4 = "81809"
+                L4 = "83419"
             elif test_name in chemistry_class_XII:
-                L4 = "81808"
+                L4 = "83422"
             elif test_name in chemistry_class_XI:
-                L4 = "81807"
+                L4 = "83421"
             elif test_name in physics_class_XII:
-                L4 = "81806"
+                L4 = "83418"
             elif test_name in physics_class_XI:
-                L4 = "81805"
+                L4 = "83417"
             else:
                 print("Not valid L4 Id")
                 continue
@@ -132,7 +168,25 @@ async def main():
                 q_html = qsoup.find(class_='floatright')
                 if q_html and q_html.string:
                     q_html.string.wrap(qsoup.new_tag('b'))
-                
+                # Remove background of an image which is in question.
+                q_html_img_tags = qsoup.find_all('img')
+                if q_html_img_tags:
+                    updateSrcImage(q_html_img_tags)
+                # Remove Youtube button and its hyper Link in question.
+                y_html = qsoup.find('a', class_='yticon')
+                if y_html:
+                    y_html.extract()
+
+                # Remove Youtube button and its hyper Link in solution.
+                sol_soup = BeautifulSoup(item[2], 'html.parser')
+                sol_youtube_element = sol_soup.find('a', class_='yticon')
+                if sol_youtube_element:
+                    sol_youtube_element.extract()
+                # Remove background of an image which is in solution.
+                sol_html_img_tags = sol_soup.find_all('img')
+                if sol_html_img_tags:
+                    updateSrcImage(sol_html_img_tags)
+
                 q_language, qtmpl_status = 1, 0
                 final_question_data['max_marks'] = 1
                 final_question_data['neg_marks'] = 0
@@ -150,6 +204,10 @@ async def main():
                     br_tag = soup.find_all('br')
                     if br_tag:
                         br_tag[-1].unwrap()
+                    # Remove background of an image which is in option.
+                    option_html_img_tags = soup.find_all('img')
+                    if option_html_img_tags:
+                        updateSrcImage(option_html_img_tags)
 
                     q_option.append(str(soup))
                     correct_option.append(str(option[1]))
@@ -158,12 +216,15 @@ async def main():
 
                 if item[3] == 2:
                     qtmpl = 'input'
+                    correct_option = ""
+                    if item[1]:
+                        correct_option = (q_option[0].split('Correct Answer:'))[1].strip()
                 else:
                     qtmpl = 'single_select'
                 final_question_data['que'][q_language] = {
                         "q_option": q_option,
                         "q_string": str(qsoup),
-                        "q_answer": {"q_ans": correct_option, "q_exp": item[2]},
+                        "q_answer": {"q_ans": correct_option, "q_exp": str(sol_soup)},
                         "answer_type": qtmpl
                     }
                 sec_questions.append(final_question_data)

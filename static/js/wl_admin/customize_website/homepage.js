@@ -134,6 +134,76 @@ function init() {
                                 'Style Manager');
                         }
                     }
+                    if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
+                        let page_id = -1;
+                        // Live Course
+                        let lcco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let lcco_url = "/wl_admin/live_classes";
+                        // Video Course
+                        let vcco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let vcco_url = "/wl_admin/packages/video_course_packages";
+                        // E-Library
+                        let ebco_request_ds = {
+                            'action': 'get_existing_courses',
+                            'page_id': page_id,
+                            'get_active_only': true
+                        }
+                        let ebco_url = "/wl_admin/packages/e_library_packages";
+                        ['Video Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
+                        ['Live Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
+                        ['E-Library (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
+                        // Open Modal
+                        gJeditor.on('modal:open', props => {
+                            $('body').css('overflow', 'hidden');
+                        });
+                        gJeditor.Modal.open({
+                            title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
+                            content: ` 
+                                <div class="container text-center">
+                                    <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
+                                    <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;" data-model_name="${model_name}"></div>
+                                    <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
+                                </div>`
+                        });
+                        let course_key = {
+                            'Video Courses (Editable)': 'video_course_id',
+                            'Live Courses (Editable)': 'live_class_course_id',
+                            'E-Library (Editable)': 'ebook_id'
+                        }
+                        gJeditor.on('modal:close', props => {
+                            $('body').css('overflow', 'auto');
+                            let courses_data_ids = []
+                            $('.card-select-active').each((idx, node)=>{
+                                courses_data_ids.push(parseInt($(node).data().course_id));
+                            });
+                            // After closing modal scripts of all elements are coming so adding condtion "$('#course_card_idd').data().model_name === model_name" to take only those script which is to be updated.
+                            if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
+                                let script_tag_old = model.getEl().querySelectorAll("script")[0];
+                                let script_tag_new = document.createElement("script");
+                                courses_data_ids = JSON.stringify(courses_data_ids)
+                                let form_data_string = `form_data.append('${course_key[model_name]}', JSON.stringify(${courses_data_ids}));`;
+                                let indexToUpdate = script_tag_old.innerHTML.indexOf('new FormData()');
+                                let charArray = script_tag_old.innerHTML.split('');
+                                charArray.splice(indexToUpdate + 'new FormData();'.length, 0, '\n' + form_data_string);
+                                const script_text = document.createTextNode(charArray.join(''));
+                                model.attributes.components.models[3].attributes.content = charArray.join('');
+                                script_tag_new.appendChild(script_text);
+                                script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                                $('.card-select-active').each((idx, node)=>{
+                                    // Removing active class to unselect all cards.
+                                    $(node).removeClass('card-select-active');
+                                });
+                            }
+                        });
+                    }
                 }
             });
             gJeditor.on('block:drag:start', () => {
@@ -158,6 +228,7 @@ function init() {
                 }
                 localStorage.removeItem('default_json_2');
             });
+
             // Event listener for showing save button on dragging the components onto the canvas.
             gJeditor.on('block:drag:stop', () => {
                 showHideSaveButton(true);
@@ -165,13 +236,6 @@ function init() {
             $('#template_2_non_customizable_iframe').remove();
         }
     });
-}
-
-function clearCanvasTemplate2 () {
-    // Hiding toolbar that is not hiding on clearing the complete content.
-    gJeditor.selectRemove(gJeditor.getSelected());
-    gJeditor.setComponents([]);
-    showHideSaveButton(true);
 }
 
 function restoreDefaultTemplate () {
@@ -626,7 +690,7 @@ function generateAlert(status, msg, msg_delay_time = 2000) {
     $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
 }
 
-function homepageTemplate2Utilities(mode) {
+function homepageTemplate2Utilities(mode, optional_arguments={}) {
     /*
     This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
         1 - Reset template 2 changes.
@@ -700,7 +764,53 @@ function homepageTemplate2Utilities(mode) {
         } else {
             $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Template ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
         }
+    } else if (mode === 5) {
+        // Getting the cards of courses.
+        $.post(optional_arguments.url, optional_arguments.request_ds, function (resp) {
+            if (resp.status) {
+                let html_card_string = '';
+                let course_data = resp.result.data.courses_data;
+                for (let idx = 0; idx < course_data.length; idx++) {
+                    html_card_string += `
+                            <div class="col-3">
+                            <div class="card card-select" style="height: 135px; cursor: pointer;" onclick="selectCard(this)" data-course_id=${course_data[idx][0]}>
+                                <img src="${course_data[idx][9]}" style="height: 90px" />
+                                <div class="card-section di-flex align-items-center">
+                                    <div style="color: #282828; font-family: 'Poppins'; font-size: 16px; font-weight: 600; padding: 2px 5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis;" title="${course_data[idx][1]}">${course_data[idx][1]}</div>
+                                </div>
+                            </div>
+                        </div>`
+                }
+                document.getElementById('course_card_idd').innerHTML = html_card_string;
+            }
+        });
+    } else if (mode === 6) {
+        // Update the courses data as per top 10 selected courses data.
+        let courses_data_ids = [];
+        $('.card-select-active').each((idx, node)=>{courses_data_ids.push($(node).data().course_id)});
+        if (courses_data_ids.length <= 0) {
+            $('#selection_message').css('color', 'red');
+            setTimeout(() => {
+                $('#selection_message').css('color', 'white')
+            }, 2000);
+            return;
+        }
+        gJeditor.Modal.close();
+    } else if (mode === 7) {
+        // Hiding toolbar that is not hiding on clearing the complete content.
+        gJeditor.selectRemove(gJeditor.getSelected());
+        gJeditor.setComponents([]);
+        showHideSaveButton(true);
     }
+}
+
+function selectCard(node) {
+    if ($('.card-select-active').length >= 10 && !$(node).hasClass('card-select-active')){
+        generateAlert(false, "You can select only maximum of 10 courses.");
+        return;
+    }
+    $(node).toggleClass('card-select-active');
+    $('#update_list_btn_id').text(`Update Course List (${$('.card-select-active').length})`)
 }
 
 $(window).on('scroll',function() { 
@@ -921,7 +1031,7 @@ function saveHomePageDetails() {
 
 function getContactInfo(template_2_active = false) {  // Get contact info for the alert and show it in the alert if template 2 is active and homepage customization is allowed.
     let website_features_status = JSON.parse(getCookie('website_features_status'));
-    if ('ft_allow_homepage_customization' in website_features_status) {
+    if (website_features_status && 'ft_allow_homepage_customization' in website_features_status) {
         let homepage_customization_allowed = JSON.parse(website_features_status.ft_allow_homepage_customization)[1];
         if (!homepage_customization_allowed && template_2_active) {
             let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_contact_info_for_enabling_feature`;

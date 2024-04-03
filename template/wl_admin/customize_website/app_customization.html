@@ -15,17 +15,22 @@
         transform: translateX(-50%);
     }
 
-  .app_theme_images {
-    display: block;
-    background: url(/static/images/app_theme_customisation.png) no-repeat;
-    overflow: hidden;
- }
-
- @media only screen and (min-width: 650px) {
     .app_theme_images {
-        margin-left: 50px;
+        display: block;
+        background: url(/static/images/app_theme_customisation.png) no-repeat;
+        overflow: hidden;
     }
-}
+
+    @media only screen and (min-width: 650px) {
+        .app_theme_images {
+            margin-left: 50px;
+        }
+    }
+    @media (max-width: 767px) {
+        #help_video_div {
+            margin-right: 10% !important;
+        }
+    }
 </style>
 {% end %}
 
@@ -37,6 +42,11 @@
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i>
                     <b>Themes</b>
+                    <div id="help_video_div" style="float: right; margin-right: 3%;">
+                        <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: 7px; margin-left: 0" title="App Customization Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                            <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-left: 24%;"/>
+                        </div>
+                    </div>
                 </div>
                 <div class="row justify-content-center mt-2">
                     <div class="col-md-11 col-sm-11" id="customize_app_theme_color" style="display: none;">
@@ -193,6 +203,23 @@
             <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
                 <span aria-hidden="true">&times;</span>
             </button>
+        </div>
+    </div>
+
+    <!-- Video Tutorial Modal -->
+    <div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Tutorial On How To Customize Your Apps</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-1">
+                    <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/rdb-cFeQCKQ?start=45&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2" style="height: 500px; width: 100%;"></iframe>
+                </div>
+            </div>
         </div>
     </div>
 {% end %}

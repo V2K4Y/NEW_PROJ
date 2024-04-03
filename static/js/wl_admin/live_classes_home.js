@@ -952,7 +952,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
-        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_lecture_name);
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_lecture_name, false, true);
         toggleLoadAnimation(document.getElementById("modal_existing_classes_in_selected_course"), "off");
     } else {
         // Make API call and get data
@@ -967,7 +967,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
                 // Add API response to the HTML node so that it can be cached response can be used to reduce API call
                 $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
                 // Update video player in HTML
-                updateEgVideoPlayerHTML(data, encoded_lecture_name);
+                updateEgVideoPlayerHTML(data, encoded_lecture_name, false, true);
             } else {
                 alert(resp.msg);
             }
@@ -3081,4 +3081,8 @@ $('.filter_courses').on('keypress', function(e) {
         e.preventDefault();                     // Prevent default behaviour
         return false;
     }
+});
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
 });

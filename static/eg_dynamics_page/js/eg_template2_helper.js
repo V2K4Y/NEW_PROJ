@@ -806,6 +806,10 @@ EG_GR_HELPER = {
         }
         // Get all L0 and L1 ds
         EG_GR_HELPER.getL0L1DSForExploreAllProduct(tab_sub_action_mapping[idx_tab], (l0_l1_ds) => {
+            if (l0_l1_ds.length === 0) {
+                EG_GR_HELPER.exploreAllProductsTabClickHandler(idx_tab + 1, node_tab_clicked.nextElementSibling);
+                node_tab_clicked.remove();
+            }
             let html_l0_tab_string = "";
             const is_mobile = EG_GR_HELPER.isMobile();
             for (const l0_ds of l0_l1_ds) {

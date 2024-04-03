@@ -150,9 +150,17 @@ function fillCouponAllotDropdown() {
     $.getJSON(url, function(resp) {
         var html = "";
         var data = resp.result.data;
+        let video_tutorial_html = `
+            <div id="help_video_div" style="float: right; margin-right: 10%;">
+                <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '10px' : '7px'}; margin-left:  ${'ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true ? '1%' : '0'}" title="Create New User Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
+                    <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-left: 24%;"/>
+                </div>
+            </div>`;
         if ('ft_allow_bulk_signup' in data && data.ft_allow_bulk_signup === true) {
             $('#bulk_import_user').show();
+            $('#card_title').after(video_tutorial_html);
         } else {
+            $('#bulk_import_user').before(video_tutorial_html)
             $('#bulk_import_user').remove();
         }
         if(data.length) {
@@ -655,3 +663,7 @@ function verifyUserData(field, value) {
         return /^\d{10}$/.test(value.trim());
     }
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
