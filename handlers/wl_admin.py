@@ -4707,6 +4707,40 @@ class ActivityHistory(BaseHandler):
             # Send repsonse
             return self.write_api_response(response_ds)
 
+        elif action == 'non_qc_pass_que':
+            test_id = int(self.get_argument('test_id'))
+            lang_id = self.get_argument('lang_id', None)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EGT.qdata AS qdata, ETM.lang_supported AS lang_supported
+                    FROM eg_tests AS EGT
+                    INNER JOIN eg_test_meta AS ETM ON EGT.ID = ETM.ID
+                    WHERE EGT.ID = $1;
+                    '''
+                db_result_test_data = await connection.fetchrow(q, test_id)
+
+            qdata = escape.json_decode(db_result_test_data['qdata'])
+            supported_lang = escape.json_decode(db_result_test_data['lang_supported'])
+            if not lang_id:
+                lang_id = supported_lang[0]
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT sec_id, q_id FROM eg_1_question_quality_check_tracking WHERE test_id = $1 AND lang_code = $2 AND status;"
+                db_result_qc_pass = await connection.fetch(q, test_id, lang_id)
+            all_qc_pass_que = [record['sec_id']+record['q_id'] for record in db_result_qc_pass]
+
+            response_ds = {'lang_supported':supported_lang}
+            for sec_data in qdata['sec_details']:
+                sec_id = sec_data['sec_id']
+                que_for_section = []
+                for qno_no, que_node in enumerate(sec_data['sec_questions']):
+                    qid = que_node['qid']
+                    if sec_id+qid not in all_qc_pass_que:
+                        que_for_section.append([qid, qno_no+1])
+                response_ds[sec_id] = [sec_data['sec_name']['1'], que_for_section]
+            return self.write_api_response(response_ds)
+
 class CurrentAffairs(BaseHandler):
     '''
     This handler is to fetch the existing current affairs & add, edit and delete current affairs
