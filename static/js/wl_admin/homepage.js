@@ -1299,9 +1299,13 @@ function updateNotificationCard(response_data) {
                     </div> 
                 </div>`;
         });
+        $('#announcements').html(response_data.content_announcement_list.length > 4 ? notification_html + notification_html : notification_html);
+        if (response_data.content_announcement_list.length > 4) {
+            startUpdatesInterval();
+        }
+        $('#recent_updates_card').show();
     }
-    $('#announcements').html(notification_html + notification_html);
-    startUpdatesInterval();
+
 }
 
 function findFirstVisibleChildHeight() {
