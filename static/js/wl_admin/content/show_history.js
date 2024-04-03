@@ -15,12 +15,81 @@ function init() {
     let page_name = getUrlArgument('page_name')
     PAGE_NAME = page_name;
     initializeDateRangePicker();
+    if (PAGE_NAME === 'qc_history') {
+        $('#qc_history_and_non_qc_toggle').show()
+    }
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var key in json_data) {
             LANG_MAP[key] = json_data[key]['fullname'];
         }
         applyFilters();
     });
+}
+
+function nonQCPassQuestions(lang_code=false) {
+    let url = `/wl_admin/content/activity_history?action=non_qc_pass_que&test_id=${atob(getUrlArgument('test_id'))}`;
+    if (lang_code) {
+        url += `&lang_id=${lang_code}`
+    }
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let response = resp.result.data;
+            let lang_html = '';
+            $.each(response['lang_supported'], function(index, language_id) {
+                let is_select = lang_code ? lang_code === language_id : index === 0;
+                lang_html += `
+                    <option value=${language_id} ${is_select ? 'selected' : ''}>${LANG_MAP[language_id]}</option>
+                    `;
+            });
+            delete response['lang_supported']
+
+            let rows_html = "";
+            let total_count = 0;
+            $.each(response, function(key, value) {
+                $.each(value[1], function(index, question_number) {
+                    total_count += 1;
+                    rows_html += `
+                        <tr>
+                        <td>${total_count}</td>
+                            <td>${value[0]}</td>
+                            <td>${question_number[1]}</td>
+                        </tr>`;
+                });
+            });
+
+            let table_html = `
+            <table border="1" align="center" style="min-width: 700px;">
+                <tbody>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Section Name</th>
+                        <th>Question Number</th>
+                    </tr>
+                    ${rows_html}
+                    </tbody>
+            </table>`;
+            $('#history_data_table').html(table_html);
+            $('#language_map select').html(lang_html);
+            $('#show_fail_data, #date_time_filter, #total_count, .card-footer').hide();
+            $('#page_for').text("Non-QC Pass Questions");
+            $('#language_map').show();
+        }
+    });
+}
+
+function toggleQCHistoryAndNonQCPassQno(event) {
+    if (event === 'non_qc_pass_que') {
+        nonQCPassQuestions();
+    }
+    else {
+        init();
+        $('#show_fail_data, #date_time_filter, #total_count, .card-footer').show(); 
+        $('#language_map').hide();
+    }
+}
+
+function handleWithLanguage(lang_code) {
+    nonQCPassQuestions(lang_code)
 }
 
 function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null, page_id) {
