@@ -153,13 +153,13 @@ async def L5Details(self, connection, L4_ids, package_bought):
     
     if self.current_user is None:
         q = '''
-            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
+            SELECT ET.ID, ET.section_id, COALESCE(LL5.test_name, ET.test_name) AS test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
             FROM eg_tests AS ET
-            INNER JOIN eg_test_meta AS ETM
-            ON ET.ID = ETM.ID
+            LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = ET.ID
+            INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
             WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($2::INT[]) AND ETM.origin_wl_id = ANY($3::int[])
             ORDER BY ETM.popularity, ET.ID;
-            '''
+            ''' % self.eg_hosttable_prefix
         L5_res = await connection.fetch(q, L4_ids, allowed_visiblity, allowed_origin_wl_ids)
 
     else: 
