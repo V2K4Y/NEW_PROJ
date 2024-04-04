@@ -6,6 +6,7 @@ const TEMPLATE_INITIALIZATION_STATE = {
     '2': false,
 }
 let BLOCK_DRAG_HAPPENED_BY_USER = false;
+let LAST_AUTOSCROLL_TIMESTAMP = 0;
 
 window.onload = init();
 
@@ -218,6 +219,25 @@ function init() {
             });
             gJeditor.on('block:drag:start', () => {
                 BLOCK_DRAG_HAPPENED_BY_USER = true;
+            });
+            gJeditor.on('block:drag', () => {
+                // Threshold for triggering scroll down/up
+                const lower_threshold = 3 * window.innerHeight / 4;
+                const upper_threshold = window.innerHeight / 4;
+                // Scroll down when dragging towards the bottom of the viewport
+                if (event.screenY > lower_threshold) {
+                    if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+                        window.scrollBy({ top: 35, behavior: 'instant' });
+                        LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+                    }
+                }
+                // Scroll up when dragging towards the top of the viewport
+                else if (event.screenY < upper_threshold) {
+                    if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+                        window.scrollBy({ top: -35, behavior: 'instant' });
+                        LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+                    }
+                }
             });
             // Event listener for showing save button on updating components.
             gJeditor.on('component:update', (model) => {
