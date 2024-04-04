@@ -88,7 +88,6 @@ function updateHomepageElements(days) {
         let resp_data = resp.result.data;
         // Prepare dataset for bar-chart, line-chart & pie-charts
         QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
-        updateNotificationCard(resp_data);
         updateGlobalPieChartDataset(resp_data, days);
         // Update all homepage elements
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
@@ -1283,28 +1282,4 @@ function consumedCouponProgressBarData() {
                                                                                   </div>`);
         }
     });
-}
-
-function updateNotificationCard(response_data) {
-    let notification_html = '';
-    if ('content_announcement_list' in response_data) {
-        response_data.content_announcement_list.forEach((element) => {
-            notification_html += `
-                <div class="alert alert-primary p-1 mb-2" role="alert">
-                    <div class="row">
-                        <div class="col-md-12 notification_text">${element[0]}</div>
-                    </div>
-                    <div class="row text-right">
-                        <div class="col-md-12 notification_text font-italic"><small>${element[1]}</small></div>
-                    </div> 
-                </div>`;
-        });
-        $('#announcements').html(notification_html);
-        $('.badge').text(response_data.content_announcement_list.length);
-    }
-    $('.notifier').show();
-}
-
-function setRecentDownAlignment() {
-    $('.dropdown-menu').css({'right' : '0', 'left' : 'auto'});
 }
