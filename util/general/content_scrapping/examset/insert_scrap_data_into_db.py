@@ -85,20 +85,20 @@ async def getEgUserCookie():
         return eg_user_cookie_val[0].replace('"','')
 
 async def main():
-    L0 = "528"
-    L1 = "539"
-    L2 = "290"
-    L3 = "83416"
+    L0 = 520
+    L1 = 299
+    L2 = 300
+    L3 = 83635
     lang_supported = '1'
 
     user_cookie = await getEgUserCookie()
 
-    math_class_XII = ["Limits and Derivatives", "Limits and Derivatives Part 2", "Mathematical Reasoning Part 1", "Mathematical Reasoning Part 2", "Statistics Questions Part 1", "Statistics Questions Part 2", "Probability Questions Part 1", "Probability Questions Part 2", "Inverse Trigonometric Functions", "Matrices Questions Part 1", "Matrices Questions Part 2", "Determinants Questions Part 1", "Determinants Questions Part 2", "Continuity and Differentiability Part 1", "Continuity and Differentiability Part 2", "Application of Derivatives Part 1", "Application of Derivatives Part 2", "Application of Derivatives Part 3", "Integrals Questions Part 1", "Integrals Questions Part 2", "Integrals Questions Part 3", "Integrals Questions Part 4", "Application of Integrals", "Differential Equations Part 1", "Differential Equations Part 2", "Vector Algebra Questions Part 1", "Vector Algebra Questions Part 2", "Vector Algebra Questions Part 3", "Three Dimensional Geometry Part 1", "Three Dimensional Geometry Part 2", "Three Dimensional Geometry Part 3", "Properties of Triangles"]
-    math_class_XI = ["Sets", "Relations and Functions Questions 1", "Relations and Functions Questions 2", "Trigonometric Functions", "Principles of Mathematical Induction", "Complex Numbers and Quadratic Equations 1", "Complex Numbers and Quadratic Equations 2", "Complex Numbers and Quadratic Equations 3", "Linear Inequalities", "Permutations and Combinations Questions 1", "Permutations and Combinations Questions 2", "Binomial Theorem Questions 1", "Binomial Theorem Questions 2", "Sequences and Series Questions 1", "Sequences and Series Questions 2", "Sequences and Series Questions 3", "Straight Lines and Pair of Straight Lines 1", "Straight Lines and Pair of Straight Lines 2", "Coordinate Geometry Questions 1", "Coordinate Geometry Questions 2", "Coordinate Geometry Questions 3", "Coordinate Geometry Questions 4", "Coordinate Geometry Questions 5"]
-    chemistry_class_XII = ["General Principles and Process of Isolation of Elements Part 1", "General Principles and Process of Isolation of Elements Part 2", "The P Block Elements (15-18) Part 1", "The P Block Elements (15-18) Part 2", "The D and F Block Elements Part 1", "The D and F Block Elements Part 2", "Co-ordination Compounds Part 1", "Co-ordination Compounds Part 2", "Co-ordination Compounds Part 3", "Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers Part 1", "Alcohols, Phenols and Ethers Part 2", "Aldehydes Ketones and Carboxylic Acids Part 1", "Aldehydes Ketones and Carboxylic Acids Part 2", "Amines Questions Part 1", "Amines Questions Part 2", "Biomolecules Part 1", "Biomolecules Part 2", "Polymers", "Chemistry in Everyday Life", "Analytical Chemistry"]
-    chemistry_class_XI = ["Some Basic Concepts of Chemistry", "Some Basic Concepts of Chemistry 2", "Structure of Atom Part 1", "Structure of Atom Part 2", "Classification of Elements and Periodicity in Properties", "Chemical Bonding and Molecular Structure Part 1", "Chemical Bonding and Molecular Structure Part 2", "States of Matter", "Chemical Thermodynamics Part 1", "Chemical Thermodynamics Part 2", "Equilibrium Questions Part 1", "Equilibrium Questions Part 2", "Equilibrium Questions Part 3", "Redox Reactions", "Hydrogen", "The S-Block Elements Part 1", "The S-Block Elements Part 2", "The P-Block Elements (Group 13-14)", "Organic Chemistry Some Basic Principles and Techniques", "Organic Chemistry Some Basic Principles and Techniques 2", "Hydrocarbons Part 1", "Hydrocarbons Part 2", "Environmental Chemistry", "The Solid State", "Solutions Part 1", "Solutions Part 2", "Electrochemistry Part 1", "Electrochemistry Part 2", "Chemical Kinetics Part 1", "Chemical Kinetics Part 2", "Surface Chemistry Part 1", "Surface Chemistry Part 2"]
-    physics_class_XII = ["Electric Charges and Fields", "Electrostatic Potential and Capacitance Part 1", "Electrostatic Potential and Capacitance Part 2", "Electrostatic Potential and Capacitance Part 3", "Current Electricity Questions Part 1", "Current Electricity Questions Part 2", "Current Electricity Questions Part 3", "Moving Charges and Magnetism Part 1", "Moving Charges and Magnetism Part 2", "Magnetism and Matter", "Electromagnetic Induction", "Alternating Currents Part 1", "Alternating Currents Part 2", "Electromagnetic Waves", "Ray Optics and Optical Instruments Part 1", "Ray Optics and Optical Instruments Part 2", "Wave Optics Part 1", "Wave Optics Part 2", "Dual Nature of Matter and Radiation Part 1", "Dual Nature of Matter and Radiation Part 2", "Atoms and Nuclei Questions Part 1", "Atoms and Nuclei Questions Part 2", "Atoms and Nuclei Questions Part 3", "Electronic Devices Part 1", "Electronic Devices Part 2", "Communication Systems"]
-    physics_class_XI = ["Physical world and Measurements Part 1", "Physical world and Measurements Part 2", "Motion in a Straight Line and Plane Part 1", "Motion in a Straight Line and Plane Part 2", "Motion in a Straight Line and Plane Part 3", "Laws Of Motion Part 1", "Laws of Motion Part 2", "Work, Energy and Power Part 1", "Work, Energy and Power Part 2", "System of Particles and Rotational Motion Part 1", "System of Particles and Rotational Motion Part 2", "System of Particles and Rotational Motion Part 3", "Gravitation Part 1", "Gravitation Part 2", "Properties of Solids and Liquids Questions Part 1", "Properties of Solids and Liquids Questions Part 2", "Properties of Solids and Liquids Questions Part 3", "Thermodynamics Part 1", "Thermodynamics Part 2", "Kinetic Theory of Gases Part 1", "Kinetic Theory of Gases Part 2", "Oscillations Part 1", "Oscillations Part 2", "Waves Part 1", "Waves Part 2"]
+    bio_class_XII = ["Reproduction in Organisms", "Sexual Reproduction in Flowering Plants Set 2", "Sexual Reproduction in Flowering Plants Set 1", "Human Reproduction Set 2", "Human Reproduction Set 1", "Reproductive Health", "Principles of Inheritance and Variation Set 2", "Principles of Inheritance and Variation Set 1", "Molecular Basis of Inheritance Set 2", "Molecular Basis of Inheritance Set 1", "Evolution Set 2", "Evolution Set 1", "Human Health and Diseases Set 2", "Human Health and Diseases", "Strategies for Enhancement in Food Production", "Microbes in Human Welfare", "Biotechnology Principles and Processes", "Biotechnology and Its Applications", "Organisms and Populations", "Ecosystem", "Biodiversity and Conservation", "Environmental Issues Set 2", "Environmental Issues Set 1"]
+    bio_class_XI = ["The Living World", "Biological Classification Set 2", "Biological Classification Set 1", "Plant Kingdom Set 2", "Plant Kingdom Set 1", "Animal Kingdom Set 2", "Animal Kingdom Set 1", "Morphology Of Flowering Plants Set 2", "Morphology Of Flowering Plants Set 1", "Anatomy of Flowering Plants", "Structural Organisation in Animals", "Cell - The Unit of Life Set 2", "Cell - The Unit of Life Set 1", "Biomolecules", "Cell Cycle and Cell Division", "Transport In Plants", "Mineral Nutrition", "Photosynthesis in Higher Plants", "Respiration In Plants", "Plant Growth and Development", "Digestion and Absorption", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products and Their Elimination", "Locomotion and Movement", "Neural Control and Coordination", "Chemical Coordination and Integration"]
+    chemistry_class_XII = ["Solid State", "Solutions", "Electrochemistry", "Chemical Kinetics", "Surface Chemistry", "General Principles And Processes Of Isolation Of Elements", "P Block Elements", "D And F Block Elements", "Coordination Compounds", "Haloalkanes and Haloarenes", "Alcohols, Phenols And Ethers", "Aldehydes, Ketones And Carboxylic Acids", "Organic Compounds Containing Nitrogen", "Biomolecules", "Polymers", "Chemistry In Everyday Life"]
+    chemistry_class_XI = ["Some Basic Concepts Of Chemistry", "Structure Of Atom", "Classification Of Elements And Periodicity In Properties", "Chemical Bonding And Molecular Structure", "States Of Matter Gases And Liquids", "Chemical Thermodynamics", "Equilibrium", "Redox Reactions", "Hydrogen", "S-block Elements (Alkali And Alkaline Earth Metals)", "Some P-block Elements", "Organic Chemistry Some Basic Principles And Techniques", "Hydrocarbons", "Environmental Chemistry"]
+    physics_class_XII = ["Electrostatics", "Current Electricity Part 1", "Current Electricity Part 2", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction and Alternating Currents", "Electromagnetic Waves", "Optics Part 1", "Optics Part 2", "Dual Nature of Matter and Radiation", "Atoms and Nuclei Part 1", "Atoms and Nuclei Part 2", "Semiconductor Electronics Part 1", "Semiconductor Electronics Part 2"]
+    physics_class_XI = ["Physical World, Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "System of Particles and Rotational Motion", "Gravitation", "Properties of Matter", "Thermodynamics and Kinetic Theory", "Oscillations", "Waves"]
 
     test_detail_file_path = 'all_details_for_name.json'
     if not os.path.exists(test_detail_file_path):
@@ -108,7 +108,7 @@ async def main():
     with open(test_detail_file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
-    task_batch = 5
+    task_batch = 10
     total_test_created = 0
 
     for h3_index, test_idx_details in data.items():
@@ -117,12 +117,13 @@ async def main():
 
         for test_index in range(0, test_idx_details[1]):
             if total_test_created == task_batch:
+                total_test_created = 0
                 # When we have inserting test at a same time then server load going to high that's why we sleep 10 min after every 5 test inserting
                 time.sleep(600)
 
             final_test_data = dict()
-            final_input_file_path = 'data/%s/test_%s_%s.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
-            imorted_file_path_name = 'data/%s/test_%s_%s_imported.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
+            final_input_file_path = 'neet/%s/test_%s_%s.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
+            imorted_file_path_name = 'neet/%s/test_%s_%s_imported.json' % ("_".join(data[h3_index][0].split(' ')), h3_index, test_index)
 
             if not os.path.exists(final_input_file_path):
                 print("%s file Not Exist" % final_input_file_path)
@@ -131,18 +132,18 @@ async def main():
             with open(final_input_file_path, 'r', encoding='utf-8') as f:
                 test_data = json.load(f)
             test_name = test_data['test_name']
-            if test_name in math_class_XII:
-                L4 = "83420"
-            elif test_name in math_class_XI:
-                L4 = "83419"
+            if test_name in bio_class_XII:
+                L4 = "83641"
+            elif test_name in bio_class_XI:
+                L4 = "83640"
             elif test_name in chemistry_class_XII:
-                L4 = "83422"
+                L4 = "83639"
             elif test_name in chemistry_class_XI:
-                L4 = "83421"
+                L4 = "83638"
             elif test_name in physics_class_XII:
-                L4 = "83418"
+                L4 = "83637"
             elif test_name in physics_class_XI:
-                L4 = "83417"
+                L4 = "83636"
             else:
                 print("Not valid L4 Id")
                 continue
