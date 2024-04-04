@@ -84,6 +84,16 @@ function init() {
                 document.querySelector("#gjs .gjs-editor").style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
                 document.querySelector("main div.container-fluid").style.minHeight = document.querySelector("main div.container-fluid").scrollHeight + 'px';
             }, 1000);
+            // We want show helper texts, when it gets created after user has converted text to link.
+            document.querySelector('[title="Link"]').addEventListener('click', function() {
+                setTimeout(() => {
+                    createLineUI(
+                        gJeditor.getSelected().view.$el[0],
+                        document.querySelector("span[title='Settings']"),
+                        'You can update the link URL from Settings',
+                        1000);
+                });
+            });
             gJeditor.on('component:add', model => {
                 // Component add event is also triggered when already saved element is rendered on canvas.
                 // Therefore to distiguish, we only want show helper texts, when it gets created after user has dropped manually.
