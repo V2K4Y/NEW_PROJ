@@ -41,11 +41,14 @@
             }
             $scope.cookie_for_iPhone = getCookie("pextn");
             if ($scope.cookie_for_iPhone !== null) {
-                // Event received from React to check app build version and google client id.
+                // Event received from React to check whether to show Apple and Google Social Login in app or not.
                 window.addEventListener('message', function (e) {
-                    if (e.data.if_action === 'set_ios_app_build_version_and_check_google_login') {
+                    if (e.data.if_action === 'ios_app_build_version_and_google_config_client_id') {
+                        // Array includes the client portals who don't want Apple Login in their portal.
+                        const hide_apple_login_for_client = ["studententrance.com"].includes(window.location.host);
                         $scope.$apply(() => {
-                            $scope.eg_new_app_build_version_check = e.data.if_data.eg_version;
+                            // Will show Apple Login only if app version > 4.3 and 'hide_apple_login_for_client' value is false.
+                            $scope.is_apple_login_allowed = e.data.if_data.eg_version > 4.3 && !hide_apple_login_for_client;
                             // Will show google login only either if client id stored in DB and client id configured in XCode are same or if priviledged client.
                             $scope.is_google_login_allowed = (e.data.if_data.eg_google_client_id === $('.ios_google_client_id').text()) || WHITELABEL_PRIVILEDGE_CLIENT;
                         });
@@ -407,7 +410,7 @@
                 }
                 if ($scope.cookie_for_iPhone !== null) {
                     let msg_parent = {
-                        'if_action': 'get_ios_app_build_version_and_check_google_login'
+                        'if_action': 'get_ios_app_build_version_and_google_config_client_id'
                     }
                     parent.postMessage(msg_parent, "*");
                 }
