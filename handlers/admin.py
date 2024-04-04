@@ -1439,9 +1439,23 @@ class TaxonomyDeleteL5(BaseHandler):
     async def post(self):
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
+
+        L5_id = int(self.get_body_argument('L5'))
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT EGBD.book_title, EGBD.book_subtitle 
+                FROM eg_book_details AS EGBD
+                INNER JOIN eg_book_data AS EGB ON EGB.book_id = EGBD.ID 
+                WHERE EGB.test_id = $1;
+                '''
+            db_result_book_data = await connection.fetch(q, L5_id)
+        if db_result_book_data:
+            book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
+            book_name_list = ', '.join(book_list)
+            return self.write("<h4>The test can't be deleted because this test is used in %s book</h4>" % book_name_list)
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                L5_id = int(self.get_body_argument('L5'))
                 # Delete the test traces for all whitelabel clients
                 wl_clients = await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")
                 for wlc in wl_clients:
