@@ -5105,7 +5105,7 @@ class TechTeam(BaseHandler):
 
             master_branch_name = "whitelabel"
             local_branch = "local_%s" % master_branch_name
-            remote_name = "shaman-mirror-ssh"
+            remote_name = "markkshitij"
             
             checkout_status = executeGitCommand('git checkout %s' % local_branch, cmd_type='checkout')
             if not checkout_status:
