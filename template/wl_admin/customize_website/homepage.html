@@ -1787,6 +1787,11 @@
             // These styles appendTo: '#style-manager-container'.
             sectors: [
                 {
+                    name: 'Dimension',
+                    open: false,
+                    buildProps: ['margin']
+                },
+                {
                     name: 'Typography',
                     open: false,
                     buildProps: ['font-size', 'font-weight', 'font-family', 'color', 'text-align', 'background']
@@ -1794,7 +1799,7 @@
                 {
                     name: 'Decorations',
                     open: false,
-                    buildProps: ['background-color', 'border-radius', 'border'],
+                    buildProps: ['background-color', 'border-radius', 'border', 'opacity'],
                 }
             ]
         },
