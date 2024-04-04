@@ -133,7 +133,7 @@ function init() {
                         $("span[title='Open Style Manager']").show();
                         // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
                         // We don't want to show text for our "Text" node because they are so high in quantity that UI looks very crowded.
-                        if (model.getInnerHTML() === 'Insert your text here') {
+                        if (model.attributes.type === 'text') {
                             // Timeout has been set for 1000ms because the target icons are conditionally shown
                             // and if we enable arrow before the target element is present, then arrow UI will look broken.
                             createLineUI(
