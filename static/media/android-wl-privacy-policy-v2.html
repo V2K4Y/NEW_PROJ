@@ -170,11 +170,19 @@
             node.innerHTML = data[1];
         }
         for (let node of document.getElementsByClassName('deletion_form')) {
-            node.href = data[2];
+            if (data[1] == 'Educating Arrival') {
+                node.href = 'https://forms.gle/GrqwKJBEesREhFxH9';
+            } else {
+                node.href = 'https://forms.gle/3R2daBLE8Hm8gHK68';
+            }
         }
         for (let node of document.getElementsByClassName('helping_email_id')) {
-            node.href = `mailto:${data[3]}`;
-            node.innerHTML = `<span style="text-decoration: underline">${data[3]}</span>`;
+            let email = 'onlinetestserieshelp@gmail.com';
+            if (data[1] == 'Educating Arrival') {
+                email = 'educatingarrival@gmail.com';
+            }
+            node.href = `mailto:${email}`;
+            node.innerHTML = `<span style="text-decoration: underline">${email}</span>`;
         }
     } else {
         document.getElementById('eg_dev_details_section').remove();
