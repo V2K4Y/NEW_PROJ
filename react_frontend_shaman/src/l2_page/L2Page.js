@@ -381,12 +381,12 @@ export default class L2Page extends Component {
                                 this.errorStateHandler("The authorization attempt has failed.");
                             }
                         };
-                    } else if (e.data.if_action === 'get_ios_app_build_version_and_check_google_login') {
+                    } else if (e.data.if_action === 'get_ios_app_build_version_and_google_config_client_id') {
                         if (window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 5.3) {
                             window.getGoogleClientId = (google_client_id) => {
                                 // Send event to Angular JS to check app version and google client id and then update UI accordingly.
                                 let msg_child = {
-                                    'if_action': 'set_ios_app_build_version_and_check_google_login',
+                                    'if_action': 'ios_app_build_version_and_google_config_client_id',
                                     'if_data': {
                                         eg_version: window.eg_new_app_build_version_check,
                                         eg_google_client_id: google_client_id.replace('.apps.googleusercontent.com', '')
@@ -403,7 +403,7 @@ export default class L2Page extends Component {
                         } else {
                             // Send event to Angular JS to check app version and update UI accordingly.
                             let msg_child = {
-                                'if_action': 'set_ios_app_build_version_and_check_google_login',
+                                'if_action': 'ios_app_build_version_and_google_config_client_id',
                                 'if_data': {
                                     eg_version: window.eg_new_app_build_version_check,
                                     eg_google_client_id: null
