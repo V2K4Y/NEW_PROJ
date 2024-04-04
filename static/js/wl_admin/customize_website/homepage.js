@@ -238,7 +238,19 @@ function init() {
                 }
                 localStorage.removeItem('default_json_2');
             });
-
+            // Event for copy components
+            gJeditor.on('component:clone', (model) => {
+                setTimeout(() => {
+                    if (model.attributes.type === 'link') {
+                        $(`[title="Settings"]`).show();
+                        createLineUI(
+                            gJeditor.getSelected().view.$el[0].nextSibling,
+                            document.querySelector("span[title='Settings']"),
+                            'You can update the link URL from Settings by selecting this component',
+                            1000);
+                    }
+                });
+            })
             // Event listener for showing save button on dragging the components onto the canvas.
             gJeditor.on('block:drag:stop', () => {
                 showHideSaveButton(true);
