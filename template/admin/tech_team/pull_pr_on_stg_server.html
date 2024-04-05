@@ -23,15 +23,14 @@
 
 {% block body %}
 <div class="text-center">
-    <form>
+    <form onsubmit="pullPR(event)">
         <table align="center">
             <tr>
                 <td>PR Number</td>
                 <td><input name="pr_id" required></td>
             </tr>
         </table>
-        <p><input type="button" value="Pull PR" onclick="pullPR()"></p>
-        <input type="submit" hidden>
+        <p><button type="submit" id="submit_button">Pull PR</button></p>
     </form>
 </div>
 
@@ -39,15 +38,10 @@
 
 {% block footer %}
 <script>
-    // Un-select the assignee list dropdown because by default it will have the first item selected
-    $('select[name="assignee_id"')[0].selectedIndex = -1;
-
     /* ---------------------- Functions ------------------- */
     function pullPR() {
-        if (!$('form')[0].checkValidity()) {
-            $('input[type="submit"]').click();
-            return;
-        }
+        event.preventDefault();
+        $('#submit_button').prop('disabled', true);
         let url = "/admin/tech_team"
         let request_ds = {
             'action': 'pull_pr_on_stg_server',
@@ -64,8 +58,9 @@
             }
         }).fail(function () {
             alert("Server side error");
+        }).always(function () {
+            $('#submit_button').prop('disabled', false);
         });
     }
-
 </script>
 {% end %}
