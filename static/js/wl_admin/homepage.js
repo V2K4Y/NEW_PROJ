@@ -96,6 +96,7 @@ function updateHomepageElements(days) {
         directDrawPieChart('all_products_device_distribution');                          // Pie-Chart
         consumedCouponProgressBarData();                                                  // Progress Bar
         loadGraphCharts(resp_data);                                                                // graph-Chart
+        updateNotificationCard(resp_data)
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
         $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
         $('#total_earnings').html(`${currency_symbol} ${resp_data.total_earnings.toLocaleString("en-IN")}`);      // Single-card
@@ -1282,4 +1283,30 @@ function consumedCouponProgressBarData() {
                                                                                   </div>`);
         }
     });
+}
+
+function updateNotificationCard(response_data) {
+    let notification_html = '';
+    if ('content_announcement_list' in response_data) {
+        response_data.content_announcement_list.forEach((element) => {
+            notification_html += `
+                <div class="alert alert-primary p-1 mb-2" role="alert">
+                    <div class="row">
+                        <div class="col-md-12 notification_text">${element[0]}</div>
+                    </div>
+                    <div class="row text-right">
+                        <div class="col-md-12 notification_text font-italic"><small>${element[1]}</small></div>
+                    </div> 
+                </div>`;
+        });
+        $('#announcements').html(notification_html);
+    } else {
+        $('.dropdown-menu').remove();
+    }
+    $('.notifier').show();
+    $('.badge').text(response_data.content_announcement_list ? response_data.content_announcement_list.length : '0');
+}
+
+function setRecentDownAlignment() {
+    $('.dropdown-menu').css({'right' : '0', 'left' : 'auto'});
 }

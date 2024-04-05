@@ -187,3 +187,4 @@ function redirectIfLoggedOut() {
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
 updateFeaturesVisibilityInMenuBasedOnStatus();
+$('.notifier').hide();
