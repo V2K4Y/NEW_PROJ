@@ -279,7 +279,46 @@ function init() {
         }
     });
 }
-
+function demoVideoList() {
+    gJeditor.Modal.open({
+        title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Video Tutorials For Creating Custom UI</div>`,
+        content: `
+            <div class="container">
+                <div class="table-responsive">
+                    <table class="table table-dark">
+                        <tbody>
+                            <tr onclick="PlayDemoVideo('Twex96TFj64')" style="cursor: pointer;">
+                                <th class="align-middle pr-0 pl-1 text-center">1.</th>
+                                <td class="font-weight-bold align-middle pl-0">Basic new UI customisation</td>
+                                <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
+                            </tr>
+                            <tr onclick="PlayDemoVideo('VrRLud-6VfA')" style="cursor: pointer;">
+                                <th class="align-middle pr-0 pl-1 text-center">2.</th>
+                                <td class="font-weight-bold align-middle pl-0">Creating your own custom page footer</td>
+                                <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
+                            </tr>
+                            <tr onclick="PlayDemoVideo('KUb2RKYz4A8')" style="cursor: pointer;">
+                                <th class="align-middle pr-0 pl-1 text-center">3.</th>
+                                <td class="font-weight-bold align-middle pl-0">Adding or updating image</td>
+                                <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>`
+    });
+}
+function PlayDemoVideo(url_id) {
+    let video_url = `https://www.youtube.com/embed/${url_id}?autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1`;
+    // Open modal with the constructed video URL
+    gJeditor.Modal.open({
+        title: `<div style="font-size: 18px; font-weight: 600; margin-left: 12px;"><i class="fa fa-arrow-left mr-2" title="Go To Previous Modal" onclick="demoVideoList()" style="cursor: pointer;"></i>Video Tutorial</div>`,
+        content: `
+            <div class="container text-center" style="min-height: 3em; background: url(/static/images/wl_admin/iphone-spinner.gif); background-position: center; background-repeat: no-repeat; min-width: 3em;">
+                <iframe class="embedded-video-large" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="${video_url}" id="widget2" style="height: 500px; width: 100%;"></iframe>
+            </div>`
+    });
+}
 function restoreDefaultTemplate () {
     if (!confirm("Are you sure you want to restore the default template?\nThis action will erase any customizations you have made.")) {
         return;

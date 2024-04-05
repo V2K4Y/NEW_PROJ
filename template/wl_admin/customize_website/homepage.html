@@ -2511,13 +2511,25 @@
     ]);
     gJeditor.Panels.addButton('options', {
         id: 'restore_button',
-        className: 'fa fa-undo',
+        label: '<img src="/static/images/new_desktop_homepage/restore.svg" alt="Restore button" height=23 style="filter: invert(1);">',
         command: function(gJeditor) {
             restoreDefaultTemplate();
         },
         attributes: {
             'data-tooltip-pos': 'bottom',
             'data-tooltip': 'Restore Default Template'
+        },
+        active: false
+    });
+    gJeditor.Panels.addButton('options', {
+        id: 'demo_vdo__button',
+        label: '<img src="/static/images/new_desktop_homepage/video_tutorial.png" alt="Delete button" height=20>',
+        command: function(gJeditor) {
+            demoVideoList();
+        },
+        attributes: { 
+            'data-tooltip-pos': 'bottom',
+            'data-tooltip': 'Video Tutorials'
         },
         active: false
     });
