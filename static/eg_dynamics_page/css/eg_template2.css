@@ -246,6 +246,9 @@
         flex-wrap: nowrap;
         justify-content: start;
     }
+    .gjs-cell {
+        height: auto !important;
+    }
 }
 @media screen and (max-width: 992px) {
     #ajax_loading_base img  {
