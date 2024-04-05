@@ -3595,9 +3595,11 @@ class DynamicTestCreation(BaseHandler):
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
                             que_template = raw_que['qtmpl']
                             allowed_total_option = len(raw_ans[lang_code][0])
-                            l2_tag_duplication_list.append([l2_id, int(origin_l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), new_qid_while_conflict_on_dtc, order_sign[1]])
-                            qp_qc_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, new_qid_while_conflict_on_dtc])
+
+                            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                                l2_tag_duplication_list.append([l2_id, int(origin_l5_id), origin_sec_id, qid, int(lang_code)])
+                                ques_tag_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), new_qid_while_conflict_on_dtc, order_sign[1]])
+                                qp_qc_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, new_qid_while_conflict_on_dtc])
 
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
@@ -3782,41 +3784,45 @@ class DynamicTestCreation(BaseHandler):
                     new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
                     new_l5_ds['sol_passage'] = escape.json_encode(new_l5_ds['sol_passage'])
                     async with connection.transaction():
-                        # Insert l2 tags into eg_l2_id_global_question_tags_mapping
-                        q = '''
-                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
-                                SELECT $1, que_topic_id
-                                FROM eg_global_question_tag_mapping
-                                WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
-                            ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
-                            '''
-                        await connection.executemany(q, l2_tag_duplication_list)
-                        # Insert question rows in eg_global_question_tag_mapping
-                        q = '''
-                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid, order_sign_idx_0)
-                                SELECT $4, $5, $11, que_topic_id, $6, $7, $8, $9, que_signature, $10, $12
-                                FROM eg_global_question_tag_mapping
-                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
-                            '''
-                        await connection.executemany(q, ques_tag_duplication_list)
+                        if l2_tag_duplication_list:
+                            # Insert l2 tags into eg_l2_id_global_question_tags_mapping
+                            q = '''
+                                INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
+                                    SELECT $1, que_topic_id
+                                    FROM eg_global_question_tag_mapping
+                                    WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
+                                ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
+                                '''
+                            await connection.executemany(q, l2_tag_duplication_list)
 
-                        # Insert question rows in eg_question_question_pass_tracking
-                        q = '''
-                            INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, force_recheck)
-                                SELECT $4, $5, $8, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, $7
-                                FROM eg_%s_question_question_pass_tracking
-                                WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        await connection.executemany(q, qp_qc_duplication_list)
+                        if ques_tag_duplication_list:
+                            # Insert question rows in eg_global_question_tag_mapping
+                            q = '''
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid, order_sign_idx_0)
+                                    SELECT $4, $5, $11, que_topic_id, $6, $7, $8, $9, que_signature, $10, $12
+                                    FROM eg_global_question_tag_mapping
+                                    WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
+                                '''
+                            await connection.executemany(q, ques_tag_duplication_list)
 
-                        # Insert question rows in eg_question_quality_check_tracking
-                        q = '''
-                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, force_recheck)
-                                SELECT $4, $5, $8, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, $7
-                                FROM eg_%s_question_quality_check_tracking
-                                WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        await connection.executemany(q, qp_qc_duplication_list)
+                        if qp_qc_duplication_list:
+                            # Insert question rows in eg_question_question_pass_tracking
+                            q = '''
+                                INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, force_recheck)
+                                    SELECT $4, $5, $8, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, $7
+                                    FROM eg_%s_question_question_pass_tracking
+                                    WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
+                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            await connection.executemany(q, qp_qc_duplication_list)
+
+                            # Insert question rows in eg_question_quality_check_tracking
+                            q = '''
+                                INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, force_recheck)
+                                    SELECT $4, $5, $8, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, $7
+                                    FROM eg_%s_question_quality_check_tracking
+                                    WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
+                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            await connection.executemany(q, qp_qc_duplication_list)
 
                         q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3, sol_passage = $4 WHERE ID = $5;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['sol_passage'], new_l5_ds['id'])
