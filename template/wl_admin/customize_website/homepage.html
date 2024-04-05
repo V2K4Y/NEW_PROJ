@@ -2393,6 +2393,31 @@
         attributes: { title: 'Remove All Components' },
         active: false
     });
+    // Add undo/redo buttons
+    gJeditor.Panels.addButton("options", [
+        {
+            id: "undo_button",
+            className: "fa fa-undo icon-undo",
+            command: function (editor, sender) {
+                editor.UndoManager.undo(1);
+                sender.set("active", 0);
+            },
+            attributes: {
+                title: "Undo",
+            },
+        },
+        {
+            id: "redo_button",
+            className: "fa fa-repeat icon-redo",
+            command: function (editor, sender) {
+                editor.UndoManager.redo(1);
+                sender.set("active", 0);
+            },
+            attributes: {
+                title: "Redo",
+            },
+        },
+    ]);
     gJeditor.Panels.addButton('options', {
         id: 'restore_button',
         className: 'fa fa-undo',
