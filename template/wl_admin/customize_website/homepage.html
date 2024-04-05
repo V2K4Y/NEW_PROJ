@@ -295,6 +295,92 @@
     #id_encourage_buying_homepage_cutomization_alert > img {
         cursor: pointer;
     }
+    [data-tooltip] {
+        position: relative;
+    }
+
+    [data-tooltip]::after {
+        font-family: Helvetica, sans-serif;
+        background: rgba(30, 30, 30);
+        border-radius: 3px;
+        bottom: 100%;
+        color: #fff;
+        content: attr(data-tooltip);
+        display: block;
+        font-size: 12px;
+        line-height: normal;
+        max-width: 32rem;
+        opacity: 0;
+        overflow: hidden;
+        padding: 0.6rem 1rem;
+        pointer-events: none;
+        position: absolute;
+        text-overflow: ellipsis;
+        -webkit-transform: translate(-50%, 0);
+        -ms-transform: translate(-50%, 0);
+        transform: translate(-50%, 0);
+        transition: all 0.216s ease;
+        z-index: 99;
+    }
+
+    [data-tooltip]:focus::after,
+    [data-tooltip]:hover::after {
+        opacity: 1;
+        -webkit-transform: translate(-50%, -0.5rem);
+        -ms-transform: translate(-50%, -0.5rem);
+        transform: translate(-50%, -0.5rem);
+    }
+
+    [data-tooltip][disabled],
+    [data-tooltip].disabled {
+        pointer-events: auto;
+    }
+
+    [data-tooltip-pos=right]::after {
+        bottom: 50%;
+        left: 100%;
+        -webkit-transform: translate(0, 50%);
+        -ms-transform: translate(0, 50%);
+        transform: translate(0, 50%);
+    }
+
+    [data-tooltip-pos=right]:focus::after,
+    [data-tooltip-pos=right]:hover::after {
+        -webkit-transform: translate(0.5rem, 50%);
+        -ms-transform: translate(0.5rem, 50%);
+        transform: translate(0.5rem, 50%);
+    }
+
+    [data-tooltip-pos=bottom]::after {
+        bottom: auto;
+        top: 100%;
+        -webkit-transform: translate(-50%, 0);
+        -ms-transform: translate(-50%, 0);
+        transform: translate(-50%, 0);
+    }
+
+    [data-tooltip-pos=bottom]:focus::after,
+    [data-tooltip-pos=bottom]:hover::after {
+        -webkit-transform: translate(-50%, 0.5rem);
+        -ms-transform: translate(-50%, 0.5rem);
+        transform: translate(-50%, 0.5rem);
+    }
+
+    [data-tooltip-pos=left]::after {
+        bottom: 50%;
+        left: auto;
+        right: 100%;
+        -webkit-transform: translate(0, 50%);
+        -ms-transform: translate(0, 50%);
+        transform: translate(0, 50%);
+    }
+
+    [data-tooltip-pos=left]:focus::after,
+    [data-tooltip-pos=left]:hover::after {
+        -webkit-transform: translate(-0.5rem, 50%);
+        -ms-transform: translate(-0.5rem, 50%);
+        transform: translate(-0.5rem, 50%);
+    }
 </style>
 <style>
     /* Custom CSS */
@@ -2390,7 +2476,10 @@
         command: function(gJeditor) {
             homepageTemplate2Utilities(7);
         },
-        attributes: { title: 'Remove All Components' },
+        attributes: {
+            'data-tooltip-pos': 'bottom',
+            'data-tooltip': 'Remove All Components'
+        },
         active: false
     });
     // Add undo/redo buttons
@@ -2403,7 +2492,8 @@
                 sender.set("active", 0);
             },
             attributes: {
-                title: "Undo",
+                'data-tooltip-pos': 'bottom',
+                'data-tooltip': 'Undo'
             },
         },
         {
@@ -2414,7 +2504,8 @@
                 sender.set("active", 0);
             },
             attributes: {
-                title: "Redo",
+                'data-tooltip-pos': 'bottom',
+                'data-tooltip': 'Redo'
             },
         },
     ]);
@@ -2424,9 +2515,22 @@
         command: function(gJeditor) {
             restoreDefaultTemplate();
         },
-        attributes: { title: 'Restore Default Template.' },
+        attributes: {
+            'data-tooltip-pos': 'bottom',
+            'data-tooltip': 'Restore Default Template'
+        },
         active: false
     });
+
+    gJeditor.Panels.getButton('options', 'preview').set('attributes', {
+        'data-tooltip-pos': 'bottom',
+        'data-tooltip': 'Preview'
+    });
+    gJeditor.Panels.getButton('options', 'fullscreen').set('attributes', {
+        'data-tooltip-pos': 'bottom',
+        'data-tooltip': 'Fullscreen'
+    });
+
     gJeditor.on('component:selected', function(selectedComponent) {
         if (selectedComponent && selectedComponent.get('type') === 'text') {
             // Customize the color to be set when the brush icon is clicked
@@ -2434,6 +2538,8 @@
         }
     });
 
+    // Remove the title attribute from the span elements in the options panel
+    document.querySelectorAll("#gjs > div.gjs-editor.gjs-one-bg.gjs-two-color > div.gjs-pn-panels > div.gjs-pn-panel.gjs-pn-options.gjs-one-bg.gjs-two-color > div span").forEach((span) => span.removeAttribute('title'));
     // Play and pause the teaser video on modal open and close
     const [teaser_modal, teaser_video] = [$('#teaser_modal'), $('#teaser_modal video')];
     teaser_modal.on('shown.bs.modal', () => teaser_video[0].play());
