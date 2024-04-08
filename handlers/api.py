@@ -9577,7 +9577,12 @@ class GenericHandler(BaseHandler):
                         cookies_data[row['meta_key']] = row['meta_value']
                     else:
                         local_storage_data[row['meta_key']] = row['meta_value']
-                response_ds = {"local_storage_data":local_storage_data, "cookies_data":cookies_data}
+            if local_storage_data['header_footer_color_data']:
+                header_footer_color_data = escape.json_decode(local_storage_data['header_footer_color_data'])
+                if header_footer_color_data[0] == '#ffffff':
+                    header_footer_color_data[0] = None
+                local_storage_data['header_footer_color_data'] = escape.json_encode(header_footer_color_data)
+            response_ds = {"local_storage_data":local_storage_data, "cookies_data":cookies_data}
             return self.write_api_response(response_ds)
 
         elif action == 'get_support_team_working_hours':
