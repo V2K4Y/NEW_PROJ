@@ -155,7 +155,7 @@ function getDateFromInterval(interval) {
         let temp = moment_date_string.replace("T", " ").replace("+", " +");
         return temp.substring(0, temp.length-3) + temp.substring(temp.length-2);
     }
-    const from = moment().subtract(2*interval, 'days').format();
+    const from = moment().subtract(2*interval-1, 'days').format();
     const to = moment().format();
     return {
         'from_date': getRequestRequiredDateFieldsFromInterval(from),
