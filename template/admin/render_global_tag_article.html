@@ -431,6 +431,9 @@
                     </scr` + `ipt>`;
                 
                 let url = 'http://192.168.9.21:8000/get_math_jaxed_prince_pdf';
+                if (window.location.origin === 'https://stgtestseries.edugorilla.com'){
+                    url = 'http://192.168.9.21:8090/get_math_jaxed_prince_pdf';
+                }
                 let request_data = {
                     html_string : final_html,
                     content_id : "math_ml_server_id",

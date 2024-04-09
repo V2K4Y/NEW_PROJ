@@ -19,7 +19,7 @@ PG_CONFIG = {
     'port': os.getenv('DB_PORT')
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
-
+HOME_URL = os.getenv('HOME_URL')
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -30,6 +30,9 @@ async def main():
         'dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config' : 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 
         'dropbox_project_everest_folder_refresh_token_config' : 'dropbox_project_everest_folder_access_token'
     }
+    if HOME_URL == 'https://stgtestseries.edugorilla.com':
+        del meta_keys_for_access_token_and_refresh_token_config_mapping['dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config']
+
     print("\n>> Cron started")
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'refreshDropboxAccessToken.py'"
@@ -42,7 +45,7 @@ async def main():
         q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
         db_result_refresh_configs = await connection.fetch(q, meta_keys_for_access_token_and_refresh_token_config_mapping.keys())
 
-    if db_result_refresh_configs is None:
+    if HOME_URL != 'https://stgtestseries.edugorilla.com' and db_result_refresh_configs is None:
         print(">> Cannot renew access token as the refresh token is not available.")
         return
 

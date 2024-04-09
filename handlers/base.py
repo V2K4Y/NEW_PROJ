@@ -691,7 +691,10 @@ def techTeam(method):
             # 4627617   - Ritesh
             # 4771721   - Rajat Yadav
             # 4370791   - Shivam
-            if self.current_user in [1, 901, 4627617, 4771721, 4370791]:
+            user_ids = [1, 901, 4627617, 4771721, 4370791]
+            if self.request.host == 'stgtestseries.edugorilla.com':
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+            if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -721,7 +724,10 @@ def techManager(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 4771721   - Rajat Yadav
-            if self.current_user in [1, 901, 4771721]:
+            user_ids = [1, 901, 4771721]
+            if self.request.host == 'stgtestseries.edugorilla.com':
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+            if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -759,7 +765,10 @@ def salesTeam(method):
             # 4988429   - Anushika Saxena
             # 5164526   - Alisha Verma
             # 4673781   - Shaban Khan
-            if self.current_user in [1, 120, 901, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526, 4673781]:
+            user_ids = [1, 120, 901, 1955, 41385, 4055536, 4239327, 4853998, 4771721, 4988429, 5164526, 4673781]
+            if self.request.host == 'stgtestseries.edugorilla.com':
+                user_ids.extend([2758522, 2758523, 2758570, 2758550, 2758544, 2758541])
+            if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -819,7 +828,10 @@ def contentTeam(method):
             # 1436      - Shubham
             # 124663    - Atif Zaheer Khan
             # 685215    - Sanjeev Pandey
-            if self.current_user in [1, 901, 1436, 124663, 685215]:
+            user_ids = [1, 901, 1436, 124663, 685215]
+            if self.request.host == 'stgtestseries.edugorilla.com':
+                user_ids.extend([2758550])
+            if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
