@@ -1,4 +1,4 @@
-import os, random, re, subprocess
+import os, random, re, subprocess, sys
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
 from dateutil import tz
@@ -1437,6 +1437,83 @@ class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def post(self):
+        async def slave(pool, current_user, L5_id, eg_hosttable_prefix):
+            ds_user_details = None
+            try:
+                async with pool.acquire() as connection:
+                    # Delete the test traces for all whitelabel clients
+                    wl_clients = await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")
+                    for wlc in wl_clients:
+                        # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for all client in different
+                        async with connection.transaction():
+                            q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = $1;" % wlc['id']
+                            await connection.execute(q, L5_id)
+                            # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                            q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;"  % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = $1;"  % wlc['id']
+                            await connection.execute(q, L5_id)
+                            q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = $1;"  % wlc['id']
+                            await connection.execute(q, L5_id)
+
+                    # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
+                    async with connection.transaction():
+                        # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
+                        q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
+                        await connection.execute(q, L5_id)
+                        # Delete entry from quiz table that might have been created
+                        q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = $1;"
+                        await connection.execute(q, L5_id)
+
+                        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
+                        await connection.execute(q, L5_id)
+
+                        q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = $1;"
+                        await connection.execute(q, L5_id)
+                        q = "UPDATE eg_tests SET section_id = 84169 WHERE ID = $1;"
+                        await connection.execute(q, L5_id)
+
+                ds_user_details = {
+                    'generic_mail_subject': "Test Deletion Confirmation: Test ID %s Successfully Removed" % L5_id,
+                    'generic_mail_body': "We are pleased to inform you that the test with ID %s has been successfully deleted from our portal." % L5_id,
+                    'user_id': current_user
+                }
+            except Exception as e:
+                requestHandlerErrorLogging(self, sys.exc_info())
+                ds_user_details = {
+                    'generic_mail_subject': "Test Deletion Confirmation: Test ID %s not deleted" % L5_id,
+                    'generic_mail_body': "We are inform you that the test with ID %s not deleted due to some Technical Issue. Please Contact with Tech Team." % L5_id,
+                    'user_id': current_user
+                }
+            finally:
+                await sendMailNotification(pool, eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_user_details)
+
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
 
@@ -1454,58 +1531,7 @@ class TaxonomyDeleteL5(BaseHandler):
             book_name_list = ', '.join(book_list)
             return self.write("<h4>The test can't be deleted because this test is used in %s book</h4>" % book_name_list)
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Delete the test traces for all whitelabel clients
-                wl_clients = await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")
-                for wlc in wl_clients:
-                    q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_test_subscription WHERE ID = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = $1;" % wlc['id']
-                    await connection.execute(q, L5_id)
-                    # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
-                    q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;"  % wlc['id']
-                    await connection.execute(q, L5_id)
-                    q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = $1;"  % wlc['id']
-                    await connection.execute(q, L5_id)
-                # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
-                q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
-                await connection.execute(q, L5_id)
-                # Delete entry from quiz table that might have been created
-                q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
-                await connection.execute(q, L5_id)
-                # Delete test
-                q = "DELETE FROM eg_test_meta WHERE ID = $1;"
-                await connection.execute(q, L5_id)
-                q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = $1;"
-                await connection.execute(q, L5_id)
-                
-                q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
-                await connection.execute(q, L5_id)
-                q = "DELETE FROM eg_tests WHERE ID = $1;"
-                await connection.execute(q, L5_id)
+        asyncio.ensure_future(slave(self.settings['pool'], self.current_user, L5_id, self.eg_hosttable_prefix))
         return self.redirect('/admin/taxonomy_delete/L5')
 
 
