@@ -85,6 +85,7 @@ function init() {
                 document.querySelector("#gjs .gjs-editor").style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
                 document.querySelector("main div.container-fluid").style.minHeight = document.querySelector("main div.container-fluid").scrollHeight + 'px';
             }, 1000);
+            let settings_title = document.querySelector("span[title='Settings']");
             // We want show helper texts, when it gets created after user has converted text to link.
             document.querySelector('[title="Link"]').addEventListener('click', function() {
                 setTimeout(() => {
@@ -93,6 +94,8 @@ function init() {
                         document.querySelector("span[title='Settings']"),
                         'You can update the link URL from Settings',
                         1000);
+                        // Trigger click event on settings
+                        settings_title.click();
                 });
             });
             gJeditor.on('component:add', model => {
@@ -118,18 +121,21 @@ function init() {
                             document.querySelector("span[title='Settings']"),
                             'You can update the link URL from Settings',
                             1000);
+                            settings_title.click();
                     } else if (model_name === 'Map') {  // Show arrow to settings if Map is selected
                         createLineUI(
                             model.getEl(),
                             document.querySelector("span[title='Settings']"),
                             'You can update the Address from Settings',
                             1000);
+                            settings_title.click();
                     } else if (model_name === 'Video') {    // Show arrow to settings if Video is selected
                         createLineUI(
                             model.getEl(),
                             document.querySelector("span[title='Settings']"),
                             'You can update the Video URL from Settings',
                             1000);
+                            settings_title.click();
                     } else {
                         $("span[title='Open Style Manager']").show();
                         // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
