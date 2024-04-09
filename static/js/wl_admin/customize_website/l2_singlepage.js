@@ -370,7 +370,6 @@ function prepareMetaFormDataFromHTML(l2_id){
 }
 function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null) {
     // Function to add single slide in the page data card.
-    // Additionally if data is passed, it will fill the form elements with it and lazy initialize the tinymce editor i.e., editor will be initialized when the textarea will be in viewport.
     // Also while filling data, ensure that the existing slides are valid.
     if(!isPageDataFormValid()) {
         return;
@@ -420,7 +419,7 @@ function initializeTrumbowyg(slide_id) {
         'enable_fullscreen_option': true,
         'fontsize': true
     };
-    init_trumbowyg([`#exam_desc_${slide_id}`], trumbowyg_custom_options);
+    init_trumbowyg([`#exam_desc_${slide_id}`, `#faq_answer_${slide_id}`], trumbowyg_custom_options);
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
@@ -759,15 +758,6 @@ function isUrlSlugFormValid() {
     return true;
 }
 
-function toggleEditor(slide_id) {
-    // Toggle between HTML & WYSIWYG modes
-    var editor_id = `exam_desc_${slide_id}`;
-    var btn_id = `#toggle_editor_${slide_id}`;
-    $(`#${editor_id}`).toggleClass('showtextarea');
-    tinymce.execCommand('mceToggleEditor', false, editor_id);
-    $(btn_id).text(($(btn_id).text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
-}
-
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
@@ -799,7 +789,6 @@ $(window).on('scroll',function(){
     $('.exam_desc').each(function(_, val) {
         var exam_id = $(val)[0].id;
         if(isInViewPort(val)) {
-            // initialize textarea with tinymce if it is in viewport and not already initialized
             initializeTrumbowyg(exam_id);
         }
     });
@@ -912,8 +901,6 @@ function generateFaqAddEditModalContent(l2_id, l2_name) {
             $('#modal_faq').modal(); 
 
             if (all_faq_data){
-                // Remove tinymce editor before initializing again
-                tinymce.remove();
                 $.each(all_faq_data, function (idx, single_faq_data) {
                     addNewFaqFieldHtmlAndinitializeTinyMCE(single_faq_data);
                 });
@@ -952,8 +939,8 @@ function addNewFaqFieldHtmlAndinitializeTinyMCE(faq_data = null) {
             </div>
         </div>`;
     $('#faq_details').append(html);
-    
-    initializeTinyMCE(`faq_answer_${faq_slide_id}`, '', true);
+
+    initializeTrumbowyg(faq_slide_id);
 }
 
 function isFaqDataFormValid() {
@@ -1101,9 +1088,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                 let slide_id = addSlide(article_data[1], article_data[0], article_data[5], article_data[2]);
                 // Check the article name if its overview then add an extra tool
                 if (article_data[0].toLowerCase().includes('overview')) {
-                    // Remove tinymce editor before initializing again
-                    tinymce.remove();
-                    initializeTinyMCE(`exam_desc_${slide_id}`, '', true)
+                    initializeTrumbowyg(slide_id);
                 }
                 updateMetaFormDataFromHTML(article_data[3]);
             }
@@ -1324,14 +1309,6 @@ function copySlug() {
     document.execCommand("copy");
     temp.remove();
 };
-
-// Added to fix issue of link and table in tinymce editor
-$(document).on('focusin', function(event) {
-    // For more info go ref: https://github.com/tinymce/tinymce/issues/4878
-    if ($(event.target).closest(".tox-tinymce-aux, .mce-window, .moxman-window").length) {
-        event.stopImmediatePropagation();
-    }
-});
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
     $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
