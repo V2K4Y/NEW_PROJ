@@ -522,7 +522,7 @@
                                 <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/" class="lang" key="listofschools">List of Schools</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"  class="lang" key="allcareers">All Careers</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog" class="lang" key="blog">Blog</a></li>
-                                <li><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
+                                <li style="display: none;"><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
                             </ul> 
                         </div>
                         <div class="col-xs-12 col-sm-5 col-md-3">         
