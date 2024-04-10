@@ -907,7 +907,7 @@
         ];
 
         return productData.map(data => ({
-            ...eg_gjs_container_editable,
+            name: 'Card (Editable)',
             ...eg_gjs_child_component_deletable,
             classes: [{"name": "col-5"}, {"name": "col-sm-4"}, {"name": "col-lg-2"}, {"name": "col-md-3"}, {"name": "m-0"}, {"name": "eg_gjs_card_container"}],
             components: [
@@ -916,6 +916,7 @@
                     classes: [{"name": "eg_gjs_product_card"}],
                     components: [
                         {
+                            name: 'Image (Editable)',
                             type: "image",
                             classes: [{"name": "eg_gjs_card_img"}, {"name": "Mw-100"}],
                             attributes: {
@@ -1988,11 +1989,9 @@
                         components: [
                             {
                                 ...eg_gjs_child_component_properties,
-                                ...eg_gjs_container_editable,
                                 "classes": [{"name": "container"}],
                                 "components": [
                                     {
-                                        ...eg_gjs_container_editable,
                                         ...eg_gjs_child_component_properties,
                                         "classes": [{"name": "row"}, {"name": "eg_gjs_card_container_row"}],
                                         components: generateProductCardComponents()
