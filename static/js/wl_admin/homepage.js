@@ -1304,7 +1304,7 @@ function updateNotificationCard(response_data) {
         $('.dropdown-menu').remove();
     }
     $('.notifier').show();
-    $('.badge').text(response_data.content_announcement_list ? response_data.content_announcement_list.length : '0');
+    $('.no_of_update').text(response_data.content_announcement_list ? response_data.content_announcement_list.length : '0');
 }
 
 function setRecentDownAlignment() {
