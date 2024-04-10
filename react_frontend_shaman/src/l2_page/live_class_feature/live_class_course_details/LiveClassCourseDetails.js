@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -28,11 +28,13 @@ export default class LiveClassCourseDetails extends Component {
             show_modal_video_player: false,
             show_video_player_error_dialog: null,
             video_player_url: null,
-            show_api_call_error_msg: null
+            show_api_call_error_msg: null,
+            loader_text: null,
+            downloaded_videos_ids: []
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
-        this.course_id = null;
+        this.course_data = null;
         this.ref_course_description = createRef();
         this.ref_cart_page = createRef();
         this.ref_iframe_video_player = createRef();
@@ -61,6 +63,24 @@ export default class LiveClassCourseDetails extends Component {
         }
     }
 
+    /*
+        DS of 'course_data'-
+            0 - course_id
+            1 - course_name
+            2 - course_description
+            3 - language_code
+            4 - course_logo_desktop
+            5 - course_logo_mobile
+            6 - current_price
+            7 - original_price
+            8 - course_start_date
+            9 - course_end_date
+            10 - live_class_course_purchased
+            11 - is_demo_available
+            12 - total_classes
+            13 - free_classes
+    */
+
     load(course_data) {
         this.setState({
             show_modal_course_details_screen: true
@@ -70,7 +90,13 @@ export default class LiveClassCourseDetails extends Component {
                 api_call_data_loading: true,
                 live_class_selected_course_data: course_data
             });
-            this.course_id = course_data[0];
+            this.course_data = course_data;
+            if (isAppUpdatedToLatestVersion(5.7)) {
+                // Get the downloaded data.
+                getDownloadedData('live_class_recording_ds', this.course_data[0], (downloaded_videos_ids) => {
+                    this.setState({ downloaded_videos_ids: downloaded_videos_ids });
+                })
+            }
             if (course_data[10]) {
                 await this.updatePurchasedData();
             } else {
@@ -81,7 +107,7 @@ export default class LiveClassCourseDetails extends Component {
 
     updateUnPurchasedData = async () => {
         // API call for unpurchased course
-        let url = `/api/v2/cart/exam_package/0?lcco_id=${this.course_id}`;
+        let url = `/api/v2/cart/exam_package/0?lcco_id=${this.course_data[0]}`;
         let resp = await egAPICall(url, null, null);
         this.setState({
             live_class_unpurchased_course_details: resp.result.data.live_class_course_details
@@ -95,7 +121,7 @@ export default class LiveClassCourseDetails extends Component {
         let opt_req_parameters = {
             data: {
                 'action': 'get_scheduled_classes_in_course',
-                'course_id': this.course_id
+                'course_id': this.course_data[0]
             },
             method: 'POST'
         };
@@ -168,7 +194,7 @@ export default class LiveClassCourseDetails extends Component {
     }
 
     buyCourse = () => {
-        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_id}` }, () => {
+        this.setState({ iframe_url_cart_page: BASE_URL + `/cart/exam_package/0?lcco_id=${this.course_data[0]}` }, () => {
             this.ref_cart_page.current.cartPageToggleModal();
         });
     }
@@ -217,7 +243,7 @@ export default class LiveClassCourseDetails extends Component {
             opt_req_parameters = {
                 data: {
                     'action': 'get_live_class_course_dropbox_demo_video_play_url',
-                    'course_id': this.course_id
+                    'course_id': this.course_data[0]
                 },
                 method: 'POST'
             };
@@ -304,6 +330,46 @@ export default class LiveClassCourseDetails extends Component {
         }
     }
 
+    downloadRecordedVideo = async (live_class_schedule_id, live_class_schedule_name, video_duration, download_completed_callback) => {
+        // Function to download live class recorded video.
+        this.setState({ api_call_data_loading: true });
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_dropbox_recorded_video_play_url',
+                'request_for_download': 'download_live_class_recording',
+                'live_class_schedule_id': live_class_schedule_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v2/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            const download_video_api_response = JSON.parse(atob(new URLSearchParams(new URL(resp.result.data).search).get('digest')));
+            let download_video_url = download_video_api_response.temp_link;
+            // If multi_temp_links_ds is not available and video is of webm format then show the alert modal and return.
+            if (download_video_api_response.multi_temp_links_ds === undefined && download_video_api_response.container_format === 'webm') {
+                this.errorStateHandler(<>{'We are optimizing your video for a better experience.'}<br />{`Please try again after ${(Math.ceil(video_duration / 3600) + 2) + ' hrs'}.`}</>);
+                this.setState({ api_call_data_loading: false });
+                return;
+            }
+            // If multi quality DS available, then will download the video in 2nd highest quality.
+            // Here we are assigning the video url of that quality.
+            if ('multi_temp_links_ds' in download_video_api_response) {
+                // If multi-quality is available for videos then 2nd highest quality will be used
+                if (download_video_api_response.multi_temp_links_ds.length > 1) {
+                    download_video_url = download_video_api_response.multi_temp_links_ds[download_video_api_response.multi_temp_links_ds.length - 2][1];
+                } else {
+                    download_video_url = download_video_api_response.multi_temp_links_ds[0][1];
+                }
+            }
+            // Message send to Swift to start the download and execute post download function.
+            downloadData(download_video_api_response.l2_id, download_video_api_response.l2_name, this.course_data[0], this.course_data[1], live_class_schedule_id, live_class_schedule_name, download_video_url, 'live_class_recording_ds', (loader_state) => {this.setState({ api_call_data_loading: loader_state })}, (loader_text) => {this.setState({ loader_text: loader_text })}, this.errorStateHandler, download_completed_callback);
+        } else {
+            this.errorStateHandler(resp.msg);
+            this.setState({ api_call_data_loading: false });
+        }
+    }
+
     errorStateHandler = (error_msg = null, return_error_msg = false) => {
         // It will either set/reset the error message state or return the error message based on the arguments it received.
         if (return_error_msg) { return this.state.show_api_call_error_msg; }
@@ -316,7 +382,7 @@ export default class LiveClassCourseDetails extends Component {
                 <Modal show={this.state.show_modal_course_details_screen} fullscreen={true}>
                     <Modal.Header style={{ padding: '0.8rem 0 0 0', flexDirection: 'column', alignItems: 'flex-start', border: '0' }}>
                         {this.state.api_call_data_loading
-                            ? <Loader />
+                            ? <Loader loader_text={this.state.loader_text} />
                             : null
                         }
                         <div className='row' style={{ width: '100%', margin: '0px', alignItems: 'center' }}>
@@ -352,7 +418,7 @@ export default class LiveClassCourseDetails extends Component {
                     <Modal.Body>
                         {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
                             ? this.state.live_class_selected_course_data[10]
-                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} downloadRecordedVideo={this.downloadRecordedVideo} downloaded_videos_ids={this.state.downloaded_videos_ids} />
                                 : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} updateUnPurchasedData={this.updateUnPurchasedData} playVideo={this.playVideo} getZoomSDKCredentials={this.getZoomSDKCredentials} />
                             : null
                         }
