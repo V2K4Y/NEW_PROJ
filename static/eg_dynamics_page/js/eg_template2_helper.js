@@ -394,6 +394,16 @@ EG_GR_HELPER = {
             }
         }
         return number;
+    },
+    formatDuration: (given_time_in_seconds) => {
+        let given_time = '';
+		if(given_time_in_seconds < 60) {
+			given_time = (given_time_in_seconds === 1) ? '1 second' : Math.floor(given_time_in_seconds) + ' seconds';
+		}else {
+			let minutes = Math.floor(given_time_in_seconds / 60);
+			given_time = (minutes === 1) ? '1 minute' : minutes + ' minutes';
+		}
+		return given_time;
     }
 },
 
@@ -565,7 +575,7 @@ EG_GR_HELPER = {
                                 <span style="margin:0 3px; font-weight: 600;">${video_course_data.video_count }</span>${video_course_data.video_count  > 1 ? 'Videos' : 'Video'}
                                 <div style="height: 15px; border: 1px solid #282828; margin:0 5px;"></div>
                                 <img style="width: 15px;" src="/static/eg_dynamics_page/images/duration.png" alt="icon"/>
-                                <span style="margin:0 3px; font-weight: 600;">${Math.floor(video_course_data.duration)}</span>${video_course_data.duration  > 1 ? 'Minutes' : 'Minute'}
+                                <span style="margin:0 3px; font-weight: 600;">${EG_GR_HELPER.formatDuration(video_course_data.duration)}</span>
                             </div>
                         </div>
                         <div class="d-flex" style="margin-top: 5px; ${is_mobile ? 'justify-content: center' : ''}">
