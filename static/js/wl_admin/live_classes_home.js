@@ -1441,7 +1441,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             if (row[4] && row[13] !== 0) {
                 // Using the link copied from this button, we can directly open the live class course in the Android app.
                 live_class_course_share_url = `
-                <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null, '${row[6]}')" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
                     <i class="fa fa-share-alt"></i>
                 </button>`;
             }
@@ -2819,9 +2819,9 @@ function updateLanguage(lang_map) {
     $("select[name=lang_code]").html(select_option_html);
 }
 
-function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id) {
+function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id, exam_url=null) {
     if (course_id !== null) {
-        let data = {"act_code": 1, "act_data": course_id}
+        let data = {"act_code": 1, "act_data": course_id, "exam_url": exam_url}             // exam_url used to redirect live class course on L2 page for web
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         if (COOKIE_FOR_IPHONE !== null) {
             // In case of iPhone, it will send event to React to copy the url.
