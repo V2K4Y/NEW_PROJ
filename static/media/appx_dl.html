@@ -9,6 +9,7 @@
 
 <body style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 80vh; font-size: 20px;">
     <div id="joining_class_msg" style=" padding-top: 15px; padding-bottom: 15px; display:none;">Please wait to join the live class...</div>
+    <div id="opening_course_msg" style=" padding-top: 15px; padding-bottom: 15px; display:none;">Course Opening in Progress. Please wait...</div>
     <div id="app_url_desc" style="text-align: center;">
         <p>If our <span id="os_name"></span> app didn't open automatically, please download it from <span id="store_name"></span> using the link below.</p>
         <p><a id="app_url" style="color: blue;">Click to download App</a></p> 
@@ -88,7 +89,22 @@
             document.getElementById("joining_class_msg").style.display = "block";
             joinLiveClass(digest['act_data']);
             return;
-        }else if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        } else if (!isMobile() && [1, 22, 11].includes(digest['act_code'])) {
+            // Hide app link and show course redirecting message
+            document.getElementById("app_url_desc").style.display = "none";
+            document.getElementById("opening_course_msg").style.display = "block";
+            let course_link_data = '';
+            if (digest['act_code'] === 1) {     // act_code 1 used for live class course
+                course_link_data = `lcco_id=${digest['act_data']}`;
+            } else if (digest['act_code'] === 22) {     // act_code 22 used for video course
+                course_link_data = `vdco_id=${digest['act_data']}`;
+            } else if (digest['act_code'] === 11) {     // act_code 11 used for E-Library
+                course_link_data = `ebco_id=${digest['act_data']}`;
+            }
+            // When user used course (live class, video course or e-library) share link on web, we will redirect it to the course in L2 page.
+            window.location.href = `${window.location.origin + digest['exam_url']}?${course_link_data}`;
+            return;
+        } else if (/Mac/i.test(navigator.userAgent) || /iOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
             url = "/api/v1/generic_handler?action=get_ios_app_url";
             os = "iOS";
         } else {

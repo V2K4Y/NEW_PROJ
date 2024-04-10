@@ -910,7 +910,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-danger" type="button" onclick="deleteSelectedCourseOrEbookOrFolder(this, ${row[0]}, null, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
-                        ${row[4] ? `<button class="btn btn-sm btn-success ebook_share_link" type="button" onclick="copyELibraryCourseShareURL(${row[0]});" data-toggle="tooltip" data-placement="top" data-original-title="Copy E-library course share URL">
+                        ${row[4] ? `<button class="btn btn-sm btn-success ebook_share_link" type="button" onclick="copyELibraryCourseShareURL(${row[0]}, null, '${row[7]}');" data-toggle="tooltip" data-placement="top" data-original-title="Copy E-library course share URL">
                                         <i class="fa fa-share-alt"></i>
                                     </button>` : ''}
                     </td>
@@ -1919,12 +1919,13 @@ function updateTempDropBoxConfigVariable(callback) {
     });
 }
 
-function copyELibraryCourseShareURL(course_id, e_book_id=null) {
+function copyELibraryCourseShareURL(course_id, e_book_id=null, exam_url=null) {
     $(`#tr_existing_course_id_${course_id}`).find(".ebook_share_link").tooltip("hide");
     if (course_id !== null) {
         let data = {
             'act_code': 11,
-            'act_data': course_id
+            'act_data': course_id,
+            'exam_url': exam_url            // exam_url used to open e_library in L2 page for web
         };
         let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         navigator.clipboard.writeText(share_url);

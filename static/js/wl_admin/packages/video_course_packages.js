@@ -1086,7 +1086,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             if (row[4] && row[5] !== 0) {
                 // Using the link copied from this button, we can directly open the live class course in the Android app.
                 video_course_share_url = `
-                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseOrVideoShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy video course share URL">
+                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseOrVideoShareUrl(${row[0]}, null, '${row[7]}')" data-toggle="tooltip" data-placement="top" data-original-title="Copy video course share URL">
                         <i class="fa fa-share-alt"></i>
                     </button>`;
             }
@@ -1190,13 +1190,13 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
     return html;
 }
 
-function copyCourseOrVideoShareUrl(course_id, video_id) {
+function copyCourseOrVideoShareUrl(course_id, video_id, exam_url=null) {
     let message_type, data;
     if (video_id !== null) {
         data = {"act_code": 21, "act_data": [course_id, video_id]};         // act_code 21 and course_id and video_id both required to redirect to video of video course
         message_type = "Video";
     } else {
-        data = {"act_code": 22, "act_data": course_id};                     // act_code 22 and course_id is required to redirect to video course
+        data = {"act_code": 22, "act_data": course_id, "exam_url": exam_url};                     // act_code 22 and course_id is required to redirect to video course and exam_url used to redirect to L2 page video course on web.
         message_type = "Video Course";
     }
     let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
