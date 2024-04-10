@@ -7007,7 +7007,7 @@ class HomePage(BaseHandler):
         content_data_list = [*questions_data_list, *test_visibility_data_list, *new_l2_data_list]
         # Sorting the combined list based on the date at the 2nd index
         if content_data_list:
-            response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)
+            response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
 
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
