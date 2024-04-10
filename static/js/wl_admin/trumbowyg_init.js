@@ -1173,14 +1173,15 @@ function renderTrumbowygCustomModalsAndImportScript(){
                                 </div>
                                 <div class="row form-group" style="margin-bottom:0px;">
                                     <div class="col-md-4">
-                                        First Row Grey:
+                                        First Row Color:
                                     </div>
                                     <div class="col-md-8">
                                         <label class="switch-sm switch-label switch-pill switch-primary">
                                             <input  type="checkbox" class="switch-input" id="table_row_bg_color_input" onchange="tablePreview()" onkeydown="if(event.key==='.'){event.preventDefault();}">
                                             <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                                         </label>
-                                        <div class="small text-muted">Background color of first row becomes grey.</div>
+                                        <input type="color" value="#D0D0D0" id="table_row_bg_color_picker_input" style="float: inline-end; display:none;" oninput="tablePreview()">
+                                        <div id="user_message" class="small text-muted" style="display:none;">Choose background color of first row.</div>
                                     </div>
                                 </div>
                                 <div style="display: none;" class="triggerer_trumbowyg_id"></div>
@@ -1392,7 +1393,11 @@ function generateTableHtml() {
 function tablePreview() {
     // Here we are hiding preview table and removing class if we do not have row and col value.
     $('.preview_table').removeClass('p-2').hide();
-
+    if ($('#table_row_bg_color_input').prop('checked')) {
+        $('#table_row_bg_color_picker_input, #user_message').show();
+    } else {
+        $('#table_row_bg_color_picker_input, #user_message').hide();
+    }
     // Showing table preview 
     if($("#table_row_input").val() && $("#table_col_input").val()) {
         $('.preview_table').css('display', 'flex').addClass('p-2');
@@ -1405,6 +1410,7 @@ function generateTable() {
     let table_column = $("#table_col_input").val();
     let border = $("#table_border_input").prop('checked') ? 'solid black 1px' : '';
     let table_html = "";
+    let input_color_picker = $('#table_row_bg_color_picker_input').val();
     if(table_row && table_column){
         let table_column_html = "";
         for (let i = 0; i < table_row; i++){
@@ -1412,7 +1418,7 @@ function generateTable() {
             for (let j = 0; j < table_column; j++){
                 table_row_html += `<td style="padding:${$('#table_cell_padding_input').val()}px;border:${border};text-align: ${$('#table_text_align_input').val()};">&nbsp;</td>`;
             }
-            table_column_html += `<tr style="border:${border}; background-color:${$('#table_row_bg_color_input').prop('checked') && i == 0 ? '#D0D0D0' : ''};"> ${table_row_html} </tr>`;
+            table_column_html += `<tr style="border:${border}; background-color:${$('#table_row_bg_color_input').prop('checked') && i == 0 ? input_color_picker : ''};"> ${table_row_html} </tr>`;
         }
         table_html += `<table class="eg_it" style="width:${$("#table_width_input").val()}px; border:${border}">${table_column_html}</table>`;
     }
