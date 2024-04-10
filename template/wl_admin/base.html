@@ -76,7 +76,7 @@
             font-size: 26px;
             margin-right: 2%;
         }
-        .badge {
+        .no_of_update {
             position: absolute;
             left: 60%;
             top: -32%;
@@ -88,6 +88,9 @@
             color: #FFF;
             border-radius: 100px;
             white-space: nowrap;
+            font-weight: 700;
+            text-align: center;
+            vertical-align: baseline;
         }
         @media (max-width: 1275px) {
             .notifier {
@@ -101,7 +104,7 @@
         }
         @media (max-width: 750px) {
             .notifier {
-                margin-right: 3%;
+                margin-right: 4%;
             }
         }
         #announcements {
@@ -124,7 +127,7 @@
         </a>
         <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment()">
             <i class="bell fa fa-bell-o" style="font-size: large; margin-right: 1.5%; cursor: pointer;"></i>
-            <div class="badge"></div>
+            <div class="no_of_update"></div>
         </div>
         <div class="dropdown-menu col-md-2" aria-labelledby="dropdownMenuButton">
             <div class="card mb-0">
