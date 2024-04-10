@@ -206,7 +206,7 @@
     display: none;
 }
 .lo_scrollbar_style::-webkit-scrollbar {
-    height: 15px;
+    height: 5px;
 }
 /* Track */
 .lo_scrollbar_style::-webkit-scrollbar-track {
