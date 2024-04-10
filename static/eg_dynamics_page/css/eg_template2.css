@@ -224,6 +224,11 @@
     background-color: #F53838;
     color: white !important;
 }
+.eg_gjs_about_us_description {
+    font-size: 16px;
+    font-family: 'Poppins';
+    font-weight: 500;
+}
 /* Base loader animation */
 #ajax_loading_base {
     display: flex;
