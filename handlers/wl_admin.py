@@ -12368,6 +12368,7 @@ class LiveClasses(BaseHandler):
 
                 if resp.status == 200:
                     async with self.settings['pool'].acquire() as connection:
+                        # Explicitly updating the recording enabled as null to prevent the auto pull from starting again.
                         q = '''
                             UPDATE eg_zoom_scheduled_live_classes
                             SET
@@ -12376,7 +12377,8 @@ class LiveClasses(BaseHandler):
                                 multi_quality_data = NULL,
                                 dropbox_video_thumbnail_path = NULL,
                                 dropbox_video_thumbnail_file_id = NULL, 
-                                dropbox_video_thumbnail_preview_url = NULL
+                                dropbox_video_thumbnail_preview_url = NULL,
+                                recording_enabled = NULL
                             WHERE ID = $1;
                             '''
                         if await connection.execute(q, live_class_schedule_id):
