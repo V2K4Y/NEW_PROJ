@@ -1226,7 +1226,7 @@ class GenericHandler(BaseHandler):
                     response_ds.append([
                         db_row['id'],
                         db_row['exam_name'],
-                        db_row['image_url'],
+                        db_row['image_url'] if db_row['image_url'] else '/static/images/default_exam.png',
                         db_row['total_tests_count']
                     ])
                 return self.write_api_response(response_ds)
