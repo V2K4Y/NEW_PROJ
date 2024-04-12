@@ -1,6 +1,8 @@
-import os, asyncpg, asyncio, jwt, aiohttp
+import os, asyncpg, asyncio, aiohttp
 from common_required_function import sendGenericMailNotification
 from dotenv import load_dotenv
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -19,8 +21,14 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
-
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'updateZoomCloudStorageUsageInZoomAccountsTable.py';"
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            # Return if the cron id is not valid
+            return
         q = '''
             SELECT ID, account_email, zoom_s2s_oauth_access_token, total_zoom_cloud_space_in_mb::FLOAT
             FROM eg_zoom_accounts_pool
@@ -75,7 +83,11 @@ async def main():
         async with connection.transaction():
             q = "UPDATE eg_zoom_accounts_pool SET available_zoom_cloud_space_in_mb = $1 WHERE account_email = $2;"
             await connection.executemany(q, list_to_update_cloud_storage_in_eg_zoom_accounts_pool)
-    print(">> Zoom Cloud Storage Usage updated successfully.")
+            print(">> Zoom Cloud Storage Usage updated successfully.")
+            # Update the cron last run date
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
             
 
 

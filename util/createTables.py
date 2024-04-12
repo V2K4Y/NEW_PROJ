@@ -4718,6 +4718,7 @@ Used to store cron script data
         15. removeUnwantedLevels.py
         16. auto_send_mail_when_multi_quality_server_is_off.py
         17. autoAlertMailOnDelayAutoPullZoomRecording.py
+        18. updateZoomCloudStorageUsageInZoomAccountsTable.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
