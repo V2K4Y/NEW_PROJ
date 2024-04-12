@@ -119,7 +119,7 @@ class Mail_Notification:
             print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
             raise Exception
 
-    async def updateDeliveryAgentData(self):
+    async def updateDeliveryAgentData(self, current_credentials=None):
         '''
         Updated the core variable "delivery_agent_info"
         '''
@@ -131,6 +131,8 @@ class Mail_Notification:
         # Update "send to email" & "delivery agent info"
         # The meta keys "notif_email" & "notif_delivery_agent" are not yet decided in whitelabel_clients_meta.
         # That's why they are obtained by get.
+        if current_credentials is not None:
+            meta_data['notif_delivery_agent'] = current_credentials
         self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data.get('notif_email')}
         self.delivery_agent_info = meta_data.get('notif_delivery_agent')
 
@@ -147,9 +149,10 @@ class Mail_Notification:
         Final function to send mail
         '''
         DA = DELIVERY_AGENTS[self.delivery_agent_info['agent_code']]            # Get the correct delivery agent using the agent code
-        await DA(self.mail_data, self.delivery_agent_info)                      # Send the standard data format to delivery agent
+        return await DA(self.mail_data, self.delivery_agent_info)               # Send the standard data format to delivery agent
 
-    async def main(self):
+    async def main(self, current_credentials=None):
+        status = True
         if await self.isNotificationActive():                                   # Check if notification is active
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
@@ -157,11 +160,12 @@ class Mail_Notification:
                 # Until we detect why is that case, we are disabling sending any emails to this account. Anyway this account was hypothetical, so no point of sending emails to it.
                 if self.mail_data['to']['email'].lower() == 'androiddemosupport@testseries.com':
                     return
-                await self.updateDeliveryAgentData()                            # Update delivery agent data
-                await self.send()                                               # Send mail
+                await self.updateDeliveryAgentData(current_credentials) # Update delivery agent data
+                status = await self.send()                                                  # Send mail
             else:
                 print('>> No active message associated with the notification: "%s" <--> "%s"' % (self.event_name, self.audience_name))
         else:
             print('>> Notification is not active for: %s <--> %s' % (self.event_name, self.audience_name))
+        return status
 
 #########################################################################################################

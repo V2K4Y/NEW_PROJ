@@ -751,7 +751,7 @@ def deleteImageFileUsingIdFilename(media_category, eg_hosttable_prefix, img_file
     remove(file_abspath)
 
 
-async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
+async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None, current_credentials=None):
     '''
     Runs the slave function as "Task".
     This will take care of executing it with current event loop, returning response to current function call immediately.
@@ -761,8 +761,11 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     async def slave():
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
-            await notification.main()
-    asyncio.ensure_future(slave())
+            return await notification.main(current_credentials)
+    if current_credentials:
+        return await asyncio.ensure_future(slave())
+    else:
+        asyncio.ensure_future(slave())
 
 
 def requestHandlerErrorLogging(self, exc_info):

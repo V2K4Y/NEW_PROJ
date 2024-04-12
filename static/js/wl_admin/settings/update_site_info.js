@@ -362,7 +362,43 @@ function selectService(val) {
     $(`#${mail_services_div_ids[val]} input`).prop("required", true);
 }
 
-function sendEmailServiceProviderInfo(e) {
+function testAndSaveEmailServiceProviderInfo(form_data) {
+    // Does a test for the validity of mail credentials before writing to database
+    let url = `/api/v1/wl_admin/ajax_update_siteinfo?action=test_email_service`;
+    let test_email_promise = new Promise((resolve, reject) => {
+        $.post({
+            url: url,
+            data: form_data,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function (response) {
+                $("#card_5_submit").prop("disabled", false);
+                if (response.result.data === false) {
+                    generateAlert(false, 'Wrong credentials entered! Kindly recheck and submit again.');
+                    resolve(false);
+                } else if (response.status) {
+                    generateAlert(true, 'Credentials Valid');
+                    resolve(true);
+                } else {
+                    generateAlert(false, response.msg);
+                    resolve(true);
+                }
+            },
+            error: function () {
+                $("#card_5_submit").prop("disabled", false);
+                generateAlert(false, 'Something went wrong! Please try again later.');
+            }
+        })
+    });
+    test_email_promise.then((status) => {
+        if (status === false) return; // Break out if credentials are wrong
+        sendEmailServiceProviderInfo(form_data); // if credentials are valid then write to database
+    });
+}
+
+function generateFormData(e) {
+    // From the data coming from form generates data in the required form for further processing in API 
     e.preventDefault();
     $("#card_5_submit").prop("disabled", true);
     let formdata = new FormData();
@@ -394,10 +430,16 @@ function sendEmailServiceProviderInfo(e) {
     send_form_ds = {"agent_code": agent_code, "agent_data": agent_data}
     formdata.append("notif_email", email);
     formdata.append("notif_delivery_agent", JSON.stringify(send_form_ds));
+    testAndSaveEmailServiceProviderInfo(formdata);
+}
+
+
+function sendEmailServiceProviderInfo(formData) {
+    // A simple function to push data to database
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
     $.post({
         url: url,
-        data: formdata,
+        data: formData,
         processData:false,
         contentType: false,
         cache: false,
@@ -590,7 +632,7 @@ function resetEmailServiceProviderInfo() {
 }
 
 function testEmailService(){
-    let url = `/api/v1/wl_admin/ajax_update_siteinfo?action=test_email_service`;
+    let url = `/api/v1/wl_admin/ajax_update_siteinfo?action=test_email_service&sub_action=send_test_mail`;
     $.post(url).done(function(response) {
         if (response.status) {
             generateAlert(true, 'Mail sent to your registered email-id');
