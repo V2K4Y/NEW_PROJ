@@ -765,7 +765,7 @@ class LiveClasses(BaseHandler):
 
 class PackageDetails(BaseHandler):
     async def get(self, pack_id):
-        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']) and not self.current_user:
+        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix not in (self.settings['whitelabel_priviledge_client_id'], 3842)) and not self.current_user:    # Don't redirect to the signup page requested by '3842'
             # For whitelabel clients redirect or payu_exclusive for privilege client redirect user to the standard signup page for signup or login
             url = self.get_login_url()
             next_url = self.request.uri
