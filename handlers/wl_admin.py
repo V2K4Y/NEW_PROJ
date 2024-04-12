@@ -6736,6 +6736,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
+        sub_action = self.get_argument('sub_action', None)
         if action is None:
             data = []
             otp_verification_status = await self.sanitize_input(self.get_body_argument('otp_verification_status', None))
@@ -6899,8 +6900,13 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 'send_to_name': self.current_user_name,
                 'send_to_email': user_email
             }
-            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail)
-            return self.write_api_response(1)
+            if sub_action == 'send_test_mail':
+                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail)
+                return self.write_api_response(1)
+            # Passing on current form data as current_credentials
+            current_credentials = self.get_body_argument('notif_delivery_agent')
+            status = await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail, current_credentials)
+            return self.write_api_response(status)
 
 
 class HomePage(BaseHandler):

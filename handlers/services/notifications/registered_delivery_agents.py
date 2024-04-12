@@ -64,8 +64,14 @@ def generalBlockingCall(mail_data, delivery_agent_info, port):
 async def delivery_GMAIL(mail_data, delivery_agent_info):
     port = 465
     def blockingCall():
-        generalBlockingCall(mail_data, delivery_agent_info, port)
-    await IOLoop.current().run_in_executor(None, blockingCall)
+        status = True
+        try:
+            generalBlockingCall(mail_data, delivery_agent_info, port)
+        except:
+            status = False
+        finally:
+            return status
+    return await IOLoop.current().run_in_executor(None, blockingCall)
 
 
 async def delivery_EMAIL_SMTP_SSL(mail_data, delivery_agent_info):
