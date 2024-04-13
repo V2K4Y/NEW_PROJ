@@ -14024,6 +14024,54 @@ class CustomizeWebPages(BaseHandler):
                                 await connection.execute(q, 'ft_allow_homepage_customization', escape.json_encode(feature_value), self.eg_hosttable_prefix)
                         else:
                             raise Exception
+                purchase_type_name_mapping = {
+                    7 : ['Theme 2', '11,799'],
+                    8 : ['Live Editor For Theme 2', '52,999'],
+                    9 : ['Theme 2 With Live Editor', '58,999']
+                }
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT EGU.user_email AS bda_mail, EGU.user_name AS bda_name, EWL.fqdn AS client_url
+                        FROM eg_global_user_assigned_clients AS EGUA
+                        INNER JOIN eg_global_users AS EGU ON EGU.ID = EGUA.global_user_id
+                        INNER JOIN eg_whitelabel_clients AS EWL ON EWL.ID = EGUA.origin_wl_id
+                        WHERE EGUA.origin_wl_id = $1;
+                        '''
+                    db_result_bda_data = await connection.fetchrow(q, self.eg_hosttable_prefix)
+
+                    q = '''
+                        SELECT EWCM.meta_key, EWCM.meta_value
+                        FROM eg_whitelabel_clients AS EWL
+                        INNER JOIN eg_whitelabel_client_meta AS EWCM ON EWCM.client_id = EWL.ID
+                        WHERE EWL.ID = $1 AND EWCM.meta_key = ANY($2::TEXT[]);
+                        '''
+                    db_result_client_meta_data = await connection.fetch(q, self.eg_hosttable_prefix, ['name_brand', 'contact_email', 'fqdn', 'contact_no'])
+                    client_bda_data = {
+                        'bda_mail' : db_result_bda_data['bda_mail'],
+                        'bda_name' : db_result_bda_data['bda_name'],
+                        'client_url' : db_result_bda_data['client_url']
+                    }
+
+                    client_meta_data = {_['meta_key']:_['meta_value'] for _ in db_result_client_meta_data}
+                    client_bda_data.update(client_meta_data)
+
+                mail_body = '''
+                    Dear %s,<br><br>
+                    Congratulations! Your client has recently purchased the <b>%s</b> feature at ₹%s (including GST).<br>
+                    Their contact details are as follows:<br>
+                    <b>Name:</b> %s<br>
+                    <b>Email ID:</b> %s<br>
+                    <b>Mobile Number:</b> %s<br>
+                    <b>Website URL:</b> %s<br>
+                    ''' % (client_bda_data['bda_name'], purchase_type_name_mapping[temp_session['add_on_type']][0], purchase_type_name_mapping[temp_session['add_on_type']][1], client_bda_data['name_brand'], client_bda_data['contact_email'], client_bda_data['contact_no'], client_bda_data['client_url'])
+                ds_userdetails = {
+                    'generic_mail_subject': "Update: %s Purchase of %s." % (client_bda_data['name_brand'], purchase_type_name_mapping[temp_session['add_on_type']][0]),
+                    'generic_mail_body': mail_body,
+                    'user_email': client_bda_data['bda_mail'],
+                    'user_name': client_bda_data['bda_name'],
+                    'cc_users_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
+                }
+                await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
                 # Return response
                 return self.write_api_response(1)
             else:
