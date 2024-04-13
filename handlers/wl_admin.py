@@ -79,6 +79,27 @@ SETTINGS_META_KEYS = {
 }
 
 ##################################################################################################################
+async def razorpayPostPaymentVerification(pool, payment_id, order_id, signature, client_id):
+    async with pool.acquire() as connection:
+        '''
+        Getting razorpay secret keys and api keys. That is store in json string if available.
+        ft_custom_razorpay_json = {
+            'razorpay_api_key': 'XXXXXXXXXXX',
+            'razorpay_api_secret': 'XXXXXXXXXXX'
+        }
+        '''
+        q = '''
+            SELECT meta_value FROM eg_whitelabel_client_features 
+            WHERE meta_key = 'ft_custom_razorpay' AND client_id = $1;
+            '''
+        db_result_ft_custom_razorpay = await connection.fetchval(q, client_id)
+
+    razorpay_api_key, razorpay_api_secret = os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET')
+    if db_result_ft_custom_razorpay is not None:
+        ft_custom_razorpay_json = escape.json_decode(db_result_ft_custom_razorpay)
+        razorpay_api_key, razorpay_api_secret = ft_custom_razorpay_json['razorpay_api_key'], ft_custom_razorpay_json['razorpay_api_secret']
+    # Verify Signature
+    return await verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret)
 
 class ImportFromDoc(BaseHandler):
     '''
@@ -9063,28 +9084,8 @@ class CouponsStatus(BaseHandler):
                 payment_id = self.get_body_argument('payment_id')
                 order_id = self.get_body_argument('order_id')
                 signature = self.get_body_argument('signature')
-
-                async with self.settings['pool'].acquire() as connection:
-                    '''
-                        Getting razorpay secret keys and api keys. That is store in json string if available.
-                        ft_custom_razorpay_json = {
-                            'razorpay_api_key': 'XXXXXXXXXXX',
-                            'razorpay_api_secret': 'XXXXXXXXXXX'
-                        }
-                    '''
-                    q = '''
-                        SELECT meta_value FROM eg_whitelabel_client_features 
-                        WHERE meta_key = 'ft_custom_razorpay' AND client_id = $1;
-                        '''
-                    db_result_ft_custom_razorpay = await connection.fetchval(q, self.eg_hosttable_prefix )
-
-                razorpay_api_key, razorpay_api_secret = os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET')
-                if db_result_ft_custom_razorpay is not None:
-                    ft_custom_razorpay_json = escape.json_decode(db_result_ft_custom_razorpay)
-                    razorpay_api_key, razorpay_api_secret = ft_custom_razorpay_json['razorpay_api_key'], ft_custom_razorpay_json['razorpay_api_secret']
-
                 # Verify Signature
-                payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret)
+                payment_response = await razorpayPostPaymentVerification(self.settings['pool'], payment_id, order_id, signature, self.eg_hosttable_prefix)
                 if payment_response['status']:
                     # Authorize payment in local table on success and send notification
                     result = payment_response['result']
@@ -13489,7 +13490,7 @@ class CustomizeWebPages(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
                     ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if ft_allow_homepage_customization and escape.json_decode(ft_allow_homepage_customization)[1]:
+                    if ft_allow_homepage_customization and "2" in escape.json_decode(ft_allow_homepage_customization)[1]:
                         q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
                         homepage_template_2_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
                         if homepage_template_2_json is None:
@@ -13931,7 +13932,7 @@ class CustomizeWebPages(BaseHandler):
                     # Extra security check to prevent un-authorize API call when feature not enabled
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
                     ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if ft_allow_homepage_customization is None or not escape.json_decode(ft_allow_homepage_customization)[1]:
+                    if ft_allow_homepage_customization is None or not "2" in escape.json_decode(ft_allow_homepage_customization)[1]:
                         return self.write_api_response("", False, "Action not allowed")
                     # Update data in DB
                     async with connection.transaction():
@@ -13950,6 +13951,131 @@ class CustomizeWebPages(BaseHandler):
                         q = "DELETE FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
                 return self.write_api_response(1)
+
+        ############ Purchase option for tempate 2 ##############
+        elif action == 'payment_handler_for_template':
+            gateway_type = self.get_body_argument('gateway_type')
+            add_on_type = int(self.get_body_argument('add_on'))
+            amount = int(self.get_body_argument('amount'))
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                                                # Local reference order id generated from random token
+            async with self.settings['pool'].acquire() as connection:
+                # used for fetching the name, phone_number and user_email of the user used for submitting the payment gateway
+                q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                user = await connection.fetchrow(q, self.current_user)
+            gateway_txnid, msg = await razorPayPrePayment(self, txnid, "WL Admin Template Sale", amount, user, None)
+            if not gateway_txnid:
+                return self.write_api_response("", False, msg)
+            else:
+                # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
+                pass
+            # Updating the temporary transaction data in eg_whitelabel_add_on_payment_temp_session for verification in post-payment-gateway phase
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_whitelabel_add_on_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, add_on_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, add_on_type, amount)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_whitelabel_add_on_payment_temp_session.")
+        
+        elif action == 'template_payment_success':
+            payment_id = self.get_body_argument('payment_id')
+            order_id = self.get_body_argument('order_id')
+            signature = self.get_body_argument('signature')
+            payment_response = await razorpayPostPaymentVerification(self.settings['pool'], payment_id, order_id, signature, self.eg_hosttable_prefix)
+            if payment_response['status']:
+                gateway_txnid = payment_response['result']['gateway_txnid']
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_whitelabel_add_on_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+                        temp_session = await connection.fetchrow(q, gateway_txnid)
+                        if temp_session:
+                            q = "INSERT INTO eg_global_user_offline_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                            await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'])
+                            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                            ft_allow_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)
+                            transaction_type_template_mapping = {7 : "2"} # addon type 7 is used for template 2
+                            transaction_type_combined_pack_mapping = {9 : "2"} # addon type 9 is used for combined pack template 2 + customisation of template 2
+                            if ft_allow_homepage_customization:
+                                ft_allow_homepage_customization = escape.json_decode(ft_allow_homepage_customization)
+                                # below condtion is used to add template
+                                if temp_session['add_on_type'] in [7, 9]:
+                                    if temp_session['add_on_type'] in [7]:
+                                        template = str(transaction_type_template_mapping[temp_session['add_on_type']])
+                                    else:
+                                        template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
+                                    ft_allow_homepage_customization[1].append(template)
+                                # below condition is used to add template with customisation
+                                if temp_session['add_on_type'] in [8, 9]:
+                                    transaction_type_template_customisation_mapping = {8 : "2"} # addon type 8 is used for customisation of template 2
+                                    if temp_session['add_on_type'] in [8]:
+                                        allowed_customisation_template = str(transaction_type_template_customisation_mapping[temp_session['add_on_type']])
+                                    else:
+                                        allowed_customisation_template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
+                                    if len(ft_allow_homepage_customization) == 3:
+                                        ft_allow_homepage_customization[2].append(allowed_customisation_template)
+                                    else:
+                                        ft_allow_homepage_customization.append([str(transaction_type_template_customisation_mapping[temp_session['add_on_type']])])
+                                q = "UPDATE eg_whitelabel_client_features SET meta_value = $1 WHERE meta_key = $2 AND client_id = $3;"
+                                await connection.execute(q, escape.json_encode(ft_allow_homepage_customization), 'ft_allow_homepage_customization', self.eg_hosttable_prefix) 
+                            else:
+                                if temp_session['add_on_type'] in [7]:
+                                    feature_value = ["1", ["1", str(transaction_type_template_mapping[temp_session['add_on_type']])]]
+                                else:
+                                    feature_value = ["1", ["1", str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])], [str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])]]
+                                q = "INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);"
+                                await connection.execute(q, 'ft_allow_homepage_customization', escape.json_encode(feature_value), self.eg_hosttable_prefix)
+                        else:
+                            raise Exception
+                purchase_type_name_mapping = {
+                    7 : ['Theme 2', '11,799'],
+                    8 : ['Live Editor For Theme 2', '52,999'],
+                    9 : ['Theme 2 With Live Editor', '58,999']
+                }
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT EGU.user_email AS bda_mail, EGU.user_name AS bda_name, EWL.fqdn AS client_url
+                        FROM eg_global_user_assigned_clients AS EGUA
+                        INNER JOIN eg_global_users AS EGU ON EGU.ID = EGUA.global_user_id
+                        INNER JOIN eg_whitelabel_clients AS EWL ON EWL.ID = EGUA.origin_wl_id
+                        WHERE EGUA.origin_wl_id = $1;
+                        '''
+                    db_result_bda_data = await connection.fetchrow(q, self.eg_hosttable_prefix)
+
+                    q = '''
+                        SELECT EWCM.meta_key, EWCM.meta_value
+                        FROM eg_whitelabel_clients AS EWL
+                        INNER JOIN eg_whitelabel_client_meta AS EWCM ON EWCM.client_id = EWL.ID
+                        WHERE EWL.ID = $1 AND EWCM.meta_key = ANY($2::TEXT[]);
+                        '''
+                    db_result_client_meta_data = await connection.fetch(q, self.eg_hosttable_prefix, ['name_brand', 'contact_email', 'fqdn', 'contact_no'])
+                    client_bda_data = {
+                        'bda_mail' : db_result_bda_data['bda_mail'],
+                        'bda_name' : db_result_bda_data['bda_name'],
+                        'client_url' : db_result_bda_data['client_url']
+                    }
+
+                    client_meta_data = {_['meta_key']:_['meta_value'] for _ in db_result_client_meta_data}
+                    client_bda_data.update(client_meta_data)
+
+                mail_body = '''
+                    Dear %s,<br><br>
+                    Congratulations! Your client has recently purchased the <b>%s</b> feature at ₹%s (including GST).<br>
+                    Their contact details are as follows:<br>
+                    <b>Name:</b> %s<br>
+                    <b>Email ID:</b> %s<br>
+                    <b>Mobile Number:</b> %s<br>
+                    <b>Website URL:</b> %s<br>
+                    ''' % (client_bda_data['bda_name'], purchase_type_name_mapping[temp_session['add_on_type']][0], purchase_type_name_mapping[temp_session['add_on_type']][1], client_bda_data['name_brand'], client_bda_data['contact_email'], client_bda_data['contact_no'], client_bda_data['client_url'])
+                ds_userdetails = {
+                    'generic_mail_subject': "Update: %s Purchase of %s." % (client_bda_data['name_brand'], purchase_type_name_mapping[temp_session['add_on_type']][0]),
+                    'generic_mail_body': mail_body,
+                    'user_email': client_bda_data['bda_mail'],
+                    'user_name': client_bda_data['bda_name'],
+                    'cc_users_emails' : ['bhanupratap@edugorilla.org', 'vipul@edugorilla.org']
+                }
+                await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+                # Return response
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, payment_response['msg'])
 
         ##################### Customize App #####################
         elif action == 'app_theme_color':
