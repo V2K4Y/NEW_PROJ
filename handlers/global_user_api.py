@@ -274,13 +274,16 @@ class Clients(GlobalUser_BaseHandler):
                 ui_customization_enabled  = client_features_dict['ft_allow_homepage_customization'] if 'ft_allow_homepage_customization' in client_features_dict else False
                 if ui_customization_enabled:
                     q = '''
-                        SELECT date_created, transaction_amount::FLOAT, transaction_type::INT
-                        FROM eg_global_user_offline_transaction
-                        WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
-                        ORDER BY date_created DESC;
+                        SELECT SUM(transaction_amount::FLOAT) AS transaction_amount, ARRAY_AGG((date_created, transaction_type::INT)) AS transaction_type
+                        FROM (
+                            SELECT date_created, transaction_amount, transaction_type
+                            FROM eg_global_user_offline_transaction
+                            WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
+                            ORDER BY date_created DESC
+                        ) AS T1;
                         '''
                     latest_ui_customization_package = await connection.fetchrow(q, client_id, [7, 8, 9])
-                    ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['date_created'], "%Y-%m-%d"), latest_ui_customization_package['transaction_type']]
+                    ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
 
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
