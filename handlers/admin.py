@@ -5046,6 +5046,8 @@ class TechTeam(BaseHandler):
             return self.render("admin/get_error_logs.html")
         elif action == 'pull_pr_on_stg_server':
             return self.render("admin/tech_team/pull_pr_on_stg_server.html")
+        elif action == 'get_git_logs':
+            return self.render("admin/tech_team/get_git_logs.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -5100,6 +5102,7 @@ class TechTeam(BaseHandler):
                 return self.write_api_response(out.decode('utf-8').strip())
             else:
                 return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+
         if action == 'pull_pr_on_stg_server':
             '''
             This action pull the PR and autoreload the STG server.
@@ -5112,6 +5115,10 @@ class TechTeam(BaseHandler):
                 except subprocess.CalledProcessError as e:
                     output, err = e.stdout.decode('utf-8'), e.stderr.decode('utf-8')
                 finally:
+                    output_log = "########################################################\nOutput :\n %s \nError :\n %s\n########################################################\n" % (output, err)
+                    with open("git_logs.log", 'a') as f:
+                        f.write(output_log)
+
                     if cmd_type == 'checkout':
                         if "error" in err or "error" in output:
                             return False
@@ -5162,6 +5169,25 @@ class TechTeam(BaseHandler):
                 executeGitCommand('git merge --abort')
                 requestHandlerErrorLogging(self, e)
                 return self.write_api_response("", False, "Sorry. An internal error occured during pulling PR.")
+
+        elif action == 'get_git_logs':
+            if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
+                return self.write_api_response("", False, "This feature only works on STG server")
+
+            lines_of_log = self.get_argument("lines_of_log", None)
+
+            def get_logs():
+                cmd = ['tail', '-%s' % lines_of_log, 'git_logs.log']
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+
+            out, err = await IOLoop.current().run_in_executor(None, get_logs)
+            if err:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+            if out and lines_of_log:
+                return self.write_api_response(out.decode('utf-8').strip())
+            else:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
 
         else:
             return self.write_api_response("", False, "Invalid action")
