@@ -38,18 +38,6 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    h3 {
-        background: #000;
-        color: #fff;
-        font-size: 11px;
-        border-radius: 8px;
-        line-height: 31px;
-        margin: 10px;
-        padding: 2%;
-        position: relative;
-        height: 90px;
-        text-align: center;
-    }
     .slick-prev, .slick-next, .slick-prev:hover, .slick-next:hover {
         background: gray;
         border-radius: 20px;
@@ -450,30 +438,157 @@
     .card-select-active {
         box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
     }
-
+    .razorpay-backdrop, #payment_success_modal, #teaser_modal {
+        backdrop-filter: blur(50px);
+    }
+    .check_icon {
+        width: 11px;
+        height: 11px;
+        vertical-align: baseline;
+        margin-right: 3px;
+    }
+    .list_item_wrap {
+        display: flex;
+        -webkit-box-align: baseline;
+        -ms-flex-align: baseline;
+        align-items: baseline;
+        gap: 3px;
+     }
+    .shadow_effect {
+        box-shadow: 0 1px 16px rgba(0,0,0,.12);
+        border-radius: 20px; border: 0;
+    }
+    .checkmark__circle {
+        stroke-dasharray: 166;
+        stroke-dashoffset: 166;
+        stroke-width: 2;
+        stroke-miterlimit: 10;
+        stroke: #7ac142;
+        fill: none;
+        animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .checkmark {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        margin: 2% auto;
+        stroke-width: 2;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+        box-shadow: inset 0px 0px 0px #7ac142;
+        animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+    }
+    .checkmark__check {
+        transform-origin: 50% 50%;
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+    @keyframes stroke {
+        100% {
+            stroke-dashoffset: 0;
+        }
+    }
+    @keyframes scale {
+        0%, 100% {
+            transform: none;
+        }
+        50% {
+            transform: scale3d(1.1, 1.1, 1);
+        }
+    }
+    @keyframes fill {
+        100% {
+            box-shadow: inset 0px 0px 0px 30px #7ac142;
+        }
+    }
+    .signupLoadingPay {
+        display: none;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: #25343cd1;
+        z-index: 9999;
+        margin: auto;
+        top: 0;
+        left: 0;
+        text-align: center;
+    }
+    .signupLoadingPay center {
+        margin-top: 80%;
+    }
+    .signupLoadingPay img {
+        width: 3%;
+        margin-top: 25%;
+    }
+    #teaser_modal{
+        z-index: 999999;
+    }
+    @media only screen and (max-width: 1388px) {
+        #theme_purchase_modal .modal-dialog {
+            min-width: 50% !important;
+        }
+    }
+    .video_play_icon {
+        position: absolute;
+        display: block;
+        height: 6%;
+        top: 91%;
+        left: -6%;
+    }
+    .teaser_thumbnail_div {
+        text-decoration: none;
+        cursor: pointer;
+        display: flex;
+        padding-top: 1%;
+    }
+    .feature_points {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        margin-bottom: 10px;
+    }
+    #purchase_select_option {
+        padding: 1% 12px 1% 12px;
+        background-color: #e93a5b;
+        color: white;
+        display: none;
+    }
+    #purchase_customization_button {
+        display: none;
+        padding: 1% 12px 1% 12px;
+        background-color: #e93a5b;
+        color: white;
+    }
 </style>
 {% end %}
 
 {% block main %}
-<!-- Floating Gift Button to trigger modal -->
-<button id="id_encourage_buying_homepage_cutomization_alert" type="button" class="border-0" data-toggle="modal" data-target="#teaser_modal" class="justify-content-center align-items-center" style="position: fixed; bottom: 15px; right: 18px; z-index: 100000; width: 100px; background: transparent; display: none;">
-    <img src="{{ static_url('images/wl_admin/gift_icon_large.gif') }}" alt="teaser_gif" />
-</button>
-
-<div class="row justify-content-center" id="template_toggle_buttons" style="display: none;">
-    <div class="col-md-11 col-sm-11 text-center mb-2">
-        <div class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
-            <button class="btn btn-primary" data-placement="left" data-original-title="You have unsaved changes in previous template, please save first.">
-                <input name="homepage_template_id" type="radio" value="1" onchange="homepageTemplate2Utilities(4)"> Template 1
+<div class="row justify-content-center" id="template_toggle_buttons">
+    <div class="col-md-12 col-sm-12 text-center mb-2">
+        <div id="template_btn_grp" class="btn-group btn-group-toggle mb-1" data-toggle="buttons">
+            <button id="template_1_btn" class="btn btn-primary" style="padding:10px;" onclick="showPurchaseButtons(this.id)" data-placement="left" data-original-title="You have unsaved changes in previous template, please save first.">
+                <input name="homepage_template_id" type="radio" value="1" onchange="homepageTemplate2Utilities(4)"> Theme 1
             </button>
-            <button class="btn btn-primary" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
-                <input name="homepage_template_id" type="radio" value="2" onchange="homepageTemplate2Utilities(4)"> Template 2
+            <button id="template_2_btn" class="btn btn-primary" style="padding:10px;" onclick="showPurchaseButtons(this.id)" data-placement="right" data-original-title="You have unsaved changes in previous template, please save first.">
+                <input name="homepage_template_id" type="radio" value="2" onchange="homepageTemplate2Utilities(4)"> Theme 2
             </button>
         </div>
-        <button class="btn float-md-right mb-1" id="template_activation_button" data-active_template="" onclick="homepageTemplate2Utilities(2)"></button>
+        <div id="purschase_btn_grp" class="float-md-right" style="margin-top: 0.2%;">
+            <button id="purchase_select_option" type="button" class="btn" data-toggle="modal" data-target="#theme_purchase_modal"> 
+                <svg style="height: 27px;" viewBox="0 0 64.00 64.00" xmlns="http://www.w3.org/2000/svg" stroke-width="3.4560000000000004" stroke="#ffffff" fill="none"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><rect x="7.18" y="16.7" width="50.86" height="29.87"></rect><path d="M17.22,16.55a10,10,0,0,1-10,10.05"></path><path d="M17.51,46.57a10.05,10.05,0,0,0-10-10"></path><path d="M48.16,16.55A10.05,10.05,0,0,0,58.21,26.6"></path><path d="M48,46.57a10.05,10.05,0,0,1,10-10"></path><path d="M28.47,22.3H31c2.49,0,5.23.81,5.23,4.6,0,4.11-3.48,5.68-7.18,5.26a.21.21,0,0,0-.17.36L36.74,41" stroke-linecap="round"></path><line x1="39.24" y1="22.3" x2="30.45" y2="22.3" stroke-linecap="round"></line><line x1="28.59" y1="27.03" x2="39.3" y2="27.03" stroke-linecap="round"></line></g></svg>
+                Buy 'Theme 2' To Activate
+            </button>
+            <button id="purchase_customization_button" class="btn float-md-right mb-1 ml-2" data-toggle="modal" data-target="#theme_purchase_modal" data-add_on_type="8">
+                <svg style="height: 27px;" viewBox="0 0 64.00 64.00" xmlns="http://www.w3.org/2000/svg" stroke-width="3.4560000000000004" stroke="#ffffff" fill="none"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><rect x="7.18" y="16.7" width="50.86" height="29.87"></rect><path d="M17.22,16.55a10,10,0,0,1-10,10.05"></path><path d="M17.51,46.57a10.05,10.05,0,0,0-10-10"></path><path d="M48.16,16.55A10.05,10.05,0,0,0,58.21,26.6"></path><path d="M48,46.57a10.05,10.05,0,0,1,10-10"></path><path d="M28.47,22.3H31c2.49,0,5.23.81,5.23,4.6,0,4.11-3.48,5.68-7.18,5.26a.21.21,0,0,0-.17.36L36.74,41" stroke-linecap="round"></path><line x1="39.24" y1="22.3" x2="30.45" y2="22.3" stroke-linecap="round"></line><line x1="28.59" y1="27.03" x2="39.3" y2="27.03" stroke-linecap="round"></line></g></svg>
+                Buy Live Editor For Theme 2
+            </button>
+        </div>
+        <button class="btn float-md-right mb-1" id="template_activation_button" style="margin-top: 0.2%;" data-active_template="" onclick="homepageTemplate2Utilities(2)"></button>
     </div>
 </div>
-
 <div class="row justify-content-center" id="template_1" style="display: none;">
     <div class="col-md-11 col-sm-11">
         <div class="card" style="background-color: #e4e5e6; border: 2px solid #282828;">
@@ -819,6 +934,11 @@
     </div>
 </div>
 
+<!-- Loader -->
+<div class="signupLoadingPay" id="signupLoadingPayment" style="display: none;">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
+</div>
+
 <!-- Template 2 UI -->
 <div class="justify-content-center" id="template_2" style="display: none;">
     <div id="template_2_customizable_iframe">
@@ -875,7 +995,7 @@
                     </button>
                     <div class="font-weight-bold font-md mx-auto">🎁 There is more to the new UI: Complete Control on Customization 🎉</div>
                     <div class="font-md mx-auto">Transform your new UI with our exclusive customization editor, and shape your digital presence that way you want.
-                        <br/>Connect with our representative<span class="contact_info"></span> to learn more and purchase it for your portal.
+                        <br/>Purchase it for your portal.
                     </div>
                 </div>
                 <video controls class="w-100">
@@ -885,9 +1005,107 @@
         </div>
     </div>
 </div>
+
+<!-- Theme Purchase Modal -->
+<div class="modal fade" id="theme_purchase_modal" tabindex="-1" role="dialog" aria-labelledby="theme_purchase_modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="min-width: 36.5%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="theme_purchase_modal">Buy Theme</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 d-flex justify-content-center pr-1">
+                        <div class="card mb-0 shadow_effect" style="width: 19rem; border: 0px">
+                            <div class="card-body">
+                                <h5 class="card-title">Theme 2</h5>
+                                <h6 class="card-title">Rs. 11,799</h6>
+                                <button id="theme_2_check_btn" class="btn btn-primary mb-1" onclick="paymentHandler(7, 11799)">
+                                    Checkout
+                                    <svg class="ml-3" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>
+                                </button>
+                                <p class=" mt-1 card-text">This pack includes recently launched homepage theme, showcasing a vibrant theme and a user-friendly interface (UI) designed for your convenience.</p>
+                                <ul class="feature_points">
+                                    <li class=" list_item_wrap">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABPCAYAAAB8kULjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoxQTBGOTA2QTVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoxQTBGOTA2QjVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjFBMEY5MDY4NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjFBMEY5MDY5NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+987UYQAABdhJREFUeNrsXDFQFGcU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" alt="Include" class="check_icon">
+                                        <p class="feature-title">Responsive design, interactive elements, user-friendly navigation, and much more.</p>
+                                    </li>
+                                    <li class="list_item_wrap">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABPCAYAAAB8kULjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoxQTBGOTA2QTVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoxQTBGOTA2QjVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjFBMEY5MDY4NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjFBMEY5MDY5NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+987UYQAABdhJREFUeNrsXDFQFGcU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" alt="Include" class="check_icon">
+                                        <p class="feature-title">Access Live Classes, Video Courses, E-Library, etc from your homepage!</p>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex justify-content-center pl-1">
+                        <div class="card mb-0 shadow_effect" style="width: 19rem; border: 0px">
+                            <div class="card-body">
+                                <h5 id="title_text" class="card-title">Theme 2 + Live Editor</h5>
+                                <h6 id="add_on_price" class="card-title">Rs. 58,999</h6>
+                                <button id="theme_2_and_editor" class="btn btn-primary mb-1" onclick="paymentHandler(9, 58999)">
+                                    Checkout
+                                    <svg class="ml-3" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>
+                                </button>
+                                <p class="mt-1 card-text">This pack includes recently launched homepage theme with Live Editor for easy drag-and-drop customization.</p>
+                                <ul class="feature_points">
+                                    <li class=" list_item_wrap">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABPCAYAAAB8kULjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoxQTBGOTA2QTVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoxQTBGOTA2QjVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjFBMEY5MDY4NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjFBMEY5MDY5NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+987UYQAABdhJREFUeNrsXDFQFGcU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" alt="Include" class="check_icon">
+                                        <p class="feature-title">Responsive design, interactive elements, user-friendly navigation, and much more.</p>
+                                    </li>
+                                    <li class=" list_item_wrap">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABPCAYAAAB8kULjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoxQTBGOTA2QTVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoxQTBGOTA2QjVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjFBMEY5MDY4NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjFBMEY5MDY5NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+987UYQAABdhJREFUeNrsXDFQFGcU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" alt="Include" class="check_icon">
+                                        <p class="feature-title">Access Live Classes, Video Courses, E-Library, etc from your homepage!</p>
+                                    </li>
+                                    <li class=" list_item_wrap">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABPCAYAAAB8kULjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoxQTBGOTA2QTVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoxQTBGOTA2QjVBN0UxMUVEOTFFN0ZBRUU0MTk3ODJBQSI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjFBMEY5MDY4NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjFBMEY5MDY5NUE3RTExRUQ5MUU3RkFFRTQxOTc4MkFBIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+987UYQAABdhJREFUeNrsXDFQFGcU/nSozgIKbOIMWEoYaWwk5myFGVLERozYcolnoSnCcKTMHUMTdUYMUHMDaZKMQwZi6RlJkxTnqCnjZUwTC3Am25L/O27PA3e53f9/u7e7t69xBo6dve//vve99/atx/b29pCGc+z8h75dC32DJ/GX22eOpzA5x2oFU8Nf4vl4CZu7CsgUQI/x6l+cJmifr2BZse+D2hucWXyEG26fP5ZK+CDrZlaxQOAO/cp6+g1GRwZRTRnokuvIOJt1Dh/JzJSxkErYIaqvMPLR19hW7JsmUG6fq7zExcVfcDOVcEsQEEr2KOBaozeDf158i+HeE9jpagbakvUDHoPyLv2I2a5moO2ydFfNS1ibBYxnh/C46wBkHpu8izUXo/AcA/3488UdDHWVhJnv6kWxIXgMxd4BJeVC1zCw9AMK6gvP+cl3XgxF1YYXepIOHuu3xa16+ZGRvC575I0/MJFoBtJp2V0Ig2edHUB1OYfciPo3kQxkmXL1HtZoGtLgFT5FsXAZJfsHPUkEj2bxrIbzktel867fxhWyrvXnPSl47VmXv4T7s5cx35d514EkspAencO2JHh02oUpzExlser2mcQwkIahwBuRlOzmHMYH+92n0YkppFmqCLqtpRi38rSI0XbgJYKBLJIF6zxLOWxROW3J6x/EGkC2Z4IdhrU0jdxR+c4pYmsi9iBUAjyaxfotXLUnLH4ilgzkSGryLr6XAM+tvkssA1nrkXkG8zzfTpsoF57/CbNRAS92ANI0Go4bCfBiJWHmPSXdXyWmyVLgxQrAD2/jpal06bYET9cwfEt454idkLCLZY7RTes8liqS4LUFkG6XUz0m5dMp8DjTEyiWrYVrmNGp87QBZG/JUy9XMM0RUaPXDD14gKbgsT3Lj+F+EPd33C1hK9k0T525h9OOsNkoId2Jc9jw09uKmAiBKu/viji6GE/Ub8+o47rczzNhH++VUxWnQWhgAHq88fqUVp3sfOueiGQw/6p+V3s4Wn/sWMQFqXLFs4SZ7zycekYVtV+Nqi8ZhKSZbzksMMp76nCDBu89AG3j8PrHzI0sbjd+x4Rw7jNy3WsqvQRlGq4AHjYOr8HOgJMRe9Wh08bRyNHzYRldE0CubRlU+hmC31gXMzIOpYLrBuyrlyxhSPcAgLzxsnmdx7x4k2zc1exgDA+xLt2gqwNHF5boM1tDtUu/cYfOj0Obli3SQwLPDPRrHF6iWsP5du9XOLEvTtJtAkjKc9+DN9EpEE1TiGJfLWzpHsiBXJZ5fgfDlIEkkF5BVOB9ZsI+SrdTw46mC5P+XFuVZiNBnLyHtTaF83UT4+iEdF07kUNsFBtJuZU4hjnYCrPm8zyN4YluqyZcne6KEBszjYfg7xXbD7aQ15Vvp9nnCmCjGd9ZnkZOUNL1Yrux9Lgvb9XvVvUXgjrOviMBbJX0+i1c4XRDAkS+ZmAPIBQrY80+x3GWa6nxBqfHi0YvqDQjO4QtFtqncnit+ZTNYp6OAoCenwvzZlkuSJgLZcxlSG66ax7A4yiA5wtAYRAzjU1SHflaSr5lRCS0ngtLylmn57Vfs4odA4OQs9/45BweIkKhvRtDELkWJuTOnuV7YwzfJQJABp/ys1aUHkTEwTxEAGQ0nrsWwwAxSuYhBqBdbGfPyK9NHJavYuCTRALIWMrhiyDzIV/wi5p8RQHklwsyH14cCpzhnQXQzocBSdlS1/458QAGJWVOhrLdwEBbyvlLWJS8ptN/uZRYABn5MTyQZKFKC5WuApCSk2RhFMsXo2GCl+CoivM+mL9NZL1ewqmg1ugiyUCbhXRlietEFbxAAaznwn0ZG9WFUTaQwAFk6dFruF4r/VpCrABkmK5cDPTj764GULGwkkrYvATRzoO9megaSCgAEgCDKYqlHPhtVwPI+NigEI7iCCt0AHVfdIm6fEMDUJUizzQBfJsCSCBORJ9J0QZQk0lxkHBPSADSif0byEnUog7g/wIMAMplt3L7Vvt9AAAAAElFTkSuQmCC" alt="Include" class="check_icon">
+                                        <p class="feature-title">Live Editor feature, allows easy customization for a seamless UI experience.</p>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-start p-1">
+                <div  class="pl-3">
+                    <div class="teaser_thumbnail_div" data-toggle="modal" data-target="#teaser_modal">
+                        <img src="{{ static_url('images/wl_admin/teaser_thumbnail.png') }}" height="50" width="80" alt="teaser_gif" />
+                        <h6 class="ml-2 mb-0" style="margin-top: 3%; font-size: medium;">
+                            Check this video about theme and live editor.
+                        </h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- success modal -->
+<!-- Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory -->
+<div class="modal fade" id="payment_success_modal" tabindex="-1" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body mt-3">
+                <div id="payment_success_icon" style="text-align: center;">
+                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                        <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                    </svg>
+                    <br/>
+                    <h3 style="margin-top: 0;">Purchased Successfully ! Closing popup in 2 seconds.</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
     // Converts a simplified HTML object into a native GrapeJS component because we want to break down a text-type component into individual components initially.
     function convertToNativeGrapeJSComponent(simple_html_object) {
