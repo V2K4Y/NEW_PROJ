@@ -1,0 +1,52 @@
+{% extends ../admin_base.html %}
+
+{% block body %}
+
+<div style="text-align: center;" class="centered">
+    <h1>Get Git Logs</h1>
+    <hr>
+    <h2>Choose the volume of logs:</h2>
+    <select name="lines_of_log">
+        <option value="100">Last 100 lines</option>
+        <option value="500">Last 500 lines</option>
+        <option value="1000">Last 1000 lines</option>
+    </select>
+    <br><br>
+    <button onClick="downloadLogs();">Download Git Logs</button>
+    <a id="hidden" class="display: none;" target="_blank"></a>
+</div>
+{% end %}
+
+{% block head %}
+<script>
+    function downloadLogs() {
+        $('button').prop('disabled', true);
+        let lines_of_log = parseInt($(`select[name='lines_of_log'] option:selected`).val());
+        let url = '/admin/tech_team?action=get_git_logs';
+        let logs = 'Git Logs:\n';
+        let data = {
+            'lines_of_log': lines_of_log
+        };
+        $.post(url, data).done(function (response) {
+            if (response.status) {
+                logs += response.result.data;
+            } else {
+                alert(response.msg);
+                return;
+            }
+            if ($('#hidden')) {
+                // Check if the element is already in DOM
+                let hiddenElement = $('#hidden')[0];
+                hiddenElement.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(logs);
+                hiddenElement.download = `Last_${lines_of_log}_Git_Logs.txt`;
+                hiddenElement.click();
+            }
+        }).fail(function (error) {
+            alert('Something went wrong! Please try again later.');
+        }).always(function () {
+            $('button').prop('disabled', false);
+            logs += '\n';
+        });
+    }
+</script>
+{% end %}
