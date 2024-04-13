@@ -195,6 +195,9 @@ EG_GR_HELPER = {
                     let temp_html = EG_GR_HELPER.getTestseriesCourseHtml(testseries, true);
                     final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-4 p-0" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : (' width: 31.33%; margin-left: 0.7%; margin-right: 0.7%;')}; margin-bottom: 1.4%; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : ''};">${temp_html}</div>`
                 }
+                let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
+                // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
+                card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 2 : current_active_l1_courses_array.length > 3) ? '525px' : '';
                 $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0].innerHTML = final_html;
             } else {
                 console.error(resp.msg);
