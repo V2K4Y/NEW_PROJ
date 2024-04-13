@@ -42,7 +42,7 @@ def removeScriptTags( text ):
 
 def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_supported, base_api_url, section_name, lang_iteration, temp_sec_questions):
 	section_ques = []
-	with open(csv_file_folder_path, 'r', encoding='utf-8') as csvfile:
+	with open(csv_file_folder_path) as csvfile:
 		file_reader = csv.reader(csvfile, delimiter=',', escapechar='\\', quotechar='"')
 		next(file_reader)
 		for index, row in enumerate(file_reader):
@@ -371,9 +371,4 @@ if __name__ == "__main__":
 	user_cookie = sys.argv[2]
 	testDataJson = sys.argv[3]
 	testData = json.loads(testDataJson)
-	try:
-		importDoc(session_id, user_cookie, testData)
-	except:
-		import_msg = "Invalid data in the file."
-		update_import_status(session_id, 3, import_msg, user_cookie, testData['base_api_url'])
-		rmtree(testData['docx_file_folder_path'])
+	importDoc(session_id , user_cookie , testData)
