@@ -5121,6 +5121,9 @@ class TechTeam(BaseHandler):
                     elif cmd_type == 'merge_pr':
                         if "CONFLICT" in err or "CONFLICT" in output:
                             return False
+                    elif cmd_type == 'new_branch_checkout':
+                        if "stash" in err or "stash" in output:
+                            return False
                     return True
 
             if self.eg_hosttable_meta['fqdn'] != 'https://stgtestseries.edugorilla.com':
@@ -5132,10 +5135,12 @@ class TechTeam(BaseHandler):
             master_branch_name = "whitelabel"
             local_branch = "local_%s" % master_branch_name
             remote_name = "markkshitij"
-            
+
             checkout_status = executeGitCommand('git checkout %s' % local_branch, cmd_type='checkout')
             if not checkout_status:
-                executeGitCommand('git checkout -b %s -t %s/%s' % (local_branch, remote_name, master_branch_name))
+                new_branch_checkout = executeGitCommand('git checkout -b %s -t %s/%s' % (local_branch, remote_name, master_branch_name), cmd_type='new_branch_checkout')
+                if not new_branch_checkout:
+                    return self.write_api_response("", False, "Sorry, Due to the same file changes need to stash first.")
 
             try:
                 executeGitCommand('git branch -D pr_%s' % pr_number)
