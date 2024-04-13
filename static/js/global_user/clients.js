@@ -380,6 +380,84 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#customer_live_class').html(live_class_enable_input_html);
         }
 
+        if ($('#home_page_customozation').length) {
+            $('#home_page_customozation').empty();
+        }
+        if ('ui_customization_data' in json_data) {
+            $('#enable_customization_btn').prop('checked', true).prop('disabled', true);
+            let customization_data =  json_data['ui_customization_data']
+            let html_str_for_type_8 = ''
+            let customization_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Feature Amount (₹) (UI + Customization)</b>
+                        <div class='small text-muted'>Exclusive of GST</div>
+                    </label>
+                    <div class="col-md-9">
+                        <input name="homepage_customization_amount_display" class="form-control" type="number" value=${customization_data[1]} disabled>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Payment Date</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input name="homepage_customization_payment_date_display" class="form-control" type="date" value="${customization_data[2]}" disabled>
+                    </div>
+                </div>
+            `;
+            if (customization_data[3] === 7) {
+                customization_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Feature Amount (₹) (Only UI)</b>
+                            <div class='small text-muted'>Exclusive of GST</div>
+                        </label>
+                        <div class="col-md-9">
+                            <input name="homepage_customization_amount_display" class="form-control" type="number" value=${customization_data[1]} disabled>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                            <b>Payment Date</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input name="homepage_customization_payment_date_display" class="form-control" type="date" value="${customization_data[2]}" disabled>
+                        </div>
+                    </div>
+                `;
+                html_str_for_type_8 = `
+                    <div class="form-group row" id="enable_ui_customization_for_type_8">
+                        <label class="col-md-3 text-center">
+                            <b>Enable Customization</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input type="checkbox" onchange="enableNewUi(this, 'enable_ui_customization_for_type_8')">
+                        </div>
+                    </div>
+                `;
+            }
+            let final_input_field_html = `
+                ${html_str_for_type_8}
+                <div id="home_page_customization_input_8">
+                    ${customization_html}
+                </div>
+            `;
+            $('#home_page_customozation').append(final_input_field_html);
+        } else {
+            let home_page_customization_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Enable Feature</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="enable_customization_btn" type="checkbox" onclick="enableUiCustomization()">
+                    </div>
+                </div>
+            `;
+            $('#home_page_customozation').append(home_page_customization_html)
+        }
+
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
@@ -1043,6 +1121,122 @@ function openYouTubeLiveStreamOption() {
         </div>
     `;
     $('#enable_youtube_live_stream')[0].checked === false ? $('#youtube_live_stream_form_element').remove() : $('#customer_youtube_live_stream').append(html);
+}
+
+function enableUiCustomization() {
+    let html = `
+        <div class="form-group row" id="enable_new_ui_only">
+            <label class="col-md-3 text-center">
+                <b>Enable New UI Only</b>
+            </label>
+            <div class="col-md-9">
+                <input type="checkbox" onchange="enableNewUi(this, 'enable_new_ui_only')">
+            </div>
+        </div>
+        <div class="form-group row" id="enable_new_ui_with_customization">
+            <label class="col-md-3 text-center">
+                <b>Enable New UI With Customization</b>
+            </label>
+            <div class="col-md-9">
+                <input type="checkbox" onchange="enableNewUi(this, 'enable_new_ui_with_customization')">
+            </div>
+        </div>
+    `;
+    $('#enable_customization_btn').prop('disabled', true);
+    $('#home_page_customozation').append(html);
+}
+
+function enableNewUi(checkbox, html_id) {
+    if ($('#home_page_customization_input').length) {
+        $('#home_page_customization_input').remove();
+    }
+    let input_field_with_hidden = ''
+    let customization_html = `
+        <div class="form-group row">
+            <label class="col-md-3 text-center">
+                <b>Feature Amount (₹)</b>
+                <div class='small text-muted'>Exclusive of GST</div>
+            </label>
+            <div class="col-md-9">
+                <input name="homepage_customization_amount" class="form-control" type="number" step=".01" min="1" max="1000000" onKeyDown="restrictE(event)" oninput="validateInput(event)" required>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 text-center">
+                <b>Payment Date</b>
+            </label>
+            <div class="col-md-9">
+                <input name="homepage_customization_payment_date" class="form-control" type="date" value="${new Date().toISOString().split('T')[0]}" max="${new Date().toISOString().split('T')[0]}" onfocus="this.showPicker()" required>
+            </div>
+        </div>
+        <div style="text-align: center;">
+            <button class="btn btn-sm btn-primary" type="button" onclick="enableHomePageCustomization();" id="btn_enable_homepage_customization">
+                <i class="fa fa-dot-circle-o"></i> Submit
+            </button>
+        </div>
+        <input type="submit" style="display: none;">
+    `;
+
+    if (checkbox.checked && html_id === 'enable_new_ui_only') {
+        $('#enable_new_ui_only').show();
+        $('#enable_new_ui_with_customization').hide();
+        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="7">`
+    } 
+    else if (checkbox.checked && html_id === 'enable_new_ui_with_customization') {
+        $('#enable_new_ui_with_customization').show();
+        $('#enable_new_ui_only').hide();
+        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="9">`
+    }
+    else if (checkbox.checked && html_id === 'enable_ui_customization_for_type_8') {
+        $('#enable_new_ui_with_customization').hide();
+        $('#enable_new_ui_only').hide();
+        $('#home_page_customization_input_8').hide();
+        input_field_with_hidden = `<input name="template_ui_id" type="hidden" value="8">`
+    }
+    else {
+        $('#enable_new_ui_with_customization').show();
+        $('#enable_new_ui_only').show();
+        if ($('#home_page_customization_input_8').length) {
+            $('#home_page_customization_input_8').show();
+        }
+        if (!$('#enable_new_ui_with_customization').prop('checked') && !$('#enable_new_ui_only').prop('checked')) { 
+            customization_html = ''
+        }
+    }
+    let final_input_field_html = `
+        <div id="home_page_customization_input">
+            ${input_field_with_hidden}
+            ${customization_html}
+        </div>
+    `;
+    $('#home_page_customozation').append(final_input_field_html);
+}
+
+function enableHomePageCustomization() {
+    if (!$('#home_page_customozation_form')[0].checkValidity()) {
+        $('#home_page_customozation_form').find(':submit').click();
+        return false;
+    }
+    let url = `/api/v1/global_user/ajax_clients?action=enable_new_ui_customization`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'amount_charged': $("input[name=homepage_customization_amount]").val(),
+        'payment_date': $('input[name="homepage_customization_payment_date"]').val(),
+        'template_ui_id': $('input[name="template_ui_id"]').val(),
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $("input[name=homepage_customization_amount]").prop('disabled', true);
+            $('input[name="homepage_customization_payment_date"]').prop('disabled', true);
+            $('#enable_new_ui_only input, #enable_new_ui_with_customization input, #enable_ui_customization_for_type_8 input').prop("disabled", true);
+            $('#btn_enable_homepage_customization').hide();
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
 }
 
 function enableYouTubeLiveStream() {
@@ -2302,6 +2496,14 @@ function changeToLower(elem) {
 function restrictE(event) {
     if (event.key === 'e' || event.key === 'E') {
         event.preventDefault();
+    }
+}
+
+function validateInput(event) {
+    const inputElement = event.target;
+    let value = parseFloat(inputElement.value);
+    if (isNaN(value) || value < 0) {
+        inputElement.value = "";
     }
 }
 

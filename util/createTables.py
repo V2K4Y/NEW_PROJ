@@ -5213,6 +5213,9 @@ Columns:
         >> 4: Implies payment for signup form customisation
         >> 5: Implies payment for YouTube Live Stream.
         >> 6: Implies payment for affiliated dashboard.
+        >> 7: Implies payment for enabled new UI.
+        >> 8: Implies payment for UI customization.
+        >> 9: Implies payment for enabled new UI with customization.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

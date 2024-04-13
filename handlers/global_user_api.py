@@ -227,7 +227,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization'], client_id)
                 
                 client_features_dict = dict()
                 if db_result_client_features:
@@ -269,6 +269,22 @@ class Clients(GlobalUser_BaseHandler):
                                 youtube_live_stream_subscription_data.append(datetime.strftime(feature_transaction_detail['date_created'], "%Y-%m-%d"))
                         else:
                             youtube_live_stream_subscription_data = [youtube_live_stream_enabled, None, None]
+
+                # Get data of ui customization
+                ui_customization_enabled  = client_features_dict['ft_allow_homepage_customization'] if 'ft_allow_homepage_customization' in client_features_dict else False
+                if ui_customization_enabled:
+                    q = '''
+                        SELECT SUM(transaction_amount::FLOAT) AS transaction_amount, ARRAY_AGG((date_created, transaction_type::INT)) AS transaction_type
+                        FROM (
+                            SELECT date_created, transaction_amount, transaction_type
+                            FROM eg_global_user_offline_transaction
+                            WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
+                            ORDER BY date_created DESC
+                        ) AS T1;
+                        '''
+                    latest_ui_customization_package = await connection.fetchrow(q, client_id, [7, 8, 9])
+                    ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
+
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
@@ -320,6 +336,8 @@ class Clients(GlobalUser_BaseHandler):
             if 'ft_allow_affiliated_dashboard' in client_features_dict:
                 response_ds['affiliate_dashboard_total_count'] = client_features_dict['ft_allow_affiliated_dashboard']
                 response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
+            if ui_customization_enabled:
+                response_ds['ui_customization_data'] = ui_customization_data
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -1438,6 +1456,32 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, self.current_user, client_id, 'ft_allow_youtube_livestreaming', 1)
             self.write_api_response(1)
 
+        elif action == 'enable_new_ui_customization':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data.pop('client_id'))
+            enable_ui_id = int(json_data.pop('template_ui_id'))
+            amount_charged = float(json_data.pop('amount_charged'))
+            payment_date = datetime.combine(datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.now().time())
+            home_customization_features = ["1", ["1", "2"]]
+            if enable_ui_id in [8, 9]:
+                home_customization_features.append(["2"])
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+                activated_template = await connection.fetchval(q, client_id, "ft_allow_homepage_customization")
+                if activated_template:
+                    home_customization_features[0] = escape.json_decode(activated_template)[0]
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, client_id, enable_ui_id, amount_charged, payment_date)
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE
+                        SET meta_value = $3;
+                        '''
+                    await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(home_customization_features))
+            self.write_api_response(1)
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager
