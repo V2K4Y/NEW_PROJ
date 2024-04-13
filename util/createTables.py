@@ -3001,7 +3001,7 @@ Currently below are the defined feature keys:
             Presence of this key represents that client has saved any template on its own and may have ability to customize the template 2 on the basis of second index of the array.
             If the value of second index will be true than client can be able to customize the homepage template 2.
         Value:
-            ["active_template_number", true/false]
+            ["active_template_number", purchased_templates_list, customisation_allowed_templates_list]
         NOTE: Delete the key 'homepage_template_2_json' on disabling this feature.
 '''
 eg_whitelabel_client_features = '''
@@ -5213,6 +5213,9 @@ Columns:
         >> 4: Implies payment for signup form customisation
         >> 5: Implies payment for YouTube Live Stream.
         >> 6: Implies payment for affiliated dashboard.
+        >> 7: Implies payment for tempalte 2
+        >> 8: Implies payment for customisation of tempalte 2
+        >> 9: Implies payment for tempalte 2 + customisation of tempalte 2
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
@@ -5225,6 +5228,10 @@ CREATE TABLE eg_global_user_offline_transaction (
     transaction_amount NUMERIC(10, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     feature_expiry_date TIMESTAMP WITH TIME ZONE,
+    user_id INTEGER NULL,
+    txnid VARCHAR(255) UNIQUE NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NULL,
+    gateway_type VARCHAR(10) NULL;
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
@@ -5249,6 +5256,35 @@ CREATE TABLE eg_dropbox_ebook_analytics (
     FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
+'''
+
+'''
+Table : eg_whitelabel_add_on_payment_temp_session is used to store the temporary sessions of transactions which were not proceded to completion
+ • origin_wl_id      : whitelabel client id to which the above user_id belongs
+ • user_id           : Stored the id of user
+ • add_on_type       : holds the integer value for transaction type
+                        >> 7 : template 2
+                        >> 8 : tempate 2 customisation
+                        >> 9: Implies payment for tempalte 2 + customisation of tempalte 2
+ • txnid             : Local transaction id for edugorilla shared to users
+ • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
+ • gateway_type      : Name of payment gateway used
+ • amount            : Price for the template or customisation
+'''
+eg_whitelabel_add_on_payment_temp_session = '''
+    CREATE TABLE eg_whitelabel_add_on_payment_temp_session (
+        ID SERIAL NOT NULL,
+        origin_wl_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        add_on_type INTEGER NOT NULL,
+        txnid VARCHAR(255) UNIQUE NOT NULL,
+        gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+        gateway_type VARCHAR(10) NOT NULL,
+        amount NUMERIC(8, 2) NOT NULL,
+        date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY(ID),
+        FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    );
 '''
 ################################################################################################################
 
