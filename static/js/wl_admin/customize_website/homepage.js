@@ -14,10 +14,6 @@ function activeTemplate() {
     return $('#template_activation_button').data().active_template;
 }
 function init() {
-    let allowed_client_homepage_customisation = ["testseries.edugorilla.com", "exams.sdcampus.com", "chemtut.info", "amaracademy.co.in", "studententrance.com", "edu.incredibleielts.co.in", "www.klearedu.com", "www.theelegancestore.co.in", "mocktest.karangalinstitution.in", "www.courtgenic.com", "neetabhivrudhi.com", "skillunicorn.com", "www.thecuelearn.com", "exams.qprep.in", "guidezoneacademy.info", "intellectclasses.in", "cmcdps.com", "www.edpathshala.in", "1729classes.com", "www.flyair.in.net", "www.aviabacusandvedicmathsinstitute.com", "thestarstudy.com", "mocktests.sspsindia.in", "powerwings.co.in", "priyaseducationhouse.com", "idealacademyknw.in", "apexeducation.xyz", "www.jharkhandwala.in", "www.cdlb.co.in", "shikshagrow.com", "tdsinstitute.com", "kivimedichem.in", "ajstudentforum.co.in", "www.primeacademy.app", "prep.koutilya.guru", "www.everest360classes.com", "vedimo.in", "edubirds.in", "rdionline.in", "slotansolution.com", "upwalesir.online", "wavestutorials.com", "draftncraft.in", "saraswaticlasses.in", "tuitionadda.com", "prep.myneighbourhoodtutor.com", "edu.classuplive.com", "twinsisstudy.in", "fusiongrowth.org.in", "exams.classam.com", "wonderfulmindsinstitute.com", "raghaveducon.com", "studystore.in", "primelearninginstitute.com", "rugvedha.in", "learnsuccess.in", "moohdrah.com", "theskysays.com", "learnatcharteredtransizen.com", "app.examgram.in", "maxnxt.in", "iitneetchemistry.online", "test-series.iastarget.com", "nihalacademy.info", "mocktest.meritline.co.in", "eklavyaacademy.co.in", "thesuccssed.com", "aiiesinstitute.site", "test.theonlinehub.co.in", "aacharyaacademy.in", "examprep.collinsedtech.com", "pivinituhh.com", "testportal.careeraim.net", "testseries.nedc.org.in", "newgyangangaschool.in", "educrux.in", "test.studypillar.com", "onlineadhyayan.com", "myexams.co.in", "teacherscorner.in", "edugravity.in", "adarshclasses.com", "ziraedtech.com", "studies-today.com", "examzeal.com", "eduoxford.in", "on.onlinekalvi.in", "exam.idreamgroup.org", "shclasses.in", "smarttutoring.in", "estudy.trackqc.com", "studypointlakhimpur.com", "testvista.in", "studypoint.makingspark.in", "nmeptraining.narayanamepblr.com", "rishikulgroupofinstitutions.org", "dishahub.com", "prachiclasses.co.in", "auinstitute.co.in", "examcheck.in", "tirupaticoaching.com", "kccstudypoint.com", "youngkalam.in", "granthedu.com", "cwtestzone.com", "nimbs.co.in", "educatorachiever.co.in", "crackr.in", "acadole.com", "learningadda.info", "satguruclassesmalout.com", "sisyaa.in", "eduskilldigital.com", "purvataiyaari.com", "examtopers.com", "supertestprep.in", "prep-classes.in", "mitramguru.in", "noet.education", "justlegaltalk.in", "testseries.agradestudy.com", "wisdomstudyadda.com", "examezee.com", "abbalearning.com", "edutrivia.co.in", "careerdemy.co.in", "smilehealthcoach.com", "onlymathematics.info", "gyanmate.com", "zoadic.com", "niceeducationalconsultant.com", "lillykidsprioritizelearningcourses.in", "edumantraacademy.com", "mariseacademy.com", "mypk.in", "manojcpa.com", "edu-astrocourses.com", "selfstudy.sigmacomputer.in", "standardinstitutions.in", "mindfeedacademy.in", "eiffeleducation.in", "sikshamitra.com", "oxfordonlineacademy.com", "apexindiaacademy.com", "photonphysics.co.in", "drishtyhealthcare.com", "nunnatech.co.in", "prep.testclaps.com", "toppers-test.com", "ambitionclass.com", "bamboonews.info", "2ieducare.2nd-inning.in", "impulseratia.in", "learnifyeduversity.com", "susmitasclasses.com", "wefaseprep.com", "teachsprint.com", "gcsalwar.online", "edusmartcareerinstitute.in", "theexampaper.com", "eduvan.in", "starmounteducation.com", "notespur.com", "nirmalashikshasevasamiti.info", "mocktest.aspirewithpriya.com", "acemycet.in", "learneasy21.in", "a2zexam.com", "apnicoachingclasses.com", "selsams.com", "rakshaedumitra.in", "jasueducare.com", "fastmaths.in", "edustunt.online", "connect2mindz.com", "tests.thecareerguruonline.com", "mayacareeracademy.com", "sciencefusion.in", "www.vidyatarang.com", "www.hkdigitalacademy.com", "www.examprepare.in", "www.blisscorporates.in", "www.tgeclasses.in", "www.ananyas.in", "learn.aptitudemantra.in", "www.prodigytech.in", "www.bheemcgpscacademy.in", "www.praisenblessedwithcakes.co.in", "primepatheducation.in", "vscommerce.in", "drsdawale.in", "academy.easyreach.in", "learn.skillsgenix.com", "axonacc.com", "mycareersetu.com", "kianclasses.in", "edu.bio90.in", "academy.sugamvidyalaya.com", "makemebrainy.com", "edu.skillrab.ae", "florawell.in", "univedu.in", "shikshasaarthi.co.in", "scienceandtechacademy.live", "edu.fairstreet.in", "darsgahislamischool.com", "tuitionhubpatna.in", "orbinovaacademy.com", "goldleafeducation.in", "learn.adheyan.com", "testproprimeacademy.in", "kineticsclasses.com", "eekalavya.com", "bundelkhandacademyniwari.com", "rawatias.com", "vyomclasses.in", "risingnagaur.in", "boutiquetrainingcentre.com", "sweps.happylifeeducation.in", "edutechminds.in", "tests.academiagroup.in", "fshlearn.com", "bankersacademy.in", "study.csmc.training", "practicemocks.com", "testseries.pinnacleinstituteofbengal.in", "literatureworld.online", "learn.prabhacomputers.in", "class.aryamavastu.com", "eleganttutorials.com", "successacademyedu.in", "inspirationeducation.in", "satrang.in", "visvaacademy.in", "mytestpad.com", "muruganedutechacademypvtltd.com", "smartonlinecoachingcenter.com", "pranaymohtaclasses.in", "vishwasgpi.in.net", "jjecedu.in", "abhimaanias.com", "test.srikrishna.ac.in", "divinetutorial.in", "mocktest.hmthunt.com", "edu.shreeclassesjodhpur.in", "mocktest.study44.com", "neeoindia.in", "vsmart.co.in", "bahulaacademy.com", "thevidyaguru.online", "sakshamacademy.in", "scholacademy.in", "pathshala1979.co.in", "excellencecoachingclasses.in", "igniteacademy.live", "provinceeducare.in.net", "physicscoach.co.in", "testseries.jeetsacademy.com", "edulearning.co.in", "realonlinetest.in", "experienceinstitute.online", "vicetec.online", "careerclasses.online", "www.examwarriors.co.in", "edu.laraibobrain.com", "uniquesolutioncoachingclasses.com", "learn.fastestgrowingeducation.com", "testseries.missioninstituteprayagraj.com", "edu.aaasthi.com", "infinityiq.in", "fusionodisha.in", "learn.oodlesin.com", "testseries.aspireexams.com", "learningaksh.com", "aaliaclasses.com", "aptitudetestprep.com", "examonline24.co.in", "dilipeducation.online", "indianexams.org", "edvines.com", "wwrmpap.com", "www.mkitbg.com", "rmpschool.online", "zcubianspro.in", "sanjaytrusteducationcenter.in.net", "vidyapro.com", "drkanthiclasses.com", "mockgpt.in", "toppersminds.com", "skclass.in", "www.zeelacademy.com", "parikshatayari.com", "risingstarsainiknavodayacoaching.com", "testseries.ramachandraacademy.com", "prep.study2win.com", "educationforum.live", "study.globaledutech.in", "ishavasyam.online", "abhyaspariksha.com", "testseries.jrstudycentre.com", "everedu.in", "atctyping.com", "www.virtueias.co.in", "eurekaclasses.co.in", "nepsc.in", "exams.medblog18.in", "www.triumphcivilservicesacademy.com", "studentsorbit.com", "quantsyug.in", "2campus.in", "www.maharshieducation.in", "mobileschool.in", "bsvidyaniketan.com", "virajcoachingcenter.in.net", "myprepxl.com", "www.educonnect.co.in", "physicsverse.in", "study.shikshaclasses.com", "www.niseclasses.com", "study.thinknthriveacademy.in", "www.g9skills.in", "msinghtestseries.com", "bethegurus.com", "arunodayaclasses.in", "aimsclasses.in.net", "tejedu.com", "competitiveguide.co.in", "firstfoundationsinstitute.online", "practicepluses.com", "vortexacademy.in", "mastery.asloob.in", "aicexam.in", "parmartutorial.in", "vedant.net.in", "www.logigateseducation.com", "edu.successrider.com", "vermacoaching.in", "lccinfotech.online", "outboxlearning.in", "ranjanacademy.in", "royalacademy24.com", "theconceptclasses.co.in", "mocktests.liitcoachingclassesdadarwest.com", "www.exampicks.com", "edupros.online", "demo-site-bd801b.edugorilla.com", "stgtestseries.edugorilla.com", "stgwhitelabeltestseries.edugorilla.com", "tayyariadda.com"]
-    if (allowed_client_homepage_customisation.includes(window.location.host)) {
-        $('#template_toggle_buttons').show();
-    }
     function enableDisableMobileDesktopUI(website_features_status) {
         // As currently WL Admin homepage doesn't supports mobile view, so update UI accordingly.
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
@@ -40,12 +36,38 @@ function init() {
         homepageTemplate2Utilities(4);
         let template_value = '1';
         let homepage_customization_allowed = false;
+        $('#template_activation_button').data().active_template = template_value;
+        if (localStorage.getItem("payment_success_message")) {
+            generateAlert(true, localStorage.getItem("payment_success_message"));
+            localStorage.removeItem('payment_success_message');
+        }
         if ('ft_allow_homepage_customization' in website_features_status) {
             let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
-            template_value = homepage_customization_data[0];
-            homepage_customization_allowed = homepage_customization_data[1];
+            $('#template_activation_button').data().active_template = homepage_customization_data[0];
+            if (localStorage.getItem("template_2_or_customization_enabled")) {
+                template_value = "2";
+                localStorage.removeItem('template_2_or_customization_enabled');
+            } else {
+                template_value = homepage_customization_data[0];
+            }
+            if (homepage_customization_data[1].includes("2")) {
+                $("#template_activation_button").addClass('mr-1').show();
+                $('#purchase_select_option').remove();
+                $('#purchase_customization_button').show();
+            }
+
+            if (homepage_customization_data.length === 3) {
+                homepage_customization_allowed = homepage_customization_data[2].includes("2");
+                if (homepage_customization_allowed) {
+                    $('#purchase_select_option').remove();
+                }
+            }
+            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && !homepage_customization_data[2].includes("2"))) {
+                $('#purchase_customization_button').show();
+            }
+        } else {
+            $('#purchase_select_option').show();
         }
-        $('#template_activation_button').data().active_template = template_value;
         $(`input[name=homepage_template_id][value=${template_value}]`).click();
         if (!homepage_customization_allowed) {
             previewTemplate2Html();
@@ -285,6 +307,30 @@ function init() {
         }
     });
 }
+
+function showPurchaseButtons(btn_id) {
+    let website_features_status = JSON.parse(getCookie('website_features_status'));
+    if (btn_id === 'template_1_btn') {
+        $('#purchase_select_option, #purchase_customization_button').hide();
+        $('#template_activation_button').show();
+        $('#template_btn_grp').removeAttr('style');
+    } else {
+        $('#purchase_select_option').show();
+        if (website_features_status && !('ft_allow_homepage_customization' in website_features_status)) {
+            $('#template_btn_grp').css('margin-right', '2%');
+        }
+        if (website_features_status && 'ft_allow_homepage_customization' in website_features_status && JSON.parse(website_features_status.ft_allow_homepage_customization)[1].includes("2") && JSON.parse(website_features_status.ft_allow_homepage_customization).length !== 3) {
+            $('#template_btn_grp').css('margin-left', '14%');
+            $('#purchase_customization_button').show();
+        } else {
+            $('#purchase_customization_button').hide();
+        }
+        if (website_features_status && !('ft_allow_homepage_customization' in website_features_status)) {
+            $('#template_activation_button').hide();
+        }
+    }
+}
+
 function demoVideoList() {
     gJeditor.Modal.open({
         title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Video Tutorials For Creating Custom UI</div>`,
@@ -809,7 +855,8 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             if(resp.status) {
                 document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${window.location.hostname};`;
                 $('#template_activation_button').data().active_template = $('#template_activation_button').data().active_template === '2' ? '1' : '2';
-                $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${$('#template_activation_button').data().active_template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+                $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Theme ${$('#template_activation_button').data().active_template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+                updateFeaturesVisibilityInMenuBasedOnStatus();
                 generateAlert(true, `Successfully Activated Template ${template}`);
             }
             else {
@@ -846,12 +893,11 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             }
             $('#template_1').hide();
         }
-        getContactInfo(template === '2');   // Get contact info for the alert message
         let activated_template = $('#template_activation_button').data().active_template;
         if(template === activated_template) {
-            $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Template ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
+            $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Theme ${template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
         } else {
-            $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Template ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
+            $('#template_activation_button').html(`<i class="fa fa fa-floppy-o"></i> Activate Theme ${template} On Homepage`).addClass('btn-warning').removeClass('btn-success').css('pointer-events', 'auto');
         }
     } else if (mode === 5) {
         // Getting the cards of courses.
@@ -1118,34 +1164,83 @@ function saveHomePageDetails() {
     }
 }
 
-function getContactInfo(template_2_active = false) {  // Get contact info for the alert and show it in the alert if template 2 is active and homepage customization is allowed.
-    let website_features_status = JSON.parse(getCookie('website_features_status'));
-    if (website_features_status && 'ft_allow_homepage_customization' in website_features_status) {
-        let homepage_customization_allowed = JSON.parse(website_features_status.ft_allow_homepage_customization)[1];
-        if (!homepage_customization_allowed && template_2_active) {
-            let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_contact_info_for_enabling_feature`;
-            $.get(url, (response) => {
-                let [data, href] = [{}, ''];
-                if (response.status) {
-                    data = response.result.data;
-                    if (data.contact_info && data.contact_info.includes('@')) {    // If contact info is not present, then default contact info is shown
-                        href = `mailto:${data.contact_info}`
-                    }
-                } else {
-                    data.contact_info = '+918303174768';
-                    href = `https://wa.me/${data.contact_info}`;
-                }
-                let contact_info_for_span = `${data.user_name ? `, ${data.user_name},` : ''} at <a href=${href} target="_blank">${data.contact_info}</a>`;
-                $('#teaser_modal div.modal-body span.contact_info').html(contact_info_for_span);
-                $('#id_encourage_buying_homepage_cutomization_alert').fadeIn(); // Show the alert
-            }).fail(() => {
-                generateAlert(false, "Something went wrong");
-            });
-        } else {
-            $('#id_encourage_buying_homepage_cutomization_alert').fadeOut();    // Hide the alert
-        }
+function paymentHandler(add_on, amount) {
+    let url = '/wl_admin/customize_website/customize_web_pages?action=payment_handler_for_template';
+    $("#signupLoadingPayment").show();
+    let formData = {
+        'add_on': add_on,
+        'amount': amount,
+        'gateway_type': 'razor'                 // As documented in api.py as well, even for zero payment gateway should be razor
     }
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            $("#signupLoadingPayment").hide();
+            var data = resp.result.data;
+            var options = {
+                'key': data.key,
+                'amount': data.amount,
+                'name': data.name,
+                'description': data.description,
+                'order_id': data.order_id,
+                'prefill': {
+                    'name': data.prefil.name,
+                    'email': data.prefil.email,
+                    'contact': data.prefil.phone
+                },
+                'handler': razorpay_response
+            }
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        } else {
+            alert("Error in razorpay pre-payment response");
+        }
+    }).fail(function() {
+        alert("Error in razorpay pre-payment request");
+    }).always(() => {
+        $('#template_2_btn').addClass('active focus');
+        $('#ajax_loading_base').hide();
+    });
 }
+
+function razorpay_response(result) {
+    $("#signupLoadingPayment").show();
+    // Update backend with details received, to get it verified with razorpay server, and complete the transaction
+    var url = '/wl_admin/customize_website/customize_web_pages?action=template_payment_success';
+    var formData = {
+        'order_id': result.razorpay_order_id,
+        'payment_id': result.razorpay_payment_id,
+        'signature': result.razorpay_signature
+    }
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            $("#signupLoadingPayment").hide();
+            localStorage.setItem("template_2_or_customization_enabled", true);
+            $("#payment_success_modal").modal('toggle');
+            // localStorage.setItem("payment_success_message", 'Purchased Successfully');
+            document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${window.location.hostname};`;
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Error in razorpay post-payment request");
+    }).always(() => {
+        $('#template_2_btn').addClass('active focus');
+        $("#signupLoadingPayment").hide();
+    });
+}
+
+$('#purchase_customization_button').click(() => {
+    $('#title_text').text('Live Editor For Theme 2');
+    $('#add_on_price').text('52,999');
+    $("#theme_2_and_editor").attr('onclick', "paymentHandler(8, 52999)");
+    $('.card-text:eq(1)').text('This pack includes Live Editor for easy drag-and-drop customization on Homepage.');
+    $('.feature-title:eq(2)').text('Customize your homepage using drag-and-drop features for components and design.');
+    $('.feature-title:eq(3), .feature-title:eq(4)').parent().remove();
+    $('#theme_2_check_btn').css('pointer-events','none').html(`<i class="fa fa-check-circle"></i> Theme 2 Purchased`).addClass('btn-success').removeClass('btn-primary');
+});
 
 //  Event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically.
 
