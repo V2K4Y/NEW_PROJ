@@ -5220,8 +5220,8 @@ Columns:
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
 '''
-eg_global_user_offline_transaction = '''
-CREATE TABLE eg_global_user_offline_transaction (
+eg_global_user_transaction = '''
+CREATE TABLE eg_global_user_transaction (
     ID SERIAL NOT NULL, 
     origin_wl_id INTEGER NOT NULL,
     transaction_type INTEGER NOT NULL,

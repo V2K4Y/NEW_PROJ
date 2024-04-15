@@ -214,7 +214,7 @@ class Clients(GlobalUser_BaseHandler):
                 
                 q = '''
                     SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
-                    FROM eg_global_user_offline_transaction
+                    FROM eg_global_user_transaction
                     WHERE origin_wl_id = $1 AND transaction_type = $2;
                     '''
                 coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
@@ -237,7 +237,7 @@ class Clients(GlobalUser_BaseHandler):
                 if live_class_enabled:
                     q = '''
                         SELECT feature_expiry_date, date_created, transaction_amount::FLOAT
-                        FROM eg_global_user_offline_transaction
+                        FROM eg_global_user_transaction
                         WHERE origin_wl_id = $1 AND transaction_type = $2
                         ORDER BY date_created DESC;
                         '''
@@ -258,7 +258,7 @@ class Clients(GlobalUser_BaseHandler):
                     if youtube_live_stream_enabled:
                         q = '''
                             SELECT date_created, transaction_amount::FLOAT
-                            FROM eg_global_user_offline_transaction
+                            FROM eg_global_user_transaction
                             WHERE origin_wl_id = $1 AND transaction_type = $2
                             ORDER BY date_created DESC;
                             '''
@@ -277,7 +277,7 @@ class Clients(GlobalUser_BaseHandler):
                         SELECT SUM(transaction_amount::FLOAT) AS transaction_amount, ARRAY_AGG((date_created, transaction_type::INT)) AS transaction_type
                         FROM (
                             SELECT date_created, transaction_amount, transaction_type
-                            FROM eg_global_user_offline_transaction
+                            FROM eg_global_user_transaction
                             WHERE origin_wl_id = $1 AND transaction_type = ANY($2::INT[])
                             ORDER BY date_created DESC
                         ) AS T1;
@@ -789,7 +789,7 @@ class Clients(GlobalUser_BaseHandler):
                 optional_q_args.append('ft_allow_live_classes')
                 live_class_optional_query = '''
                     INNER JOIN eg_whitelabel_client_features AS EWCF ON EWCF.client_id = EWC.ID
-                    LEFT JOIN eg_global_user_offline_transaction AS GUFT ON GUFT.origin_wl_id = EWC.ID AND transaction_type = 2
+                    LEFT JOIN eg_global_user_transaction AS GUFT ON GUFT.origin_wl_id = EWC.ID AND transaction_type = 2
                 '''
                 date_column = "GUFT.feature_expiry_date"
                 order_type = ""
@@ -1327,7 +1327,7 @@ class Clients(GlobalUser_BaseHandler):
                     elif client_feature['meta_key'] == 'ft_allow_youtube_livestreaming':
                         youtube_livestream_feature_enabled = client_feature['meta_value']
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
                     await connection.execute(q, client_id, 2, float(json_data['amount']), datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
                     if live_class_count != json_data['live_classes_count']:
                         q = '''
@@ -1352,7 +1352,7 @@ class Clients(GlobalUser_BaseHandler):
                 client_features_list.append([client_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created, feature_expiry_date) VALUES($1, $2, $3, $4, $5);"
                     await connection.execute(q, client_id, 2, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"), datetime.strptime(json_data['live_class_renewal_date'], "%Y-%m-%d"))       # Here transaction_type = 2 represents payment for live class
                     q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                     await connection.executemany(q, client_features_list)
@@ -1427,19 +1427,18 @@ class Clients(GlobalUser_BaseHandler):
                     response_ds['total_number_of_affiliates'] = new_total_affiliates
                     
                     q = '''
-                        INSERT INTO eg_global_user_offline_transaction (origin_wl_id, transaction_type, transaction_amount)
+                        INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount)
                         VALUES( $1, $2, $3);
                         '''
                     await connection.execute(q, client_id, 6, amount)
 
                     q = '''
                         SELECT SUM(transaction_amount)::FLOAT AS transaction_amount
-                        FROM eg_global_user_offline_transaction
+                        FROM eg_global_user_transaction
                         WHERE origin_wl_id = $1 AND transaction_type = $2
                         '''
                     coupon_affiliate_transaction_data = await connection.fetchval(q, client_id, 6)
                     response_ds['total_affiliate_transaction_data'] = coupon_affiliate_transaction_data
-
                 return self.write_api_response(response_ds)
 
         elif action == 'enable_youtube_live_stream_for_client':
@@ -1448,7 +1447,7 @@ class Clients(GlobalUser_BaseHandler):
             amount_charged = float(json_data.pop('amount_charged'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, client_id, 5, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"))       # Here transaction_type = 5 represents payment for YouTube Live streaming
                     q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                     await connection.execute(q, client_id, 'ft_allow_youtube_livestreaming', '1')
@@ -1472,7 +1471,7 @@ class Clients(GlobalUser_BaseHandler):
                 if activated_template:
                     home_customization_features[0] = escape.json_decode(activated_template)[0]
                 async with connection.transaction():
-                    q = "INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
                     await connection.execute(q, client_id, enable_ui_id, amount_charged, payment_date)
                     q = '''
                         INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
@@ -2287,7 +2286,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                 # FEATURES AMOUNT TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
                 q = '''
                     SELECT MIN(GUFT.date_created) AS from_date, MAX(GUFT.date_created) AS to_date
-                    FROM eg_global_user_offline_transaction AS GUFT
+                    FROM eg_global_user_transaction AS GUFT
                     INNER JOIN eg_global_user_assigned_clients AS GUAC ON GUAC.origin_wl_id = GUFT.origin_wl_id
                     WHERE GUAC.global_user_id = ANY($1::int[]) %s;
                     ''' % (calibration_date_string[4] if from_date else '')
@@ -2349,7 +2348,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     #Get edugorilla earnings from enabling toggle feature
                     q = '''
                         SELECT GUAC.global_user_id, SUM(GUFT.transaction_amount)::FLOAT AS feature_amount, (date_trunc('%s', GUFT.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date
-                        FROM eg_global_user_offline_transaction AS GUFT
+                        FROM eg_global_user_transaction AS GUFT
                         INNER JOIN eg_global_user_assigned_clients AS GUAC ON GUAC.origin_wl_id = GUFT.origin_wl_id
                         WHERE GUAC.global_user_id = ANY($1::int[]) %s
                         GROUP BY GUAC.global_user_id, GUFT.date_created

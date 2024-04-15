@@ -2632,7 +2632,7 @@ class ajaxToggleFeature(BaseHandler):
                                 'ft_allow_signup_customisation' : 4
                             }
                             q = '''
-                                INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount)
+                                INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount)
                                 VALUES($1, $2, $3);
                                 '''
                             await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)
