@@ -873,7 +873,7 @@ function updateGlobalPieChartDataset(api_response, days) {
 
     // Signup Dataset
     if(api_response['signup_distribution'] != null) {
-        let data = prepareDevicePieChartDS(api_response['signup_distribution']);;
+        let data = prepareDevicePieChartDS(api_response['signup_distribution']);
         PIE_CHART_DATASETS['signup_distribution'] = data['final_device_dist'];
         PIE_CHART_DATASETS['signup_download_data'] = data['download_data'];
     }
@@ -1202,9 +1202,10 @@ function sessionStorageDataCheckAndRestore() {
 }
 
 function getNiceName(word) {
-    if(word == 'sso')         return 'SSO';                         // Change "sso" to "SSO"
-    if(word == 'web_mobile')  return 'Mobile Site';                 // Change "web_mobile" to "Mobile Site"
-    if(word == 'web_desktop') return 'Desktop Site';                // Change "web_desktop" to "Desktop Site"
+    if(word === 'sso')         return 'SSO';                         // Change "sso" to "SSO"
+    if(word === 'web_mobile')  return 'Mobile Site';                 // Change "web_mobile" to "Mobile Site"
+    if(word === 'web_desktop') return 'Desktop Site';                // Change "web_desktop" to "Desktop Site"
+    if(word === 'ios') return 'iOS';                                 // Change "ios" to "iOS"
 
     // Convert word of format like "abc_def_ghi" to "abc def ghi"
     word = word.split('_').join(' ');
