@@ -279,6 +279,7 @@ function init() {
             })
             // Event listener for showing save button on dragging the components onto the canvas.
             gJeditor.on('block:drag:stop', () => {
+                BLOCK_DRAG_HAPPENED_BY_USER = false;
                 showHideSaveButton(true);
             });
             $('#template_2_non_customizable_iframe').remove();
