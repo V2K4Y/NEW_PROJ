@@ -229,8 +229,8 @@ function updateGraphCharts(interval, graph_id, response_data) {
     current_dataset.forEach((element) => {
         current_value += element[1];
     });
-    current_value = current_value.toLocaleString("en-IN");
     let diff = current_value - preceding_value;
+    current_value = current_value.toLocaleString("en-IN");
     let currency_symbol = ''
     if (graph_id == 'payment_graph') {
         currency_symbol = '₹';
