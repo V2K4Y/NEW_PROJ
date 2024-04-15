@@ -152,6 +152,7 @@ function generateMissingImgTableHTML(card_id, filter_data, current_page, max_row
                     </form>
                     <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]}, add_image=true)" style="display: none;">Save</button>
                     <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Add Image</button>
+                    <br /><small style="display:none;">Image dimension should be: 56 x 56</small>
                 </td>
                 </td>
             </tr>`;
@@ -221,6 +222,7 @@ function editExistingImage(btn_obj, edit=false, save=false, l2_id=null, add_imag
             }
         });
     }
+    td_handle.find('small').show();
 }
 
 function deleteExistingImage(btn_obj, l2_id) {
