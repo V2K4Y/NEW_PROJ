@@ -229,6 +229,9 @@
     font-family: 'Poppins';
     font-weight: 500;
 }
+.eg_gjs_card_hover_effect:hover {
+    border: 1px solid #FF9797 !important;
+}
 /* Base loader animation */
 #ajax_loading_base {
     display: flex;
