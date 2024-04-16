@@ -82,10 +82,13 @@
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$location', function($scope, $interval, $http, $timeout, $window, $location){
 	
-		$scope.test_data = [];
+		$scope.test_data = {};
 		$scope.user_input_arr = [];
 		$scope.q_no_count = 1;
-		$scope.t_con = $scope.test_status = $scope.s = $scope.ins_step = 0;
+		$scope.t_con = 0;	// Total time consumed by user
+		$scope.test_status = 0;
+		$scope.s = 0;	// 0: Not submitted, 1: Submitted
+		$scope.ins_step = 0;
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
 		$scope.test_name = "";
@@ -225,7 +228,7 @@
 			}
 			$scope.viewLangInt = $scope.defaultLangINT;
 		}
-		function background_timer () {
+		function background_timer () {	// Global Timer when test is section wise
 			let test_time = $scope.test_data['test_time'];
 			let background_interval_count = $interval(function() {
 				if (test_time <= 0 || $scope.s == 1) {
@@ -233,12 +236,12 @@
 				}
 				test_time --;
 				$scope.remaining_test_time = test_time;
-				consume_time = $scope.test_data['test_time'] - test_time - $scope.sections.length;
+				let consume_time = $scope.test_data['test_time'] - test_time - $scope.sections.length;
 				$scope.t_con = consume_time < 0 ? 0 : consume_time;
 			}, 1000);
 		}
 		
-		function parentSecTimeClock(parent_sec_time_of_current_part) {
+		function parentSecTimeClock(parent_sec_time_of_current_part) {	// Section Wise Timer
 			$scope.test_start_clock_time = currentTimeInSeconds();
 			$interval.cancel($scope.interval_count);
 			$scope.interval_count = $interval(function () {
@@ -264,7 +267,7 @@
 			}, 1000);
 		}
 
-		function sec_time_clock (getTime) {
+		function sec_time_clock (getTime) {	// Sub-Section Wise Timer
 			$scope.test_start_clock_time = currentTimeInSeconds();
 			let total_sec_time = getTime;
 			$interval.cancel($scope.interval_count);
@@ -371,7 +374,7 @@
 						$scope.section_timer_flag = true;
 					}
 					$scope.test_start_clock_time = currentTimeInSeconds();
-					if ((!$scope.test_data.sec_timing || $scope.test_mode) && !$scope.sec_parent_details.length) {
+					if ((!$scope.test_data.sec_timing || $scope.test_mode) && !$scope.sec_parent_details.length) {	// If test is not section wise
 						let total_test_time = $scope.test_data['test_time'];
 						$scope.interval_count = $interval(function() {
 							let test_time = total_test_time - (currentTimeInSeconds() - $scope.test_start_clock_time);
@@ -382,7 +385,7 @@
 								}
 							}
 							$scope.remaining_test_time = test_time;
-							$scope.t_con = $scope.test_data['test_time'] - test_time;
+							$scope.t_con = total_test_time - test_time;
 							updateDisplayTime(test_time);
 						}, 1000);
 					}
@@ -437,7 +440,7 @@
         }
 
         $scope.get_user_details = function (req_method, req_url) {
-            var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
+            let req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
             $http(req).then(function (response) {
                 if (response.data.status) {
@@ -504,7 +507,7 @@
 
 					if (json_data[4]) {
 						$scope.availablePausedTest = true;
-						$scope.test_data['test_time'] = ($scope.test_data['test_time'] - json_data[4].used_test_time);
+						$scope.test_data['test_time'] = $scope.original_test_time - json_data[4].used_test_time;	// Reduce the time that is already used by user from the total time of test 
 						let user_input = json_data[4].user_input;
 						$scope.user_input_arr = user_input.ans;
 						$scope.show_current_parent_index = user_input.current_parent_sec_index;
@@ -1061,10 +1064,25 @@
 				$('#submitTestProgressModal .modal-body p').text("Auto Submitting Test Due To Cheating. Please Wait.")
 			}
 			angular.element('#submitTestProgressModal').modal('show');
+
+			// Check pause (stored in browser) data
+			let [paused_data, final_total_consumed_time] = [localStorage.getItem(localstorage_key), $scope.t_con];
+			if (paused_data) {	// If the test is paused
+				let backup_data = JSON.parse(paused_data);
+				if ($scope.test_data.test_id == backup_data.test_id) {	// If the test_id in localstorage is same as the current test_id, then add the time used by user to the final_total_consumed_time
+					final_total_consumed_time = Math.max($scope.t_con, backup_data.used_test_time);
+					if (backup_data.used_test_time > $scope.t_con) {	// If the time used by user is less than the time stored in localstorage, then add the difference to the final_total_consumed_time
+						final_total_consumed_time += $scope.t_con;
+					}
+				} else {
+					localStorage.removeItem(localstorage_key);
+				}
+			}
+
 			let data = {
 				"test_id": $scope.test_data['test_id'],
 				"eg_user": "",
-				"test_time": $scope.t_con,
+				"test_time": final_total_consumed_time,
 				"user_input": $scope.user_input_arr,
 				"default_language": $scope.defaultLangINT
 			};
@@ -1409,7 +1427,7 @@
 				}
 			}
 		}
-		let per_question_timer = function() {
+		let per_question_timer = function () {	// Timer for each question
 			$scope.que_clock_time_update = currentTimeInSeconds();
 			let question_timer_interval = $interval(function(){
 				if ($scope.s ==1) {
