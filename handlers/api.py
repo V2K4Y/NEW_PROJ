@@ -7134,6 +7134,8 @@ async def appleInAppPrePayment(self, txnid, final_price):
         'amount': final_price
     }
     self.write_api_response(response_ds)
+    # As the 1st step of transaction is initiated from within the iOS device, we don't have the gateway transaction id at this point, and resort to using the original "txnid" same as gateway transaction id.
+    # However, in the post payment phase we do get the transaction id and we update its reference in database.
     return txnid, ''
 
 
@@ -7252,9 +7254,17 @@ class AppleInAppPostPayment(BaseHandler):
         # TODO: Implement server side verification of the transaction
         # Ensure that the passed amount matches the one in temp transaction table
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT COUNT(1) FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 AND amount=$2;" % self.eg_hosttable_prefix
-            record_found = await connection.fetchval(q, gateway_txnid, amount)
-        if record_found:
+            q = "SELECT ID FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 AND amount=$2;" % self.eg_hosttable_prefix
+            record_id = await connection.fetchval(q, gateway_txnid, amount)
+            # In current apple payment flow, the transaction initiation happens from within the iOS device and therefore,
+            # "gateway_txnid" was not available in the pre-payment phase. Hence we had to be kept "gateway_txnid" same as "txnid".
+            # But in the post payment phase we do get a transaction id, and we are updating it.
+            async with connection.transaction():
+                q = "UPDATE eg_%s_payment_temp_session SET gateway_txnid = $1 WHERE ID = $2;" % self.eg_hosttable_prefix
+                await connection.execute(q, transaction_details['originalTransactionId'], record_id)
+                gateway_txnid = transaction_details['originalTransactionId']
+
+        if record_id:
             return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
             return self.write_api_response("", False, "Invalid transaction")
