@@ -1,15 +1,113 @@
 {% extends base.template %}
 {% block head %}
-<style>
-    #iframe_template2_preview {
-        border: unset;
-        margin: 50px 0 0 0;
-        padding: 0;
+{% if r_data.get('whitelabel_priviledge_client') %}
+    {% if r_data.get('homepage_title') and r_data.get('homepage_title') != ''%}
+    <title>{{ r_data['homepage_title'] }}</title>
+    {% else %}
+    <title>Succeed with EduGorilla: Video Courses, Study Notes, Books, Test Series, and Daily Updates</title>
+    {% end %}
+    <meta name="description" content="EduGorilla - Your Go-To Platform for Online Video Courses, Study Notes, Books, Test Series, Daily Quizzes Mock Interviews, Current Affairs, and Daily Updates for 1500+ Exams, including SSC, Civil Services, Railway, Defense, Government, Engineering, School Level, Teaching, Law, Arts, Commerce, Management, Banking, and Medical. Set out on a brighter educational path with us!"/>
+    <meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
+    <meta name="classification" content="EduGorilla - Your Go-To Platform for Online Video Courses, Study Notes, Books, Test Series, Daily Quizzes Mock Interviews, Current Affairs, and Daily Updates for 1500+ Exams, including SSC, Civil Services, Railway, Defense, Government, Engineering, School Level, Teaching, Law, Arts, Commerce, Management, Banking, and Medical. Set out on a brighter educational path with us!"/>
+
+    <meta property="og:title" content="Succeed with EduGorilla: Video Courses, Study Notes, Books, Test Series, and Daily Updates"/>
+    <meta property="og:description" content="EduGorilla - Your Go-To Platform for Online Video Courses, Study Notes, Books, Test Series, Daily Quizzes Mock Interviews, Current Affairs, and Daily Updates for 1500+ Exams, including SSC, Civil Services, Railway, Defense, Government, Engineering, School Level, Teaching, Law, Arts, Commerce, Management, Banking, and Medical. Set out on a brighter educational path with us!"/>
+
+    <meta name="twitter:title" content="Succeed with EduGorilla: Video Courses, Study Notes, Books, Test Series, and Daily Updates"/>
+    <meta name="twitter:description" content="EduGorilla - Your Go-To Platform for Online Video Courses, Study Notes, Books, Test Series, Daily Quizzes Mock Interviews, Current Affairs, and Daily Updates for 1500+ Exams, including SSC, Civil Services, Railway, Defense, Government, Engineering, School Level, Teaching, Law, Arts, Commerce, Management, Banking, and Medical. Set out on a brighter educational path with us!"/>
+
+    <link rel="canonical" href="https://testseries.edugorilla.com/" />
+    {% else %}
+    {% if r_data.get('homepage_title') and r_data.get('homepage_title') != ''%}
+    <title>{{ r_data['homepage_title'] }}</title>
+    <meta property="og:title" content="{{ r_data['homepage_title'] }}"/>
+    <meta property="og:image:alt" content="{{ r_data['homepage_title'] }}"/>
+    <meta name="twitter:title" content="{{ r_data['homepage_title'] }}"/>
+    {% else %}
+    <title>{{ r_data['name_brand'] }}</title>
+    <meta property="og:title" content="{{ r_data['name_brand'] }}"/>
+    <meta property="og:image:alt" content="{{ r_data['name_brand'] }}"/>
+    <meta name="twitter:title" content="{{ r_data['name_brand'] }}"/>
+    {% end %}
+    <meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    <meta name="author" content="{{ r_data['name_brand'] }}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="language" content="English, Hindi"/>
+    <meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="image"/>
+    <meta property="og:url" content="{{ r_data['fqdn'] }}"/>
+    <meta property="og:image" content=""/>
+    <meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    <meta property="og:site_name" content=""/>
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:site" content=""/>
+    <meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    <meta name="twitter:image:src" content=""/>
+    {% end %}
+    <script src="{{ static_url('js/mobile/homepage_new.js') }}" defer></script>
+    <script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
+    <link rel="stylesheet"  href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
+    <link rel="stylesheet" href="{{ static_url('css/mobile/homepage_new.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/mobile/offer_header.css') }}">
+    {% if r_data.get('whitelabel_priviledge_client') %}
+    <script type="application/ld+json"> {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "EduGorilla",
+        "identifier": "https://edugorilla.com/#organization",
+        "url": "https://edugorilla.com",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://testseries.edugorilla.com/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png"
+        },
+        "description": "EduGorilla is a one-stop community in Education for students, faculty and Institutes. Students can find answers to their career related queries, download study material, search Coaching, School or College and much more.",
+        "founder": [{
+                "@type": "person",
+                "name": "Rohit Manglik"
+            }
+        ],
+        "contactPoint": [{
+                "@type": "ContactPoint",
+                "telephone": "+91-9410-007-819",
+                "contactType": "customer service",
+                "email": "support@edugorilla.com"
+            },
+            {
+                "@type": "ContactPoint",
+                "telephone": "+91-9410-007-819",
+                "contactType": "customer support",
+                "email": "support@edugorilla.org"
+            }
+        ],
+        "sameAs": [
+            "https://www.facebook.com/edugorillacommunity",
+            "https://twitter.com/edugorilla",
+            "https://www.linkedin.com/company/edugorilla-community",
+            "https://www.instagram.com/edugorilla/",
+            "https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla"
+        ],
+        "address": [{
+            "@type": "PostalAddress",
+            "addressCountry": "IN",
+            "addressLocality": "Indira nagar, Lucknow",
+            "addressRegion": "Uttar Pradesh",
+            "postalCode": "226016",
+            "streetAddress": "12/651 First Floor Opp. Arvindo Park, Near Jama Masjid, Indira Nagar, Lucknow"
+        }]
     }
-    footer {
-        margin-top: -5px;
-    }
-</style>
+    </script>
+    {% end %}
+    <style>
+        #iframe_template2_preview {
+            border: unset;
+            margin: 50px 0 0 0;
+            padding: 0;
+        }
+        footer {
+            margin-top: -5px;
+        }
+    </style>
 {% end %}
 {% block body %}
     <div class="justify-content-center" id="template_2_non_customizable_iframe2" ng-controller="SingleCtrl" ng-init="load()">
