@@ -95,7 +95,14 @@ function updateHomepageElements(days) {
         updateNotificationCard(resp_data)
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
         $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
-        $('#total_earnings').html(`${currency_symbol} ${resp_data.total_earnings.toLocaleString("en-IN")}`);      // Single-card
+        let total_earning = resp_data.total_earnings;
+        if (total_earning >= 10000000) {
+            total_earning = ((total_earning / 10000000) % 1 === 0 ? (total_earning / 10000000).toFixed(0) : (total_earning / 10000000).toFixed(2)) + " Cr";
+        } else if (total_earning >= 100000 && total_earning < 10000000) {
+            total_earning = ((total_earning / 100000) % 1 === 0 ? (total_earning / 100000).toFixed(0) : (total_earning / 100000).toFixed(2)) + " L";
+        }
+
+        $('#total_earnings').html(`${currency_symbol} ${total_earning.toLocaleString("en-IN")}`);      // Single-card
         $('#total_earnings').parents('.card').fadeTo(400, 1);                                                     // Show total_earnings card
         if (resp_data.exam_count > 0) {
             $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));          // Single-card
