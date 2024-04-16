@@ -96,6 +96,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let show_btn_html = ``;
             let show_article_in_slide_html = '';
             let extra_exam_details = ''
+            let delte_button = '';
             let article_last_updated_html = l2_info[6] ?  `<div class="small text-muted">Last Updated : ${getTimeDifferenceFromCurrentTime(l2_info[6])}</div></td>` : '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
@@ -107,6 +108,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
+                delte_button = `<button class="btn btn-sm btn-danger" type="button" onclick="deleteArticle(null, ${l2_info[3]}, ${current_page})">Delete</button>`;
             }
             html += `
                 <tr>
@@ -120,6 +122,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                     <td class="align-middle">
                         ${show_btn_html}
                         ${edit_btn_html}
+                        ${delte_button}
                         ${edit_faq_btn_html}
                     </td>
                     ${show_article_in_slide_html}
@@ -1176,25 +1179,33 @@ function applytoUpdateAllSelectedCheckbox() {
 }
 
 //to delete a particular article 
-function deleteArticle(article_id) {
+function deleteArticle(article_id = null, l2_id = null, current_page = 1) {
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=delete_article`;
     if(confirm("Do you really want to delete this Sub-Article?")) {
-        let l2_id = $("#delete_btn").data('l2_id');
-        let l2_name = $("#delete_btn").data('l2_name');
-        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=delete_article`;
-        let data = {
-            'article_id': article_id
-        };
+        let data = {};
+        if (article_id) {
+            data = {'article_id': article_id};
+        } else {
+            data = {'l2_id': l2_id};
+        }
         $.post(url, data, function(response) {
             if(response.status) {
-                // generate alert after successful update  
-                generateAlert(true, response.msg);
-                getArticles(l2_id, l2_name);
+                if (article_id) {
+                    let l2_id = $("#delete_btn").data('l2_id');
+                    let l2_name = $("#delete_btn").data('l2_name');
+                    // generate alert after successful update  
+                    generateAlert(true, response.msg);
+                    getArticles(l2_id, l2_name);
+                } else {
+                    listAllExistingL2Desc(parseInt(current_page));
+                    generateAlert(true, "Successfully Deleted");
+                }
             } else {
                 generateAlert(false, "Server Side Error.");
             }
         }).fail(function() {
             generateAlert(false, "Server Side Error.");
-        })   
+        })
     }
 }
 

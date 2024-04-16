@@ -13593,15 +13593,24 @@ class CustomizeWebPages(BaseHandler):
                         return self.write_api_response("", msg="Status Updated")
 
             elif  sub_action == 'delete_article':
-                # delete article in database
-                article_id = int(self.get_body_argument('article_id'))
-                delete_visibility = 3
-
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
-                        await connection.execute(q, delete_visibility, article_id)
-                        return self.write_api_response("", msg="Status Updated")
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    # delete article in database
+                    article_id = int(self.get_body_argument('article_id'))
+                    delete_visibility = 3
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
+                            await connection.execute(q, delete_visibility, article_id)
+                            return self.write_api_response("", msg="Status Updated")
+                else:
+                    l2_id = int(self.get_body_argument('l2_id'))
+                    path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
+                    if not os.path.exists( path ):
+                        # If folder doesn't exist then create new for this client
+                        return self.write_api_response("", False, "No data available.")
+                    file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+                    os.remove(file_abspath)
+                    return self.write_api_response("", msg="Deleted Successfully.")
 
             elif sub_action == 'update_article_visibility_to_all':
                 # This sub_action updates visibility for articles in database
