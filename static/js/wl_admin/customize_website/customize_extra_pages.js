@@ -25,7 +25,7 @@ function init() {
 
 function submitForm(click_object, page_type) {
     let card_handle = $(click_object).parents('.card');
-    let value_textarea = card_handle.find('textarea').val().trim();
+    let value_textarea = card_handle.find('textarea.trumbowyg-textarea').val().trim();
     let value_radio_button = card_handle.find('input[type="radio"]:checked').val();
     if (!value_radio_button) {
         alert(`Please select radio button value HTML/URL for ${page_type}!`)
