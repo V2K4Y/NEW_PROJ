@@ -1413,7 +1413,7 @@
             label: `<i class="eg_gjs_label_icon fa fa-street-view"></i><br/><b>Live Courses</b>`,
             content: {
                 ...eg_gjs_parent_component_properties,
-                style: { 'background-color': '#F5F5F5'},
+                style: { 'background-color': '#F5F5F5', 'padding-top': '50px', 'padding-bottom': '50px' },
                 name: 'Live Courses (Editable)',
                 components: [
                     convertToNativeGrapeJSComponent({
@@ -1422,7 +1422,7 @@
                         type: 'text',
                         ...eg_gjs_child_component_properties,
                         components: `
-                            <div class="container eg_gjs_editable_content_container">
+                            <div class="container">
                                 <div class="eg_gjs_main_heading">LIVE COURSES</div>
                                 <div class="eg_gjs_sub_heading">Real Time Learning with Our Expert Educators</div>
                             </div>`
@@ -1576,6 +1576,7 @@
             id: 'video_courses_component',
             label: '<i class="eg_gjs_label_icon icon-earphones"></i><br/><b>Video Courses</b>',
             content: {
+                style: { 'padding-top': '50px', 'padding-bottom': '50px' },
                 ...eg_gjs_parent_component_properties,
                 name: 'Video Courses (Editable)',
                 components: [
@@ -1585,7 +1586,7 @@
                         type: 'text',
                         ...eg_gjs_child_component_properties,
                         components: `
-                            <div class="container eg_gjs_editable_content_container">
+                            <div class="container">
                                 <div class="eg_gjs_main_heading">VIDEO COURSES</div>
                                 <div class="eg_gjs_sub_heading">Video Lessons for Engaging & Lucid Learning</div>
                             </div>`
@@ -1735,7 +1736,7 @@
             label: '<i class="eg_gjs_label_icon icon-book-open"></i><br/><b>E-Library</b>',
             content: {
                 ...eg_gjs_parent_component_properties,
-                style: { 'background-color': '#F5F5F5'},
+                style: { 'background-color': '#F5F5F5', 'padding-top': '50px', 'padding-bottom': '50px' },
                 name: 'E-Library (Editable)',
                 components: [
                     convertToNativeGrapeJSComponent({
@@ -1744,7 +1745,7 @@
                         type: 'text',
                         ...eg_gjs_child_component_properties,
                         components: `
-                            <div class="container eg_gjs_editable_content_container">
+                            <div class="container">
                                 <div class="eg_gjs_main_heading">E-LIBRARY</div>
                                 <div class="eg_gjs_sub_heading">Learn On The Move with 1000+ E-Books</div>
                             </div>`
@@ -2319,6 +2320,7 @@
                     id: 'testseries_component',
                     label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/testseries_logo.png"/><br/><b>Test Series</b>',
                     content: {
+                    style: { 'padding-top': '50px', 'padding-bottom': '50px' },
                         ...eg_gjs_parent_component_properties,
                         name: 'Test Series (Editable)',
                         components: [
@@ -2328,7 +2330,7 @@
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="container eg_gjs_editable_content_container">
+                                    <div class="container">
                                         <div class="eg_gjs_main_heading">TEST SERIES</div>
                                         <div class="eg_gjs_sub_heading">Complete preparation as per the latest exam pattern</div>
                                     </div>`
@@ -2438,6 +2440,7 @@
                     id: 'trending_exams_component',
                     label: '<img style="width:24px; margin-bottom: 4px;" src="/static/eg_dynamics_page/images/trending_exam.png"/><br/><b>Trending Exams</b>',
                     content: {
+                        style: { 'padding-top': '50px', 'padding-bottom': '50px' },
                         ...eg_gjs_parent_component_properties,
                         name: 'Trending Exams (Editable)',
                         components: [
@@ -2447,7 +2450,7 @@
                                 type: 'text',
                                 ...eg_gjs_child_component_properties,
                                 components: `
-                                    <div class="container eg_gjs_editable_content_container">
+                                    <div class="container">
                                         <div class="eg_gjs_main_heading">TRENDING EXAMS</div>
                                     </div>`
                             }),
@@ -2457,7 +2460,7 @@
                                 ...eg_gjs_container_non_editable,
                                 content: `
                                     <div class="text-center" style="padding-top: 5px; padding-bottom: 16px;"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                    <div class="container" style="padding-bottom: 50px;">
+                                    <div class="container">
                                         <div class="row justify-content-center flex-wrap trending_exam_body">
                                         </div>
                                     </div>`
@@ -2519,7 +2522,7 @@
                     label: '<img style="margin-bottom: 4px;" src="/static/eg_dynamics_page/images/explore_all.png"/><br/><b>Explore All Products</b>',
                     content: {
                         ...eg_gjs_parent_component_properties,
-                        style: { 'background-color': '#F5F5F5'},
+                        style: { 'background-color': '#F5F5F5', 'padding-top': '50px', 'padding-bottom': '50px' },
                         name: 'Explore All Products (Editable)',
                         components: [
                             convertToNativeGrapeJSComponent({
@@ -2539,7 +2542,7 @@
                                 content: `
                                     <div>
                                         <div class="text-center pb-2"><img src="/static/eg_dynamics_page/images/horizontal_line.png"/></div>
-                                        <div class="container" style="padding-bottom: 50px;">
+                                        <div class="container">
                                             <div class="row" style="margin-top: 16px;background: linear-gradient(180deg, #EDF0F3 0%, #EDF2F8 7%, #F6F8FA 9%, #F6F8FA 100%); box-shadow: 0px 0px 22.330677032470703px rgba(0, 0, 0, 0.15); border-top-left-radius: 4px; border-top-right-radius: 4px; border-width: 1.79px 1.79px 0 1.79px; border-color: #FF9797; border-style: solid;">
                                                 <div class="col-12 explore_all_product_tab_body">
                                                     <div class="row">

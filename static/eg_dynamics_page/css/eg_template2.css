@@ -3,9 +3,6 @@
     background: #7A7A7A;
     border-radius: 44.01px
 }
-.eg_gjs_editable_content_container {
-    padding-top: 50px;
-}
 .eg_gjs_main_heading {
     text-align: center;
     font-weight: 600;
@@ -63,7 +60,6 @@
 }
 .eg_gjs_explore_btn_container {
     text-align: center;
-    padding-bottom: 50px;
 }
 .eg_gjs_explore_all_btn {
     display: inline-block;
