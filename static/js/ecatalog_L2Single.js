@@ -222,7 +222,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let features_value = localStorage.getItem('client_features_status');
 		if(features_value != null) {
 			let features_value_data = JSON.parse(features_value);
-			if(features_value_data.hasOwnProperty('ft_ios_app_created')) {
+			if(features_value_data.hasOwnProperty('ft_ios_app_created') && features_value_data['ft_ios_app_created'] !== '') {
 				$scope.app_available.push('iOS');
 			}
 		}
