@@ -986,7 +986,8 @@ class GenericHandler(BaseHandler):
                     SELECT VC.ID, VC.course_name, VC.course_logo_mobile, COUNT(1) AS total_videos, VC.validity
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    WHERE VC.origin_wl_id = $1 AND VC.ID = ANY($2::INT[])
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    WHERE VC.origin_wl_id = $1 AND VC.ID = ANY($2::INT[]) AND CDV.active
                     GROUP BY VC.ID
                     ORDER BY VC.date_created DESC;
                     '''
