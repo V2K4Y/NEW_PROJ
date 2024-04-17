@@ -79,8 +79,6 @@
     }]);
     
     TestSeries.controller('QuizReportCtrl', ['$scope', '$http', '$location', '$timeout','$rootScope', function($scope, $http, $location, $timeout,$rootScope){
-    
-        $scope.ajaxLoading = true;
         $scope.reviewed = true;
         $scope.show_one = true;
         $scope.report_data = {};
@@ -186,8 +184,8 @@
                     if ($scope.report_data.quiz_details.rating) {
                         $scope.reviewed = false;
                     }
-                    $scope.ajaxLoading = false;
                     $scope.get_sec_details(0);
+                    removeBaseLoader();
                 }
               
             },
@@ -208,7 +206,6 @@
         };
 
         $scope.get_details_analytics = function (sec_id, index_id) {
-            $scope.ajaxLoading = true;
             var req = {
                 method:'GET',
                 url: "/api/v1/quizapp/quizreport/"+location.pathname.split('/')[2]+"?action=get_page_2_data&sid="+sec_id,
@@ -231,8 +228,6 @@
                     $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
                 }
-                $scope.ajaxLoading = false;
-                // $scope.initializeSelect2();
 
                 setMathJaxWithTimeout();
             },
