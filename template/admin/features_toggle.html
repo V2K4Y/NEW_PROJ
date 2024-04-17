@@ -172,6 +172,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Enable Bulk Signup</th>
                 <th>Enable Sub Admin Access</th>
                 <th>Allow App Theme Customistaion</th>
+                <th>Reduce Minimum Base Price to 10</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -235,6 +236,7 @@ function getWCtable(page_id=1, text=null) {
                             </div>
                         </td>
                         <td><input type="checkbox" name="ft_allow_app_theme_customisation" onclick="submitAppThemeCustomization(this);" ${'ft_allow_app_theme_customisation' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_reduce_min_base_price_to_10" onclick="submitForm(this, true, true);" ${'ft_reduce_min_base_price_to_10' in dt[10] ? 'checked':''}></td>
                     </tr>`;
             });
             html = `

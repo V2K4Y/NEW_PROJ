@@ -3003,6 +3003,9 @@ Currently below are the defined feature keys:
         Value:
             ["active_template_number", purchased_templates_list, customisation_allowed_templates_list]
         NOTE: Delete the key 'homepage_template_2_json' on disabling this feature.
+    • ft_reduce_min_base_price_to_10
+        Presence of this key represents that client has minimum base price to 10.
+        This feature will be accessible exclusively to clients who have already enabled 'ft_reduce_min_base_price_to_10'.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
