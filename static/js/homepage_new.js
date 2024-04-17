@@ -106,7 +106,7 @@
                 angular.element('.Nhm_partners').slideDown(200);
                 angular.element('footer').slideDown(200);
                 $("#NwBanner_offer").lightSlider({loop:true, keyPress:true, item:4, auto:true, speed:500, pauseOnHover:true, pager:false});
-                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, pauseOnHover:true});
+                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, pauseOnHover:true, adaptiveHeight:true});
                 // EduG TS features slider
                 $("#EduG_features_slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, controls:false, pause: 3000, pauseOnHover:true, pager:true});
                 // exam list Slide
