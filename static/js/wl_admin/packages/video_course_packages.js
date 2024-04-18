@@ -1130,14 +1130,14 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="upload_btn_wrapper" style="display: none;">
                             <div class="mb-1" ><strong>Desktop</strong></div>
                             <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                            <input type="file" style="width: 100%" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 1000 * 500">
                         </div>
                         <img class="pt-2" name="new_selected_desktop_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                         <hr style="margin: 0.45rem 0 0 0; display: none;">
                         <div class="upload_btn_wrapper" style="display: none;">
                             <div class="mb-1"><strong>Mobile</strong></div>
                             <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg">
+                            <input type="file" style="width: 100%" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 600 * 300">
                         </div>
                         <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>

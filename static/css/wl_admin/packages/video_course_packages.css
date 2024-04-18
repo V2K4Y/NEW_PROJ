@@ -15,6 +15,10 @@ th, td {
     opacity: 1;
 }
 
+.tooltip-inner {
+    max-width: 250px !important;
+}
+
 /* Text with ellipsis if it flows out from box size */
 .ellipsis-text {
   white-space: nowrap;
