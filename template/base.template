@@ -930,6 +930,9 @@
                 if (api_response_data['android_main_app_url'] || api_response_data['url_advertise_with_us']) {
                     $('#footer_business_container').show();
                     if (api_response_data['android_main_app_url']) {
+                        if (api_response_data['android_main_app_url'].includes('dl.dropbox.com')) { // For dropbox link we need to change the image source of the icon.
+                            $('#android_app_download img').attr('data-src', '/static/images/download_apk.png');
+                        }
                         $('#android_app_download a').attr('href', api_response_data['android_main_app_url']);
                         $('#android_app_download, #app_header').show();
                     }
