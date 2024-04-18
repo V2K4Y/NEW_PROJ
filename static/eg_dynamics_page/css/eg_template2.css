@@ -3,6 +3,18 @@
     background: #7A7A7A;
     border-radius: 44.01px
 }
+/* Track */
+.scrollbar_style::-webkit-scrollbar-track {
+    background: #777777;
+}
+/* Handle on hover */
+.scrollbar_style::-webkit-scrollbar-thumb:hover {
+    cursor: pointer;
+}
+/* Handle */
+.scrollbar_style::-webkit-scrollbar-thumb {
+    background: #464646;
+}
 .eg_gjs_main_heading {
     text-align: center;
     font-weight: 600;
