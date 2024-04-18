@@ -2543,7 +2543,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                     </div>
                     <div class="input_image_container desktop_banner_image" style="display: none;">
                         <input class="custom-form-file" type="file" name="edit_course_image_desktop" accept=".png, .jpg" onchange="showImagePreview(this)">
-                        <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
+                        <span class="small text-muted">Desktop screen image (Recommended size: 1000 x 500)</span>
                     </div>
                 </div>
                 <div class="form-group">
