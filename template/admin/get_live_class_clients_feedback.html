@@ -1,0 +1,104 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Allow screen recording</title>
+<style>
+    table td, th {
+        padding: 10px;
+    }
+    table th {
+        background-color: #ede1e1;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div style="text-align: center;" class="centered">
+    <h1>Live class clients feedback</h1>
+    <hr>
+    <h2>Select number of days:</h2>
+    <select name="get_feedback_data">
+        <option value="7">Last 7 Days</option>
+        <option value="15">Last 15 Days</option>
+        <option value="30">Last Month</option>
+    </select>
+    <br><br>
+    <button onClick="getLiveClassFeedback();">Get Feedback</button>
+    <br><br>
+    <div id="feedback_data_table" class="centered"></div>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script>
+    window.init = init();
+    function init() {
+        getLiveClassFeedback();
+    }
+
+    function getLiveClassFeedback() {
+        let url = `admin/generic_handler`;
+        let request_ds = {
+            action : 'get_live_class_clients_feedback',
+            number_of_days: $("select[name='get_feedback_data']").val()
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                if (data.length !== 0) {
+                    let feedback_table_data = '';
+                    $.each(data, function(index, row_data) {
+                        ` "row_data" DS is an array having below indexes:
+                            0: domain name
+                            1: total live classes
+                            2: ratings
+                            3: scheduler data (list of email and mobile number)
+                            4: feedbacks
+                            5: average rating
+                        `;
+                        let [ratings, scheduler_data, feedbacks] = ['', '', '']
+                        for (i = 0; i < row_data[2].length; i++) {
+                            ratings += `<pre>${row_data[2][i]}</pre>`;
+                            feedbacks += `<pre>${row_data[4][i]}</pre>`;
+                            scheduler_data += `<pre>${row_data[3][i][0]} (${row_data[3][i][1] === null ? "-" : row_data[3][i][1]})</pre>`;
+                        }
+                        let table_row = `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${row_data[0]}</td>
+                                <td>${row_data[1]}</td>
+                                <td>${ratings}</td>
+                                <td>${scheduler_data}</td>
+                                <td>${feedbacks}</td>
+                                <td>${row_data[5]}</td>
+                            </tr>`;
+                        feedback_table_data += table_row;
+                    });
+                    let feedback_table = `
+                        <table style='margin:auto; border-collapse:collapse;' border='2'>
+                            <tr>
+                                <th style="text-wrap: nowrap;">Index</th>
+                                <th style="text-wrap: nowrap;">Client Domain</th>
+                                <th style="text-wrap: nowrap;">Total Classes</th>
+                                <th style="white-space:pre-wrap; word-wrap:break-word;">Ratings</th>
+                                <th style="white-space:pre-wrap; word-wrap:break-word;">Scheduler Email (Phone Number)</th>
+                                <th style="white-space:pre-wrap; word-wrap:break-word;">Client Feedback</th>
+                                <th style="text-wrap: nowrap;">Average Rating</th>
+                            </tr>
+                            ${feedback_table_data}
+                        </table>`;
+                    $("#feedback_data_table").html(feedback_table);
+                } else {
+                    $("#feedback_data_table").html('<p>Live class clients feedback data is not available for the selected range.</p>');
+                }
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+</script>
+{% end %}

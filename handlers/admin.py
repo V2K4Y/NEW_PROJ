@@ -1774,6 +1774,8 @@ class GenericHandler(BaseHandler):
 
         elif action == 'allow_screen_recording':
             return self.render("admin/allow_screen_recording.html")
+        elif action == 'live_class_clients_feedback':
+            return self.render("admin/get_live_class_clients_feedback.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1873,6 +1875,36 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response('', False, 'Something went wrong! Please try again!')
             else:
                 return self.write_api_response('', False, "Invalid email-id!")
+        elif action == 'get_live_class_clients_feedback':
+            previous_days_count = int(self.get_body_argument('number_of_days'))
+            live_class_client_feedbacks = []
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT WC.domain, WC.ID, ARRAY_AGG(SLC.client_feedback) AS client_feedbacks, COUNT(SLC.ID) AS total_live_class, ARRAY_AGG(SLC.scheduler_user_id) AS scheduler_id
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
+                    WHERE SLC.meeting_scheduled_date BETWEEN NOW() - INTERVAL '%s DAYS' AND NOW()
+                    GROUP BY WC.ID, WC.domain;
+                    ''' % previous_days_count
+                db_result_live_class_client_feedback = await connection.fetch(q)
+                for client_feedbacks in db_result_live_class_client_feedback:
+                    ratings, feedbacks, scheduler_data = [], [], []
+                    for index in range(len(client_feedbacks['client_feedbacks'])):
+                        if client_feedbacks['client_feedbacks'][index]:
+                            q = '''
+                                SELECT user_email, user_phone
+                                FROM eg_%s_users
+                                WHERE ID = $1;
+                                ''' % client_feedbacks['id']
+                            db_result_scheduler_data = await connection.fetchrow(q, client_feedbacks['scheduler_id'][index])
+                            scheduler_data.append((db_result_scheduler_data['user_email'], db_result_scheduler_data['user_phone']))
+                            feedback_data = escape.json_decode(client_feedbacks['client_feedbacks'][index])
+                            ratings.append(feedback_data['rating'])
+                            feedbacks.append(feedback_data.get("feedback", "-"))     # Pass empty string for empty feedback comment to maintain order.       
+                    if ratings: live_class_client_feedbacks.append([client_feedbacks['domain'], client_feedbacks['total_live_class'], ratings, scheduler_data, feedbacks, round((sum(ratings) / len(ratings)), 1)])
+            return self.write_api_response(live_class_client_feedbacks)
 #################################################
 #################################################
 
