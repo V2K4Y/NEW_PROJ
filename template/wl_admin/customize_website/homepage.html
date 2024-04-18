@@ -2174,7 +2174,7 @@
                                                     let href_url = offer_data[i][1] === 1 ? `${parseOfferData(offer_data[i][0], "target_url")}` : `${generateOfferUrl(offer_data[i][2], offer_data[i][3], offer_data[i][4], parseOfferData(offer_data[i][0], "coupon_code"))}`
                                                     html_banner_image_string += `
                                                         <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                            <a class="offer_link" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')"><img src="` + image_url + `" class="d-block w-100" alt="offer_img" height="225px"></a>
+                                                            <a class="offer_link" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')"><img src="` + image_url + `" class="d-block w-100" alt="offer_img" height="300px"></a>
                                                         </div>`;
                                                 }
                                                 doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
