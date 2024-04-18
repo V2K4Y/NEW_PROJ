@@ -53,7 +53,11 @@ EG_GR_HELPER = {
                     }
                     let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                     // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                    card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 1 : current_active_l1_courses_array.length > 2) ? '525px' : '';
+                    const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                    // Apply the calculated height and maxHeight to the card parent node
+                    node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
+                    let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
+                    card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                     card_parent_node.innerHTML = final_html;
                 } else {
                     console.error(resp.msg);
@@ -105,7 +109,11 @@ EG_GR_HELPER = {
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 1 : current_active_l1_courses_array.length > 2) ? '525px' : '';
+                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                // Apply the calculated height and maxHeight to the card parent node
+                node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
+                let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
+                card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                 card_parent_node.innerHTML = final_html;
             } else {
                 console.error(resp.msg);
@@ -154,7 +162,11 @@ EG_GR_HELPER = {
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 1 : current_active_l1_courses_array.length > 2) ? '525px' : '';
+                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '290px' : 'auto') : (current_active_l1_courses_array.length > 2 ? '715px' : 'auto');
+                // Apply the calculated height and maxHeight to the card parent node
+                node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
+                let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
+                card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                 card_parent_node.innerHTML = final_html;
             } else {
                 console.error(resp.msg);
@@ -197,7 +209,11 @@ EG_GR_HELPER = {
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
-                card_parent_node.style.height = (EG_GR_HELPER.isMobile() ?  current_active_l1_courses_array.length > 2 : current_active_l1_courses_array.length > 3) ? '525px' : '';
+                const node_height = EG_GR_HELPER.isMobile() ? (current_active_l1_courses_array.length > 1 ? '440px' : 'auto') : (current_active_l1_courses_array.length > 6 ? '655px' : 'auto');
+                // Apply the calculated height and maxHeight to the card parent node
+                node_height ? (card_parent_node.style.height = node_height, card_parent_node.style.maxHeight = node_height) : '';
+                let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
+                card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '440px' : '655px';
                 $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0].innerHTML = final_html;
             } else {
                 console.error(resp.msg);
