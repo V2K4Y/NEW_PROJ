@@ -378,7 +378,7 @@ EG_GR_HELPER = {
             else if (number > 1000000) {
                 number = Math.floor(number / 1000000);
                 number = String(number) + " Million+";
-            }
+        }
             else if (number) {
                 number = number.toLocaleString('en-US');
             }
@@ -404,7 +404,10 @@ EG_GR_HELPER = {
 			given_time = (given_time_in_seconds === 1) ? '1 second' : Math.floor(given_time_in_seconds) + ' seconds';
 		}else {
 			let minutes = Math.floor(given_time_in_seconds / 60);
-			given_time = (minutes === 1) ? '1 minute' : minutes + ' minutes';
+            if (minutes > 50 && minutes % 50 !== 0) {
+                minutes = `${parseInt(minutes / 50) * 50}+`
+            }
+            given_time = (minutes === 1) ? '1 minute' : minutes + ' minutes';
 		}
 		return given_time;
     }
