@@ -517,7 +517,6 @@ button.sign_in_btn[disabled] {
 }
 .ts_lg_leftPart {
   height: auto;
-  width: 100%;
   background: url(../images/slice2.png) no-repeat center;
   background-size: contain;
   background-position: center bottom -100px;
@@ -529,7 +528,6 @@ button.sign_in_btn[disabled] {
 }
 .ts_lg_rightPart {
 	position: fixed;
-	height: 100%;
 	top: 0;
 	background-color: #fff !important;
 	display: block;
@@ -546,7 +544,6 @@ button.sign_in_btn[disabled] {
 }
 .tS_Form_Scroll {
 	display: table-cell;
-	vertical-align: middle;
 }
 .log_Forget_pass {
 	display: block;
@@ -577,9 +574,6 @@ button.sign_in_btn[disabled] {
   .ts_lgSide_image span {
       font-size: 23px;
   }
-  .ts_lg_leftPart {
-      width: 100%;
-  }
   .Ts_loginPage {
     padding: 30px 20px;
   }
@@ -601,8 +595,6 @@ button.sign_in_btn[disabled] {
 	}
 }
 .ts_lg_rightPart {
-  width: 50%;
-  height: 100%;
   top: 62px;
   background-color: #fff !important;
   display: block;
@@ -624,7 +616,6 @@ button.sign_in_btn[disabled] {
 }
 .ts_lg_rightPart {
     background-color: #fff !important;
-    height: 100%;
     right: 0;
     background: url(../images/slice4.png) no-repeat;
     position: relative;
@@ -633,9 +624,6 @@ button.sign_in_btn[disabled] {
     display: inline-block;
     background-position: center bottom;
     background-size: contain;
-}
-.ts_lg_rightPart {
-    height: 100%;
 }
 .tS_center_form {
     margin: 30px auto 30px;
