@@ -1875,13 +1875,14 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response('', False, 'Something went wrong! Please try again!')
             else:
                 return self.write_api_response('', False, "Invalid email-id!")
+            
         elif action == 'get_live_class_clients_feedback':
             previous_days_count = int(self.get_body_argument('number_of_days'))
             live_class_client_feedbacks = []
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT WC.domain, WC.ID, ARRAY_AGG(SLC.client_feedback) AS client_feedbacks, COUNT(SLC.ID) AS total_live_class, ARRAY_AGG(SLC.scheduler_user_id) AS scheduler_id
+                    SELECT WC.domain, WC.ID, ARRAY_AGG(SLC.client_feedback) AS client_feedbacks, COUNT(SLC.ID) AS total_live_class, ARRAY_AGG(SLC.scheduler_user_id) AS scheduler_id, ARRAY_AGG(SLC.ID) AS live_class_ids
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
@@ -1890,7 +1891,7 @@ class GenericHandler(BaseHandler):
                     ''' % previous_days_count
                 db_result_live_class_client_feedback = await connection.fetch(q)
                 for client_feedbacks in db_result_live_class_client_feedback:
-                    ratings, feedbacks, scheduler_data = [], [], []
+                    ratings, feedbacks, scheduler_data, investigatons, live_class_id_list = [], [], [], [], []
                     for index in range(len(client_feedbacks['client_feedbacks'])):
                         if client_feedbacks['client_feedbacks'][index]:
                             q = '''
@@ -1902,9 +1903,33 @@ class GenericHandler(BaseHandler):
                             scheduler_data.append((db_result_scheduler_data['user_email'], db_result_scheduler_data['user_phone']))
                             feedback_data = escape.json_decode(client_feedbacks['client_feedbacks'][index])
                             ratings.append(feedback_data['rating'])
-                            feedbacks.append(feedback_data.get("feedback", "-"))     # Pass empty string for empty feedback comment to maintain order.       
-                    if ratings: live_class_client_feedbacks.append([client_feedbacks['domain'], client_feedbacks['total_live_class'], ratings, scheduler_data, feedbacks, round((sum(ratings) / len(ratings)), 1)])
+                            feedbacks.append(feedback_data.get("feedback", "-"))     # Pass empty string for empty feedback comment to maintain order.
+                            investigatons.append(feedback_data.get("investigation", "-"))
+                            live_class_id_list.append(client_feedbacks['live_class_ids'][index])
+                    if ratings: live_class_client_feedbacks.append([client_feedbacks['domain'], client_feedbacks['total_live_class'], ratings, scheduler_data, feedbacks, round((sum(ratings) / len(ratings)), 1), live_class_id_list, investigatons])
             return self.write_api_response(live_class_client_feedbacks)
+        
+        elif action == "add_live_class_feedback_investigation":
+            live_class_id = int(self.get_body_argument('live_class_id'))
+            investigation = self.get_body_argument("investigation")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT client_feedback
+                    FROM eg_zoom_scheduled_live_classes
+                    WHERE ID = $1;
+                    '''
+                live_class_client_feedback = await connection.fetchval(q, live_class_id)
+                live_class_client_feedback = escape.json_decode(live_class_client_feedback)
+                live_class_client_feedback['investigation'] = investigation
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET client_feedback = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, escape.json_encode(live_class_client_feedback), live_class_id)
+            return self.write_api_response(1)
 #################################################
 #################################################
 
