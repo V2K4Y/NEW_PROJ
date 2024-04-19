@@ -423,9 +423,9 @@
 							<li ng-style="{'cursor':!(loggedin && is_shipping_details_form_required)?'not-allowed':''}"><span ng-class="!(loggedin && is_shipping_details_form_required)?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!(loggedin || is_shipping_details_form_required)?'disable-card':''" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][0]"></span>
 								<div class="TS_pay_SignUp" ng-class="!(loggedin && is_shipping_details_form_required)?'toggle_cards':''">
 									<div class="TS_Payment_Method">
-										<div class="TS_PayMethod_text">
+										<div class="TS_PayMethod_text" ng-if="payment_gateway_data_true_count!== 1">
 											<h3 ng-bind="vernacularStaticTextContent['TS_Payment_Method'][1]"></h3>
-											<p ng-bind="payment_gateway_data_true_count!== 1 ? vernacularStaticTextContent['TS_Payment_Method'][2] : ''"></p>	
+											<p ng-bind="vernacularStaticTextContent['TS_Payment_Method'][2]"></p>	
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice == 0">
 											<li class="" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
@@ -441,31 +441,31 @@
 											<li class="payOnline" ng-if="package.ts_package[6].razorpay || payment_gateway_data.razorpay">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
-														<span ng-bind="payment_gateway_data_true_count === 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
+														<span ng-bind="payment_gateway_data_true_count === 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
 												</a>
 											</li>
 											<li class="Pay_paytm" ng-if="package.ts_package[6].paytm || payment_gateway_data.paytm">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
-														<span ng-bind="payment_gateway_data_true_count === 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][5]"></span>
+														<span ng-bind="payment_gateway_data_true_count === 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][5]"></span>
 												</a>
 											</li>
 											<li class="Paypal" ng-if="package.ts_package[6].paypal || payment_gateway_data.paypal">
 												<a data-toggle="tab" href='#paypl' aria-expanded="false" ng-click="send_paypal()">
 													<span class="payMethodTabs"></span>
-													<span ng-bind="payment_gateway_data_true_count=== 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][15]"></span>
+													<span ng-bind="payment_gateway_data_true_count=== 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][15]"></span>
 												</a>
 											</li>
 											<li class="Stripe" ng-if="package.ts_package[6].stripe || payment_gateway_data.stripe">
 												<a data-toggle="modal" href='#stripe' aria-expanded="false" data-target="#stripe_address_modal">
 													<span class="payMethodTabs"></span>
-													<span ng-bind="payment_gateway_data_true_count === 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][16]"></span>
+													<span ng-bind="payment_gateway_data_true_count === 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][16]"></span>
 												</a>
 											</li>
 											<li class="phonepe" ng-if="package.ts_package[6].phonepe || payment_gateway_data.phonepe">
 												<a href='#phonepe' aria-expanded="false" ng-click="send_phonepe()">
 													<span class="payMethodTabs"></span>
-													<span ng-bind="payment_gateway_data_true_count === 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][17]"></span>
+													<span ng-bind="payment_gateway_data_true_count === 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][17]"></span>
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
@@ -485,7 +485,7 @@
 											<li class="Pay_ePay" ng-if="false">
 												<a data-toggle="tab" href="#epay" aria-expanded="false">
 													<span class="payMethodTabs"></span>
-														<span ng-bind="payment_gateway_data_true_count === 1 ? payment_now_text : vernacularStaticTextContent['TS_Payment_Method'][7]"></span>
+														<span ng-bind="payment_gateway_data_true_count === 1 ? vernacularStaticTextContent['single_payment_enable_case'] : vernacularStaticTextContent['TS_Payment_Method'][7]"></span>
 												</a>
 											</li>
 											<div class="modal fade" id="paypl_modal" role="dialog">
