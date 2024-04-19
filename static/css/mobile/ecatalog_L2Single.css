@@ -1555,14 +1555,14 @@ padding: 0 0 0 27px;
     font-family: 'Roboto';
   }
   .exam_course_test_paper {
-    padding: 8px 10px 7px 10px !important;
+    padding: 8px 10px 7px 5px !important;
     /* display: none; */
   }
   .exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
     font-size: 14px;
   }
   .exam_course_test_paper_start a {
-    padding: 8px 6px;
+    padding: 8px 5px;
     font-family: raleway-medium;
     font-weight: normal;
   }
@@ -1766,7 +1766,7 @@ padding: 0 0 0 27px;
 }
 
  .MbExam_catg {
-  padding: 10px 15px;
+  padding: 10px 4px;
   font-family: Roboto;
   /* box-shadow: 0 0 4px 1px #b7b4b4; */
  }

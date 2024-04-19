@@ -1422,7 +1422,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			}
 		});
 	}
-
+	
 	// initialize language code
 	function getLanguageCode() {
 		var languageCode = $.cookie("lang");
