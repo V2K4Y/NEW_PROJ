@@ -230,7 +230,6 @@
 						if (ios_final_amount_delta) {
 							$scope.ios_final_amount_delta = ios_final_amount_delta;
 						}
-						$scope.payment_now_text = 'Pay Now';
 						$scope.payment_gateway_data_true_count = Object.values($scope.payment_gateway_data).filter(value => value === true).length;
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
