@@ -173,12 +173,11 @@
 							<div class="exam_course_test_section" ng-if="all_test.tests_available > 0">
 								<div class="getTs_About_div" id="TS_exam_testSeries">
 									<div class="tests_div" ng-show="ajaxLoading"></div>
-									<h3 class="getTs_AbtHeading" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></h3>
 									<!-- examlist popup start-->
-									<div class="mbTS_examlistt" style="margin-top: -50px;">
+									<div class="mbTS_examlistt" style="margin-top: -9px;">
 										<div class="MbExam_catg">
 											<div class="M_catgLeft">
-												<p></p>
+												<h3 class="getTs_AbtHeading" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></h3>
 											</div>
 											<div class="M_catgRight">
 												<p class="catg_open"  ng-click="toggleCategoryPopUp()"><span class="m_catgName" ng-bind="sub_data.name"></span> <span class="m_catgArrow"><i class="fa fa-angle-down"></i></span></p>
@@ -203,7 +202,7 @@
 										<div ng-if="zero_L5" class="tst_exam_topic_papers">
 											<center><h3 ng-bind='vernacularStaticTextContent["coming"]'></h3></center>
 										</div>
-										<div class="tst_exam_topic_papers">
+										<div class="tst_exam_topic_papers" id="tests_list">
 											<div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 												<div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;">
 													<div class="TS_free_ribbon" ng-if="sub.free>0 && !sub_data.package_bought">
@@ -231,7 +230,7 @@
 																{% if r_data.get('whitelabel_priviledge_client') %}
 																<div ng-if="!cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');" ng-click="re_attemptTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																	<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																	<a style="text-wrap: nowrap;" ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
 																</div>
 																<div ng-if="cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" rel="nofollow" ng-click="openTestApplication(paper);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
@@ -240,7 +239,7 @@
 																{% else %}
 																<div ng-if="!cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="re_attemptTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																	<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]' style="white-space:nowrap;"></a>
+																	<a style="text-wrap: nowrap;" ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]' style="white-space:nowrap;"></a>
 																</div>
 																<div ng-if="cookie_for_iPhone">
 																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" rel="nofollow" ng-click="openTestApplication(paper);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
@@ -253,7 +252,7 @@
 																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
 																<a ng-if="cookie_for_iPhone" ng-click="goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
-																<a ng-if="!cookie_for_iPhone" ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
+																<a style="text-wrap: nowrap;" ng-if="!cookie_for_iPhone" ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
 															</div>
 														</div>
 													</div>
