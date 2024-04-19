@@ -1,6 +1,7 @@
 {% extends admin_base.html %}
 
 {% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <title>Allow screen recording</title>
 <style>
     table td, th {
@@ -57,12 +58,15 @@
                             3: scheduler data (list of email and mobile number)
                             4: feedbacks
                             5: average rating
+                            6: live class ids
+                            7: investigations
                         `;
-                        let [ratings, scheduler_data, feedbacks] = ['', '', '']
+                        let [ratings, scheduler_data, feedbacks, investigations] = ['', '', '', '']
                         for (i = 0; i < row_data[2].length; i++) {
                             ratings += `<pre>${row_data[2][i]}</pre>`;
                             feedbacks += `<pre>${row_data[4][i]}</pre>`;
                             scheduler_data += `<pre>${row_data[3][i][0]} (${row_data[3][i][1] === null ? "-" : row_data[3][i][1]})</pre>`;
+                            investigations += `<pre id="invest_${row_data[6][i]}"><span>${row_data[7][i]}</span> <i class="fa fa-edit" onclick="editFeedbackInvestigation(this, ${row_data[6][i]})"></i></pre>`;
                         }
                         let table_row = `
                             <tr>
@@ -72,6 +76,7 @@
                                 <td>${ratings}</td>
                                 <td>${scheduler_data}</td>
                                 <td>${feedbacks}</td>
+                                <td>${investigations}</td>
                                 <td>${row_data[5]}</td>
                             </tr>`;
                         feedback_table_data += table_row;
@@ -85,6 +90,7 @@
                                 <th style="white-space:pre-wrap; word-wrap:break-word;">Ratings</th>
                                 <th style="white-space:pre-wrap; word-wrap:break-word;">Scheduler Email (Phone Number)</th>
                                 <th style="white-space:pre-wrap; word-wrap:break-word;">Client Feedback</th>
+                                <th style="white-space:pre-wrap; word-wrap:break-word">Investigation</th>
                                 <th style="text-wrap: nowrap;">Average Rating</th>
                             </tr>
                             ${feedback_table_data}
@@ -93,6 +99,35 @@
                 } else {
                     $("#feedback_data_table").html('<p>Live class clients feedback data is not available for the selected range.</p>');
                 }
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+    function editFeedbackInvestigation(edit_btn, live_class_id) {
+        let invest_content = $(`#invest_${live_class_id} span`).text();
+        $(`#invest_${live_class_id}`).html(`<input type="text" name="add_investigation" value="${invest_content}"> <i class="fa fa-save" onclick="saveFeedbackInvestigation(this, ${live_class_id})"></i>`);
+    }
+
+    function saveFeedbackInvestigation (save_btn, live_class_id) {
+        let invest_content = $(`#invest_${live_class_id} input`).val();
+        if (invest_content === "") {
+            alert("please add Live class client feedback investigation.");
+            return;
+        }
+        let url = `admin/generic_handler`;
+        let request_ds = {
+            action : 'add_live_class_feedback_investigation',
+            live_class_id: live_class_id,
+            investigation: invest_content
+        }
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                $(`#invest_${live_class_id}`).html(`<span>${invest_content}</span> <i class="fa fa-edit" onclick="editFeedbackInvestigation(this, ${live_class_id})"></i>`);
+                alert("Live class feedback investigation added successfully.");
             } else {
                 alert(resp.msg);
             }
