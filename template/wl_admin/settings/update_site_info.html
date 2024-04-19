@@ -53,6 +53,13 @@
     .accordion_tab:not(.collapsed) .rotate-icon {
         transform: rotate(180deg);
     }
+    .ts_lg_seePass {
+        cursor: pointer;
+        color: #797979;
+        position: absolute;
+        right: 25px;
+        top: 5px;
+    }
 </style>
 {% end %}
 
@@ -261,6 +268,7 @@
                             <label class="col-md-3 col-form-label" for="text-input">App Password</label>
                             <div class="col-md-9">
                                 <input class="form-control" type="password" id="password" type="text" name="password" placeholder="Password">
+                                <span class="ts_lg_seePass" onclick="togglePassword(this)"><i class="fa fa-eye-slash"></i></span>
                                 <span class="small text-muted">Enter the generated app password. Check here for <a target="_blank" href="https://support.google.com/accounts/answer/185833?hl=en">support</a></span>
                             </div>
                         </div>
