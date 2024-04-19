@@ -158,7 +158,13 @@
 						"background-size": "contain"
 					}
 				} else {
-                    $('#background_img').addClass('ts_lg_leftPart')
+                    $('#background_img').addClass('ts_lg_leftPart');
+                    if (window.innerWidth < 1650) {
+                        $('#background_img').css({
+                            'background-size': 'cover',
+                            'background-position': 'center bottom -120px'
+                        });
+                    }
                 }
 			}).fail(function () {
                 alert("Server side error");
