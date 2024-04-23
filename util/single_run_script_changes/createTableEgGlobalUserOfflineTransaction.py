@@ -21,7 +21,7 @@ async def main():
         async with connection.transaction():
             # Create table for eg_l1_user_mapping
             q = '''
-                CREATE TABLE eg_global_user_offline_transaction (
+                CREATE TABLE eg_global_user_transaction (
                     ID SERIAL NOT NULL, 
                     origin_wl_id INTEGER NOT NULL,
                     transaction_type INTEGER NOT NULL,
@@ -31,7 +31,7 @@ async def main():
                 );
                 '''
             await connection.execute(q)
-            print('>> Table eg_global_user_offline_transaction created!')
+            print('>> Table eg_global_user_transaction created!')
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()

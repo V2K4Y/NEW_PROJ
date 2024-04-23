@@ -21,14 +21,14 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                ALTER TABLE eg_global_user_offline_transaction 
+                ALTER TABLE eg_global_user_transaction 
                 ADD COLUMN user_id INTEGER NULL,
                 ADD COLUMN txnid VARCHAR(255) UNIQUE NULL,
                 ADD COLUMN gateway_txnid VARCHAR(255) UNIQUE NULL,
                 ADD COLUMN gateway_type VARCHAR(10) NULL;
                 '''
             await connection.execute(q)
-    print(">> Added columns in eg_global_user_offline_transaction!")
+    print(">> Added columns in eg_global_user_transaction!")
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
