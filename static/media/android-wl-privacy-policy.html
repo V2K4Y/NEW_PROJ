@@ -153,6 +153,8 @@
         for (let node of document.getElementsByClassName('deletion_form')) {
             if (data[1] == 'Educating Arrival') {
                 node.href = 'https://forms.gle/GrqwKJBEesREhFxH9';
+            } else if (data[1] == 'Smart Learning') {
+                node.href = 'https://docs.google.com/forms/d/e/1FAIpQLSfVKtoQH65579TW9F09-KA3q12IQ-GBHVI2cx0I4AU7WP1ixA/viewform ';
             } else {
                 node.href = 'https://forms.gle/3R2daBLE8Hm8gHK68';
             }
@@ -161,6 +163,8 @@
             let email = 'onlinetestserieshelp@gmail.com';
             if (data[1] == 'Educating Arrival') {
                 email = 'educatingarrival@gmail.com';
+            } else if (data[1] == 'Smart Learning') {
+                email = 'learningsmart730@gmail.com';
             }
             node.href = `mailto:${email}`;
             node.innerHTML = `<span style="text-decoration: underline">${email}</span>`;
