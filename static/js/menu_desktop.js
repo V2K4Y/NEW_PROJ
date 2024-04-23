@@ -140,7 +140,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'timings': '(10 AM to 7 PM)',
                 'activation': 'Activation Key',
                 'diglogboxdata': 'Please enter your 10 digit Activation Key below',
-                'submit': 'Submit',
+                'submit': 'Apply',
                 'search_exams': 'Search Exams',
             },
             '2': {
@@ -186,7 +186,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'timings': '(सुबह 10 से शाम 7 बजे)',
                 'activation': 'सक्रियण कुंजी',
                 'diglogboxdata': 'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
-                'submit': 'प्रस्तुत',
+                'submit': 'लागू',
                 'search_exams': 'परीक्षा खोजें'
             },
             '14' : {
@@ -232,7 +232,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'timings': '(10 AM to 7 PM)',
                 'activation': 'Clave de activación',
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
-                'submit': 'Entregar',
+                'submit': 'Aplicar',
                 'search_exams': 'Buscar Exámenes',
             }
         };

@@ -373,7 +373,7 @@
                             <div class="form-group">
                                 <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
                             </div>
-                            <button  ng-disabled="!headerCouponCode" class="btn btn-primary center-block TSMoB_code_submit" ng-click="fetchRedeemPacks()"><span class ="lang" key="submit">Submit</span></button>
+                            <button  ng-disabled="!headerCouponCode" class="btn btn-primary center-block TSMoB_code_submit" ng-click="fetchRedeemPacks()"><span class ="lang" key="submit">Apply</span></button>
                         </form>
                         <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
                     </div>
