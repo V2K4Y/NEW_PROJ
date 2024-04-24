@@ -195,7 +195,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     $.getJSON(url, function(resp) {
         function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value="", form_type="text", textarea=false, select_input=false, form_type_number_steps=1) {
             // This is areally awesome function
-            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" ${form_type == 'number' ? 'step="' + String(form_type_number_steps) + '"':''} disabled></div>`;
+            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" ${form_type == 'number' ? 'step="' + String(form_type_number_steps) + '"':''} ${form_key_name === "fqdn" ? 'readonly' :'disabled'}></div>`;
             let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
             let html_select_input = '';
             if(select_input) {
@@ -492,7 +492,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         // Add a onlcick action to open website in new tab and extra classes for button.
         let fqdn = json_data["fqdn"];
         $('#website_details input[name="fqdn"]').parent().addClass('input-group pb-3');
-        $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`);
+        $('#website_details input[name="fqdn"]').attr('onClick', `window.open('${fqdn}')`).css('cursor', 'pointer');
         $('#website_details input[name="fqdn"]').after(`
             <div class="input-group-append">
                 <button class="btn btn-primary mx-auto" id="enable_migration" onclick="showDomainMigrationModal(${client_id}, '${client_name}', '${fqdn}')" data-dismiss="modal" data-toggle="tooltip" data-original-title="Click to migrate the domain."><i class="fa fa-sign-out"></i></button>
