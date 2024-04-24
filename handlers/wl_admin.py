@@ -7017,7 +7017,7 @@ class HomePage(BaseHandler):
         if db_result_fetch_test_visibility_data:
             test_visibility_data_list = [
                 [
-                    "%s %s introduced in exam '%s'." % (', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
+                    "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
                     _['date']
                 ] for _ in db_result_fetch_test_visibility_data
             ]
