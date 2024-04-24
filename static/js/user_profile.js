@@ -1173,7 +1173,7 @@
                 let isnum = /^\d+$/
 
                 if (!isnum.test(new_phone_no)) {
-                    $scope.add_phone_no_error = "Invalid Mobile Number";
+                    $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][4];
                     return;
                 }
                 if (checkPhoneNoValid(new_phone_no)) {
@@ -1193,7 +1193,15 @@
                             $("#change_number_form").hide();
                             $("#verify_otp").show();
                         }
-                        $scope.add_phone_no_error = response.data.msg;
+                        if (response.data.msg === 'Phone number already registered!') {
+                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][0];
+                        }
+                        if (response.data.msg === 'Corrupt data!') {
+                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][2];
+                        }
+                        if (response.data.msg === 'Invalid OTP!') {
+                            $scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][1];
+                        }
                         $scope.rot_v = 0;
                     },
                         function (error) {
@@ -1217,14 +1225,13 @@
                     })
                     .then(function(response) {
 						if (response.data.status) {
-							$scope.add_phone_no_error = "Success";
+							$scope.add_phone_no_error = $scope.vernacularStaticTextContent['error_message'][3];
                             location.reload();
                         }
 						else {
 							$scope.add_phone_no_error = response.data.msg;
                         }
                         $scope.rot_s = 0;
-						
 					},
 					function(error) {
 						console.log("Something went wrong! Please try again later!");
