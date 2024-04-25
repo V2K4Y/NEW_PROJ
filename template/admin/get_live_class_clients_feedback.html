@@ -1,0 +1,370 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<link href="{{ static_url('node_modules/coreui/dist/css/style.css') }}" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<title>Live Class Clients Feedback</title>
+<style>
+    table td, th {
+        padding: 10px;
+    }
+    table th {
+        background-color: #e4e7ea;
+    }
+    body {
+        background-color: white;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div style="text-align: center;" class="centered">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" style="opacity: 0;" id="ratings_graph_modal">
+            <div class="card-header">
+                <strong>Live Class Feedback Graph</strong>
+            </div>
+            <div class="card-body" style="overflow-x: auto;">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor">
+                        </canvas>
+                    </div>
+                    <div class="no_data text-center" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br><br>
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" style="opacity: 0;" id="rating_table_modal">
+            <div class="card-header text-center">
+                <div class="pull-left-md">
+                    <strong>Live Class Feedback</strong>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center align-items-center my-3">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info margin-tb text-center" style="border: none !important;">
+                            <div class="input-group">
+                                <label class="col-md-3 col-form-label">Date Filter: </label>
+                                <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                <input class="form-control hide-cursor" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                            </div>
+                        </div>
+                    </div>
+                </div>            
+                <div class="col-sm-12 col-md-12 pb-4" id="overall_average_rating">
+                    <span class="h5">
+                        <strong>Average Rating: </strong>
+                        <span id="average_rating"></span>
+                    </span>
+                </div>
+                <div id="feedback_data_table" style=" overflow-x: auto;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script>
+    let TRANSACTION_GRAPH = null;
+
+    window.init = init();
+
+    function init() {
+        initializeDateRangePicker();
+        getLiveClassFeedback();
+    }
+
+    function initializeDateRangePicker() {
+        // Convert input object to daterangepicker object allowing to pick date range graphically
+        $('#date_filter').daterangepicker({
+            startDate: moment().subtract(29, 'days'),
+            endDate: moment(),
+            ranges: {
+            'Today': [moment(), moment()],
+            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+            'Last 7 days': [moment().subtract(6, 'days'), moment()],
+            'Last 30 days': [moment().subtract(29, 'days'), moment()],
+            'This Month': [moment().startOf('month'), moment().endOf('month')],
+            'This Year': [moment().startOf('year'), moment().endOf('year')],
+            },
+            opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+            locale: {
+                "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+            },
+            linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+        });
+    }
+
+    $('#date_filter').on('apply.daterangepicker', function(_, picker) {
+        getLiveClassFeedback();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+    });
+
+    function generateRequestDS() {
+        // Generate the datastructure that will be sent to the server as part of POST request
+        var request_ds = {};
+
+        var from_date = null, to_date = null;       // empty should always be null
+        if($("#date_filter").val() != '') {
+            var date_range = $("#date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+        return request_ds;
+    }
+
+    function localDatetimeString(date) {
+        // Generate a user friendly, readable & local time from a string version of standard timestamp
+        let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true};
+        date = date.split(!date.includes('.') ? '+' : '.')[0].replace(/\-/g, '/') + " UTC";
+        return (new Date(date)).toLocaleDateString("en-US", options);
+    }
+
+    function getLiveClassFeedback() {
+        let url = `admin/generic_handler?action=get_live_class_clients_feedback`;
+        $.post(url, generateRequestDS(), function (resp) {
+            if (resp.status) {
+                // Draw live class clients rating Graph.
+                drawRatingsGraph();
+                let data = resp.result.data;
+                if (data.length !== 0) {
+                    let feedback_table_data = '';
+                    $.each(data, function(index, row_data) {
+                        ` "row_data" DS is an array having below indexes:
+                            0: live class id
+                            1: domain
+                            2: class name
+                            3: scheduler phone number
+                            4: scheduler email
+                            5: schedule date
+                            6: rating
+                            7: feedback
+                            8: investigation
+                        `;
+                        feedback_table_data += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${row_data[1]}</td>
+                                <td>${row_data[2]}</td>
+                                <td>${row_data[4]}<br>(${row_data[3]})</td>
+                                <td>${localDatetimeString(row_data[5])}</td>
+                                <td>${row_data[6]}</td>
+                                <td>${row_data[7]}</td>
+                                <td id="invest_${row_data[0]}"><span>${row_data[8]}</span> <i class="fa fa-edit" onclick="editFeedbackInvestigation(this, ${row_data[0]})"></i></td>
+                            </tr>`;
+                    });
+                    let feedback_table = `
+                        <table style='margin:auto; border-collapse:collapse; width: 100%; border-color: #c8ced3;' border='2'>
+                            <tr>
+                                <th style="text-wrap: nowrap;">#</th>
+                                <th style="text-wrap: nowrap;">Class Name</th>
+                                <th style="text-wrap: nowrap;">Domain</th>
+                                <th style="text-wrap: nowrap;">Scheduler Email<br>(Scheduler Phone)</th>
+                                <th style="text-wrap: nowrap;">Schedule Date</th>
+                                <th style="text-wrap: nowrap;">Ratings</th>
+                                <th>Feedback</th>
+                                <th>Investigation</th>
+                            </tr>
+                            ${feedback_table_data}
+                        </table>`;
+                    $("#feedback_data_table").html(feedback_table);
+                } else {
+                    $("#feedback_data_table").html('<p>Live class clients feedback data is not available for the selected range.</p>');
+                }
+                $('#rating_table_modal').fadeTo(400, 1); 
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+    function editFeedbackInvestigation(edit_btn, live_class_id) {
+        let invest_content = $(`#invest_${live_class_id} span`).text();
+        $(`#invest_${live_class_id}`).html(`<input type="text" name="add_investigation" value="${invest_content}"> <i class="fa fa-save" onclick="saveFeedbackInvestigation(this, ${live_class_id})"></i>`);
+    }
+
+    function saveFeedbackInvestigation (save_btn, live_class_id) {
+        let invest_content = $(`#invest_${live_class_id} input`).val().trim();
+        if (invest_content === "") {
+            alert("Please add Live class client feedback investigation.");
+            return;
+        }
+        let url = `admin/generic_handler`;
+        let request_ds = {
+            action : 'add_live_class_feedback_investigation',
+            live_class_id: live_class_id,
+            investigation: invest_content
+        }
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                $(`#invest_${live_class_id}`).html(`<span>${invest_content}</span> <i class="fa fa-edit" onclick="editFeedbackInvestigation(this, ${live_class_id})"></i>`);
+                alert("Live class feedback investigation added successfully.");
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+    function getDateFormatFromDateUnit(date_unit) {
+        if(date_unit == 'year')  return 'YYYY';
+        if(date_unit == 'month') return 'MMM YYYY';
+        if(date_unit == 'day')   return 'MMM D';
+        if(date_unit == 'hour')  return 'MMM D, h:mm A';
+    }
+
+    function drawRatingsGraph() {
+        function averageRatings(ratings) {
+            let rating_sum = 0;
+            $.each(ratings, function (_, value) {
+                rating_sum += value;
+            });
+            return (rating_sum / ratings.length).toFixed(1);
+        }
+        let url = "admin/generic_handler?action=get_live_class_feedback_graph_data";
+        $.post(url, generateRequestDS(), function(resp) {
+            let json_data = resp.result.data;
+            let unit = json_data['date_unit'];
+            let date_format = getDateFormatFromDateUnit(unit);
+            let overall_ratings = [];
+            let feedback_graph_ds = {
+                'max_rating': 5,        // Maximum rating of live class is 5.
+                'total_count': 0,
+                'average_rating': [],
+                'date': [],
+                'count': []
+            };
+
+            // Update feedback_graph_ds, this will be used by createGraph
+            $.each(json_data['data'], function(_, data) {
+                feedback_graph_ds['date'].push(data[0]);
+                feedback_graph_ds['average_rating'].push(averageRatings(data[1]));
+                feedback_graph_ds['count'].push(data[2]);
+                feedback_graph_ds['total_count'] += data[2];
+                $.each(data[1], function (_, rating) {
+                    overall_ratings.push(rating);
+                });
+            });
+            let overall_average_rating = averageRatings(overall_ratings);
+            if (overall_average_rating > 0) {
+                $('#average_rating').text(overall_average_rating);
+                $('#overall_average_rating').show();
+            } else {
+                $('#overall_average_rating').hide();
+            }
+            // Draw graph
+            createGraph(feedback_graph_ds, date_format, unit);
+        });
+    }
+
+    function createGraph(feedback_graph_ds, date_format, unit) {
+        /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+        $('#ratings_graph_modal').fadeTo(400, 1);
+
+        if (TRANSACTION_GRAPH != null) {
+            // To update the current graph, its important to destroy the original
+            TRANSACTION_GRAPH.destroy();
+        }
+
+        if(!feedback_graph_ds['date'].length) {
+            // Handler No data case
+            $('#ratings_graph_modal .canvasAreaWrapper').hide();
+            $('#ratings_graph_modal .no_data').fadeIn();
+            return;
+        }
+
+        // Showing graph initially makes the graph animation visible
+        $('#ratings_graph_modal .canvasAreaWrapper').fadeIn();      // Show canvas
+        $('#ratings_graph_modal .no_data').hide();                  // Hide no-data message
+        $('.canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
+
+        // Prepare chart
+        TRANSACTION_GRAPH = new Chart($('#ratings_graph_modal canvas'), {
+            responsive: true,
+            type: 'line',
+            data: {
+                labels: feedback_graph_ds['date'],
+                datasets: [
+                    {
+                        label: "Average Rating",
+                        data: feedback_graph_ds['average_rating'],
+                        fill: false,
+                        borderColor: "#ff6384"
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        type: 'time',
+                        distribution: 'series',
+                        time: {
+                            tooltipFormat: date_format,
+                            unit: unit,
+                        },
+                        ticks: {
+                            autoSkip: true,
+                            autoSkipPadding: 90,
+                            maxRotation: 0                          // We don't trust chart.js for this
+                        }
+                    }],
+                    yAxes: [
+                        {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Average Rating',
+                            }
+                        }
+                    ],
+                },
+                tooltips: {
+                    mode: 'index',                  // Show information of all datasets on hover
+                    intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                },
+                legend: {
+                    display: false,
+                },
+                hover: {
+                    animationDuration: 0,           // duration of animations when hovering an item
+                },
+                animation: {
+                    duration: 0,                    // general animation time
+                },
+                plugins: {
+                    colorschemes: {
+                        scheme: 'tableau.Classic10',
+                    }
+                },
+                maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            }
+        });
+    }
+</script>
+{% end %}
