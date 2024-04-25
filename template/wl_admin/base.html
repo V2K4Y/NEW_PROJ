@@ -41,9 +41,16 @@
             background: rgba(0, 0, 0, 0.35);
             box-shadow: inset 2px -2px 5px rgba(0, 0, 0, 0.5);
             max-height: 1500px; 
+            border-left: 0.1px solid rgb(144, 142, 142);
+        }
+        .third_ul_list {
+            background: rgb(0 0 0) !important;
         }
         .sidebar .nav-dropdown.open > .nav-dropdown-toggle{
             box-shadow: 0px 2px 2px rgba(0, 0, 0, .5);
+        }
+        .sidebar-nav ul li ul {
+            padding-left: 6px !important;
         }
         .update_loading {
             display: none;
@@ -281,7 +288,8 @@
                                         <a class="nav-link nav-dropdown-toggle" href="#">
                                             <i class="nav-icon icon-cloud-upload"></i>Add New
                                         </a>
-                                        <ul class="nav-dropdown-items">
+                                        <!-- For more visibility of third ul child we are adding class third_ul_list -->
+                                        <ul class="nav-dropdown-items third_ul_list">
                                             <li class="nav-item tab-option">
                                                 <a class="nav-link" id="test" href="/wl_admin/content/add_test">
                                                     <i class="nav-icon icon-book-open"></i>Test
