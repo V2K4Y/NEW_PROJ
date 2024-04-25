@@ -7,7 +7,6 @@ let NETWORK_AND_WHITEBOARD_SETTINGS = {
 }
 // Currently we are saving the connection speed when there is a fluctuation of more than 5%.
 const NETWORK_FLUCTUATION_THRESHOLD = 5;
-let APP_INSTALLED = false;
 
 function checkBrowserVersion() {
     let user_agent = navigator.userAgent;
@@ -107,7 +106,6 @@ function zoomJoinMeet() {
                 egHostPingService("update_host_last_ping");
                 // Call the Function used to append Whiteboard button in zoom meet footer.
                 whiteboardButtonHandler();
-                annotationButtonHandler();  // Show button to open annotation tool
                 // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
                 // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
                 setInterval(() => {
@@ -329,23 +327,6 @@ function whiteboardButtonHandler() {
     $('ul.more-button__pop-menu').prepend(dropdown_html);
 }
 
-function annotationButtonHandler() {
-    let html = `
-        <div feature-type="Annotation" class="footer__button-wrap">
-            <a href="myapp://x" onclick="checkAndOpenAnnotation(this)">
-                <div class="custom-annotation-button">
-                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="annotation">
-                        <div class="footer-button-base__img-layer">
-                        <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="0.144"></g><g id="SVGRepo_iconCarrier"><path d="M7.52 15H1V1h16v4.52l-1 1V2H2v7.2l1.4-1.4a.377.377 0 0 1 .533 0 .377.377 0 0 0 .534 0l2.69-2.69a.377.377 0 0 1 .508-.023l2.706 2.256a.377.377 0 0 0 .468.012l1.633-1.225a.377.377 0 0 1 .493.035L14.66 7.86l-.707.707-1.313-1.313-1.2.9a1.375 1.375 0 0 1-1.71-.044L7.461 6.22 5.173 8.509a1.37 1.37 0 0 1-.973.402 1.387 1.387 0 0 1-.429-.068L2 10.614V14h6.52zM10.5 3.479v.043a.981.981 0 0 0 .979.978h.043a.979.979 0 0 0 .978-.979A1.021 1.021 0 0 0 11.479 2.5a.979.979 0 0 0-.979.979zM21.536 4.52a.965.965 0 0 0-1.385-.03L6.998 17.644 5.242 21.74a.371.371 0 0 0 .488.487l4.096-1.756L22.979 7.32a.965.965 0 0 0-.03-1.385zM6.78 20.688l.962-2.24 1.28 1.28zm3.015-1.6l-1.413-1.414L18.679 7.376l1.414 1.414zM21.952 6.932L20.8 8.083l-1.414-1.414L20.555 5.5a.42.42 0 0 1 .599.007l.804.838a.42.42 0 0 1-.006.587z"></path><path fill="none" d="M0 0h24v24H0z"></path></g></svg>
-                        </div>
-                        <span class="footer-button-base__button-label">Annotation</span>
-                    </button>
-                </div>
-            </a>
-        </div>`;
-    $('.footer__btns-container').prepend(html);
-}
-
 function renderWhiteboard() {
     $('#show_fullscreen_whiteboard_button').show();
     $('#hide_fullscreen_whiteboard_button').hide();
@@ -361,20 +342,6 @@ function renderWhiteboard() {
         // Show the whiteboard.
         $('.resizable').show();
     }
-}
-
-function checkAndOpenAnnotation(e) {
-    window.addEventListener('blur', customBlurDetector);
-    setTimeout(() => {
-        window.removeEventListener('blur', customBlurDetector);
-        if (!APP_INSTALLED) {
-            alert('Please install the Annotation app to use this feature.')
-        }
-    }, 200);
-}
-
-function customBlurDetector() {
-    APP_INSTALLED = true;
 }
 
 function closeWhiteBoard() {    
