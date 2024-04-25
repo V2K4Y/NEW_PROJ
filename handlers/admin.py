@@ -1877,36 +1877,31 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response('', False, "Invalid email-id!")
             
         elif action == 'get_live_class_clients_feedback':
-            previous_days_count = int(self.get_body_argument('number_of_days'))
+            from_date = datetime.strptime(self.get_body_argument('from_date'), "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(self.get_body_argument('to_date'), "%Y-%m-%d %H:%M:%S %z")
             live_class_client_feedbacks = []
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT WC.domain, WC.ID, ARRAY_AGG(SLC.client_feedback) AS client_feedbacks, COUNT(SLC.ID) AS total_live_class, ARRAY_AGG(SLC.scheduler_user_id) AS scheduler_id, ARRAY_AGG(SLC.ID) AS live_class_ids
+                    SELECT WC.domain, WC.ID AS client_id, SLC.client_feedback, SLC.scheduler_user_id, SLC.ID AS live_class_id, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
-                    WHERE SLC.meeting_scheduled_date BETWEEN NOW() - INTERVAL '%s DAYS' AND NOW()
-                    GROUP BY WC.ID, WC.domain;
-                    ''' % previous_days_count
-                db_result_live_class_client_feedback = await connection.fetch(q)
+                    WHERE SLC.meeting_scheduled_date BETWEEN $1 AND $2
+                    ORDER BY SLC.meeting_scheduled_date DESC;
+                    '''
+                db_result_live_class_client_feedback = await connection.fetch(q, from_date, to_date)
                 for client_feedbacks in db_result_live_class_client_feedback:
-                    ratings, feedbacks, scheduler_data, investigatons, live_class_id_list = [], [], [], [], []
-                    for index in range(len(client_feedbacks['client_feedbacks'])):
-                        if client_feedbacks['client_feedbacks'][index]:
-                            q = '''
-                                SELECT user_email, user_phone
-                                FROM eg_%s_users
-                                WHERE ID = $1;
-                                ''' % client_feedbacks['id']
-                            db_result_scheduler_data = await connection.fetchrow(q, client_feedbacks['scheduler_id'][index])
-                            scheduler_data.append((db_result_scheduler_data['user_email'], db_result_scheduler_data['user_phone']))
-                            feedback_data = escape.json_decode(client_feedbacks['client_feedbacks'][index])
-                            ratings.append(feedback_data['rating'])
-                            feedbacks.append(feedback_data.get("feedback", "-"))     # Pass empty string for empty feedback comment to maintain order.
-                            investigatons.append(feedback_data.get("investigation", "-"))
-                            live_class_id_list.append(client_feedbacks['live_class_ids'][index])
-                    if ratings: live_class_client_feedbacks.append([client_feedbacks['domain'], client_feedbacks['total_live_class'], ratings, scheduler_data, feedbacks, round((sum(ratings) / len(ratings)), 1), live_class_id_list, investigatons])
+                    if client_feedbacks['client_feedback']:
+                        feedback_data = escape.json_decode(client_feedbacks['client_feedback'])
+                        q = '''
+                            SELECT user_email, user_phone
+                            FROM eg_%s_users
+                            WHERE ID = $1;
+                            ''' % client_feedbacks['client_id']
+                        db_result_scheduler_data = await connection.fetchrow(q, client_feedbacks['scheduler_user_id'])
+                        live_class_client_feedbacks.append([client_feedbacks['live_class_id'], client_feedbacks['lecture_name'], client_feedbacks['domain'], db_result_scheduler_data['user_phone'], db_result_scheduler_data['user_email'], client_feedbacks['meeting_scheduled_date'], feedback_data['rating'], feedback_data.get("feedback", "-"), feedback_data.get("investigation", "-")])
+
             return self.write_api_response(live_class_client_feedbacks)
         
         elif action == "add_live_class_feedback_investigation":
@@ -1930,6 +1925,25 @@ class GenericHandler(BaseHandler):
                         '''
                     await connection.execute(q, escape.json_encode(live_class_client_feedback), live_class_id)
             return self.write_api_response(1)
+        
+        elif action == "get_live_class_feedback_graph_data":
+            from_date = datetime.strptime(self.get_body_argument('from_date'), "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(self.get_body_argument('to_date'), "%Y-%m-%d %H:%M:%S %z")
+            date_unit = getDateUnitUsingDaysgap(None, [from_date, to_date])
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT date_trunc('%s', meeting_scheduled_date at time zone '-05:30')::TEXT AS truncated_date, ARRAY_AGG((client_feedback::JSON ->> 'rating')::INT) AS ratings, COUNT(1)
+                    FROM eg_zoom_scheduled_live_classes
+                    WHERE client_feedback IS NOT NULL AND meeting_scheduled_date BETWEEN $1 AND $2
+                    GROUP BY truncated_date 
+                    ORDER BY truncated_date;
+                    ''' % date_unit
+                db_results = await connection.fetch(q, from_date, to_date)
+            response_ds = {
+                'data': [(res['truncated_date'], res['ratings'], res['count']) for res in db_results],
+                'date_unit': date_unit,
+            }
+            return self.write_api_response(response_ds)
 #################################################
 #################################################
 
