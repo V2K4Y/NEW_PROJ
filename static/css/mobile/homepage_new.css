@@ -396,6 +396,14 @@
 	overflow: hidden;
 	padding: 3px 6px;
 }
+
+@media screen and (max-width: 576px) {
+	.Explore_subExam li {
+		width: 100%;
+		display: block;
+	}
+}
+
 .Explore_subExam li a {
 	font-size: 13px;
 	color: #505050;
