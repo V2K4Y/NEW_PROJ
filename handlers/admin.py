@@ -1774,6 +1774,8 @@ class GenericHandler(BaseHandler):
 
         elif action == 'allow_screen_recording':
             return self.render("admin/allow_screen_recording.html")
+        elif action == 'live_class_clients_feedback':
+            return self.render("admin/get_live_class_clients_feedback.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1873,6 +1875,75 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response('', False, 'Something went wrong! Please try again!')
             else:
                 return self.write_api_response('', False, "Invalid email-id!")
+            
+        elif action == 'get_live_class_clients_feedback':
+            from_date = datetime.strptime(self.get_body_argument('from_date'), "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(self.get_body_argument('to_date'), "%Y-%m-%d %H:%M:%S %z")
+            live_class_client_feedbacks = []
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT WC.domain, WC.ID AS client_id, SLC.client_feedback, SLC.scheduler_user_id, SLC.ID AS live_class_id, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
+                    WHERE SLC.meeting_scheduled_date BETWEEN $1 AND $2
+                    ORDER BY SLC.meeting_scheduled_date DESC;
+                    '''
+                db_result_live_class_client_feedback = await connection.fetch(q, from_date, to_date)
+                for client_feedbacks in db_result_live_class_client_feedback:
+                    if client_feedbacks['client_feedback']:
+                        feedback_data = escape.json_decode(client_feedbacks['client_feedback'])
+                        q = '''
+                            SELECT user_email, user_phone
+                            FROM eg_%s_users
+                            WHERE ID = $1;
+                            ''' % client_feedbacks['client_id']
+                        db_result_scheduler_data = await connection.fetchrow(q, client_feedbacks['scheduler_user_id'])
+                        live_class_client_feedbacks.append([client_feedbacks['live_class_id'], client_feedbacks['lecture_name'], client_feedbacks['domain'], db_result_scheduler_data['user_phone'], db_result_scheduler_data['user_email'], client_feedbacks['meeting_scheduled_date'], feedback_data['rating'], feedback_data.get("feedback", "-"), feedback_data.get("investigation", "-")])
+
+            return self.write_api_response(live_class_client_feedbacks)
+        
+        elif action == "add_live_class_feedback_investigation":
+            live_class_id = int(self.get_body_argument('live_class_id'))
+            investigation = self.get_body_argument("investigation")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT client_feedback
+                    FROM eg_zoom_scheduled_live_classes
+                    WHERE ID = $1;
+                    '''
+                live_class_client_feedback = await connection.fetchval(q, live_class_id)
+                live_class_client_feedback = escape.json_decode(live_class_client_feedback)
+                live_class_client_feedback['investigation'] = investigation
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET client_feedback = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, escape.json_encode(live_class_client_feedback), live_class_id)
+            return self.write_api_response(1)
+        
+        elif action == "get_live_class_feedback_graph_data":
+            from_date = datetime.strptime(self.get_body_argument('from_date'), "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(self.get_body_argument('to_date'), "%Y-%m-%d %H:%M:%S %z")
+            date_unit = getDateUnitUsingDaysgap(None, [from_date, to_date])
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT date_trunc('%s', meeting_scheduled_date at time zone '-05:30')::TEXT AS truncated_date, ARRAY_AGG((client_feedback::JSON ->> 'rating')::INT) AS ratings, COUNT(1)
+                    FROM eg_zoom_scheduled_live_classes
+                    WHERE client_feedback IS NOT NULL AND meeting_scheduled_date BETWEEN $1 AND $2
+                    GROUP BY truncated_date 
+                    ORDER BY truncated_date;
+                    ''' % date_unit
+                db_results = await connection.fetch(q, from_date, to_date)
+            response_ds = {
+                'data': [(res['truncated_date'], res['ratings'], res['count']) for res in db_results],
+                'date_unit': date_unit,
+            }
+            return self.write_api_response(response_ds)
 #################################################
 #################################################
 
@@ -2632,7 +2703,7 @@ class ajaxToggleFeature(BaseHandler):
                                 'ft_allow_signup_customisation' : 4
                             }
                             q = '''
-                                INSERT INTO eg_global_user_offline_transaction(origin_wl_id, transaction_type, transaction_amount)
+                                INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount)
                                 VALUES($1, $2, $3);
                                 '''
                             await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)

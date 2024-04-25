@@ -7017,7 +7017,7 @@ class HomePage(BaseHandler):
         if db_result_fetch_test_visibility_data:
             test_visibility_data_list = [
                 [
-                    "%s %s introduced in exam '%s'." % (', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
+                    "%s %s introduced in exam '%s'." % ('%s tests' % len(_['tests_name']) if len(_['tests_name']) > 4 else ', '.join(_['tests_name']), 'are' if len(_['tests_name']) > 1 else 'is', _['exam_name']),
                     _['date']
                 ] for _ in db_result_fetch_test_visibility_data
             ]
@@ -13992,7 +13992,7 @@ class CustomizeWebPages(BaseHandler):
                         q = "DELETE FROM eg_whitelabel_add_on_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
                         temp_session = await connection.fetchrow(q, gateway_txnid)
                         if temp_session:
-                            q = "INSERT INTO eg_global_user_offline_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                            q = "INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type) VALUES ($1, $2, $3, $4, $5, $6, $7);"
                             await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'])
                             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                             ft_allow_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)

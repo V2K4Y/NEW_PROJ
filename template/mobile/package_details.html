@@ -152,7 +152,7 @@
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.vdco_package[1]}}" ng-bind="package.vdco_package[1]"></p>
 									<p class="TS_pkgDesText" ng-if="package.vdco_package[8] !== null" ng-bind="'Validity ' + package.vdco_package[8] + (package.vdco_package[8] === 1 ?' Day' : ' Days')"></p>
-									<p class="TS_pkgDesText">Video Course</p>
+									<p class="TS_pkgDesText">Total Videos {{!package.vdco_package[6].length}}</p>
 								</span>
 								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.vdco_package[4]"></span></span>
 							</div>
@@ -163,7 +163,7 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.lcco_package[1]}}" ng-bind="package.lcco_package[1]"></p>
-									<p class="TS_pkgDesText">Live Class Course</p>
+									<p class="TS_pkgDesText">Total Live Classes {{!package.lcco_package[11].length}}</p>
 								</span>
 								<span class="TS_pkgPrice"><span ng-bind="currency_symbol + package.lcco_package[5]"></span></span>
 							</div>
@@ -201,7 +201,7 @@
 							<table class="table TS_payTable">
 								<tbody>
 									<tr>
-										<td class="TS_Table_Data">Amount</td>
+										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][11]"></td>
 										<td class="TS_Table_Data TS_Table_rgtData">
 											<div ng-if="!is_v2_url">
 												<span ng-bind="currency_symbol + (package.ts_package[2] | packagePrice: package.ts_package[4]: false)"></span>
@@ -342,7 +342,7 @@
 							{% end %}
 							<li ng-style="{'cursor':!loggedin?'not-allowed':''}" ng-if="package.book_package !== null && is_v2_url">
 								<div style="padding-bottom: 15px;">
-									<span ng-class="!loggedin || is_shipping_details_form_required ?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="is_shipping_details_form_required || !loggedin ?'disable-card':''">Shipping Details</span>
+									<span ng-class="!loggedin || is_shipping_details_form_required ?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="is_shipping_details_form_required || !loggedin ?'disable-card':''" ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][9]"></span>
 									<span class="pull-right text-success" ng-if="is_shipping_details_form_required"><i class="fa fa-check"></i></span>
 								</div>
 								<div class="TS_pay_SignUp">
@@ -354,43 +354,43 @@
 													<form class="Ts_paylogin_Form" ng-submit="add_shipping_address()">
 														<div class="row">
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Name*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][0]"></label>
 																<input type="text" class="form-control" ng-model="shippingDetails.name" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Email*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][1]"></label>
 																<input type="email" class="form-control" ng-model="shippingDetails.email" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Phone*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][2]"></label>
 																<input class="form-control" ng-model="shippingDetails.phone" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Address*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][3]"></label>
 																<input class="form-control" id="address" ng-model="shippingDetails.address" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>City*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][4]"></label>
 																<input class="form-control" id="city" ng-model="shippingDetails.city" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>State*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][5]"></label>
 																<input class="form-control" id="state" ng-model="shippingDetails.state" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Pin Code*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][6]"></label>
 																<input class="form-control" id="pin" ng-model="shippingDetails.pincode" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Land Mark*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][7]"></label>
 																<input class="form-control" id="landmark" ng-model="shippingDetails.landmark" required>
 															</div>
 															<div class="col-xs-12 col-sm-12 col-md-12 form-group">
-																<label>Alternate Number*</label>
+																<label ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][8]"></label>
 																<input class="form-control" id="alternateNumber" ng-model="shippingDetails.alternate_phone" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 Ts_payButton">
-																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn">ADD</button>
+																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn" ng-bind="vernacularStaticTextContent['TS_pay_Login_Form'][10]"></button>
 															</div>
 														</div>
 													</form>

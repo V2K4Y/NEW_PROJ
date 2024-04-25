@@ -23,6 +23,7 @@ EG_GR_HELPER = {
         .then(resp => {
             EG_GR_HELPER.getLanguageCode((lang_code_mapping) => {
                 if (resp.status) {
+                    document.querySelector('.explore_all_product_tab_body').children[3].style.display = "none";
                     let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
                     let current_active_l1_courses_array = [];
                     for (let data of temp_current_active_l1_courses_array) {
@@ -84,6 +85,7 @@ EG_GR_HELPER = {
             return response.json(); 
         }).then(resp => {
             if (resp.status) {
+                document.querySelector('.explore_all_product_tab_body').children[3].style.display = "none";
                 let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
                 let current_active_l1_courses_array = [];
                 for (let data of temp_current_active_l1_courses_array) {
@@ -139,6 +141,7 @@ EG_GR_HELPER = {
         .then(response => { return response.json(); })
         .then(resp => {
             if (resp.status) {
+                document.querySelector('.explore_all_product_tab_body').children[3].style.display = "none";
                 let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
                 let current_active_l1_courses_array = [];
                 for (let data of temp_current_active_l1_courses_array) {
@@ -192,6 +195,7 @@ EG_GR_HELPER = {
         .then(response => { return response.json(); })
         .then(resp => {
             if (resp.status) {
+                document.querySelector('.explore_all_product_tab_body').children[3].style.display = "none";
                 let temp_current_active_l1_courses_array = resp.result.data, final_html = "";
                 let current_active_l1_courses_array = [];
                 for (let data of temp_current_active_l1_courses_array) {
@@ -749,6 +753,7 @@ EG_GR_HELPER = {
         }, 100);
     },
     exploreAllProductL0ClickHandler: (idx_tab, l0_node_clicked, b64_encoded_l1_ds) => {
+        document.querySelector('.explore_all_product_tab_body').children[3].style.display = "flex";
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
         l0_node_clicked.parentElement.classList.add("eg_disabled");
@@ -780,6 +785,7 @@ EG_GR_HELPER = {
         }
     },
     getProductDataFromL1Id: (idx_tab, clicked_l1_node, l1_id) => {
+        document.querySelector('.explore_all_product_tab_body').children[3].style.display = "flex";
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
         clicked_l1_node.parentElement.classList.add("eg_disabled");
@@ -813,6 +819,12 @@ EG_GR_HELPER = {
         }
     },
     exploreAllProductsTabClickHandler: (idx_tab, node_tab_clicked) => {
+        document.querySelector('.explore_all_product_tab_body').children[3].style.display = "flex";
+        const ajax_base_loading_template2 = document.getElementById("ajax_loading_base");
+        if (ajax_base_loading_template2) {
+            ajax_base_loading_template2.style.width = "0%";
+            ajax_base_loading_template2.style.height = "0%";
+        }
         // Disable the node so that repeated clicks will not do API call. Disable will be removed only after success of the last step of a multi-step process.
         // The last step of the multi-step process is product data associated with the L1 getting populated.
         node_tab_clicked.parentElement.classList.add("eg_disabled");

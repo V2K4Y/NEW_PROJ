@@ -1034,17 +1034,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let sticky_navbar_height = 0;
 		let offset_top = 0;
 		let tS_head_bg_l2 = 0;
+		let normal_navbar_l2_page_heights = 0;
 
 		offset_height_header = document.getElementById('Tst_Fixed_navbar').offsetHeight;
 		offset_top = $(`#${id}`).offset().top;
 
 		if($('#sticky_navbar:visible').length === 0) {
 			tS_head_bg_l2 = document.getElementById('TS_head_bg_l2').offsetHeight - 50;
+			normal_navbar_l2_page_heights = document.getElementById('navbar_l2_page').offsetHeight;
 		}else {
 			sticky_navbar_height =document.getElementById('sticky_navbar_l2_page').offsetHeight;
 		}
 
-		$('html,body').animate({scrollTop: offset_top - (offset_height_header + sticky_navbar_height + tS_head_bg_l2)},'slow');
+		$('html,body').animate({scrollTop: offset_top - (offset_height_header + sticky_navbar_height + tS_head_bg_l2 - normal_navbar_l2_page_heights)},'slow');
 	}
 
 	$scope.langLoad = function() {

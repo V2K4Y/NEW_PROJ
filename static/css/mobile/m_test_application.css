@@ -661,6 +661,7 @@ body{
     width: 26px;
     text-align: center;
     line-height: 23px;
+    padding: 0 !important;
 }
 
 ul.mobQS_quest_ans_click {

@@ -678,3 +678,16 @@ function toggleWhatsappChatAndStandardCalling(element) {
         $(element).val(0);
     }
 }
+
+function togglePassword(node) {
+    let password_field = $("#password");
+    let eye_icon = $(node).children();
+
+    if (password_field.attr("type") === "password") {
+        password_field.attr("type", "text");
+        eye_icon.removeClass("fa fa-eye-slash").addClass("fa fa-eye");
+    } else {
+        password_field.attr("type", "password");
+        eye_icon.removeClass("fa fa-eye").addClass("fa fa-eye-slash");
+    }
+}
