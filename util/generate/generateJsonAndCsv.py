@@ -87,6 +87,7 @@ def convertCsvToRawJson():
         json_file = file_path.replace("\\", "/").replace(CSV_FOLDER_PATH, JSON_FOLDER_PATH).replace(".csv", ".json")
         with open(json_file, "w", encoding="utf-8") as f:
             json.dump({"available_langs": available_langs, "content": content}, f)
+        print("JSON file has been generated at ==============:", json_file)
 
 
 def restructureJsonData():
