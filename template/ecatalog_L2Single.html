@@ -430,7 +430,9 @@
 		<div class="modal-dialog" style="border: none; margin: auto !important; width: 100vw; position: relative; top: 50%; transform: translateY(-50%);">
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
-					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal" ng-click="triggerVideoPlayerModalClose()">&times;</button>
+					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal" ng-click="triggerVideoPlayerModalClose()">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+					</button>
 				</div>
 				<div class="modal-body" id="video_container">
 				</div>
@@ -446,7 +448,9 @@
 					<img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img">
 				</div>
 				<div class="modal-header" style="padding: 5px !important">
-					<button id="top_close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">&times;</button>
+					<button id="top_close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+					</button>
 				</div>
 				<div class="modal-body" id="pdf_container">
 				</div>
@@ -458,7 +462,9 @@
 		<div class="modal-dialog qr_code_scanner_dialog_style" style="border: none; margin: auto !important;">
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
-					<button type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">&times;</button>
+					<button type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+					</button>
 				</div>
 				<div class="modal-body" style="padding: 1px !important">
 					<div class="row">
@@ -483,7 +489,9 @@
 		<div class="modal-dialog qr_code_scanner_dialog_style" style="border: none; margin: auto !important;">
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
-					<button ng-if="additional_course_data" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">&times;</button>
+					<button ng-if="additional_course_data" type="button" class="close modal_close_btn" data-dismiss="modal" data-toggle="modal" data-target="#live_class_details_modal">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+					</button>
 				</div>
 				<div class="modal-body" style="padding: 1px !important">
 					<div class="row">
@@ -507,7 +515,9 @@
 		<div class="modal-dialog modal_dialog_styles" style="border: none;">
 			<div class="modal-content">
 				<div class="modal-header" style="padding: 5px !important">
-					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" ng-click="addScrollerCloseModal()">&times;</button>
+					<button id="close_btn_modal" type="button" class="close modal_close_btn" data-dismiss="modal" ng-click="addScrollerCloseModal()">
+						<img src="{{static_url('images/l2_page/cross_btn.png')}}" class="img-responsive" alt="close">
+					</button>
 				</div>
 				<div class="modal-body live_class_modal_body" style="padding-bottom: 0px !important; margin-bottom: 5px;">
 					<div class="row modal_container" style="background: #F9F9F9;">
