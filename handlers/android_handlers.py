@@ -1241,7 +1241,7 @@ class GenericHandler(BaseHandler):
             optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
             exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
             if l1_id is not None:
-                optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                optional_select_q = ", L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
                 optional_group_by_q = ", L2.ID, l2_name"
                 # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
@@ -1322,7 +1322,7 @@ class GenericHandler(BaseHandler):
             optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
             exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
             if l1_id is not None:
-                optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                optional_select_q = ", L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name"
                 optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
                 optional_group_by_q = ", L2.ID, l2_name"
                  # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
@@ -1394,7 +1394,7 @@ class GenericHandler(BaseHandler):
                 optional_select_q, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q = "", "", "", "", ""
                 exam_id, q_arguments = None, [self.eg_hosttable_prefix, self.current_user]
                 if l1_id is not None:
-                    optional_select_q = ", L2.ID AS l2_id, COALESCE(L2.exam_name, LL2.exam_name) AS l2_name"
+                    optional_select_q = ", L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name"
                     optional_join_q = "INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID" % self.eg_hosttable_prefix
                     optional_group_by_q = ", L2.ID, l2_name"
                      # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.

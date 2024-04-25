@@ -6969,7 +6969,7 @@ class HomePage(BaseHandler):
         # Fetching content announcements data:
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT COALESCE(L2.exam_name, LL2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
+                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
                 FROM eg_1_question_quality_check_tracking AS QIA
                 INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -6982,7 +6982,7 @@ class HomePage(BaseHandler):
             db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
             
             q = '''
-                SELECT COALESCE(L2.exam_name, LL2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
+                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
                 FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
                 INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
