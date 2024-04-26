@@ -8883,24 +8883,23 @@ class CouponsStatus(BaseHandler):
             # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER,
-                           COALESCE(AC.active_count, 0) AS active_count, TC.total_issued, CG.activation_code_only
+                    SELECT CG.ID, CG.group_name, AC.coupon_type::INTEGER, CG.validity::INTEGER, CG.level_applicable::INTEGER, COALESCE(AC.active_count, 0) AS active_count, TC.total_issued, CG.activation_code_only
                     FROM eg_coupon_groups AS CG
                     INNER JOIN (
-                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued, coupon_type
                         FROM eg_%s_coupons
-                        GROUP BY coupongroup_id
+                        WHERE coupon_type = ANY($1::INT[])
+                        GROUP BY coupongroup_id, coupon_type
                     ) AS TC ON TC.coupongroup_id = CG.ID
                     LEFT JOIN (
-                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count, coupon_type
                         FROM eg_%s_coupons
-                        WHERE activation_count < total_issueable
-                        AND expiry_date > now() AT TIME ZONE 'UTC'
-                        GROUP BY coupongroup_id
-                    ) AS AC ON AC.coupongroup_id = CG.ID
-                    ORDER BY CG.group_name, CG.validity;
+                        WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = ANY($1::INT[])
+                        GROUP BY coupongroup_id, coupon_type
+                    ) AS AC ON AC.coupongroup_id = TC.coupongroup_id AND TC.coupon_type = AC.coupon_type
+                    ORDER BY CG.ID, CG.group_name, CG.validity DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                insight = await connection.fetch(q)
+                insight = await connection.fetch(q, [3, 4, 7, 8, 9])
                 q = '''
                     SELECT coupon_type, COUNT(coupongroup_id) AS active_count
                     FROM eg_%s_coupons
@@ -8918,12 +8917,12 @@ class CouponsStatus(BaseHandler):
                 ft_allow_bulk_signup = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_bulk_signup')
             response_ds = {
                 'testseries_coupon': [
-                    (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'])
+                    (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'], ins['coupon_type'])
                     for ins in insight
                 ]
             }
             if ft_allow_bulk_signup:
-                    response_ds['ft_allow_bulk_signup'] = True
+                response_ds['ft_allow_bulk_signup'] = True
             if coupon_type_and_active_count_mapping.get(7) is not None:
                 response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
             if coupon_type_and_active_count_mapping.get(8) is not None:
@@ -8934,24 +8933,29 @@ class CouponsStatus(BaseHandler):
 
         elif action == "get_alloted_coupon_data":
             coupon_group_id = int(self.get_argument('coupon_group_id'))
+            coupon_type = self.get_argument('coupon_type', None)
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 10
             async with self.settings['pool'].acquire() as connection:
+                q_optional = ''
+                if coupon_type:
+                    q_optional = ' AND EC.coupon_type = %s' % coupon_type
+
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
-                    WHERE EC.coupongroup_id=$1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    WHERE EC.coupongroup_id=$1 %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional)
                 q_data = '''
                     SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name, EU.user_phone
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
-                    WHERE EC.coupongroup_id=$1
+                    WHERE EC.coupongroup_id=$1 %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, 10, offset)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional, 10, offset)
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
