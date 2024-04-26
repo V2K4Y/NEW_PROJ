@@ -5503,24 +5503,19 @@ class ClassroomAssistUsers(BaseHandler):
                 offset = (page_no - 1) * 50
                 q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s;" % (self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, ARRAY_AGG(G.name) AS g_names, ARRAY_AGG(P.user_group_id) AS g_ids
                     FROM eg_%s_users AS U
-                    LEFT JOIN 
-                    (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                    LEFT JOIN
-                    (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    LEFT JOIN eg_%s_group_user_map AS P ON P.user_id = U.id
+                    LEFT JOIN eg_%s_user_groups AS G ON G.id = P.user_group_id
                     %s
+                    GROUP BY u_id
                     ORDER BY u_id DESC LIMIT %s OFFSET %s
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 count = await connection.fetchval(q_count, *optional_q_args)
                 res = await connection.fetch(q_data, *optional_q_args)
             DS['user_count'] = count
             for data in res:
-                if '%s ' % str(data['u_id']) in DS['data']:
-                    DS['data']['%s ' % str(data['u_id'])][4].append(data['g_id'])
-                    DS['data']['%s ' % str(data['u_id'])][3].append(data['g_name'])
-                else:
-                    DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
+                DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], data['g_names'] if data['g_names'] != [None] else '-', data['g_ids']]
             self.write_api_response(DS)
 
     @userAccessByRole
