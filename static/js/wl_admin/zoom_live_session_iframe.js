@@ -453,9 +453,7 @@ function pauseRecording() {
 }
 
 function addStartRecordingButton() {
-    let record_button = $('button[aria-label="Record"]');
-    let pause_recording_button = $('button[aria-label="Pause Recording"]');
-    if (!(record_button.length || pause_recording_button.length)) {    // Add custom record button if not provided by Zoom (This will be the case for Free Pools).
+    if (ZOOM_URL_DS.is_account_paid === false) {    // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
         let html = `
             <div feature-type="record" style="position: relative; display: none;">
                 <div class="footer-record-button">

@@ -11409,7 +11409,8 @@ class LiveClasses(BaseHandler):
                             'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
                             'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret'],
                             'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False
+                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False,
+                            'is_account_paid': True if db_result_zoom_assigned_schedule_details['is_account_paid'] else False
                         }
                         return True, None, meeting_details
 
@@ -11601,7 +11602,8 @@ class LiveClasses(BaseHandler):
                 'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
                 'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret'],
                 'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False
+                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False,
+                'is_account_paid': True if paid_zoom_account_participants else False
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -11729,7 +11731,8 @@ class LiveClasses(BaseHandler):
                 'role': role,
                 'user_name': self.current_user_name,
                 'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level'),
-                'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording')
+                'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording'),
+                'is_account_paid': meeting_details.get('is_account_paid')
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
