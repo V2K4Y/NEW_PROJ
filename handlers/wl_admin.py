@@ -2,6 +2,7 @@ import os, re, sys, subprocess, time, base64, html
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from hyper import HTTP20Connection
 from uuid import uuid4
 from collections import OrderedDict
 
@@ -11664,39 +11665,96 @@ class LiveClasses(BaseHandler):
         async def sendNotificationToClassroom(pool, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
-                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
+                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token, ISKM.is_apn, ISKM.fcm_project_id AS project_id
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = PT.user_id
                     INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
                     WHERE PT.live_class_course_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_data = await connection.fetch(q, live_class_course_id)
+          
+            ios_users, android_users, apn_server_insight = [], [], {}
+            for db_result_user in db_result_data:
+                if db_result_user['is_apn']:
+                    ios_users.append(db_result_user)
+                    if db_result_user['project_id'] not in apn_server_insight:
+                        apn_server_insight[db_result_user['project_id']] = escape.json_decode(db_result_user['fcm_server_key'])
+                        apn_server_insight[db_result_user['project_id']][1] = base64.b64decode(apn_server_insight[db_result_user['project_id']][1])
+                else:
+                    android_users.append(db_result_user)
 
-            fcm_send_url = "https://fcm.googleapis.com/fcm/send"
-            async with aiohttp.ClientSession() as session:
-                for db_result_user in db_result_data:
-                    headers = {
-                        'Authorization': "key=%s" % db_result_user['fcm_server_key'],
-                    }
-                    '''
-                    Code and their corresponding activites:
-                        • 1 - Scheduled meeting activity
-                        • 2 - LiveClass activity
-                    '''
-                    body = {
-                        "to": db_result_user['user_fcm_token'],
-                        "notification" : {
-                            "title": notification_title,
-                            "body" : notification_body,
-                        },
-                        "data": {
-                            "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-                            "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-                            **extra_data
+            if android_users:
+                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                async with aiohttp.ClientSession() as session:
+                    for db_result_user in android_users:
+                        headers = {
+                            'Authorization': "key=%s" % db_result_user['fcm_server_key'],
                         }
-                    }
-                    await session.post(fcm_send_url, headers=headers, json=body)
+                        '''
+                        Code and their corresponding activites:
+                            • 1 - Scheduled meeting activity
+                            • 2 - LiveClass activity
+                        '''
+                        body = {
+                            "to": db_result_user['user_fcm_token'],
+                            "notification" : {
+                                "title": notification_title,
+                                "body" : notification_body,
+                            },
+                            "data": {
+                                "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                **extra_data
+                            }
+                        }
+                        await session.post(fcm_send_url, headers=headers, json=body)
 
+            if ios_users:
+                def generateJWTToken(project_id, apn_server_data):
+                    # Have token with 5 minutes expiry for security
+                    datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+                    datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+                    header = {
+                        # here project id refers to app_store_connect_api_key_id
+                        "kid" : project_id
+                    }
+                    payload = {
+                        "iss": apn_server_data[0], # this refers to team_id
+                        "iat": int(datetime_utc_expiry.timestamp())
+                    }
+                    # here project apn_server_data[1] refers to app_store_connect_api_key_data which stored in db in encoded form
+                    return jwt.encode(payload, apn_server_data[1], algorithm='ES256', headers=header)
+                    
+                apn_send_url = "api.push.apple.com"
+                for db_result_user in ios_users:
+                    device_token, ios_bundle_id = db_result_user['user_fcm_token'].split(';')
+                    apn_path = "/3/device/%s" % device_token
+                    # generating JWT Token
+                    jwt_token = generateJWTToken(db_result_user['project_id'], apn_server_insight[db_result_user['project_id']])
+                    # Due to "JWT" library version change, we ensure byte check for safety
+                    if isinstance(jwt_token, bytes):
+                        jwt_token = jwt_token.decode('utf-8')
+                    headers = {
+                        'Content-Type': 'application/json',
+                        'apns-topic': ios_bundle_id,
+                        'Authorization': 'Bearer %s' % jwt_token
+                    }
+                    body = {
+                        "aps": {
+                            "alert": {
+                                "title": notification_title,
+                                "body": notification_body
+                            },
+                            "sound": "default",
+                            "badge": 1
+                        },
+                        **extra_data,
+                    }
+                    with HTTP20Connection(apn_send_url) as conn:
+                        conn.request('POST', apn_path, body=escape.json_encode(body).encode('utf-8'), headers=headers)
+                        # get_response is used to get the response from server. Here it is required to send notification in the device.
+                        conn.get_response()
+        
         if not (await self.checkIfLiveClassEnabled()):
             return self.write_api_response("", False, "Access Denied: Feature not enabled")
 

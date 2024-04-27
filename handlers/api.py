@@ -10446,6 +10446,10 @@ class GenericHandler(BaseHandler):
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
             fcm_project_id = self.get_body_argument('fcm_project_id')
+            if self.isMobile() == 'ios':
+                ios_bundle_id = self.get_body_argument('ios_bundle_id')
+                current_fcm_token = '%s;%s' % (current_fcm_token, ios_bundle_id)
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT fcm_token
@@ -10476,6 +10480,10 @@ class GenericHandler(BaseHandler):
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
             fcm_project_id = self.get_body_argument('fcm_project_id')
+            if self.isMobile() == 'ios':
+                ios_bundle_id = self.get_body_argument('ios_bundle_id')
+                current_fcm_token = '%s;%s' % (current_fcm_token, ios_bundle_id)
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
