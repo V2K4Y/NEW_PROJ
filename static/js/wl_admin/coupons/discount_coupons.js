@@ -50,6 +50,13 @@ function updateExistingDiscountCouponCard(page_id=1) {
             let html = "";
             if (resp.result.data.length) {
                 $.each(resp.result.data, function (idx, row) {
+                    let btn_html = 'Not discount coupon'
+                    if ([1, 5, 6].includes(row['coupon_type'])) {
+                        btn_html = `
+                            <button class="btn btn-sm btn-danger" type="button" onclick="deleteCoupon('${row['coupon_code']}')"'>
+                                <i class="fa fa-trash"></i>
+                            </button>`
+                    }
                     html += `
                     <tr>
                         <td>${((page_id-1)*10)+idx+1}</td>
@@ -62,9 +69,7 @@ function updateExistingDiscountCouponCard(page_id=1) {
                             <div class="small text-muted">${getTimeDifferenceFromCurrentTime(row['date_created'])} ago</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-danger" type="button" onclick="deleteCoupon('${row['coupon_code']}')"'>
-                                <i class="fa fa-trash"></i>
-                            </button>
+                            ${btn_html}
                         </td>
                     </tr>`;
                     updatePaginationFooter(page_id, resp.result.data[0].total_count);
