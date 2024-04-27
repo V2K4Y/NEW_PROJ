@@ -133,6 +133,23 @@
 {% end %}
 
 {% block main %}
+<div class="row justify-content-center" id="annotation_notification" style="display: none;">
+    <div class="alert alert-success mx-auto w-75" role="alert">
+        <div class="row">
+            <div class="col-lg-1 col-12 text-center my-auto">
+                <img src="/static/images/wl_admin/gift_icon.gif">
+            </div>
+            <div class="col-lg-9 col-12 mx-auto my-auto pr-0">
+                <div class="font-weight-bold font-lg">🎉 New Feature! 🚀 Now you can Annotate while Teaching! ✨</div>
+                <div class="font-sm">Highlight key concepts, draw diagrams, and make notes directly on the shared screen to make your live classes more interactive and engaging.</div>
+            </div>
+            <div class="col-lg-2 col-12 text-center my-auto btn-text">
+                <button type="button" class="btn btn-success" data-toggle="modal" data-target="#show_annotation_download_and_install_instruction">Get started!</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row justify-content-center">
     <div class="btn-group btn-group-toggle mb-3" data-toggle="buttons">
         <label class="btn btn-primary active">
@@ -160,11 +177,13 @@
     <div class="col-12">
         <div class="card" id="card_create_new_live_class_course" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Create Live Class Course</strong>
-                <div id="help_video_div" style="float: right; margin-right: 2%;">
-                    <div id="help_video_button" class="" style="cursor:pointer; position: absolute; top: 7px; margin-left: 0" title="Create And Schedule Live Class Course Video Tutorial" class="border-0 text-decoration-none" data-toggle="modal" data-target="#teaser_modal">
-                        <img src="/static/images/video_help.png" alt="teaser_gif" style="height: 35px; margin-left: 24%;"/>
+                <div class="row">
+                    <div class="col col-md-10">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Create Live Class Course</strong>
+                    </div>
+                    <div class="col col-md-2 d-flex justify-content-end align-items-center">
+                        <img title="Create And Schedule Live Class Course Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_videos_modal"/>
                     </div>
                 </div>
             </div>
@@ -647,7 +666,79 @@
     </div>
 </div>
 
-<div id="full_screen_video_player_container" style="display: none;">
+<div id="full_screen_video_player_container" style="display: none;"></div>
+
+<!-- How To Use Annotation Videos Modal -->
+<div class="modal fade" id="teaser_videos_modal" tabindex="-1" role="dialog" aria-labelledby="label_modal_use_annotation" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-info" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tutorial Videos</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-hover">
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td>How To Create Live Class Course And Schedule A Live Class</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('schedule_live_class');">Watch</button>
+                            </td>
+                        </tr>
+                        <tr id="annotation_video" style="display: none;">
+                            <td>2.</td>
+                            <td>Installing And Using Annotation</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('using_annotation');">Watch</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal showing how to download Annotation and use it along with live class -->
+<div class="modal fade" id="show_annotation_download_and_install_instruction" tabindex="-1" role="dialog" aria-labelledby="show_annotation_download_and_install_instruction">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h5 class="modal-title w-100">The All new Annotation Feature</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Download and install the Annotation tool today to unlock a whole new level of teaching:
+                <br><br>
+                <div class="row justify-content-center">
+                    <a href="https://www.dropbox.com/scl/fi/o7bynvngjmjk02ai67amz/Gibbon-Annotation.exe?rlkey=k0cobui260ae0ijokqfi3oafb&st=zi4nep5j&dl=1">
+                        <button type="button" class="btn btn-primary mr-1">
+                            <i class="fa fa-windows" aria-hidden="true"></i>&nbsp;Windows
+                        </button>
+                    </a>
+                    <a href="https://www.dropbox.com/scl/fi/3uvd54tj2n497em2za5b4/Gibbon-Annotation.dmg?rlkey=wxi4srsnb3j4rqgkcqazobexs&st=ig1c9429&dl=1">
+                        <button type="button" class="btn btn-primary mr-1">
+                            <i class="fa fa-apple" aria-hidden="true"></i>&nbsp;Mac
+                        </button>
+                    </a>
+                    <a href="https://www.dropbox.com/scl/fi/3mvfb9so1veaqla4xddfo/Gibbon-Annotation.AppImage?rlkey=9krda4ck1xhda2eu36uvz27fv&st=chrwgwcc&dl=1">
+                        <button type="button" class="btn btn-primary mr-1">
+                            <i class="fa fa-linux" aria-hidden="true"></i>&nbsp;Linux
+                        </button>
+                    </a>
+                </div>
+                <br>
+                Once installed, the Teacher can enable the Annotation feature by clicking on the Annotation icon in the live class interface, then choose the type of annotation tool (pen, highlighter, or eraser) and start annotating on the shared screen.
+                <br><br>
+                <em>Note: Clicking the annotation button during a live class meeting initializes the tool on the active monitor. For multi-monitor setups, position the meeting on the desired monitor before clicking.</em>
+            </div>
+        </div>
+    </div>
 </div>
 {% end %}
 
