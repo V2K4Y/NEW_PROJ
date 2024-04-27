@@ -10442,10 +10442,11 @@ class DiscountCoupons(BaseHandler):
             offset = (page_id - 1) * 10
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT, COUNT(1) OVER() AS total_count
-                    FROM eg_%s_coupons
-                    WHERE coupon_type IN (1, 5)
-                    ORDER BY date_created DESC
+                    SELECT EGC.coupon_code, EGC.min_cart_value::FLOAT, EGC.percent_discount::FLOAT, EGC.activation_count::INTEGER, EGC.date_created::TEXT, EGC.coupon_type::INT, COUNT(1) OVER() AS total_count
+                    FROM eg_%s_coupons AS EGC
+                    INNER JOIN eg_coupon_groups AS ECG ON EGC.coupongroup_id = ECG.ID
+                    WHERE ECG.activation_code_only = false AND EGC.activation_count < EGC.total_issueable
+                    ORDER BY EGC.date_created DESC
                     LIMIT $1 OFFSET $2;
                     ''' % (self.eg_hosttable_prefix)
                 results = await connection.fetch(q, max_rows_per_page, offset)
