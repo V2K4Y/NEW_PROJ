@@ -242,7 +242,8 @@
             }, function(error){});
         }
         $scope.getL0 = function () {
-            $('body').css('overflow-y', 'hidden');
+            $('#id_modal_add_more_exams').modal();
+            $('body').css('overflow-y', 'hidden');  // Hide scrolling of body
             url = '/api/v2/get_update_coi?action=get_all_l0_l1';
             let req = {
                 method: 'GET',
@@ -1457,5 +1458,10 @@
 
         // Parse numbers to show in local format
         $scope.formatStringToLocalNumbers = (number_in_string_format) => parseInt(number_in_string_format).toLocaleString($scope.is_international ? navigator.language : 'en-IN');
+
+        $('#id_modal_add_more_exams').on('hidden.bs.modal', () => { // Event listener triggered when modal is closed and set modal values to default
+            $('body').css('overflow-y', 'auto');    // Enable scrolling
+            [$scope.show_l2, $scope.show_prep, $scope.show_l2_div, $scope.addRemCOI] = [false, false, false, []];
+        });
     }]);
 })(angular);
