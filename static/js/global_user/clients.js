@@ -526,8 +526,8 @@ function enableTPlus2(client_name, client_id, payment_method_label, currency_sym
                         </div>
                     </div>
                     <div id="ask_percentage_for_base_price" class="row mb-2">
-                        <div class="col-md-5" style="margin: auto 0;">
-                            <strong>Percentage Sharing of Base Price<span class="small text-muted" > (Client's share)</span></strong>
+                        <div class="col-md-5 pr-1" style="margin: auto 0;">
+                            <strong>Base Price Reduced To (%)<span class="small text-muted" > (EduGorilla's share)</span></strong>
                         </div>
                         <div class="col-md-7">
                             <input class="form-control" id="ask_percentage_value_for_base_price" type="number" min="0" max="100" step="1">
@@ -536,7 +536,7 @@ function enableTPlus2(client_name, client_id, payment_method_label, currency_sym
                     <div id="ask_percentage" class="row mb-2">
                         <div class="col-md-5" style="margin: auto 0;">
                             <strong>Percentage Value</strong>
-                            <p class="small text-muted m-0" >(Client's share)</p>
+                            <p class="small text-muted m-0">(Client's share)</p>
                         </div>
                         <div class="col-md-7">
                             <input class="form-control" id="ask_percentage_value" type="number" min="0" max="100" step="1">
@@ -1942,8 +1942,8 @@ function tabClientRevenueRelationship() {
                     </thead>
                     <thead>
                         <tr>
-                            <th>Days</th>
-                            <th>Base Price</th>
+                            <th style="border-bottom-width: 0px; border-top-width: 0px;">Days</th>
+                            <th style="display:grid; border-bottom-width: 0px; border-left-width: 0px; border-top-width: 0px;">Base Price <span class="small text-muted">(EduGorilla's Share)<span></th>
                         </tr>
                     </thead>
                     <tbody>
