@@ -1175,13 +1175,13 @@
 										</div>
 									</div>
 									<div class="tst_SubExam_list animate-show-hide" ng-show="showValue" ng-style="{'border-top':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}">
-										<div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5">
+										<div class="quest_paper_nobtabcontent hidden-content {{!paper[5]?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5">
 											<div class="exam_course_test_paper">
 												<div class="exam_course_test_paper_name">
 													<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
 													<p><span ng-bind="paper[1]"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 												</div>
-												<div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
+												<div class="exam_course_test_paper_start" ng-if="paper[5]">
 													<p class="lang_style">
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>
@@ -1193,7 +1193,7 @@
 													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='startTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 													{% end %}
 												</div>
-												<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
+												<div class="exam_course_test_paper_start test_paper_unlock" ng-if="!paper[5]">
 													<p class="lang_style">
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>

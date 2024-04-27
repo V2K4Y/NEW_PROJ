@@ -201,12 +201,10 @@ async def L5Details(self, connection, L4_ids, package_bought):
             questions += val.get('mx_que_attempt') or val['q_count']
             marks += val['max_marks']
         # Generate test element and decide visibility
-        if package_bought or lr['test_free'] or (self.current_user is not None and self.access_level <= 8):
-            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
-        else:
-            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'])
+        is_free = 1 if lr['test_free'] else 0
+        test_link = '/testapp/%s' % lr['id'] if is_free or package_bought or (self.current_user is not None and self.access_level <= 8) else ''
+        # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
+        tdata = (lr['test_name'], questions, marks, lr['duration'], is_free, test_link, lr['lang_supported'], attempted, report_id, lr['test_free'])
         # Update DS
         if lr['section_id'] not in data:
             data[lr['section_id']] = []
