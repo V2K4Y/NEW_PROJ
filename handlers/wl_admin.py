@@ -9021,6 +9021,24 @@ class CouponsStatus(BaseHandler):
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
 
+        elif action == 'download_coupons_code':
+            coupon_group_id = int(self.get_argument('coupon_group_id'))
+            coupon_type = self.get_argument('coupon_type', None)
+            optional_q = ''
+            if coupon_type:
+                optional_q = ' AND EC.coupon_type = %s' % coupon_type
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EC.coupon_code, ECG.validity::INTEGER, EC.coupon_type
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                    WHERE ECG.id=$1 AND EC.activation_count < EC.total_issueable %s;
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                res = await connection.fetch(q, coupon_group_id)
+            response_ds = [(_['coupon_code'], int(os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')) if _['coupon_type'] == 7 else int(os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')) if _['coupon_type'] == 8 else int(os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')) if _['coupon_type'] == 9 else _['validity']) for _ in res]
+            return self.write_api_response(response_ds)
+
     @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
