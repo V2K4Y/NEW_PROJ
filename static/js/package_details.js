@@ -1071,13 +1071,21 @@
 		$scope.unlock_full_coupon = function () {
 			var coupon_code = $("#coupon_code").val();
 			var product_id = $("#pack_id").val();
+			if (product_id == '') {
+				product_id = null
+			}
+			let urlParams = new URLSearchParams(window.location.search);
+
 			var req = {
                 method: 'POST',
                 url: '/payment',
                 data: {
                     'coupon_code': coupon_code,
                     'pack_id': product_id,
-                    'gateway_type': 'razor'
+                    'gateway_type': 'razor',
+                    'lcco_id': urlParams.get('lcco_id'),
+                    'vdco_id': urlParams.get('vdco_id'),
+                    'ebco_id': urlParams.get('ebco_id'),
                 },
                 headers :{
                     'Content-Type': 'application/json'
