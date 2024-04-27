@@ -535,9 +535,12 @@ function getTestSeriesCouponStatus(data) {
                     <tr id="cgid_${row[0]}">
                         <td>
                             <div style="display:inline-table">${row[1]}</div>
-                            <div style="display: inline-table" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
+                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
                                 <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
                                     <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                                <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}')">
+                                    <i class="fa fa-download"></i>
                                 </button>
                             </div>
                         </td>
@@ -550,7 +553,6 @@ function getTestSeriesCouponStatus(data) {
                         </td>
                         <td>${row[2]}</td>
                         <td>${row[3]}</td>
-                        <td><button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}')">Download</button></td>
                     </tr>`;
             }
         });
@@ -564,7 +566,6 @@ function getTestSeriesCouponStatus(data) {
                         <th>Exams Covered</th>
                         <th>Total Issued</th>
                         <th>Currently Available</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody">
@@ -581,7 +582,6 @@ function getTestSeriesCouponStatus(data) {
             </div>`;
     }
     $('#coupon_allotment_status .card-body').html(html);
-    $('#coupon_allotment_status').fadeTo(500, 1);
     // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
     // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
     function updateToolTip() {
@@ -620,15 +620,19 @@ function getCousesCouponStatus(data) {
                     <tr id="cgid_${row[0]}">
                         <td>
                             <div style="display:inline-table">${course_name}</div>
-                            <div style="display: inline-table" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
+                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
                                 <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
                                     <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                            </div>
+                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="Download alloted coupons">
+                                <button class="btn btn-square btn-link popup-btn" data-toggle="modal" data-target=".modal" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
+                                    <i class="fa fa-download"></i>
                                 </button>
                             </div>
                         </td>
                         <td>${row[2]}</td>
                         <td>${row[3]}</td>
-                        <td><button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">Download</button></td>
                     </tr>`;
             }
         });
@@ -639,7 +643,6 @@ function getCousesCouponStatus(data) {
                         <th>Activation Course Name</th>
                         <th>Total Issued</th>
                         <th>Currently Available</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody">
@@ -656,7 +659,6 @@ function getCousesCouponStatus(data) {
             </div>`;
     }
     $('#courses_activation_key .card-body').html(html);
-    $('#courses_activation_key').fadeTo(500, 1);
     // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
     // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
     function updateToolTip() {

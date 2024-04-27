@@ -56,6 +56,24 @@ th, td {
     width: 3%;
     margin-top: 25%;
 }
+.card-header h5 a {
+    text-decoration: none !important;
+    width: 100%;
+    display: inline-block;
+}
+.accordion_tab {
+    padding: 0.75rem 1.25rem;
+}
+.arrow_container {
+    float: right;
+    font-size: 20px;
+}
+.accordion_tab:not(.collapsed) .rotate-icon {
+    transform: rotate(180deg);
+}
+#accordion .card-header {
+    padding: 5px 5px;
+}
 @media (min-width: 300px) and (max-width: 767px) {
     .TScoupon_table {
         height: unset;
@@ -70,23 +88,45 @@ th, td {
 </div>
 <div class="row justify-content-center">
     <div class="col-12">
-        <!-- Show existing coupons -->
-        <div class="card" id="coupon_allotment_status">
+        <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Test Series Activation Keys</strong>
+                <strong>Activation Keys</strong>
             </div>
             <div class="card-body">
+                <div id="accordion" role="tablist">
+                    <div class="card">
+                        <div class="card-header" id="headingOne" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed accordion_tab" data-toggle="collapse" href="#courses_activation_key" aria-expanded="false" aria-controls="courses_activation_key">
+                                <span>Courses Activation Keys</span>
+                                <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                </a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="courses_activation_key" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingTwo" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed accordion_tab" data-toggle="collapse" href="#coupon_allotment_status" aria-expanded="false" aria-controls="coupon_allotment_status">
+                                    <span>Test Series Activation Keys</span>
+                                <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                </a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="coupon_allotment_status" role="tabpanel" aria-labelledby="headingTwo" data-parent="#accordion">
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="card" id="courses_activation_key">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Courses Activation Keys</strong>
-            </div>
-            <div class="card-body">
-            </div>
-        </div>
+
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
