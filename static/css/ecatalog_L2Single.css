@@ -3327,7 +3327,6 @@ cursor: pointer;
   align-items: center;
   margin: 15px 20px 15px 0;
   padding: 2px;
-  border: 2px dashed darkgrey !important;
   border-radius: 1.1rem;
 }
 .menu-display a img {
