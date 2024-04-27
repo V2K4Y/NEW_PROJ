@@ -21,6 +21,9 @@ $('body').on('website_feature_loaded', function() {
 });
 
 function init() {
+    if (location.hostname === 'nationaldemo.edugorilla.org') {
+        $("#annotation_notification , #annotation_video").show();
+    }
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         let lang_map = {};
         LANGUAGE_JSON = json_data;
@@ -3046,6 +3049,18 @@ function reopenRecentClosedModal() {
     } else {
         $('#calendar_view_class_details_modal').modal('show');
     }
+}
+
+function playTeaserVideo(which_video=null) {
+    if (which_video == 'schedule_live_class') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial On How To Create And Schedule Live Class Course');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/mMFz-mGXROY?si=BGNdEqKnLNWEVbKF');
+    } else if (which_video == 'using_annotation') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial On How To Install And Use Annotation');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/a2dOtYwsWyk?si=obrLxBA15AmLp8BH');
+    }
+    $('#teaser_videos_modal').modal('hide');   // Hide the annotation download modal if its open.
+    $('#teaser_modal').modal('show');
 }
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
