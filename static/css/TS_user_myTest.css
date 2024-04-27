@@ -698,14 +698,15 @@ font-size: 28px;
 font-family: 'Roboto', sans-serif;
 font-weight: 600;
 }
+
 .usrMT_exam_multiple {
-padding: 0px 30px 15px;
-overflow: auto;
-position: relative;
-height: calc(514px - 61px);
-max-height: unset;
-min-height: unset;
+  overflow: auto;
+  position: relative;
+  height: calc(514px - 61px);
+  max-height: unset;
+  min-height: unset;
 }
+
 .usrMT_MheaderLeft {
 width: 100%;
 }
@@ -817,17 +818,17 @@ font-size: 14px;
 background: #495271;
 color: #fff;
 }
+
 .PrepFixedBtn {
-padding: 12px 10px 12px 10px;
-position: absolute;
-text-align: center;
-box-shadow: 0px 0px 3px #e6e3e3;
-width: 100%;
-margin: 0px 0px 0px 0px;
-z-index: 99;
-background: #fff;
-bottom: -61px;
+  padding: 12px 10px 12px 10px;
+  text-align: center;
+  width: 100%;
+  margin: 0px 0px 0px 0px;
+  z-index: 99;
+  background: #fff;
+  bottom: -61px;
 }
+
 .PrepFixedBtn .btn {
   background: #e54d48;
   color: #fff;
@@ -2025,4 +2026,8 @@ ul {
   width: 28px;
   cursor: pointer;
   margin-left: 20px;
+}
+
+#id_modal_add_more_exams {
+  margin-top: 16vh;
 }

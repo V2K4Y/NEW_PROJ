@@ -921,9 +921,8 @@
 										<span class="cnfrm_text_Ts"></span>
 									</label>
 								</div>
-								<a href="javascript:void(0)" ng-click="getL0();" onclick="$('#exam_preP_Modal').show();"
-									class="mtSt_addExam" ng-bind="vernacularStaticTextContent['Mtest_sidebar'][1]"></a>
 							</div>
+							<a href="javascript:void(0)" ng-click="getL0();" onclick="$('#exam_preP_Modal').show();" class="mtSt_addExam" ng-bind="vernacularStaticTextContent['Mtest_sidebar'][1]"></a>
 						</div>
 					</div>
 					<div class="mtSt_liveCount Mtest_filterSlct" ng-show="liveData">
@@ -998,89 +997,88 @@
 			</div>
 		</div>
 		<!-- modal start -->
-		<div id="exam_preP_Modal" class="usrMT_modal">
-			<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
-				<span onclick="$('#exam_preP_Modal').hide();$('body').css('overflow-y', 'auto');" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span>
-				<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
-					<div class="usrMT_modal-header">
-						<div class="usrMT_MheaderLeft">
-							<h3 ng-bind="vernacularStaticTextContent['exam_preP_Modal'][0]"></h3>
-						</div>
-					</div>
-					<div class="usrMT_exam_select">
-						<div class="usrMT_exam_multiple">
-							<div class="PrepExam_first">
-								<div class="input-group add-on MtestSearch" style="display: none;">
-									<div class="input-group-btn">
-										<button class="btn btn-default" type="submit"><i
-												class="glyphicon glyphicon-search"></i></button>
+		<div class="modal fade" id="id_modal_add_more_exams" tabindex="-1" role="dialog" aria-labelledby="modal_add_more_exams" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-body">
+						<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
+							<div class="modal-header">
+								<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+								<div class="usrMT_MheaderLeft">
+									<h3 ng-bind="vernacularStaticTextContent['exam_preP_Modal'][0]"></h3>
+								</div>
+							</div>
+							<div class="usrMT_exam_select">
+								<div class="usrMT_exam_multiple">
+									<div class="PrepExam_first">
+										<div class="input-group add-on MtestSearch" style="display: none;">
+											<div class="input-group-btn">
+												<button class="btn btn-default" type="submit">
+													<i class="glyphicon glyphicon-search"></i>
+												</button>
+											</div>
+											<input class="form-control" placeholder="Search your exam here" name="srch-term" type="text">
+										</div>
+										<label for="St_banking" class="usrMT_examNameS" ng-repeat="l0 in allL0">
+											<span class="chk_exams" ng-click="getL1(l0[0])" data="{{!l0}}">
+												<span class="chk_examsImg">
+													<img ng-src="{{!l0[3] ? l0[3] : 'static/images/my_test_page/'+l0[0]+'.svg'}}" class="img-responsive" alt="examLogo">
+												</span>
+												<span class="chk_examsNameDesp">
+													<p class="chk_examsMain">
+														<span class="tsmt_mExamName">{{!l0[1]}}</span>
+														<span class="selectedTagsClass" ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]]+' Exams Selected'}}</span>
+													</p>
+													<p class="chk_SubExams">{{!l0[2].join(", ")}}</p>
+												</span>
+												<span class="usrMT_selArrow">
+													<i class="fa fa-angle-right" aria-hidden="true"></i>
+												</span>
+											</span>
+										</label>
 									</div>
-									<input class="form-control" placeholder="Search your exam here" name="srch-term"
-										type="text">
-								</div>
-								<label for="St_banking" class="usrMT_examNameS" ng-repeat="l0 in allL0">
-									<span class="chk_exams" ng-click="getL1(l0[0])" data="{{!l0}}">
-										<span class="chk_examsImg">
-											<img ng-src="{{!l0[3] ? l0[3] : 'static/images/my_test_page/'+l0[0]+'.svg'}}"
-												class="img-responsive" alt="examLogo">
-										</span>
-										<span class="chk_examsNameDesp">
-											<p class="chk_examsMain"><span class="tsmt_mExamName">{{!l0[1]}}</span><span
-													class="selectedTagsClass"
-													ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]]+' Exams
-													Selected'}}</span></p>
-											<p class="chk_SubExams">{{!l0[2].join(", ")}}</p>
-										</span>
-										<span class="usrMT_selArrow">
-											<i class="fa fa-angle-right" aria-hidden="true"></i>
-										</span>
-									</span>
-								</label>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="exmSlt_blockSecond" ng-show="show_l2_div">
-					<div class="usrMT_modal-header">
-						<div class="usrMT_MheaderLeft">
-							<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left"
-									aria-hidden="true"></i><span
-									ng-bind="vernacularStaticTextContent['exam_preP_Modal'][1]"></span> </p>
-						</div>
-					</div>
-					<div class="usrMT_exam_select">
-						<div class="usrMT_exam_multiple">
-							<div class="PrepExam_Second" ng-repeat="l1 in allL1">
-								<div class="PrepSelectList">
-									<p class="chk_examsMain" ng-bind="l1[0]"></p>
-								</div>
-								<div class="prepExamTags">
-									<ul>
-										<!-- <li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li> -->
-										<li ng-repeat="l2 in l1[2]" ng-click="addCOI(l1[1][$index], selectedL0)"
-											ng-class="addRemCOI[l1[1][$index]]?'prepExmSelect':''"><span
-												class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa"
-													ng-class="addRemCOI[l1[1][$index]]?'fa-minus':'fa-plus'"
-													aria-hidden="true"></i></span></li>
-										<!-- <li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li> -->
-									</ul>
 								</div>
 							</div>
 						</div>
+						<div class="exmSlt_blockSecond" ng-show="show_l2_div">
+							<div class="usrMT_modal-header">
+								<div class="usrMT_MheaderLeft">
+									<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left" aria-hidden="true"></i>
+										<span ng-bind="vernacularStaticTextContent['exam_preP_Modal'][1]"></span>
+									</p>
+								</div>
+							</div>
+							<div class="usrMT_exam_select">
+								<div class="usrMT_exam_multiple">
+									<div class="PrepExam_Second" ng-repeat="l1 in allL1">
+										<div class="PrepSelectList">
+											<p class="chk_examsMain" ng-bind="l1[0]"></p>
+										</div>
+										<div class="prepExamTags">
+											<ul>
+												<li ng-repeat="l2 in l1[2]" ng-click="addCOI(l1[1][$index], selectedL0)" ng-class="addRemCOI[l1[1][$index]]?'prepExmSelect':''">
+													<span class="ExamNameTag">{{!l2}}</span>
+													<span class="TagIcon">
+														<i class="fa" ng-class="addRemCOI[l1[1][$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i>
+													</span>
+												</li>
+											</ul>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="PrepFixedBtn" ng-show="show_l2">
+							<button class="btn center-block" ng-click="updateCOI();" ng-bind="vernacularStaticTextContent['exam_preP_Modal'][2]"></button>
+						</div>
+						<div class="PrepFixedBtn" ng-show="show_prep">
+							<a href="/my_profile" target="_self" class="btn center-block" ng-bind="vernacularStaticTextContent['exam_preP_Modal'][3]"></a>
+						</div>
 					</div>
-				</div>
-				<div class="PrepFixedBtn" ng-show="show_l2">
-					<button class="btn center-block" ng-click="updateCOI(); show_prep = true"
-						ng-bind="vernacularStaticTextContent['exam_preP_Modal'][2]">Add Exams</button>
-				</div>
-				<div class="PrepFixedBtn" ng-show="show_prep">
-					<a href="/my_profile" target="_self" class="btn center-block"
-						ng-bind="vernacularStaticTextContent['exam_preP_Modal'][3]">Start Preparation</a>
 				</div>
 			</div>
 		</div>
 		<!-- modal end -->
-
 
 		<!-- password popup start -->
 		<div id="Usr_changePswd" class="usrMT_modal">
