@@ -1026,7 +1026,7 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     let title_html = '';
     // In slider case, we need editable title inside card, so updating and appending the title html accordingly.
     if (is_slider_case) {
-        title_html = `<div class="our_services_title" id="${id}_title" contenteditable>${title}</div>`
+        title_html = `<div class="our_services_title" onpaste="checkPasteOnlyText(event)" ondrop="return false;" id="${id}_title" contenteditable>${title}</div>`
     } else {
         title_html = `<div>
             <div class="v2_banner_title" id="${id}_title" contenteditable>${title}</div>
@@ -1057,6 +1057,20 @@ function getBannerElementV2(id, title, descr, img, is_slider_case=false) {
     </div>
     `;
     return html;
+}
+function checkPasteOnlyText(e) {
+    e.preventDefault();
+    const clipboard_data = e.clipboardData || window.clipboardData;
+    const pasted_text = clipboard_data.getData('text/plain');
+    const has_HTML = /<[a-z][\s\S]*>/i.test(pasted_text);
+    if (has_HTML) {
+        // Generate an alert if the pasted data is HTML content.
+        generateAlert(false, "Please paste plain text instead of HTML.");
+    } else {
+        // If the pasted content is plain text, insert it without preserving any styles.
+        let text = (e.originalEvent || e).clipboardData.getData('text/plain');
+        document.execCommand('insertText', false, text);
+    }
 }
 
 function updateHeaderFooterUI(element, color, called_from_reset_flow = false) {
