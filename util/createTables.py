@@ -726,6 +726,13 @@ CREATE INDEX ON eg_%s_usermeta(user_id);
 This table stores the firebase token of the user.
 Currently we are not supporing the design of saving multiple FCM tokens per user due to feature release deadline constarints
 Therefore you will find a UNIQUE constraint on column "user_id"
+
+ • fcm_token :
+        In case of 'ios device' fcm_token holds the string like :
+            device_token;bundle_id       # String
+
+        The value of fcm_token depends on the 'is_apn' coloumn of table 'eg_fcm_project_id_server_key_mapping'.
+        'is_apn' is 'true' in the case of ios device else its 'NULL'.
 '''
 eg_user_fcm_token_mapping = '''
 CREATE TABLE eg_%s_user_fcm_token_mapping (
@@ -744,11 +751,22 @@ CREATE TABLE eg_%s_user_fcm_token_mapping (
 '''
 This table stores the mapping of "server_key" associated with the FCM project. These server keys
 are used as authorization purposes when making API calls for sending notification to the devices.
+
+• is_apn
+    Holds value true if fcm_project_id is related to 'apple' else it holds null.
+
+• server_key:
+    In case when 'is_apn' is true server_key holds json structure:
+        [ 
+            'team_id',                        # team id in string.
+            'app_store_connect_api_key_data'  # seceret key encoded in base64 string.
+        ]
 '''
 eg_fcm_project_id_server_key_mapping = '''
 CREATE TABLE eg_fcm_project_id_server_key_mapping (
     fcm_project_id TEXT UNIQUE NOT NULL,
     server_key TEXT NOT NULL,
+    is_apn BOOLEAN DEFAULT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (fcm_project_id)
 );
