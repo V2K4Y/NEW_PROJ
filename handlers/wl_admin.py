@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, time, base64
+import os, re, sys, subprocess, time, base64, html
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -6863,6 +6863,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 if self.request.files.get(fmt):
                     file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
                     data.append([file_abspath, fmt, self.eg_hosttable_prefix])
+            # On inserting special symbols in update site info inputs, HTML code is saving instead of the actual symbol, so here we are fixing that before inserting it into DB by unescaping HTML.
+            # We are not doing it through JS because that will require changes in many files.
+            for index, prepaired_data in enumerate(data):
+                if prepaired_data[1] in ['name_brand', 'name_registered']:
+                    data[index][0] = html.unescape(prepaired_data[0])
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = """
