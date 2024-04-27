@@ -550,6 +550,7 @@ function getTestSeriesCouponStatus(data) {
                         </td>
                         <td>${row[2]}</td>
                         <td>${row[3]}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}')">Download</button></td>
                     </tr>`;
             }
         });
@@ -563,6 +564,7 @@ function getTestSeriesCouponStatus(data) {
                         <th>Exams Covered</th>
                         <th>Total Issued</th>
                         <th>Currently Available</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody">
@@ -626,6 +628,7 @@ function getCousesCouponStatus(data) {
                         </td>
                         <td>${row[2]}</td>
                         <td>${row[3]}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">Download</button></td>
                     </tr>`;
             }
         });
@@ -636,6 +639,7 @@ function getCousesCouponStatus(data) {
                         <th>Activation Course Name</th>
                         <th>Total Issued</th>
                         <th>Currently Available</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody">
@@ -963,4 +967,48 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
+}
+
+function downloadManualAllottedCoupon(btn_node, coupon_group_id, validity, coupon_group_name, coupon_type=null) {
+    // Disable the download button to prevent repeated clicks. This is important because for large coupons, files will be generated in batches.
+    $(btn_node).prop('disabled', true);
+    let group_type_arg = coupon_type ? `&coupon_type=${coupon_type}` : '';
+    let url = `/wl_admin/coupons/status?action=download_coupons_code&coupon_group_id=${coupon_group_id}${group_type_arg}`;
+    $.get(url, async function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            // Taken the batch size of 10000 to avoid any corruption in file.
+            let per_page_max_rows = 10000, splitted_batch_number = 1;
+            for(let st_idx = 0; st_idx < json_data.length; st_idx += per_page_max_rows) {
+                let end_idx = Math.min(json_data.length, st_idx + per_page_max_rows);
+                let curr_batch_data = json_data.slice(st_idx, end_idx);
+                let csv_data = "S. No.,Coupon Code,Validity(Days)\n";
+                $.each(curr_batch_data, function(idx, row) {
+                    csv_data += `${(splitted_batch_number-1)*per_page_max_rows + (idx+1)},${row[0]},${row[1]}\n`;
+                });
+                // When there is a possibility of multiple batch, then keep batch name in file name, otheriwse no need to complicate the name.
+                let file_name;
+                if(json_data.length/per_page_max_rows < 1) {
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;
+                } else {
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days - Batch ${splitted_batch_number}`+`.csv`;
+                }
+                // Check if the element is already in DOM
+                if (!document.getElementById("csvHiddenLink")) {
+                    $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+                }
+                let hiddenElement = document.getElementById("csvHiddenLink");
+                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_data);           // Add the string formated coupon data into the href in encoded URI format
+                hiddenElement.target = '_blank';
+                hiddenElement.download = file_name;                                                  // File name
+                hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+                splitted_batch_number += 1;
+            }
+            $(btn_node).prop('disabled', false);
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
 }
