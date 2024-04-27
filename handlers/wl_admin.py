@@ -11539,34 +11539,6 @@ class LiveClasses(BaseHandler):
                     db_zoom_accounts_data = await connection.fetchrow(q)
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, db_zoom_accounts_data['active_zoom_accounts'], db_zoom_accounts_data['total_zoom_accounts'])
-
-                    # Get the zoom_pool_usage_mail_push_threshold value from DB
-                    q = '''
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
-                        '''
-                    zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
-
-                    '''
-                    Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
-                    1           - Shashwat Vikram
-                    901         - Kshitij Srivastava
-                    4370791     - Shivam Singh
-                    '''
-                    available_zoom_accounts = None
-                    if paid_zoom_account_participants == 100 and db_zoom_accounts_data['available_zoom_accounts_100_participants'] <= zoom_pool_usage_mail_push_threshold:
-                        available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_100_participants']
-                    elif paid_zoom_account_participants == 500 and db_zoom_accounts_data['available_zoom_accounts_500_participants'] <= zoom_pool_usage_mail_push_threshold:
-                        available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_500_participants']
-                    if available_zoom_accounts is not None:
-                        ds_userdetails = {
-                            'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
-                            'generic_mail_body': "Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful." % (available_zoom_accounts, paid_zoom_account_participants),
-                            'user_id': 4370791,
-                            'cc_user_ids' : [1, 901]
-                        }
-                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             req_headers = {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer %s' % db_result_zoom_account['zoom_s2s_oauth_access_token']
@@ -11616,7 +11588,77 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $6;
                         '''
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], meeting_details['start_url'], schedule_id)
+                
+                ''' 
+                Below code block used to notify team members when pool usage is high and availablity of Paid Zoom Account pool is low.
+                '''
+                # Get the zoom_pool_usage_mail_push_threshold value from DB
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
+                    '''
+                zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
 
+                '''
+                Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
+                1           - Shashwat Vikram
+                901         - Kshitij Srivastava
+                4370791     - Shivam Singh
+                '''
+                available_zoom_accounts = None
+                if paid_zoom_account_participants == 100 and db_zoom_accounts_data['available_zoom_accounts_100_participants'] <= zoom_pool_usage_mail_push_threshold:
+                    available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_100_participants']
+                elif paid_zoom_account_participants == 500 and db_zoom_accounts_data['available_zoom_accounts_500_participants'] <= zoom_pool_usage_mail_push_threshold:
+                    available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_500_participants']
+                if available_zoom_accounts is not None:
+                    # Get Paid active accounts list in email alert.
+                    q = '''
+                        SELECT WC.domain, LCC.course_name, SLC.lecture_name, ZAP.account_email, SLC.last_ping_from_host
+                        FROM eg_zoom_accounts_pool AS ZAP
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.zoom_account_id = ZAP.ID
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
+                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid;
+                        '''
+                    db_result_active_paid_accounts_data = await connection.fetch(q)
+                    active_accounts_table = ""
+                    if db_result_active_paid_accounts_data:
+                        active_accounts_table_data = ""
+                        for account_data in db_result_active_paid_accounts_data:
+                            active_accounts_table_data += '''
+                                <tr>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                </tr>''' % (account_data['domain'], account_data['course_name'], account_data['lecture_name'], account_data['account_email'], account_data['last_ping_from_host'].astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%d %H:%M:00") if account_data['last_ping_from_host'] else "-")
+                        
+                        active_accounts_table = '''
+                            <br>
+                            <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                                <thead>
+                                    <tr>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Domain</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Course Name</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Class Name</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Zoom Account Email</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Host Last Ping</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    %s
+                                </tbody>
+                            </table>
+                            <br>''' % active_accounts_table_data
+                    ds_userdetails = {
+                        'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
+                        'generic_mail_body': "<p>Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful.</p>%s" % (available_zoom_accounts, paid_zoom_account_participants, active_accounts_table),
+                        'user_id': 4370791,
+                        'cc_user_ids' : [1, 901]
+                    }
+                    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             return True, None, meeting_details
 
         async def sendNotificationToClassroom(pool, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
