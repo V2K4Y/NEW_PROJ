@@ -2390,7 +2390,7 @@
                                     is_mobile ? (testseries_body_left_side_style.marginLeft = '7%', testseries_body_left_side_style.marginTop = '22px', testseries_body_left_side_style.width = '93%', explore_all_btn.fontSize = '16px') : '';
 
                                     function roundedNumber(number) {
-                                        return number < 10 ? number.toString() : (Math.round(number / 10) * 10).toString() + '+';
+                                        return number < 10 ? number.toLocaleString('en-IN') : (Math.round(number / 10) * 10).toLocaleString('en-IN') + '+';
                                     }
 
                                     let form_data = new FormData();
