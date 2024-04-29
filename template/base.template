@@ -445,7 +445,7 @@
                             <div class="addrss">
                                 <p class="eg_footer_logo" style="display: flex;">
                                     <a target="_self" itemprop="url" href="/" rel="home">
-                                        <img data-src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
+                                        <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
                                     </a>
                                      {% if r_data.get('whitelabel_priviledge_client') %}
                                      <a href="https://www.escindia.in/membership-certifica/edugorilla-community-pvt-ltd/" target="_blank"  style="text-decoration:none; display: flex; flex-direction:column; padding:10px;">
@@ -955,7 +955,7 @@
         function updateClientExtraMetaData(local_storage_data){
             if (local_storage_data != null) {
                 if (local_storage_data['logo_footer']) {
-                    $('#eg_footer_logo_img').attr('data-src', local_storage_data['logo_footer']);
+                    $('#eg_footer_logo_img').attr('src', local_storage_data['logo_footer']);
                 }
                 if (local_storage_data['url_about_us']) {
                     $('#footer_item_about_us').attr('href', local_storage_data['url_about_us']);
