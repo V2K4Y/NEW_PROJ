@@ -356,7 +356,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		});
 	}
 
-	$scope.getDetailsELibraryData = function(ebco_id, overflow_y = false) {
+	$scope.getDetailsELibraryData = function(ebco_id, overflow_y = false, show_amount_and_btn=false) {
 		if(overflow_y) {
 			document.body.style.overflowY = 'hidden';
 		}
@@ -365,6 +365,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.e_library_accordion_inner_data = {};
 		$scope.package_loader_animation = true;
 		$scope.e_library_course_details_accordion_data = [];
+		$scope.show_amount_and_btn = show_amount_and_btn;
 		
 		$scope.current_ebco_id = ebco_id;
 		let req = {
@@ -475,13 +476,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return total_free_vdo;
 	}
 
-	$scope.togglePopupVideoCourses = function(vdco_id) {
+	$scope.togglePopupVideoCourses = function(vdco_id, show_amount_and_btn=false) {
 		$scope.setPopupLeftRightPartMinMaxHeight('vdco');
 		document.body.style.overflowY = 'hidden';
 		$scope.current_product_in_modal = 'vdco';
 		$scope.current_vdco_id = vdco_id;
 		$scope.video_course_accordion_data = {};
 		$scope.total_videos_duration = 0;
+		$scope.show_amount_and_btn = show_amount_and_btn;
 
 		$scope.video_courses_deatils[vdco_id][1][6].forEach(video_course_data => {
 			$scope.total_videos_duration = $scope.total_videos_duration + video_course_data[2]
@@ -911,7 +913,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.current_product_in_modal = null;
 	}
 
-	$scope.togglePopupData = function (course_id, lcco_purchased) {
+	$scope.togglePopupData = function (course_id, lcco_purchased, show_amount_and_btn=false) {
 		$scope.current_product_in_modal = 'lcco';
 		$scope.setPopupLeftRightPartMinMaxHeight('lcco');
 		document.body.style.overflowY = 'hidden';
@@ -920,6 +922,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.live_class_course_details_modal = [];
 		$scope.free_live_class_data = [];
 		$scope.paid_scheduled_class_data = {};
+		$scope.show_amount_and_btn = show_amount_and_btn;
 		let req = {
 			url: `/api/v2/cart/exam_package/0?lcco_id=${course_id}`,
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }

@@ -2247,11 +2247,6 @@ and (max-device-width : 736px) {
 .mob-thumbnail{
   padding: 3px;
   margin: 0 6px;
-  border: dashed 1px darkgrey;
-  border-radius: 15px;
-}
-.mob-thumbnail img{
-  border: 1px solid #57bd69;  
   border-radius: 15px;
 }
 .price-container{

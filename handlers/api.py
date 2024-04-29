@@ -851,8 +851,8 @@ class EC_L3(BaseHandler):
             q = '''
                 SELECT EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
                 FROM eg_exams_calendar AS EEC
-                INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
-                WHERE L2.ID = $1 AND EEC.event_type = ANY($2::INT[]) AND EEC.date_start >= NOW() at time zone 'utc';
+                INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
+                WHERE L2.ID = $1 AND EEC.event_type = ANY($2::INT[]) AND EEC.date_end >= NOW() AT TIME ZONE 'UTC';
                 '''
             db_result_exam_data = await connection.fetch(q, L2_id, [1, 3, 4])
 
@@ -10448,6 +10448,10 @@ class GenericHandler(BaseHandler):
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
             fcm_project_id = self.get_body_argument('fcm_project_id')
+            if self.isMobile() == 'ios':
+                ios_bundle_id = self.get_body_argument('ios_bundle_id')
+                current_fcm_token = '%s;%s' % (current_fcm_token, ios_bundle_id)
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT fcm_token
@@ -10478,6 +10482,10 @@ class GenericHandler(BaseHandler):
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
             fcm_project_id = self.get_body_argument('fcm_project_id')
+            if self.isMobile() == 'ios':
+                ios_bundle_id = self.get_body_argument('ios_bundle_id')
+                current_fcm_token = '%s;%s' % (current_fcm_token, ios_bundle_id)
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''

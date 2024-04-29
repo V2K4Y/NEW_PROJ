@@ -107,7 +107,9 @@ function zoomJoinMeet() {
                 egHostPingService("update_host_last_ping");
                 // Call the Function used to append Whiteboard button in zoom meet footer.
                 whiteboardButtonHandler();
-                annotationButtonHandler();  // Show button to open annotation tool
+                if (location.hostname === 'nationaldemo.edugorilla.org') {
+                    annotationButtonHandler();  // Show button to open annotation tool
+                }
                 // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
                 // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
                 setInterval(() => {
@@ -486,9 +488,7 @@ function pauseRecording() {
 }
 
 function addStartRecordingButton() {
-    let record_button = $('button[aria-label="Record"]');
-    let pause_recording_button = $('button[aria-label="Pause Recording"]');
-    if (!(record_button.length || pause_recording_button.length)) {    // Add custom record button if not provided by Zoom (This will be the case for Free Pools).
+    if (ZOOM_URL_DS.is_account_paid === false) {    // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
         let html = `
             <div feature-type="record" style="position: relative; display: none;">
                 <div class="footer-record-button">

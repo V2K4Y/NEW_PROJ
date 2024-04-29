@@ -21,6 +21,9 @@ $('body').on('website_feature_loaded', function() {
 });
 
 function init() {
+    if (location.hostname === 'nationaldemo.edugorilla.org') {
+        $("#annotation_notification , #annotation_video").show();
+    }
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         let lang_map = {};
         LANGUAGE_JSON = json_data;

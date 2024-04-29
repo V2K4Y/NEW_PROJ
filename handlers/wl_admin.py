@@ -1,7 +1,8 @@
-import os, re, sys, subprocess, time, base64
+import os, re, sys, subprocess, time, base64, html
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from hyper import HTTP20Connection
 from uuid import uuid4
 from collections import OrderedDict
 
@@ -5503,24 +5504,19 @@ class ClassroomAssistUsers(BaseHandler):
                 offset = (page_no - 1) * 50
                 q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s;" % (self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, ARRAY_AGG(G.name) AS g_names, ARRAY_AGG(P.user_group_id) AS g_ids
                     FROM eg_%s_users AS U
-                    LEFT JOIN 
-                    (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                    LEFT JOIN
-                    (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    LEFT JOIN eg_%s_group_user_map AS P ON P.user_id = U.id
+                    LEFT JOIN eg_%s_user_groups AS G ON G.id = P.user_group_id
                     %s
+                    GROUP BY u_id
                     ORDER BY u_id DESC LIMIT %s OFFSET %s
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 count = await connection.fetchval(q_count, *optional_q_args)
                 res = await connection.fetch(q_data, *optional_q_args)
             DS['user_count'] = count
             for data in res:
-                if '%s ' % str(data['u_id']) in DS['data']:
-                    DS['data']['%s ' % str(data['u_id'])][4].append(data['g_id'])
-                    DS['data']['%s ' % str(data['u_id'])][3].append(data['g_name'])
-                else:
-                    DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
+                DS['data']['%s ' % str(data['u_id'])] = [data['user_name'], data['user_phone'], data['user_email'], data['g_names'] if data['g_names'] != [None] else '-', data['g_ids']]
             self.write_api_response(DS)
 
     @userAccessByRole
@@ -6868,6 +6864,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 if self.request.files.get(fmt):
                     file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
                     data.append([file_abspath, fmt, self.eg_hosttable_prefix])
+            # On inserting special symbols in update site info inputs, HTML code is saving instead of the actual symbol, so here we are fixing that before inserting it into DB by unescaping HTML.
+            # We are not doing it through JS because that will require changes in many files.
+            for index, prepaired_data in enumerate(data):
+                if prepaired_data[1] in ['name_brand', 'name_registered']:
+                    data[index][0] = html.unescape(prepaired_data[0])
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = """
@@ -6969,7 +6971,7 @@ class HomePage(BaseHandler):
         # Fetching content announcements data:
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT COALESCE(L2.exam_name, LL2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
+                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COUNT(1) AS total_count, DATE(QIA.qc_review_date)::TEXT AS date
                 FROM eg_1_question_quality_check_tracking AS QIA
                 INNER JOIN eg_tests AS L5 ON L5.ID = QIA.test_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -6982,7 +6984,7 @@ class HomePage(BaseHandler):
             db_result_fetch_questions_data = await connection.fetch(q, (datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0), datetime_end)
             
             q = '''
-                SELECT COALESCE(L2.exam_name, LL2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
+                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, ARRAY_AGG(L5.test_name) AS tests_name, DATE(ETTVAPU.date_created)::TEXT AS date 
                 FROM eg_tracking_test_visibility_and_pricing_update AS ETTVAPU
                 INNER JOIN eg_tests AS L5 ON L5.ID = ETTVAPU.l5_id
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -11432,7 +11434,8 @@ class LiveClasses(BaseHandler):
                             'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
                             'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret'],
                             'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False
+                            'allow_only_cloud_recording': True if db_result_zoom_assigned_schedule_details['is_account_paid'] and is_clients_multi_res_enabled_or_ios_app else False,
+                            'is_account_paid': True if db_result_zoom_assigned_schedule_details['is_account_paid'] else False
                         }
                         return True, None, meeting_details
 
@@ -11560,34 +11563,6 @@ class LiveClasses(BaseHandler):
                     db_zoom_accounts_data = await connection.fetchrow(q)
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, db_zoom_accounts_data['active_zoom_accounts'], db_zoom_accounts_data['total_zoom_accounts'])
-
-                    # Get the zoom_pool_usage_mail_push_threshold value from DB
-                    q = '''
-                        SELECT meta_value
-                        FROM eg_general_configurations_data
-                        WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
-                        '''
-                    zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
-
-                    '''
-                    Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
-                    1           - Shashwat Vikram
-                    901         - Kshitij Srivastava
-                    4370791     - Shivam Singh
-                    '''
-                    available_zoom_accounts = None
-                    if paid_zoom_account_participants == 100 and db_zoom_accounts_data['available_zoom_accounts_100_participants'] <= zoom_pool_usage_mail_push_threshold:
-                        available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_100_participants']
-                    elif paid_zoom_account_participants == 500 and db_zoom_accounts_data['available_zoom_accounts_500_participants'] <= zoom_pool_usage_mail_push_threshold:
-                        available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_500_participants']
-                    if available_zoom_accounts is not None:
-                        ds_userdetails = {
-                            'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
-                            'generic_mail_body': "Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful." % (available_zoom_accounts, paid_zoom_account_participants),
-                            'user_id': 4370791,
-                            'cc_user_ids' : [1, 901]
-                        }
-                        await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             req_headers = {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer %s' % db_result_zoom_account['zoom_s2s_oauth_access_token']
@@ -11624,7 +11599,8 @@ class LiveClasses(BaseHandler):
                 'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
                 'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret'],
                 'recording_enabled_at_website_level': recording_enabled_at_website_level,
-                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False
+                'allow_only_cloud_recording': True if paid_zoom_account_participants and is_clients_multi_res_enabled_or_ios_app else False,
+                'is_account_paid': True if paid_zoom_account_participants else False
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -11636,45 +11612,172 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $6;
                         '''
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], meeting_details['start_url'], schedule_id)
+                
+                ''' 
+                Below code block used to notify team members when pool usage is high and availablity of Paid Zoom Account pool is low.
+                '''
+                # Get the zoom_pool_usage_mail_push_threshold value from DB
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'zoom_pool_usage_mail_push_threshold';
+                    '''
+                zoom_pool_usage_mail_push_threshold = int(await connection.fetchval(q))
 
+                '''
+                Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
+                1           - Shashwat Vikram
+                901         - Kshitij Srivastava
+                4370791     - Shivam Singh
+                '''
+                available_zoom_accounts = None
+                if paid_zoom_account_participants == 100 and db_zoom_accounts_data['available_zoom_accounts_100_participants'] <= zoom_pool_usage_mail_push_threshold:
+                    available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_100_participants']
+                elif paid_zoom_account_participants == 500 and db_zoom_accounts_data['available_zoom_accounts_500_participants'] <= zoom_pool_usage_mail_push_threshold:
+                    available_zoom_accounts = db_zoom_accounts_data['available_zoom_accounts_500_participants']
+                if available_zoom_accounts is not None:
+                    # Get Paid active accounts list in email alert.
+                    q = '''
+                        SELECT WC.domain, LCC.course_name, SLC.lecture_name, ZAP.account_email, SLC.last_ping_from_host
+                        FROM eg_zoom_accounts_pool AS ZAP
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.zoom_account_id = ZAP.ID
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
+                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid;
+                        '''
+                    db_result_active_paid_accounts_data = await connection.fetch(q)
+                    active_accounts_table = ""
+                    if db_result_active_paid_accounts_data:
+                        active_accounts_table_data = ""
+                        for account_data in db_result_active_paid_accounts_data:
+                            active_accounts_table_data += '''
+                                <tr>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                    <td>%s</td>
+                                </tr>''' % (account_data['domain'], account_data['course_name'], account_data['lecture_name'], account_data['account_email'], account_data['last_ping_from_host'].astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%d %H:%M:00") if account_data['last_ping_from_host'] else "-")
+                        
+                        active_accounts_table = '''
+                            <br>
+                            <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                                <thead>
+                                    <tr>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Domain</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Course Name</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Class Name</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Zoom Account Email</th>
+                                        <th style="white-space: nowrap; background-color: #DDDDE3;">Host Last Ping</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    %s
+                                </tbody>
+                            </table>
+                            <br>''' % active_accounts_table_data
+                    ds_userdetails = {
+                        'generic_mail_subject': "Alert: Only %s Paid Zoom Accounts Available in %s participants Pool" % (available_zoom_accounts, paid_zoom_account_participants),
+                        'generic_mail_body': "<p>Only %s Paid Zoom Accounts Available in %s participants Pool. Please do the needful.</p>%s" % (available_zoom_accounts, paid_zoom_account_participants, active_accounts_table),
+                        'user_id': 4370791,
+                        'cc_user_ids' : [1, 901]
+                    }
+                    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
             return True, None, meeting_details
 
         async def sendNotificationToClassroom(pool, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
-                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
+                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token, ISKM.is_apn, ISKM.fcm_project_id AS project_id
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = PT.user_id
                     INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
                     WHERE PT.live_class_course_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_data = await connection.fetch(q, live_class_course_id)
+          
+            ios_users, android_users, apn_server_insight = [], [], {}
+            for db_result_user in db_result_data:
+                if db_result_user['is_apn']:
+                    ios_users.append(db_result_user)
+                    if db_result_user['project_id'] not in apn_server_insight:
+                        apn_server_insight[db_result_user['project_id']] = escape.json_decode(db_result_user['fcm_server_key'])
+                        apn_server_insight[db_result_user['project_id']][1] = base64.b64decode(apn_server_insight[db_result_user['project_id']][1])
+                else:
+                    android_users.append(db_result_user)
 
-            fcm_send_url = "https://fcm.googleapis.com/fcm/send"
-            async with aiohttp.ClientSession() as session:
-                for db_result_user in db_result_data:
-                    headers = {
-                        'Authorization': "key=%s" % db_result_user['fcm_server_key'],
-                    }
-                    '''
-                    Code and their corresponding activites:
-                        • 1 - Scheduled meeting activity
-                        • 2 - LiveClass activity
-                    '''
-                    body = {
-                        "to": db_result_user['user_fcm_token'],
-                        "notification" : {
-                            "title": notification_title,
-                            "body" : notification_body,
-                        },
-                        "data": {
-                            "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-                            "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-                            **extra_data
+            if android_users:
+                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                async with aiohttp.ClientSession() as session:
+                    for db_result_user in android_users:
+                        headers = {
+                            'Authorization': "key=%s" % db_result_user['fcm_server_key'],
                         }
-                    }
-                    await session.post(fcm_send_url, headers=headers, json=body)
+                        '''
+                        Code and their corresponding activites:
+                            • 1 - Scheduled meeting activity
+                            • 2 - LiveClass activity
+                        '''
+                        body = {
+                            "to": db_result_user['user_fcm_token'],
+                            "notification" : {
+                                "title": notification_title,
+                                "body" : notification_body,
+                            },
+                            "data": {
+                                "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                **extra_data
+                            }
+                        }
+                        await session.post(fcm_send_url, headers=headers, json=body)
 
+            if ios_users:
+                def generateJWTToken(project_id, apn_server_data):
+                    # Have token with 5 minutes expiry for security
+                    datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+                    datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+                    header = {
+                        # here project id refers to app_store_connect_api_key_id
+                        "kid" : project_id
+                    }
+                    payload = {
+                        "iss": apn_server_data[0], # this refers to team_id
+                        "iat": int(datetime_utc_expiry.timestamp())
+                    }
+                    # here project apn_server_data[1] refers to app_store_connect_api_key_data which stored in db in encoded form
+                    return jwt.encode(payload, apn_server_data[1], algorithm='ES256', headers=header)
+                    
+                apn_send_url = "api.push.apple.com"
+                for db_result_user in ios_users:
+                    device_token, ios_bundle_id = db_result_user['user_fcm_token'].split(';')
+                    apn_path = "/3/device/%s" % device_token
+                    # generating JWT Token
+                    jwt_token = generateJWTToken(db_result_user['project_id'], apn_server_insight[db_result_user['project_id']])
+                    # Due to "JWT" library version change, we ensure byte check for safety
+                    if isinstance(jwt_token, bytes):
+                        jwt_token = jwt_token.decode('utf-8')
+                    headers = {
+                        'Content-Type': 'application/json',
+                        'apns-topic': ios_bundle_id,
+                        'Authorization': 'Bearer %s' % jwt_token
+                    }
+                    body = {
+                        "aps": {
+                            "alert": {
+                                "title": notification_title,
+                                "body": notification_body
+                            },
+                            "sound": "default",
+                            "badge": 1
+                        },
+                        **extra_data,
+                    }
+                    with HTTP20Connection(apn_send_url) as conn:
+                        conn.request('POST', apn_path, body=escape.json_encode(body).encode('utf-8'), headers=headers)
+                        # get_response is used to get the response from server. Here it is required to send notification in the device.
+                        conn.get_response()
+        
         if not (await self.checkIfLiveClassEnabled()):
             return self.write_api_response("", False, "Access Denied: Feature not enabled")
 
@@ -11752,7 +11855,8 @@ class LiveClasses(BaseHandler):
                 'role': role,
                 'user_name': self.current_user_name,
                 'recording_enabled_at_website_level': meeting_details.get('recording_enabled_at_website_level'),
-                'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording')
+                'allow_only_cloud_recording': meeting_details.get('allow_only_cloud_recording'),
+                'is_account_paid': meeting_details.get('is_account_paid')
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info

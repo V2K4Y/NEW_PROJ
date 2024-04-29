@@ -1070,17 +1070,11 @@ body {
   width: 30%;
 }
 .modal_close_btn {
-  width: 20px !important;
-  height: 20px !important;
+  width: 25px !important;
+  height: 25px !important;
   opacity: .8 !important;
-  background: black !important;
-  border-radius: 20px !important;
-  color: #FFFFFF;
   margin-top: -14px !important;
   margin-right: -14px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 .live_class_description_paxragraph {
   font-family: 'Poppins';
@@ -3333,7 +3327,6 @@ cursor: pointer;
   align-items: center;
   margin: 15px 20px 15px 0;
   padding: 2px;
-  border: 2px dashed darkgrey !important;
   border-radius: 1.1rem;
 }
 .menu-display a img {
