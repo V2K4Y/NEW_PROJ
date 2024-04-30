@@ -1173,7 +1173,8 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
             1: ebook_name
             2: date_created
             3: is_free
-            4: Folder ID (If folders exist) 
+            4: active
+            5: Folder ID (If folders exist) 
         `
         let html = ``;
         let folders = {
@@ -1191,7 +1192,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
 
         $.each(ebook_course_details, (ebook_dataset_index, ebook_dataset_details) => {
             $.each(folders['folder_details'], (folder_index, folder_details) => {
-                if (ebook_dataset_details[4] === folder_details['folder_id']) {
+                if (ebook_dataset_details[5] === folder_details['folder_id']) {
                     folder_details['ebook_details'].push(ebook_dataset_details);
                 }
             });
@@ -1338,6 +1339,32 @@ function showModalToUploadEbookInFolder(course_id, encoded_course_name) {
     appendEbookUploadHTML(true); 
 }
 
+function changeEbookVisibilityStatus(element, course_id, ebook_id) {
+    if (confirm("Do you really want to change visibility status of ebook?")){
+        $(element).prop('disabled', true);
+        let url = "/wl_admin/packages/e_library_packages";
+        let request_ds = {
+            'action': 'change_ebook_visibility_status',
+            'visibility_status': element.checked ? 1 : 0,
+            'course_id': course_id,
+            'ebook_id': ebook_id
+        };
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                alert("Successfully Updated");
+            } else {
+                alert(resp.msg);
+                $(element).prop('checked', !element.checked);
+            }
+        }).fail(function() {
+            alert("Server side error");
+        }).always(function() {
+            $(element).prop('disabled', false);
+        })
+    } else {
+        $(element).prop('checked', !element.checked);
+    }
+}
 
 function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks_in_course, folder_id=null) {
     let html = "";
@@ -1348,6 +1375,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                 1: ebook_name
                 2: date_created
                 3: is_free
+                4: active
             `
 
             html += `
@@ -1360,6 +1388,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                     <td><input type="checkbox" value="1" ${row[3] ? "checked" : ""} onclick="changeEbookStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td><span><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedEbook(this, ${row[0]})"></i></span></td>
+                    <td><input type="checkbox" value="1" ${row[4] ? "checked" : ""} onclick="changeEbookVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
                         <button class="btn btn-sm btn-warning mb-1" name="edit_ebook_details_${row[0]}" type="button" onclick="editSelectedEbookDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit ebook details">
@@ -1383,6 +1412,7 @@ function getEbooksListHTML(dataset, course_id, encoded_course_name, total_ebooks
                         <th>Free</th>
                         <th>Date Created</th>
                         <th>Click to Download PDF</th>
+                        <th>Visibility Status</th>
                         <th></th>
                     </tr>
                 </thead>

@@ -16037,7 +16037,7 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free
+                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -16050,7 +16050,7 @@ class ELibraryPackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid course id")
             else:
                 response_ds, folder_details = dict(), dict()
-                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['parent_id']] for row in db_result_ebooks]
+                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id']] for row in db_result_ebooks]
                 # Create folder_details
                 if db_result_ebooks[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
@@ -16639,6 +16639,31 @@ class ELibraryPackages(BaseHandler):
                         WHERE EBC.ID = CEBC.ebook_course_id AND CEBC.ID = $2 AND EBC.origin_wl_id = $3;
                         '''
                     await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        elif action == "change_ebook_visibility_status":
+            course_id = int(self.get_body_argument('course_id'))
+            ebook_id = int(self.get_body_argument('ebook_id'))
+            visibility_status = True if int(self.get_body_argument("visibility_status")) == 1 else None
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
+                # Check if the ebook id is owned by the client.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses_dropbox_ebooks WHERE ID = $1 AND origin_wl_id = $2;"
+                ebook_owned_by_domain = (await connection.fetchval(q, ebook_id, self.eg_hosttable_prefix)) == 1
+                if not ebook_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this ebook is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_courses_dropbox_ebooks
+                        SET active = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, visibility_status, ebook_id)
+
             return self.write_api_response(1)
         
         else:

@@ -1911,6 +1911,7 @@ Column details:
     • total_views             : Total number of times the ebook has been opened. Currently we are calculating this using number of times the PDF opening URL was
                                 retrieved from the server. All client devices are created such that they ask for ebook opening URL only when its getting opened.
                                 Also this count is not increased when ebooks are opened from wl_admin. Its only increased when ebooks are opened on client devices.
+    • active                  : Stores the boolean value to show or hide the ebook from course. By default it is active.
 '''
 eg_ebook_courses_dropbox_ebooks = '''
 CREATE TABLE eg_ebook_courses_dropbox_ebooks (
@@ -1925,6 +1926,7 @@ CREATE TABLE eg_ebook_courses_dropbox_ebooks (
     question_topic_tag_id INTEGER,
     total_views INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    active BOOLEAN DEFAULT TRUE,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (question_topic_tag_id) REFERENCES eg_global_question_tags(ID)

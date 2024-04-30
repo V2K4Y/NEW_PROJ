@@ -5244,7 +5244,7 @@ class PackageDetailsAjax(BaseHandler):
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
                         LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.ID = CEBM.parent_id
-                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2
+                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2 AND CDEB.active
                         GROUP BY EBC.ID;
                         '''
                     db_result_ebook_course_details = await connection.fetchrow(q, ebco_id, self.eg_hosttable_prefix)
@@ -10286,14 +10286,19 @@ class GenericHandler(BaseHandler):
             if sub_action in ['get_live_class_data', 'get_video_course_data', 'get_ebook_data']:
                 action_table_mapping = {
                     'get_live_class_data': ["eg_live_class_courses", "eg_zoom_scheduled_live_classes"],
-                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping"],
-                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping"]
+                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping", "eg_video_courses_dropbox_videos", "video_id"],
+                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping", "eg_ebook_courses_dropbox_ebooks", "ebook_id"]
                 }
 
                 optional_table_join_q = '''
                                         INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active
                                         INNER JOIN %s AS CMT ON CMT.course_id = EPT.id
                                         ''' % (action_table_mapping[sub_action][0], action_table_mapping[sub_action][1])
+                # For video course or E-Library, check only for active videos or ebooks
+                if sub_action in ['get_video_course_data', 'get_ebook_data']:
+                    optional_table_join_q += '''
+                                            INNER JOIN %s AS DVT ON DVT.ID = CMT.%s AND DVT.active
+                                            ''' % (action_table_mapping[sub_action][2], action_table_mapping[sub_action][3])
                 optional_q_args.append(self.eg_hosttable_prefix)
             elif sub_action == 'get_test_series_data':
                 allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
