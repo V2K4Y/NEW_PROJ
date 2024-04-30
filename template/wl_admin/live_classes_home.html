@@ -129,11 +129,15 @@
             margin-right: 10% !important;
         }
     }
+    #teaser_modal {
+        backdrop-filter: blur(50px);
+        z-index: 1060;          /* Used higher z-index then other modals */
+    }
 </style>
 {% end %}
 
 {% block main %}
-<div class="row justify-content-center" id="annotation_notification" style="display: none;">
+<div class="row justify-content-center" id="annotation_notification">
     <div class="alert alert-success mx-auto w-75" role="alert">
         <div class="row">
             <div class="col-lg-1 col-12 text-center my-auto">
@@ -679,18 +683,18 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table class="table table-hover">
+                <table class="table table-hover mb-0">
                     <tbody>
                         <tr>
                             <td>1.</td>
-                            <td>How To Create Live Class Course And Schedule A Live Class</td>
+                            <td>How to Create Live Class Course and Schedule a Live Class</td>
                             <td>
                                 <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('schedule_live_class');">Watch</button>
                             </td>
                         </tr>
-                        <tr id="annotation_video" style="display: none;">
+                        <tr id="annotation_video">
                             <td>2.</td>
-                            <td>Installing And Using Annotation</td>
+                            <td>How to Install and Use Annotation Feature in the Live Class</td>
                             <td>
                                 <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('using_annotation');">Watch</button>
                             </td>
@@ -705,9 +709,9 @@
 <!-- Modal showing how to download Annotation and use it along with live class -->
 <div class="modal fade" id="show_annotation_download_and_install_instruction" tabindex="-1" role="dialog" aria-labelledby="show_annotation_download_and_install_instruction">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
+        <div class="modal-content modal-info">
             <div class="modal-header text-center">
-                <h5 class="modal-title w-100">The All new Annotation Feature</h5>
+                <h5 class="modal-title w-100">Annotation Feature</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -736,6 +740,16 @@
                 Once installed, the Teacher can enable the Annotation feature by clicking on the Annotation icon in the live class interface, then choose the type of annotation tool (pen, highlighter, or eraser) and start annotating on the shared screen.
                 <br><br>
                 <em>Note: Clicking the annotation button during a live class meeting initializes the tool on the active monitor. For multi-monitor setups, position the meeting on the desired monitor before clicking.</em>
+            </div>
+            <div class="modal-footer justify-content-start p-1">
+                <div class="pl-3">
+                    <div class="teaser_thumbnail_div" onclick="playTeaserVideo('using_annotation');">
+                        <img class="d-inline" src="{{ static_url('images/wl_admin/teaser_thumbnail.png') }}" height="50" width="80" alt="teaser_gif" />
+                        <h6 class="d-inline ml-2 mb-0" style="margin-top: 3%; font-size: medium;">
+                            Checkout the demo video
+                        </h6>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
