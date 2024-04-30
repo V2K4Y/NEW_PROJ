@@ -2,14 +2,116 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
 <style>
 	.heading {
-		text-align: center;
+		text-align: left;
 	}
-
-	@media (max-width:767px) {
+	.header_card_left_part {
+		display: flex;
+		flex-direction: column;
+		align-items: end;
+		justify-content: center;
+		font-family: 'Poppins';
+		font-weight: 500;
+		font-size: 16px;
+	}
+	.header_card_number {
+		font-family: Poppins;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 24px;
+	}
+	.card_header_left_part {
+		height: 100%;
+	}
+	@media (max-width:1400px) {
+		.header_card_left_part {
+			font-size: 15px;
+		}
+		.header_card_number {
+			font-size: 10px;
+		}
+	}
+	@media (max-width: 1520px) and (min-width: 1380px) {
+		.support_card_header_left_parent {
+			width: 84% !important;
+		}
+		.support_card_header_right_parent {
+			width: 16% !important;
+		}
+	}
+	@media (max-width: 1270px) and (min-width: 992px) {
+		.support_card_header_left_parent {
+			width: 81% !important;
+		}
+		.support_card_header_right_parent {
+			width: 19% !important;
+		}
+	}
+	@media (max-width:992px) {
+		.header_card_left_part {
+			align-items: start;
+			flex-direction: row;
+			justify-content: start;
+			font-size: 14px;
+		}
+		.edugorilla_support_timing {
+			font-size: 14px;
+		}
+		.header_card_number {
+			font-size: 14px;
+		}
+		.support_card_header_left_parent {
+			width: 72% !important;
+		}
+		.support_card_header_right_parent {
+			width: 28% !important;
+		}
+	}
+	@media (max-width: 772px) and (min-width: 480px) { 
+		.header_card_left_part {
+			flex-direction: row;
+			font-size: 10px;
+		}
+		.header_card_number {
+			font-size: 10px;
+		}
+		.support_card_header_left_parent {
+			width: 66.66% !important;
+		}
+		.support_card_header_right_parent {
+			width: 33.33% !important;
+		}
+	}
+	@media (max-width: 480px) {
 		.heading {
 			text-align: left;
+		}
+		.header_card_number {
+			font-size: 10px !important;
+		}
+		.header_card_left_part {
+			flex-direction: column !important;
+			font-size: 10px !important;
+		}
+		.card_header_left_part {
+			height: auto;
+		}
+		.support_card_header_left_parent {
+			width: 60% !important;
+		}
+		.support_card_header_right_parent {
+			width: 40% !important;
+		}
+	}
+	@media (max-width: 300px) {
+		.header_card_number {
+			font-size: 8px !important;
+		}
+		.header_card_left_part {
+			font-size: 9px !important;
 		}
 	}
 </style>
@@ -20,16 +122,43 @@
 	<div class="col-sm-12 col-md-10">
 		<div class="card" id="card_1">
 			<div class="card-header">
-				<i class="fa fa-align-justify"></i>
-				<b>Raise Ticket</b>
-				<div class="float-right">
-					<a id="phoneMenu" class="d-flex align-items-center" href="https://wa.me/+916393209453" target="_blank">
-						<img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
-						<div class="ml-2">
-							<p class="mb-0 contact_no header_text">+91-6393209453</p>
-							<p id="support_timings" key="timings" class="mb-0 float-right">(10:00 AM to 7:00 PM)</p>
+				<div class="row">
+					<div class="support_card_header_left_parent" style="width: 86%; padding-left: 1%; padding-right: 0.5%;">
+						<div class="row card_header_left_part">
+							<div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
+								<i class="fa fa-align-justify"></i>
+								<b>Raise Ticket</b>
+							</div>
+							<div class="col-12 col-sm-12 col-md-12 col-lg-9 col-xl-9 header_card_left_part">
+									<div>
+										Edu<span style="color: #B5241F;">Gorilla</span> Support Timing
+									</div>
+									<div id="support_timings" key="timings" class="mb-0 float-right">
+										(10:00 AM to 07:00 PM IST)
+									</div>
+							</div>
 						</div>
-					</a>
+					</div>
+					<div class="support_card_header_right_parent" style="width: 14%; padding-left: 0.5%; padding-right: 1%;">
+						<div class="float-right">
+							<a class="d-flex align-items-center" style="text-decoration: none; color: #000000;" href="tel:+0522-3514751" target="_blank">
+								<img style="width: 15px;" src="{{ static_url('images/Social_media_icons/calling_icon.png') }}"
+									alt="calling-icon">
+								<div class="ml-1">
+									<p class="mb-0 contact_no header_text header_card_number">
+										&nbsp;0522-3514751</p>
+								</div>
+							</a>
+							<a id="phoneMenu" class="d-flex align-items-center" href="https://wa.me/+916393209453" target="_blank">
+								<img style="width: 17px;"
+									src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
+								<div class="ml-1">
+									<p class="mb-0 contact_no header_text header_card_number">
+										+91-6393209453</p>
+								</div>
+							</a>
+						</div>
+					</div>
 				</div>
 			</div>
 			<form id="support_form">

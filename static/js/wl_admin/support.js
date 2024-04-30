@@ -44,4 +44,4 @@ let starting_GMT = new Date("2012/04/10 04:30:00 +0000");
 let support_start = starting_GMT.toLocaleTimeString('en-US', { timeZone: tz, hour12: true, hour: 'numeric', minute: 'numeric', second: undefined });
 let ending_GMT = new Date("2012/04/10 13:30:00 +0000");
 let support_end = ending_GMT.toLocaleTimeString('en-US', { timeZone: tz, hour12: true, hour: 'numeric', minute: 'numeric', second: undefined });
-$('#support_timings').html(`( ${support_start} to ${support_end} )`);
+$('#support_timings').html(`( ${support_start} to ${support_end} IST)`);
