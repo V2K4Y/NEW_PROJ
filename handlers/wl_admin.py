@@ -11620,9 +11620,9 @@ class LiveClasses(BaseHandler):
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.zoom_account_id = ZAP.ID
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
-                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid;
+                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid AND ZAP.max_participants = $1;
                         '''
-                    db_result_active_paid_accounts_data = await connection.fetch(q)
+                    db_result_active_paid_accounts_data = await connection.fetch(q, paid_zoom_account_participants)
                     active_accounts_table = ""
                     if db_result_active_paid_accounts_data:
                         active_accounts_table_data = ""
