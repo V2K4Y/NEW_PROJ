@@ -107,9 +107,8 @@ function zoomJoinMeet() {
                 egHostPingService("update_host_last_ping");
                 // Call the Function used to append Whiteboard button in zoom meet footer.
                 whiteboardButtonHandler();
-                if (location.hostname === 'nationaldemo.edugorilla.org') {
-                    annotationButtonHandler();  // Show button to open annotation tool
-                }
+               // Show button to open annotation tool
+                annotationButtonHandler();
                 // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
                 // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
                 setInterval(() => {
