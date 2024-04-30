@@ -42,7 +42,7 @@ def removeScriptTags( text ):
 
 def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_supported, base_api_url, section_name, lang_iteration, temp_sec_questions):
 	section_ques = []
-	with open(csv_file_folder_path) as csvfile:
+	with open(csv_file_folder_path, 'r', encoding='utf-8') as csvfile:
 		file_reader = csv.reader(csvfile, delimiter=',', escapechar='\\', quotechar='"')
 		next(file_reader)
 		for index, row in enumerate(file_reader):
@@ -175,7 +175,7 @@ def importDoc(session_id , user_cookie , testData):
 				import_msg = "Docx not converted into HTML of section %s of %s language." % (section_name[idx][lang_code], languages_map[lang_code])
 				rmtree(docx_file_folder_path)
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-				exit()
+				return
 
 			if origin_source == "Docx":
 				with open(html_file_path, 'r', encoding='utf-8') as f:
@@ -188,7 +188,7 @@ def importDoc(session_id , user_cookie , testData):
 					import_msg = "Question Not available In Docx file for section %s of %s language." % (section_name[idx][lang_code], languages_map[lang_code])
 					rmtree(docx_file_folder_path)
 					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-					exit()
+					return
 
 				questions = html.split('[Q]')    # Split all Question from html string
 				question_arr = list()
@@ -204,7 +204,7 @@ def importDoc(session_id , user_cookie , testData):
 						import_msg = "Answer Not available in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					question_with_option = break_question[0].strip()
 					extract_question_option = question_with_option.split('(a)')
@@ -213,7 +213,7 @@ def importDoc(session_id , user_cookie , testData):
 						import_msg = "Option not available or not started with (a) in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					question = extract_question_option[0].strip()
 					question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
@@ -250,7 +250,7 @@ def importDoc(session_id , user_cookie , testData):
 						import_msg = "Answer not available in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					answer_ascii_value = ord(answer)
 					answer_index = abs(start_ascii - answer_ascii_value)
@@ -259,7 +259,7 @@ def importDoc(session_id , user_cookie , testData):
 						import_msg = "Invalid answer in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					answer_arr[answer_index] = "1"
 
@@ -279,20 +279,20 @@ def importDoc(session_id , user_cookie , testData):
 						import_msg = "Invalid image format in question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					for option in options_arr:
 						if isNotJpgPngFormat(option):
 							import_msg = "Invalid image format in options of question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 							rmtree(docx_file_folder_path)
 							update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-							exit()
+							return
 
 					if isNotJpgPngFormat(solution):
 						import_msg = "Invalid image format in solution of question %s of section %s of %s language." % (qno + 1, section_name[idx][lang_code], languages_map[lang_code])
 						rmtree(docx_file_folder_path)
 						update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-						exit()
+						return
 
 					q_lang = dict()
 					q_answer = dict()
@@ -371,4 +371,9 @@ if __name__ == "__main__":
 	user_cookie = sys.argv[2]
 	testDataJson = sys.argv[3]
 	testData = json.loads(testDataJson)
-	importDoc(session_id , user_cookie , testData)
+	try:
+		importDoc(session_id, user_cookie, testData)
+	except:
+		import_msg = "Invalid data in the file."
+		update_import_status(session_id, 3, import_msg, user_cookie, testData['base_api_url'])
+		rmtree(testData['docx_file_folder_path'])
