@@ -1,5 +1,46 @@
 (function () {
 
+	var isWebView = false;
+	var userAgent = navigator.userAgent;
+
+	if (/Android/.test(userAgent)) {
+		// Check the Android version to determine how to differentiate WebView from Chrome
+		var androidVersion = parseFloat(userAgent.slice(userAgent.indexOf("Android") + 8));
+		if (androidVersion >= 10) {
+			// For Android 10 and above, check for the "wv" field in the user-agent string
+			isWebView = /(wv)/.test(userAgent);
+		} else {
+			// For versions of Android below 10, check for the "Version/_X.X_" string in the user-agent string
+			isWebView = userAgent.includes("Version/");
+		}
+	} else if (/iPhone|iPad|iPod/.test(userAgent)) {
+		// Check if the user is using an iOS device (iPhone, iPad, iPod)
+		// Since iOS does not use a WebView-like identifier, we assume it's a WebView if it's not Safari
+		isWebView = !/Safari/.test(userAgent);
+	}
+
+	if (isWebView) {
+		window.onload = function () {
+			 document.querySelector(".TSeries_Breadcrumb").style.top = "5px"; 	
+			 document.querySelector(".TSeries_Breadcrumb").style.paddingLeft = "4rem";
+			 document.querySelector(".TSeries_Breadcrumb").style.zIndex = "99999";
+			 document.querySelector(".topic-lists-idream").style.top = "0px";
+
+			var elements = document.querySelectorAll(".history_fallback");
+			for (var i = 0; i < elements.length; i++) {
+				elements[i].style.display = "none";
+			}
+			// Remove navigation bar
+			var navBar = document.querySelector("nav");
+			if (navBar) {
+				navBar.style.display = "none";
+			}
+		};
+	} else {
+		// For non-WebView browsers (regular browsers), you can put any fallback logic here if needed.
+		// For example, if you want the back buttons to be visible in regular browsers, you don't need to do anything here.
+	}
+
 	TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function ($scope, $http, $rootScope) {
 		$scope.allData = [];
 		$scope.showData = {};

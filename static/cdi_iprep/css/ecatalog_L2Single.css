@@ -1937,7 +1937,7 @@
 /* Style the tab */
 .tab-navigation {
   border-bottom: 1px solid #C9C9C9;
-  padding-bottom: 2%;
+  padding-bottom: 20px;
 }
 
 .tab {
@@ -1991,8 +1991,7 @@
 }
 
 .unlock{
-  display: flex;
-  border: 1px solid #9E9E9E;
+  display: flex;  
   width: 126px;
   height: 43px;
   text-align: center;

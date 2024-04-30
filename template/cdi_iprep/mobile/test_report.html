@@ -118,7 +118,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 
 <div class="row mob_pf_test_perform">
 <div>
-<div ng-if='showResult' style="padding-left: 10%; padding-top: 30px;font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
+<div ng-if='showResult' style="padding-top: 30px;font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
 <h1 class="h4 text-gray-800 text-center">
     <span ng-show="show_one">
         
@@ -133,7 +133,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <div class="container" ng-if='showResult' style="padding-right: 0; padding-top: 21px; padding-left: 0;">
 	<div style="margin-bottom: 8%; display: flex; justify-content: center;">
 
-		<div class="col-sm-4 col-xs-4 col-md-4" style="display: inline-block;">
+		<div class="col-sm-4" style="display: inline-block;">
                 <div class="progress" data-percentage="{{!your_data['Overall'].AIR}}">
                     <span class="progress-left"><span class="progress-bar" style="border-color: #F5D244"></span></span>
                     <span class="progress-right"><span class="progress-bar" style="border-color: #F5D244"></span></span>
@@ -141,9 +141,9 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                         <span class = "t-big" ng-bind="report_data.overall_performance.air[0]"></span>
                     </div>
                 </div>
-            <span style="padding-left: 35%;font-size: 14px;color: #666666;">AIR</span>
+            <span style="text-align: center;display: block; font-size: 14px;color: #666666;">AIR</span>
 		</div>
-        <div class="col-sm-3 col-md-2" style="display: inline-block;">
+        <div class="col-sm-4" style="display: inline-block;">
                 <div class="progress" data-percentage="{{!your_data['Overall'].accuracy | ceil}}">
                     <span class="progress-left"><span class="progress-bar" style="border-color: #0077FF"></span></span>
                     <span class="progress-right"><span class="progress-bar" style="border-color: #0077FF"></span></span>
@@ -151,9 +151,9 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                         <span class = "t-big"> {{!your_data['Overall'].accuracy}}%</span>
                     </div>
                 </div>
-            <span style="padding-left: 21%; font-size: 14px;color: #666666;">Accuracy</span>
+            <span style="text-align: center;display: block; font-size: 14px;color: #666666;">Accuracy</span>
 		</div>
-        <div class="col-sm-3 col-md-2" style="display: inline-block;">
+        <div class="col-sm-4" style="display: inline-block;">
             <div class="progress" data-percentage="{{!your_data['Overall'].your_score | ceil }}">
                 <span class="progress-left"><span class="progress-bar" style="border-color: #22C59B"></span></span>
                 <span class="progress-right"><span class="progress-bar" style="border-color: #22C59B"></span></span>
@@ -161,7 +161,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                     {{!your_data['Overall'].your_score | ceil}}
                 </div>
             </div>
-            <span style="padding-left: 35%; font-size: 14px;color: #666666;">Score</span>
+            <span style="text-align: center;display: block; font-size: 14px;color: #666666;">Score</span>
 		</div>
     </div>
 

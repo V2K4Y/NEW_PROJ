@@ -2882,7 +2882,7 @@ label.star:before {
   /* background-color: #f1f1f1; */
 
   border-bottom: 1px solid #C9C9C9;
-  padding-bottom: 5%;
+  padding-bottom: 20px;
 }
 
 .tab {
@@ -2991,7 +2991,7 @@ label.star:before {
 
 @media(min-width:767px){
   .exam_course_test_section{
-    display: none;
+    /* display: none; */
   }
   }
 
