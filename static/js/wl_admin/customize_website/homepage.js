@@ -443,11 +443,12 @@ function initializeTemplate1() {
     resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
+    resetHomepageMeatDesc();
     resetHeaderFooterBackgroundColor();
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
-    $('[data-toggle="tooltip"]').tooltip({
+    $('[data-toggle="tooltip"], #update_meta_data').tooltip({
         html : true
     });
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
@@ -479,16 +480,28 @@ function getActiveHomepageTemplateTab() {
 
 function resetTitleDetails() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
-
     $.getJSON(url, function (json_data) {
         // Update homepage title.
-        $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
+        const active_template = $('input[name="homepage_template_id"]:checked').val();
+        if (active_template === '1') {
+            $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
+        } else {
+            $('#homepage_theme_2_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
+        }
     });
 }
 
-function sendTitleDetails() {
+function resetHomepageMeatDesc() {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_desc_meta_data";
+    $.getJSON(url, function (json_data) {
+        // Update homepage title.
+        $('#homepage_meta_data').val(json_data.result.data.homepage_meta_desc);
+    });
+}
+
+function sendTitleDetails(theme=1) {
     let form_data = new FormData();
-    form_data.append('homepage_title', $('#homepage_title_container .homepage_name').text());
+    form_data.append('homepage_title', theme == 1 ? $('#homepage_title_container .homepage_name').text() : $('#homepage_theme_2_title_container .homepage_name').text());
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     $.ajax({
         type: 'POST',
@@ -1161,6 +1174,7 @@ function saveHomePageDetails() {
         }
 
         Pace.track(function () {
+            sendTitleDetails(2);
             let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
             $.post(url, JSON.stringify(data), function(resp) {
                 if(resp.status) {
@@ -1177,6 +1191,25 @@ function saveHomePageDetails() {
             });
         });
     }
+}
+
+function saveHomepageMetaData() {
+    $('#homepage_meta_data_btn').prop('disabled', true);
+    let form_data = {
+        'homepage_meta_desc' : $('#homepage_meta_data').val()
+    };
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_desc_meta_data";
+    $.post(url, form_data).done(function(resp) {
+        if(resp.status) {
+            generateAlert(true, "Successfully Saved.");
+        } else {
+            generateAlert(false, "Something went wrong, try again later!");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    }).always(() => {
+        $('#homepage_meta_data_btn').prop('disabled', false);
+    });
 }
 
 function paymentHandler(add_on, amount) {
@@ -1277,6 +1310,9 @@ document.getElementById('header_container').addEventListener('input', function()
     showHideSaveButton(true);
 });
 document.getElementById('homepage_title_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('homepage_theme_2_title_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
 document.getElementById('users_tests_container').addEventListener('input', function() {

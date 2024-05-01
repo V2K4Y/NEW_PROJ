@@ -2689,6 +2689,8 @@ Optional key added in table:
                 <header text color>,
                 <footer text color>
             ]
+• homepage_meta_desc:
+    This key holds the meta description of homepage.
 '''
 
 eg_whitelabel_client_meta = '''
