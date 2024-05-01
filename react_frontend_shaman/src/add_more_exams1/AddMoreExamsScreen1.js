@@ -72,7 +72,7 @@ export class AddMoreExamsScreen1 extends Component {
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
             $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
-            $('#select_exam').text('Select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
+            $('#select_exam').text('Select an Exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
             $('.show_popular_exams_heading').addClass('heading_active');
             $('.show_all_exam_category_heading').removeClass('heading_active');
@@ -146,8 +146,8 @@ export class AddMoreExamsScreen1 extends Component {
                         <Modal.Body>
                             <div className="text-center">
                                 <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
-                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular exams</div>
-                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All Exam category</div>
+                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular Exams</div>
+                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All Exam Category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
