@@ -35,6 +35,11 @@
             }
 			getVernacularTextContent(getLanguageCode());
 			delete_cookie('gram_hatt_special_user');
+			let client_features_value = getLocalStorageByName('client_features_status');
+			let api_response_data = JSON.parse(client_features_value);
+			if (api_response_data['ft_allow_sso']) {
+				$('.sso_block').show();
+			}
 		}
 
 		$scope.setCountryCode = function () {

@@ -9508,6 +9508,11 @@ class GenericHandler(BaseHandler):
                     WHERE client_id = $1 AND meta_key = $2 AND meta_value = $3;
                     '''
                 response_ds['show_whatsapp_contact'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'show_whatsapp_contact', '1') == 1
+                
+                q = "SELECT ft_allow_sso FROM eg_whitelabel_clients WHERE ID = $1;"
+                ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if ft_allow_sso:
+                    response_ds['ft_allow_sso'] = True
 
                 q = '''
                     SELECT meta_key, meta_value
