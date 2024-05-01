@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, time, base64, html
+import os, re, sys, subprocess, time, base64, html, shutil
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -139,6 +139,7 @@ class ImportFromDoc(BaseHandler):
                 import_date = str(import_date_utc.date())
                 import_prefix = int(int(import_date.replace("-" , "")) / 9)
                 temp_dict['id'] = str( import_prefix ) + str( import_id )
+                temp_dict['import_id'] = import_id
                 temp_dict['import_type'] = str(record['import_type'])
                 temp_dict['import_status'] = import_status
                 temp_dict['import_date'] = str(import_date_utc)
@@ -304,6 +305,27 @@ class ImportFromDoc(BaseHandler):
             agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
             await externalServices(self.settings['log'], agent_url, data)
             self.write_api_response(1)
+
+        elif action == "delete_failed_and_pending_import":
+            request_body = escape.json_decode(self.request.body)
+            import_id = request_body.get('import_id')
+
+            if not import_id:
+                return self.write_api_response("", False, "Import id not provided!")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_all_imports WHERE ID = $1;"
+                    await connection.execute(q, import_id)
+
+            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+
+            if os.path.exists(docx_file_folder_path):
+                shutil.rmtree(docx_file_folder_path)
+
+            self.write_api_response(1)
+
 
 class PackagesView(BaseHandler):
     @userAccessByRole
