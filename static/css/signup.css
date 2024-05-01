@@ -2,6 +2,9 @@ body {
   font-family: Roboto; 
   overflow-y: hidden;
 }
+.sso_block {
+  display: none;
+}
 /* Base loader animation */
 #ajax_loading_base {
   display: block;
