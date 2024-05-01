@@ -61,7 +61,6 @@ body {
 
 .calendar_icon {
     margin-right: 1% !important;
-    margin-top: -0.5%;
     width: 2vw;
     height: auto;
 }
@@ -72,7 +71,7 @@ body {
 }
 
 .calendar_container {
-    margin: 3% 13% 5% 13% !important;
+    margin: 0% 13% 5% 13% !important;
 }
 
 .heading-main {
@@ -97,7 +96,7 @@ body {
 
 .content_container {
     margin-bottom: 3%;
-    margin-top: 4.5%;
+    margin-top: 2%;
 }
 
 .content>::marker {
