@@ -517,7 +517,7 @@ export default class L2Sidebar extends Component {
     render() {
         return (
             <div className="row">
-                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12"  isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
+                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
                             <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
