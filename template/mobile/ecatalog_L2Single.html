@@ -93,8 +93,8 @@
 				</div>
 				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details && exam_stat.test_and_quizes > 0">
 					<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
-						<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][0] : vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
+						<b ng-bind="cookie_for_iPhone ? exam_stat.tests_available.toLocaleString('en-IN') : exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
+						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][0] : (cookie_for_iPhone ? vernacularStaticTextContent["block_1_text"][0] : vernacularStaticTextContent["block_1_text"][3])' ng-show="show_quizes_section==1"></p>
 						<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator" ng-if="!client_features_configurations.hide_test_taken_students_count && exam_stat.tests_taken">
