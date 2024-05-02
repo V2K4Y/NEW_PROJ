@@ -34,7 +34,8 @@ export class Coi extends Component {
                 this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/userprofile?action=myaccount";
                 let callback = (eg_this, resp) => {
-                    let coi = resp.result.data.coi;
+                    // Reversing data so that newly added courses appear first
+                    let coi = resp.result.data.coi.reverse();
                     // If active L2 not at first position, bring it to first
                     if (coi[0][0] !== this.props.l2_id) {
                         const current_l2_index = coi.map(a => a[0]).indexOf(this.props.l2_id);
@@ -62,8 +63,9 @@ export class Coi extends Component {
             coi_ids.push(coi_ds[0]);
             new_myprofile_data.push(coi_ds);
         }
+        // As we have reversed the coi data after receiving, so reversed it again before sending to update coi.
         let opt_req_parameters = {
-            data: JSON.stringify({ 'coi': coi_ids }),
+            data: JSON.stringify({ 'coi': coi_ids.reverse() }),
             method: 'POST'
         };
         let url = '/api/v2/get_update_coi?action=update_coi';
