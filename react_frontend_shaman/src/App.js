@@ -7,11 +7,11 @@ import { useState, useEffect } from 'react';
 
 function App() {
     const [app_url, updateAppURL] = useState(null);
-
+ 
     useEffect(() => {
         // API call to get app url.
-        let url = '/api/v1/generic_handler?action=get_ios_app_url';
-        egAPICall(url, (eg_this, resp) => {
+        let get_app_url = '/api/v1/generic_handler?action=get_ios_app_url';
+        egAPICall(get_app_url, (eg_this, resp) => {
             if (resp.status) {
                 updateAppURL(resp.result.data);
             }

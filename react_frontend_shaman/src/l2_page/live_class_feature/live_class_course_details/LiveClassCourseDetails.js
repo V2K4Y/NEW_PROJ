@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData } from '../../../Constant';
+import { BASE_URL, egAPICall, overflow_multiline_text_style, error_dialog_button, fetchVideoData, getCookie, randString, getIframeEventHandler, downloadData, isAppUpdatedToLatestVersion, getDownloadedData, joinZoomMeeting } from '../../../Constant';
 import { Modal } from 'react-bootstrap';
 import $ from 'jquery';
 import { MdOutlineExpandMore, MdOutlineExpandLess } from "react-icons/md";
@@ -148,49 +148,13 @@ export default class LiveClassCourseDetails extends Component {
     }
 
     getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
-        this.setState({ api_call_data_loading: true });
         // API call for zoom sdk credentials
-        let opt_req_parameters = {
-            data: {
-                'action': 'get_renewed_zoom_meeting_credentials',
-                'live_class_schedule_id': live_class_schedule_id
-            },
-            method: 'POST'
-        };
-        let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
-        // Sending event to Swift with zoom credentials
-        let msg_wv = {
-            'wv_action': 'join_zoom_meeting',
-            'wv_data': JSON.stringify({
-                "username": this.props.username,
-                "meeting_id": zoom_meeting_id,
-                "meeting_password": zoom_meeting_password,
-                "jwt_token": resp.result.data.jwt_token
-            })
-        }
-        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-
-        // Global function called from Swift when user successfully joined the meeting.
-        window.userJoinedTheMeeting = () => {
-            // To update the attendee count in DB which will be shown in Attendee Details of WL Admin.
-            let opt_req_parameters = {
-                data: {
-                    'action': 'get_meeting_autorenew_time_and_zoom_host_id',
-                    'live_class_schedule_id': live_class_schedule_id
-                },
-                method: 'POST'
-            };
-            let url = '/api/v1/android/generic_handler';
-            egAPICall(url, (eg_this, resp) => {
-                if (resp.status) {
-                    // API call successful.
-                } else {
-                    console.log(resp.msg)
-                }
-            }, this, opt_req_parameters);
-        }
-        this.setState({ api_call_data_loading: false });
+        this.setState({ api_call_data_loading: true });
+        joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.props.username, () => {
+            this.setState({ api_call_data_loading: false });
+        }, (error_msg) => {
+            this.errorStateHandler(error_msg);
+        });
     }
 
     buyCourse = () => {
