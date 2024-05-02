@@ -452,12 +452,14 @@
                     sec_load_progress_value += parseFloat((10 / $scope.report_data.scorecard.length).toFixed(2));
                     changeProgressbarValue(sec_load_progress_value);
                 }
+                let client_features_value = getLocalStorageByName('client_features_status');
+                let api_response_data = JSON.parse(client_features_value);
                 let html = `
                 <div id="Physics" class="exm_reporttabcontent" >
                     <div class="full_screen_btn">
                         <div>
                             <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
-                            ${($('#allow_test_report_pdf').text() == "1") ? '<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>' : ''}
+                            ${(api_response_data['ft_allow_test_report_pdf']) ? '<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>' : ''}
                         </div>
                     </div>
                     <div class="full_screen_title">
