@@ -71,7 +71,7 @@ function fillCouponDropdownAndShowCard() {
     $.getJSON(url, function(resp) {
         let html = "";
         getTestSeriesCouponStatus(resp.result.data.testseries_coupon)
-        getCousesCouponStatus(resp.result.data.testseries_coupon)
+        getCousesCouponStatus(resp.result.data)
         let data = resp.result.data;
         if(data.testseries_coupon.length || data.live_class_course_coupons_count) {
             if (data.testseries_coupon.length) {
@@ -81,9 +81,12 @@ function fillCouponDropdownAndShowCard() {
                         // Non-activation code coupon group can be those like % discount coupons.
                         return;
                     }
-                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
                     // Update global variable to give live status update to user on coupon change
                     PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
+                    if ([7, 8, 9].includes(dt[7])) {
+                        return;
+                    }
+                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
                 });
             }
             if (data.video_course_coupons_count) {
@@ -421,84 +424,33 @@ function getUrlArgument(arg) {
 }
 
 function searchStudentWithActivationKey() {
-    let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=search_student_alloted_package";
-    let data = {
-        'user_credential' : $('#search_user_with_alloted_coupon input').val()
-    }
     $('#search_user_with_alloted_coupon button').prop('disabled', true);
-    $.get(url, data, function(response) {
-        if (response.status) {
-            let response_data = response.result.data;
-            let html = '';
-            if (response_data.testseries_data){
-                for (let data of response_data.testseries_data){
-                    html += `
-                        <tr style="cursor: pointer;">
-                            <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                            <td onclick="studentTDClick(this)">${data[1]}</td>
-                            <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">${data[3]}</td>
-                            <td onclick="studentTDClick(this)">${data[4]}</td>
-                            <td onclick="studentTDClick(this)">${data[5]}</td>
-                            <td onclick="studentTDClick(this)">${data[6]}</td>
-                            <td onclick="studentTDClick(this)">${data[7]}</td>
-                        </tr>`;
-                }
-            }
-            if (response_data.product_data){
-                let coupon_type_course_mapping = {
-                    "7" : "Live Class Course",
-                    "8" : "Video Course",
-                    "9" : "E-Library Course"
-                }
-                for (let data of response_data.product_data){
-                    html += `
-                        <tr style="cursor: pointer;">
-                            <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                            <td onclick="studentTDClick(this)">${data[1]}</td>
-                            <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">${coupon_type_course_mapping[data[7]]}</td>
-                            <td onclick="studentTDClick(this)">${data[3]}</td>
-                            <td onclick="studentTDClick(this)">---</td>
-                            <td onclick="studentTDClick(this)">${data[4]}</td>
-                            <td onclick="studentTDClick(this)">${data[5]}</td>
-                        </tr>`;
-                }
-            }
-            $('#student_packages_detail tbody').html(html);
-        } else {
-            $('#student_packages_detail').html(`<div style="text-align:center;">${response.msg}.</div>`);
-        }
-        $('#student_packages_detail').show();
-        $('#search_user_with_alloted_coupon button').prop('disabled', false);
-    })
+    let coupon_group_id = $('#coupon_group_id_hidden').val();
+    let search_query = $('#search_user_with_alloted_coupon input').val()
+    let coupon_type = null;
+    if ($('#coupon_type_hidden').val()) {
+        coupon_type = $('#coupon_type_hidden').val();
+    }
+    getAllotedCouponDetails(coupon_group_id, '1', coupon_type, search_query);
+    $('#search_user_with_alloted_coupon button').prop('disabled', false);
 }
 
-function selectStudentToDeactivateCoupon() {
-    $('#button_remove_coupon').fadeIn();
-}
-
-function removeCoupon() {
-    if (confirm("Are you sure you want to deactivate?")){
+function removeCoupon(user_id, coupon_id) {
+    if (confirm("Are you sure you want to deactivate?")) {
         let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=deactivate_coupon_code";
-        let data = JSON.parse($("input[name='user_info']:checked").val());
-        $('#button_remove_coupon .btn').prop('disabled', true);
+        $(`#coupon_alloted_${user_id} .btn`).prop('disabled', true);
         let ds = {
-            'user_id': data[0],
-            'coupon_id': data[1]
+            'user_id': user_id,
+            'coupon_id': coupon_id
         }
         $.post(url, ds, function(response) {
             if (response.status){
                 generateAlert(true, response.msg);
-                $("input[name='user_info']:checked").parent().parent().remove();
-                if (!$("input[name='user_info']").length) {
-                    $('#student_packages_detail').html('<div style="text-align:center;">No activation code is alloted to the user.</div>');
-                    $('#button_remove_coupon').fadeOut();
-                }
+                $(`#coupon_alloted_${user_id}`).remove();
             } else {
                 generateAlert(false, response.msg);
             }
-            $('#button_remove_coupon .btn').prop('disabled', false);
+            $(`#coupon_alloted_${user_id} .btn`).prop('disabled', false);
         })
     }
 }
@@ -533,12 +485,14 @@ function getTestSeriesCouponStatus(data) {
             if (row[4] && [3, 4].includes(row[7])) {
                 html += `
                     <tr id="cgid_${row[0]}">
-                        <td>
+                        <td class="download_and_activation_btn">
                             <div style="display:inline-table">${row[1]}</div>
-                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
-                                <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
+                            <div style="display: inline-flex;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
                                     <i class="fa fa-clone fa-flip-horizontal"></i>
                                 </button>
+                            </div>
+                            <div style="display: inline-flex;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
                                 <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}')">
                                     <i class="fa fa-download"></i>
                                 </button>
@@ -557,7 +511,7 @@ function getTestSeriesCouponStatus(data) {
             }
         });
         html = `
-            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
                 <thead class="thead-light">
                     <tr>
                         <th>Activation Group Name</th>
@@ -603,30 +557,34 @@ function getTestSeriesCouponStatus(data) {
 function getCousesCouponStatus(data) {
     // Update card showing coupon allotment existing status
     let html = "";
-    if(data.length) {
-        $.each(data, function(_, row) {
-            let course_name = ''
-            if (row[7] === 7) {
-                course_name = 'Live Classes'
+    let courses_heading = [];
+    if(data.testseries_coupon.length) {
+        $.each(data.testseries_coupon, function(_, row) {
+            let course_name = '';
+            if (row[7] === 7 && data.ft_allow_live_classes) {
+                course_name = 'Live Classes';
+                courses_heading.push('Live Classes');
             }
-            else if (row[7] === 8) {
-                course_name = 'Video Course'
+            else if (row[7] === 8 && data.ft_allow_video_course) {
+                course_name = 'Video Courses';
+                courses_heading.push('Video');
             }
-            else if (row[7] === 9) {
-                course_name = 'E-Library'
+            else if (row[7] === 9 && data.ft_allow_e_library) {
+                course_name = 'E-Library';
+                courses_heading.push('E-Library');
             }
-            if (row[4] && [7, 8, 9].includes(row[7])) {
+            if (row[4] && ((row[7] === 7 && data.ft_allow_live_classes) || (row[7] === 8 && data.ft_allow_video_course) || (row[7] === 9 && data.ft_allow_e_library))) {
                 html += `
                     <tr id="cgid_${row[0]}">
-                        <td>
+                        <td class="download_and_activation_btn">
                             <div style="display:inline-table">${course_name}</div>
-                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
-                                <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
+                            <div style="display: inline-block;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
                                     <i class="fa fa-clone fa-flip-horizontal"></i>
                                 </button>
                             </div>
-                            <div style="display: -webkit-inline-box;" data-toggle="tooltip" data-original-title="Download alloted coupons">
-                                <button class="btn btn-square btn-link popup-btn" data-toggle="modal" data-target=".modal" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
+                            <div style="display: inline-block;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
+                                <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
                                     <i class="fa fa-download"></i>
                                 </button>
                             </div>
@@ -637,10 +595,10 @@ function getCousesCouponStatus(data) {
             }
         });
         html = `
-            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
                 <thead class="thead-light">
                     <tr>
-                        <th>Activation Course Name</th>
+                        <th id="table_main_heading"></th>
                         <th>Total Issued</th>
                         <th>Currently Available</th>
                     </tr>
@@ -658,7 +616,16 @@ function getCousesCouponStatus(data) {
                 <div class="text-muted">No coupons purchased</div>
             </div>`;
     }
+    let courses_main_heading = 'Live Class, Video & E-library Courses Activation Keys';
+    if (courses_heading.length === 1) {
+        courses_main_heading = `${courses_heading[0]} Courses Activation Keys`;
+    } else if (courses_heading.length === 2) {
+        courses_main_heading = `${courses_heading[0]} & ${courses_heading[1]} Courses Activation Keys`;
+    } else if (courses_heading.length === 3) {
+        courses_main_heading = `${courses_heading[0]}, ${courses_heading[1]} & ${courses_heading[2]} Courses Activation Keys`;
+    }
     $('#courses_activation_key .card-body').html(html);
+    $('#course_main_heading, #table_main_heading').html(courses_main_heading);
     // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
     // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
     function updateToolTip() {
@@ -845,8 +812,8 @@ function successfullPaymentRedirect() {
     window.location.href = target_url;
 }
 
-function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null) {
-    let url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}${(coupon_type) ? '&coupon_type='+coupon_type: ''}`;
+function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null, search_query=null) {
+    let url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}${(coupon_type) ? '&coupon_type='+coupon_type: ''}${(search_query) ? '&search_query='+search_query: ''}`;
     $.get(url, function(resp) {
         if(resp.status) {
             let json_data = resp.result.data;
@@ -854,14 +821,24 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null) {
             if(json_data['paged_results'].length) {
                 $.each(json_data['paged_results'], function(idx, node) {
                     html_table += `
-                        <tr>
+                        <tr id="coupon_alloted_${node[5]}">
                             <td>${idx + 1 + (page_id - 1) * 10}</td>
                             <td>${node[0]}</td>
                             <td>${node[2]}</td>
                             <td>${node[3]}</td>
+                            <td>${node[6]}</td>
                             <td style="min-width: 8em;">
                                 <div>${localDatetimeString(node[1])}</div>
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
+                            </td>
+                            <td>${node[7]}</td>
+                            <td>
+                                <div data-toggle="tooltip" data-placement="top" data-original-title="Remove Alloted Activation Key">
+                                    <button class="btn btn-sm btn-primary" type="button" onclick="removeCoupon(${node[5]}, ${node[4]})">
+                                        <i class="fa fa-dot-circle-o"></i> <span> Remove </span>
+                                    </button>
+                                </div>
+                                
                             </td>
                         </tr>`;
                 });
@@ -870,10 +847,13 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null) {
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>Coupon Code</th>
+                                <th>Activation Key</th>
                                 <th>User</th>
                                 <th>Phone</th>
+                                <th>Package Name</th>
                                 <th>Activation Date</th>
+                                <th>Validity</th>
+                                <th>Remove Alloted Key</th>
                             </tr>
                         </thead>
                         <tbody">
@@ -891,7 +871,7 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null) {
                             html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             html_footer += `
-                                <li onclick="getAllotedCouponDetails(${coupon_group_id}, ${data}, ${coupon_type});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                <li onclick="getAllotedCouponDetails(${coupon_group_id}, ${data}, ${coupon_type}, ${search_query});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                         }
@@ -911,8 +891,32 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null) {
                         <div class="text-muted">No Coupons</div>
                     </div>`;
             }
+            let coupon_type_html_str = '';
+            if (coupon_type) {
+                coupon_type_html_str = `<input type="hidden" id="coupon_type_hidden" value=${coupon_type}>`;
+            }
+            html_table = `
+                <form>
+                    <div class="from-group row justify-content-center mb-3">
+                        <label class="col-md-3 col-form-label" for="search_text">Search User</label>
+                        <div class="col-md-6">
+                            <div class="input-group" id="search_user_with_alloted_coupon">
+                                <input type="search" class="form-control" placeholder="Type Email or Mobile">
+                                <input type="hidden" id="coupon_group_id_hidden" value=${coupon_group_id}>
+                                ${coupon_type_html_str}
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="button" style="margin-left:-1px;" onclick="searchStudentWithActivationKey();"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                            <small class="text-muted">Please enter email or mobile no. of the user.</small>
+                        </div>
+                    </div>
+                </form>
+                ${html_table}`;
             $(".modal-body").html(html_table);
             $(".modal-footer").html(html_footer);
+            $(".modal").modal('show');
+            $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
         }
     });
 }
