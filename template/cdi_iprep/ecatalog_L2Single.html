@@ -102,7 +102,7 @@
                 </div>
             </div>
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
-            <div class="Ts_headerFull_W">
+            <div class=" Ts_headerFull_W">
                 <nav class="navbar navbar-default TsH_Navigation" style="position: fixed; width: 100%; z-index: 99999;"
                     id="Tst_Fixed_navbar">
                     <div class="TsH_toolbar">
@@ -168,7 +168,7 @@
 
                                 <div style="padding-left: 1.4%; padding-bottom: 1%; display: flex; align-items: center;">
                                     <div class="history_fallback" ng-click="historyFallback()">
-                                        <img src="/static/cdi_iprep/images/arrow-left.svg" alt="">
+                                        <img id="img"src="/static/cdi_iprep/images/arrow-left.svg" alt="">
                                     </div>
                                     
                                     <span style="color: #0070FF;font-size: 18px;"><a href="/" target="_self">Test Prep</a> </span>
@@ -257,8 +257,11 @@
                                                     </div>
 
                                                     
-                                                    <div style="display: inline-block; border-color: #0070FF;" class="unlock" ng-if="paper[4] != 1">
-<a class="start_Exam" ng-click="show_pk();goToUnlock('unlockTest')"><span  ng-bind='vernacularStaticTextContent["start_test"]'></span></a>
+                                                    <div style="display: inline-block;" class="unlock" ng-if="paper[4] != 1">
+                                                        <a ng-click="show_pk();goToUnlock('unlockTest')" style="font-size: large;">
+                                                            <img src="/static/cdi_iprep/images/lock.svg" alt="lock">
+                                                            
+                                                        </a>
 </div>
                                                 </div>
                                             </div>

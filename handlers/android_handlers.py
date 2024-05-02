@@ -1266,7 +1266,7 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.video_course_id = VC.ID AND PT.user_id = $2
                     %s
-                    WHERE VC.origin_wl_id = $1 %s AND VC.active
+                    WHERE VC.origin_wl_id = $1 %s AND VC.active AND CDV.active
                     GROUP BY VC.ID, PT.video_course_id %s
                     ORDER BY VC.date_created DESC %s;
                     ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)
@@ -1345,9 +1345,10 @@ class GenericHandler(BaseHandler):
                     SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(DISTINCT(CEBM.ID)) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.ebook_course_id = EBC.ID AND PT.user_id = $2
                     %s
-                    WHERE EBC.origin_wl_id = $1 %s AND EBC.active
+                    WHERE EBC.origin_wl_id = $1 %s AND EBC.active AND CDEB.active
                     GROUP BY EBC.ID, PT.ebook_course_id %s
                     ORDER BY EBC.date_created DESC %s;
                     ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)

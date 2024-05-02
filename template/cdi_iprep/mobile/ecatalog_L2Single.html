@@ -100,12 +100,12 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 <button class="mobExm_tablink" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" ng-class="((sub_data.name == x.name) ? 'active' : '')"></button>
 </div>
 <div class="exam_course_pattern" >
-<div class="container">
+<div class="container-fluid">
 <div class="row exam_course_pattern_start">
 <div class="tspattern_desktop_view">
 
     
-<div class="col-xs-12 col-sm-8 col-md-9 " style="padding-right: 0; padding-left: 0;">
+<div class="col-12 " style="padding-right: 0; padding-left: 0;">
 <div class="exam_course_test_section" ng-if="FirstElement.length > 0">
 <div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
 <h2 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h2>
@@ -130,7 +130,7 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 <div class="tab-navigation">
  
     <div class="tab">
-      <button style="overflow: scroll;font-size: 16px; font-weight: bold; margin-right: 7%; margin-top: 8%; color: rgb(201, 201, 201); padding-left: 0;" class="tablinks nav-item " ng-repeat="x in all_test.L3" label="x.name" for="exam{{!$index}}" ng-bind="x.name" ng-click="load_another_data(x.name, x.url);" ng-class="((sub_data.name == x.name) ? 'active' : '')">
+      <button style="overflow: scroll;font-size: 16px; font-weight: bold; margin-right: 20px; margin-top: 20px; color: rgb(201, 201, 201); padding-left: 0;" class="tablinks nav-item " ng-repeat="x in all_test.L3" label="x.name" for="exam{{!$index}}" ng-bind="x.name" ng-click="load_another_data(x.name, x.url);" ng-class="((sub_data.name == x.name) ? 'active' : '')">
           {{!x.name}}</button>
     </div>
 </div>
@@ -184,9 +184,8 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
         &nbsp;&nbsp;
         <span ng-bind="min_converter(paper[3])"></span></p>
     </div>
-    <div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
-    <p class="lang_style">
-    </p>
+    <div class="exam_course_test_paper_start" style="position: relative; top: -20px;" ng-if="paper[4] == 1">
+        <a class="start_Exam" style="background: #0077FF;color: white;border-radius: 14px;" ng-click="show_pk();goToUnlock('unlockTest')"><span  ng-bind='vernacularStaticTextContent["start_test"]'></span></a>
     
     <a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
     <a ng-if="isLoggedIn() && !paper[7] || all_test.disallow_reattempt"  style="background: #0077FF;color: white;border-radius: 14px;"

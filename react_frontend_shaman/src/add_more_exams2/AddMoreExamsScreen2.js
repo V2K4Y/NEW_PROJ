@@ -122,7 +122,7 @@ export class AddMoreExamsScreen2 extends Component {
                             </Accordion>
                         </Modal.Body>
                         <div className={styles.add_more_exams_button_bottom_nav}>
-                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an exam category'}</button>
+                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an Exam'}</button>
                         </div>
                     </Modal>
                 </div>

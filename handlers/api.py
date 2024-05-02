@@ -5244,7 +5244,7 @@ class PackageDetailsAjax(BaseHandler):
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
                         LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.ID = CEBM.parent_id
-                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2
+                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2 AND CDEB.active
                         GROUP BY EBC.ID;
                         '''
                     db_result_ebook_course_details = await connection.fetchrow(q, ebco_id, self.eg_hosttable_prefix)
@@ -9496,7 +9496,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf']
 
             if sub_action == 'get_admin_features':
                 meta_keys.append('ft_allow_app_theme_customisation')
@@ -9508,6 +9508,11 @@ class GenericHandler(BaseHandler):
                     WHERE client_id = $1 AND meta_key = $2 AND meta_value = $3;
                     '''
                 response_ds['show_whatsapp_contact'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'show_whatsapp_contact', '1') == 1
+                
+                q = "SELECT ft_allow_sso FROM eg_whitelabel_clients WHERE ID = $1;"
+                ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if ft_allow_sso:
+                    response_ds['ft_allow_sso'] = True
 
                 q = '''
                     SELECT meta_key, meta_value
@@ -9529,7 +9534,7 @@ class GenericHandler(BaseHandler):
                         ft_ios_app_json_data = escape.json_decode(row['meta_value'])
                         if 'ios_main_app_url' in ft_ios_app_json_data:
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
-                    elif row['meta_key'] in ['url_telegram', 'ft_allow_homepage_customization']:
+                    elif row['meta_key'] in ['url_telegram', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf']:
                         response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
@@ -10286,14 +10291,19 @@ class GenericHandler(BaseHandler):
             if sub_action in ['get_live_class_data', 'get_video_course_data', 'get_ebook_data']:
                 action_table_mapping = {
                     'get_live_class_data': ["eg_live_class_courses", "eg_zoom_scheduled_live_classes"],
-                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping"],
-                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping"]
+                    'get_video_course_data': ["eg_video_courses", "eg_video_course_and_video_mapping", "eg_video_courses_dropbox_videos", "video_id"],
+                    'get_ebook_data': ["eg_ebook_courses", "eg_ebook_course_and_ebook_mapping", "eg_ebook_courses_dropbox_ebooks", "ebook_id"]
                 }
 
                 optional_table_join_q = '''
                                         INNER JOIN %s AS EPT ON EPT.l2_id = L2.ID AND EPT.origin_wl_id = $1 AND EPT.active
                                         INNER JOIN %s AS CMT ON CMT.course_id = EPT.id
                                         ''' % (action_table_mapping[sub_action][0], action_table_mapping[sub_action][1])
+                # For video course or E-Library, check only for active videos or ebooks
+                if sub_action in ['get_video_course_data', 'get_ebook_data']:
+                    optional_table_join_q += '''
+                                            INNER JOIN %s AS DVT ON DVT.ID = CMT.%s AND DVT.active
+                                            ''' % (action_table_mapping[sub_action][2], action_table_mapping[sub_action][3])
                 optional_q_args.append(self.eg_hosttable_prefix)
             elif sub_action == 'get_test_series_data':
                 allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]

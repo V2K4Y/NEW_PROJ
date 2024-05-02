@@ -14,6 +14,14 @@
             if (window.location.href.includes('email')) {
                 $scope.autofill = url.searchParams.get('email');
             }
+            
+            setTimeout(() => {
+                let client_features_value = localStorage.getItem('client_features_status');
+                let api_response_data = JSON.parse(client_features_value);
+                if (api_response_data['ft_allow_sso']) {
+                    $('.sso_block').show();
+                }
+            },0);
         }
         $scope.loadder = function () {
             function delete_cookie(name) {
@@ -403,7 +411,7 @@
                         $('#heading_2').html(response_data['heading_2']);
                     } else {
                         $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
-                    }       
+                    }
 				} else {
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);

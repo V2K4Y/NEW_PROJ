@@ -1,6 +1,9 @@
 body { 
   font-family: Roboto; 
 }
+.sso_block {
+  display: none;
+}
 /*#signup_banner {
     background: url('../images/bg-img.jpg') no-repeat fixed;
     color: #fff;
