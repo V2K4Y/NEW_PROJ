@@ -8912,19 +8912,28 @@ class CouponsStatus(BaseHandler):
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                ft_allow_bulk_signup = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_bulk_signup')
+                db_result_of_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_bulk_signup', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library'])
             response_ds = {
                 'testseries_coupon': [
                     (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'], ins['coupon_type'])
                     for ins in insight
                 ]
             }
-            if ft_allow_bulk_signup:
-                response_ds['ft_allow_bulk_signup'] = True
+
+            for allowed_key in db_result_of_keys:
+                if allowed_key['meta_key'] == 'ft_allow_bulk_signup':
+                    response_ds['ft_allow_bulk_signup'] = True
+                if allowed_key['meta_key'] == 'ft_allow_live_classes':
+                    response_ds['ft_allow_live_classes'] = True
+                if allowed_key['meta_key'] == 'ft_allow_video_course':
+                    response_ds['ft_allow_video_course'] = True
+                if allowed_key['meta_key'] == 'ft_allow_e_library':
+                    response_ds['ft_allow_e_library'] = True
+
             if coupon_type_and_active_count_mapping.get(7) is not None:
                 response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
             if coupon_type_and_active_count_mapping.get(8) is not None:
@@ -8936,12 +8945,15 @@ class CouponsStatus(BaseHandler):
         elif action == "get_alloted_coupon_data":
             coupon_group_id = int(self.get_argument('coupon_group_id'))
             coupon_type = self.get_argument('coupon_type', None)
+            search_query = self.get_argument('search_query', None)
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 10
             async with self.settings['pool'].acquire() as connection:
                 q_optional = ''
                 if coupon_type:
-                    q_optional = ' AND EC.coupon_type = %s' % coupon_type
+                    q_optional += " AND EC.coupon_type = %s" % coupon_type
+                if search_query:
+                    q_optional += " AND (EU.user_email = '%s' OR EU.user_phone = '%s')" % (search_query, search_query)
 
                 q_count = '''
                     SELECT COUNT(1)
@@ -8950,18 +8962,37 @@ class CouponsStatus(BaseHandler):
                     INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
                     WHERE EC.coupongroup_id=$1 %s;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional)
+
                 q_data = '''
-                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name, EU.user_phone
-                    FROM eg_%s_coupons AS EC
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
-                    INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
-                    WHERE EC.coupongroup_id=$1 %s
-                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional, 10, offset)
+                    SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, EPWL.pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPT.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                    WHERE EC.coupongroup_id = $1 %s
+                    ORDER BY EPT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional, 10, offset)
+
+                if coupon_type:
+                    q_data = '''
+                        SELECT EC.coupon_code, EPT.date_created::TEXT, EU.user_name, EU.user_phone, EC.id AS coupon_id, EU.id AS user_id, COALESCE(LCC.course_name, VCC.course_name, EBC.course_name) as pack_name, EU.id AS user_id, ECG.validity::TEXT AS validity
+                        FROM eg_%s_users AS EU
+                        INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
+                        INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
+                        INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                        LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
+                        LEFT JOIN eg_video_courses AS VCC ON VCC.ID = EPT.video_course_id
+                        LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
+                        WHERE EC.coupongroup_id = $1 %s 
+                        ORDER BY EPT.date_created DESC LIMIT %s OFFSET %s;
+                        '''  % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional, 10, offset)
+
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
-            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone']) for _ in paged_results]
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone'], _['coupon_id'], _['user_id'], _['pack_name'], _['validity'] if not coupon_type else '-') for _ in paged_results]
             DS['count'] = count
             self.write_api_response(DS)
 
@@ -9140,45 +9171,6 @@ class ajaxAllotActivationKey(BaseHandler):
                     res = await connection.fetch(q, *keyword_list)
             data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
             self.write_api_response(data)
-
-        elif action == 'search_student_alloted_package':
-            user_credential = self.get_argument('user_credential')
-            user_credential = await self.sanitize_input(user_credential)
-            response_data = {
-                'testseries_data': None,
-                'product_data': None
-            }
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, ECG.group_name, EPWL.pack_name, EPT.amount::TEXT, ECG.validity::TEXT
-                    FROM eg_%s_users AS EU
-                    INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPT.package_id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
-                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
-                    WHERE EU.user_email = $1 OR EU.user_phone = $1 AND EC.coupon_type = 3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_testseries_data = await connection.fetch(q, user_credential)
-
-                q = '''
-                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, COALESCE(LCC.course_name, VCC.course_name, EBC.course_name) as course_name, EPT.amount::TEXT, EC.coupon_type::TEXT
-                    FROM eg_%s_users AS EU
-                    INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
-                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
-                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
-                    LEFT JOIN eg_video_courses AS VCC ON VCC.ID = EPT.video_course_id
-                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
-                    WHERE (EU.user_email = $1 OR EU.user_phone = $1) AND EC.coupon_type = ANY($2::INT[]);
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_product_data = await connection.fetch(q, user_credential, [7, 8, 9])
-            if db_result_testseries_data:
-                response_data['testseries_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['group_name'], _['pack_name'], _['validity'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_testseries_data]
-            if db_result_product_data:
-                response_data['product_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['course_name'], _['coupon_code'], _['amount'], _['coupon_id'], _['coupon_type']] for _ in db_result_product_data]
-            if db_result_testseries_data or db_result_product_data:
-                return self.write_api_response(response_data)
-            return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
 
         elif action == "get_available_live_class_courses":
             async with self.settings['pool'].acquire() as connection:
