@@ -1018,6 +1018,7 @@ ul.mobQS_quest_ans_click {
 	}
 .ans_li {
 	display: inline-flex;
+	align-items: center;
 	width: 100%;
 }
 .short_margin {
