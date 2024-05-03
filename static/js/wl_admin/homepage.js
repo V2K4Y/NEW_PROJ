@@ -1291,10 +1291,11 @@ function consumedCouponProgressBarData() {
 }
 
 function updateNotificationCard(response_data) {
-    let notification_html = '';
+    let contnet_notification_html = '';
+    let total_announcement = 0;
     if ('content_announcement_list' in response_data) {
         response_data.content_announcement_list.forEach((element) => {
-            notification_html += `
+            contnet_notification_html += `
                 <div class="alert alert-primary p-1 mb-2" role="alert">
                     <div class="row">
                         <div class="col-md-12 notification_text">${element[0]}</div>
@@ -1304,14 +1305,60 @@ function updateNotificationCard(response_data) {
                     </div> 
                 </div>`;
         });
-        $('#announcements').html(notification_html);
-    } else {
+        $('#announcements').html(contnet_notification_html);
+        total_announcement += response_data.content_announcement_list.length;
+    }
+    $('#content_updates_btn').find('small').text(` (${'content_announcement_list' in response_data ? response_data.content_announcement_list.length : 0})`);
+    
+    let tech_notification_html = '';
+    if ('tech_announcement_list' in response_data) {
+        response_data.tech_announcement_list.forEach((element) => {
+            tech_notification_html += `
+                <div class="alert alert-primary p-1 mb-2" role="alert">
+                    <div class="row">
+                        <div class="col-md-12 notification_text">${element[0]}<br></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-7 notification_text"><small>by ${element[1]}</small></div>
+                        <div class="col-md-5 text-right notification_text font-italic"><small>${element[2]}</small></div>
+                    </div> 
+                </div>`;
+        });
+        $('#tech_announcements').html(tech_notification_html);
+        total_announcement += response_data.tech_announcement_list.length;
+    }
+    $('#tech_updates_btn').find('small').text(` (${'tech_announcement_list' in response_data ? response_data.tech_announcement_list.length : 0})`);
+    
+    if (!('tech_announcement_list' in response_data) && !('content_announcement_list' in response_data)) {
         $('.dropdown-menu').remove();
     }
+    if (!('content_announcement_list' in response_data)) {
+        $('#tech_updates_btn').click();
+    }
+
     $('.notifier').show();
-    $('.no_of_update').text(response_data.content_announcement_list ? response_data.content_announcement_list.length : '0');
+    $('.no_of_update').text(total_announcement);
+}
+
+function showCradData(event, card_id) {
+    event.preventDefault();
+    $(`#${card_id}`).show();
+    if (card_id == 'announcements') {
+        $('#tech_announcements').hide();
+        $('#content_updates_btn').addClass('nav_active');
+        $('#tech_updates_btn').removeClass('nav_active');
+    } else {
+        $('#announcements').hide();
+        $('#tech_updates_btn').addClass('nav_active');
+        $('#content_updates_btn').removeClass('nav_active');
+    }
 }
 
 function setRecentDownAlignment() {
     $('.dropdown-menu').css({'right' : '0', 'left' : 'auto'});
+    $('.notifier').attr("aria-expanded", true)
 }
+
+document.getElementsByClassName('dropdown-menu')[0].addEventListener('click', function(event) {
+    event.stopPropagation();
+});
