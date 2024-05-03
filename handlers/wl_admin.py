@@ -8907,7 +8907,7 @@ class CouponsStatus(BaseHandler):
             # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CG.ID, CG.group_name, AC.coupon_type::INTEGER, CG.validity::INTEGER, CG.level_applicable::INTEGER, COALESCE(AC.active_count, 0) AS active_count, TC.total_issued, CG.activation_code_only
+                    SELECT CG.ID, CG.group_name, COALESCE(AC.coupon_type::INTEGER, TC.coupon_type::INTEGER) AS coupon_type, CG.validity::INTEGER, CG.level_applicable::INTEGER, COALESCE(AC.active_count, 0) AS active_count, TC.total_issued, CG.activation_code_only
                     FROM eg_coupon_groups AS CG
                     INNER JOIN (
                         SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued, coupon_type
