@@ -13969,7 +13969,7 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value=$3;
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_meta_desc', homepage_meta_desc)
-                        return self.write_api_response(1)
+                    await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'slider':
                 file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']

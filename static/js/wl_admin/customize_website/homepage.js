@@ -484,11 +484,8 @@ function resetTitleDetails() {
     $.getJSON(url, function (json_data) {
         // Update homepage title.
         const active_template = $('input[name="homepage_template_id"]:checked').val();
-        if (active_template === '1') {
-            $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
-        } else {
-            $('#homepage_theme_2_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
-        }
+        $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
+        $('#homepage_theme_2_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
     });
 }
 
@@ -1201,15 +1198,12 @@ function saveHomepageMetaData() {
     };
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_desc_meta_data";
     $.post(url, form_data).done(function(resp) {
-        if(resp.status) {
-            generateAlert(true, "Successfully Saved.");
-        } else {
-            generateAlert(false, "Something went wrong, try again later!");
-        }
+        generateAlert(true, "Successfully Saved.");
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     }).always(() => {
         $('#homepage_meta_data_btn').prop('disabled', false);
+        $('#meta_data_modal').modal('toggle');
     });
 }
 
