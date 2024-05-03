@@ -175,6 +175,8 @@ class HomePage(BaseHandler):
             db_result_homepage_customization_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_homepage_customization')
             active_template = escape.json_decode(db_result_homepage_customization_data)[0] if db_result_homepage_customization_data else '1'
 
+            q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+            homepage_page_meta_desc = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_meta_desc')
 
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
@@ -183,9 +185,9 @@ class HomePage(BaseHandler):
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template == '2':
-                    return self.render('mobile/homepage_template_2_iframe.html', r_data=self.eg_hosttable_meta)
+                    return self.render('mobile/homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
-                    return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+                    return self.render('mobile/homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
         else:
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
@@ -193,9 +195,9 @@ class HomePage(BaseHandler):
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 if active_template == '2':
-                    return self.render('homepage_template_2_iframe.html', r_data=self.eg_hosttable_meta)
+                    return self.render('homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
-                    return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+                    return self.render('homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
