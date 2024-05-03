@@ -691,7 +691,7 @@
     <script src="{{ static_url('node_modules/coreui/dist/vendors/@coreui/coreui/js/coreui.min.js') }}"></script>
     <!-- Plugins and scripts required by this view-->
     <script src="{{ static_url('js/wl_admin/common.js') }}"></script>
-    <script data-pace-options='{"eventLag": false}' src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
+    <script data-pace-options='{"eventLag": false, "restartOnRequestAfter":true}' src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
     <script>
         function removeOverlay() {
             document.getElementById('pace_overlay').style.display = 'none';
