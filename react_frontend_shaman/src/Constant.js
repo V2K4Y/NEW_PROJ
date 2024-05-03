@@ -4,8 +4,13 @@ import package_json from '../package.json'
 const EG_ENVIRON = 'LIVE';
 export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
 export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/index.html` : '';
+export let apn_data = {
+    apn_device_token: null,
+    apn_key_id: null,
+    app_bundle_id: null
+};
 
-export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}) {
+export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null) {
     let url = BASE_URL + rel_url
     if (callback !== null) {
         $.ajax({
@@ -13,6 +18,9 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
             xhrFields: { withCredentials: true },
             success: (resp) => {
                 callback(eg_this, resp);
+            },
+            error: () => {
+                if (error_callback) { error_callback(eg_this); }
             },
             ...opt_req_parameters
         });
@@ -362,4 +370,86 @@ export function getDownloadedData(ns_user_default_key_name, course_id, callback)
 export function isAppUpdatedToLatestVersion(version) {
     // Returns boolean value based on the app build version.
     return window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= version;
+}
+
+export function getAPNDeviceTokenAndKeyID() {
+    // Callback function called from Swift.
+    window.getAPNDeviceTokenAndKeyIDSwiftCallback = (apn_device_token, apn_key_id, bundle_id) => {
+        // API call to save device token and APN key id.
+        let opt_req_parameters = {
+            data: {
+                'fcm_token': apn_device_token,
+                'fcm_project_id': apn_key_id,
+                'ios_bundle_id': bundle_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v1/generic_handler?action=save_user_fcm_token';
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                // Set the token and APN key id.
+                apn_data.apn_device_token = apn_device_token;
+                apn_data.apn_key_id = apn_key_id;
+                apn_data.app_bundle_id = bundle_id;
+            } else {
+                console.log(resp.msg)
+            }
+        }, this, opt_req_parameters);
+    }
+    // Send message to Swift to get APN device token.
+    let msg_wv = {
+        'wv_action': 'get_apn_device_token_and_key_id'
+    }
+    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+}
+
+export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, username, hide_loader_callback, error_callback) {
+    // API call for zoom sdk credentials
+    let opt_req_parameters = {
+        data: {
+            'action': 'get_renewed_zoom_meeting_credentials',
+            'live_class_schedule_id': live_class_schedule_id
+        },
+        method: 'POST'
+    };
+    let url = '/api/v2/android/generic_handler';
+    egAPICall(url, (eg_this, resp) => {
+        if (resp.status) {
+            // Sending event to Swift with zoom credentials
+            let msg_wv = {
+                'wv_action': 'join_zoom_meeting',
+                'wv_data': JSON.stringify({
+                    "username": username,
+                    "meeting_id": zoom_meeting_id,
+                    "meeting_password": zoom_meeting_password,
+                    "jwt_token": resp.result.data.jwt_token
+                })
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            // Show error message
+            error_callback(resp.msg);
+        }
+        hide_loader_callback();
+    }, this, opt_req_parameters);
+
+    // Global function called from Swift when user successfully joined the meeting.
+    window.userJoinedTheMeeting = () => {
+        // To update the attendee count in DB which will be shown in Attendee Details of WL Admin.
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_meeting_autorenew_time_and_zoom_host_id',
+                'live_class_schedule_id': live_class_schedule_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v1/android/generic_handler';
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                // API call successful.
+            } else {
+                console.log(resp.msg)
+            }
+        }, this, opt_req_parameters);
+    }
 }

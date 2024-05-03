@@ -69,11 +69,11 @@
 									</form>
 									<span class="ts_lg_text ts_lgAccText" id="login_page_signup_button" ng-hide="remove_login_portion_for_client"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
-								{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
-								<div class="ts_lgSepratorText logPage_seprator">
+								{% if not r_data.get('whitelabel_priviledge_client') %}
+								<div class="ts_lgSepratorText logPage_seprator sso_block">
 									<span class="ts_lgConnect" ng-hide="remove_login_portion_for_client" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
-								<div class="ts_lg_eduSign">
+								<div class="ts_lg_eduSign sso_block">
 									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
 										<span>
 											<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
@@ -117,7 +117,7 @@
 								<input  id="forgot_phone_no" ng-if="enabled_mobile_otp" type="text" name="phone" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][4]}}">
 								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="{{!vernacularStaticTextContent['placeholder'][5]}}">
 							</div>
-							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && currency_symbol !== '₹' && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && currency_symbol === '₹' && verification_data.length !== 10) ) ? true : false)" type="submit" class="btn btn-default"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="((!verification_data || rot==1 || (enabled_mobile_otp && is_international && !intl_tel_input.isValidNumber()) || (enabled_mobile_otp && !is_international && verification_data.length !== 10) ) ? true : false)" type="submit" class="btn btn-default"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==1">

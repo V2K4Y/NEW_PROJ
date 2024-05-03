@@ -7,11 +7,11 @@ import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdMessage, MdEmail, MdContactSupport } from "react-icons/md";
 import { IoHeartCircleOutline } from 'react-icons/io5';
-import { IoMdDownload } from 'react-icons/io';
+import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie } from '../../Constant';
-import { Modal, ListGroup } from 'react-bootstrap';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data } from '../../Constant';
+import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
@@ -34,6 +34,7 @@ export default class L2Sidebar extends Component {
             show_modal_result: false,
             show_profile_header_info_modal: false,
             show_modal_wl_admin: false,
+            show_modal_settings: false,
             // Error message state
             show_api_call_error_msg: null,
             // Loader visibility state of each modal
@@ -53,7 +54,9 @@ export default class L2Sidebar extends Component {
             },
             // State to show the text while loading
             loader_text: null,
-            app_url: null
+            app_url: null,
+            // This array is of 2 index: [app_notifiation_permission_status, ns_user_default_key_notification_status]
+            apn_notification_status: [false, false],
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_sidebar_modal = createRef();
@@ -364,6 +367,19 @@ export default class L2Sidebar extends Component {
                 'wv_action': 'open_offline_view'
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else if (heading_name === "Settings") {
+            // Global function called from Swift.
+            window.appNotificationSettingsSwiftCallback = (app_notifiation_permission_status, ns_user_default_key_notification_status) => {
+                this.setState({
+                    apn_notification_status: [app_notifiation_permission_status, ns_user_default_key_notification_status],
+                    show_modal_settings: true 
+                });
+            }
+            // send message to swift to know whether app notifications are enabled or not.
+            let msg_wv = {
+                'wv_action': 'get_app_notification_setting_state'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
             let url = BASE_URL;
             if (heading_name === "My Account") {
@@ -502,22 +518,80 @@ export default class L2Sidebar extends Component {
         );
     }
 
-    async logoutFunctionality() {
-        // Remove the cookie
-        removeCookie(['eg_user', 'eg_coi']);
+    deleteAPNDeviceToken(callback = null) {
+        // Function to delete APN Device token from DB.
+        let opt_req_parameters = {
+            data: {
+                'fcm_token': apn_data.apn_device_token,
+                'fcm_project_id': apn_data.apn_key_id,
+                'ios_bundle_id': apn_data.app_bundle_id
+            },
+            method: 'POST'
+        };
+        let url = '/api/v1/generic_handler?action=delete_user_fcm_token';
+        egAPICall(url, (eg_this, resp) =>{
+            if (resp.status) {
+                // Token deleted successfully.
+            } else {
+                console.log(resp.msg)
+            }
+            if (callback) { callback(); }
+        }, this, opt_req_parameters)
+    }
 
-        // Show login modal and hide L2 page.
-        this.props.toggleLoginModal();
-        this.props.toggleL2Modal(null, null, false);
+    logoutFunctionality() {
+        const logoutCallbacks = async () => {
+            // Functions that needs to be executed when user logged out.
+            // We haven't written the code to reset the state of 'show_loader_api_call' to false because anyway it will get over shadowed by the login page loader. If we explicitly reset it's state then for some milliseconds L2 page gets visible and then login page loader comes.
+            await egAPICall(`/logout`, null, null);
+            removeCookie(['eg_user', 'eg_coi']);
+            this.props.toggleLoginModal();
+            this.props.toggleL2Modal(null, null, false);
+        }
 
-        // For the robustness of logout
-        await egAPICall(`/logout`, null, null);
+        this.setState({ show_loader_api_call: true }, () => {
+            // Delete the device_token if not null.
+            if (apn_data.apn_device_token !== null && apn_data.apn_key_id !== null) {
+                this.deleteAPNDeviceToken(() => {
+                    logoutCallbacks();
+                });
+            } else {
+                logoutCallbacks();
+            }
+        })
+    }
+
+    notificationToggled() {
+        // Open the app notification settings if permission is not granted.
+        if (!this.state.apn_notification_status[0]) {
+            let msg_wv = {
+                'wv_action': 'open_app_notification_settings'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+        } else {
+            // Update the state of the variable and send notification to swift only in its callback to prevent things from going out of sync
+            this.setState({apn_notification_status: [true, !this.state.apn_notification_status[1]]}, () => {
+                // Update "Swift" regarding user's preference of notification
+                let msg_wv = {
+                    'wv_action': 'update_apn_notification_preference',
+                    'wv_data': this.state.apn_notification_status[1] ? 'true' : 'false'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+
+                // If notifications enabled, then called the function to get the Device token and store in DB, else delete the token.
+                if (this.state.apn_notification_status[0] && this.state.apn_notification_status[1]) {
+                    getAPNDeviceTokenAndKeyID();
+                } else {
+                    this.deleteAPNDeviceToken();
+                }
+            })
+        }
     }
 
     render() {
         return (
             <div className="row">
-                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12"  isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
+                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12" customCrossIcon={false} isOpen={this.state.show_sidebar_menu} onOpen={() => this.setState({ show_sidebar_menu: true })} onClose={() => this.setState({ show_sidebar_menu: false})}>
                     <div className="sidebar_pannel_container sidebar_top_container ">
                         <div className="ratio-1x1 ratio" style={{width: "25%"}}>
                             <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
@@ -576,6 +650,13 @@ export default class L2Sidebar extends Component {
                                 <div className="sidebar_text"> Contact Us </div>
                             </div>
                         </>
+                        : null
+                    }
+                    {apn_data.apn_device_token !== null && apn_data.apn_key_id !== null
+                        ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Settings")}>
+                            <div className="sidebar_icons"><IoIosSettings /></div>
+                            <div className="sidebar_text"> Settings </div>
+                        </div>
                         : null
                     }
                     <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
@@ -660,6 +741,22 @@ export default class L2Sidebar extends Component {
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
                         {/* Query parameter 'x_device_webview_identifier=web_view_android' is hiding the sidebar of WL Admin. */}
                         <iframe src={`${BASE_URL}/wl_admin/live_classes?x_device_webview_identifier=web_view_android`} ref={this.ref_iframe_wl_admin} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                    </Modal.Body>
+                </Modal>
+                {/* Settings Modal */}
+                <Modal show={this.state.show_modal_settings} fullscreen={true}>
+                    <Modal.Header className="sidebar_modal_header">
+                        <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.setState({ show_modal_settings: false })}></MdArrowBackIosNew>
+                        <span>Settings</span>
+                    </Modal.Header>
+                    <Modal.Body style={{ padding: "0", height: "100%" }}>
+                        <div className='settings_modal'>
+                            <div className='d-flex justify-content-between' style={{ margin: '20px', borderRadius: '8px', padding: '12px', backgroundColor: 'rgba(128, 128, 128, 0.07)' }}>
+                                <div className='d-flex align-items-center' style={{ color: 'rgba(0, 0, 0, 0.59)', fontSize: '18px' }}>Allow Notifications</div>
+                                <Form><Form.Switch checked={this.state.apn_notification_status[0] && this.state.apn_notification_status[1]} onChange={() => this.notificationToggled()}/></Form>
+                            </div>
+                            <div></div>
+                        </div>
                     </Modal.Body>
                 </Modal>
             </div>

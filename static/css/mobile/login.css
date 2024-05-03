@@ -1,6 +1,9 @@
 body { 
   font-family: Roboto; 
 }
+.sso_block {
+  display: none;
+}
 .login_div {
   padding-top: 35px;
 }

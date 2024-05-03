@@ -42,6 +42,7 @@ function getImportStatus(){
         if (all_import_response.length > 0) {
             for (var i = 0; i < all_import_response.length; i++) {
                 id = all_import_response[i].id;
+                import_id = all_import_response[i].import_id;
                 import_type = all_import_response[i].import_type;
                 import_status = all_import_response[i].import_status;
                 import_date = localDatetimeString(all_import_response[i].import_date);
@@ -49,6 +50,7 @@ function getImportStatus(){
                 test_url = all_import_response[i].test_url;
                 status_class = "warning";
                 test_url_tag = test_url != undefined ? `<td style="min-width: 8em;"><a href="${test_url}" target="_blank">Open Test</a></td>` : "<td>-</td>";
+                let delete_btn_for_failed_import = (import_status === 'Failed' || import_status === 'Pending') ? `<td style="min-width: 8em;"><button type="button" class="btn btn-danger" onclick=deleteFailedAndPendingImportTest(${import_id})><i class="fa fa-trash"></i></button></td>` : '<td style="min-width: 8em;">-</td>';
                 if (import_status == 'Processing') {
                     status_class = "primary";
                 }
@@ -65,6 +67,7 @@ function getImportStatus(){
                                     <td style="min-width: 8em;">${msg}</td>
                                     <td style="min-width: 8em;">${import_date}</td>
                                     ${test_url_tag}
+                                    ${delete_btn_for_failed_import}
                                 </tr>`;
             }
             htmlRendor = `<table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
@@ -75,6 +78,7 @@ function getImportStatus(){
                                     <th>Message</th>
                                     <th>Import Date</th>
                                     <th>Test URL</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody id="import_data_body">
@@ -350,4 +354,29 @@ function imageUploaded(element) {
             }
         }
     }
+}
+
+function deleteFailedAndPendingImportTest(import_id) {
+    data = JSON.stringify({'import_id': import_id});
+    $.ajax({
+        url: '/wl_admin/content/import_from_doc?action=delete_failed_and_pending_import',
+        type: 'POST',
+        data: data,
+        dataType: "json",
+        async: false,
+        cache: false,
+        contentType: 'application/json',
+        processData: false
+    })
+    .done(function(response) {
+        if (response.status) {
+            alert("Import Successful deleted!")
+            window.location.reload();
+        }
+        else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function() {
+        console.log("error");
+    }) 
 }

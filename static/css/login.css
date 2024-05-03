@@ -7,6 +7,9 @@ body {
   display: block;
   z-index: 10000;
 }
+.sso_block {
+  display: none;
+}
 #login_banner {
     background: url('../images/bg-img.jpg') no-repeat fixed;
     color: #fff;

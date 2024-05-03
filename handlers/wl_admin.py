@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, time, base64, html
+import os, re, sys, subprocess, time, base64, html, shutil
 import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -139,6 +139,7 @@ class ImportFromDoc(BaseHandler):
                 import_date = str(import_date_utc.date())
                 import_prefix = int(int(import_date.replace("-" , "")) / 9)
                 temp_dict['id'] = str( import_prefix ) + str( import_id )
+                temp_dict['import_id'] = import_id
                 temp_dict['import_type'] = str(record['import_type'])
                 temp_dict['import_status'] = import_status
                 temp_dict['import_date'] = str(import_date_utc)
@@ -304,6 +305,27 @@ class ImportFromDoc(BaseHandler):
             agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
             await externalServices(self.settings['log'], agent_url, data)
             self.write_api_response(1)
+
+        elif action == "delete_failed_and_pending_import":
+            request_body = escape.json_decode(self.request.body)
+            import_id = request_body.get('import_id')
+
+            if not import_id:
+                return self.write_api_response("", False, "Import id not provided!")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_all_imports WHERE ID = $1;"
+                    await connection.execute(q, import_id)
+
+            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+
+            if os.path.exists(docx_file_folder_path):
+                shutil.rmtree(docx_file_folder_path)
+
+            self.write_api_response(1)
+
 
 class PackagesView(BaseHandler):
     @userAccessByRole
@@ -11635,9 +11657,9 @@ class LiveClasses(BaseHandler):
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.zoom_account_id = ZAP.ID
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = LCC.origin_wl_id
-                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid;
+                        WHERE ZAP.is_meeting_active AND ZAP.is_account_paid AND ZAP.max_participants = $1;
                         '''
-                    db_result_active_paid_accounts_data = await connection.fetch(q)
+                    db_result_active_paid_accounts_data = await connection.fetch(q, paid_zoom_account_participants)
                     active_accounts_table = ""
                     if db_result_active_paid_accounts_data:
                         active_accounts_table_data = ""
@@ -16052,7 +16074,7 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free
+                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -16065,7 +16087,7 @@ class ELibraryPackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid course id")
             else:
                 response_ds, folder_details = dict(), dict()
-                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['parent_id']] for row in db_result_ebooks]
+                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id']] for row in db_result_ebooks]
                 # Create folder_details
                 if db_result_ebooks[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
@@ -16654,6 +16676,31 @@ class ELibraryPackages(BaseHandler):
                         WHERE EBC.ID = CEBC.ebook_course_id AND CEBC.ID = $2 AND EBC.origin_wl_id = $3;
                         '''
                     await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        elif action == "change_ebook_visibility_status":
+            course_id = int(self.get_body_argument('course_id'))
+            ebook_id = int(self.get_body_argument('ebook_id'))
+            visibility_status = True if int(self.get_body_argument("visibility_status")) == 1 else None
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
+                # Check if the ebook id is owned by the client.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses_dropbox_ebooks WHERE ID = $1 AND origin_wl_id = $2;"
+                ebook_owned_by_domain = (await connection.fetchval(q, ebook_id, self.eg_hosttable_prefix)) == 1
+                if not ebook_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this ebook is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_courses_dropbox_ebooks
+                        SET active = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, visibility_status, ebook_id)
+
             return self.write_api_response(1)
         
         else:

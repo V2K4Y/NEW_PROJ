@@ -276,7 +276,10 @@ class BaseHandler(RequestHandler):
             self.settings['log'].info(" >> No auth data. User not signed in.")
 
         # STEP 4: If identity wasn't verified in previous step, check using cross-domain cookie from SSO active client
-        if not self.current_user and self.eg_hosttable_meta['ft_allow_sso']:
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT ft_allow_sso FROM eg_whitelabel_clients WHERE ID = $1;"
+            ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if not self.current_user and ft_allow_sso:
             # Below route needs to be skipped from calling "SSOUsingCrossDomainCookie" because in this route Android is asking to decode an encrypted cookie for an already active user login session in its SSO window.
             # And hence if we do not prevent the call of "SSOUsingCrossDomainCookie" on that route, then it will invalidate the old session and set a new one.
             # Hence the cookie which Android will be sent after decoding, it will become invalid, and further API calls inside Android using that cookie will fail.

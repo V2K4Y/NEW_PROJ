@@ -24,6 +24,11 @@
             if (window.location.href.includes('email')) {
                 $scope.autofill = url.searchParams.get('email');
             }
+            let client_features_value = getLocalStorageByName('client_features_status');
+            let api_response_data = JSON.parse(client_features_value);
+            if (api_response_data['ft_allow_sso']) {
+                $('.sso_block').show();
+            }
         }
         $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $scope.login_signup_image_style = {"width": "100%"}

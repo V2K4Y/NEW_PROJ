@@ -1510,7 +1510,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, del
             if eg_hosttable_prefix is None:
                 # During initialization
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND auto_load IS TRUE;
                     '''
@@ -1542,7 +1542,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, del
                             'ft_allow_clap': client['ft_allow_clap'],
                             'ft_allow_offers': client['ft_allow_offers'],
                             'ft_allow_offline_pay': client['ft_allow_offline_pay'],
-                            'ft_allow_sso': client['ft_allow_sso'],
                             'ft_allow_l2_single': client['ft_allow_l2_single'],
                             'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit'],
                             'ft_allow_coupon_menu': features_remodelled.get('ft_allow_coupon_menu'),
@@ -1576,7 +1575,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, del
                     features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
 
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND auto_load IS TRUE AND WC.ID = $1;
                     '''
@@ -1596,7 +1595,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None, del
                         'ft_allow_clap': res[0]['ft_allow_clap'],
                         'ft_allow_offers': res[0]['ft_allow_offers'],
                         'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
-                        'ft_allow_sso': res[0]['ft_allow_sso'],
                         'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
                         'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
                         'ft_allow_coupon_menu': features_remodelled.get('ft_allow_coupon_menu'),

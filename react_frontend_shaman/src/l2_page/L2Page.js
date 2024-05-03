@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -65,11 +65,13 @@ export default class L2Page extends Component {
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
-            show_loader_login: false
+            show_loader_login: false,
+            show_live_class_loader: false
         }
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
+        this.is_notification_request_granted = false;
         this.user_data = {
             email: null,
             name: null,
@@ -457,6 +459,19 @@ export default class L2Page extends Component {
                     this.user_data.email = xhr.responseJSON.result.data.email;
                     this.user_data.name = xhr.responseJSON.result.data.name;
                     this.user_data.level = xhr.responseJSON.result.user.level;
+                    // If notiifcation request granted, then we will call the function to store device token
+                    if (this.is_notification_request_granted) {
+                        getAPNDeviceTokenAndKeyID()
+                        // Global function to join zoom meeting from notification
+                        window.joinLiveClassFromNotification = (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
+                            this.setState({ show_live_class_loader: true });
+                            joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.user_data.name, () => {
+                                this.setState({ show_live_class_loader: false });
+                            }, (error_msg) => {
+                                this.errorStateHandler(error_msg);
+                            });
+                        }
+                    }
                     // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
                     let eg_coi_selection_data = this.getCOISavedInCookie();
                     if (eg_coi_selection_data !== null) {
@@ -820,9 +835,26 @@ export default class L2Page extends Component {
     }
 
     componentWillMount() {
-        if (!this.props.preventautoload) {
-            this.verifyLoginAndOpenNext();
-        }
+        // API call to get app features data.
+        let url = '/api/v1/android/app_feature_status';
+        egAPICall(url, (eg_this, resp) => {
+            // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
+            if (resp.status && resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8)) {
+                // Callback function called from Swift to get the user ntoification preference.
+                window.requestNotificationPermisssionCallback = (is_request_granted) => {
+                    eg_this.is_notification_request_granted = is_request_granted;
+                    eg_this.verifyLoginAndOpenNext();
+                }
+                let msg_wv = {
+                    'wv_action': 'request_notification_permisssion'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            } else {
+                // The function is also passed into the error_callback to ensure its execution even if this API call failed. Since this API call is only to configure app for push notifications when live class is enabled, it's important for the app to continue functioning despite any failures in this specific API call.
+                eg_this.verifyLoginAndOpenNext();
+            }
+        }, this, {}, (eg_this) => eg_this.verifyLoginAndOpenNext());
+
         // Instead of adding broadcast channel in "constructor" we have choosen to add it here, because if its added in constructor then it was getting called 2 times.
         // Currently this channel, is being used exclusively to communicate logout cases.
         const bd_case_channel = getInternalBroadcastChannel();
@@ -920,6 +952,10 @@ export default class L2Page extends Component {
                 </Modal>
                 {this.state.show_api_call_error_msg !== null
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
+                    : null
+                }
+                {this.state.show_live_class_loader
+                    ? <Loader />
                     : null
                 }
             </div>

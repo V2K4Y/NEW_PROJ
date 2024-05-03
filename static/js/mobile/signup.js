@@ -68,6 +68,13 @@
                     }
 				});
 			}
+			setTimeout(() => {
+				let client_features_value = localStorage.getItem('client_features_status');
+				let api_response_data = JSON.parse(client_features_value);
+				if (api_response_data['ft_allow_sso']) {
+					$('.sso_block').show();
+				}
+			}, 0)
 		}
 
 		$scope.setCountryCode = function () {

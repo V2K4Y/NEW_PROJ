@@ -75,11 +75,11 @@
 									<span ng-if="!cookie_for_iPhone" ng-hide="remove_login_portion_for_client" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 									<span ng-if="cookie_for_iPhone" class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-click="signupIphone()"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
-								{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
-								<div ng-if="!cookie_for_iPhone" class="ts_lgSepratorText logPage_seprator">
+								{% if not r_data.get('whitelabel_priviledge_client') %}
+								<div ng-if="!cookie_for_iPhone" class="ts_lgSepratorText logPage_seprator sso_block">
 									<span class="ts_lgConnect" ng-hide="remove_login_portion_for_client" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
-								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
+								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign sso_block">
 									<div class="eduSignBtn" onclick="SSOPopup()">
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
 										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with'][0]"></span> {{ r_data['name_brand'] }} <span ng-bind="vernacularStaticTextContent['login_with'][1]"></span></span>

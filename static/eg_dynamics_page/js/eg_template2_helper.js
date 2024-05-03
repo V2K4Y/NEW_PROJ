@@ -527,9 +527,9 @@ EG_GR_HELPER = {
                         </div>
                         <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                             <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                                <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price +`</div>                            
+                                <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
                                 ${live_course_data.original_price !== live_course_data.current_price ?
-                                `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price +`</s>
+                                `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
                                 <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(live_course_data.original_price, live_course_data.current_price)}<span>% OFF</span></div>`
                                 : ''}
                             </div>
@@ -613,9 +613,9 @@ EG_GR_HELPER = {
                     </div>
                     <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                         <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price +`</div>
+                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
                             ${video_course_data.original_price !== video_course_data.current_price ?
-                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price +`</s>
+                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
                             <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(video_course_data.original_price, video_course_data.current_price)}<span>% OFF</span></div>`
                             : ''}
                         </div>
@@ -655,9 +655,9 @@ EG_GR_HELPER = {
                         </div>
                         <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                         <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price +`</div>
+                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
                             ${e_library_course_data.original_price !== e_library_course_data.current_price ?
-                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price +`</s>
+                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
                             <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(e_library_course_data.original_price, e_library_course_data.current_price)}<span>% OFF</span></div>`
                             : ''}
                         </div>

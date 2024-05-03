@@ -148,7 +148,12 @@ class Logout(BaseHandler):
         await self.logout_current_user()
         # If sso was enabled delete the cross domain cookie as well. Otherwise even though "test-series" cookie is expired,
         # cross domain cookie will automatically login the user again
-        if self.eg_hosttable_meta['ft_allow_sso']:
+        ft_allow_sso = False
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT ft_allow_sso FROM eg_whitelabel_clients WHERE ID = $1;"
+            ft_allow_sso = await connection.fetchval(q, self.eg_hosttable_prefix)
+        
+        if ft_allow_sso:
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT client_login_cookie_name FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
                 client_login_cookie_name = await connection.fetchval(q, self.eg_hosttable_prefix)
