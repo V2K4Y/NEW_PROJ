@@ -2177,7 +2177,7 @@
                                                             <a class="offer_link" ` + target_link + ` onclick="EG_GR_HELPER.redirectToL2Url('${href_url}')"><img src="` + image_url + `" class="d-block w-100" alt="offer_img" height="300px"></a>
                                                         </div>`;
                                                 }
-                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
+                                                doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML =  offer_data.length > 1 ? html_indicator_btn_string : '';
                                                 doc_script.getElementsByClassName("carousel-inner")[0].innerHTML = html_banner_image_string;
                                                 // Reinitialize the bootstrap carousel after updating the content and starting the automatic cycling of slides.
                                                 new bootstrap.Carousel(carousel).cycle();
