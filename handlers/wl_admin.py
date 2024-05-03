@@ -7060,6 +7060,30 @@ class HomePage(BaseHandler):
         if content_data_list:
             response_ds['content_announcement_list'] = sorted(content_data_list, key=lambda x: datetime.strptime(x[1], '%Y-%m-%d'), reverse=True)[0:100]
 
+        ###################### Fetch git Commit History: ######################
+
+        # Format the date in a way that Git understands
+        date_7_days_ago_str = ((datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d')
+
+        # Define the command to get commit titles and dates since yesterday
+        # Here, %cd is used for the commit date, and %s for the commit title.
+        # You can customize the date format directly in the command using the --date option.
+        cmd = ['git', 'log', '--since={}'.format(date_7_days_ago_str), '--date=format:%Y-%m-%d', '--pretty=format:%cd / %an / %s']
+
+        # Run the command
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+
+        # Check if the command was executed successfully
+        if result.returncode == 0:
+            # Split the output by newline to get each commit's date and title
+            commits = result.stdout.strip().split('\n')
+            # Print or process the commits
+            if commits:
+                response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge']
+        else:
+            # If there was an error, print the error message
+            print("Error executing git log:", result.stderr)
+
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:

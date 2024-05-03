@@ -122,11 +122,20 @@
                 margin-right: 4%;
             }
         }
-        #announcements {
-        overflow: hidden;
-        max-height: 600px;
-        padding: 10px;
-    }
+        @media (min-width: 769px) and (max-width: 1620px) {
+            .updates_tabs {
+                height: 100% !important;
+            }
+        }
+        #announcements, #tech_announcements {
+            overflow: hidden;
+            max-height: 600px;
+            padding: 10px;
+        }
+        .nav_active {
+            background-color: #5ebedf !important;
+            color: white !important;
+        }
     </style>
 </head>
 
@@ -140,7 +149,7 @@
             <img class="navbar-brand-minimized" src="{{ rdata['logo_favicon'] }}" width="30" height="30"
                 alt="CoreUI Logo">
         </a>
-        <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment()">
+        <div class="notifier new" title="Recent Updates By EduGorilla" aria-haspopup="true" aria-expanded="false" data-toggle="dropdown" onclick="setRecentDownAlignment();showCradData();">
             <i class="bell fa fa-bell-o" style="font-size: large; margin-right: 1.5%; cursor: pointer;"></i>
             <div class="no_of_update"></div>
         </div>
@@ -153,7 +162,17 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-body pt-2 pl-2 pr-2 pb-0" id="announcements" style="overflow-y: auto; scrollbar-width: thin;">
+                <div class="card-body p-0">
+                    <ul class="nav nav-tabs p-1 updates_tabs" style="height: 40px; display: none;">
+                        <li class="nav-item" style="width: 50%; height:100%;">
+                            <a id="content_updates_btn" onclick="showCradData(event, 'announcements')" style="height: 100%; align-content: center;" class="nav-link nav_active pr-1 pl-1" href="#" data-total_accnouncements="" style="background-color: #f1f7f9">Content Updates <small></small></smal></a>
+                          </li>
+                          <li class="nav-item" style="width: 50%; height:100%;">
+                            <a id="tech_updates_btn" onclick="showCradData(event, 'tech_announcements')" style="height: 100%; align-content: center;" class="nav-link  pr-1 pl-1" data-total_tech_announcements="" href="#" style="background-color: #f1f7f9">Tech Updates <small></small></a>
+                          </li>
+                    </ul>
+                    <div id="announcements" class="pt-2 pl-2 pr-2 pb-0" style="overflow-y: auto; scrollbar-width: thin;"></div>
+                    <div id="tech_announcements" class="pt-2 pl-2 pr-2 pb-0" style="overflow-y: auto; scrollbar-width: thin; display: none;"></div>
                 </div>
             </div>
         </div>
