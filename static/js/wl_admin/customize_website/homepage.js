@@ -452,6 +452,10 @@ function initializeTemplate1() {
     $('[data-toggle="tooltip"], #update_meta_data').tooltip({
         html : true
     });
+    $('#update_meta_data').tooltip('show');
+    setTimeout(() => {
+        $('#update_meta_data').tooltip('hide');
+    }, 5000);
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#v2_slider_container, #v2_banner_container').remove();
     }
