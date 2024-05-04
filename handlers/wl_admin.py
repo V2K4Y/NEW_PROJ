@@ -13530,6 +13530,15 @@ class CustomizeWebPages(BaseHandler):
                         'homepage_title': homepage_title
                     }
                 return self.write_api_response(response_ds)
+            
+            elif sub_action == 'homepage_desc_meta_data':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'homepage_meta_desc';"
+                    homepage_meta_desc = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    response_ds = {
+                        'homepage_meta_desc': homepage_meta_desc
+                    }
+                return self.write_api_response(response_ds)
 
             elif sub_action == 'slider':
                 async with self.settings['pool'].acquire() as connection:
@@ -13973,6 +13982,18 @@ class CustomizeWebPages(BaseHandler):
                         q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_title';"
                         await connection.execute(q, homepage_title, self.eg_hosttable_prefix)
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'homepage_desc_meta_data':
+                homepage_meta_desc = self.get_body_argument('homepage_meta_desc')
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_meta_desc', homepage_meta_desc)
+                    await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'slider':
                 file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']

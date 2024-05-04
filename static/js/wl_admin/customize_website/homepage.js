@@ -19,6 +19,7 @@ function init() {
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
         $('#mobile_ui').css('display', window.innerWidth < 992 ? '' : 'none');
         $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
+        $('#homepage_title_container .bg-white').css('display', 'inline-block');
         // This check has been added due to issue, in the absence of the key,the ternary operator "window.innerWidth < 992 ? 'none' : ''" causes the display property of template2 to be set to 'block'.
         if (getActiveHomepageTemplateTab() === '2') {
             $('#template_2').css('display', window.innerWidth < 992 ? 'none' : '');
@@ -443,13 +444,18 @@ function initializeTemplate1() {
     resetMastheadDetails(true);
     resetBannerDetails();
     resetSliderDetails();
+    resetHomepageMeatDesc();
     resetHeaderFooterBackgroundColor();
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
-    $('[data-toggle="tooltip"]').tooltip({
+    $('[data-toggle="tooltip"], #update_meta_data').tooltip({
         html : true
     });
+    $('#update_meta_data').tooltip('show');
+    setTimeout(() => {
+        $('#update_meta_data').tooltip('hide');
+    }, 5000);
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#v2_slider_container, #v2_banner_container').remove();
     }
@@ -479,16 +485,25 @@ function getActiveHomepageTemplateTab() {
 
 function resetTitleDetails() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
-
     $.getJSON(url, function (json_data) {
         // Update homepage title.
+        const active_template = $('input[name="homepage_template_id"]:checked').val();
         $('#homepage_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
+        $('#homepage_theme_2_title_container .homepage_name')[0].innerHTML = json_data.result.data.homepage_title;
     });
 }
 
-function sendTitleDetails() {
+function resetHomepageMeatDesc() {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_desc_meta_data";
+    $.getJSON(url, function (json_data) {
+        // Update homepage title.
+        $('#homepage_meta_data').val(json_data.result.data.homepage_meta_desc);
+    });
+}
+
+function sendTitleDetails(theme=1) {
     let form_data = new FormData();
-    form_data.append('homepage_title', $('#homepage_title_container .homepage_name').text());
+    form_data.append('homepage_title', theme == 1 ? $('#homepage_title_container .homepage_name').text() : $('#homepage_theme_2_title_container .homepage_name').text());
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     $.ajax({
         type: 'POST',
@@ -1161,6 +1176,7 @@ function saveHomePageDetails() {
         }
 
         Pace.track(function () {
+            sendTitleDetails(2);
             let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
             $.post(url, JSON.stringify(data), function(resp) {
                 if(resp.status) {
@@ -1177,6 +1193,22 @@ function saveHomePageDetails() {
             });
         });
     }
+}
+
+function saveHomepageMetaData() {
+    $('#homepage_meta_data_btn').prop('disabled', true);
+    let form_data = {
+        'homepage_meta_desc' : $('#homepage_meta_data').val()
+    };
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_desc_meta_data";
+    $.post(url, form_data).done(function(resp) {
+        generateAlert(true, "Successfully Saved.");
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    }).always(() => {
+        $('#homepage_meta_data_btn').prop('disabled', false);
+        $('#meta_data_modal').modal('toggle');
+    });
 }
 
 function paymentHandler(add_on, amount) {
@@ -1277,6 +1309,9 @@ document.getElementById('header_container').addEventListener('input', function()
     showHideSaveButton(true);
 });
 document.getElementById('homepage_title_container').addEventListener('input', function() {
+    showHideSaveButton(true);
+});
+document.getElementById('homepage_theme_2_title_container').addEventListener('input', function() {
     showHideSaveButton(true);
 });
 document.getElementById('users_tests_container').addEventListener('input', function() {

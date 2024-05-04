@@ -595,11 +595,14 @@
             <div class="card-body p-0">
                 <div id="homepage_title_container" class="row">
                         <div class="col-12">
-                            <div class="bg-white" style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px;" data-toggle="tooltip" title="Homepage Title">
+                            <div class="bg-white" style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px; height:100%;" data-toggle="tooltip" title="Homepage Title">
                                 <!-- Additional padding left of 5px might seem non-intutive but it has been given because when there is no text then the blinking cursor become invisible -->
                                 <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-left: 5px; background-color: #e4e5e6;">
                                 </div>
                             </div>
+                            <button class="btn btn-square btn-block btn-link" data-toggle="modal" data-target="#meta_data_modal" style="display: contents;" type="button">
+                                <i  id="update_meta_data" style="vertical-align: text-top; background-color: white; border-radius: 50%;" class="fa fa-info-circle fa-lg" data-placement="top" data-original-title="Click to enter homepage description meta data"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -941,6 +944,18 @@
 
 <!-- Template 2 UI -->
 <div class="justify-content-center" id="template_2" style="display: none;">
+    <div id="homepage_theme_2_title_container" class="row">
+        <div class="col-12">
+            <div class="bg-white" style="border: 1px solid #a1a1a170; border-radius: 9px 9px 0px 0px; width: 40%; padding: 2px; display: inline-block; height:100%;" data-toggle="tooltip" title="Homepage Title">
+                <!-- Additional padding left of 5px might seem non-intutive but it has been given because when there is no text then the blinking cursor become invisible -->
+                <div class="homepage_name w-100" contenteditable style="border: 1px solid #08080842; border-radius: 9px; overflow: hidden; white-space: nowrap; padding-left: 5px; background-color: #e4e5e6;">
+                </div>
+            </div>
+            <button class="btn btn-square btn-block btn-link" data-toggle="modal" data-target="#meta_data_modal" style="display: contents;" type="button">
+                <i  id="update_meta_data" style="vertical-align: text-top; background-color: white; border-radius: 50%;" class="fa fa-info-circle fa-lg" data-placement="top" data-original-title="Click to enter homepage description meta data"></i>
+            </button>
+        </div>
+    </div>
     <div id="template_2_customizable_iframe">
         <div id="gjs"></div>
         <div class="row justify-content-center">
@@ -955,6 +970,35 @@
         <iframe id="iframe_template2_preview" width="100%"></iframe>
     </div>
 </div>
+
+<!-- /.modal-->
+<div class="modal fade" id="meta_data_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Homepage Meta Data</h4>
+          <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">OG Description</label>
+                <div class="col-md-9">
+                    <textarea class="form-control" id="homepage_meta_data" name="homepage_meta_data"></textarea>
+                    <span class="small text-muted">Homepage description displays when portal link is shared.</span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-dismiss="modal">Close</button>
+          <button id="homepage_meta_data_btn" class="btn btn-primary" type="button" onclick="saveHomepageMetaData()">Save changes</button>
+        </div>
+      </div>
+      <!-- /.modal-content-->
+    </div>
+    <!-- /.modal-dialog-->
+  </div>
 
 <!-- Mobile UI -->
 <div class="row justify-content-center" id="mobile_ui" style="width: 100%; position: absolute; top: 50%; transform: translate(0, -50%); display: none;">
