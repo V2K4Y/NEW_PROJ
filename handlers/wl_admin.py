@@ -13509,7 +13509,7 @@ class CustomizeWebPages(BaseHandler):
             
             elif sub_action == 'homepage_desc_meta_data':
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_meta_desc';"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'homepage_meta_desc';"
                     homepage_meta_desc = await connection.fetchval(q, self.eg_hosttable_prefix)
                     response_ds = {
                         'homepage_meta_desc': homepage_meta_desc
@@ -13966,7 +13966,7 @@ class CustomizeWebPages(BaseHandler):
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
                             VALUES ($1, $2, $3)
-                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value=$3;
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, 'homepage_meta_desc', homepage_meta_desc)
                     await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
