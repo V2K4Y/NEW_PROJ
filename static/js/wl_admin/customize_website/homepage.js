@@ -19,7 +19,7 @@ function init() {
         $('main').css('background-color', window.innerWidth < 992 ? 'rgba(151,215,247,255)' : '');
         $('#mobile_ui').css('display', window.innerWidth < 992 ? '' : 'none');
         $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
-        $('#homepage_title_container .bg-white').css('display','inline-block');
+        $('#homepage_title_container .bg-white').css('display', 'inline-block');
         // This check has been added due to issue, in the absence of the key,the ternary operator "window.innerWidth < 992 ? 'none' : ''" causes the display property of template2 to be set to 'block'.
         if (getActiveHomepageTemplateTab() === '2') {
             $('#template_2').css('display', window.innerWidth < 992 ? 'none' : '');

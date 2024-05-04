@@ -29,7 +29,11 @@
     <meta property="og:image:alt" content="{{ r_data['name_brand'] }}"/>
     <meta name="twitter:title" content="{{ r_data['name_brand'] }}"/>
     {% end %}
+    {% if r_data.get('homepage_meta_desc') %}
+    <meta name="description" content="{{r_data['homepage_meta_desc']}}"/>
+    {% else %}
     <meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    {% end %}
     <meta name="author" content="{{ r_data['name_brand'] }}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="language" content="English, Hindi"/>
@@ -38,11 +42,19 @@
     <meta property="og:type" content="image"/>
     <meta property="og:url" content="{{ r_data['fqdn'] }}"/>
     <meta property="og:image" content=""/>
+    {% if r_data.get('homepage_meta_desc') %}
+    <meta name="og:description" content="{{r_data['homepage_meta_desc']}}"/>
+    {% else %}
     <meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    {% end %}
     <meta property="og:site_name" content=""/>
     <meta name="twitter:card" content="summary"/>
     <meta name="twitter:site" content=""/>
+    {% if r_data.get('homepage_meta_desc') %}
+    <meta name="twitter:description" content="{{r_data['homepage_meta_desc']}}"/>
+    {% else %}
     <meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+    {% end %}
     <meta name="twitter:image:src" content=""/>
     {% end %}
     {% if r_data.get('whitelabel_priviledge_client') %}

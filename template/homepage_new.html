@@ -51,7 +51,11 @@
 	<meta property="og:site_name" content=""/>
 	<meta name="twitter:card" content="summary"/>
 	<meta name="twitter:site" content=""/>
+	{% if r_data.get('homepage_meta_desc') %}
+	<meta name="twitter:description" content="{{r_data['homepage_meta_desc']}}"/>
+	{% else %}
 	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	{% end %}
 	<meta name="twitter:image:src" content=""/>
 	{% end %}
 	<script src="{{ static_url('js/homepage_new.js') }}" defer></script>
