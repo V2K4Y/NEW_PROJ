@@ -139,15 +139,15 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="custom-form-file" type="file" name="course_image_desktop" accept="image/png, image/jpeg" onchange="showImagePreview(this)" required>
-                                    <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
+                                    <input class="custom-form-file" type="file" name="course_image_desktop" accept="image/png, image/jpeg" onchange="showImagePreview(this, 'desktop')" required>
+                                    <span class="small text-muted">Desktop screen image (Recommended size: 1000 x 500)</span>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;max-width: 50%;"></div>
                                 <div class="input_image_container">
-                                    <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/png, image/jpeg" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/png, image/jpeg" onchange="showImagePreview(this, 'mobile')" required>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
                             </div>
@@ -443,5 +443,6 @@
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/common_courses.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/packages/video_course_packages.js') }}"></script>
 {% end %}
