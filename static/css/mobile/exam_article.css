@@ -98,7 +98,6 @@ ul.bread_crumb li {
     padding: 8px 0;
 }
 .article_heading {
-    font-family: Roboto Slab;
     font-size: 20px;
     color: #be4e4c;
     margin: 2% 3%;   
@@ -108,7 +107,6 @@ ul.bread_crumb li {
     font-size: 1.5rem;
     padding-left: 5px;
     padding-right: 5px;
-    font-family: 'Roboto';
 }
 .read_more_article {
     text-align: center;

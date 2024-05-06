@@ -23,6 +23,14 @@
     {% block resources_header %}
     {% end %}
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+        body {
+            font-family: "Poppins";
+            font-style: normal;
+            font-weight: 400;
+        }
+
         /* To rotate the exchange symbol and achieve desired up-down arrow view */
         .fa-exchange {
             -webkit-transform: rotate(90deg);
@@ -37,6 +45,11 @@
         .tab-option {
             display: none;
         }
+
+        .sidebar * {
+            font-size: 98%;
+        }
+
         .sidebar .nav-dropdown.open > .nav-dropdown-items {
             background: rgba(0, 0, 0, 0.35);
             box-shadow: inset 2px -2px 5px rgba(0, 0, 0, 0.5);

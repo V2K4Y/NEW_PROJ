@@ -11,6 +11,7 @@
 	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/calculator.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
@@ -225,7 +226,7 @@
 					</ul>
 				</div>
 				<div class="NwQs_langS">
-					<p class="NwQs_marking"><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking"><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span ng-bind="questionTimer"></span></p>
 					<p class="NwQs_marking"><span class="right_space_margin" ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 					<!-- <p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time" style="font-family:roboto;"></span></p> -->
 					<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleReport()"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>

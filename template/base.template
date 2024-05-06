@@ -10,7 +10,7 @@
         {% end %}
         <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
-        <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <!-- facebook meta start -->
         <script src="https://accounts.google.com/gsi/client" async defer></script>
         {% if r_data.get('whitelabel_priviledge_client') %}
@@ -581,7 +581,7 @@
             </div>
             <div class="container">
                 <div class="row copyright_row">
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px; font-family: Roboto !important;">
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                         {% else %}

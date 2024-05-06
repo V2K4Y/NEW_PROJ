@@ -5,7 +5,6 @@
 <link rel="stylesheet" href="{{ static_url('css/test_report.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}" />
 <!-- My Custom CSS -->
-<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 <link rel="stylesheet" href="{{ static_url('css/test_report_new_classes.css') }}" />
 
 <script src="{{ static_url('node_modules/dom-to-img/dom-to-image-custom.min.js') }}"></script>
@@ -83,7 +82,7 @@
     <!-- new ui update -->
     <div class="test_report_start">
         <div class="container">
-            <div id="content" class="edith" style="font-family: Nunito, Roboto, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;">
+            <div id="content" class="edith">
 
                 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
                     <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
@@ -273,7 +272,7 @@
                                 <ul class="list-group list-group-flush customScrollBar" style="height: 385px !important; overflow-y: scroll !important;">
                                     <li ng-repeat="lead in report_data.leaderboard" class="list-group-item d-flex justify-content-between align-items-center">
                                         <div class="d-inline-block my-auto">
-                                            <p class="h6 font-weight-bold" style="font-family: Nunito; margin-top: 5px;" ng-bind="lead[0]">
+                                            <p class="h6 font-weight-bold" style="margin-top: 5px;" ng-bind="lead[0]">
                                             </p>
                                             <p class="font-weight-light" style="margin-bottom: 0px;"> <span ng-bind="vernacularStaticTextContent['area_chart'][1]"></span>
                                                 <span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></p>

@@ -1,3 +1,27 @@
+@font-face {
+    font-family: 'Poppins-semibold';
+    font-style: normal;
+    font-weight: 400;
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-SemiBold.ttf) format('woff2');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins-Regular';
+    font-style: normal;
+    font-weight: 400;
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-Regular.ttf) format('woff2');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins-Medium';
+    font-style: normal;
+    font-weight: 400;
+    src: url(../../../static/matt-mcinerney-poppins/Poppins-Medium.ttf) format('woff2');
+    font-display: swap;
+}  
+
 /* Base loader animation */
 #ajax_loading_base_mobile {
     display: none;
@@ -23,7 +47,7 @@
 }
 .tst_successApp h3 {
 	color: #050914;
-	font-family: Raleway-semibold;
+	font-family: 'Poppins-semibold';
 	text-transform: uppercase;
 	letter-spacing: 1px;
 	font-size: 26px;
@@ -32,14 +56,14 @@
 .tst_successApp p {
 	font-size: 27px;
 	line-height: 43px;
-	font-family: Raleway-Medium
+	font-family: 'Poppins-Medium';
 }
 .tst_successApp p span {
 	color: #f6543b;
-	font-family: Raleway-semibold
+	font-family: 'Poppins-semibold';
 }
 .tst_media_text {
-	font-family: Raleway-semibold;
+	font-family: 'Poppins-semibold';
 	color: #060912;
 	font-size: 25px;
 	text-align: center
@@ -102,7 +126,7 @@
 .exam_course_refer a {
 	color: #fff;
 	font-size: 20px;
-	font-family: Raleway-semibold;
+	font-family: 'Poppins-semibold';
 	text-decoration: none;
 	outline: 0;
 	margin: 5px 0 0 0;
@@ -120,14 +144,14 @@
 	text-align: left;
 	background: #10c695;
 	border-radius: 5px;
-	font-family: Raleway-semibold
+	font-family: 'Poppins-semibold';
 }
 .exam_course_all_list li a {
 	display: block;
 	padding: 8px 25px;
 	text-decoration: none;
 	color: #fff;
-	font-family: Raleway-semibold;
+	font-family: 'Poppins-semibold';
 	font-size: 18px;
 	margin: 0
 }
@@ -388,7 +412,6 @@
 	border-radius: 0;
 	padding-left: 40px!important;
 	position: relative;
-	font-family: Roboto;
 	border-left: 3px solid #fff
 }
 .tab-data.level-1-li.eg_active>a {
@@ -446,7 +469,6 @@
 	padding: 6px 6px 1px 16px;
 	text-decoration: none!important;
 	vertical-align: top;
-	font-family: Roboto;
 	text-align: left
 }
 .schools_list .eg-tab-pane>a {
@@ -454,7 +476,6 @@
 	width: 19%;
 	text-decoration: none!important;
 	vertical-align: top;
-	font-family: Roboto;
 	text-align: left
 }
 .coaching-center {
@@ -472,7 +493,6 @@
 }
 .eg_main_menu a {
 	color: #555;
-	font-family: Roboto
 }
 .eg_coaching_tab .eg-tab-pane.coaching-center {
 	position: absolute;
@@ -519,7 +539,6 @@
 	color: #838181;
 	margin: 5px auto;
 	padding: 0 0 0 14px;
-	font-family: Roboto
 }
 .eg_material_items_wrap {
 	margin-top: 6px
@@ -538,7 +557,6 @@
 	padding: 14px 10px 0 14px
 }
 .level-2-ul.branches li a {
-	font-family: Roboto;
 	color: #555;
 	display: inline-block!important;
 	max-width: 87%;
@@ -651,7 +669,6 @@ div.eg-tab-pane.our-partners {
 }
 .eg_main_menu .tab-data ul.eg_list_block>li>a {
 	color: #838181;
-	font-family: Roboto
 }
 .eg_main_menu .eg_material_items_wrap>a:hover {
 	color: #b4231e
@@ -754,13 +771,11 @@ div.eg-tab-pane.our-partners {
 	padding: 3px 0 2px 14px;
 	background-color: #ebebeb;
 	margin: 0 50px 0 0;
-	font-family: Roboto
 }
 .eg_main_menu .coming_text {
 	text-align: center;
 	padding-top: 1%;
 	color: #dbdbdb;
-	font-family: Roboto
 }
 .branches>li::before {
 	display: inline-block;
@@ -1131,7 +1146,6 @@ h3.coming-soon-anchor {
 	font-weight: 700;
 	margin: 20px;
 	text-decoration: none;
-	font-family: Roboto;
 	outline: 0
 }
 .eg_others_section .login_section>a:hover {
@@ -1225,11 +1239,9 @@ h3.coming-soon-anchor {
 }
 .info b {
 	color: #fff;
-	font-family: Roboto;
 	margin-bottom: 20px !important;
 }
 .info p {
-	font-family: Roboto;
 	font-style: normal;
 	font-weight: 500;
 	font-size: 1.5rem;
@@ -1239,7 +1251,6 @@ h3.coming-soon-anchor {
 .info>a {
 	color: #999;
 	text-decoration: none;
-	font-family: Roboto
 }
 .info a:hover {
 	color: #d33
@@ -1258,7 +1269,6 @@ h3.coming-soon-anchor {
 	font-weight: 600;
 	color: #555555;
 	border: none;
-	font-family: 'Roboto' !important;
 }
 
 .eg-footer-social .social_link {
@@ -1305,7 +1315,6 @@ h3.coming-soon-anchor {
 	margin: 0;
 	margin-bottom: 0;
 	padding: 0;
-	font-family: Roboto;
 	text-decoration: none
 }
 .sub_menu a:hover {
@@ -1313,7 +1322,6 @@ h3.coming-soon-anchor {
 	background-color: transparent!important
 }
 .dividersMobo {
-	font-family: 'Roboto';
 	font-style: normal;
 	font-weight: 400;
 	font-size: .9em;
@@ -2053,7 +2061,6 @@ body.eg_mobile_menu_expanded {
 	transform: translateY(-50%);
 	right: 70px;
 	font-size: 13px;
-	font-family: Roboto;
 	outline: 0
 }
 #eg_mobile_header_toolbar a.ask_btn:hover {
@@ -2135,7 +2142,6 @@ body.eg_mobile_menu_expanded {
 	padding: 10px 20px;
 	cursor: pointer;
 	margin: 0;
-	font-family: Roboto !important;
 }
 .eg_footer_menu_heading>i.fa {
 	position: absolute;
@@ -2222,7 +2228,6 @@ body.eg_mobile_menu_expanded {
 	display: inline-block
 }
 .eg_copyright_section>.eg_copyright_menu a {
-	font-family: 'Roboto';
 	font-style: normal;
 	font-weight: 400;
 	font-size: .8em;
@@ -2234,7 +2239,6 @@ body.eg_mobile_menu_expanded {
 	color: #FFFFFF;
 	text-align: center;
 	padding: 10px 0 2px 0;
-	font-family: 'Roboto';
 	font-style: normal;
 	font-weight: 400;
 	font-size: 11px;
@@ -2574,68 +2578,8 @@ font-weight:700
 	height: 17px;
 	width: 63px
 }
-@font-face{font-family:Raleway-semibold;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
-unicode-range:U+0000-00FF,
-U+0131,
-U+0152-0153,
-U+02BB-02BC,
-U+02C6,
-U+02DA,
-U+02DC,
-U+2000-206F,
-U+2074,
-U+20AC,
-U+2122,
-U+2191,
-U+2193,
-U+2212,
-U+2215,
-U+FEFF,
-U+FFFD;
-font-display: swap;
-}
-@font-face{font-family:Raleway-Regular;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
-unicode-range:U+0000-00FF,
-U+0131,
-U+0152-0153,
-U+02BB-02BC,
-U+02C6,
-U+02DA,
-U+02DC,
-U+2000-206F,
-U+2074,
-U+20AC,
-U+2122,
-U+2191,
-U+2193,
-U+2212,
-U+2215,
-U+FEFF,
-U+FFFD;
-font-display: swap;
-}
-@font-face{font-family:Raleway-Medium;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
-unicode-range:U+0000-00FF,
-U+0131,
-U+0152-0153,
-U+02BB-02BC,
-U+02C6,
-U+02DA,
-U+02DC,
-U+2000-206F,
-U+2074,
-U+20AC,
-U+2122,
-U+2191,
-U+2193,
-U+2212,
-U+2215,
-U+FEFF,
-U+FFFD;
-font-display: swap;
-}
 body {
-	font-family:Raleway-Regular
+	font-family: "Poppins";
 }
 .TS_mob_menu {
 	position:fixed;
@@ -2669,7 +2613,6 @@ body {
 	transform:translateY(-50%);
 	right:70px;
 	font-size:16px;
-	font-family:roboto;
 	outline:0
 }
 .mobQS_mobbars {
@@ -2730,7 +2673,7 @@ body {
 	color:#fefeff;
 	font-size:19px;
 	font-weight:500;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	margin:12px 0 14px 0;
 	display:block
 }
@@ -2741,7 +2684,7 @@ body {
 	color:#bcbfc4!important;
 	font-weight:initial;
 	margin-right:5px;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:17px;
 	border:1px solid #acacac;
 	border-radius:50px;
@@ -2921,7 +2864,7 @@ body {
 }
 .more_exm_list_heading {
 	color:#060814;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	border-bottom:1px solid #efefef;
 	padding-bottom:15px;
 	margin:8px 0 19px 0
@@ -2933,7 +2876,7 @@ body {
 .Ts_more_exm_list>li>a {
 	color:#060912!important;
 	text-decoration:none;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:16px;
 	display:block;
 	padding:6px 9px
@@ -3015,7 +2958,7 @@ body {
 }
 .more_exm_list_heading {
 	color:#060814;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	border-bottom:1px solid #efefef;
 	padding-bottom:15px;
 	margin:8px 0 19px 0
@@ -3027,7 +2970,7 @@ body {
 .Ts_more_exm_list>li>a {
 	color:#060912!important;
 	text-decoration:none;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:16px;
 	display:block;
 	padding:6px 9px
@@ -3181,7 +3124,7 @@ body {
 }
 .TSMoB_promo_heading {
 	color:#060912;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	line-height:28px;
 	font-size:22px;
 	text-align:center;
@@ -3207,7 +3150,7 @@ body {
 	border:1px solid #43c45f;
 	padding:6px 8px;
 	color:#fff;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:15px;
 	outline:0!important
 }
@@ -3230,7 +3173,7 @@ body {
 .TSMoB_unlock_test_list li a {
 	color:#060912;
 	text-decoration:none;
-	font-family:raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:16px;
 	display:block;
 	padding:6px 9px;
@@ -3301,7 +3244,7 @@ a.MobTs_Promo_code {
 	font-size:16px;
 	outline:0;
 	color:#838383;
-	font-family:raleway-semibold
+	font-family:'Poppins-semibold';
 }
 .couAdiv {
 	float:right
@@ -3324,11 +3267,11 @@ a.MobTs_Promo_code {
 	text-overflow:ellipsis
 }
 .test_openExam_name {
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:15px
 }
 .test_openExam_catg {
-	font-family:Raleway-Medium;
+	font-family:'Poppins-Medium';
 	font-size:12px
 }
 .TSMoB_attention span {
@@ -3341,11 +3284,11 @@ a.MobTs_Promo_code {
 }
 .TSMoB_attentionText {
 	color:#010101;
-	font-family:raleway-medium;
+	font-family:'Poppins-medium';
 	font-size:20px
 }
 .TSMoB_attentionText span {
-	font-family:raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:22px
 }
 .TSMoB_warningBtn {
@@ -3440,7 +3383,6 @@ a.MobTs_Promo_code {
 }
 .mob_ts_Phone_modal .mob_ts_mob_nob_modal p {
 	letter-spacing:1px;
-	font-family:'calibri,calibriregular';
 	font-size:16px;
 	font-weight:700;
 	margin-bottom:0;
@@ -3505,7 +3447,7 @@ a.MobTs_Promo_code {
 }
 .TS_Search_Modal_head .modal-title {
 	color:#060814;
-	font-family:Raleway-semibold;
+	font-family:'Poppins-semibold';
 	font-size:23px
 }
 .TS_Search_Modal_head .close {
@@ -3607,7 +3549,7 @@ a.MobTs_Promo_code {
 }
 .TS_Search_Modal_head .testS_exam_search .form-control::placeholder {
 	color:#b3b3b3;
-	font-family:Raleway-Medium;
+	font-family:'Poppins-Medium';
 	font-size:16px;
 	letter-spacing:2px
 }
@@ -3814,8 +3756,6 @@ a.MobTs_Promo_code {
 	margin:0 auto 0;
 	background:#e54d48;
 	font-size:15px;
-	font-family:open sans,
-	sans-serif;
 	text-align:center
 }
 .open_TSApp_link:hover {
@@ -3853,15 +3793,12 @@ a.MobTs_Promo_code {
 	width:5%
 }
 .App_text1 {
-	font-family:open sans,
-	sans-serif;
 	margin:0 0 5px 0;
 	font-size:14px;
 	color:#282828
 }
 .App_text2 {
 	color:#868686;
-	font-family:Roboto
 }
 .AppDesp-rating img,
 .get_AppLink {
@@ -3883,7 +3820,6 @@ a.MobTs_Promo_code {
 }
 .AppRate-count,
 .get_AppLink {
-	font-family:roboto;
 	margin-left:5px
 }
 .Mb_app_Detail {
@@ -4000,7 +3936,7 @@ a.MobTs_Promo_code {
 	overflow-y:auto;
 	background-repeat:no-repeat;
 	background-size:cover;
-	font-family:Raleway-Regular
+	font-family:'Poppins-Regular';
 }
 .tsN_sidenav a:hover {
 	color:#a7a3a3
@@ -4173,7 +4109,6 @@ ul.mobEx_breadcrumb_div li {
 	display:inline-block;
 	font-size:14px;
 	color:#808182;
-	font-family:Roboto;
 	overflow:hidden;
 	text-overflow:ellipsis;
 	white-space:nowrap;
@@ -4225,7 +4160,6 @@ ul.mobEx_breadcrumb_div li+li::before {
 	animation-duration:.4s;
 	border-radius:11px;
 	padding:11px 0;
-	font-family:Roboto
 }
 @-webkit-keyframes animatetop {
 	from {
@@ -4479,7 +4413,6 @@ ul.mobEx_breadcrumb_div li+li::before {
 	text-align:center;
 	top:0;
 	height:55px;
-	font-family:Roboto
 }
 .srch_open.show {
 	visibility:visible;

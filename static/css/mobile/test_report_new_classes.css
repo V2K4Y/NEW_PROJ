@@ -27,10 +27,6 @@ details summary::-webkit-details-marker {
     --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-.edith {
-    font-family: sans-serif;
-}
-
 .edith .firstTrophy {
     color: gold;
 }
@@ -41,10 +37,6 @@ details summary::-webkit-details-marker {
 
 .edith .thirdTrophy {
     color: sienna;
-}
-
-.edith .nunito {
-    font-family: "Nunito";
 }
 
 .edith hr {
@@ -9668,11 +9660,11 @@ details summary::-webkit-details-marker {
 }
 
 .edith .font-weight-bold {
-    font-weight: 700 !important;
+    font-weight: 500 !important;
 }
 
 .edith .font-weight-lightbold {
-    font-weight: 500 !important;
+    font-weight: 300 !important;
 }
 
 .edith .font-weight-bolder {
@@ -11570,7 +11562,6 @@ details summary::-webkit-details-marker {
 	 font-size: 30px;
 	 font-weight: 400;
 	 font-style: normal;
-	 font-family: "Roboto", helvetica, arial, sans-serif;
 	 text-shadow: -1px -1px 1px rgba(0, 0, 0, 0.1);
 	 text-transform: uppercase;
 }

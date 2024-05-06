@@ -8,9 +8,6 @@ body {
 #ajax_loading_base {
   display: block;
 }
-.New_homePage{
-    font-family: 'Roboto';
-}
 .Nw_offerImage {
     height: 300px;
 }
@@ -58,7 +55,6 @@ body {
   background-color: #dddddd;
 }
 .Nhm_countNob h3 {
-    font-family: 'Roboto Slab';
     color: #e73f3f;
     font-size: 30px;
     margin: 0 0 0 0;
@@ -72,9 +68,6 @@ body {
 .features-slider-cnt {
   padding-top: 20px;
   padding-bottom: 20px;
-}
-.features-slider-cnt .NwH_Quality h4, .ts_QualitySlide .NwH_Quality h4{
-  font-family: inherit !important;
 }
 
 .Nhm_explore.daily-news-card {
@@ -138,7 +131,6 @@ body {
 .Nhm_heading-1 {
     color: #000000;
     font-size: 37px;
-    font-family: 'Roboto';
     margin: 32px 0 32px 0;
 }
 .Nhm_heading-2 {
@@ -327,7 +319,6 @@ body {
     white-space: nowrap;
     width: 92%;
     font-size: 16px;
-    font-family: 'Roboto';
 }
 .NwH_arrow {
     width: 7%;
@@ -685,7 +676,6 @@ body {
   color: #c04d4d;
   margin: 5px 0 25px 0;
   font-size: 28px;
-  font-family: 'Roboto-Medium';
 }
 .NwH_Quality p {
   color: #707070;
@@ -939,7 +929,7 @@ media(min-width:768px) and (max-width:1024px) {
   text-align: center;
   box-shadow: 0 4px 8px 0 rgba(95,95,95,.2),0 6px 20px 0 rgba(146,146,146,.2);
   background-color: #fff;
-  font-family: 'raleway-semibold';
+  font-family: 'Poppins-semibold';
   border-radius: 6px;
   padding: 10px;
   transition: all .3s ease-in;
@@ -998,7 +988,7 @@ text-decoration: none !important;
 }
 .Jp_heading {
   color: #060817;
-  font-family: 'Raleway-Medium';
+  font-family: 'Poppins-Medium';
   font-size: 20px;
   border: 1px solid #d2d2d4;
   margin: 0 0 0 0;
@@ -1013,7 +1003,7 @@ text-decoration: none !important;
 
 .Jp_heading {
   color: #060817;
-  font-family: 'Raleway-Medium';
+  font-family: 'Poppins-Medium';
   font-size: 20px;
   border: 1px solid #d2d2d4;
   margin: 0 0 0 0;
@@ -1066,7 +1056,6 @@ text-decoration: none !important;
   .TstCo_details {
 	padding: 8px 10px;
 	background: #fff;
-	font-family: 'Roboto';
   }
   .TstCo_name {
 	margin: 12px 0 12px 0;
@@ -1118,7 +1107,6 @@ text-decoration: none !important;
 }
 
 h3.tst_banner_text {
-  font-family: Roboto Slab;
   font-size: 45px;
   letter-spacing: 3px;
   font-weight: 700
@@ -1166,7 +1154,7 @@ h3.tst_banner_text {
 }
 .testS_exam_search .form-control::placeholder {
   color: #b3b3b3;
-  font-family: 'Raleway-Medium';
+  font-family: 'Poppins-Medium';
   font-size: 16px;
   letter-spacing: 2px;
 }

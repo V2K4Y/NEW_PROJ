@@ -15,14 +15,12 @@
 }
 .nfp_headingText {
     margin: 25px 0 20px 0;
-    font-family: Roboto;
     font-weight: 700;
     font-size: 33px;
     color: #424a4a;
 }
 .nfp_P_Text {
     color: #7b7b7b;
-    font-family: Raleway-Regular;
     font-size: 22px;
     line-height: 35px;
 }
@@ -30,7 +28,6 @@
     color: #f68b1f;
     border: 1px solid #f68b1f;
     background: #fff;
-    font-family: Raleway-Regular;
     font-size: 20px;
     padding: 9px 30px;
     border-radius: 8px;

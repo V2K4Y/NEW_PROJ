@@ -1,6 +1,3 @@
-body { 
-  font-family: Roboto; 
-}
 .sso_block {
   display: none;
 }
@@ -14,7 +11,6 @@ body {
     height: 311px;
 }*/
 .signup_heading h1{
-  font-family: 'Roboto Slab';
   font-weight: 700;
   font-size: 40px;
   margin: 21px 0 15px 0;
@@ -76,7 +72,6 @@ padding: 48px;
   pointer-events: none;
   top: 17px;
   transition: 0.2s ease all;
-  font-family: Roboto;
 }
 .sign_up_group input{
   font-size:18px;
@@ -157,7 +152,6 @@ padding: 48px;
   border: none;
   padding: 12px 46px 12px 25px;
   color: #fff;
-  font-family: roboto;
   font-size: 17px;
   border-radius: 50px;
   cursor: pointer;
@@ -213,7 +207,6 @@ padding: 48px;
   pointer-events: none;
   top: 17px;
   transition: 0.2s ease all;
-  font-family: Roboto;
 }
 .select_box {
    margin-bottom: 45px;
@@ -233,7 +226,6 @@ padding: 48px;
   width: 100% !important;
   color: #454545 !important;
   font-size: 14px !important;
-  font-family: Roboto;
 }
 /*.select_box .select2-selection__rendered {
     position: absolute;
@@ -653,7 +645,6 @@ width: 19px;
   pointer-events: none;
   top: 17px;
   transition: 0.2s ease all;
-  font-family: Roboto;
 }
 .select_box select ~ label {
   top: -25px;
@@ -688,7 +679,6 @@ width: 19px;
 }
 .ts_lgSide_image span {
 	color: #7db0df;
-	font-family: Roboto;
 	font-size: 33px;
 	width: 75%;
 	margin: 90px auto 0px;
@@ -698,7 +688,6 @@ width: 19px;
 	width: 448px;
 	margin: 0px auto 0px;
 	padding: 30px 40px;
-	font-family: Roboto;
 }
 .ts_lg_heading, .ts_lg_text,.ts_lgConnect,.ts_lgSide_image span {
 	display: block;
@@ -898,7 +887,6 @@ width: 19px;
 		width: 100%;
 		margin: 0px auto 0px;
 		padding: 22px 22px;
-		font-family: Roboto;
 	}
 	.ts_lgConnect::before, .ts_lgConnect::after {
 		width: 8rem;

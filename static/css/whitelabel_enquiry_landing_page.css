@@ -1,7 +1,6 @@
 body {
   margin: 0px;
   padding: 0px;
-  font-family: sans-serif !important;
 }
 
 .egAlertTop {
@@ -110,7 +109,6 @@ body {
 
 p {
   margin: 0px;
-  /* font-family: unset; */
 }
 
 
@@ -131,7 +129,6 @@ p {
   color: white;
   padding: 0.5em 2em;
   text-decoration: none;
-  /* font-family: sans-serif; */
   font-size: 17px;
   text-align: center;
   background-color: #b51a10;
@@ -223,7 +220,6 @@ p {
   color: white;
   padding: 0.9em 2em;
   text-decoration: none;
-  /* font-family: unset; */
   font-style: unset;
   font-weight: bold;
   font-size: 14px;
@@ -264,7 +260,6 @@ p {
   color: #d9d9d9;
   padding: 2em 2em;
   text-decoration: none;
-  /* font-family: sans-serif; */
   font-size: 5px;
   background-color: white;
 }
@@ -502,7 +497,6 @@ p {
 .Ts_more_exm_list>li>a {
   color: #060912 !important;
   text-decoration: none;
-  /* font-family: raleway-semibold; */
   font-size: 16px;
   display: block;
   padding: 6px 9px;
@@ -591,7 +585,6 @@ p {
   color: white;
   padding: 0.6em 1.8em;
   text-decoration: none;
-  /* font-family: sans-serif; */
   font-size: 12px;
   text-align: center;
   font-weight: bold;

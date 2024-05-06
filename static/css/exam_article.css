@@ -52,7 +52,6 @@ body{
     padding: 20px 0;
 }
 .article_heading {
-    font-family: Roboto Slab;
     font-size: 30px;
     color: #be4e4c;
     margin: 2% 3%;   
@@ -61,7 +60,6 @@ body{
 
 .article_details{
     font-size:1.5rem;
-    font-family: 'Roboto';
 }
 .bread_crumb {
     list-style: none;

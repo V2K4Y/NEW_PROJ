@@ -445,9 +445,6 @@
     font-weight: 700;
     margin: -2% 0 0 0;
 }
-.raleway {
-    font-family: 'Raleway', sans-serif;
-}
 .layer-card {
     border: none !important;
     background: none !important;
@@ -544,7 +541,6 @@
     display: block;
 }
 .price-number-text {
-    font-family: sans-serif;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
