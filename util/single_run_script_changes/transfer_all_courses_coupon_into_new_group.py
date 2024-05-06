@@ -17,7 +17,7 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     group_name = 'Live Class, Video  and E-library Course Coupons'
-    group_code = '1096'
+    group_code = '1097'
     description = 'This group covers all the video courses, live class courses, and e-library courses and is capable of unlocking any one course at a time.'
     level_applicable = 2
     activation_code_only =True
