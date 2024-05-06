@@ -3,14 +3,37 @@
 let PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 let PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 let XHR = null;
+var PURCHASABLE_COUPON_GROUP_PRICE = {};                    // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
+
+// #########################################
+// Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 window.onload = init();
 
 function init() {
     initializePurchasableCouponGroupsDetails();
     fillCouponDropdownAndShowCard();
+    loadPurchasableCouponGroups();
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#search_text').attr('placeholder', "Type Email or Phone No");
+    }
+    // Generate alert if timestamp is in the argument and time gap is less than 5 seconds. That can only happen after a successfull payment.
+    let tst = getUrlArgument("tst");
+    if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
+        generateAlert(true, "Coupons purchased successfully !");
+    }
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL = features_cookie_data['currency_symbol'];
+        }
     }
 }
 
@@ -25,6 +48,7 @@ function initializePurchasableCouponGroupsDetails() {
             // If id is not present create an array
             if(!(cg['id'] in PURCHASABLE_COUPON_GROUP_DETAILS)) {
                 PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']] = {
+                    'coverage': [],
                     'coverage_with_pack_ids': [],
                     'validity': cg['validity'],
                     'level_applicable': cg['level_applicable']
@@ -33,18 +57,22 @@ function initializePurchasableCouponGroupsDetails() {
             // Either "exam_name" or "section_name" can be present, not both
             if(cg['exam_names'][0]) {
                 PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['exam_names']]);
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_names']);
             } else if(cg['section_names'][0]) {
                 PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['section_names']]);
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_names']);
             }
         });
     });
 }
 
 function fillCouponDropdownAndShowCard() {
-    var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
+    let url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
-        var html = "";
-        var data = resp.result.data;
+        let html = "";
+        getTestSeriesCouponStatus(resp.result.data.testseries_coupon)
+        getCousesCouponStatus(resp.result.data)
+        let data = resp.result.data;
         if(data.testseries_coupon.length || data.live_class_course_coupons_count) {
             if (data.testseries_coupon.length) {
                 $.each(data.testseries_coupon, function(_, dt) {
@@ -53,9 +81,12 @@ function fillCouponDropdownAndShowCard() {
                         // Non-activation code coupon group can be those like % discount coupons.
                         return;
                     }
-                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
                     // Update global variable to give live status update to user on coupon change
                     PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
+                    if ([7, 8, 9].includes(dt[7])) {
+                        return;
+                    }
+                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
                 });
             }
             if (data.video_course_coupons_count) {
@@ -207,7 +238,7 @@ function couponGroupSelect(coupongroup_id_or_type) {
     $('select[name=coupongroup_type]').siblings().remove();
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
     if (coupongroup_id_or_type === 'live_class_course') {
-        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
+        let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
         $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
@@ -215,7 +246,7 @@ function couponGroupSelect(coupongroup_id_or_type) {
         $('#select_live_class_course_id select').prop('required', true);
         $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'video_course') {
-        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
+        let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
         $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
@@ -223,7 +254,7 @@ function couponGroupSelect(coupongroup_id_or_type) {
         $('#select_video_course_id select').prop('required', true);
         $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'ebook_course') {
-        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
+        let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #ebook_course_coupon_status').html(coupon_count_html);
         $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id').fadeOut();
@@ -393,84 +424,597 @@ function getUrlArgument(arg) {
 }
 
 function searchStudentWithActivationKey() {
-    let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=search_student_alloted_package";
-    let data = {
-        'user_credential' : $('#search_user_with_alloted_coupon input').val()
-    }
     $('#search_user_with_alloted_coupon button').prop('disabled', true);
-    $.get(url, data, function(response) {
-        if (response.status) {
-            let response_data = response.result.data;
-            let html = '';
-            if (response_data.testseries_data){
-                for (let data of response_data.testseries_data){
-                    html += `
-                        <tr style="cursor: pointer;">
-                            <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                            <td onclick="studentTDClick(this)">${data[1]}</td>
-                            <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">${data[3]}</td>
-                            <td onclick="studentTDClick(this)">${data[4]}</td>
-                            <td onclick="studentTDClick(this)">${data[5]}</td>
-                            <td onclick="studentTDClick(this)">${data[6]}</td>
-                            <td onclick="studentTDClick(this)">${data[7]}</td>
-                        </tr>`;
-                }
-            }
-            if (response_data.product_data){
-                let coupon_type_course_mapping = {
-                    "7" : "Live Class Course",
-                    "8" : "Video Course",
-                    "9" : "E-Library Course"
-                }
-                for (let data of response_data.product_data){
-                    html += `
-                        <tr style="cursor: pointer;">
-                            <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                            <td onclick="studentTDClick(this)">${data[1]}</td>
-                            <td onclick="studentTDClick(this)">${data[2]}</td>
-                            <td onclick="studentTDClick(this)">${coupon_type_course_mapping[data[7]]}</td>
-                            <td onclick="studentTDClick(this)">${data[3]}</td>
-                            <td onclick="studentTDClick(this)">---</td>
-                            <td onclick="studentTDClick(this)">${data[4]}</td>
-                            <td onclick="studentTDClick(this)">${data[5]}</td>
-                        </tr>`;
-                }
-            }
-            $('#student_packages_detail tbody').html(html);
-        } else {
-            $('#student_packages_detail').html(`<div style="text-align:center;">${response.msg}.</div>`);
-        }
-        $('#student_packages_detail').show();
-        $('#search_user_with_alloted_coupon button').prop('disabled', false);
-    })
+    let coupon_group_id = $('#coupon_group_id_hidden').val();
+    let search_query = $('#search_user_with_alloted_coupon input').val()
+    let coupon_type = null;
+    if ($('#coupon_type_hidden').val()) {
+        coupon_type = $('#coupon_type_hidden').val();
+    }
+    getAllotedCouponDetails(coupon_group_id, '1', coupon_type, search_query);
+    $('#search_user_with_alloted_coupon button').prop('disabled', false);
 }
 
-function selectStudentToDeactivateCoupon() {
-    $('#button_remove_coupon').fadeIn();
-}
-
-function removeCoupon() {
-    if (confirm("Are you sure you want to deactivate?")){
+function removeCoupon(user_id, coupon_id) {
+    if (confirm("Are you sure you want to deactivate?")) {
         let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=deactivate_coupon_code";
-        let data = JSON.parse($("input[name='user_info']:checked").val());
-        $('#button_remove_coupon .btn').prop('disabled', true);
+        $(`#coupon_alloted_${user_id} .btn`).prop('disabled', true);
         let ds = {
-            'user_id': data[0],
-            'coupon_id': data[1]
+            'user_id': user_id,
+            'coupon_id': coupon_id
         }
         $.post(url, ds, function(response) {
             if (response.status){
                 generateAlert(true, response.msg);
-                $("input[name='user_info']:checked").parent().parent().remove();
-                if (!$("input[name='user_info']").length) {
-                    $('#student_packages_detail').html('<div style="text-align:center;">No activation code is alloted to the user.</div>');
-                    $('#button_remove_coupon').fadeOut();
-                }
+                $(`#coupon_alloted_${user_id}`).remove();
             } else {
                 generateAlert(false, response.msg);
             }
-            $('#button_remove_coupon .btn').prop('disabled', false);
+            $(`#coupon_alloted_${user_id} .btn`).prop('disabled', false);
         })
     }
+}
+
+function tooltipDataFromCoverageDS(coverage) {
+    // User to generate tooltip data from the coverage_ds created in function "initializePurchasableCouponGroupsDetails()"
+    // If multiple packages are covered, then we create description with "either" otherwise "all"
+    let description = "";
+    if(coverage.length > 1) {
+        // These are coupon groups which cover multiple packages, but only 1  can be activated at a time
+        // Also its assumed here that each suck package unlocks only 1 exam at same level, which is why we are writing "arr[0]"
+        // E.g. Non-Prestigious
+        description += "Any 1 of ";
+        coverage = coverage.map(function(arr) { return arr[0]; });
+    } else if (coverage.length == 1) {
+        coverage = coverage[0];         // Reduce array dimension, as its nested inside array of size 1.
+        if(coverage.length > 1) {
+            // These are coupon groups having single package but unlock multiple exams at same level.
+            // E.g. Mega Package
+            description += "All ";
+        }
+    }
+    description += coverage.join(', ');
+    return description;
+}
+
+function getTestSeriesCouponStatus(data) {
+    // Update card showing coupon allotment existing status
+    let html = "";
+    if(data.length) {
+        $.each(data, function(_, row) {
+            if (row[4] && [3, 4].includes(row[7])) {
+                html += `
+                    <tr id="cgid_${row[0]}">
+                        <td class="download_and_activation_btn">
+                            <div style="display:inline-table">${row[1]}</div>
+                            <div style="display: inline-flex;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
+                                    <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                            </div>
+                            <div style="display: inline-flex;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
+                                <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}')">
+                                    <i class="fa fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>${(row[6] != null) ? row[6]: 'Not Applicable'}</td>
+                        <td>${(row[5] != null) ? row[5]: 'Not Applicable'}</td>
+                        <td>
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details">
+                                <i class="fa fa-info-circle fa-lg"></i>
+                            </button>
+                        </td>
+                        <td>${row[2]}</td>
+                        <td>${row[3]}</td>
+                    </tr>`;
+            }
+        });
+        html = `
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Activation Group Name</th>
+                        <th>Validity (days)</th>
+                        <th>Level Applicable</th>
+                        <th>Exams Covered</th>
+                        <th>Total Issued</th>
+                        <th>Currently Available</th>
+                    </tr>
+                </thead>
+                <tbody">
+                    ${html}
+                </tbody>
+            </table>`;
+    } else {
+        html = `
+            <div class="text-center">
+                <div>
+                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                </div>
+                <div class="text-muted">No coupons purchased</div>
+            </div>`;
+    }
+    $('#coupon_allotment_status .card-body').html(html);
+    // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
+    // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
+    function updateToolTip() {
+        let tooltip_data = "";
+        $.each(PURCHASABLE_COUPON_GROUP_DETAILS, function(cgid, cg_detail) {
+            tooltip_data = tooltipDataFromCoverageDS(cg_detail['coverage']);
+            $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', tooltip_data);
+        });
+        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+    }
+    if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
+        updateToolTip();
+    } else {
+        // If the global data wasn't initialized at this point try again after 1 second
+        setTimeout(updateToolTip, 1000);
+    }
+}
+
+function getCousesCouponStatus(data) {
+    // Update card showing coupon allotment existing status
+    let html = "";
+    let courses_heading = [];
+    if(data.testseries_coupon.length) {
+        $.each(data.testseries_coupon, function(_, row) {
+            let course_name = '';
+            if (row[7] === 7 && data.ft_allow_live_classes) {
+                course_name = 'Live Classes';
+                courses_heading.push('Live Classes');
+            }
+            else if (row[7] === 8 && data.ft_allow_video_course) {
+                course_name = 'Video Courses';
+                courses_heading.push('Video');
+            }
+            else if (row[7] === 9 && data.ft_allow_e_library) {
+                course_name = 'E-Library';
+                courses_heading.push('E-Library');
+            }
+            if (row[4] && ((row[7] === 7 && data.ft_allow_live_classes) || (row[7] === 8 && data.ft_allow_video_course) || (row[7] === 9 && data.ft_allow_e_library))) {
+                html += `
+                    <tr id="cgid_${row[0]}">
+                        <td class="download_and_activation_btn">
+                            <div style="display:inline-table">${course_name}</div>
+                            <div style="display: inline-block;" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show/Remove Alloted Activation Key' }">
+                                <button class="btn btn-square btn-link popup-btn" type="button" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]}, 1, ${row[7]})" ${row[2] == row[3]? 'disabled': ''}>
+                                    <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                            </div>
+                            <div style="display: inline-block;" data-toggle="tooltip" data-original-title="Download Alloted Activation Key">
+                                <button class="btn btn-square btn-link popup-btn" onclick="downloadManualAllottedCoupon(this, ${row[0]}, '${row[6]}', '${row[1]}', '${row[7]}')">
+                                    <i class="fa fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>${row[2]}</td>
+                        <td>${row[3]}</td>
+                    </tr>`;
+            }
+        });
+        html = `
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; margin-bottom: 0;">
+                <thead class="thead-light">
+                    <tr>
+                        <th id="table_main_heading"></th>
+                        <th>Total Issued</th>
+                        <th>Currently Available</th>
+                    </tr>
+                </thead>
+                <tbody">
+                    ${html}
+                </tbody>
+            </table>`;
+    } else {
+        html = `
+            <div class="text-center">
+                <div>
+                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                </div>
+                <div class="text-muted">No coupons purchased</div>
+            </div>`;
+    }
+    let courses_main_heading = 'Live Class, Video & E-library Courses Activation Keys';
+    if (courses_heading.length === 1) {
+        courses_main_heading = `${courses_heading[0]} Courses Activation Keys`;
+    } else if (courses_heading.length === 2) {
+        courses_main_heading = `${courses_heading[0]} & ${courses_heading[1]} Courses Activation Keys`;
+    } else if (courses_heading.length === 3) {
+        courses_main_heading = `${courses_heading[0]}, ${courses_heading[1]} & ${courses_heading[2]} Courses Activation Keys`;
+    }
+    $('#courses_activation_key .card-body').html(html);
+    $('#course_main_heading, #table_main_heading').html(courses_main_heading);
+    // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
+    // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
+    function updateToolTip() {
+        let tooltip_data = "";
+        $.each(PURCHASABLE_COUPON_GROUP_DETAILS, function(cgid, cg_detail) {
+            tooltip_data = tooltipDataFromCoverageDS(cg_detail['coverage']);
+            $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', tooltip_data);
+        });
+        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+    }
+    if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
+        updateToolTip();
+    } else {
+        // If the global data wasn't initialized at this point try again after 1 second
+        setTimeout(updateToolTip, 1000);
+    }
+}
+
+function loadPurchasableCouponGroups() {
+    // Update the purchase card
+    // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
+    // for maximum generalization and also the fact that its resposne needs no grouping.
+    let url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_price"
+    $.getJSON(url, function(resp) {
+        let html = "";
+        $.each(resp.result.data, function(idx, dt) {
+            html += `<option value="${dt[0]}">${dt[1]} | ${dt[2]} days</option>`;
+            PURCHASABLE_COUPON_GROUP_PRICE[dt[0]] = dt[3];
+        });
+        $('#coupon_group select').html(html);
+        $('#coupon_group select').prop("selectedIndex", -1);
+        $('#coupon_purchase').fadeTo(500, 1);
+    });
+}
+
+
+function couponQuantityOrGroupChange() {
+    // Update the tabke that shows amount to be paid based on coupon group per price value
+    let cg_id = $('#coupon_group select').val();
+    let price_per_coupon = PURCHASABLE_COUPON_GROUP_PRICE[cg_id];
+    let quantity = parseFloat($('#coupon_quantity input').val());
+    let tooltip_data = tooltipDataFromCoverageDS(PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['coverage']);
+    if(isNaN(quantity)) {
+        $('#coupon_quantity input').val("1");
+        quantity = 1;
+    }
+    let total_amount = price_per_coupon*quantity;
+    let html = `
+        <tr>
+            <td>${PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['validity']}</td>
+            <td>${PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['level_applicable']}</td>
+            <td>
+                <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </td>
+            <td>${CURRENCY_SYMBOL} ${price_per_coupon}</td>
+            <td>${quantity}</td>
+            <td>${CURRENCY_SYMBOL} ${total_amount}</td>
+        </tr>`;
+    $('#final_price tbody').html(html);
+    $('#final_price').fadeIn();
+    $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+}
+
+function paymentHandler() {
+    // Update back-end server to initiate pre-payment phase and obtain the 
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+
+    // Check if it qualifies for zero payment or razorpay
+    let quantity = $('#coupon_quantity input').val();
+    if(isNaN(quantity)) {
+        $('#coupon_quantity input').val("1");
+        quantity = 1;
+    }
+
+    let url = '/wl_admin/coupons/status?action=payment_handler';
+    let coupongroup_id = $('#coupon_group select').val();
+
+    let formData = {
+        'quantity': quantity,
+        'coupongroup_id': coupongroup_id,
+        'gateway_type': 'razor'                 // As documented in api.py as well, even for zero payment gateway should be razor
+    }
+
+    let price_per_coupon = PURCHASABLE_COUPON_GROUP_PRICE[coupongroup_id];
+    let total_amount = price_per_coupon*quantity;
+    if(total_amount == 0) {
+        zeroPayHandler(url, formData);
+    } else if(total_amount > 0) {
+        razorPayHandler(url, formData);
+    } else {
+        alert("Wrong amount calculation");
+    }
+}
+
+function zeroPayHandler(url, formData) {
+    $.post(url, formData).done(function(resp) {
+        if (resp.status) {
+            let url = '/wl_admin/coupons/status?action=payment_success&type=zeropay';
+            let formData = {
+                'gateway_txnid': resp.result.data.txnid
+            };
+            $.post(url, formData).done(function(resp) {
+                if(resp.status) {
+                    successfullPaymentRedirect();
+                } else {
+                    alert(resp.msg);
+                }
+            }).fail(function() {
+                alert("Error in zeropay post-payment request");
+            });
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Error in zeropay pre-payment request");
+    });
+}
+
+function razorPayHandler(url, formData) {
+    $("#signupLoadingPayment").show();
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            $("#signupLoadingPayment").hide();
+            let data = resp.result.data;
+            let options = {
+                'key': data.key,
+                'amount': data.amount,
+                'name': data.name,
+                'description': data.description,
+                'order_id': data.order_id,
+                'prefill': {
+                    'name': data.prefil.name,
+                    'email': data.prefil.email,
+                    'contact': data.prefil.phone
+                },
+                'handler': razorpay_response
+            }
+            let rzp1 = new Razorpay(options);
+            rzp1.open();
+        } else {
+            alert("Error in razorpay pre-payment response");
+        }
+    }).fail(function() {
+        alert("Error in razorpay pre-payment request");
+    })
+}
+
+function razorpay_response(result) {
+    // Update backend with details received, to get it verified with razorpay server, and complete the transaction
+    let url = '/wl_admin/coupons/status?action=payment_success';
+    let formData = {
+        'order_id': result.razorpay_order_id,
+        'payment_id': result.razorpay_payment_id,
+        'signature': result.razorpay_signature
+    }
+    $("#signupLoadingPayment").show();
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            $("#signupLoadingPayment").hide();
+            successfullPaymentRedirect();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Error in razorpay post-payment request");
+    });
+}
+
+function successfullPaymentRedirect() {
+    /*
+    This function appends a timestamp before redirecting to the same page.
+    Hence the init function will use that timestamp to show a success message if the time gap is less than a threshold.
+    */
+    // Extract current url without any query string and forward slash
+    let target_url = window.location.href.split('?')[0].replace(/\/$/, "");
+    // Append current timestamp
+    target_url += `?tst=${Date.now()}`;
+    // Redirect to this page. And at page load, if the timestamp value is less than 5 seconds then it will show a success message.
+    window.location.href = target_url;
+}
+
+function getAllotedCouponDetails(coupon_group_id, page_id=1, coupon_type=null, search_query=null) {
+    let url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}${(coupon_type) ? '&coupon_type='+coupon_type: ''}${(search_query) ? '&search_query='+search_query: ''}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                $.each(json_data['paged_results'], function(idx, node) {
+                    html_table += `
+                        <tr id="coupon_alloted_${node[5]}">
+                            <td>${idx + 1 + (page_id - 1) * 10}</td>
+                            <td>${node[0]}</td>
+                            <td>${node[2]}</td>
+                            <td>${node[3]}</td>
+                            <td>${node[6]}</td>
+                            <td style="min-width: 8em;">
+                                <div>${localDatetimeString(node[1])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
+                            </td>
+                            <td>${node[7]}</td>
+                            <td>
+                                <div data-toggle="tooltip" data-placement="top" data-original-title="Remove Alloted Activation Key">
+                                    <button class="btn btn-sm btn-primary" type="button" onclick="removeCoupon(${node[5]}, ${node[4]})">
+                                        <i class="fa fa-dot-circle-o"></i> <span> Remove </span>
+                                    </button>
+                                </div>
+                                
+                            </td>
+                        </tr>`;
+                });
+                html_table = `
+                    <table class="table table-responsive-sm table-bordered table-sm text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Activation Key</th>
+                                <th>User</th>
+                                <th>Phone</th>
+                                <th>Package Name</th>
+                                <th>Activation Date</th>
+                                <th>Validity</th>
+                                <th>Remove Alloted Key</th>
+                            </tr>
+                        </thead>
+                        <tbody">
+                            ${html_table}
+                        </tbody>
+                    </table>`;
+
+                // Update pagination numbers with correct URLs
+                $('.modal-body').removeClass('TScoupon_table');                                     // Remove fixed height from modal-body
+                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="getAllotedCouponDetails(${coupon_group_id}, ${data}, ${coupon_type}, ${search_query});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="..." style="float:right;">
+                            <ul class="pagination">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                    $('.modal-body').addClass('TScoupon_table');                                    // Make Pagination at same position across all pages
+                }
+            } else {
+                html_table = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Coupons</div>
+                    </div>`;
+            }
+            let coupon_type_html_str = '';
+            if (coupon_type) {
+                coupon_type_html_str = `<input type="hidden" id="coupon_type_hidden" value=${coupon_type}>`;
+            }
+            html_table = `
+                <form>
+                    <div class="from-group row justify-content-center mb-3">
+                        <label class="col-md-3 col-form-label" for="search_text">Search User</label>
+                        <div class="col-md-6">
+                            <div class="input-group" id="search_user_with_alloted_coupon">
+                                <input type="search" class="form-control" placeholder="Type Email or Mobile">
+                                <input type="hidden" id="coupon_group_id_hidden" value=${coupon_group_id}>
+                                ${coupon_type_html_str}
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="button" style="margin-left:-1px;" onclick="searchStudentWithActivationKey();"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                            <small class="text-muted">Please enter email or mobile no. of the user.</small>
+                        </div>
+                    </div>
+                </form>
+                ${html_table}`;
+            $(".modal-body").html(html_table);
+            $(".modal-footer").html(html_footer);
+            $(".modal").modal('show');
+            $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
+        }
+    });
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    let combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    function genMessage(unit) {
+        let handle = combination_pairs[unit]; let unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            let remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+}
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (let i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
+
+function downloadManualAllottedCoupon(btn_node, coupon_group_id, validity, coupon_group_name, coupon_type=null) {
+    // Disable the download button to prevent repeated clicks. This is important because for large coupons, files will be generated in batches.
+    $(btn_node).prop('disabled', true);
+    let group_type_arg = coupon_type ? `&coupon_type=${coupon_type}` : '';
+    let url = `/wl_admin/coupons/status?action=download_coupons_code&coupon_group_id=${coupon_group_id}${group_type_arg}`;
+    $.get(url, async function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            // Taken the batch size of 10000 to avoid any corruption in file.
+            let per_page_max_rows = 10000, splitted_batch_number = 1;
+            for(let st_idx = 0; st_idx < json_data.length; st_idx += per_page_max_rows) {
+                let end_idx = Math.min(json_data.length, st_idx + per_page_max_rows);
+                let curr_batch_data = json_data.slice(st_idx, end_idx);
+                let csv_data = "S. No.,Coupon Code,Validity(Days)\n";
+                $.each(curr_batch_data, function(idx, row) {
+                    csv_data += `${(splitted_batch_number-1)*per_page_max_rows + (idx+1)},${row[0]},${row[1]}\n`;
+                });
+                // When there is a possibility of multiple batch, then keep batch name in file name, otheriwse no need to complicate the name.
+                let file_name;
+                if(json_data.length/per_page_max_rows < 1) {
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;
+                } else {
+                    file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days - Batch ${splitted_batch_number}`+`.csv`;
+                }
+                // Check if the element is already in DOM
+                if (!document.getElementById("csvHiddenLink")) {
+                    $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+                }
+                let hiddenElement = document.getElementById("csvHiddenLink");
+                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_data);           // Add the string formated coupon data into the href in encoded URI format
+                hiddenElement.target = '_blank';
+                hiddenElement.download = file_name;                                                  // File name
+                hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+                splitted_batch_number += 1;
+            }
+            $(btn_node).prop('disabled', false);
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
 }

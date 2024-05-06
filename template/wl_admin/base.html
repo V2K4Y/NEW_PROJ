@@ -485,22 +485,17 @@
                     </li>
                     {% end %}
                     <li class="nav-item tab-option nav-dropdown">
-                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Coupons</a>
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Activation Keys & Coupons</a>
                         <ul class="nav-dropdown-items">
                             <li class="nav-item tab-option">
-                                <a class="nav-link" href="/wl_admin/coupons/status">
-                                    <i class="nav-icon cui-credit-card"></i>All Coupons
-                                </a>
-                            </li>
-                            <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/coupons/allot_activation_key">
-                                    <i class="nav-icon cui-location-pin"></i>Allot / Remove
+                                    <i class="nav-icon fa fa-key"></i>Activation keys
                                 </a>
                             </li>
                             {% if rdata['ft_allow_coupon_menu'] %}
                             <li class="nav-item tab-option">
                                 <a class="nav-link" href="/wl_admin/coupons/discount_coupons">
-                                    <i class="nav-icon fa fa-percent"></i> Discount Coupons
+                                    <i class="nav-icon cui-credit-card"></i> Coupons
                                 </a>
                             </li>
                             {% end %}
@@ -631,7 +626,7 @@
                     {% end %}
                     <li class="nav-item tab-option">
                         <a class="nav-link" href="/wl_admin/test_series_print_kit">
-                            <i class="nav-icon fa fa-download"></i>Marketing And Dev Kit
+                            <i class="nav-icon fa fa-download"></i>Marketing & Dev Kit
                         </a>
                     </li>
                     <!-- This feature is not shown for priviledged client -->

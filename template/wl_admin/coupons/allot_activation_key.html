@@ -37,12 +37,99 @@ th, td {
 .select2-container--default .select2-selection--single {
     border: none;
 }
+.signupLoadingPay {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #25343cd1;
+    z-index: 9999;
+    margin: auto;
+    top: 0;
+    left: 0;
+    text-align: center;
+}
+.signupLoadingPay center {
+    margin-top: 80%;
+}
+.signupLoadingPay img {
+    width: 3%;
+    margin-top: 25%;
+}
+.card-header h5 a {
+    text-decoration: none !important;
+    width: 100%;
+    display: inline-block;
+}
+.accordion_tab {
+    padding: 0.75rem 1.25rem;
+}
+.arrow_container {
+    float: right;
+    font-size: 20px;
+}
+.accordion_tab:not(.collapsed) .rotate-icon {
+    transform: rotate(180deg);
+}
+#accordion .card-header {
+    padding: 5px 5px;
+}
+.download_and_activation_btn .btn {
+    padding: 0.375rem 0.3rem;
+}
+@media (min-width: 300px) and (max-width: 767px) {
+    .TScoupon_table {
+        height: unset;
+    }
+}
 </style>
 {% end %}
 
 {% block main %}
+<div class="signupLoadingPay" id="signupLoadingPayment" style="display: none;">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
+</div>
 <div class="row justify-content-center">
     <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Activation Keys</strong>
+            </div>
+            <div class="card-body">
+                <div id="accordion" role="tablist">
+                    <div class="card">
+                        <div class="card-header" id="headingOne" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed accordion_tab" data-toggle="collapse" href="#courses_activation_key" aria-expanded="false" aria-controls="courses_activation_key">
+                                <span id="course_main_heading">Live Classes, Video & E-Library Courses Activation Keys</span>
+                                <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                </a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="courses_activation_key" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-bottom: 0px;">
+                        <div class="card-header" id="headingTwo" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed accordion_tab" data-toggle="collapse" href="#coupon_allotment_status" aria-expanded="false" aria-controls="coupon_allotment_status">
+                                    <span>Test Series Activation Keys</span>
+                                <span class="arrow_container"><i class="fa fa-angle-down rotate-icon"></i></span>
+                                </a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="coupon_allotment_status" role="tabpanel" aria-labelledby="headingTwo" data-parent="#accordion">
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -52,7 +139,7 @@ th, td {
                 <form>
                     <!-- Select the coupon type to allot -->
                     <div class="form-group row justify-content-center" id="coupongroup_type">
-                        <label class="col-md-3 col-form-label">Select Coupon Group</label>
+                        <label class="col-md-3 col-form-label">Select Activation Key Group</label>
                         <div class="col-md-6">
                             <select class="form-control" name="coupongroup_type" onchange="couponGroupSelect(this.value)" required>
                             </select>
@@ -141,49 +228,74 @@ th, td {
                 </form>
             </div>
         </div>
-        <div class="card">
+        <!-- Section to purchase more coupons -->
+        <div class="card" id="coupon_purchase">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Remove Activation Code</strong>
+                <strong>Purchase</strong>
             </div>
             <div class="card-body">
-                <form>
-                    <div class="from-group row justify-content-center mb-3">
-                        <label class="col-md-3 col-form-label" for="search_text">Search User</label>
-                        <div class="col-md-6">
-                            <div class="input-group" id="search_user_with_alloted_coupon">
-                                <input type="search" class="form-control" placeholder="Type Email or Mobile">
-                                <div class="input-group-append">
-                                    <button class="btn btn-primary" type="button" style="margin-left:-1px;" onclick="searchStudentWithActivationKey();"><i class="fa fa-search"></i></button>
-                                </div>
+                <div id="coupons">
+                    <form>
+                        <!-- List coupon groups available for purchase  -->
+                        <div class="form-group row justify-content-center" id="coupon_group">
+                            <label class="col-md-3 col-form-label">Select activation key group to purchase <sup class="red">*</sup></label>
+                            <div class="col-md-6">
+                                <select class="form-control" name="coupon_name" onchange="couponQuantityOrGroupChange()" required>
+                                </select>
                             </div>
-                            <small class="text-muted">Please enter email or mobile no. of the user.</small>
                         </div>
-                    </div>
-                    <div id="student_packages_detail" class="justify-content-center" style="display: none;">
-                        <table class="table table-sm table-hover table-responsive-sm table-bordered text-center">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>Select</th>
-                                    <th>Email</th>
-                                    <th>Phone No.</th>
-                                    <th>Group Name</th>
-                                    <th>Package Name</th>
-                                    <th>Package Validity (Days)</th>
-                                    <th>Activation Code</th>
-                                    <th>Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                    <div class="text-center" id="button_remove_coupon" style="display: none;">
-                        <button class="btn btn-sm btn-primary" type="button" onclick="removeCoupon()">
-                            <i class="fa fa-dot-circle-o"></i> <span> Remove </span>
-                        </button>
-                    </div>
-                </form>
+                        <!-- Get quantity to purchase -->
+                        <div class="form-group row justify-content-center" id="coupon_quantity">
+                            <label class="col-md-3 col-form-label">Quantity <sup class="red">*</sup></label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="number" min="1" name="coupon_quantity" value="1" onclick="couponQuantityOrGroupChange()" onkeyup="couponQuantityOrGroupChange()" required>
+                            </div>
+                        </div>
+                        <!-- To display final price for quantity of coupon being purchased -->
+                        <div class="form-group row justify-content-center" id="final_price" style="display:none;">
+                            <div class="col-md-3"></div>
+                            <div class="col-md-6">
+                                <table class="table table-sm table-bordered text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>Validity (days)</th>
+                                            <th>Level Applicable</th>
+                                            <th>Exams Covered</th>
+                                            <th>Price Per Coupon</th>
+                                            <th>Quantity</th>
+                                            <th>Total Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Submit -->
+                        <div class="text-center">
+                            <button class="btn btn-sm btn-primary" type="button" onclick="paymentHandler()">
+                                <i class="fa fa-dot-circle-o"></i> <span>Purchase</span>
+                            </button>
+                        </div>
+                        <!-- Invisible submit to explicitly trigger check -->
+                        <input type="submit" style="display: none">
+                    </form>
+                </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Alloted Activation Key</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body TScoupon_table"></div>
+            <div class="modal-footer"></div>
         </div>
     </div>
 </div>
@@ -201,6 +313,7 @@ th, td {
 {% end %}
 
 {% block resources_footer %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/coupons/allot_activation_key.js') }}"></script>
 {% end %}
