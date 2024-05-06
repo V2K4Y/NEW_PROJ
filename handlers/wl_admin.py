@@ -7079,7 +7079,7 @@ class HomePage(BaseHandler):
             commits = result.stdout.strip().split('\n')
             # Print or process the commits
             if commits:
-                response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge']
+                response_ds['tech_announcement_list'] = [[data.split("/")[2], data.split("/")[1], data.split("/")[0]] for data in commits if (data.split("/")[2][1:13] != 'Merge branch' and data.split("/")[2][1:7] != 'Revert' and data.split("/")[2][1:6] != 'Merge') and ('BugFix:' in data.split("/")[2] or 'Feature:' in data.split("/")[2])]
         else:
             # If there was an error, print the error message
             print("Error executing git log:", result.stderr)
