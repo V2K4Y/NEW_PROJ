@@ -1313,10 +1313,16 @@ function updateNotificationCard(response_data) {
     let tech_notification_html = '';
     if ('tech_announcement_list' in response_data) {
         response_data.tech_announcement_list.forEach((element) => {
+            let span_element = '';
+            if (element[0].split(':')[0].includes('Feature')) {
+                span_element = '<span class="badge badge-success">✨ Feature</span>';
+            } else if (element[0].split(':')[0].includes('BugFix')) {
+                span_element = '<span class="badge badge-warning">Bug Fix</span>';
+            }
             tech_notification_html += `
                 <div class="alert alert-primary p-1 mb-2" role="alert">
                     <div class="row">
-                        <div class="col-md-12 notification_text">${element[0]}<br></div>
+                        <div class="col-md-12 notification_text">${span_element} ${element[0].split(':')[1]}<br></div>
                     </div>
                     <div class="row">
                         <div class="col-md-7 notification_text"><small>by ${element[1]}</small></div>
@@ -1334,21 +1340,28 @@ function updateNotificationCard(response_data) {
     }
     if (!('content_announcement_list' in response_data)) {
         $('#tech_updates_btn').click();
+        $('#tech_svg').attr('fill', '#fffff');
     }
 
     $('.notifier').show();
     $('.no_of_update').text(total_announcement);
 }
 
-function showCradData(event, card_id) {
+function showCardData(event, card_id) {
     event.preventDefault();
     $(`#${card_id}`).show();
     if (card_id == 'announcements') {
+        $('#tech_svg').attr('fill', '#73818f');
+        $('#tech_svg').attr('stroke', '#73818f');
+        $('#content_svg').attr('fill', '#ffffff');
         $('#tech_announcements').hide();
         $('#content_updates_btn').addClass('nav_active');
         $('#tech_updates_btn').removeClass('nav_active');
     } else {
         $('#announcements').hide();
+        $('#tech_svg').attr('fill', '#ffffff');
+        $('#tech_svg').attr('stroke', '#ffffff');
+        $('#content_svg').attr('fill', '#73818f');
         $('#tech_updates_btn').addClass('nav_active');
         $('#content_updates_btn').removeClass('nav_active');
     }
