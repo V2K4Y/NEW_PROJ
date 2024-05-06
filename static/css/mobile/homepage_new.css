@@ -1,5 +1,4 @@
 .Nw_mbHome_page{
-	font-family: 'Roboto';
 	margin-top: 15%;
 }
 .Nw_offerImage {
@@ -20,7 +19,6 @@
 	margin: 0 -13px 0 -13px;
 }
 .Nw_mbH_counter h4 {
-	font-family: 'Roboto Slab';
 	color: #e73f3f;
 	margin: 0 0 9px 0;
 	font-size: 15px;
@@ -37,7 +35,6 @@
 	background: #fff;
 }
 .Nw_mbH-heading {
-	font-family: 'Roboto';
 	color: #1f1f1f;
 	margin: 20px 0 10px 0;
 	line-height: 25px;
@@ -330,7 +327,7 @@
 	font-size: 15px;
 	background: #fff;
 	border: none;
-	font-family: 'Roboto-Medium';
+	font-family: 'Poppins-Medium';
 	border-radius: 0px 0px 0 0;
 	margin-right: 0px;
 	padding: 10px 10px;
@@ -634,7 +631,6 @@
   .TstCo_details {
 	padding: 8px 10px;
 	background: #fff;
-	font-family: 'Roboto';
   }
   .TstCo_name {
 	margin: 12px 0 12px 0;
@@ -683,7 +679,6 @@
   color: #fff
 }
 h3.mbH_tst_banner_text {
-  font-family: Roboto Slab;
   font-size: 25px;
   letter-spacing: 3px;
   font-weight: 700;
@@ -735,7 +730,7 @@ h3.mbH_tst_banner_text {
   }
   .mbH_testS_exam_search_new .form-control::placeholder {
 	color: #b3b3b3;
-	font-family: 'Raleway-Medium';
+	font-family: 'Poppins-Medium';
 	font-size: 14px;
 	letter-spacing: 2px;
   }

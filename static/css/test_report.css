@@ -1,29 +1,4 @@
-@font-face {
-    font-family: 'Raleway-semibold';
-    font-style: normal;
-    font-weight: 400;
-    src: url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: 'Raleway-Regular';
-    font-style: normal;
-    font-weight: 400;
-    src: url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: 'Raleway-Medium';
-    font-style: normal;
-    font-weight: 400;
-    src: url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 body {
-    font-family: 'Roboto';
     overflow-y: hidden;
 }
 /* Base loader animation */
@@ -73,7 +48,6 @@ ul.report_breadcrumb li a:hover {
 .tst_report_pr_heading {
     color: #060912;
     text-align: center;
-    font-family: Roboto Slab;
     font-size: 27px;
     text-transform: uppercase;
     font-weight: 700;
@@ -85,7 +59,6 @@ ul.report_breadcrumb li a:hover {
     color: #fff;
     text-transform: uppercase;
     font-size: 21px;
-    font-family: 'Roboto';
     padding: 10px;
     margin: 0 -15px;
 }
@@ -111,7 +84,6 @@ ul.report_breadcrumb li a:hover {
 
 .test_report_marks h3 {
     color: #ed413f;
-    font-family: 'Roboto';
     font-size: 27px;
 }
 
@@ -119,7 +91,6 @@ ul.report_breadcrumb li a:hover {
 .ques_atmpt_detail p {
     color: #97a4b4;
     font-size: 19px;
-    font-family: 'Roboto';
 }
 
 .test_report_ques_atmpt {
@@ -136,7 +107,6 @@ ul.report_breadcrumb li a:hover {
 .ques_atmpt_detail h4,
 .series_score_heading h4 {
     color: #3e3e3e;
-    font-family: 'Roboto';
 }
 
 
@@ -164,7 +134,6 @@ ul.report_breadcrumb li a:hover {
 
 .report_leader h4 {
     color: #9e9e9e;
-    font-family: 'Roboto';
     background: #fbfbfb;
     border-bottom: 1px solid #e1e1e1;
     padding: 14px 11px;
@@ -178,7 +147,6 @@ ul.report_breadcrumb li a:hover {
 }
 
 .student_report_nob p {
-    font-family: 'Roboto';
     color: #5d7faf;
     background: #f4f9ff;
     border-radius: 50%;
@@ -276,7 +244,6 @@ ul.report_breadcrumb li a:hover {
     padding: 5px 12px;
     margin-right: 14px;
     color: #3d3c41;
-    font-family: 'Roboto';
     outline: none;
     cursor: pointer;
 }
@@ -293,7 +260,6 @@ ul.report_breadcrumb li a:hover {
     text-align: center;
     font-weight: normal;
     border-right: 1px solid #e1e1e1;
-    font-family: 'Roboto';
 }
 
 .test_remarks_table>tbody>tr>th.red {
@@ -368,7 +334,6 @@ label.star:before {
     padding: 12px 8px;
     width: 100%;
     color: #fff;
-    font-family: 'Roboto';
     font-size: 16px;
     margin: 20px 0 20px 0;
 }
@@ -384,13 +349,11 @@ label.star:before {
 
 .test_sidebar_applink p {
     color: #9e9e9e;
-    font-family: 'Roboto';
     font-size: 15px;
 }
 
 .test_sidebar_applink p span {
     color: #f6543b;
-    font-family: 'Roboto';
 }
 
 .get_app_link {
@@ -501,10 +464,6 @@ label.star:before {
     background: #fbfbfb;
 }
 
-.Ts_ques_solution {
-    font-family: 'Roboto';
-}
-
 .Ts_ques_solution>p>span>img {
     max-width: 100%;
 }
@@ -512,7 +471,6 @@ label.star:before {
 .ts_repo_left_part h3 {
     margin: 0px 0 11px 0;
     color: #717171;
-    font-family: 'Roboto';
     font-size: 19px;
 }
 
@@ -523,7 +481,6 @@ label.star:before {
 
 .ts_repo_right_part .ts_perf_link {
     color: #2dc4fb;
-    font-family: 'Roboto';
     font-size: 16px;
     text-decoration: none;
 }
@@ -531,7 +488,6 @@ label.star:before {
 .Ts_ques_solution h3,
 .Ts_ques_explanation h3 {
     color: #495271;
-    font-family: 'Roboto';
     font-size: 19px;
 }
 
@@ -605,7 +561,6 @@ label.star:before {
     margin: 20px 0 16px 0;
     padding: 10px 25px;
     font-size: 16px;
-    font-family: 'Roboto';
 }
 
 .prev_bttn_ts {
@@ -626,13 +581,11 @@ label.star:before {
 
 .exm_reporttablinks h4 {
     color: #6f6f6f;
-    font-family: 'Roboto';
     margin-bottom: 2px;
 }
 
 .exm_reporttablinks p {
     color: #9e9e9e;
-    font-family: 'Roboto';
 }
 
 .ques_attempt_mark {
@@ -701,7 +654,6 @@ label.star:before {
 
 .Explore_modal .user_TestSpopup a {
     color: #262626;
-    font-family: 'Roboto';
     font-size: 16px;
     text-decoration: none;
     text-overflow: ellipsis;
@@ -867,7 +819,6 @@ ul.TS_breadcrumb_div li {
     display: inline;
     font-size: 16px;
     color: #fefffd;
-    font-family: 'Roboto';
 }
 
 ul.TS_breadcrumb_div li+li::before {
@@ -879,7 +830,6 @@ ul.TS_breadcrumb_div li+li::before {
 ul.TS_breadcrumb_div li a {
     color: #c8c9ce;
     text-decoration: none !important;
-    font-family: 'Roboto';
 }
 
 ul.TS_breadcrumb_div li a:hover {
@@ -946,7 +896,6 @@ ul.TS_breadcrumb_div li a:hover {
 }
 
 .NwQsExplore_modal .NwQsText_open p {
-    font-family: 'Roboto';
     letter-spacing: 1px;
     line-height: 30px
 }
@@ -1062,7 +1011,6 @@ ul.TS_breadcrumb_div li a:hover {
 
 .Ts_report_input .form-control::placeholder {
     color: #b6b3b3;
-    font-family: 'Roboto';
 }
 
 .Ts_report_input .form-control {
@@ -1081,7 +1029,6 @@ ul.TS_breadcrumb_div li a:hover {
 
 .Ts_report_input .form-control::placeholder {
     color: #b6b3b3;
-    font-family: 'Roboto';
 }
 
 .ts_select_reprt .select2.select2-container.select2-container--default {
@@ -1140,7 +1087,6 @@ ul.TS_breadcrumb_div li a:hover {
     color: #fff;
     padding: 6px 12px;
     font-size: 16px;
-    font-family: 'Roboto';
     margin: 6px 0 4px 0;
 }
 
@@ -1178,11 +1124,6 @@ span.select2-container.select2-container--default.select2-container--open {
 
 
 /* Review Popup */
-
-.ques_rateM {
-    font-family: Roboto;
-}
-
 .ques_rateM .modal-dialog {
     margin: 145px auto 30px;
     width: 520px;
@@ -1478,13 +1419,6 @@ span.select2-container.select2-container--default.select2-container--open {
 	float: left;
     margin: 1px 40px 0 0;
     font-size: 2rem;
-}
-
-.NwQs_ExamName_scroll,
-.NwQs_marking,
-.ques_ans_details li,
-.question_nob_list li {
-	font-family: roboto
 }
 
 .NwQs_ExamName_scroll {

@@ -1,5 +1,4 @@
 body { 
-  font-family: Roboto; 
   overflow-y: hidden;
 }
 /* Base loader animation */
@@ -23,7 +22,6 @@ body {
   margin-bottom: 40px;
 }
 .signin_heading h1{
-  font-family: 'Roboto Slab';
   font-weight: 700;
   font-size: 40px;
   margin: 21px 0 15px 0;
@@ -75,7 +73,6 @@ padding: 48px;
   pointer-events: none;
   top: 17px;
   transition: 0.2s ease all;
-  font-family: Roboto;
 }
 .sign_in_group input{
   font-size:18px;
@@ -161,7 +158,6 @@ button.sign_in_btn[disabled] {
   border: none;
   padding: 12px 46px 12px 25px;
   color: #fff;
-  font-family: roboto;
   font-size: 17px;
   border-radius: 50px;
   cursor: pointer;
@@ -228,7 +224,6 @@ button.sign_in_btn[disabled] {
 .facebook_btn, .google_btn {
   padding: 12px 21px;
   font-size: 18px;
-  font-family: Roboto;
   border: none;
   color: #fff;
   border-radius: 4px;
@@ -413,7 +408,6 @@ button.sign_in_btn[disabled] {
 }
 .ts_lgSide_image span {
 	color: #7db0df;
-	font-family: Roboto;
 	font-size: 33px;
 	width: 75%;
 	margin: 18px auto 610px;
@@ -423,7 +417,6 @@ button.sign_in_btn[disabled] {
 	width: 448px;
 	margin: 0px auto 0px;
 	padding: 30px 40px;
-	font-family: Roboto;
 }
 .ts_lg_heading, .ts_lg_text,.ts_lgConnect,.ts_lgSide_image span {
 	display: block;
@@ -569,7 +562,6 @@ button.sign_in_btn[disabled] {
 		width: 100%;
 		margin: 0px auto 0px;
 		padding: 22px 22px;
-		font-family: Roboto;
 	}
 	.ts_lgConnect::before, .ts_lgConnect::after {
 		width: 8rem;

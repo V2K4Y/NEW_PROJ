@@ -1,31 +1,8 @@
-/* @font-face {
-  font-family: 'Open Sans', sans-serif;
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.googleapis.com/css?family=Open+Sans%7CRoboto&display=swap) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.googleapis.com/css?family=Open+Sans%7CRoboto&display=swap) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Roboto', sans-serif;
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.googleapis.com/css?family=Open+Sans%7CRoboto&display=swap) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-} */
-
 /* Base loader animation */
 #ajax_loading_base {
   display: block;
 }
 .Mytest_View{
-  font-family: 'Roboto';
   background: #f7f8fc;
   padding: 45px 0;
 }
@@ -44,7 +21,7 @@
   cursor: pointer;
   transition: 0.3s;
   font-size: 18px;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   text-align: left;
   border-left: 3px solid #fff;
   margin: 0 0 10px 0;
@@ -109,7 +86,7 @@
 .ts_MT_textH {
   color: #3d3b3c;
   margin: 0 0 10px 0;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .ts_MT_Ptext {
   color: #888888;
@@ -128,7 +105,7 @@
   outline: none;
   font-size: 22px;
   border: none;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .ts_MT_examTabs > li.active > a, .ts_MT_examTabs > li > a:hover, 
 .ts_MT_examTabs > li > a:focus, .ts_MT_examTabs > li.active > a:hover, .ts_MT_examTabs > li.active > a:focus {
@@ -181,7 +158,6 @@
   max-width: 98%;
   padding: 7px 0;
   margin: 0 0 0 0;
-  font-family: 'Roboto', sans-serif;
   font-weight: 600;
 }
 .tsMt_examLeft_p p {
@@ -272,7 +248,7 @@
   width: 44%;
 }
 .UpC_examH2 {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   margin: 6px 0 0 0;
   white-space: nowrap;
   overflow: hidden;
@@ -284,7 +260,6 @@
   margin: 0 0 0px 0;
   color: #484848;
   font-size: 18px;
-  font-family: 'Roboto', sans-serif;
 }
 .UpC_examH1 .UpC_examTags {
   background: #f3fdff;
@@ -318,7 +293,6 @@
   font-size: 31px;
   line-height: 17px;
   text-align: center;
-  font-family: 'Roboto', sans-serif;
 }
 .tsMt_Timer .Timer_Text {
   font-size: 12px;
@@ -377,7 +351,7 @@
   width: 14%;
 }
 .View_upC_exams {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   margin: 0 0 0 0;
   font-size: 20px;
 }
@@ -450,7 +424,7 @@
   right: 8px;
 }
 .ExamS_Multiple,.MExamS_Tags li,.mtSt_addExam,.mtStCount_heading{
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .MExamS_moreSelect {
   margin: 15px 0 0 0;
@@ -546,7 +520,6 @@
   margin: 0 0 0 0;
   font-size: 20px;
   color: #343434;
-  font-family: 'Roboto', sans-serif;
   font-weight: 600;
 }
 .Count_nobRight p {
@@ -555,7 +528,7 @@
 }
 .trend_Details h3 {
   font-size: 14px;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .trend_Details > p {
   font-size: 13px;
@@ -573,7 +546,6 @@
 .inviteText_1, .inviteText_2 {
   font-size: 18px;
   margin: 0;
-  font-family: 'Roboto', sans-serif;
 }
 .inviteText_1 {
   color: #333333; 
@@ -594,7 +566,7 @@
   color: #fff;
   background: #2ec5fe;
   border: 1px solid #2ec5fe;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   display: block;
   width: 100%;
   font-size: 20px;
@@ -655,7 +627,7 @@ background: #f5f9ff;
 .usrMT_exam_multiple .usrMT_examNameS {
 cursor: pointer;
 font-weight: normal;
-font-family: OpenSans-Semibold;
+font-family: 'Poppins-semibold';
 width: 100%;
 border-radius: 4px;
 padding: 9px 8px 9px 0;
@@ -695,7 +667,6 @@ padding: 20px 25px;
 margin: 6px 6px 0 0;
 color: #282828;
 font-size: 28px;
-font-family: 'Roboto', sans-serif;
 font-weight: 600;
 }
 
@@ -726,7 +697,6 @@ width: 78%;
 .chk_examsMain {
 font-size: 16px;
 margin: 0;
-font-family: 'Roboto', sans-serif;
 color: #343b67;
 font-weight: 600;
 }
@@ -737,7 +707,6 @@ font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: 'Roboto';
 }
 .chk_examsImg img {
   height: 48px;
@@ -832,7 +801,7 @@ color: #fff;
 .PrepFixedBtn .btn {
   background: #e54d48;
   color: #fff;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   font-size: 20px;
   width: auto;
   display: inline-block;
@@ -953,7 +922,7 @@ margin: 0 0 10px 0;
 }
 .ts_MTpkg_table {
   width: 100%;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .ts_MTpkg_table > tbody > tr > td {
   padding: 4px 0;
@@ -962,7 +931,7 @@ margin: 0 0 10px 0;
 }
 .ts_MTpkg_table {
   width: 100%;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
   margin: 10px 0 0 0;
 }
 .flex-container {
@@ -998,9 +967,6 @@ margin: 0 0 10px 0;
   color: #3d3b3c;
   font-size: 26px;
 }
-.tsMt_exam_details .ts_MT_Pkgnob,.MT-PkgDetails .ts_MT_Ptext{
-  font-family: 'Roboto', sans-serif;
-}
 .tsMt_exam_details .ts_MT_Pkgnob {
   color: #a4a4a4;
 }
@@ -1016,7 +982,7 @@ margin: 0 0 10px 0;
 }
 .Upc_viewList1 .ts_Upc_date {
   color: #343434;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .Upc_viewList1 .ts_Upc_date .fa {
   color: #c8c8c8;
@@ -1042,7 +1008,7 @@ margin: 0 0 10px 0;
   display: inline-block;
   margin: 11px 0 0 0;
   border-radius: 4px;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
 }
 .tsMT_EditForm {
   margin: 30px 0 0 0;
@@ -1329,7 +1295,7 @@ margin: 0 0 10px 0;
   }
   .Mb_filterOpen {
     color: #333333;
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Poppins-Medium';
     font-size: 16px;
     cursor: pointer;
     margin: 0 0 0 0;
@@ -1556,7 +1522,7 @@ margin: 0 0 10px 0;
   color: #fff;
   font-size: 21px;
   padding: 7px 50px;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Poppins-Medium';
  }
  .changePswd_Form .btn:hover {
   background: #45a63b;
@@ -1887,7 +1853,6 @@ p.tsM_dateT {
 
 #refer_and_earn_heading_div h3, #refer_and_earn_heading_div p {
   text-align: center;
-  font-family: Roboto Slab;
   color: #fff;
 }
 
@@ -1906,7 +1871,6 @@ p.tsM_dateT {
   margin-top: 10px;
   border: 1px solid #efefef;
   text-align: center;
-  font-family: Roboto Slab;
 }
 
 * {
@@ -1916,7 +1880,6 @@ p.tsM_dateT {
 }
 html {
   font-size: 10px;
-  font-family: sans-serif;
   line-height: 1.6;
 }
 body {

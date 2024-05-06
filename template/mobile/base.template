@@ -10,6 +10,7 @@
         {% end %}
         <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <!-- facebook meta start -->
         <script src="https://accounts.google.com/gsi/client" async defer></script>
         {% if r_data.get('whitelabel_priviledge_client') %}

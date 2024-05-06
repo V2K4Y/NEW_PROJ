@@ -484,7 +484,6 @@ footer {
     height: 45px;
     font-weight: bolder;
     font-size: 18px;
-    font-family: 'Poppins', sans-serif;
 }
 .offer_time_cover{
     display: flex;
@@ -504,13 +503,11 @@ footer {
 }
 .offer_header_mob p:nth-child(2) {
     font-weight: bold;
-    font-family: sans-serif;
 }
 .sub_header_content_box_mob div .btn {
     padding: 10px 25px;
     color: #fff;
     font-size: 20px;
-    font-family: 'Poppins', sans-serif;
     outline: none;
 }
 .sub_header_content_box_mob div .btn:active {
@@ -518,7 +515,6 @@ footer {
     color: #fff;
     background-color: #2AB381;
     font-size: 20px;
-    font-family: 'Poppins', sans-serif;
     outline: none;
 }
 .aspirants_mob {
@@ -566,7 +562,6 @@ footer {
     color: #fff;
     font-size: 16px;
     margin-bottom: 0;
-    font-family: sans-serif;
     font-weight: 600;
     letter-spacing: 1px;
 }
@@ -597,7 +592,6 @@ footer {
     height: 40px;
 }
 .offer_time_mob>div>p:last-child {
-    font-family: sans-serif;
     font-size: 14px;
 }
 .offer_time_mob {
@@ -1010,9 +1004,6 @@ footer {
     background-color: #f9f9f9;
     color: black;
     padding: 4px;
-}
-.number_font{
-    font-family: sans-serif !important;
 }
 
 .glyphicon-plus:before{

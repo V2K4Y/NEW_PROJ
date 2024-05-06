@@ -17,7 +17,6 @@
     font-size: 82px;
     color: #bcbcbc;
     margin: 12px 0 5px 0;
-    font-family: 'Roboto';
 }
 .err_headingText {
     margin: 5px 0 0px 0;
@@ -27,7 +26,6 @@
 }
 .err_P_Text {
     color: #c7c7c7;
-    font-family: 'Roboto';
     font-size: 22px;
     line-height: 35px;
 }
@@ -35,7 +33,6 @@
     color: #697ed7;
     border: 1px solid #697ed7;
     background: #fff;
-    font-family: 'Roboto';
     font-size: 20px;
     padding: 9px 30px;
     border-radius: 3px;
