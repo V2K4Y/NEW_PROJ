@@ -1146,7 +1146,7 @@ function updateNextTaxonomyDropdownLevels(id_prefix, selected_level, selected_le
     });
 }
 
-function showImagePreview(input_object) {
+function showImagePreview(input_object, type) {
     if (fileValidation(input_object)) {
         if(input_object.files[0].size >= 1024 * 1024) {
             alert("Image size must be less than 1 MB.");
@@ -1154,30 +1154,33 @@ function showImagePreview(input_object) {
             return;
         }
         // This function update the "preview_container" to show the uploaded image
-        function getPreviewImageHTML(img_src) {
-            let html = `
-                <div class="row">
-                    <div class="col-md-12">
-                        <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
-                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                    </div>
-                </div>`;
-            return html;
-        }
+        function setPreview() {
+            function getPreviewImageHTML(img_src) {
+                let html = `
+                    <div class="row">
+                        <div class="col-md-12">
+                            <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                            <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                        </div>
+                    </div>`;
+                return html;
+            }
 
-        let file = null;
-        if (file = input_object.files[0]) {
-            let reader = new FileReader();
-            reader.onload = function (e) {
-                let html = getPreviewImageHTML(e.target.result);
-                let preview_container = getInputPreviewContainerByName(input_object.name);
-                preview_container.html(html);                           // Update preview container HTML
-                $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
-                    preview_container.fadeIn();                         // Fade in preview container
-                });
-            };
-            reader.readAsDataURL(file);
+            let file = null;
+            if (file = input_object.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let html = getPreviewImageHTML(e.target.result);
+                    let preview_container = getInputPreviewContainerByName(input_object.name);
+                    preview_container.html(html);                           // Update preview container HTML
+                    $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
+                        preview_container.fadeIn();                         // Fade in preview container
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
         }
+        checkImageResolution(input_object, type, null, setPreview);
     }
 }
 
@@ -2542,7 +2545,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                         </div>
                     </div>
                     <div class="input_image_container desktop_banner_image" style="display: none;">
-                        <input class="custom-form-file" type="file" name="edit_course_image_desktop" accept=".png, .jpg" onchange="showImagePreview(this)">
+                        <input class="custom-form-file" type="file" name="edit_course_image_desktop" accept=".png, .jpg" onchange="showImagePreview(this, 'desktop')">
                         <span class="small text-muted">Desktop screen image (Recommended size: 1000 x 500)</span>
                     </div>
                 </div>
@@ -2558,7 +2561,7 @@ function editSelectedCourseDetails(course_id, course_name, original_price, curre
                         </div>
                     </div>
                     <div class="input_image_container" style="display: none;">
-                        <input class="custom-form-file" type="file" name="edit_course_image_mobile" accept=".png, .jpg" onchange="showImagePreview(this)">
+                        <input class="custom-form-file" type="file" name="edit_course_image_mobile" accept=".png, .jpg" onchange="showImagePreview(this, 'mobile')">
                         <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                     </div>
                 </div>

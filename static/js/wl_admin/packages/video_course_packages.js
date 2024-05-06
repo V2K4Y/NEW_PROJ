@@ -975,38 +975,42 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
     }
 }
 
-function showImagePreview(input_object) {
-    if (fileValidation(input_object)) {
+function showImagePreview(input_object, type=null) {
+    if (fileValidation(input_object, type)) {
         if(input_object.files[0].size >= 1024 * 1024) {
             alert("Image size must be less than 1 MB.");
             input_object.value = "";
             return;
         }
-        // This function update the "preview_container" to show the uploaded image
-        function getPreviewImageHTML(img_src) {
-            let html = `
-                <div class="row">
-                    <div class="col-md-12">
-                        <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
-                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                    </div>
-                </div>`;
-            return html;
-        }
 
-        let file = null;
-        if (file = input_object.files[0]) {
-            let reader = new FileReader();
-            reader.onload = function (e) {
-                let html = getPreviewImageHTML(e.target.result);
-                let preview_container = getInputPreviewContainerByName(input_object.name);
-                preview_container.html(html);                           // Update preview container HTML
-                $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
-                    preview_container.fadeIn();                         // Fade in preview container
-                });
-            };
-            reader.readAsDataURL(file);
+        function setPreview() {
+            // This function update the "preview_container" to show the uploaded image
+            function getPreviewImageHTML(img_src) {
+                let html = `
+                    <div class="row">
+                        <div class="col-md-12">
+                            <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                            <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                        </div>
+                    </div>`;
+                return html;
+            }
+    
+            let file = null;
+            if (file = input_object.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let html = getPreviewImageHTML(e.target.result);
+                    let preview_container = getInputPreviewContainerByName(input_object.name);
+                    preview_container.html(html);                           // Update preview container HTML
+                    $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
+                        preview_container.fadeIn();                         // Fade in preview container
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
         }
+        checkImageResolution(input_object, type, null, setPreview);
     }
 }
 
@@ -1130,14 +1134,14 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="upload_btn_wrapper" style="display: none;">
                             <div class="mb-1" ><strong>Desktop</strong></div>
                             <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" style="width: 100%" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this)" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 1000 * 500">
+                            <input type="file" style="width: 100%;" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_desktop_img_', this, 'desktop')" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 1000 * 500">
                         </div>
                         <img class="pt-2" name="new_selected_desktop_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                         <hr style="margin: 0.45rem 0 0 0; display: none;">
                         <div class="upload_btn_wrapper" style="display: none;">
                             <div class="mb-1"><strong>Mobile</strong></div>
                             <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-                            <input type="file" style="width: 100%" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this)" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 600 * 300">
+                            <input type="file" style="width: 100%;" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img_', this, 'mobile')" accept="image/png, image/jpg, image/jpeg" data-toggle="tooltip" data-placement="bottom" title="Recommended resolution: 600 * 300">
                         </div>
                         <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
@@ -2270,22 +2274,26 @@ function getAttachedStudyMaterial(element, video_id, dropbox_file_id){
     })
 }
 
-function loadUploadedImageFile(event, row_id, tag_name, input_object) {
+function loadUploadedImageFile(event, row_id, tag_name, input_object, type) {
     if (fileValidation(input_object)) {
         if(input_object.files[0].size >= 1024 * 1024) {
             alert("Image size must be less than 1 MB.");
             input_object.value = "";
             return;
         }
-        $(`img[name=${tag_name+row_id}`).show();
-        let img_file = event.target.files[0];
-        if(img_file){
-            let reader = new FileReader();
-            reader.onload = function(){
-                $(`img[name=${tag_name+row_id}`).attr("src", reader.result);
+
+        function setPreview() {
+            $(`img[name=${tag_name+row_id}`).show();
+            let img_file = event.target.files[0];
+            if(img_file){
+                let reader = new FileReader();
+                reader.onload = function(){
+                    $(`img[name=${tag_name+row_id}`).attr("src", reader.result);
+                }
+                reader.readAsDataURL(img_file);
             }
-            reader.readAsDataURL(img_file);
         }
+        checkImageResolution(input_object, type, tag_name+row_id, setPreview);
     }
 };
 
