@@ -47,7 +47,6 @@ def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_s
 		next(file_reader)
 		for index, row in enumerate(file_reader):
 			question = removeScriptTags(row[0])
-			qno = question.split(" ")[0]
 			exp = removeScriptTags(row[6])
 			answer = removeScriptTags(row[7])
 			
@@ -64,7 +63,7 @@ def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_s
 				options.append(removeScriptTags(row[i]))
 
 			if len(options) < 1:
-				import_msg = "Option not available in question %s of section %s" % (qno + 1, section_name[idx])
+				import_msg = "Option not available in question %s of section %s" % (index + 1, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				return
@@ -92,12 +91,12 @@ def csvExtracter(csv_file_folder_path, positiveMarks, negativeMarks, idx, lang_s
 				if answer_index < len(options):
 					answer_arr[int(answer) - 1] = '1'
 				else:
-					import_msg = "Invalid answer in question %s of section %s" % (qno + 1, section_name[idx])
+					import_msg = "Invalid answer in question %s of section %s" % (index + 1, section_name[idx])
 					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 					rmtree(csv_file_folder_path)
 					return
 			else:
-				import_msg = "Answer Not available in question %s of section %s" % (qno + 1, section_name[idx])
+				import_msg = "Answer Not available in question %s of section %s" % (index + 1, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				return
