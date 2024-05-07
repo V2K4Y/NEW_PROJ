@@ -352,7 +352,6 @@ EG_GR_HELPER = {
         let offset_top = document.getElementsByClassName('explore_all_product_container')[0].offsetTop;
         document.documentElement.style.scrollBehavior = 'smooth';
         document.body.scrollTop = offset_top;
-        document.documentElement.scrollTop = offset_top;
         let msg_parent = {
             'if_action': 'scroll_top',
             'scroll_position': offset_top
