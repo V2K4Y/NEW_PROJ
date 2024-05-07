@@ -39,6 +39,32 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+$(document).ready(function(){
+    $('[data-target]').on('click', function(){
+        let target = $(this).data('target');
+        $('.collapse').not(target).collapse('hide');
+        $(target).collapse('toggle');
+    });
+});
+
+function openGoogleCalender(training_type) {
+    if (training_type === '1') {
+        $("#caleder_view_training_1 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1qIqmvmpTFVwQDRGDh20uLuoOnm_3OuETkSS-I_q5BdOAue5O8e4G8ZSCVIGwxvZrysvD1OwDw?gv=true");
+        $("#caleder_view_training_2 iframe").attr("src", "");
+        $("#caleder_view_marketing iframe").attr("src", "");
+    }
+    else if (training_type === '2') {
+        $("#caleder_view_training_1 iframe").attr("src", "");
+        $("#caleder_view_training_2 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1eXfgrw3WVHBwYk9aAu3UFJnSbovxEC0WpR5bhIeGpYrzyfz-S_gwP2zxvhMBnvV7sEyZsnLOh?gv=true");
+        $("#caleder_view_marketing iframe").attr("src", "");
+    }
+    else if (training_type === '3') {
+        $("#caleder_view_training_1 iframe").attr("src", "");
+        $("#caleder_view_training_2 iframe").attr("src", "");
+        $("#caleder_view_marketing iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ31vAVJEeThkHfOLRulW6Vjc2GcaxxK-Plwfr9KCZIEfWJ85M5l3XN4MaDBwjXl08bSWfYcC3Qh?gv=true");
+    }
+}
+
 let tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let starting_GMT = new Date("2012/04/10 04:30:00 +0000");
 let support_start = starting_GMT.toLocaleTimeString('en-US', { timeZone: tz, hour12: true, hour: 'numeric', minute: 'numeric', second: undefined });
