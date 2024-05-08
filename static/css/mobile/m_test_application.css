@@ -391,15 +391,14 @@ body{
 	font-size: 14px;
 }
 .MobN_nobs_details {
-	padding: 12px;
 	position: relative;
 }
 .MobN_nob_list {
-	padding-left: 0;
+	padding: 12px;
 	list-style-type: none;
 	overflow-y: scroll;
 	position: fixed;
-	height: calc(100vh - 400px);
+	height: calc(100vh - 425px);
 	/* width: 100%; */
 }
 .MobN_nob_list li {
@@ -416,12 +415,11 @@ body{
 	color: black;
 }
 .MobN_report_submit {
-	padding: 2px 5px 5px;
+	padding: 12px;
 	position: fixed;
 	text-align: center;
 	bottom: 10px;
 	width: 299px;
-	margin: 0 0px 0 -12px;
 }
 .MobN_NextBtn {
 	margin: 6px 0;
