@@ -9678,10 +9678,10 @@ class GenericHandler(BaseHandler):
                     q = '''
                         SELECT ID, section_name
                         FROM eg_sections
-                        WHERE exam_id = $1 AND origin_wl_id = $2 AND level = 3
-                        ORDER BY ID
+                        WHERE exam_id = $1 AND origin_wl_id = ANY($2::INT[]) AND level = 3
+                        ORDER BY ID;
                         '''
-                    db_result_l3_data = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                    db_result_l3_data = await connection.fetch(q, l2_id, [self.eg_hosttable_prefix, 1])
                 response_ds = [[_['id'], _['section_name']] for _ in db_result_l3_data]
                 return self.write_api_response(response_ds)
 
