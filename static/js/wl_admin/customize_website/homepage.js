@@ -1281,7 +1281,7 @@ function razorpay_response(result) {
 
 $('#purchase_customization_button').click(() => {
     $('#title_text').text('Live Editor For Theme 2');
-    $('#add_on_price').text('52,999');
+    $('#add_on_price').text('₹52,999');
     $("#theme_2_and_editor").attr('onclick', "paymentHandler(8, 52999)");
     $('.card-text:eq(1)').text('This pack includes Live Editor for easy drag-and-drop customization on Homepage.');
     $('.feature-title:eq(2)').text('Customize your homepage using drag-and-drop features for components and design.');
