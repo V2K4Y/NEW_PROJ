@@ -15,8 +15,15 @@
 	<div class="col-sm-5 col-md-6">
 		<div class="card" id="card_0">
 			<div class="card-header">
-				<i class="fa fa-align-justify"></i>
-				<b>User Test Result</b>
+				<div class="row">
+                    <div class="col col-md-10">
+						<i class="fa fa-align-justify"></i>
+						<b>User Test Result</b>
+                    </div>
+                    <div class="col col-md-2 d-flex justify-content-end align-items-center">
+                        <img title="Enable Global Ranking AIR Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_modal_global_ranking"/>
+                    </div>
+                </div>
 			</div>
 			<div class="card-body">
 				<div class="form-group row">
@@ -45,7 +52,7 @@
 						<b>Test Report</b>
                     </div>
                     <div class="col col-md-2 d-flex justify-content-end align-items-center">
-                        <img title="Check The Test Reports In Bulk  Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_modal"/>
+                        <img title="Check The Test Reports In Bulk  Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_modal_test_report"/>
                     </div>
                 </div>
 			</div>
@@ -124,7 +131,23 @@
     </div>
 </div>
 <!-- Video Tutorial Modal -->
-<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+<div class="modal fade" id="teaser_modal_global_ranking" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>How to enable Global Ranking AIR</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1 embed-responsive embed-responsive-16by9">
+                <iframe class="embed-responsive-item" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/PtTHjKxU-N8?start=33&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal_test_report" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
