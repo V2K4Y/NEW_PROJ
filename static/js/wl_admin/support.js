@@ -50,18 +50,30 @@ $(document).ready(function(){
 function openGoogleCalender(training_type) {
     if (training_type === '1') {
         $("#caleder_view_training_1 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1qIqmvmpTFVwQDRGDh20uLuoOnm_3OuETkSS-I_q5BdOAue5O8e4G8ZSCVIGwxvZrysvD1OwDw?gv=true");
-        $("#caleder_view_training_2 iframe").attr("src", "");
-        $("#caleder_view_marketing iframe").attr("src", "");
+        $("#caleder_view_training_2 iframe, #caleder_view_marketing iframe").attr("src", "");
     }
     else if (training_type === '2') {
-        $("#caleder_view_training_1 iframe").attr("src", "");
+        $("#caleder_view_training_1 iframe, #caleder_view_marketing iframe").attr("src", "");
         $("#caleder_view_training_2 iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1eXfgrw3WVHBwYk9aAu3UFJnSbovxEC0WpR5bhIeGpYrzyfz-S_gwP2zxvhMBnvV7sEyZsnLOh?gv=true");
-        $("#caleder_view_marketing iframe").attr("src", "");
     }
     else if (training_type === '3') {
-        $("#caleder_view_training_1 iframe").attr("src", "");
-        $("#caleder_view_training_2 iframe").attr("src", "");
+        $("#caleder_view_training_1 iframe, #caleder_view_training_2 iframe").attr("src", "");
         $("#caleder_view_marketing iframe").attr("src", "https://calendar.google.com/calendar/appointments/schedules/AcZssZ31vAVJEeThkHfOLRulW6Vjc2GcaxxK-Plwfr9KCZIEfWJ85M5l3XN4MaDBwjXl08bSWfYcC3Qh?gv=true");
+    }
+}
+
+function openYouTubePlaylist(youtube_type) {
+    if (youtube_type === '1') {
+        $("#youtube_play_training_1 iframe").attr("src", "https://www.youtube.com/embed/videoseries?si=0GPH2mcy_3RqzOz4&amp;list=PLs7weCtHJAZAMy0RsAvK-amPUqg14t7v2");
+        $("#youtube_play_training_2 iframe, #youtube_play_marketing iframe").attr("src", "");
+    }
+    else if (youtube_type === '2') {
+        $("#youtube_play_training_1 iframe, #youtube_play_marketing iframe").attr("src", "");
+        $("#youtube_play_training_2 iframe").attr("src", "https://www.youtube.com/embed/videoseries?si=bLqXBJIC9Ib6IsRy&amp;list=PLs7weCtHJAZAW_XSc7V5t2ST_qExM0XD5");
+    }
+    else if (youtube_type === '3') {
+        $("#youtube_play_training_1 iframe, #youtube_play_training_2 iframe").attr("src", "");
+        $("#youtube_play_marketing iframe").attr("src", "https://www.youtube.com/embed/videoseries?si=GaUJ8RCGw1ijsYHm&amp;list=PLx7aXVIMB6UI1SzLMC0O4X2TCtFLmdXky");
     }
 }
 
