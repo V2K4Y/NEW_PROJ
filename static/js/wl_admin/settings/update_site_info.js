@@ -691,3 +691,7 @@ function togglePassword(node) {
         eye_icon.removeClass("fa fa-eye").addClass("fa fa-eye-slash");
     }
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
