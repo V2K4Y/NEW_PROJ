@@ -340,3 +340,7 @@ function generateAlert(status, msg) {
     $('.egAlertTop div strong').html(msg);
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
