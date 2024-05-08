@@ -863,4 +863,19 @@ function packageNameAvailable() {
     $("#package_name").val(packName);
     renderCanvas();
 }
+
+function playTeaserVideo(which_video=null) {
+    if (which_video == 'homepage_branding') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('How to create Homepage Branding offer Ads');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/T5kdNmsKT1M?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    } else if (which_video == 'homepage_package_based') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('How to Create Homepage Package Based Offer Ads');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/h1SSqQP7Be4?start=42&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    }
+    $('#teaser_modal').modal('show');
+}
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
 // ########################################################################################################

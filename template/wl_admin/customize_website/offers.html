@@ -46,6 +46,10 @@
         font-size: x-small;
         color: #acb4bc;
     }
+    #teaser_modal {
+        backdrop-filter: blur(50px);
+        z-index: 1060;          /* Used higher z-index then other modals */
+    }
 </style>
 {% end %}
 
@@ -54,8 +58,15 @@
     <div class="col-sm-12 col-md-10">
         <div class="card" style="display:none;" id="card_1">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Add Offer</b>
+                <div class="row">
+                    <div class="col col-md-10">
+                        <i class="fa fa-align-justify"></i>
+                        <b>Add Offer</b>
+                    </div>
+                    <div class="col col-md-2 d-flex justify-content-end align-items-center">
+                        <img title="Homepage Offer Ads Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_videos_modal"/>
+                    </div>
+                </div>
             </div>
             <form class="form-horizontal">
                 <div class="card-body">
@@ -234,6 +245,57 @@
                 <b>Existing Offers</b>
             </div>
             <div class="card-body text-center" id="my_offers" style="overflow-x: auto;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tutorial Videos Llist Modal -->
+<div class="modal fade" id="teaser_videos_modal" tabindex="-1" role="dialog" aria-labelledby="label_modal_use_annotation" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-info" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tutorial Videos</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td>How to create Homepage Branding offer Ads</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('homepage_branding');">Watch</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2.</td>
+                            <td>How to Create Homepage Package Based Offer Ads</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('homepage_package_based');">Watch</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Tutorial On How To Create And Schedule Live Class Course</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1 embed-responsive embed-responsive-16by9">
+                <iframe class="embed-responsive-item" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/mMFz-mGXROY?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2"></iframe>
             </div>
         </div>
     </div>
