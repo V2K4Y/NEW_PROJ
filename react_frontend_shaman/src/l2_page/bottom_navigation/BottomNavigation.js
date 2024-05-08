@@ -1,10 +1,8 @@
 import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
-import { AiOutlineHome } from "react-icons/ai";
-import { RiFileEditLine } from "react-icons/ri";
-import { MdOutlineOndemandVideo } from "react-icons/md";
-import { TbDeviceDesktopAnalytics } from "react-icons/tb";
-import { HiOutlineBookOpen } from "react-icons/hi";
+import { importAllImages } from '../../Constant';
+
+const images = importAllImages(require.context('../../assests', false, /\.(gif|jpe?g|svg)$/));
 
 export class BottomNavigation extends Component {
 
@@ -21,7 +19,7 @@ export class BottomNavigation extends Component {
         this.last_active_tab = null;
         this.style_bottom_tab= {
             active_tab: { color: 'rgb(167, 18, 18)' },
-            inactive_tab: { color: 'rgb(134, 134, 134)' }
+            inactive_tab: { color: 'rgb(99, 95, 95)' }
         };
     }
 
@@ -46,13 +44,13 @@ export class BottomNavigation extends Component {
                                 ? <>
                                     <div className="col text-center" ref={this.navigation_tabs[0]}>
                                         <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                                            <AiOutlineHome className={styles.icons}></AiOutlineHome>
+                                            <img className={styles.icons} src={this.last_active_tab === 0 ? images['home_active.svg'] : images['home.svg']} alt="home" />
                                             <div className={styles.icons_name}>Home</div>
                                         </div>
                                     </div>
                                     <div className="col text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
                                         <div onClick={() => this.props.tabSwitchL2Page(1)}>
-                                            <RiFileEditLine className={styles.icons} ></RiFileEditLine>
+                                            <img className={styles.icons} src={this.last_active_tab === 1 ? images['tests_active.svg'] : images['tests.svg']} alt="home" />
                                             <div className={styles.icons_name} >Tests</div>
                                         </div>
                                     </div>
@@ -62,7 +60,7 @@ export class BottomNavigation extends Component {
                             {this.props.app_features_data.ft_allow_e_library > 0
                                 ? <div className="col text-center" ref={this.navigation_tabs[2]} style={this.style_bottom_tab.inactive_tab}>
                                     <div onClick={() => this.props.tabSwitchL2Page(2)}>
-                                        <HiOutlineBookOpen className={styles.icons}></HiOutlineBookOpen>
+                                        <img className={styles.icons} src={this.last_active_tab === 2 ? images['elibrary_active.svg'] : images['elibrary.svg']} alt="home" />
                                         <div className={styles.icons_name}>E-Library</div>
                                     </div>
                                 </div>
@@ -71,7 +69,7 @@ export class BottomNavigation extends Component {
                             {this.props.app_features_data.video_course_ids && this.props.app_features_data.video_course_ids.length > 0
                                 ? <div className="col text-center" ref={this.navigation_tabs[3]} style={this.style_bottom_tab.inactive_tab}>
                                     <div onClick={() => this.props.tabSwitchL2Page(3)}>
-                                        <MdOutlineOndemandVideo className={styles.icons}></MdOutlineOndemandVideo>
+                                        <img className={styles.icons} src={this.last_active_tab === 3 ? images['video_active.svg'] : images['video.svg']} alt="home" />
                                         <div className={styles.icons_name}>Videos</div>
                                     </div>
                                 </div>
@@ -80,7 +78,7 @@ export class BottomNavigation extends Component {
                             {this.props.app_features_data.ft_allow_live_classes
                                 ? <div className="col text-center" ref={this.navigation_tabs[4]} style={this.style_bottom_tab.inactive_tab}>
                                     <div onClick={() => this.props.tabSwitchL2Page(4)}>
-                                        <TbDeviceDesktopAnalytics className={styles.icons}></TbDeviceDesktopAnalytics>
+                                        <img className={styles.icons} src={this.last_active_tab === 4 ? images['live_active.svg'] : images['live.svg']} alt="home" />
                                         <div className={styles.icons_name}>Live</div>
                                     </div>
                                 </div>
