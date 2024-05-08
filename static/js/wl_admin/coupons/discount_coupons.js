@@ -358,3 +358,18 @@ function getPaginationArrayWithDots(current, last) {
     }
     return pagination_data;
 }
+
+function playTeaserVideo(which_video=null) {
+    if (which_video == 'discount_with_min_price') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('How to Create Discount Coupons (with feature of setting minimum price value)');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/w7I3QpMV9tk?start=36&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    } else if (which_video == 'discount') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('How to Create Discount Coupons');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/PT2xqO5ZJj4?start=41&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    }
+    $('#teaser_modal').modal('show');
+}
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});

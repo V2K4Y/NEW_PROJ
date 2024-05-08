@@ -48,16 +48,20 @@
     }
 
     @keyframes ripple {
-    0% {
-        box-shadow: 0 0 0 0 rgb(237, 165, 165), 0 0 0 0 rgb(240, 161, 161);
+        0% {
+            box-shadow: 0 0 0 0 rgb(237, 165, 165), 0 0 0 0 rgb(240, 161, 161);
+        }
+        80% {
+            box-shadow: 0 0 0 3px rgb(237, 165, 165), 0 0 0 0, 0 0 0 5px rgb(240, 161, 161);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgb(122, 78, 78), 0 0 0 0 rgb(175, 107, 107);
+        }
     }
-    80% {
-        box-shadow: 0 0 0 3px rgb(237, 165, 165), 0 0 0 0, 0 0 0 5px rgb(240, 161, 161);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgb(122, 78, 78), 0 0 0 0 rgb(175, 107, 107);
-    }
-}
+    #teaser_modal {
+            backdrop-filter: blur(50px);
+            z-index: 1060;          /* Used higher z-index then other modals */
+        }
 </style>
 {% end %}
 
@@ -79,8 +83,15 @@
     <div class="col-12">
         <div class="card" id="create_discount_coupon" style="opacity: 0">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Create New Discount Coupon</strong>
+                <div class="row">
+                    <div class="col col-md-10">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Create New Discount Coupon</strong>
+                    </div>
+                    <div class="col col-md-2 d-flex justify-content-end align-items-center">
+                        <img title="Create Discount Coupons Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px;" data-toggle="modal" data-target="#teaser_videos_modal"/>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <form class="form-horizontal">
@@ -145,7 +156,56 @@
         </div>
     </div>
 </div>
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>How to Create Discount Coupons (with feature of setting minimum price value)</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1 embed-responsive embed-responsive-16by9">
+                <iframe class="embed-responsive-item" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="https://www.youtube.com/embed/w7I3QpMV9tk?start=36&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1" id="widget2"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- Videos List Modal -->
+<div class="modal fade" id="teaser_videos_modal" tabindex="-1" role="dialog" aria-labelledby="label_modal_use_annotation" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-info" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tutorial Videos</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td>How to Create Discount Coupons (with feature of setting minimum price value)</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('discount_with_min_price');">Watch</button>
+                            </td>
+                        </tr>
+                        <tr id="annotation_video">
+                            <td>2.</td>
+                            <td>How to Create Discount Coupons</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('discount');">Watch</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
