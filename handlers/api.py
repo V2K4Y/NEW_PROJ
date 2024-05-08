@@ -10327,16 +10327,26 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT COALESCE(LL0.ID, L0.ID) AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(COALESCE(LL0.image_url, L0.image_url), 'static/images/default_exam.png') AS l0_img_url, ARRAY_AGG(DISTINCT (COALESCE(LL1.ID, L1.ID), COALESCE(LL1.exam_name, L1.exam_name))) AS l1_data
-                    FROM eg_exams AS L0
-                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    %s
-                    GROUP BY l0_name, l0_id, l0_img_url, LL0.popularity
-                    ORDER BY LL0.popularity;
+                    SELECT IN_Q.l0_id, IN_Q.l0_name, IN_Q.l0_img_url, ARRAY_AGG((IN_Q.l1_id, IN_Q.l1_name) ORDER BY IN_Q.l1_popularity) AS l1_data
+                    FROM (
+                        SELECT DISTINCT ON (LL1.ID)
+                            COALESCE(LL0.ID, L0.ID) AS l0_id,
+                            COALESCE(LL0.exam_name, L0.exam_name) AS l0_name,
+                            COALESCE(LL0.image_url, L0.image_url, 'static/images/default_exam.png') AS l0_img_url,
+                            COALESCE(LL1.ID, L1.ID) AS l1_id,
+                            COALESCE(LL1.exam_name, L1.exam_name) AS l1_name,
+                            LL1.popularity AS l1_popularity,
+                            LL0.popularity AS l0_popularity
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        %s
+                    ) AS IN_Q
+                    GROUP BY IN_Q.l0_name, IN_Q.l0_id, IN_Q.l0_img_url, IN_Q.l0_popularity
+                    ORDER BY IN_Q.l0_popularity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_table_join_q)
                 db_result_product_data = await connection.fetch(q, *optional_q_args)
                 response_ds = []
