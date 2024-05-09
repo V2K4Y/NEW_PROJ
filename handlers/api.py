@@ -98,7 +98,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
     return L2
 
 
-async def L4Details(self, L3_id):
+async def L4Details(self, L3_id, version=None):
     package_bought = False
     L4 = []
     async with self.settings['pool'].acquire() as connection:
@@ -129,7 +129,7 @@ async def L4Details(self, L3_id):
 
             if res:
                 # reusing the same connection opened by this function
-                L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought)
+                L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought, version)
     for x in res:
         L4.append({
             'L5': L5.get(x['id'], []),
@@ -138,7 +138,7 @@ async def L4Details(self, L3_id):
     return L4
 
 
-async def L5Details(self, connection, L4_ids, package_bought):
+async def L5Details(self, connection, L4_ids, package_bought, version):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
     allowed_visiblity = [9]
     # Show reviewed tests to some users in the priviledge client portal
@@ -201,12 +201,19 @@ async def L5Details(self, connection, L4_ids, package_bought):
             questions += val.get('mx_que_attempt') or val['q_count']
             marks += val['max_marks']
         # Generate test element and decide visibility
-        if package_bought or lr['test_free'] or (self.current_user is not None and self.access_level <= 8):
+        if version and version == '2':
+            is_free = 1 if lr['test_free'] else 0
+            test_link = '/testapp/%s' % lr['id'] if is_free or package_bought or (self.current_user is not None and self.access_level <= 8) else ''
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
+            tdata = (lr['test_name'], questions, marks, lr['duration'], is_free, test_link, lr['lang_supported'], attempted, report_id, lr['test_free'])
         else:
-            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'])
+            if package_bought or lr['test_free'] or (self.current_user is not None and self.access_level <= 8):
+                # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
+                tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
+            else:
+                # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
+                tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'])
+
         # Update DS
         if lr['section_id'] not in data:
             data[lr['section_id']] = []
@@ -712,7 +719,7 @@ class EC_L2(BaseHandler):
 
 
 class EC_L3(BaseHandler):
-    async def get(self, L2_id):
+    async def get(self, version, L2_id):
         if not L2_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
@@ -889,7 +896,7 @@ class EC_L3(BaseHandler):
                     'package_bought': l3_node['pack_bought'],
                     'L4': []
                 })
-            data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'])
+            data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'], version)
 
             ##############################################################
             calculated_tests_taken, calculated_total_users = 0, 0

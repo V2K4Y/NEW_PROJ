@@ -248,7 +248,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 		let promise1 = $scope.showLiveClaassCourse().then(function (_) { return _; });
 		let promise2 = $scope.showVideoCourses().then(function (_) { return _; });
-		let promise3 = $scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all").then(function (_) { return _; });
+		let promise3 = $scope.get_test_details("GET", "/api/v2/ecatalog/L3/" + location.pathname.split('/')[2], "all").then(function (_) { return _; });
 		let promise4 = $scope.loadDesc().then(function (_) { return _; }); 
 		let promise5 = $scope.getELibraryCourseDetails().then(function (_) { return _; });
 
@@ -1154,9 +1154,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					for (let i = 0; i < $scope.sub_data.L4.length; i++) {
 						$scope.sub_data.L4[i].free = 0;
 						if ($scope.sub_data.L4[i].L5.length > 0) {
-							if (!$scope.all_test.package_bought) {
+							if (!$scope.sub_data.package_bought) {
 								for (let j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
-									if ($scope.sub_data.L4[i].L5[j][5]) {
+									if ($scope.sub_data.L4[i].L5[j][4]) {
 										++ $scope.sub_data.L4[i].free; 
 									}
 								}
