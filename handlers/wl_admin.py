@@ -13357,7 +13357,51 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $2;
                         '''
                     await connection.execute(q, escape.json_encode(client_feedback), live_class_schedule_id)
-            return self.write_api_response(1)   
+            return self.write_api_response(1)
+
+        elif action == 'live_class_payment_success':
+            payment_id = self.get_body_argument('payment_id')
+            order_id = self.get_body_argument('order_id')
+            signature = self.get_body_argument('signature')
+            number_of_parallel_classes = self.get_body_argument('number_of_parallel_classes')
+            validity_in_year = int(self.get_body_argument('validity'))
+            payment_response = await razorpayPostPaymentVerification(self.settings['pool'], payment_id, order_id, signature, self.eg_hosttable_prefix)
+            if payment_response['status']:
+                gateway_txnid = payment_response['result']['gateway_txnid']
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_whitelabel_add_on_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+                        temp_session = await connection.fetchrow(q, gateway_txnid)
+                        if temp_session:
+                            q = '''
+                                SELECT feature_expiry_date
+                                FROM eg_global_user_transaction
+                                WHERE origin_wl_id = $1 AND transaction_type = $2 AND feature_expiry_date > NOW()
+                                ORDER BY feature_expiry_date DESC
+                                LIMIT 1;
+                                '''
+                            feature_expiry_date = await connection.fetchval(q, self.eg_hosttable_prefix, temp_session['add_on_type'])
+                            if feature_expiry_date:
+                                feature_expiry_date += timedelta(days=365*validity_in_year)
+                            else:
+                                feature_expiry_date = datetime.now() + timedelta(days=365*validity_in_year)
+                            q = "INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type, date_created, feature_expiry_date) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);"
+                            await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], datetime.now(), feature_expiry_date)
+                            q = '''
+                                INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) 
+                                VALUES ($1, $2, $3) 
+                                ON CONFLICT(client_id, meta_key) 
+                                DO UPDATE SET meta_value = $3;
+                                '''
+                            await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_live_classes', number_of_parallel_classes)
+                            q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                            # Using using id 1 - Shashwat Vikram for enabling feature tracking.
+                            await connection.execute(q, 1, self.eg_hosttable_prefix, 'ft_allow_live_classes', 1)
+                        else:
+                            raise Exception
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, payment_response['msg'])
 
         else:
             return self.write_api_response("", False, "Invalid action")
