@@ -60,7 +60,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
             (r"/api/v1/ecatalog/L1/(\d+)", handlers.api.EC_L1),
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
-            (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
+            (r"/api/v(\d)/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/ecatalog/L2_L5/(\d+)", handlers.api.EC_L2_L5),
             (r"/api/v(\d)/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
