@@ -96,9 +96,9 @@ th, td {
                 <i class="fa fa-align-justify"></i>
                 <strong>Activation Keys</strong>
             </div>
-            <div class="card-body">
+            <div class="card-body" id="activation_keys_data">
                 <div id="accordion" role="tablist">
-                    <div class="card">
+                    <div class="card" id="course_activation_card" style="display: none;">
                         <div class="card-header" id="headingOne" role="tab">
                             <h5 class="mb-0">
                                 <a class="collapsed accordion_tab" data-toggle="collapse" href="#courses_activation_key" aria-expanded="false" aria-controls="courses_activation_key">
@@ -112,7 +112,7 @@ th, td {
                             </div>
                         </div>
                     </div>
-                    <div class="card" style="margin-bottom: 0px;">
+                    <div class="card" style="margin-bottom: 0px; display: none;" id="testseries_activation_card">
                         <div class="card-header" id="headingTwo" role="tab">
                             <h5 class="mb-0">
                                 <a class="collapsed accordion_tab" data-toggle="collapse" href="#coupon_allotment_status" aria-expanded="false" aria-controls="coupon_allotment_status">
