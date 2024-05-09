@@ -70,8 +70,22 @@ function fillCouponDropdownAndShowCard() {
     let url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
         let html = "";
-        getTestSeriesCouponStatus(resp.result.data.testseries_coupon)
-        getCousesCouponStatus(resp.result.data)
+        let is_test_series_coupon_available = getTestSeriesCouponStatus(resp.result.data.testseries_coupon)
+        let is_course_coupon_available = getCousesCouponStatus(resp.result.data)
+        if (!(is_test_series_coupon_available && is_course_coupon_available)) {
+            $('#course_activation_card').css('margin', '0')
+        }
+        if (!(is_test_series_coupon_available || is_course_coupon_available)) {
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">No coupons purchased</div>
+                </div>`;
+            $('#activation_keys_data').html(html)
+        }
+
         let data = resp.result.data;
         if(data.testseries_coupon.length || data.live_class_course_coupons_count) {
             if (data.testseries_coupon.length) {
@@ -479,8 +493,15 @@ function tooltipDataFromCoverageDS(coverage) {
 
 function getTestSeriesCouponStatus(data) {
     // Update card showing coupon allotment existing status
+    let testseries_coupons_available = false;
+    for(let i=0; i < data.length; i++) {
+        if ([3, 4].includes(data[i][7])) {
+            testseries_coupons_available = true;
+            break;
+        }
+    }
     let html = "";
-    if(data.length) {
+    if(testseries_coupons_available) {
         $.each(data, function(_, row) {
             if (row[4] && [3, 4].includes(row[7])) {
                 html += `
@@ -526,14 +547,7 @@ function getTestSeriesCouponStatus(data) {
                     ${html}
                 </tbody>
             </table>`;
-    } else {
-        html = `
-            <div class="text-center">
-                <div>
-                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                </div>
-                <div class="text-muted">No coupons purchased</div>
-            </div>`;
+        $('#testseries_activation_card').css('display', 'flex');
     }
     $('#coupon_allotment_status .card-body').html(html);
     // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
@@ -552,13 +566,21 @@ function getTestSeriesCouponStatus(data) {
         // If the global data wasn't initialized at this point try again after 1 second
         setTimeout(updateToolTip, 1000);
     }
+    return testseries_coupons_available;
 }
 
 function getCousesCouponStatus(data) {
     // Update card showing coupon allotment existing status
+    let course_coupons_available = false;
+    for(let i=0; i < data.testseries_coupon.length; i++) {
+        if ([7, 8, 9].includes(data.testseries_coupon[i][7])) {
+            course_coupons_available = true;
+            break;
+        }
+    }
     let html = "";
     let courses_heading = [];
-    if(data.testseries_coupon.length) {
+    if(course_coupons_available) {
         $.each(data.testseries_coupon, function(_, row) {
             let course_name = '';
             if (row[7] === 7 && data.ft_allow_live_classes) {
@@ -607,14 +629,7 @@ function getCousesCouponStatus(data) {
                     ${html}
                 </tbody>
             </table>`;
-    } else {
-        html = `
-            <div class="text-center">
-                <div>
-                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                </div>
-                <div class="text-muted">No coupons purchased</div>
-            </div>`;
+        $('#course_activation_card').css('display', 'flex');
     }
     let courses_main_heading = 'Live Class, Video & E-library Courses Activation Keys';
     if (courses_heading.length === 1) {
@@ -642,6 +657,7 @@ function getCousesCouponStatus(data) {
         // If the global data wasn't initialized at this point try again after 1 second
         setTimeout(updateToolTip, 1000);
     }
+    return course_coupons_available;
 }
 
 function loadPurchasableCouponGroups() {

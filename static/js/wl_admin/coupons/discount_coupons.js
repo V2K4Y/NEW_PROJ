@@ -62,7 +62,7 @@ function updateExistingDiscountCouponCard(page_id=1) {
                         <td>${((page_id-1)*10)+idx+1}</td>
                         <td>${row['coupon_code']}</td>
                         <td>${row['min_cart_value']}</td>
-                        <td>${row['percent_discount']}%</td>
+                        <td>${row['percent_discount'] ? row['percent_discount'] + '%' : '-'}</td>
                         <td>${row['activation_count']}</td>
                         <td style="min-width: 8em;">
                             <div>${localDatetimeString(row['date_created'])}</div>
