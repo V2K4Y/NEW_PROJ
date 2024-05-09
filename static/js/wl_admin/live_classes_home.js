@@ -115,6 +115,10 @@ function showScheduleNewClassCard() {
                 CHECK_RECORDING_FEATURE_ENABLED = true;
                 $('.row_checkbox_recording_enabled').show();
             }
+            if ('live_class_subscription_expiry_date' in data) {
+                $('#live_class_feature_expiry_date').html(showFormattedDate(data['live_class_subscription_expiry_date']));
+                $('#feature_expiry_alert_ribbon').show();
+            }
             $("#card_live_classes").fadeIn();
         } else {
             alert(resp.msg);
