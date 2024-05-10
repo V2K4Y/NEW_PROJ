@@ -1260,7 +1260,7 @@ class GenericHandler(BaseHandler):
                 q_arguments.append(exam_id)
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(DISTINCT(CVM.ID)) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased, SUM(CDV.duration::FLOAT) AS course_duration %s
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.validity, COUNT(DISTINCT(CVM.ID)) AS total_videos, PT.video_course_id IS NOT NULL AS video_course_purchased, SUM(CDV.duration::FLOAT) AS course_duration, BOOL_AND(CVM.is_free IS TRUE) AS video_course_free_status %s
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -1305,7 +1305,8 @@ class GenericHandler(BaseHandler):
                     db_row['curr_price'],
                     video_course_validity,
                     db_row['video_course_purchased'],
-                    db_row['course_duration']
+                    db_row['course_duration'],
+                    db_row['video_course_free_status']
                 ]
                 if l1_id is not None:
                     data_list.extend([db_row['l2_id'], db_row['l2_name']])
@@ -1342,7 +1343,7 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(DISTINCT(CEBM.ID)) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased %s
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(DISTINCT(CEBM.ID)) AS total_ebooks, EBC.course_logo_desktop, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, PT.ebook_course_id IS NOT NULL AS ebook_course_purchased, BOOL_AND(CEBM.is_free IS TRUE) AS e_book_course_free_status %s
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -1377,7 +1378,8 @@ class GenericHandler(BaseHandler):
                     db_row['course_logo_desktop'],
                     db_row['orig_price'],
                     db_row['curr_price'],
-                    db_row['ebook_course_purchased']
+                    db_row['ebook_course_purchased'],
+                    db_row['e_book_course_free_status']
                 ]
                 if l1_id is not None:
                     data_list.extend([db_row['l2_id'], db_row['l2_name']])
@@ -1415,7 +1417,7 @@ class GenericHandler(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT LCC.ID, LCC.course_name, LCC.lang_code, LCC.description, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, COUNT(DISTINCT(SLC.ID)) AS total_classes, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, PT.live_class_course_id IS NOT NULL AS live_course_purchased %s
+                        SELECT LCC.ID, LCC.course_name, LCC.lang_code, LCC.description, LCC.course_logo_mobile, LCC.course_logo_desktop, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, COUNT(DISTINCT(SLC.ID)) AS total_classes, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, PT.live_class_course_id IS NOT NULL AS live_course_purchased, BOOL_AND(SLC.is_free IS TRUE) AS live_course_free_status %s
                         FROM eg_live_class_courses AS LCC
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                         LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
@@ -1453,7 +1455,8 @@ class GenericHandler(BaseHandler):
                         db_row['total_classes'],
                         db_row['orig_price'],
                         db_row['curr_price'],
-                        db_row['live_course_purchased']
+                        db_row['live_course_purchased'],
+                        db_row['live_course_free_status']
                     ]
                     if l1_id is not None:
                         data_list.extend([db_row['l2_id'], db_row['l2_name']])

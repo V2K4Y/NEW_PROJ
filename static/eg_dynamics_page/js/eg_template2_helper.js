@@ -42,9 +42,10 @@ EG_GR_HELPER = {
                             original_price: data[9],
                             current_price: data[10],
                             live_course_purchased: data[11],
-                            l2_id: data[12],
-                            l2_name: data[13],
-                            l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
+                            live_course_free_status: data[12],
+                            l2_id: data[13],
+                            l2_name: data[14],
+                            l2_url: EG_GR_HELPER.getL2PageUrl(data[13], data[14]) + "?lcco_id=" + data[0]
                         });
                     }
                     for (let live_course of current_active_l1_courses_array) {
@@ -100,9 +101,10 @@ EG_GR_HELPER = {
                         validity: data[7],
                         video_course_purchased: data[8],
                         duration: data[9],
-                        l2_id: data[10],
-                        l2_name: data[11],
-                        l2_url: EG_GR_HELPER.getL2PageUrl(data[10], data[11]) + "?vdco_id=" + data[0]
+                        video_course_free_status: data[10],
+                        l2_id: data[11],
+                        l2_name: data[12],
+                        l2_url: EG_GR_HELPER.getL2PageUrl(data[11], data[12]) + "?vdco_id=" + data[0]
                     });
                 }
                 for (let video_course of current_active_l1_courses_array) {
@@ -154,9 +156,10 @@ EG_GR_HELPER = {
                         original_price: data[5],
                         current_price: data[6],
                         is_ebook_purchased: data[7],
-                        l2_id: data[8],
-                        l2_name: data[9],
-                        l2_url: EG_GR_HELPER.getL2PageUrl(data[8], data[9]) + "?ebco_id=" + data[0]
+                        e_book_course_free_status: data[8],
+                        l2_id: data[9],
+                        l2_name: data[10],
+                        l2_url: EG_GR_HELPER.getL2PageUrl(data[9], data[10]) + "?ebco_id=" + data[0]
                     });
                 }
                 for (let ebooks of current_active_l1_courses_array) {
@@ -526,11 +529,16 @@ EG_GR_HELPER = {
                         </div>
                         <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                             <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                                <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
-                                ${live_course_data.original_price !== live_course_data.current_price ?
-                                `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
-                                <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(live_course_data.original_price, live_course_data.current_price)}<span>% OFF</span></div>`
-                                : ''}
+                                ${
+                                    live_course_data.live_course_free_status
+                                    ? `<div style="font-weight: 700; font-size: 12px; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; font-family: 'Poppins';">Free</div>`
+                                    : `<div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">${currency_symbol}</span>${current_price.toLocaleString('en-IN')}</div>
+                                        ${live_course_data.original_price !== live_course_data.current_price
+                                            ? `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
+                                                <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(live_course_data.original_price, live_course_data.current_price)}<span>% OFF</span></div>`
+                                            : ''
+                                    }`
+                                }
                             </div>
                         </div>
                     </div>
@@ -612,11 +620,16 @@ EG_GR_HELPER = {
                     </div>
                     <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                         <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
-                            ${video_course_data.original_price !== video_course_data.current_price ?
-                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
-                            <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(video_course_data.original_price, video_course_data.current_price)}<span>% OFF</span></div>`
-                            : ''}
+                            ${
+                                video_course_data.video_course_free_status
+                                ?   `<div style="font-weight: 700; font-size: 12px; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; font-family: 'Poppins';">Free</div>`
+                                :   `<div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">${currency_symbol}</span>${current_price.toLocaleString('en-IN')}</div>
+                                    ${video_course_data.original_price !== video_course_data.current_price
+                                        ? `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
+                                            <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(video_course_data.original_price, video_course_data.current_price)}<span>% OFF</span></div>`
+                                        : ''
+                                    }`
+                            }
                         </div>
                     </div>
                 </div>
@@ -654,11 +667,17 @@ EG_GR_HELPER = {
                         </div>
                         <div class="d-flex align-items-center  w-100 ${is_mobile ? 'justify-content-center' : ''}" style="margin-top: 5px;">
                         <div class="price d-flex align-items-center" style="margin: 0 4px;">
-                            <div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">` + currency_symbol +`</span>`+ current_price.toLocaleString('en-IN') +`</div>
-                            ${e_library_course_data.original_price !== e_library_course_data.current_price ?
-                            `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
-                            <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(e_library_course_data.original_price, e_library_course_data.current_price)}<span>% OFF</span></div>`
-                            : ''}
+                            ${
+                                e_library_course_data.e_book_course_free_status
+                                ?  `<div style="font-weight: 700; font-size: 12px; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; font-family: 'Poppins';">Free</div>`
+                                :  `<div style="color: #3B4A54; font-size: 16px; font-weight: 700; font-family: 'Poppins'; margin-right:5px;"><span style="font-family: 'Inter';">${currency_symbol}</span>${current_price.toLocaleString('en-IN')}</div>
+                                    ${
+                                        e_library_course_data.original_price !== e_library_course_data.current_price
+                                        ? `<s style="color: #3B4A54; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; text-decoration: line-through; word-wrap: break-word"><span style="font-family: 'Inter';">` + currency_symbol + `</span>` + original_price.toLocaleString('en-IN') +`</s>
+                                            <div style="font-weight: 700; ${is_mobile ? 'font-size: 12px' : 'font-size: 14px'}; color: #FFFFFF; background: #07C269; border-radius: 4.5px; text-align: center; padding: 2px 4px; margin-left: 20px; font-family: 'Poppins'; "> ${EG_GR_HELPER.calcPercentage(e_library_course_data.original_price, e_library_course_data.current_price)}<span>% OFF</span></div>`
+                                        : ''
+                                    }`
+                            }
                         </div>
                     </div>
                     </div>
