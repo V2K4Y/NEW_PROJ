@@ -1534,9 +1534,10 @@
                                                         original_price: data[9],
                                                         current_price: data[10],
                                                         live_course_purchased: data[11],
-                                                        l2_id: data[12],
-                                                        l2_name: data[13],
-                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[12], data[13]) + "?lcco_id=" + data[0]
+                                                        live_course_free_status: data[12],
+                                                        l2_id: data[13],
+                                                        l2_name: data[14],
+                                                        l2_url: EG_GR_HELPER.getL2PageUrl(data[13], data[14]) + "?lcco_id=" + data[0]
                                                     });
                                                 }
                                                 let html_live_course_data_string = '';
@@ -1695,9 +1696,10 @@
                                                     validity: data[7],
                                                     video_course_purchased: data[8],
                                                     duration: data[9],
-                                                    l2_id: data[10],
-                                                    l2_name: data[11],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[10], data[11]) + "?vdco_id=" + data[0]
+                                                    video_course_free_status: data[10],
+                                                    l2_id: data[11],
+                                                    l2_name: data[12],
+                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[11], data[12]) + "?vdco_id=" + data[0]
                                                 });
                                             }
                                             let html_video_course_data_string = '';
@@ -1850,9 +1852,10 @@
                                                     original_price: data[5],
                                                     current_price: data[6],
                                                     is_ebook_purchased: data[7],
-                                                    l2_id: data[8],
-                                                    l2_name: data[9],
-                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[8], data[9]) + "?ebco_id=" + data[0]
+                                                    e_book_course_free_status: data[8],
+                                                    l2_id: data[9],
+                                                    l2_name: data[10],
+                                                    l2_url: EG_GR_HELPER.getL2PageUrl(data[9], data[10]) + "?ebco_id=" + data[0]
                                                 });
                                             }
                                             let html_ebook_data_string = '';
