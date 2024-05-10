@@ -167,7 +167,7 @@ class MobileFormClassV2 extends Component {
                     <Button type="submit" value="submit" className='submit_button_v2' disabled={this.state.disabled}><span className='submit_button_content_v2'>Get Details</span></Button>
                     <div className="form_end_v2" style={{ display: path_name === '/school' ? 'none' : 'block' }}>Join 3000+ Happy Brands</div>
                     <div className="form_end_v2" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Join 3000+ Happy Schools</div>
-                    <div className="form_end_tc_v2">By submitting details, you agree to our <a href="https://edugorilla.com/privacy-policy-2/" className='form_end_links'>Terms & Conditions</a>, and <a href="https://edugorilla.com/terms-and-conditions/" className='form_end_links'> Data Policy</a>. You may receive SMS/Call/Email/WhatsApp from us and can opt-out at any time.</div>
+                    <div className="form_end_tc_v2">By submitting details, you agree to our <a href="https://edugorilla.com/terms-and-conditions" className='form_end_links'>Terms & Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" className='form_end_links'> Data Policy</a>. You may receive SMS/Call/Email/WhatsApp from us and can opt-out at any time.</div>
                 </Form>
             </div>
         )

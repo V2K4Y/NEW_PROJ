@@ -176,7 +176,7 @@ class DesktopFormClass extends Component {
                             <button type="submit" value="submit" disabled={this.state.disabled} className='desktop_form_submit_button'><span className='desktop_form_submit_button_content'>Get Details</span></button>
                             <p className="desktop_formend_heading" style={{ display: path_name === '/school' ? 'none' : 'block' }}>Join 3000+ Happy Brands</p>
                             <p className="desktop_formend_heading" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Join 3000+ Happy Schools</p>
-                            <div className="desktop_form_end_tc_v2">By submitting details, you agree to our <a href="https://edugorilla.com/privacy-policy-2/" className="desktop_form_end_links">Terms & Conditions</a>, and <a href="https://edugorilla.com/terms-and-conditions/" className="desktop_form_end_links"> Data Policy</a>. You may receive SMS/Call/Email/WhatsApp from us and can opt-out at any time.</div>
+                            <div className="desktop_form_end_tc_v2">By submitting details, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" className="desktop_form_end_links">Terms & Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" className="desktop_form_end_links"> Data Policy</a>. You may receive SMS/Call/Email/WhatsApp from us and can opt-out at any time.</div>
                         </div>
                     </div>
                 </Form>
