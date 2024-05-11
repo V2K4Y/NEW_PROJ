@@ -35,6 +35,7 @@
         }
 
         const url_args = getUrlArgument('q');
+        const exam_id = getUrlArgument('exam_id')
         if (url_args) {
             history.pushState({}, null, (location.href).split('?')[0])
         }
@@ -116,8 +117,6 @@
         }
      </script>
     {% end %}
-
-    {% if request.host == 'testseries.edugorilla.com' %}
     <!-- Facebook Pixel Code -->
     <script>
         try {
@@ -129,11 +128,33 @@
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '234225377664211');
+            fbq('init', "{{ r_data['seo_facebook_pixel_id'] }}");
             fbq('track', 'PageView');
         } catch (e) {}
+        if (url_args) {
+            const raw = atob(url_args);
+            const data = raw.split('+');
+            let time_diff = (new Date().getTime() - (data[1]*1000))/1000;
+            const conversion_amount = parseFloat((data[8]/1.18) + (data[11]*0.27) + (data[13]/1.18));
+            if (time_diff < 5) {
+                fbq('track', 'Purchase', {
+                    value: conversion_amount,
+                    currency: 'INR',
+                    validity: data[5],
+                    contents: [
+                        {
+                            id: exam_id,
+                            quantity: 1
+                        }
+                    ],
+                    content_name: data[4],
+                    content_type: "product",
+                    payment_type: data[6]
+                });
+            }
+        }
     </script>
-
+    {% if request.host == 'testseries.edugorilla.com' %}
     <!-- Global site tag (gtag.js) - Google Ads: 765902704 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
     <script>
@@ -166,24 +187,6 @@
                 });
             } catch(err) {
                 console.log("Moengage Error : " + err)
-            }
-
-            let time_diff = (new Date().getTime() - (data[1]*1000))/1000;
-            if (time_diff < 5) {
-                fbq('track', 'Purchase', {
-                    value: conversion_amount,
-                    currency: 'INR',
-                    validity: data[5],
-                    contents: [
-                        {
-                            id: getUrlArgument('exam_id'),
-                            quantity: 1
-                        }
-                    ],
-                    content_name: data[4],
-                    content_type: "product",
-                    payment_type: data[6]
-                });
             }
 
             /* ******* Google Ads Conversion Tracking For Payment Complete ******* */

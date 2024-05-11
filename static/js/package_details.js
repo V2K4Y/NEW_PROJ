@@ -334,18 +334,18 @@
 					if($scope.package.erpsf_package !== null) {
 						final_package_name_parts.push('School Fees');
 					}
-					if(location.host == 'testseries.edugorilla.com') {
-						no_of_items = final_package_name_parts.length;
-						final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
-						fbq('track', 'AddToCart', {
-							content_name: final_package_name,
-							num_items: no_of_items,
-							content_ids: [exam_id],
-							content_type: no_of_items > 1 ? 'products' : 'product',
-							value: ($scope.totalPrice * 100) / 118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
-							currency: 'INR'
-						});
-					}
+					
+					no_of_items = final_package_name_parts.length;
+					final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
+					fbq('track', 'AddToCart', {
+						content_name: final_package_name,
+						num_items: no_of_items,
+						content_ids: [exam_id],
+						content_type: no_of_items > 1 ? 'products' : 'product',
+						value: ($scope.totalPrice * 100) / 118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+						currency: 'INR'
+					});
+				
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'cart_page_loaded'
@@ -604,9 +604,7 @@
 		}
 		$scope.send_payment = function (arg) {
 			gateway_type = arg;
-			if(location.host == 'testseries.edugorilla.com') {
-				fbq('track', 'InitiateCheckout');
-			}
+			fbq('track', 'InitiateCheckout');
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', gateway_type);
 				triggerMoenageTracking('payment_initiation', gateway_type);
@@ -679,18 +677,16 @@
 						`;
 					}
 					$("#payment_form_id").html(payment_form_html);
-					if(location.host == 'testseries.edugorilla.com') {
-						/* ******* FB Pixel Tracking For Initiate Checkout ******* */
-						fbq('track', 'InitiateCheckout', {
-							num_items: no_of_items,
-							content_ids: [exam_id],
-							order_id: $scope.eg_order_id,
-							content_name: final_package_name,
-							content_type: final_package_name,
-							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
-							currency: 'INR'
-						});
-					}
+					/* ******* FB Pixel Tracking For Initiate Checkout ******* */
+					fbq('track', 'InitiateCheckout', {
+						num_items: no_of_items,
+						content_ids: [exam_id],
+						order_id: $scope.eg_order_id,
+						content_name: final_package_name,
+						content_type: final_package_name,
+						value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+						currency: 'INR'
+					});
 					document.payment_form.submit();
 				}
 				if ($scope.cookie_for_iPhone !== null) {
@@ -726,9 +722,7 @@
 		$scope.send_paypal = function () {
 			$('#paypal-button-container').html('');
 			let gateway_type = 'paypl';
-			if(location.host == 'testseries.edugorilla.com') {
-				fbq('track', 'InitiateCheckout');
-			}
+			fbq('track', 'InitiateCheckout');
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', gateway_type);
 				triggerMoenageTracking('payment_initiation', gateway_type);
@@ -1010,17 +1004,15 @@
 						}
 						parent.postMessage(msg_parent, "*");
 					}
-					if(location.host == 'testseries.edugorilla.com') {
-			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
-						fbq('track', 'InitiateCheckout', {
-							num_items: no_of_items,
-							content_ids: [exam_id],
-							order_id: $scope.eg_order_id,
-							content_name: final_package_name,
-							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
-							currency: 'INR'
-						});
-					}
+					/* ******* FB Pixel Tracking For Initiate Checkout ******* */
+					fbq('track', 'InitiateCheckout', {
+						num_items: no_of_items,
+						content_ids: [exam_id],
+						order_id: $scope.eg_order_id,
+						content_name: final_package_name,
+						value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+						currency: 'INR'
+					});
 				} else {
 					alert("Something went wrong!");
 				}
@@ -1122,9 +1114,7 @@
 			});
 		};
 		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
-			if(location.host == 'testseries.edugorilla.com') {
-				fbq('track', 'InitiateCheckout');
-			}
+			fbq('track', 'InitiateCheckout');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
