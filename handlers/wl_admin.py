@@ -14097,7 +14097,6 @@ class CustomizeWebPages(BaseHandler):
 
         elif action == 'activate_homepage_template':
             template = self.get_argument('activated_template')
-            customization_data = [template, False]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_value
@@ -14105,16 +14104,16 @@ class CustomizeWebPages(BaseHandler):
                     WHERE meta_key = $1 AND client_id = $2;
                     '''
                 db_result_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)
-                if db_result_homepage_customization:
-                    customization_data = escape.json_decode(db_result_homepage_customization)
-                    customization_data[0] = template
+            customization_data = escape.json_decode(db_result_homepage_customization)
+            customization_data[0] = template
+            async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                        UPDATE eg_whitelabel_client_features
+                        SET meta_value = $1
+                        WHERE meta_key = $2 AND client_id = $3;
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_homepage_customization', escape.json_encode(customization_data))
+                    await connection.execute(q, escape.json_encode(customization_data), 'ft_allow_homepage_customization', self.eg_hosttable_prefix )
             return self.write_api_response(1)
 
         elif action == 'customize_homepage_template_2':

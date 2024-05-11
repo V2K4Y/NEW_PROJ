@@ -327,7 +327,7 @@ function showPurchaseButtons(btn_id) {
         } else {
             $('#purchase_customization_button').hide();
         }
-        if (website_features_status && !('ft_allow_homepage_customization' in website_features_status)) {
+        if ((website_features_status && !('ft_allow_homepage_customization' in website_features_status)) || !website_features_status) {
             $('#template_activation_button').hide();
         }
     }
@@ -1258,7 +1258,7 @@ function razorpay_response(result) {
         'payment_id': result.razorpay_payment_id,
         'signature': result.razorpay_signature
     }
-    $.post(url, formData).done(function(resp) {
+    $.post(url, formData).done(function(resp) { 
         if(resp.status) {
             $("#signupLoadingPayment").hide();
             localStorage.setItem("template_2_or_customization_enabled", true);
