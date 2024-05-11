@@ -1591,6 +1591,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
         let test_config_sections_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
         let selected_section_index_and_sec_details_mapping = {};
         let final_selected_section_order_list = [];
+        let no_of_tag_deleted = 0;
 
         $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(new_sec_idx, elem) {
             let sec_idx_import_from_blueprint = $(elem).val();
@@ -1799,9 +1800,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 }).done(function(resp) {
                     let tag_name = resp.result.data;
                     if (tag_name === null) {
-                        alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
-                        error_in_prev_sec = true;
-                        $('#blueprint_application_progress_bar').modal('hide');
+                        no_of_tag_deleted += 1;
                         return;
                     }
                     let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
@@ -1831,8 +1830,8 @@ function genrateSectionDataHtmlForTestConfiguration() {
                     $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
 
                     $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index, current_que_tag_row_index)}"]`).trigger('click');
+                    current_que_tag_row_index += 1;
                 });
-                current_que_tag_row_index += 1;
             }
         }
         setTimeout(() => {
@@ -1840,6 +1839,9 @@ function genrateSectionDataHtmlForTestConfiguration() {
         }, 500);
         if ($('.passage_que_count_conflict_highlight').length) {
             alert('Question count of some topic tags has been increased from the actual blueprint requirement so that all questions belonging to passages are picked up.\nSuch affected topic tag rows have been highlighted with a red border for clarity.');
+        }
+        if (no_of_tag_deleted > 0) {
+            alert(`${no_of_tag_deleted} tags are delete in this Blueprint.`);
         }
         CREATE_SECTION_BY_IMPORT_BLUEPRINT = false;
     }, 1000);
