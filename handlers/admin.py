@@ -4761,21 +4761,21 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # First step: Replace duplicate_tag_id with target_tag_id in eg_global_question_tag_mapping
+                    # Replace duplicate_tag_id with target_tag_id in eg_global_question_tag_mapping
                     q = '''
                         UPDATE eg_global_question_tag_mapping
                         SET que_topic_id = $1, last_updated = NOW() AT TIME ZONE 'UTC'
                         WHERE que_topic_id = $2;
                         '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-                    # Second step: Replace duplicate_tag_id with target_tag_id in eg_tracking_question_deletion
+                    # Replace duplicate_tag_id with target_tag_id in eg_tracking_question_deletion
                     q = '''
                         UPDATE eg_tracking_question_deletion
                         SET que_topic_id = $1
                         WHERE que_topic_id = $2;
                         '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-                    # Third step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
+                    # Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
                     q = '''
                         UPDATE eg_l2_id_global_question_tags_mapping
                         SET que_tag_id = $1
@@ -4784,10 +4784,44 @@ class GlobalTagging(BaseHandler):
                         );
                         '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-                    # Third step: Delete duplicate_tag_id from eg_l2_id_global_question_tags_mapping, here we deleting only those mapping were not updated due to conflict.
+
+                    # Replace duplicate_tag_id with target_tag_id in eg_video_courses_dropbox_videos
+                    q = '''
+                        UPDATE eg_video_courses_dropbox_videos
+                        SET question_topic_tag_id = $1
+                        WHERE question_topic_tag_id = $2;
+                        '''
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+
+                    # Replace duplicate_tag_id with target_tag_id in eg_video_id_global_question_tags_mapping
+                    q = '''
+                        UPDATE eg_video_id_global_question_tags_mapping
+                        SET que_tag_id = $1
+                        WHERE que_tag_id = $2;
+                        '''
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+
+                    # Replace duplicate_tag_id with target_tag_id in eg_ebook_courses_dropbox_ebooks
+                    q = '''
+                        UPDATE eg_ebook_courses_dropbox_ebooks
+                        SET question_topic_tag_id = $1
+                        WHERE question_topic_tag_id = $2;
+                        '''
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+
+                    # Delete duplicate_tag_id from eg_l2_id_global_question_tags_mapping, here we deleting only those mapping were not updated due to conflict.
                     q = "DELETE FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $1;"
                     await connection.execute(q, duplicate_tag_id)
-                    # Fourth step: Delete duplicate_tag_id from eg_global_question_tags
+
+                    # Delete tag_id from eg_tracking_global_question_tags_article.
+                    q = "DELETE FROM eg_tracking_global_question_tags_article WHERE tag_id = $1;"
+                    await connection.execute(q, duplicate_tag_id)
+
+                    # Delete tag_id from eg_global_tag_article_quality_check_tracking.
+                    q = "DELETE FROM eg_global_tag_article_quality_check_tracking WHERE tag_id = $1;"
+                    await connection.execute(q, duplicate_tag_id)
+
+                    # Delete duplicate_tag_id from eg_global_question_tags
                     q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
                     await connection.execute(q, duplicate_tag_id)
             return self.write_api_response(1)
