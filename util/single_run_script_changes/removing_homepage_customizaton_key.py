@@ -24,8 +24,7 @@ async def main():
     async with pool.acquire() as connection:
         q = "SELECT client_id, meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1;"
         db_result_homepage_customisation_data = await connection.fetch(q, 'ft_allow_homepage_customization')
-        print(" >> Homepage Customisation data fetched.")
-        
+        print(">> Homepage Customisation data fetched.")
         clients_who_dont_purchased = []
         for data in db_result_homepage_customisation_data:
             key_data =  escape.json_decode(data['meta_value'])
@@ -35,8 +34,7 @@ async def main():
         async with connection.transaction():
             q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = ANY($2::INT[]);"
             await connection.execute(q, 'ft_allow_homepage_customization', clients_who_dont_purchased)
-        print(" >> Key removed from those clients who do not purchased. Clients list :",clients_who_dont_purchased)
-            
+        print(">> Key removed from those clients who do not purchased: ",clients_who_dont_purchased)
         print(">>Execution completed")
 
 if __name__ == '__main__':
