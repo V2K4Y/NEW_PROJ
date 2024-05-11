@@ -428,16 +428,17 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
                 # at the moment how we will bundle it and we just want to enable it with live classes feature
                 q = '''
-                    SELECT VC.ID
+                    SELECT VC.ID, COUNT(CASE WHEN CDV.active THEN 1 END) as videos_count
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    WHERE origin_wl_id = $1 AND l2_id = $2 AND active
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
                     GROUP BY VC.ID
-                    ORDER BY date_created DESC;
+                    ORDER BY VC.date_created DESC;
                     '''
                 # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
-                response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
+                response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id) if vdco_id['videos_count'] > 0]
 
             if response_ds['ft_allow_e_library'] and app_active_l2_id:
                 # In this case we are getting the count of the course when 'ft_allow_e_library' is true.
