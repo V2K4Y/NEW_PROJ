@@ -12246,6 +12246,14 @@ class LiveClasses(BaseHandler):
                     WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
                 db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_allow_live_class_recording'])
+                q = '''
+                    SELECT feature_expiry_date
+                    FROM eg_global_user_transaction
+                    WHERE origin_wl_id = $1 AND transaction_type = $2 AND feature_expiry_date >= NOW()
+                    ORDER BY feature_expiry_date DESC
+                    LIMIT 1;
+                    '''
+                feature_expiry_date = await connection.fetchval(q, self.eg_hosttable_prefix, 2)     # Live class transaction_type - 2
 
             paid_zoom_live_class_recording_allowed, enable_feature_multi_res_video_or_ios_app, live_class_enabled_features_dict = None, None, {}
             for meta_data in db_result_live_class_enabled_features:
@@ -12258,6 +12266,8 @@ class LiveClasses(BaseHandler):
 
             if paid_zoom_live_class_recording_allowed and enable_feature_multi_res_video_or_ios_app:
                 live_class_enabled_features_dict['enable_feature_multi_res_video_or_ios_app'] = enable_feature_multi_res_video_or_ios_app
+            if feature_expiry_date and feature_expiry_date.date() <= datetime.now().date() + timedelta(days=30):        # Check for the last 30 days
+                live_class_enabled_features_dict['live_class_subscription_expiry_date'] = str(feature_expiry_date)
 
             return self.write_api_response(live_class_enabled_features_dict)
 

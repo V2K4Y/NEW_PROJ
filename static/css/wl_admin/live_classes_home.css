@@ -193,3 +193,22 @@ th, td {
 .opened_in_iphone .iphone_not_compatible {
   display: none;
 }
+
+.ribbon-container {
+  width: 100%;
+}
+
+.ribbon {
+  font-size: 14px;
+  margin-bottom: 10px;
+  padding: 5px 16px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  clip-path: polygon(0 0,
+      100% 0,
+      calc(100% - 1em) 50%,
+      100% 100%,
+      0 100%,
+      1em 50%
+  );
+}

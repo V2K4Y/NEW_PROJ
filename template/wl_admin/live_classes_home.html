@@ -137,6 +137,10 @@
 {% end %}
 
 {% block main %}
+<div class="ribbon-container" id="feature_expiry_alert_ribbon" style="display: none;">
+    <div class="ribbon alert alert-danger">Your Live Class subscription is expiring on <span id="live_class_feature_expiry_date"></span>. Please renew your subscription to continue using live classes.</div>
+</div>  
+
 <div class="row justify-content-center" id="annotation_notification">
     <div class="alert alert-success mx-auto w-75" role="alert">
         <div class="row">
