@@ -27,8 +27,8 @@ async def main():
                 INSERT INTO eg_cron_services (script_name)
                 VALUES ($1);
                 '''
-            await connection.execute(q, 'autoSendLiveClassRenewalNotification.py')
-    print(">> autoSendLiveClassRenewalNotification.py registerd in eg_cron_services Table!")
+            await connection.execute(q, 'updateZoomCloudStorageUsageInZoomAccountsTable.py')
+    print(">> updateZoomCloudStorageUsageInZoomAccountsTable.py registerd in eg_cron_services Table!")
 
 
 if __name__ == '__main__':
