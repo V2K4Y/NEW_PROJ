@@ -397,7 +397,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3 courses_right_content" ng-if="!hide_price_container">
+							<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3 courses_right_content">
 								<div class="row" style="display: flex;">
 									<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 live_class_discount_cotainer">
 										<div>
@@ -603,7 +603,7 @@
 									<p class="video_course_description_paragraph" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][9].about"></p>
 								</div>
 							</div>
-							<div class="modal_add_to_cart_container" ng-show="(lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true) && (!hide_price_container)">
+							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true">
 								<p class="price_add_to_cart" ng-show="show_amount_and_btn !== true" ng-if="(current_product_in_modal === 'lcco' && lcco_purchased !== true)" >
 									<span style="margin-right: 3px; margin-left: 3px;" ng-bind="currency_symbol + live_class_course_details_modal[5]"></span>
 									<s style="font-size: 14px !important; color:#535353" ng-bind="currency_symbol + live_class_course_details_modal[6]"></s>
@@ -894,7 +894,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="row" style="display: flex; margin: 0px; float: right;" ng-if="!hide_price_container">
+							<div class="row" style="display: flex; margin: 0px; float: right;">
 								<div class="xs-8 sm-8 md-8 lg-8">
 								</div>
 								<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!video_courses_deatil[1][7] && !video_courses_deatil[2]">
@@ -927,7 +927,7 @@
 									<div class="row" style="margin: 0 -10px !important;">
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_course_name_small_card" ng-bind="video_courses_deatil[1][1]" title="{{!video_courses_deatil[1][1]}}" style="margin: 0 10px !important;"></div>
 									</div>
-									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px; margin-bottom: {{!(hide_price_container == true ? '1%' : '0')}}">
+									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card" style="background-image: url({{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}});">
 											<div class="add_shadow" style="border-radius: 12px;">
 												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
@@ -938,7 +938,7 @@
 											</div>
 										</div>
 									</div>
-									<div class="row" ng-if="!hide_price_container">
+									<div class="row"  >
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!video_courses_deatil[1][7] && !video_courses_deatil[2]">
 											<div class="row" style="width: 100%;">
 												<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;">
@@ -1007,7 +1007,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="row" style="display: flex; margin: 0px; float: right;" ng-if="!hide_price_container">
+								<div class="row" style="display: flex; margin: 0px; float: right;">
 									<div class="xs-8 sm-8 md-8 lg-8">
 									</div>
 									<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1]">
@@ -1050,7 +1050,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="row" ng-if="!hide_price_container">
+										<div class="row"  >
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1]">
 												<div class="row" style="width: 100%;">
 													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;">
