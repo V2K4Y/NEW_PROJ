@@ -1957,6 +1957,7 @@ class WL_Client_Analytics_Settle_iOS_Transactions(GlobalUser_BaseHandler):
             current_utc_time_string = current_utc_time.strftime('%Y-%m-%d %H:%M:%S%z')
             client_id_settlement_date_mapping = dict()
             client_ids_list = [client_id]
+            client_earning_data = 0
             if settlement_type == 0:
                 async with self.settings['pool'].acquire() as connection:
                     # checking wether received apple payment is less than sum of clients earning.
@@ -2049,6 +2050,58 @@ class WL_Client_Analytics_Settle_iOS_Transactions(GlobalUser_BaseHandler):
                             WHERE ID = $2;
                             ''' % (client_id)
                         await connection.executemany(q, client_id_settlement_date_mapping[client_id])
+                        # sending mail on payment settlement from EduGorilla to Client
+                        if settlement_type == 1:
+                            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                            db_result_client_data = await connection.fetch(q, ['contact_email', 'name_brand', 'logo_header'], int(client_id))
+                            client_meta_data = {_['meta_key'] : _["meta_value"] for _ in db_result_client_data}
+                            from_to_date = '%s - %s' % (from_date.strftime("%d %b %Y"), to_date.strftime("%d %b %Y"))
+                            email_body = '''
+                                Dear %s,<br><br>
+                                I hope this message finds you well.<br><br>
+                                We are excited to share that the recent payment for the Apple Fiscal month of %s
+                                has been successfully settled. Our dedicated accounts team has diligently processed the payment for purchases made on iOS app by your
+                                students/users throughout this Apple Fiscal month.<br><br>
+                                Below are the specific details regarding your payment settlement:<br>
+                                <br><table border="1" align="center" cellpadding="5" cellspacing="0">
+                                    <tbody>
+                                        <tr>
+                                            <td><b>Name</b></td>
+                                            <td>%s</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Amount</b></td>
+                                            <td>₹%s</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Fiscal Date Range</b></td>
+                                            <td>%s</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>UTR Number</b></td>
+                                            <td>%s</td>
+                                        </tr>
+                                    </tbody>
+                                </table><br>
+                                Your continued trust and support are invaluable to us as we strive to improve our services continually.<br><br>
+                                Should you have any inquiries or require assistance, please don't hesitate to contact our customer support team via:
+                                <ul type="disc">
+                                    <li>Customer Support Number: <a href="tel:0522-3514751" style="text-decoration:none;">0522-3514751</a></li>
+                                    <li>WhatsApp Number: <a href="https://wa.me/+916393209453" style="text-decoration:none;">+91-6393209453</a></li>
+                                    <li>Email: <a href="mailto:support@edugorilla.com" style="text-decoration:none;">support@edugorilla.com</a></li>
+                                </ul>
+                                We sincerely appreciate your choice in EduGorilla.<br><br>
+                                Thank you once again for your business.
+                            ''' % (client_meta_data['name_brand'], from_to_date, client_meta_data['name_brand'], client_earning_data, from_to_date, utr)
+                            
+                            email_ds = {
+                                'generic_mail_subject': 'Payment Confirmation: Payment Received of Rs.%s for Fiscal Date Range %s' % (client_earning_data, from_to_date),
+                                'generic_mail_body': email_body,
+                                'user_email': client_meta_data['contact_email'],
+                                'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header']),
+                                'user_name' : client_meta_data['name_brand']
+                            }
+                            await sendMailNotification(self.settings['pool'], 1, "GENERIC_MAIL", "USER", email_ds)
             
             response_ds = dict()
             if settlement_type == 0:
