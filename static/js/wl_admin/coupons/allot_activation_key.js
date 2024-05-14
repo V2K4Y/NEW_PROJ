@@ -709,8 +709,8 @@ function couponQuantityOrGroupChange() {
 
 function paymentHandler() {
     // Update back-end server to initiate pre-payment phase and obtain the 
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
+    if (!$('#purchase_coupons')[0].checkValidity()) {
+        $('#purchase_coupons').find(':submit').click();
         return;
     }
 
