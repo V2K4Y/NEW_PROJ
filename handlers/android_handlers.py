@@ -381,7 +381,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar', 'ft_app_theme_color_codes', 'ft_test_security_mechanisms', 'ft_refer_and_earn']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz', 'ft_exam_calendar', 'ft_app_theme_color_codes', 'ft_test_security_mechanisms', 'ft_refer_and_earn', 'ft_hide_packages']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that

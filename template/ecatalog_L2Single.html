@@ -401,11 +401,11 @@
 								<div class="row" style="display: flex;">
 									<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 live_class_discount_cotainer">
 										<div>
-											<span class="discount_percent_btn" ng-if="!live_class_course_detail[10]">
+											<span class="discount_percent_btn" ng-if="!live_class_course_detail[10] && !hide_price_container">
 												<span ng-bind="((100 * (live_class_course_detail[7]-live_class_course_detail[6])/live_class_course_detail[7]) | number: 0)"></span>% OFF
 											</span>
 										</div>
-										<div style="margin-top: 12%; text-align: start; color: white;" ng-if="!live_class_course_detail[10]">
+										<div style="margin-top: 12%; text-align: start; color: white;" ng-if="!live_class_course_detail[10] && !hide_price_container">
 											<span style="font-weight: 700; font-size: 19px; font-style: normal;" ng-bind="currency_symbol + addCommaInCurrency(live_class_course_detail[6])"></span>
 											<span style="font-weight: 500; font-size: 16px; font-style: normal;">
 												<s ng-bind="currency_symbol + addCommaInCurrency(live_class_course_detail[7])"></s>
@@ -603,7 +603,7 @@
 									<p class="video_course_description_paragraph" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][9].about"></p>
 								</div>
 							</div>
-							<div class="modal_add_to_cart_container" ng-show="lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true">
+							<div class="modal_add_to_cart_container" ng-show="(lcco_purchased !== true || video_courses_deatils[current_vdco_id][1][7] !== true || e_library_course_details_data[current_ebco_id][0][7] !== true) && (!hide_price_container)">
 								<p class="price_add_to_cart" ng-show="show_amount_and_btn !== true" ng-if="(current_product_in_modal === 'lcco' && lcco_purchased !== true)" >
 									<span style="margin-right: 3px; margin-left: 3px;" ng-bind="currency_symbol + live_class_course_details_modal[5]"></span>
 									<s style="font-size: 14px !important; color:#535353" ng-bind="currency_symbol + live_class_course_details_modal[6]"></s>
@@ -703,7 +703,7 @@
 										<div class="row" ng-repeat="paid_scheduled_class_details in paid_scheduled_class_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="lcco_vdo_idd{{!paid_scheduled_class_details[4]}}" style="display: none;" ng-class="($index === 0 && subject_id === 'null') ? 'tooltip_top_index_zero_live_class' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
+													<div>{{!hide_price_container === false ? 'Click' : 'Contact administrator' }} to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
 											<div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" ng-click="show_amount_and_btn !== true && playLiveClassVideo(paid_scheduled_class_details[4], paid_scheduled_class_details[0], paid_scheduled_class_details[8], lcco_purchased, paid_scheduled_class_details[7], this)" ng-class="{'lock_card_hover' : !lcco_purchased  && !paid_scheduled_class_details[8]}" ng-mouseenter="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased,false,true)" ng-mouseleave="unlockCourse(paid_scheduled_class_details[4],paid_scheduled_class_details[8],lcco_purchased)">
@@ -772,17 +772,17 @@
 										<div class="row" ng-repeat="video_course_accordion_details in video_course_accordion_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="vdo_idd{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
+													<div>{{!hide_price_container === false ? 'Click' : 'Contact administrator' }} to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
 											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!video_course_accordion_details[0]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message_pdf" style="pointer-events: none;" disabled>
-													<div>Click on icons at right to access study material or video</div>
+													<div>{{!hide_price_container}} Click on icons at right to access study material or video</div>
 												</div>
 											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
 												<div class="row live_class_free_class_bottom_card" style="background: #FFF; border-top: 1px solid #E5E5E5; position: relative;">
-													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!video_course_accordion_details[0]}}" ng-click="show_amount_and_btn !== true && vdco_purchased !== true && !((video_courses_deatils[current_vdco_id][1][7] || video_course_accordion_details[4]) && video_course_accordion_details[5]) && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4], this)" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1],true)" ng-mouseleave="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1])">
+													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!video_course_accordion_details[0]}}" ng-click="show_amount_and_btn !== true && vdco_purchased !== true && !((video_courses_deatils[current_vdco_id][1][7] || video_course_accordion_details[4]) && video_course_accordion_details[5]) && playVideoCourseVideo(video_courses_deatils[current_vdco_id][1][0], video_course_accordion_details[0], video_course_accordion_details[1], video_course_accordion_details[4], this, video_courses_deatils[current_vdco_id][1][7])" style="height: 62px;" ng-class="video_course_accordion_details[4] || video_courses_deatils[current_vdco_id][1][7] ? 'video_courses_accordion_card_free' : 'video_courses_accordion_card_purchase'" ng-mouseenter="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1],true)" ng-mouseleave="unlockCourse(video_course_accordion_details[0],video_course_accordion_details[4],video_courses_deatils[current_vdco_id][1][7], video_course_accordion_details[5][0][0].split(':')[1])">
 														<div class="row video_courses_inner_card_free" style="align-items: center;">
 															<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
 																<div class="img_loading_background">
@@ -833,7 +833,7 @@
 										<div class="row" ng-repeat="e_library_accordion_details in e_library_accordion_list" style="position: relative;">
 											<div class="video_courses_tooltip_container" id="ebco_id{{!e_library_accordion_details[0].split(':')[1]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'ebco_tooltip_top_index_zero' : 'ebco_tooltip_top_index_not_zero'">
 												<div class="video_courses_tooltip_message" style="pointer-events: none;" disabled>
-													<div>Click to <span style="font-weight: 600;">unlock</span> this course</div>
+													<div>{{!hide_price_container === false ? 'Click' : 'Contact administrator' }} to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
@@ -897,7 +897,7 @@
 							<div class="row" style="display: flex; margin: 0px; float: right;">
 								<div class="xs-8 sm-8 md-8 lg-8">
 								</div>
-								<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!video_courses_deatil[1][7] && !video_courses_deatil[2]">
+								<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!video_courses_deatil[1][7] && !video_courses_deatil[2] && !hide_price_container">
 									<div class="video_courses_discount_price" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatil[1][4])"></div>
 									<s class="video_courses_price" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatil[1][5])"></s>
 									<div class="video_course_discount_percent_btn" ng-if="video_courses_deatil[1][4] != video_courses_deatil[1][5]">
@@ -910,7 +910,7 @@
 										Purchased
 									</div>
 								</div>
-								<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!video_courses_deatil[1][7] && video_courses_deatil[2]">
+								<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!video_courses_deatil[1][7] && video_courses_deatil[2] && !hide_price_container">
 									<div class="video_courses_discount_price" style="display: flex; align-items: center; background-color: #07C269; border-radius: 4px; padding: 5px;">
 										<img src="/static/images/l2_page/free_course_gift_icon.png" alt="free_icn" style="margin-right:5px; width: 14px; height: 14px;">
 										<div style="font-size: 16px; font-weight: bold; color: white;">FREE</div>
@@ -938,15 +938,15 @@
 											</div>
 										</div>
 									</div>
-									<div class="row"  >
+									<div class="row">
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!video_courses_deatil[1][7] && !video_courses_deatil[2]">
-											<div class="row" style="width: 100%;">
+											<div class="row" style="width: 100%;" ng-if="!hide_price_container">
 												<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;">
-													<div class="video_course_discount_percent_btn video_course_discount_percent_btn_small_card" ng-if="video_courses_deatil[1][4] != video_courses_deatil[1][5]">
+													<div class="video_course_discount_percent_btn video_course_discount_percent_btn_small_card" ng-if="video_courses_deatil[1][4] != video_courses_deatil[1][5] && !hide_price_container">
 														<span ng-bind="((100 * (video_courses_deatil[1][5]-video_courses_deatil[1][4])/video_courses_deatil[1][5]) | number: 0)"></span>% OFF
 													</div>
 												</div>
-												<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="display: flex; justify-content: end; padding-right: 32px;">
+												<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="display: flex; justify-content: end; padding-right: 32px;" ng-if="!hide_price_container">
 													<div class="video_courses_discount_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatil[1][4])"></div>
 													<s class="video_courses_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(video_courses_deatil[1][5])"></s>
 												</div>
@@ -1010,7 +1010,7 @@
 								<div class="row" style="display: flex; margin: 0px; float: right;">
 									<div class="xs-8 sm-8 md-8 lg-8">
 									</div>
-									<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1]">
+									<div class="xs-4 sm-4 md-4 lg-4 video_courses_price_container" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1] && !hide_price_container">
 										<div class="video_courses_discount_price" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][4])"></div>
 										<s ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]" class="video_courses_price" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][5])"></s>
 										<div class="video_course_discount_percent_btn" ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]">
@@ -1050,15 +1050,15 @@
 												</div>
 											</div>
 										</div>
-										<div class="row"  >
-											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1]">
+										<div class="row">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_price_container_small_card" ng-if="!e_library_course_detail[0][7] && !e_library_course_detail[1] && hide_price_container">
 												<div class="row" style="width: 100%;">
-													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;">
+													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="padding-left: 11px;" ng-if="!hide_price_container">
 														<div class="video_course_discount_percent_btn video_course_discount_percent_btn_small_card" ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]">
 															<span ng-bind="((100 * (e_library_course_detail[0][5] - e_library_course_detail[0][4]) / e_library_course_detail[0][5]) | number: 0)"></span>% OFF
 														</div>
 													</div>
-													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="display: flex; justify-content: end; padding-right: 32px;">
+													<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6" style="display: flex; justify-content: end; padding-right: 32px;" ng-if="!hide_price_container">
 														<div class="video_courses_discount_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][4])"></div>
 														<s ng-if="e_library_course_detail[0][4] != e_library_course_detail[0][5]" class="video_courses_price" style="margin-top: 12px;" ng-bind="currency_symbol + addCommaInCurrency(e_library_course_detail[0][5])"></s>
 													</div>
@@ -1281,7 +1281,7 @@
 			<div ng-if="ajaxLoadingPk && !noPackMsg">
 				<h2 class="text-primary text-center" ng-bind='vernacularStaticTextContent["more_text_block"][3]'></h2>
 			</div>
-			<div ng-if="noPackMsg">
+			<div ng-if="noPackMsg && !hide_price_container">
 				<h2 class="text-center" ng-bind="noPackMsg"></h2>
 			</div>
 		</div>
