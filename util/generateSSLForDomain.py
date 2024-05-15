@@ -26,6 +26,8 @@ def main(domain_name, old_domain=None):
 
     # Generate SSL config from certbot
     cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman -d %s" % domain_name
+    if domain_name[0:4] != 'www.':
+        cmd += " -d www.%s" % domain_name
     runCMD(cmd)
 
     # Create the new nginx config for the client and move to required location with "sudo" (We first create locally, as Python cannot write in required location)
