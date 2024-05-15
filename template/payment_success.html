@@ -118,6 +118,7 @@
      </script>
     {% end %}
     <!-- Facebook Pixel Code -->
+    {% if r_data.get('seo_facebook_pixel_id') %}
     <script>
         try {
             !function(f,b,e,v,n,t,s)
@@ -154,6 +155,7 @@
             }
         }
     </script>
+    {% end %}
     {% if request.host == 'testseries.edugorilla.com' %}
     <!-- Global site tag (gtag.js) - Google Ads: 765902704 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
