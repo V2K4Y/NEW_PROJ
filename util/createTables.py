@@ -3170,6 +3170,98 @@ CREATE TABLE eg_global_login_session (
 '''
 
 '''
+Below mentioned table is used to store the client's details for post sales
+Important column notes:
+    • lead_squared_id
+        Store the lead id of lead squared portal
+    • enabled_add_ons
+        Store the JSON string where we store the list of all enabled add-ons
+        DS: {
+                "<product_id>": {
+                    "price": <product_deal_amount>,
+                    "name": "<product_name>",
+                    "overall_discount": <overall_discount_amount>,
+                    "descendant": {
+                        "<product_id>": {
+                            "price": <product_deal_amount>,
+                            "name": "<product_name>"
+                        },
+                        "<product_id>": {
+                            "price": <product_deal_amount>,
+                            "name": "<product_name>"
+                        },
+                        .....
+                    }
+                },
+                .....
+            }
+    • total_deal_amount
+        Store the total deal amount that we will received from the client
+    • due_date_validity
+        Stores the total number of days within which we must receive all pending payments for a deal.
+        This information is used to determine the deadline by which the pending amount must be settled.
+        This column plays a vital role in managing the payment schedule for deals.
+        By specifying the number of days in this column, the system can calculate the deadline for receiving pending payments and ensure timely settlement.
+'''
+eg_client_deals_for_post_sales = '''
+CREATE TABLE eg_client_deals_for_post_sales (
+    ID SERIAL NOT NULL,
+    lead_squared_id VARCHAR(50) NOT NULL,
+    enabled_add_ons TEXT,
+    total_deal_amount NUMERIC(10, 2) NOT NULL,
+    due_date_validity INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Important column notes:
+    • global_user_raised_by
+        Store the user ID who created the payment link
+    • email_id
+        Store the email where we send the payment link
+    • mobile
+        Store the mobile number where we send the payment link
+    • payment_mode
+        Store the payment mode via client pay the amount
+            1. bank_account
+            2. razor
+            3. vpa
+        Note: This column will be updated via webhook
+    • gateway_id
+        Store the id of the transaction that we received after creating the payment link, bank account or vpa
+        Note: This column will be updated via webhook
+    • is_paid
+        Store the status of whether we received the amount or not.
+        Note: This column will be updated via webhook
+    • payment_received_date
+        Store the date when the payment is received
+        Note: This column will be updated via webhook
+'''
+eg_client_post_sales_transactions = '''
+CREATE TABLE eg_client_post_sales_transactions (
+    ID SERIAL NOT NULL,
+    client_deal_id INTEGER NOT NULL,
+    global_user_raised_by INTEGER NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    email_id VARCHAR(255) NOT NULL,
+    mobile VARCHAR(15) NOT NULL,
+    amount_received NUMERIC(10, 2) NOT NULL,
+    all_payment_mode_details TEXT NOT NULL,
+    txn_id VARCHAR(255) UNIQUE NOT NULL,
+    payment_mode VARCHAR(20),
+    gateway_id VARCHAR(255) UNIQUE,
+    is_paid BOOLEAN,
+    payment_received_date TIMESTAMP WITH TIME ZONE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (client_deal_id) REFERENCES eg_client_deals_for_post_sales(ID),
+    FOREIGN KEY (global_user_raised_by) REFERENCES eg_global_users(ID)
+);
+'''
+
+'''
 For capturing offline payments like COD, PayTM wallet
   • txnid        : Local transaction id for edugorilla shared to users
   • amount       : Final amount with or withou using coupon
@@ -5468,6 +5560,8 @@ async def addMainTables(pool):
             await connection.execute(eg_whitelabel_client_user_global_ranking)
             await connection.execute(eg_apple_inapp_purchase_products)
             await connection.execute(eg_generic_event_tracking)
+            await connection.execute(eg_client_deals_for_post_sales)
+            await connection.execute(eg_client_post_sales_transactions)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

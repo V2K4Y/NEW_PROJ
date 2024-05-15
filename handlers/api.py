@@ -7817,8 +7817,11 @@ class PaymentWebhook(BaseHandler):
         amount:- Transaction amount
         '''
         gateway_txnid = None
+        txnid = None
         amount = None
         amount_received_in_inr = None
+        paid_via_payment_link_or_smart_collect = False
+        payment_mode = None
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
@@ -7829,13 +7832,34 @@ class PaymentWebhook(BaseHandler):
             razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
             if razorpay_gen_hash == razorpay_get_hash:
                 data = escape.json_decode(raw_data)
-                status = data['payload']['payment']['entity']['status']
-                gateway_txnid = data['payload']['payment']['entity']['order_id']
-                amount = int(data['payload']['payment']['entity']['amount'])/100
-                if 'base_amount' in data['payload']['payment']['entity']:
-                    amount_received_in_inr = int(data['payload']['payment']['entity']['base_amount'])/100
 
-                if status != 'captured':
+                paid_via_payment_link_or_smart_collect = data['event'] in ['payment_link.paid', 'virtual_account.credited', 'qr_code.credited']
+                if data['event'] == 'payment_link.paid':
+                    status = data['payload']['payment_link']['entity']['status'] == 'paid'
+                    gateway_txnid = data['payload']['payment_link']['entity']['id']
+                    txnid = data['payload']['payment_link']['entity']['notes']['txn_id']
+                    amount = float(data['payload']['payment_link']['entity']['amount'])/100
+                    payment_mode = 'razor'
+                elif data['event'] == 'virtual_account.credited':
+                    status = True
+                    gateway_txnid = data['payload']['virtual_account']['entity']['id']
+                    txnid = data['payload']['virtual_account']['entity']['notes']['txn_id']
+                    amount = float(data['payload']['virtual_account']['entity']['amount_paid'])/100
+                    payment_mode = 'bank_account'
+                elif data['event'] == 'qr_code.credited':
+                    status = True
+                    gateway_txnid = data['payload']['qr_code']['entity']['id']
+                    txnid = data['payload']['qr_code']['entity']['notes']['txn_id']
+                    amount = float(data['payload']['qr_code']['entity']['payments_amount_received'])/100
+                    payment_mode = 'qr'
+                else:
+                    status = data['payload']['payment']['entity']['status'] == 'captured'
+                    gateway_txnid = data['payload']['payment']['entity']['order_id']
+                    amount = int(data['payload']['payment']['entity']['amount'])/100
+                    if 'base_amount' in data['payload']['payment']['entity']:
+                        amount_received_in_inr = int(data['payload']['payment']['entity']['base_amount'])/100
+
+                if not status:
                     return
             else:
                 return
@@ -7941,15 +7965,22 @@ class PaymentWebhook(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
-            q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
-            origin_wl_id = await connection.fetchval(q, gateway_txnid)
-            target_user = "user"
-            if origin_wl_id is None:
-                q = "SELECT origin_wl_id FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1;"
-                origin_wl_id = await connection.fetchval(q, gateway_txnid)
-                target_user = "admin"
-                if origin_wl_id is None:
+            if paid_via_payment_link_or_smart_collect:
+                q = "SELECT COUNT(1) FROM eg_client_post_sales_transactions WHERE txn_id = $1;"
+                if await connection.fetchval(q, txnid) ==  0:
                     return
+                target_user = "post_sales_client"
+                origin_wl_id = self.settings['whitelabel_priviledge_client_id']
+            else:
+                q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid = $1;"
+                origin_wl_id = await connection.fetchval(q, gateway_txnid)
+                target_user = "user"
+                if origin_wl_id is None:
+                    q = "SELECT origin_wl_id FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid = $1;"
+                    origin_wl_id = await connection.fetchval(q, gateway_txnid)
+                    target_user = "admin"
+                    if origin_wl_id is None:
+                        return
 
         # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
         # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
@@ -7964,6 +7995,8 @@ class PaymentWebhook(BaseHandler):
             await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
         elif target_user == "admin":
             await awaitCouponGroupPaymentSuccess(self, gateway_txnid)
+        elif target_user == "post_sales_client":
+            await awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_txnid, amount)
 
 
 async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
@@ -8267,6 +8300,109 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
+
+
+async def awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_id, amount):
+    async def cancelPaymentLink(payment_link_id):
+        headers = {'Content-type': 'application/json'}
+        url = 'https://%s:%s@%s/v1/payment_links/%s/cancel' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_link_id)
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, headers=headers)
+
+    async def closeQrCode(qr_code_id):
+        headers = {'Content-type': 'application/json'}
+        url = 'https://%s:%s@%s/v1/payments/qr_codes/%s/close' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), qr_code_id)
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, headers=headers)
+
+    async def closeBankAccount(bank_account_id):
+        headers = {'Content-type': 'application/json'}
+        url = 'https://%s:%s@%s/v1/virtual_accounts/%s/close' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), bank_account_id)
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, headers=headers)
+
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "UPDATE eg_client_post_sales_transactions SET payment_mode = $1, gateway_id = $2, is_paid = TRUE, payment_received_date = NOW() AT TIME ZONE 'UTC' WHERE txn_id = $3 AND amount_received = $4 RETURNING all_payment_mode_details, global_user_raised_by, name, email_id, mobile, client_deal_id;"
+            db_result_txn_details = await connection.fetchrow(q, payment_mode, gateway_id, txnid, amount)
+        if not db_result_txn_details:
+            return
+        q = "SELECT user_name, user_email FROM eg_global_users WHERE ID = $1;"
+        db_result_bda_details = await connection.fetchrow(q, db_result_txn_details['global_user_raised_by'])
+
+        q = "SELECT lead_squared_id FROM eg_client_deals_for_post_sales WHERE ID = $1;"
+        lead_squared_id = await connection.fetchval(q, db_result_txn_details['client_deal_id'])
+    
+
+    client_name = db_result_txn_details['name']
+    client_email_id = db_result_txn_details['email_id']
+    client_mobile = db_result_txn_details['mobile']
+    bda_name = db_result_bda_details['user_name']
+    bda_email_id = db_result_bda_details['user_email']
+    all_payment_mode_details = escape.json_decode(db_result_txn_details['all_payment_mode_details'])
+
+    del all_payment_mode_details[payment_mode]
+
+    for payment_mode, mode_details in all_payment_mode_details.items():
+        if payment_mode == 'razor':
+            await cancelPaymentLink(mode_details['gateway_id'])
+        elif payment_mode == 'bank_account':
+            await closeBankAccount(mode_details['gateway_id'])
+        elif payment_mode == 'qr':
+            await closeQrCode(mode_details['gateway_id'])
+
+    email_body = '''
+        <p>Dear %s,<br/><br/></p>
+        <p>We are pleased to inform you that %s has successfully completed the payment. Below are their contact details:<br/><br/></p>
+        <p>
+            <table border="1" cellspacing="0" align="center" cellpadding="5">
+                <tr><th><b>Customer ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Name:</b></th><td>%s</td></tr>
+                <tr><th><b>Email ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Phone Number:</b></th><td>%s</td></tr>
+                <tr><th><b>Transaction ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Amount:</b></th><td>₹%s</td></tr>
+            </table>
+        </p>
+        <br/><br/>
+        <p>If you need any further information or assistance, you can check from Global User.</p>
+        ''' % (bda_name, client_name, lead_squared_id, client_name, client_email_id, client_mobile, txnid, "{:,}".format(amount))
+
+    email_ds = {
+        'generic_mail_subject': 'Transaction Confirmation: %s Payment Successful of ₹%s' % (client_name, "{:,}".format(amount)),
+        'generic_mail_body': email_body,
+        'user_email': bda_email_id,
+        'user_name': bda_name,
+        'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+    }
+    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
+
+    email_body = '''
+        <p>Dear %s,<br/><br/></p>
+        <p>We hope you're doing well.<br/><br/></p>
+        <p>We are delighted to confirm that your recent payment has been successfully processed. Your ongoing trust and support mean the world to us, as we are fully dedicated to delivering top-notch services to you.<br/><br/></p>
+        <p>Below are the payment details for your records:<br/><br/></p>
+        <p>
+            <table border="1" cellspacing="0" align="center" cellpadding="5">
+                <tr><th><b>Customer ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Transaction ID:</b></th><td>%s</td></tr>
+                <tr><th><b>Amount:</b></th><td>₹%s</td></tr>
+            </table>
+        </p>
+        <br/><br/>
+        <p>Please keep these details handy for your records.<br/><br/></p>
+        <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
+        <p>Thank you for choosing EduGorilla. We eagerly anticipate the opportunity to serve you again in the future.</p>
+        ''' % (client_name, lead_squared_id, txnid, "{:,}".format(amount))
+
+    email_ds = {
+        'generic_mail_subject': 'Payment Confirmation: Payment Successful of ₹%s' % ("{:,}".format(amount)),
+        'generic_mail_body': email_body,
+        'user_email': client_email_id,
+        'user_name': client_name,
+        'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+    }
+    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
 
 
 # Ajax Exam Name Search

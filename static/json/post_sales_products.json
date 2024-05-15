@@ -1,0 +1,429 @@
+{
+    "1": {
+        "name": "Gibbon",
+        "min_price": "",
+        "offer_price": {
+            "3": 10000,
+            "5": 15000,
+            "10": 20000
+        },
+        "descendant": {
+            "15": {
+                "name": "Only Portal",
+                "min_price": 10000,
+                "other_descendant_not_allowed": true
+            },
+            "16": {
+                "name": "L2 Based Packaging",
+                "min_price": 2000
+            },
+            "17": {
+                "name": "App Theme Customization",
+                "min_price": 2000
+            },
+            "18": {
+                "name": "Bulk Sign up",
+                "min_price": 2000
+            },
+            "19": {
+                "name": "Classroom Assistance",
+                "min_price": 3000
+            },
+            "20": {
+                "name": "Coupon Menu",
+                "min_price": 1500
+            },
+            "21": {
+                "name": "Customize Extra Pages",
+                "min_price": 2000
+            },
+            "22": {
+                "name": "Duplicate Video Course",
+                "min_price": 5000
+            },
+            "23": {
+                "name": "Dynamic Test Creation (DTC)",
+                "min_price": 4000
+            },
+            "24": {
+                "name": "Enable Bulk Signup",
+                "min_price": 1000
+            },
+            "25": {
+                "name": "Enable Sub Admin Access",
+                "min_price": 1500
+            },
+            "26": {
+                "name": "Exam Calendar",
+                "min_price": 2000
+            },
+            "27": {
+                "name": "L2 Singlepage",
+                "min_price": 2000
+            },
+            "28": {
+                "name": "New Homepage UI: Theme Only",
+                "min_price": 8000
+            },
+            "29": {
+                "name": "New Homepage UI: Theme with Live Editor",
+                "min_price": 20000
+            },
+            "30": {
+                "name": "New Homepage UI: Only Live Editor",
+                "min_price": 25000
+            },
+            "31": {
+                "name": "Level 0 (Online Tests)",
+                "min_price": 2000
+            },
+            "32": {
+                "name": "Refer And Earn",
+                "min_price": 2000
+            },
+            "33": {
+                "name": "Basic Proctoring",
+                "min_price": 2000
+            },
+            "34": {
+                "name": "Show Exam Menu",
+                "min_price": 1000
+            },
+            "35": {
+                "name": "Show Homepage Exam Hierarchy In Vertical",
+                "min_price": 1000
+            },
+            "36": {
+                "name": "Show News and Current Affairs",
+                "min_price": 3000
+            },
+            "37": {
+                "name": "Show Quizes",
+                "min_price": 1500
+            },
+            "38": {
+                "name": "Signup Form Customization",
+                "min_price": 3000
+            },
+            "39": {
+                "name": "SMS Provider",
+                "min_price": 2000
+            },
+            "40": {
+                "name": "SSO (Single Sign-On)",
+                "min_price": 3000
+            },
+            "41": {
+                "name": "Video Course",
+                "min_price": 3000
+            },
+            "47": {
+                "name": "Affiliate coupon dashboard",
+                "min_price": 2000,
+                "units_allowed": true
+            }
+        }
+    },
+    "55": {
+        "name": "Designing",
+        "min_price": "",
+        "descendant": {
+            "3": {
+                "name": "Banner (3 Times Correction)",
+                "min_price": 2000,
+                "units_allowed": true,
+                "moq": 2,
+                "recurring_sales": true
+            },
+            "71": {
+                "name": "Banner Correction (5 Times Correction)",
+                "min_price": 1000,
+                "units_allowed": true,
+                "recurring_sales": true
+            },
+            "13": {
+                "name": "Logo (3 Times Correction)",
+                "min_price": 1000,
+                "units_allowed": true,
+                "recurring_sales": true
+            },
+            "72": {
+                "name": "Logo Correction (5 Times Correction)",
+                "min_price": 1000,
+                "units_allowed": true,
+                "recurring_sales": true
+            }
+        }
+    },
+    "4": {
+        "name": "Activation Keys",
+        "min_price": "",
+        "recurring_sales": true,
+        "descendant": {
+            "51": {
+                "name": "Testseries of All Category",
+                "units_allowed": true,
+                "recurring_sales": true,
+                "min_price": 100
+            },
+            "52": {
+                "name": "Live Class Course",
+                "units_allowed": true,
+                "recurring_sales": true,
+                "min_price": 70
+            },
+            "53": {
+                "name": "Video Course",
+                "units_allowed": true,
+                "recurring_sales": true,
+                "min_price": 70
+            },
+            "54": {
+                "name": "Ebook",
+                "units_allowed": true,
+                "recurring_sales": true,
+                "min_price": 17.5
+            }
+        }
+    },
+    "5": {
+        "name": "Domain Migration",
+        "min_price": 2000,
+        "recurring_sales": true,
+        "descendant": {}
+    },
+    "6": {
+        "name": "E-Library",
+        "min_price": 3000,
+        "descendant": {}
+    },
+    "7": {
+        "name": "ERP",
+        "min_price": 5000,
+        "descendant": {}
+    },
+    "8": {
+        "name": "IOS Application",
+        "min_price": 5000,
+        "descendant": {}
+    },
+    "9": {
+        "name": "Leads",
+        "min_price": "",
+        "descendant": {
+            "73": {
+                "name": "Lead Dashboard (3 Month Package)",
+                "min_price": 5000,
+                "recurring_sales": true
+            },
+            "74": {
+                "name": "Leads (Directory Dashboard)",
+                "min_price": 20,
+                "units_allowed": true,
+                "moq": 100,
+                "recurring_sales": true
+            },
+            "75": {
+                "name": "Leads (Testseries Dashboard)",
+                "min_price": 40,
+                "units_allowed": true,
+                "moq": 100,
+                "recurring_sales": true
+            }
+        }
+    },
+    "49": {
+        "name": "Live Class",
+        "min_price": "",
+        "descendant": {
+            "2": {
+                "name": "Live Classes Feature (1 License with upto 100 Students Bandwidth)",
+                "min_price": 5000,
+                "recurring_sales": true
+            },
+            "12": {
+                "name": "Additional Live Class License (Upto 100 Students Bandwidth)",
+                "min_price": 5000,
+                "units_allowed": true,
+                "recurring_sales": true
+            },
+            "50": {
+                "name": "Additional Live Class License (Upto 500 Students Bandwidth)",
+                "min_price": 15000,
+                "units_allowed": true,
+                "recurring_sales": true
+            },
+            "10": {
+                "name": "Upgrade Live Class Bandwidth (Upto 500 Students)",
+                "min_price": 15000,
+                "units_allowed": true
+            },
+            "14": {
+                "name": "YouTube Live streaming",
+                "min_price": 1500
+            }
+        }
+    },
+    "42": {
+        "name": "Study Notes",
+        "min_price": 1,
+        "recurring_sales": true,
+        "descendant": {}
+    },
+    "43": {
+        "name": "SSC Combo",
+        "min_price": 599,
+        "recurring_sales": true,
+        "partial_payment_not_applicable": true,
+        "units_allowed": true,
+        "gst_not_applicable": true,
+        "total_unit_in_set": 4,
+        "descendant": {
+            "56": {
+                "name": "Samanya Hindi (Page Count: 187)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "57": {
+                "name": "English (Page Count: 116)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "58": {
+                "name": "Reasoning Hindi Edition (Page Count: 252)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "59": {
+                "name": "Reasoning English Edition (Page Count: N/A)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "60": {
+                "name": "General Awareness Hindi Edition (Page Count: 276)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "61": {
+                "name": "General Awareness English Edition (Page Count: 276)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "62": {
+                "name": "Arithmetic Hindi Edition (Page Count: 236)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "63": {
+                "name": "Arithmetic English Edition (Page Count: 237)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            }
+        }
+    },
+    "44": {
+        "name": "Bank Combo",
+        "min_price": 549,
+        "recurring_sales": true,
+        "partial_payment_not_applicable": true,
+        "units_allowed": true,
+        "gst_not_applicable": true,
+        "total_unit_in_set": 3,
+        "descendant": {
+            "64": {
+                "name": "Pre Reasoning Hindi (Page Count: 204)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "65": {
+                "name": "Pre Reasoning English (Page Count: 210)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "66": {
+                "name": "Pre Quant Hindi (Page Count: 221)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "67": {
+                "name": "Pre Quant English (Page Count: 226)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            }
+        }
+    },
+    "45": {
+        "name": "NDA Combo",
+        "min_price": 749,
+        "recurring_sales": true,
+        "partial_payment_not_applicable": true,
+        "units_allowed": true,
+        "gst_not_applicable": true,
+        "total_unit_in_set": 3,
+        "descendant": {
+            "68": {
+                "name": "Math English (Page Count: 416)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "69": {
+                "name": "GS (Page Count: 428)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            },
+            "70": {
+                "name": "English (Page Count: 92)",
+                "min_price": "",
+                "units_allowed": true,
+                "descendant_min_unit_based_pricing": true
+            }
+        }
+    },
+    "46": {
+        "name": "Question Content",
+        "min_price": 1,
+        "recurring_sales": true,
+        "units_allowed": true,
+        "descendant": {}
+    },
+    "48": {
+        "name": "Listings",
+        "min_price": "",
+        "descendant": {
+            "76": {
+                "name": "Listing on Directory (6 Months)",
+                "min_price": 6000,
+                "recurring_sales": true
+            },
+            "77": {
+                "name": "Listing on Directory (12 Months)",
+                "min_price": 10000,
+                "recurring_sales": true
+            },
+            "78": {
+                "name": "Listing on SNAX articles (6 Months)",
+                "min_price": 6000,
+                "recurring_sales": true
+            },
+            "79": {
+                "name": "Listing on SNAX articles (12 Months)",
+                "min_price": 10000,
+                "recurring_sales": true
+            }
+        }
+    }
+}

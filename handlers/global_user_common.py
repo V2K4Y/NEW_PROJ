@@ -29,6 +29,12 @@ class Clients(GlobalUser_BaseHandler):
         self.render("global_user/clients.html")
 
 
+class PostSalesAutomation(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        self.render("global_user/post_sales_automation.html")
+
+
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):

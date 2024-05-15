@@ -50,10 +50,12 @@ USER_ROLES = {
             'handlers.global_user_common': {
                 'Logout': {'get'},
                 'Clients': {'get'},
+                'PostSalesAutomation': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
             },
             'handlers.global_user_api': {
                 'Clients': {'get'},
+                'PostSalesAutomation': {'get', 'post'},
                 'WL_Client_Analytics_Sales': {'get', 'post'}
             }
         },
@@ -65,6 +67,7 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
+                'PostSalesAutomation': {'get'},
                 'Sales_Team_Target': {'get'},
                 'Sales_Team_Performance': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
@@ -73,6 +76,7 @@ USER_ROLES = {
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
+                'PostSalesAutomation': {'get', 'post'},
                 'WL_Client_Analytics_Sales': {'get', 'post'},
                 'WL_Client_Analytics_Settle_iOS_Transactions': {'get', 'post'},
                 'WL_Client_Analytics_Earnings': {'post'},
@@ -121,6 +125,7 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
+                'PostSalesAutomation': {'get'},
                 'UpcomingExams': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
                 'WL_Client_Analytics_Earnings': {'get'},
@@ -134,6 +139,7 @@ USER_ROLES = {
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
+                'PostSalesAutomation': {'get', 'post'},
                 'UpcomingExams': {'get', 'post'},
                 'WL_Client_Analytics_Sales': {'get', 'post'},
                 'WL_Client_Analytics_Settle_iOS_Transactions': {'get', 'post'},
