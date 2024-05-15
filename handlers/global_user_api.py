@@ -1204,6 +1204,11 @@ class Clients(GlobalUser_BaseHandler):
                     resp = await session.get(abs_url)
                     if resp.status != 403:
                         return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP")
+                    if name_domain[0:4] != 'www.':
+                        www_url = "http://www.%s" % name_domain
+                        resp = await session.get(www_url)
+                        if resp.status != 403:
+                            return self.write_api_response("", False, "CNAME record not found for the domain www.%s" % name_domain)
                 except:
                     return self.write_api_response("", False, "Invalid domain")
 
