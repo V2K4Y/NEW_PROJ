@@ -1264,7 +1264,7 @@ Currently listed configurations:
             },
             'uncovered_packs_breakdown' : {
                 'PT_11':  '30': 199, '90': 399, '180': 599, '365': 699},    Combined multiple L2s package
-                'PT_40':  '30': 99, '90': 199, '180': 299, '365': 499},     Online test package
+                'PT_40':  '30': 99, '90': 199, '180': 299, '365': 499},     New Level 0 package
                 'PT_4': {'30': 49, '90': 99, '180': 199, '365': 299},       L2 Base packages
                 'PT_3000' : {'365' : 200},                                  Live Class Course Package
                 'PT_1000' : {'365' : 200},                                  Video Course Package
@@ -1995,7 +1995,7 @@ For testpackages that will be offered
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
         • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
         • PT_12: Unlocks all Prestigious L0
-        • PT_40: Unlock L0 (Online test) only for particular client (678)
+        • PT_40: Unlock L0 (New Level 0) only for particular client (678)
         
         Note: PT_1000: This is a special pack type which is reserved for video courses present in table "eg_video_courses". Hence no package should be created in this table of that pack type as it holds a special meaning.
               Currently this value of "PT_1000" is only hard-coded in .env, and rest all places inherits value from there.
@@ -2770,7 +2770,7 @@ Currently below are the defined feature keys:
     
     • ft_allow_online_tests
         Idea:
-            Presence of this key in table would enable the client access online tests.
+            Presence of this key in table would enable the client access New Level 0.
 
     • ft_homepage_exam_vertical_data
         Idea:

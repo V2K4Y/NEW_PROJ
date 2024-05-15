@@ -46,7 +46,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         l0_excluded_packages = [11892]              # Excluding all packages that are only for priviledged clients and already included in 'exclusive_priviledged_client_package_range', currently we are excluding Medical L0 package with 3 years validity.
         q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') AND ID != ALL($1::INT[]) ORDER BY ID;"
         all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q, l0_excluded_packages)]
-        all_l0_packages.append([11888, 11891])              # Packages for L0 "Online Test"
+        all_l0_packages.append([11888, 11891])              # Packages for L0 "New Level 0"
 
         q = '''
             SELECT ID FROM eg_exam_packages 
@@ -127,15 +127,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [9452, 9466],
         [9475, 9561],
         [9563, 9567],
-        [9573, 9573],               #Included L2 packages for online tests.
+        [9573, 9573],               #Included L2 packages for New Level 0.
         [9921, 11867],
         [11929, 12356],
         [12360, 12366],
-        [12395, 12420],             #Included L2 packages for online tests.
-        [12427, 12427],             #Included L2 packages for online tests.
+        [12395, 12420],             #Included L2 packages for New Level 0.
+        [12427, 12427],             #Included L2 packages for New Level 0.
         [12454, 13073],
         [13075, 13098],
-        [13099, 13107],              #Included L2 packages for online tests.
+        [13099, 13107],              #Included L2 packages for New Level 0.
         [13114, 13177]
     ]
 
@@ -215,7 +215,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2157, 2159],                   # Packages for new L0 Finance
         [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
         [11884, 11887],                 # Newly created packages for L0 "License"
-        [11888, 11891],                 # Newly created packages for L0 "Online Test"
+        [11888, 11891],                 # Newly created packages for L0 "New Level 0"
         *np_6_month_package_range,
         [3807, 3807],                   # Mega Pack 6 month
         [11900, 11900],                 # Premium Packages with 1 day validity

@@ -80,12 +80,12 @@ async def main():
             4. testseries.navigateinstitute.com - wanted to conduct an scholership test in their portal
             5. demo-site-2e8ab2.edugorilla.com
             6. tests.ezeeclasses.com - wanted to conduct an scholership test in their portal
-            7. onlinetest.warriorsdefenceacademy.com - these people specifically got portal made for Online Test L0
-            8. skillio.online - wanted to conduct separate online test
-            8. upscsupersimplified.com - wanted to conduct separate online test
-            9. oceanclasses.com - wanted to conduct separate online test
-           10. testseries.studypoint360.com - wanted to conduct separate online test
-           11. cevtest.com - wanted to conduct separate online test
+            7. onlinetest.warriorsdefenceacademy.com - these people specifically got portal made for New Level 0 L0
+            8. skillio.online - wanted to conduct separate New Level 0
+            8. upscsupersimplified.com - wanted to conduct separate New Level 0
+            9. oceanclasses.com - wanted to conduct separate New Level 0
+           10. testseries.studypoint360.com - wanted to conduct separate New Level 0
+           11. cevtest.com - wanted to conduct separate New Level 0
         '''
         # Below features are set as meta and is not necessary that their values will be set for all clients.
         # Get client ids to skip
