@@ -1589,7 +1589,7 @@
                                                     html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
                                                     html_live_course_data_string += `
                                                     <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                                                        ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol)}
+                                                        ${EG_GR_HELPER.getLiveCoursesHtml(live_course_data_array[i], is_mobile, lang_code_symbol, false, temp_live_course_data_array.length)}
                                                     </div>`
                                                 }
                                                 doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
@@ -1750,7 +1750,7 @@
                                                 html_indicator_btn_string += `<button type="button" class='${i === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + i + `' aria-current="true" aria-label="Slide ` + i + `"></button>`;
                                                 html_video_course_data_string += `
                                             <div class="carousel-item px-3 ${i === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getVideoCourseHtml(video_course_data_array[i], is_mobile)}
+                                                ${EG_GR_HELPER.getVideoCourseHtml(video_course_data_array[i], is_mobile, false, temp_video_course_data_array.length)}
                                             </div>`
                                             }
                                             doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
@@ -1906,7 +1906,7 @@
                                                 html_indicator_btn_string += `<button type="button" class='${idx === 0 ? 'active' : ''}', style="height: 0px; width: 0px; border-radius: 50%; ${is_mobile ? 'background-color: #F53838; height: 10px; width: 10px;' : 'background-color: #F5F5F5'}" data-bs-target="#${carousel_id}" data-bs-slide-to='` + idx + `' aria-current="true" aria-label="Slide ` + idx + `"></button>`;
                                                 html_ebook_data_string += `
                                             <div class="carousel-item px-2 ${idx === 0 ? 'active' : ''}">
-                                                ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile)}
+                                                ${EG_GR_HELPER.getELibraryCourseHtml(e_library_course_data_array[idx], is_mobile, false, temp_e_library_course_data_array.length)}
                                             </div>`
                                             }
                                             doc_script.getElementsByClassName("carousel-indicators")[0].innerHTML = html_indicator_btn_string;
@@ -2629,6 +2629,15 @@
                                             ['E-Library', 'ft_allow_e_library']
                                         ];
                                         EG_GR_HELPER.checkIfTestseriesEnabled((is_testseries_enabled) => {
+                                            if (EG_GR_HELPER.live_course_len === 0) {
+                                                product_array_ft_key_mapping[0] = ['Live Courses', null];
+                                            }
+                                            if (EG_GR_HELPER.video_course_len === 0) {
+                                                product_array_ft_key_mapping[1] = ['Video Courses', null];
+                                            }
+                                            if (EG_GR_HELPER.ebook_course_len === 0) {
+                                                product_array_ft_key_mapping[2] = ['E-Library', null];
+                                            }
                                             // Add content basis check that testseries is available or not.
                                             if (is_testseries_enabled) {
                                                 product_array_ft_key_mapping.push(['Test Series', 'testseries']);
