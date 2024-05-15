@@ -909,12 +909,12 @@ require package name updates, which content team is not aware of.
 '''
 class TaxonomyCreateL1(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L1.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_name = self.get_body_argument('L1_name')
