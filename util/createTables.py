@@ -3047,6 +3047,7 @@ CREATE TABLE eg_whitelabel_client_features (
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
 );
+CREATE INDEX ON eg_whitelabel_client_features(meta_key);
 '''
 
 
@@ -3473,6 +3474,8 @@ CREATE TABLE eg_cached_data_per_portal (
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(key_name, origin_wl_id)
 );
+CREATE INDEX ON eg_cached_data_per_portal(key_name);
+CREATE INDEX ON eg_cached_data_per_portal(origin_wl_id);
 '''
 
 '''
