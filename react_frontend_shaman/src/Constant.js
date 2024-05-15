@@ -368,8 +368,21 @@ export function getDownloadedData(ns_user_default_key_name, course_id, callback)
 }
 
 export function isAppUpdatedToLatestVersion(version) {
-    // Returns boolean value based on the app build version.
-    return window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= version;
+    /*
+        1. Function returns boolean value based on the app build version.
+        2. If build version contains two decimal i.e. in format like '5.6.2' then it will convert it into 5.62.
+        3. We are wrapping the app_version in string literals to handle the case when app version obtained from Swift is of type 'number' i.e. old build.
+    */
+    const app_version = window.eg_new_app_build_version_check;
+    if (app_version !== null && app_version !== undefined) {
+        const version_strings = `${app_version}`.split('.');
+        if (version_strings.length > 2) {
+            return parseFloat(`${version_strings[0]}.${version_strings[1]}${version_strings[2]}`) >= version;
+        } else {
+            return parseFloat(app_version) >= version;
+        }
+    }
+    return false;
 }
 
 export function getAPNDeviceTokenAndKeyID() {
