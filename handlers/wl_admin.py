@@ -12247,13 +12247,15 @@ class LiveClasses(BaseHandler):
                     '''
                 db_result_live_class_enabled_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_youtube_livestreaming', 'ft_paid_zoom_account_live_class', 'ft_allow_multi_res_video', 'ft_ios_app_created', 'ft_allow_live_class_recording'])
                 q = '''
-                    SELECT feature_expiry_date
-                    FROM eg_global_user_transaction
-                    WHERE origin_wl_id = $1 AND transaction_type = $2 AND feature_expiry_date >= NOW()
-                    ORDER BY feature_expiry_date DESC
+                    SELECT GUT.feature_expiry_date, GU.user_name, GU.user_phone
+                    FROM eg_global_user_transaction AS GUT
+                    LEFT JOIN eg_global_user_assigned_clients AS UAC ON UAC.origin_wl_id = GUT.origin_wl_id
+                    INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
+                    WHERE GUT.origin_wl_id = $1 AND GUT.transaction_type = $2 AND GUT.feature_expiry_date >= NOW()
+                    ORDER BY GUT.feature_expiry_date DESC
                     LIMIT 1;
                     '''
-                feature_expiry_date = await connection.fetchval(q, self.eg_hosttable_prefix, 2)     # Live class transaction_type - 2
+                feature_expiry_detail = await connection.fetchrow(q, self.eg_hosttable_prefix, 2)     # Live class transaction_type - 2
 
             paid_zoom_live_class_recording_allowed, enable_feature_multi_res_video_or_ios_app, live_class_enabled_features_dict = None, None, {}
             for meta_data in db_result_live_class_enabled_features:
@@ -12266,8 +12268,14 @@ class LiveClasses(BaseHandler):
 
             if paid_zoom_live_class_recording_allowed and enable_feature_multi_res_video_or_ios_app:
                 live_class_enabled_features_dict['enable_feature_multi_res_video_or_ios_app'] = enable_feature_multi_res_video_or_ios_app
-            if feature_expiry_date and feature_expiry_date.date() <= datetime.now().date() + timedelta(days=30):        # Check for the last 30 days
-                live_class_enabled_features_dict['live_class_subscription_expiry_date'] = str(feature_expiry_date)
+            if feature_expiry_detail and feature_expiry_detail['feature_expiry_date'].date() <= datetime.now().date() + timedelta(days=30):        # Check for the last 30 days
+                live_class_enabled_features_dict['live_class_subscription_expiry_date'] = str(feature_expiry_detail['feature_expiry_date'])
+                live_class_enabled_features_dict['ft_paid_zoom_account_live_class'] = paid_zoom_live_class_recording_allowed
+                if feature_expiry_detail['user_name'] and feature_expiry_detail['user_phone']:
+                    live_class_enabled_features_dict['sales_executive_detail'] = {
+                        "user_name" : feature_expiry_detail['user_name'],
+                        "phone_number" : feature_expiry_detail['user_phone']
+                    }
 
             return self.write_api_response(live_class_enabled_features_dict)
 

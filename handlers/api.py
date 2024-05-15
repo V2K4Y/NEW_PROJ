@@ -10501,8 +10501,9 @@ class GenericHandler(BaseHandler):
             generic_mail_subject = self.get_body_argument('generic_mail_subject')
             generic_mail_body = self.get_body_argument('generic_mail_body')
             generic_mail_access_key = self.get_body_argument('generic_mail_access_key')
-            user_ids = escape.json_decode(self.get_body_argument('user_ids'))
+            user_ids = self.get_body_argument('user_ids', None)
             cc_user_ids = self.get_body_argument('cc_user_ids', None)
+            email_ds = self.get_body_argument('email_ds', None)
             client_id = int(self.get_body_argument('client_id'))
 
             async with self.settings['pool'].acquire() as connection:
@@ -10510,15 +10511,28 @@ class GenericHandler(BaseHandler):
                 get_generic_mail_access_key = await connection.fetchval(q, 'generic_mail_access_key')
 
             if get_generic_mail_access_key == generic_mail_access_key:
-                for user_id in user_ids:
-                    generic_mail_data = {
-                        'generic_mail_subject': generic_mail_subject,
-                        'generic_mail_body': generic_mail_body,
-                        'user_id': user_id
-                    }
-                    if cc_user_ids:
-                        generic_mail_data['cc_user_ids'] =  escape.json_decode(cc_user_ids)
-                    await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
+                if email_ds:
+                    email_ds = escape.json_decode(email_ds)
+                    for email in email_ds['emails']:
+                        generic_mail_data = {
+                            'generic_mail_subject': generic_mail_subject,
+                            'generic_mail_body': generic_mail_body,
+                            'user_email': email,
+                            'user_name': email_ds['user_name'],
+                            'company_logo_header_url': email_ds['company_logo_header_url']
+                        }
+                        await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
+                else:
+                    user_ids = escape.json_decode(user_ids)
+                    for user_id in user_ids:
+                        generic_mail_data = {
+                            'generic_mail_subject': generic_mail_subject,
+                            'generic_mail_body': generic_mail_body,
+                            'user_id': user_id
+                        }
+                        if cc_user_ids:
+                            generic_mail_data['cc_user_ids'] =  escape.json_decode(cc_user_ids)
+                        await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "Invalid generic_mail_access_key")
