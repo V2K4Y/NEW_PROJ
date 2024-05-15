@@ -117,6 +117,12 @@ function showScheduleNewClassCard() {
             }
             if ('live_class_subscription_expiry_date' in data) {
                 $('#live_class_feature_expiry_date').html(showFormattedDate(data['live_class_subscription_expiry_date']));
+                $('#participants_count').html(data['ft_paid_zoom_account_live_class'])
+                if (('sales_executive_detail' in data)) {
+                    $('#sales_representaive_detail').html(`Connect with our sales representative, ${data['sales_executive_detail'].user_name} at <a href="tel:${data['sales_executive_detail'].phone_number}" style="text-decoration:none;">${data['sales_executive_detail'].phone_number}</a>, to renew your Live Class subscription.`)
+                } else {
+                    $('#sales_representaive_detail').html(`Connect with Customer Support via call on <a href="tel:0522-3514751" style="text-decoration:none;">0522-3514751</a> or WhatsApp on <a href="https://wa.me/+916393209453" style="text-decoration:none;">+91-6393209453</a> for assistance.`)
+                }
                 $('#feature_expiry_alert_ribbon').show();
             }
             $("#card_live_classes").fadeIn();
