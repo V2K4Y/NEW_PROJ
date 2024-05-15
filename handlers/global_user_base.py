@@ -18,6 +18,7 @@ from hashlib import sha256
 from uuid import uuid4
 import urllib.parse
 from urllib.parse import urlencode
+from settings import requestHandlerErrorLogging
 
 
 USER_ROLES = {
@@ -157,6 +158,19 @@ USER_ROLES = {
 
 
 class GlobalUser_BaseHandler(RequestHandler):
+    def write_error(self, status_code, **kwargs):
+        '''
+        Over-riding default function to save the logs on error
+        Docs: https://www.tornadoweb.org/en/stable/_modules/tornado/web.html#RequestHandler.write_error
+        '''
+        if "exc_info" in kwargs:
+            requestHandlerErrorLogging(self, kwargs["exc_info"])
+        self.finish(
+            "<html><title>%(code)d: %(message)s</title>"
+            "<body>%(code)d: %(message)s</body></html>"
+            % {"code": status_code, "message": self._reason}
+        )
+
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives:
@@ -325,6 +339,47 @@ class GlobalUser_BaseHandler(RequestHandler):
                 "level": self.access_level
             }
         self.write(resp)
+
+    def isMobile(self):
+        '''
+        Distinguish client device based on header & cookie.
+        Also, as the return type of this function can be String or Boolean, we have suggested guidelines on how to correctly build logic on top of this function:
+            1. If the boolean of return evaluates to false, consider it coming from desktop
+            2. If the boolean of return evaluates to true, add 2 additional checks:
+                >> If its value is 'ios' consider it ios
+                >> If its value is not 'ios' consider it mobile
+            Above 2 points can be written in below fashion:
+                is_mobile = isMobile()
+                if is_mobile:
+                    if is_mobile == 'ios':
+                        print('ios')
+                    else:
+                        print('web_mobile')
+                else:
+                    print('web_desktop')
+        '''
+        # If 'pextn' cookie is available, then its coming from iphone app
+        pextn = self.get_cookie('pextn')
+        if pextn == '1':
+            return 'ios'
+
+        UA = self.request.headers.get('User-Agent')
+        if UA:
+            if 'Mobile' in UA:
+                return True
+            if 'Android' in UA:
+                return True
+            if 'Silk/' in UA:
+                return True
+            if 'Kindle' in UA:
+                return True
+            if 'BlackBerry' in UA:
+                return True
+            if 'Opera Mini' in UA:
+                return True
+            if 'Opera Mobi' in UA:
+                return True
+        return False
 
 
 def userAccessRoleManager(method):
