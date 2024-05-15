@@ -2,7 +2,7 @@ from .global_user_base import GlobalUser_BaseHandler, userAccessRoleManager
 from tornado.web import escape
 
 from datetime import datetime, timedelta, timezone
-import calendar, math, os
+import calendar, math, os, random
 from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
@@ -1481,6 +1481,233 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(home_customization_features))
             self.write_api_response(1)
+
+class PostSalesAutomation(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT key_name, key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);'
+            result = await connection.fetch(q, 1, ['leadsquared_access_key', 'leadsquared_secret_key'])
+
+        leadsqured_keys = dict()
+        for res in result :
+            leadsqured_keys[res['key_name']] = res['key_value']
+
+        if action == 'get_lead_details':
+            lead_id = self.get_argument('lead_id')
+            url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Leads.Get?accessKey=%s&secretKey=%s" % (leadsqured_keys['leadsquared_access_key'], leadsqured_keys['leadsquared_secret_key'])
+            headers = {
+                "Content-Type": "application/json"
+            }
+            data = {
+                "Parameter": {
+                    "LookupName": "ProspectAutoId",
+                    "LookupValue": lead_id,
+                    "SqlOperator": "="
+                },
+                "Columns": {
+                    "Include_CSV": "ProspectAutoId, ProspectID, FirstName, Mobile, EmailAddress"
+                }
+            }
+            async with aiohttp.ClientSession() as session:
+                resp = await session.post(url, headers=headers, data=escape.json_encode(data))
+                status_code = resp.status
+                resp_json = await resp.json()
+
+            if status_code != 200:
+                # Error handling documentation reference: https://apidocs.leadsquared.com/error-handling/
+                return self.write_api_response("", False, resp_json['ExceptionMessage'])
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CPS.ID, CPS.total_deal_amount::FLOAT, CPS.date_created::TEXT, 
+                        (ARRAY_AGG(CPS.enabled_add_ons))[1] AS enabled_add_ons,
+                        (ARRAY_AGG(CPS.due_date_validity))[1] AS due_date_validity,
+                        ARRAY_AGG(
+                            (
+                                GU.user_name,
+                                CPST.payment_mode,
+                                CPST.is_paid,
+                                CPST.gateway_id,
+                                CPST.amount_received::FLOAT,
+                                CPST.date_created::TEXT,
+                                CPST.payment_received_date::TEXT,
+                                CASE WHEN CPST.is_paid IS NULL THEN CPST.all_payment_mode_details ELSE NULL END,
+                                CPST.txn_id
+                            ) ORDER BY CPST.ID
+                        ) AS payment_history
+                    FROM eg_client_deals_for_post_sales AS CPS
+                    INNER JOIN eg_client_post_sales_transactions AS CPST ON CPST.client_deal_id = CPS.ID
+                    INNER JOIN eg_global_users AS GU ON GU.ID = CPST.global_user_raised_by
+                    WHERE CPS.lead_squared_id = $1
+                    GROUP BY CPS.ID, CPS.total_deal_amount
+                    ORDER BY CPS.ID;
+                    '''
+                db_result_client_details = await connection.fetch(q, lead_id)
+            
+            payment_history = [[_['id'], _['total_deal_amount'], _['enabled_add_ons'], _['payment_history'], _['date_created'], _['due_date_validity']] for _ in db_result_client_details] if db_result_client_details else []
+
+            response_ds = {
+                'lead_details': resp_json[0],
+                'payment_history': payment_history
+            }
+            return self.write_api_response(response_ds)
+
+    async def post(self):
+        async def createRazorPayPaymentLink(txn_id, amount_to_recieve, name, mobile, email):
+            headers = {'Content-type': 'application/json'}
+            create_payment_link_url = 'https://%s:%s@%s/v1/payment_links' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            data = {
+                'amount': amount_to_recieve * 100,
+                'currency': 'INR',
+                'customer': {
+                    'name': name,
+                    'contact': mobile.replace('-', ''),
+                    'email': email
+                },
+                'notify': {
+                    'sms': False,
+                    'email': False,
+                },
+                'reminder_enable': False,
+                'notes': {
+                    'txn_id': txn_id
+                }
+            }
+            async with aiohttp.ClientSession() as session:
+                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
+                if res:
+                    response_data = await res.json()
+                    return {
+                        'gateway_id': response_data['id'],
+                        'short_url': response_data['short_url']
+                    }
+
+        async def createRazorPayVirtualBankAccount(txn_id):
+            headers = {'Content-type': 'application/json'}
+            create_payment_link_url = 'https://%s:%s@%s/v1/virtual_accounts' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            data = {
+                'receivers': {
+                    'types': [
+                        'bank_account'
+                    ]
+                },
+                'notes': {
+                    'txn_id': txn_id
+                }
+            }
+            async with aiohttp.ClientSession() as session:
+                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
+                if res:
+                    response_data = await res.json()
+                    receivers = response_data['receivers'][0]
+                    return {
+                        'gateway_id': response_data['id'],
+                        'account_number': receivers['account_number'],
+                        'bank_name': receivers['bank_name'],
+                        'ifsc': receivers['ifsc'],
+                        'name': receivers['name']
+                    }
+
+        async def createRazorPayQrCode(txn_id, amount_to_recieve):
+            headers = {'Content-type': 'application/json'}
+            create_payment_link_url = 'https://%s:%s@%s/v1/payments/qr_codes' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+            data = {
+                "type": "upi_qr",
+                "usage": "single_use",
+                "fixed_amount": True,
+                "payment_amount": amount_to_recieve * 100,
+                'notes': {
+                    'txn_id': txn_id
+                }
+            }
+            async with aiohttp.ClientSession() as session:
+                res = await session.post(create_payment_link_url, data=escape.json_encode(data), headers=headers)
+                if res:
+                    response_data = await res.json()
+                    return {
+                        'gateway_id': response_data['id'],
+                        'image_url': response_data['image_url']
+                    }
+
+        action = self.get_body_argument('action')
+        lead_id = self.get_body_argument('lead_id')
+
+        if action == 'generate_payment_link':
+            client_deal_id = self.get_body_argument('client_deal_id', None)
+            current_selection_amount = float(self.get_body_argument('current_selection_amount'))
+            amount_to_recieve = float(self.get_body_argument('amount_to_recieve'))
+            name = self.get_body_argument('FirstName')
+            mobile = self.get_body_argument('Mobile')
+            email = self.get_body_argument('EmailAddress')
+            enabled_add_ons = self.get_body_argument('enabled_add_ons')
+
+            txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
+
+            all_payment_mode_details = {
+                'razor': await createRazorPayPaymentLink(txnid, amount_to_recieve, name, mobile, email),
+                'bank_account': await createRazorPayVirtualBankAccount(txnid),
+                'qr': await createRazorPayQrCode(txnid, amount_to_recieve)
+            }
+    
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if client_deal_id is None:
+                        q = '''
+                            INSERT INTO eg_client_deals_for_post_sales (lead_squared_id, enabled_add_ons, total_deal_amount, due_date_validity)
+                            VALUES($1, $2, $3, $4)
+                            RETURNING ID;
+                            '''
+                        client_deal_id = await connection.fetchval(q, lead_id, enabled_add_ons, current_selection_amount, 21)
+                    q = '''
+                        INSERT INTO eg_client_post_sales_transactions (client_deal_id, global_user_raised_by, name, email_id, mobile, txn_id, amount_received, all_payment_mode_details)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
+                        '''
+                    await connection.execute(q, int(client_deal_id), self.current_user, name, email, mobile, txnid, amount_to_recieve, escape.json_encode(all_payment_mode_details))
+
+            email_body = '''
+                <p>Dear %s,<br/><br/></p>
+                <p>We hope you are doing well.<br/><br/></p>
+                <p>We're delighted to have you here! Kindly complete your transaction by making the payment. The total amount to be paid is: ₹%s<br/><br/></p>
+                <p>For a smoother payment experience and added convenience, we are pleased to offer you three convenient payment options:</p>
+                <p>
+                    <ol style="padding: unset;">
+                        <li style="margin-bottom: 10px;">
+                            <b>Payment Link:</b> Simply click on the payment link below to easily complete your transaction. Our secure online payment system ensures fast processing. %s
+                        </li>
+                        <li style="margin-bottom: 10px;">
+                            <b>QR Code:</b> If you find it more convenient, you can pay by scanning the QR code provided in this email. This effortless method ensures quick and seamless transactions.
+                            <div style="text-align:center;">
+                                <a href="%s"><img src="%s" style="height:500px;" title="Click To Download the QR Code"/></a>
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 10px;">
+                            <b>Bank Transfer:</b> If you prefer the method of bank transfer, please find our bank account details below:<br/><br/>
+                            <table border="1" cellspacing="0" align="center" cellpadding="5">
+                                <tr><th><b>Bank Name:</b></th><td>%s</td></tr>
+                                <tr><th><b>Account Holder:</b></th><td>%s</td></tr>
+                                <tr><th><b>Account Number:</b></th><td>%s</td></tr>
+                                <tr><th><b>IFSC:</b></th><td>%s</td></tr>
+                            </table>
+                        </li>
+                    </ol>
+                </p>
+                <p>For any questions, feel free to reach out to our customer support team at Customer Support Number: <a href="tel:+0522-3514751">0522-3514751</a> or WhatsApp Number: <a href="https://wa.me/+916393209453">+91-6393209453</a>, or via email at <a href="mailto:support@edugorilla.com" target="_blank">support@edugorilla.com</a><br/><br/></p>
+                <p>Thanks for being part of our community.<br/><br/></p>
+                ''' % (name, "{:,}".format(amount_to_recieve), all_payment_mode_details['razor']['short_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['qr']['image_url'], all_payment_mode_details['bank_account']['bank_name'], all_payment_mode_details['bank_account']['name'], all_payment_mode_details['bank_account']['account_number'], all_payment_mode_details['bank_account']['ifsc'])
+
+            email_ds = {
+                'generic_mail_subject': 'EduGorilla requests payment of ₹%s' % "{:,}".format(amount_to_recieve),
+                'generic_mail_body': email_body,
+                'user_email': email,
+                'user_name': name,
+                'company_logo_header_url' : '%s%s' % (self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], self.settings['whitelabel_clientlist'][self.request.host]['logo_header'])
+            }
+            await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", email_ds)
+
+            return self.write_api_response(all_payment_mode_details)
+
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager

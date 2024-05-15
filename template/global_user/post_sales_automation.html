@@ -1,0 +1,195 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .update_loading {
+        display: none;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: #25343cd1;
+        z-index: 9999;
+        margin: auto;
+        top: 0;
+        left: 0;
+        text-align: center;
+    }
+    .update_loading center {
+        margin-top: 80%;
+    }
+    .update_loading img {
+        width: 3%;
+        margin-top: 25%;
+    }
+    .blink {
+        animation: blinker 1.5s linear infinite;
+        color: red;
+    }
+
+    @keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+    .clipboard_custom_textarea {
+        width: 0;
+        height: 0;
+        position: absolute;
+        left: -9999px;
+    }
+</style>    
+{% end %}
+
+{% block main %}
+<div class="row data_area">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="pull-left">
+                    <i class="fa fa-institution"></i> <strong>Lead Details</strong>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-4">
+                        <div class="callout callout-info mb-0 mt-0 mb-4">
+                            <small class="text-muted">Search By Customer Id</small><br>
+                            <form onsubmit="getLeadDetails();return false;">
+                                <div class="input-group">
+                                    <input class="form-control" id="lead_id" name="lead_id" placeholder="16453" />
+                                    <div class="input-group-append">
+                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="getLeadDetails();"><i class="fa fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div id="lead_details" class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display: none;">
+                    <div class="form-horizontal">
+                        <div class="form-group row">
+                            <label class="mt-2 mb-2 col-md-1">Customer Id:</label>
+                            <div class="mt-2 mb-2 col-md-5">
+                                <input class="form-control" type="text" name="ProspectAutoId" readonly />
+                            </div>
+                            <label class="mt-2 mb-2 col-md-1">Name:</label>
+                            <div class="mt-2 mb-2 col-md-5">
+                                <input class="form-control" type="text" name="FirstName" readonly />
+                            </div>
+                            <label class="mt-2 mb-2 col-md-1">Mobile:</label>
+                            <div class="mt-2 mb-2 col-md-5">
+                                <input class="form-control" type="text" name="Mobile" readonly />
+                            </div>
+                            <label class="mt-2 mb-2 col-md-1">Email:</label>
+                            <div class="mt-2 mb-2 col-md-5">
+                                <input class="form-control" type="text" name="EmailAddress" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="payment_history_card" class="card" style="display: none;">
+            <div class="card-header">
+                <div class="pull-left">
+                    <i class="fa fa-users"></i> <strong>Deal/Payment History</strong>
+                </div>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+        <div id="new_deal_card" class="card" style="display: none;">
+            <div class="card-header">
+                <div class="pull-left">
+                    <i class="fa fa-institution"></i> <strong>New Deal</strong>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="justify-content-center">
+                    <form onsubmit="submitForm(); return false;">
+                        <div class="mb-4 col-md-12 border pl-0 pr-0" style="max-height: 800px; overflow-y: auto;">
+                            <table id="myTable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Product Name</th>
+                                        <th class="text-center">Product Min Price <br /><small class="text-muted">(Exclusive of GST)</small></th>
+                                        <th class="text-center">Product Deal Amount <br /><small class="text-muted">(Inclusive of GST- If applicable)</small><div id="additional_disc_applied" style="display: none; color: green;">(Add. Disc. Applied: ₹<span></span>)</div></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row justify-content-center">
+                                <label class="mt-2 mb-2 col-md-2">Current Selection Amount:</label>
+                                <div class="mt-2 mb-2 col-md-2">
+                                    <input class="form-control" type="number" name="current_selection_amount" readonly/>
+                                    <div id="total_taxable_amount" style="display:none;"><b>Total Taxable Amount:</b> ₹<span></span></div>
+                                    <div id="total_gst" style="display:none;"><b>Total GST:</b> ₹<span></span></div>
+                                    <div id="total_non_taxable_amount" style="display:none;"><b>Total Non Taxable Amount:</b> ₹<span></span></div>
+                                    <div id="total_discount_amount" style="display:none; font-weight:bold;"><small style="color:green; font-weight:bold;">₹<span></span> Off</small> <b>₹<s></s></b></div>
+                                </div>
+                                <label class="mt-2 mb-2 col-md-2">Amount To Receive In Current Payment:</label>
+                                <div class="mt-2 mb-2 col-md-2">
+                                    <input class="form-control" type="number" name="amount_to_recieve" min="1" onchange="updateTotalDealAndReceiveAmount();" onkeyup="updateTotalDealAndReceiveAmount();" required/>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="mt-4 mb-2 col-md-2">
+                                    <button class="btn btn-primary" type="submit" name="submit">Create New Deal</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row">
+    <div class="modal fade modal-fullscreen w-100 h-100" id="post_sales_automation_modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-center"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+<div id="ajax_loader" class="update_loading">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/global_user/post_sales_automation/post_sales_automation.js') }}"></script>
+{% end %}
