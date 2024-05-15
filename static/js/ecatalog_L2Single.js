@@ -161,6 +161,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.article_mapping_with_side_bar_ids = null;
 	$scope.start_test_button_key = null;
 	$scope.language_code = null;
+	$scope.hide_price_container = false;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
@@ -295,6 +296,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		// This is used to set margin top dynamically according to nav menu height in the l2 page sticky nav.
 		document.getElementById("sticky_navbar_l2_page").style.top = desktop_nav_menu_offset_height + 'px';
 		$scope.showHeaderScanner();
+		let client_features_value = localStorage.getItem('client_features_status');
+		if (client_features_value) {
+			client_features_value = JSON.parse(client_features_value);
+			if ('ft_hide_packages' in client_features_value) {
+				$scope.hide_price_container = true;
+			}
+		}
 	}
 	
 	$scope.setPopupLeftRightPartMinMaxHeight = function (product_type) {
@@ -673,11 +681,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 
 	$scope.playLiveClassVideo = function(class_id, class_name, check_free_Status, check_paid_status, recording_available, play_btn_node) {
-		if (!check_paid_status && !check_free_Status) {
+		if (!check_paid_status && !check_free_Status && !$scope.hide_price_container) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&lcco_id=${$scope.course_id}`;
 			return;
 		}
-		if (!recording_available) {
+		if (!recording_available || ($scope.hide_price_container && !check_free_Status && !check_paid_status)) {
 			return;
 		}
 		// If user is not logged in, then it will redirect the user to the login page and once login then will open the L2 page.
@@ -731,8 +739,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 	}
 
-	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status, play_btn_node) {
-		if (!$scope.video_courses_deatils[course_id][1][7] && !check_free_Status) {
+	$scope.playVideoCourseVideo = function(course_id, video_id, video_name, check_free_Status, play_btn_node, purchased) {
+		if (!check_free_Status && $scope.hide_price_container && !purchased) {
+			return;
+		}
+		if (!$scope.video_courses_deatils[course_id][1][7] && !check_free_Status && !$scope.hide_price_container) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&vdco_id=${course_id}`;
 			return;
 		}
@@ -801,7 +812,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null) {
 		// The function is used for showing E-Library and Video Courses(Study Material) PDF, if video_id = null then the function is used for E-library otherwise used for Video Courses.
-		if (!check_paid_status && !check_free_Status) {
+		if (!check_free_Status && $scope.hide_price_container && !check_paid_status) {
+			return;
+		}
+		if (!check_paid_status && !check_free_Status && !$scope.hide_price_container) {
 			location.href = `/cart/exam_package/0?l2_id=${$scope.l2_id}&${video_id ? 'vdco_id' : 'ebco_id'}=${course_id}`;
 			return;
 		}
