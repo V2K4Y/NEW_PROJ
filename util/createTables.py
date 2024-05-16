@@ -3960,6 +3960,7 @@ CREATE TABLE eg_quiz_meta (
 );
 CREATE INDEX ON eg_quiz_meta(origin_wl_id);
 CREATE INDEX ON eg_quiz_meta(date_created);
+CREATE INDEX ON eg_quiz_meta(visibility);
 '''
 
 '''
