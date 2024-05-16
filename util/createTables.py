@@ -5334,19 +5334,20 @@ CREATE TABLE eg_generic_event_tracking (
 This table will be used to store multiple types of transactions including onboarding amount.
 Columns:
     • origin_wl_id            : Whitelabel client ID.
-    • transaction_type        : Purpose of the transaction.
-        >> 1: Implies payment for sub-admin access role.
-        >> 2: Implies payment for live class.
-        >> 3: Implies payment for app theme customisation.
-        >> 4: Implies payment for signup form customisation
-        >> 5: Implies payment for YouTube Live Stream.
-        >> 6: Implies payment for affiliated dashboard.
-        >> 7: Implies payment for tempalte 2
-        >> 8: Implies payment for customisation of tempalte 2
-        >> 9: Implies payment for tempalte 2 + customisation of tempalte 2
+    • transaction_type        : Specifies the purpose of the transaction and holds numeric codes, each corresponding to the payemnt associated with distinct features-
+        >> 1: Sub-admin Access Role.
+        >> 2: Live Classes.
+        >> 3: App Theme Customisation.
+        >> 4: Signup Form Customisation
+        >> 5: YouTube Livestream.
+        >> 6: Affiliated Dashboard.
+        >> 7: Template 2
+        >> 8: Customisation of Template 2
+        >> 9: Template 2 + Customisation of Template 2
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.
+    NOTE: The expiry_date is currently applicable only for Live Classes payments (transaction type 2).
 '''
 eg_global_user_transaction = '''
 CREATE TABLE eg_global_user_transaction (
@@ -5359,7 +5360,7 @@ CREATE TABLE eg_global_user_transaction (
     user_id INTEGER NULL,
     txnid VARCHAR(255) UNIQUE NULL,
     gateway_txnid VARCHAR(255) UNIQUE NULL,
-    gateway_type VARCHAR(10) NULL;
+    gateway_type VARCHAR(10) NULL,
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
