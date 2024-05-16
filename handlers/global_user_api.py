@@ -416,7 +416,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_coupon_groups
                     WHERE group_code = $1;
                     '''
-                coupon_group_id = await connection.fetchval(q, '1008')      # Used group code 1008 which is common for live class, video course and e-library.
+                coupon_group_id = await connection.fetchval(q, os.getenv('COUPON_GROUP_FOR_ALL_COURSES'))
 
             response_ds = [(_['id'], _['group_name'], _['validity'], _['level_applicable'], coupon_groups_price_data[_['id']]) for _ in res]
             # Update response with live class, video course and e-library coupons data if these courses are enabled for the client. Added coupon type in response to identify coupons.
@@ -610,7 +610,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_coupon_groups
                     WHERE group_code = $1;
                     '''
-                coupon_group_id = await connection.fetchval(q, '1008')      # Used group code 1008 which is common for live class, video course and e-library.
+                coupon_group_id = await connection.fetchval(q, os.getenv('COUPON_GROUP_FOR_ALL_COURSES'))
 
             response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
             # Update response with live class, video course and e-library coupons data if these courses are enabled for the client.
