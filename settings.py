@@ -23,6 +23,10 @@ from tornado.ioloop import IOLoop
 from handlers.services.notifications.main import Mail_Notification
 from handlers import common
 
+# FCM
+from google.oauth2 import service_account
+import google.auth.transport.requests
+
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
                     datefmt='%H:%M:%S',
@@ -2046,3 +2050,21 @@ def getCoursesDefaultHighlights(course_type):
         return course_highlights[course_type]
     else:
         return None
+
+def get_fcm_oauth_access_token(service_account_json_data, scopes):
+    # Reference- https://google-auth.readthedocs.io/en/stable/reference/google.oauth2.service_account.html
+    credentials = (
+        service_account.Credentials
+        .from_service_account_info(
+            service_account_json_data,
+                scopes=scopes
+            )
+    )
+    request = (
+        google.auth
+        .transport
+        .requests
+        .Request()
+    )
+    credentials.refresh(request)
+    return credentials.token
