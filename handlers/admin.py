@@ -17,7 +17,8 @@ from uuid import uuid4
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId, requestHandlerErrorLogging)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway, getCurrencyDetailsByCurrencyId, requestHandlerErrorLogging,
+                      get_fcm_oauth_access_token)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -1851,26 +1852,62 @@ class GenericHandler(BaseHandler):
                 if not db_result_fcm_server_key_and_token['user_fcm_token'] or not db_result_fcm_server_key_and_token['fcm_server_key']:
                     return self.write_api_response('', False, 'FCM token or FCM server key not exist!')
 
-                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
-                async with aiohttp.ClientSession() as session:
-                    headers = {
-                        'Authorization': "key=%s" % db_result_fcm_server_key_and_token['fcm_server_key'],
-                    }
-                    body = {
-                        "to": db_result_fcm_server_key_and_token['user_fcm_token'],
-                        "data": {
-                            "eg_notif_type": "eg_x",
-                            "eg_activity_code": "3",
-                            "screen_capture_seconds": screen_capture_time_in_seconds
+                # Decide whether to use old server key or new server key based on whether we can successfully decode the server key or not
+                old_server_key = True
+                try:
+                    fcm_server_key_json = escape.json_decode(db_result_fcm_server_key_and_token['fcm_server_key'])
+                    old_server_key = False
+                except ValueError:
+                    old_server_key = True
+
+                if old_server_key:
+                    fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                    async with aiohttp.ClientSession() as session:
+                        headers = {
+                            'Authorization': "key=%s" % db_result_fcm_server_key_and_token['fcm_server_key'],
                         }
-                    }
-                    response = await session.post(fcm_send_url, headers=headers, json=body)
-                    response_json = await response.json()
+                        body = {
+                            "to": db_result_fcm_server_key_and_token['user_fcm_token'],
+                            "data": {
+                                "eg_notif_type": "eg_x",
+                                "eg_activity_code": "3",
+                                "screen_capture_seconds": screen_capture_time_in_seconds
+                            }
+                        }
+                        response = await session.post(fcm_send_url, headers=headers, json=body)
+                        response_json = await response.json()
+                elif not old_server_key:
+                    scopes = ["https://www.googleapis.com/auth/firebase.messaging"]
+                    fcm_send_url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % fcm_server_key_json['project_id']
+                    async with aiohttp.ClientSession() as session:
+                        headers = {
+                            'Authorization': 'Bearer ' + get_fcm_oauth_access_token(fcm_server_key_json, scopes),
+                            'Content-Type': 'application/json'
+                        }
+                        body = {
+                            "message": {
+                                "token": db_result_fcm_server_key_and_token['user_fcm_token'],
+                                "data": {
+                                    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                    "eg_notif_type": "eg_x",
+                                    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                    "eg_activity_code": "3"
+                                }
+                            }
+                        }
+                        response = await session.post(fcm_send_url, headers=headers, json=body)
+                        response_json = await response.json()
                 if response.status == 200:
-                    if response_json['success']:
-                        return self.write_api_response('', True, 'Screen recording permission granted for 30 minutes!')
-                    else:
-                        return self.write_api_response('', False, 'FCM: %s!' % response_json['results'][0]["error"])
+                    if old_server_key:
+                        if 'success' in response_json:
+                            return self.write_api_response('', True, 'Screen recording permission granted for 30 minutes!')
+                        else:
+                            return self.write_api_response('', False, 'FCM: %s!' % response_json['results'][0]["error"])
+                    elif not old_server_key:
+                        if 'name' in response_json:
+                            return self.write_api_response('', True, 'Screen recording permission granted for 30 minutes!')
+                        else:
+                            return self.write_api_response('', False, 'FCM: %s!' % response_json['error']['message'])
                 else:
                     return self.write_api_response('', False, 'Something went wrong! Please try again!')
             else:

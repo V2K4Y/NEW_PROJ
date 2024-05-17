@@ -5,6 +5,9 @@ from tornado.web import escape
 from datetime import datetime
 from dateutil import tz
 from dotenv import load_dotenv
+# FCM
+import google.auth.transport.requests
+from google.oauth2 import service_account
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -42,34 +45,86 @@ async def sendNotificationToClassroom(pool, wl_client_id, live_class_course_ids,
         db_result_schedular_fcm_data = await connection.fetch(q, live_class_scheduler_user_ids)
         db_result_fcm_data += db_result_schedular_fcm_data
     if not db_result_fcm_data:
-        print('>>> Failed to retrieve fcm_server_key and user_fcm_token from DataBase')
-        return
+        return print('>>> Failed to retrieve fcm_server_key and user_fcm_token from DataBase')
 
-    # Send notification via firebase
-    fcm_send_url = 'https://fcm.googleapis.com/fcm/send'
-    headers = {
-        'Content-Type': 'application/json'
-    }
-    body = {
-        "notification": {
-            "title": notification_title,
-            "body": notification_body,
-        },
-        "data": {
-            # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-            "eg_notif_type": "eg_x",
-            # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-            "eg_activity_code": eg_activity_code,
-            **extra_data
-        }
-    }
-    batch_size = 1000
     async with aiohttp.ClientSession() as session:
         for fcm_data in db_result_fcm_data:
-            headers['Authorization'] = 'Bearer %s' % fcm_data['fcm_server_key']
-            for batch_index in range(0, len(fcm_data['user_fcm_token']), batch_size):
-                body['registration_ids'] = fcm_data['user_fcm_token'][batch_index : batch_index + batch_size]
-                await session.post(fcm_send_url, headers=headers, data=escape.json_encode(body))
+            # Decide whether to use old server key or new server key based on whether we can successfully decode the server key or not
+            old_server_key = True
+            try:
+                fcm_server_key_json = escape.json_decode(fcm_data['fcm_server_key'])
+                old_server_key = False
+            except ValueError:
+                old_server_key = True
+
+            if old_server_key:
+                # Send notification via firebase
+                fcm_send_url = 'https://fcm.googleapis.com/fcm/send'
+                headers = {
+                    'Authorization': 'key=%s' % fcm_data['fcm_server_key'],
+                    'Content-Type': 'application/json'
+                }
+                for fcm_token in fcm_data['user_fcm_token']:
+                    body = {
+                        "to": fcm_token,
+                        "notification": {
+                            "title": notification_title,
+                            "body": notification_body,
+                        },
+                        "data": {
+                            # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                            "eg_notif_type": "eg_x",
+                            # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                            "eg_activity_code": eg_activity_code,
+                            **extra_data
+                        }
+                    }
+                    await session.post(fcm_send_url, headers=headers, data=body)
+            elif not old_server_key:
+                scopes = ["https://www.googleapis.com/auth/firebase.messaging"]
+
+                def get_access_token(service_account_json_data):
+                    # Reference- https://google-auth.readthedocs.io/en/stable/reference/google.oauth2.service_account.html
+                    credentials = (
+                        service_account.Credentials
+                        .from_service_account_info(
+                            service_account_json_data,
+                            scopes=scopes
+                        )
+                    )
+                    request = (
+                        google.auth
+                        .transport
+                        .requests
+                        .Request()
+                    )
+                    credentials.refresh(request)
+                    return credentials.token
+
+                # Send notification via firebase
+                fcm_send_url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % fcm_server_key_json['project_id']
+                headers = {
+                    'Authorization': 'Bearer ' + get_access_token(fcm_server_key_json),
+                    'Content-Type': 'application/json'
+                }
+                for fcm_token in fcm_data['user_fcm_token']:
+                    body = {
+                        "message": {
+                            "token": fcm_token,
+                            "notification": {
+                                "title": notification_title,
+                                "body": notification_body
+                            },
+                            "data": {
+                                # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                "eg_notif_type": "eg_x",
+                                # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                "eg_activity_code": eg_activity_code,
+                                **extra_data
+                            }
+                        }
+                    }
+                    await session.post(fcm_send_url, headers=headers, json=body)
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)

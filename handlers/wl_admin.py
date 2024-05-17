@@ -18,7 +18,8 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
-                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights, getProductWiseSalesData)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights, getProductWiseSalesData,
+                      get_fcm_oauth_access_token)
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
                   fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess, getExamsCalendarEventTypeDefinition)
@@ -28,6 +29,9 @@ from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
 import urllib.parse
 from collections import OrderedDict
+# FCM
+from google.oauth2 import service_account
+import google.auth.transport.requests
 
 ##################################################################################################################
 
@@ -11746,30 +11750,65 @@ class LiveClasses(BaseHandler):
                     android_users.append(db_result_user)
 
             if android_users:
-                fcm_send_url = "https://fcm.googleapis.com/fcm/send"
                 async with aiohttp.ClientSession() as session:
                     for db_result_user in android_users:
-                        headers = {
-                            'Authorization': "key=%s" % db_result_user['fcm_server_key'],
-                        }
-                        '''
-                        Code and their corresponding activites:
-                            • 1 - Scheduled meeting activity
-                            • 2 - LiveClass activity
-                        '''
-                        body = {
-                            "to": db_result_user['user_fcm_token'],
-                            "notification" : {
-                                "title": notification_title,
-                                "body" : notification_body,
-                            },
-                            "data": {
-                                "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-                                "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
-                                **extra_data
+                        # Decide whether to use old server key or new server key based on whether we can successfully decode the server key or not
+                        old_server_key = True
+                        try:
+                            fcm_server_key_json = escape.json_decode(db_result_user['fcm_server_key'])
+                            old_server_key = False
+                        except ValueError:
+                            old_server_key = True
+
+                        if old_server_key:
+                            fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+                            headers = {
+                                'Authorization': "key=%s" % db_result_user['fcm_server_key'],
                             }
-                        }
-                        await session.post(fcm_send_url, headers=headers, json=body)
+                            '''
+                            Code and their corresponding activites:
+                                • 1 - Scheduled meeting activity
+                                • 2 - LiveClass activity
+                            '''
+                            body = {
+                                "to": db_result_user['user_fcm_token'],
+                                "notification": {
+                                    "title": notification_title,
+                                    "body": notification_body,
+                                },
+                                "data": {
+                                    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                    "eg_notif_type": "eg_x",
+                                    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                    "eg_activity_code": eg_activity_code,
+                                    **extra_data
+                                }
+                            }
+                            await session.post(fcm_send_url, headers=headers, json=body)
+                        elif not old_server_key:
+                            scopes = ["https://www.googleapis.com/auth/firebase.messaging"]
+                            fcm_send_url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % fcm_server_key_json['project_id']
+                            headers = {
+                                'Authorization': 'Bearer ' + get_fcm_oauth_access_token(fcm_server_key_json, scopes),
+                                'Content-Type': 'application/json'
+                            }
+                            body = {
+                                "message": {
+                                    "token": db_result_user['user_fcm_token'],
+                                    "notification": {
+                                        "title": notification_title,
+                                        "body": notification_body
+                                    },
+                                    "data": {
+                                        # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                                        "eg_notif_type": "eg_x",
+                                        # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                                        "eg_activity_code": eg_activity_code,
+                                        **extra_data
+                                    }
+                                }
+                            }
+                            await session.post(fcm_send_url, headers=headers, json=body)
 
             if ios_users:
                 def generateJWTToken(project_id, apn_server_data):
