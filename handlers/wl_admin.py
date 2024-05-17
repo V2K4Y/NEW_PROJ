@@ -10499,11 +10499,12 @@ class DiscountCoupons(BaseHandler):
             max_rows_per_page = 10
             offset = (page_id - 1) * 10
             async with self.settings['pool'].acquire() as connection:
+                # As per the current architecture, coupon types 1 and 5 are designated for the discount coupons, hence this condition is required in the below query.
                 q = '''
                     SELECT EGC.coupon_code, EGC.min_cart_value::FLOAT, EGC.percent_discount::FLOAT, EGC.activation_count::INTEGER, EGC.date_created::TEXT, EGC.coupon_type::INT, COUNT(1) OVER() AS total_count
                     FROM eg_%s_coupons AS EGC
                     INNER JOIN eg_coupon_groups AS ECG ON EGC.coupongroup_id = ECG.ID
-                    WHERE ECG.activation_code_only = false AND EGC.activation_count < EGC.total_issueable
+                    WHERE ECG.activation_code_only = false AND EGC.activation_count < EGC.total_issueable AND EGC.coupon_type IN (1, 5)
                     ORDER BY EGC.date_created DESC
                     LIMIT $1 OFFSET $2;
                     ''' % (self.eg_hosttable_prefix)
