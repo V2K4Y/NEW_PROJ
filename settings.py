@@ -761,7 +761,70 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     async def slave():
         async with pool.acquire() as connection:
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
-            return await notification.main(current_credentials)
+            mail_sent = await notification.main(current_credentials)
+            if mail_sent == False:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = 'json_owner_details' AND client_id = $1;
+                    '''
+                owner_details = await connection.fetchval(q, eg_hosttable_prefix)
+                owner_details = escape.json_decode(owner_details)
+
+                q = '''
+                    SELECT meta_value 
+                    FROM eg_whitelabel_client_meta 
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                logo_header = await connection.fetchval(q, eg_hosttable_prefix, 'logo_header')
+
+                # Get website URL
+                q = '''
+                    SELECT fqdn
+                    FROM eg_whitelabel_clients
+                    WHERE ID = $1;
+                    '''
+                fqdn = await connection.fetchval(q, eg_hosttable_prefix)
+
+                mail_body = '''
+                    <p>Dear %s,</p><br/>
+                    <p>I hope this email finds you well.</p>
+                    <p>Your portal's email services have been temporarily suspended due to incorrect credentials. To restore these services, please update your credentials following these steps:</p>
+                    <ol>
+                        <li>Log in to your account</li>
+                        <li>Navigate to WL Admin</li>
+                        <li>Go to Settings and Update Site Info</li>
+                        <li>Select Email Service Provider</li>
+                        <li>Fill in all the fields and Click on Submit button</li>
+                    </ol>
+                    <p>Alternatively, you can watch the video guide below for assistance.</p>
+                    <ul>
+                        <li><a href="https://www.youtube.com/watch?v=S6sZhoGg1rE&list=PLs7weCtHJAZAMy0RsAvK-amPUqg14t7v2&index=57" style="text-decoration:none;">In English</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=5LJbJTnyXKk&list=PLs7weCtHJAZAW_XSc7V5t2ST_qExM0XD5&index=47" style="text-decoration:none;">In Hindi</a></li>
+                    </ul>
+                    <p>To confirm that everything is working correctly, please click on the "Send Test Mail With Already Saved Credentials" button. If you receive a test email, it indicates that the email service is now operational.</p>
+                    <p>When your credentials are updated promptly, you'll regain your email services and stay connected with your users.</p>
+                    <br><p>For any questions or support, contact us at: 
+                    <ul>
+                        <li>Customer Support Number: <a href="tel:0522-3514751" style="text-decoration:none;">0522-3514751</a></li>
+                        <li>WhatsApp: <a href="https://wa.me/+916393209453" style="text-decoration:none;">+91-6393209453</a></li>
+                        <li>Email: <a href="mailto:support@edugorilla.com" style="text-decoration:none;">support@edugorilla.com</a></li>
+                    </ul>
+                    <br><p>Thank you for your cooperation.</p>
+                    ''' % owner_details['name']
+
+                for email in owner_details['emails']:
+                    ds_userdetails = {
+                        'generic_mail_subject': "Action Required: Update Your Portal's Email Credentials",
+                        'generic_mail_body': mail_body,
+                        'user_email': email,
+                        'user_name': owner_details['name'],
+                        'company_logo_header_url': 'https://testseries.edugorilla.com/%s' % logo_header
+                    }
+
+                    notification = Mail_Notification(connection, 1, "GENERIC_MAIL", "USER", ds_userdetails)
+                    await notification.main(getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT'))
+            return mail_sent
     if current_credentials:
         return await asyncio.ensure_future(slave())
     else:
