@@ -153,7 +153,7 @@ class Application(tornado.web.Application):
             # Site Live Stats Handler
             (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             # Generic handler
-            (r"/api/v1/generic_handler", handlers.api.GenericHandler),
+            (r"/api/v(\d)/generic_handler", handlers.api.GenericHandler),
             # Public API to fetch the student purchased package details
             (r"/api/v1/edugorilla_client_api", handlers.api.EdugorillaClientsAPI),
             ##################

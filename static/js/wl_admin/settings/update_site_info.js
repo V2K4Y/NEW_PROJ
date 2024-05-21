@@ -13,6 +13,23 @@ function init() {
     resetSEOMetaInfo();
     resetEmailServiceProviderInfo();
     hideUnhideDynamicName();
+    if (location.host !== 'testseries.edugorilla.com') {
+        $('#support_time_block').show()
+        $('#support_time').daterangepicker({
+            timePicker: true,
+            timePicker24Hour: false,
+            timePickerIncrement: 1,
+            autoUpdateInput: false,
+            locale: {
+                format: 'hh:mm A'
+            }
+        }).on('show.daterangepicker', function (ev, picker) {
+            picker.container.find(".calendar-table").hide();
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(`${picker.startDate.format('hh:mm A')} - ${picker.endDate.format('hh:mm A')}`);
+            sendCompanyDetails();
+        });
+    }
 }
 
 $('#seo_google_analytics_id').on('change', function(){
@@ -88,6 +105,39 @@ function sendCompanyDetails() {
     if (header_logo_redirect_url == '') {
         formData.set('header_logo_redirect_url', '/')
     }
+    if (formData.has('support_time')) {
+        let support_time = formData.get('support_time');
+        let start_time = support_time.split(' - ')[0];
+        let end_time = support_time.split(' - ')[1];
+
+        function convertIn24hrsFormat(time) {
+            return `${parseInt(time.split(':')[0]) + 12}:${time.split(':')[1]}`;
+        }
+        if (start_time.includes('PM') && start_time.split(':')[0] !== 12) {
+            // converting in 24 hrs format
+            start_time = convertIn24hrsFormat(start_time)
+        }
+
+        if (end_time.includes('PM')  && end_time.split(':')[0] !== 12 ) {
+            // converting in 24 hrs format
+            end_time = convertIn24hrsFormat(end_time)
+        }
+
+        function  convertTimeInUTC(time) {
+            // Assuming the given hour and minute
+            let hour = time.split(':')[0];
+            let minute = time.split(':')[1].slice(0,2);
+            // Create a new date object with the given hour and minute in the current timezone
+            let local_date = new Date();
+            local_date.setHours(hour);
+            local_date.setMinutes(minute);
+            // Get the UTC equivalent of the given hour and minute
+            let utc_hour = local_date.getUTCHours();
+            let utc_minute = local_date.getUTCMinutes();
+            return utc_hour + ":" + (utc_minute < 10 ? '0' : '') + utc_minute;
+        }
+        formData.set('support_time', `${convertTimeInUTC(start_time)} - ${convertTimeInUTC(end_time)}`)
+    } 
     let url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',
@@ -121,6 +171,16 @@ function resetCompanyDetails() {
                     $(`#${key}`).val('');
                 } else if (key == 'show_whatsapp_contact' && value == '1') {
                     $("input[name=show_whatsapp_contact]").prop('checked', true).val(value);
+                } else if (key === 'support_time') {
+                    function convertInCurrentTimezone(start_time, end_time) {
+                        let tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                        let starting_GMT = new Date(`2012/04/10 ${start_time}:00 +0000`);
+                        let support_start = starting_GMT.toLocaleTimeString('en-US', { timeZone: tz, hour12: true, hour: 'numeric', minute: 'numeric', second: undefined });
+                        let ending_GMT = new Date(`2012/04/10 ${end_time}:00 +0000`);
+                        let support_end = ending_GMT.toLocaleTimeString('en-US', { timeZone: tz, hour12: true, hour: 'numeric', minute: 'numeric', second: undefined });
+                        return `${support_start} - ${support_end}`;
+                    }
+                    $(`#${key}`).val(`${convertInCurrentTimezone(value.split(' - ')[0], value.split(' - ')[1])}`);
                 } else {
                     $(`#${key}`).val(value);
                 }
