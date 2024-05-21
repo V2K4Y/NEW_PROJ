@@ -61,6 +61,7 @@
         top: 5px;
     }
 </style>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 {% end %}
 
 {% block main %}
@@ -111,6 +112,13 @@
                                 </label>
                             </div>
                             <span class="small text-muted">Toggle to switch to WhatsApp Chat. By default it's Standard Calling</span>
+                        </div>
+                    </div>
+                    <div id="support_time_block" class="form-group row" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="time">Official Support Time</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="support_time" name="support_time" placeholder="Enter Time">
+                            <span class="small text-muted">The official time will be displayed in the header of the portal. It will be accepted in the local timezone and displayed in the respective timezone of the user.</span>
                         </div>
                     </div>
                     <div class="form-group row">
@@ -817,5 +825,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/settings/update_site_info.js') }}"></script>
 {% end %}

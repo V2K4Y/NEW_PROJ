@@ -2693,6 +2693,8 @@ Optional key added in table:
             ]
 • homepage_meta_desc:
     This key holds the meta description of homepage.
+• support_time
+    This key holds support time in UTC.
 '''
 
 eg_whitelabel_client_meta = '''
