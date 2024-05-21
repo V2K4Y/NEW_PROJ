@@ -891,7 +891,7 @@ class EC_L3(BaseHandler):
                 data['L3'].append({
                     'name': l3_node['l3_name'],
                     'id': l3_node['l3_id'],
-                    'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, l3_node['l3_id']),
+                    'url': '/api/v%s/ecatalog/L4/%s/%s' % (version, L2_id, l3_node['l3_id']),
                     'mt_coming': l3_node['more_tests_coming'],
                     'package_bought': l3_node['pack_bought'],
                     'L4': []
@@ -933,11 +933,11 @@ class EC_L3(BaseHandler):
 
 
 class EC_L4(BaseHandler):
-    async def get(self, L2_id, L3_id):
+    async def get(self, version, L2_id, L3_id):
         if not L2_id.isdigit() or not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id, L3_id = int(L2_id), int(L3_id)
-        data = await L4Details(self, L3_id)
+        data = await L4Details(self, L3_id, version)
         self.write_api_response(data)
 
 #L2 to L5 API
