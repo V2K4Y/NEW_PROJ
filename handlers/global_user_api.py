@@ -272,6 +272,7 @@ class Clients(GlobalUser_BaseHandler):
 
                 # Get data of ui customization
                 ui_customization_enabled  = client_features_dict['ft_allow_homepage_customization'] if 'ft_allow_homepage_customization' in client_features_dict else False
+                ui_customization_data = None
                 if ui_customization_enabled:
                     q = '''
                         SELECT SUM(transaction_amount::FLOAT) AS transaction_amount, ARRAY_AGG((date_created, transaction_type::INT)) AS transaction_type
@@ -283,7 +284,8 @@ class Clients(GlobalUser_BaseHandler):
                         ) AS T1;
                         '''
                     latest_ui_customization_package = await connection.fetchrow(q, client_id, [7, 8, 9])
-                    ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
+                    if latest_ui_customization_package['transaction_amount'] and latest_ui_customization_package['transaction_type']:
+                        ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
 
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
@@ -336,7 +338,7 @@ class Clients(GlobalUser_BaseHandler):
             if 'ft_allow_affiliated_dashboard' in client_features_dict:
                 response_ds['affiliate_dashboard_total_count'] = client_features_dict['ft_allow_affiliated_dashboard']
                 response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
-            if ui_customization_enabled:
+            if ui_customization_enabled and ui_customization_data:
                 response_ds['ui_customization_data'] = ui_customization_data
             return self.write_api_response(response_ds)
 
