@@ -377,6 +377,9 @@ function playTeaserVideo(which_video=null) {
     if (which_video == 'update_package_name') {
         $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial on how to update test series package name tutorial');
         $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/jusvlRcoClk?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    } else {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial on how to update test series package pricing tutorial (in Bulk)');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/GBflrFgE1b4?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
     }
     $('#teaser_modal').modal('show');
 }
