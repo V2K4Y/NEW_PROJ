@@ -10520,7 +10520,7 @@ class GenericHandler(BaseHandler):
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
-    async def put(self):
+    async def put(self, version):
         action = self.get_body_argument('action', None)
 
         if action == 'send_generic_mail_notification':
@@ -10567,7 +10567,7 @@ class GenericHandler(BaseHandler):
             return self.write_api_response('', False, 'Invalid Request')
 
     @authenticated
-    async def post(self):
+    async def post(self, version):
         action = self.get_argument('action', None)
 
         if action == "save_book_shipping_info" :
