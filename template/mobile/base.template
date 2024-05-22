@@ -598,7 +598,7 @@
                 </div>
                 {% end %}
                 <div class="eg_address_wrap">
-                    <p class="eg_footer_logo" style="display: flex; justify-content: center">
+                    <p class="eg_footer_logo" style="display: flex; justify-content: center; padding-top: 10px;">
                         <a target="_self" itemprop="url" href="/" rel="home">
                             <img src="" alt="{{ r_data['name_brand'] }}" id="eg_footer_logo_img" class="logo1 lozad" {% if r_data.get('whitelabel_priviledge_client') %} style="width: 160px; height:50px;" {% end %}>
                         </a>
