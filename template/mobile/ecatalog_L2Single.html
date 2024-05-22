@@ -834,7 +834,7 @@
 				</div>
 			</div>
 		{% if r_data.get('whitelabel_priviledge_client') and not r_data.get('hide_footer') %}
-		<div class="container">
+		<div class="container" ng-if="live_class_course_details.length + video_courses_ids.length + e_library_course_details.length + about_exam_data.length + exam_faq_data.length">
 			<div class="row NwH_mediaDiv">
 				<div class="col-xs-12 col-sm-12">
 					<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["as_seen_on_heading_text"]'></h4>
