@@ -105,7 +105,8 @@ function sendCompanyDetails() {
     if (header_logo_redirect_url == '') {
         formData.set('header_logo_redirect_url', '/')
     }
-    if (formData.has('support_time')) {
+
+    if (formData.has('support_time') && formData.get('support_time')) {
         let support_time = formData.get('support_time');
         let start_time = support_time.split(' - ')[0];
         let end_time = support_time.split(' - ')[1];
