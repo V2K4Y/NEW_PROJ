@@ -723,7 +723,7 @@ EG_GR_HELPER = {
                                         <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${e_library_course_data.l2_name}</div>
                                     </div>
                                     <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
-                                        Start &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${e_library_course_data.course_name}">${e_library_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow" />
+                                        Read &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${e_library_course_data.course_name}">${e_library_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow" />
                                     </div>
                                 </div>
                             </div>
