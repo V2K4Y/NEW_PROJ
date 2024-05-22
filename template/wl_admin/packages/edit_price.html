@@ -19,13 +19,18 @@
         background-color: #d3d3d34f;
         cursor: default !important;
     }
+    @media (min-width: 400px) and (max-width: 767px) {
+       #help_png_container {
+         justify-content: center !important;
+       } 
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="card" id="search_card" style="display: none;">
-    <div class="row justify-content-center p-2">
-        <div class="col-md-2"></div>
+    <div class="row justify-content-center p-2 m-0">
+        <div class="col-md-3"></div>
         <div class="col-sm-12 col-md-5 mt-3">
             <div class="card callout callout-info mt-0" id="s-card">
                 <small class="text-muted">Search By Package Name</small>
@@ -35,8 +40,9 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-12 col-md-4 d-md-flex text-center align-items-center">
+        <div id="bulk_price_button" class="col-sm-12 col-md-4 d-md-flex text-center align-items-center">
             <button class="btn btn-sm btn-primary ml-auto" data-toggle="modal" data-target="#bulk_update_modal">Bulk Price Update</button>
+            <img id="help_png" title="Update Test Series Package Name Tutorial Video Tutorial" src="{{ static_url('images/video_help.png') }}" alt="teaser_gif" class="ml-3" style="height: 32px; cursor: pointer;" data-toggle="modal" data-target="#teaser_videos_modal"/>
         </div>
     </div>
 </div>
@@ -119,6 +125,50 @@
                         <input type="submit" style="display: none">
                     </form>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How To Use Annotation Videos Modal -->
+<div class="modal fade" id="teaser_videos_modal" tabindex="-1" role="dialog" aria-labelledby="label_modal_use_annotation" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-info" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Tutorial Videos</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td>How to Update Test Series Package Name Tutorial</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('update_package_name');">Watch</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Tutorial Modal -->
+<div class="modal fade" id="teaser_modal" tabindex="-1" role="dialog" aria-labelledby="teaser_modal_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4></h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-1 embed-responsive embed-responsive-16by9">
+                <iframe class="embed-responsive-item" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay;" title="Video title" src="" id="widget2"></iframe>
             </div>
         </div>
     </div>

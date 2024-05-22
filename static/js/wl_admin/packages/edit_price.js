@@ -373,4 +373,15 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+function playTeaserVideo(which_video=null) {
+    if (which_video == 'update_package_name') {
+        $("#teaser_modal > div > div > div.modal-header > h4").html('Tutorial on how to update test series package name tutorial');
+        $('#teaser_modal iframe').attr('src', 'https://www.youtube.com/embed/jusvlRcoClk?start=40&amp;autoplay=0&amp;cc_lang_pref=en&amp;cc_load_policy=1&amp;controls=2&amp;rel=0&amp;hl=en&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fsupport.google.com&amp;widgetid=1');
+    }
+    $('#teaser_modal').modal('show');
+}
+
+$("#teaser_modal").on("hidden.bs.modal", function() {
+    $("#teaser_modal iframe").attr("src", $("#teaser_modal iframe").attr("src"));
+});
 //################################################################################################
