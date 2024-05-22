@@ -12155,14 +12155,14 @@ class LiveClasses(BaseHandler):
                 q = "SELECT description, course_start_date::TEXT, course_end_date::TEXT FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 db_result_course_data = await connection.fetchrow(q, course_id, self.eg_hosttable_prefix)
 
-                # Get scheduled classes data
+                # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.last_ping_from_host::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, SLC.last_ping_from_host::TEXT,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2
                     ORDER BY meeting_scheduled_date DESC
                     LIMIT $3 OFFSET $4;
@@ -12217,14 +12217,14 @@ class LiveClasses(BaseHandler):
             start_date = parser.isoparse(self.get_body_argument('start_date'))
             end_date = parser.isoparse(self.get_body_argument('end_date'))
             async with self.settings['pool'].acquire() as connection:
-                # Get scheduled classes data
+                # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date, SLC.last_ping_from_host::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id, SLC.is_free, SLC.live_stream_id, meeting_scheduled_date + (duration_minutes || 'MINUTES')::INTERVAL AS calculated_end_date, SLC.last_ping_from_host::TEXT,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, LCC.course_name, SLC.course_id, LCC.description, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.scheduler_user_id = $2 AND SLC.meeting_scheduled_date BETWEEN $3 AND $4
                     ORDER BY SLC.meeting_scheduled_date DESC;
                     ''' % self.eg_hosttable_prefix
@@ -12837,14 +12837,14 @@ class LiveClasses(BaseHandler):
                 q = "SELECT description FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 course_description = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
 
-                # Get scheduled classes data
+                # Get scheduled classes data. If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, COALESCE(EU.user_name, 'Teacher') AS user_name, SLC.subject_id,
                         (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $2
                     ORDER BY date_created DESC;
                     ''' % self.eg_hosttable_prefix

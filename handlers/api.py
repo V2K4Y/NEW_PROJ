@@ -10716,14 +10716,15 @@ class GenericHandler(BaseHandler):
             schedule_date_start, schedule_date_end = datetime.strptime(schedule_date_start, "%Y-%m-%d %H:%M:%S %z"), datetime.strptime(schedule_date_end, "%Y-%m-%d %H:%M:%S %z")
 
             async with self.settings['pool'].acquire() as connection:
+                # If Scheduler user is not exits, we will provide "Teacher" as scheduler user name
                 q = '''
                     SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.live_stream_id,
                            (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.live_stream_id IS NOT NULL OR SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active,
                            SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
-                           EU.user_name AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
+                           COALESCE(EU.user_name, 'Teacher') AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    LEFT JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                     WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
@@ -10757,12 +10758,11 @@ class GenericHandler(BaseHandler):
                     SELECT SLC.meeting_scheduled_date::TEXT, (SLC.host_explicitly_ended_meeting IS NULL AND (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date + (SLC.duration_minutes || 'MIN')::INTERVAL > NOW()))) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $3 AND $4 AND (PT.user_id IS NOT NULL OR SLC.is_free)
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, schedule_date_start, schedule_date_end)
             response_ds = [
                 [
