@@ -74,6 +74,7 @@
         $scope.rating = selection_rating_data.rating;
         $scope.total_selections = selection_rating_data.total_selections;
         CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
+        $scope.allowL0SlidingArrow = true;
 
         $('body').on('client_features_status_created', function() {
             $scope.currency_symbol = getCurrencySymbol();
@@ -179,8 +180,18 @@
                     $(`#test-count`).remove();
                 }
                 removeBaseLoader();
+                $scope.hideL0SlidingArrow();         // Function used to update variable to hide sliding arrow due to less number of L0's
             });
         };
+
+        $scope.hideL0SlidingArrow = function () {
+            let overallL0ContainerWidth = $('#Nhm_content').outerWidth(true);
+            let totalL0Width = 0;
+            $('#Nhm_content li').each(function() {
+                totalL0Width += $(this).outerWidth(true);
+            });
+            if (overallL0ContainerWidth && overallL0ContainerWidth - totalL0Width > 0) $scope.allowL0SlidingArrow = false;
+        }
 
         // Check if the Object is empty or not
         $scope.isNotEmptyObj = function(obj) {
