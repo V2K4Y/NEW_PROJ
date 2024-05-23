@@ -24,6 +24,10 @@
          justify-content: center !important;
        } 
     }
+    #teaser_modal {
+        backdrop-filter: blur(50px);
+        z-index: 1060;          /* Used higher z-index then other modals */
+    }
 </style>
 {% end %}
 
@@ -152,9 +156,16 @@
                         </tr>
                         <tr>
                             <td>2.</td>
-                            <td>How to Update Test Series Package Pricing Tutorial (in Bulk)</td>
+                            <td>How to Update Test Series Package Pricing Tutorial</td>
                             <td>
                                 <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('update_pricing');">Watch</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3.</td>
+                            <td>How to Update Test Series Package Pricing Tutorial (in Bulk)</td>
+                            <td>
+                                <button type="button" class="btn btn-primary float-right" onclick="playTeaserVideo('update_pricing_in_bulk');">Watch</button>
                             </td>
                         </tr>
                     </tbody>
