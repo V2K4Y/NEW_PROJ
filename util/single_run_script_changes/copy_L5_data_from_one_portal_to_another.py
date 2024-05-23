@@ -19,7 +19,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def duplicateL5Data(connection, new_l5_ids_mapping, from_client, to_client):
+async def duplicateL5Data(connection, new_l5_ids_mapping, from_client, to_client, to_client_section_id):
     print(">> Copying L5 Data ...")
     for new_l5_id in new_l5_ids_mapping:
         # Update eg_test_meta
@@ -41,40 +41,40 @@ async def duplicateL5Data(connection, new_l5_ids_mapping, from_client, to_client
                 INSERT INTO eg_%s_question_quality_check_tracking(test_id, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, 
                         passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, 
                         passed_qc_review_fail_user_id, passed_qc_review_fail_date, auto)
-                    SELECT $1, sec_id, q_id, lang_code, status, 1, qc_date, 
+                    SELECT $1, $2, q_id, lang_code, status, 1, qc_date, 
                     CASE 
                     WHEN qc_review_user_id IS NOT NULL THEN 1
                     ELSE NULL
                     END as qc_review_user_id,
                     passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, 
                         TRUE
-                    FROM eg_%s_question_quality_check_tracking WHERE test_id = $2;
+                    FROM eg_%s_question_quality_check_tracking WHERE test_id = $3;
                 ''' % (to_client, from_client)
-            await connection.execute(q, new_l5_id, new_l5_ids_mapping[new_l5_id])
+            await connection.execute(q, new_l5_id, to_client_section_id, new_l5_ids_mapping[new_l5_id])
 
             # Update eg_question_question_pass_tracking
             q = '''
                 INSERT INTO eg_%s_question_question_pass_tracking(test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, 
                         qp_review_fail_comment, qp_review_fail_screenshots, status, auto)
-                    SELECT $1, sec_id, q_id, lang_code, 1, qp_date,
+                    SELECT $1, $2, q_id, lang_code, 1, qp_date,
                     CASE 
                     WHEN qp_review_fail_user_id IS NOT NULL THEN 1
                     ELSE NULL
                     END as qp_review_fail_user_id,
                     qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, TRUE
-                    FROM eg_%s_question_question_pass_tracking WHERE test_id = $2;
+                    FROM eg_%s_question_question_pass_tracking WHERE test_id = $3;
                 ''' % (to_client, from_client)
-            await connection.execute(q, new_l5_id, new_l5_ids_mapping[new_l5_id])
+            await connection.execute(q, new_l5_id, to_client_section_id, new_l5_ids_mapping[new_l5_id])
 
             # Update eg_global_question_tag_mapping
             q = '''
                 INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid, last_updated)
-                    SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid, last_updated
-                    FROM eg_global_question_tag_mapping WHERE l5_id = $2;
+                    SELECT $1, $2, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid, last_updated
+                    FROM eg_global_question_tag_mapping WHERE l5_id = $3;
                 '''
-            await connection.execute(q, new_l5_id, new_l5_ids_mapping[new_l5_id])
+            await connection.execute(q, new_l5_id, to_client_section_id, new_l5_ids_mapping[new_l5_id])
 
-            print(">> %s out of %s copied" % (list(new_l5_ids_mapping.keys()).index(new_l5_id), len(new_l5_ids_mapping.keys())),end="\r")
+            print(">> %s out of %s copied" % (list(new_l5_ids_mapping.keys()).index(new_l5_id)+1, len(new_l5_ids_mapping.keys())),end="\r")
 
 
 async def main():
@@ -82,14 +82,16 @@ async def main():
 
     from_client = 78 # https://test.plutusias.com/
     to_client = 752 # https://test.yojnaias.com/
+    to_client_section_id = 60109 
 
     print(">> Executing ....")
     async with pool.acquire() as connection:
         q = '''
             SELECT ET.ID FROM eg_tests AS ET
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+            INNER JOIN eg_%s_section_subscription AS EES ON EES.ID = ET.section_id
             WHERE ETM.origin_wl_id = $1;
-            '''
+            ''' % (from_client)
         db_result_l5_ids = await connection.fetch(q, from_client) # client id from where we have to transfer
         print(">> L5 Ids fetched.")
         
@@ -99,14 +101,14 @@ async def main():
             for l5_id in db_result_l5_ids:
                 q = '''
                     INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id, sol_passage)
-                        SELECT test_name, qdata, answer, sect_data, duration, section_id, sol_passage
+                        SELECT test_name, qdata, answer, sect_data, duration, %s, sol_passage
                         FROM eg_tests WHERE ID = $1
                     RETURNING ID;
-                    '''
+                    ''' % (to_client_section_id)
                 new_l5_id = await connection.fetchval(q, l5_id['id'])
                 new_l5_ids_mapping[new_l5_id] = l5_id['id']
-            await duplicateL5Data(connection, new_l5_ids_mapping, from_client, to_client)
-            print(">> L5 Data copied")
+            await duplicateL5Data(connection, new_l5_ids_mapping, from_client, to_client, str(to_client_section_id))
+            print("\n>> L5 Data copied")
         print(">> Execution completed")
 
 if __name__ == '__main__':
