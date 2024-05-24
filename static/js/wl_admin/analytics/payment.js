@@ -149,15 +149,17 @@ function getPaymentReport() {
             let extra_column_data = "";
             let product_list = [];
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
-                if (row[11] !== null && row[13] !== null){
-                    if (meta[row[12]][0] == 1) {
-                        // Base Price sharing model
-                        let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
-                        base_price = base_price_sharing_model_ds[row[13]][String(row[9])];
-                    } else {
-                        percent_sharing = meta[row[12]][1] + ' %';
-                    }
+                if (row[11] !== null) {
                     client_revenue = row[11];
+                    if (row[13] !== null) {
+                        if (meta[row[12]][0] == 1) {
+                            // Base Price sharing model
+                            let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
+                            base_price = base_price_sharing_model_ds[row[13]][String(row[9])];
+                        } else {
+                            percent_sharing = meta[row[12]][1] + ' %';
+                        }
+                    }
                 }
                 gateway_routing_charge = parseFloat((client_revenue * (0.295 / 100)).toFixed(2));
                 let eg_revenue = overall_revenue - client_revenue;
