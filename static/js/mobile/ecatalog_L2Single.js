@@ -355,11 +355,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$('.tsP_package').show(300);
 					$('.mobEx_testSeies_ExamName').show(300);
 					$('footer').slideDown(300);
-					let client_features_status_cookie_value = JSON.parse(localStorage.getItem('client_features_status'));
-					let client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta'));
+					let client_features_status_cookie_value = JSON.parse(localStorage.getItem('client_features_status')),
+						client_meta_cookie_value = JSON.parse(getCookieValueByName('client_meta')),
+						is_android = /Android/i.test(navigator.userAgent),
+						is_iOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
 					if ($scope.all_test.tests_available === 0) {
 						$('.no_testseries_container').css('display', 'flex');
-						if ('ft_ios_app_created' in client_features_status_cookie_value || client_meta_cookie_value['android_main_app_url']) {
+						if (is_iOS && 'ft_ios_app_created' in client_features_status_cookie_value || is_android && 'android_main_app_url' in client_meta_cookie_value) {
 							$('.app_redirect_container').css('display', 'grid');
 							$scope.showRedirectDataToApp();
 						} else {
