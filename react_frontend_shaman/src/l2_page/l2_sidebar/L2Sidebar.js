@@ -10,7 +10,7 @@ import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -603,14 +603,14 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
                         <div className="sidebar_text"> My Account </div>
                     </div>
-                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4.1 && (this.props.user_level <= 7 || this.props.user_level === 10) 
+                    {isAppUpdatedToLatestVersion(4.2) && (this.props.user_level <= 7 || this.props.user_level === 10) 
                         ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Live Class Admin")}>
                             <div className="sidebar_icons"><BsBroadcast></BsBroadcast></div>
                             <div className="sidebar_text"> Live Class Admin </div>
                         </div>
                         : null
                     }
-                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
+                    {isAppUpdatedToLatestVersion(5.0)
                         ? <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Downloads")}>
                             <div className="sidebar_icons"><IoMdDownload></IoMdDownload></div>
                             <div className="sidebar_text"> My Downloads </div>
@@ -630,7 +630,7 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_text"> My Packages </div>
                     </div>
                     {/* This option will show only if app has been updated to the new build */}
-                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4
+                    {isAppUpdatedToLatestVersion(4.1)
                         ? <>
                             {this.state.app_url
                                 ? <>
@@ -663,7 +663,7 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
                     </div>
-                    {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 4.2
+                    {isAppUpdatedToLatestVersion(4.3)
                         ? <div className='d-flex justify-content-center'>
                             <div className="d-flex flex-column justify-content-center align-items-center" style={{ position: 'fixed', bottom: '0.2em' }}>
                                 <img src={this.props.app_data.app_logo} alt='app_logo' style={{ width: '2.5em', height: '2.5em' }} />

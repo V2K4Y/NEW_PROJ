@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData } from '../../../Constant';
+import { BASE_URL, banner_styles, egAPICall, getDownloadedData, importAllImages, downloadData, isAppUpdatedToLatestVersion } from '../../../Constant';
 import { Card } from 'react-bootstrap';
 import pdf from './asset/pdf.svg';
 import styles from './ELibraryListScreenBase.module.css';
@@ -23,7 +23,7 @@ export default class ELibraryListScreenBase extends Component {
             loader_text: null
         };
         this.ref_cart_page = createRef();
-        if (window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5) {
+        if (isAppUpdatedToLatestVersion(5.0)) {
             // Only get executed when app is updated.
             this.state.api_call_data_loading = true;
             this.state.downloaded_ebooks_ids = null;
@@ -273,7 +273,7 @@ export class ELibraryCard extends Component {
                                 ? <img style={{ width: '25px', float: 'right' }} src={arrow} alt='arrow' onClick={() => { this.eBookClickHandler(this.props.data[0], true) }}></img>
                                 : this.props.data[2] || this.props.course_api_response[7]
                                     ? <div className='d-flex align-items-center ps-0 pe-0 justify-content-evenly'>
-                                        {window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check >= 5
+                                        {isAppUpdatedToLatestVersion(5.0)
                                             ? this.state.ebook_download_completed || this.props.downloaded_ebooks_ids.includes(this.props.data[0])
                                                 ? <img loading='lazy' src={images['download_completed.svg']} alt='download-completed' style={{ width: '1.8em' }}></img>
                                                 : <img loading='lazy' src={images['download.svg']} alt='download' style={{ width: '1.8em' }} onClick={() => this.downloadEbook(this.props.course_api_response[0], this.props.course_api_response[1], this.props.data[0], this.props.data[1])}></img>
