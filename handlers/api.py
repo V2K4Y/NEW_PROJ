@@ -5433,6 +5433,12 @@ class PackageDetailsAjax(BaseHandler):
                     response_ds['folder_details'] = dict()
                     for idx_row in range(len(db_result_ebook_course_details["folder_ids"])):
                         response_ds['folder_details'][db_result_ebook_course_details["folder_ids"][idx_row]] = db_result_ebook_course_details["folder_names"][idx_row]
+                # Check E-Books allowed to download, if feature key 'ft_allow_e_library' meta value will be 2.
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_e_library';"
+                    feature_key_meta_value = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    if feature_key_meta_value and feature_key_meta_value == '2':
+                        response_ds['allow_e_books_download'] = True
 
             if lcco_id:
                 response_ds['live_class_course_details'] = [

@@ -75,6 +75,15 @@
         justify-content: center;
         align-items: center;
     }
+    .tooltip-image {
+        width: 100%;
+        height: auto;
+    }
+    .tooltip-inner {
+        padding: 1px;
+        background-color: #333;
+        color: #fff;
+    }
 </style>
 {% end %}
 
@@ -184,8 +193,22 @@
     <div class="col-12">
         <div class="card" id="card_existing_courses" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Existing Ebook Courses</strong>
+                <div class="row d-flex justify-content-center align-items-center">
+                    <div class="col-12 col-md-6">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Existing Ebook Courses</strong>
+                    </div>
+                    <div class="col-12 col-md-6 d-flex justify-content-end align-items-center">
+                        <label class="col-form-label font-weight-bold">Allow Download PDFs on Web Portal</label>
+                        <label class="switch-sm switch-label switch-pill switch-primary mt-2 ml-2">
+                            <input class="switch-input" type="checkbox" name="enable_disable_allow_download" value="0" onchange="enableDisableAllowDownloadEbooks(this)">
+                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                        </label>
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-html="true" data-original-title="<div><img class='tooltip-image' src='static/images/wl_admin/download-ebook-pdf-button-image.png' alt='Tooltip Image'><p style='padding-top: 12px;'>Toggle button to provide an option  to download PDFs from the Exam page as shown in the image<p></div>" style="vertical-align: baseline;">
+                            <i class="fa fa-info-circle fa-lg"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <div class="row">

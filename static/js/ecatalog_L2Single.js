@@ -383,6 +383,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			let data = response.data;
 			if (data.status) {
 				let is_all_ebooks_free = true;
+				$scope.allow_ebooks_download = data.result.data.allow_e_books_download;
 				data.result.data.ebook_course_details[6].forEach((ebooks_data) => {
 					if (ebooks_data[2] === false) {
 						is_all_ebooks_free = false;
@@ -545,11 +546,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$(`#vdo_card${co_id}`).css("cursor", "default");
 
 				if(mouseup_cond) {
+					if (mouseup_cond === 'ebook_pdf_download') {
+						$(`#pdf_icon_id${co_id}`).addClass('btn_ripple_vdco');
+					} else {
+						$(`#pdf_icon_id${co_id}`).addClass('ripple_pdf');
+					}
 					$(`#ply_btn_id${co_id}`).addClass('btn_ripple_vdco');
-					$(`#pdf_icon_id${co_id}`).addClass('ripple_pdf');
 				} else {
 					$(`#ply_btn_id${co_id}`).removeClass('btn_ripple_vdco');
 					$(`#pdf_icon_id${co_id}`).removeClass('ripple_pdf');
+					$(`#pdf_icon_id${co_id}`).removeClass('btn_ripple_vdco');
 				}
 			}
 			
@@ -810,7 +816,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}, 200);
 	}
 
-	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null) {
+	$scope.openPdfViewer = function(html_pdf_view_btn, course_id, dropbox_file_id, check_free_Status, check_paid_status, video_id = null, is_download = false) {
 		// The function is used for showing E-Library and Video Courses(Study Material) PDF, if video_id = null then the function is used for E-library otherwise used for Video Courses.
 		if (!check_free_Status && $scope.hide_price_container && !check_paid_status) {
 			return;
@@ -851,15 +857,24 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let encoded_pdf_url = $(html_pdf_view_btn).attr("pdf-url-cache");
 		if (encoded_pdf_url) {
 			$scope.package_loader_animation = false;
-			openPdfInModal(decodeStringToObject(encoded_pdf_url), '#pdf_view_modal');
+			let pdf_url = decodeStringToObject(encoded_pdf_url);
+			if (is_download === true) {
+				window.open(pdf_url, '_blank');
+			} else {
+				openPdfInModal(pdf_url, '#pdf_view_modal');
+			}
 		} else {
 			$http(req).then(function (response) {
 				let data = response.data;
 				if (data.status) {
 					$scope.package_loader_animation = false;
 					let pdf_view_url = video_id ? data.result.data.dropbox_temp_link : data.result.data;
-					openPdfInModal(pdf_view_url, '#pdf_view_modal');
-					$(html_pdf_view_btn).attr("pdf-url-cache", encodeDataToString(pdf_view_url));
+					if (is_download === true) {
+						window.open(pdf_view_url, '_blank');
+					} else {
+						openPdfInModal(pdf_view_url, '#pdf_view_modal');
+						$(html_pdf_view_btn).attr("pdf-url-cache", encodeDataToString(pdf_view_url));
+					}
 				}
 				else {
 					$scope.package_loader_animation = false;
