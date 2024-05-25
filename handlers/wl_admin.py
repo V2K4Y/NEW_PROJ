@@ -32,6 +32,7 @@ from collections import OrderedDict
 # FCM
 from google.oauth2 import service_account
 import google.auth.transport.requests
+from util.auto_update.autoFreeZoomAccountsPool import endExistingMeeting
 
 ##################################################################################################################
 
@@ -12525,17 +12526,43 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
-            live_class_schedule_id = int(self.get_argument('live_class_schedule_id'))
-            # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user.
+            live_class_schedule_id = self.get_argument('live_class_schedule_id')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1;"
-                    if await connection.execute(q, live_class_schedule_id):
+                # Get necessary meeting details to properly end the meeting and free the pool
+                q = '''
+                    SELECT SLC.zoom_account_id, SLC.zoom_meeting_id, ZAP.zoom_s2s_oauth_access_token
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER join eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                    WHERE SLC.ID = $1;
+                    '''
+                db_result_current_meeting_details = await connection.fetchrow(q, int(live_class_schedule_id))
+
+                if db_result_current_meeting_details:
+                    # Call function to end meeting on Zoom's end
+                    await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
+                    async with connection.transaction():
+                        # Update eg_zoom_accounts_pool to reflect that meeting isn't active
+                        q = '''
+                            UPDATE eg_zoom_accounts_pool
+                            SET is_meeting_active = NULL
+                            WHERE ID = $1;
+                            '''
+                        await connection.execute(q, db_result_current_meeting_details['zoom_account_id'])
+
+                        # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes
+                            SET host_explicitly_ended_meeting = TRUE, zoom_account_id = NULL
+                            WHERE ID = $1;
+                            '''
+                        await connection.execute(q, int(live_class_schedule_id))
+
+                        # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                         q = '''
                             DELETE FROM eg_%s_usermeta
                             WHERE user_id = $1 AND meta_key = 'hosting_live_class' AND meta_value = $2;
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, str(live_class_schedule_id))
+                        await connection.execute(q, self.current_user, live_class_schedule_id)
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
