@@ -303,8 +303,7 @@
 }
 @media screen and (max-width: 550px) {
     .offer_link {
-        height: 170px;
-        aspect-ratio: 2 / 1;
+        height: 50vw;
     }
 }
 @media screen and (max-width: 992px) {
