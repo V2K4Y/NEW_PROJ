@@ -9412,15 +9412,19 @@ class PaymentAnalytics(BaseHandler):
 
             for row in db_result:
                 pack_type = row['pack_type']
-                # Assign pack type for transactions related to video course, eLibrary and Live class course
+                pack_validity = row['validity']
+                # Assign pack type for transactions related to video course, E-Library and Live class course
                 if not pack_type:
                     if row['video_course_name']:
                         pack_type = os.getenv('VIDEO_COURSE_PACK_TYPE')
+                        pack_validity = os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')
                     elif row['ebook_course_name']:
                         pack_type = os.getenv('EBOOK_COURSE_PACK_TYPE')
+                        pack_validity = os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
                     elif row['live_class_course_name']:
                         pack_type = os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')
-                info = [row['user_name'], row['user_phone'], row['user_email'], row['pack_name'], row['amount'], row['txnid'], row['date_created'], row['device_name'], row['android_package_name'], row['validity'], row['gateway_type'], row['client_earning'], row['client_earning_relationship_id'], pack_type,
+                        pack_validity = os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')
+                info = [row['user_name'], row['user_phone'], row['user_email'], row['pack_name'], row['amount'], row['txnid'], row['date_created'], row['device_name'], row['android_package_name'], pack_validity, row['gateway_type'], row['client_earning'], row['client_earning_relationship_id'], pack_type,
                     row['book_title'], row['video_course_name'], row['ebook_course_name'], row['live_class_course_name'], row['personal_interview_package_name']]
                 # Clubbing client relationship into "client_earning_relationship_id" key to reduce request size
                 if row['client_earning_relationship_id'] is not None:
