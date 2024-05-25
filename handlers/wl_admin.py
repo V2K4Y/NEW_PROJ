@@ -7068,12 +7068,12 @@ class HomePage(BaseHandler):
         ###################### Fetch git Commit History: ######################
 
         # Format the date in a way that Git understands
-        date_7_days_ago_str = ((datetime_end - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d')
+        date_30_days_ago_str = ((datetime_end - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d')
 
         # Define the command to get commit titles and dates since yesterday
         # Here, %cd is used for the commit date, and %s for the commit title.
         # You can customize the date format directly in the command using the --date option.
-        cmd = ['git', 'log', '--since={}'.format(date_7_days_ago_str), '--date=format:%Y-%m-%d', '--pretty=format:%cd / %an / %s']
+        cmd = ['git', 'log', '--since={}'.format(date_30_days_ago_str), '--date=format:%Y-%m-%d', '--pretty=format:%cd / %an / %s']
 
         # Run the command
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
