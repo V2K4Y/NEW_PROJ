@@ -836,9 +836,14 @@
 													<div>{{!hide_price_container === false ? 'Click' : 'Contact administrator' }} to <span style="font-weight: 600;">unlock</span> this course</div>
 												</div>
 											</div>
+											<div class="video_courses_tooltip_container" id="vdo_id_pdf{{!e_library_accordion_details[0].split(':')[1]}}" style="display: none;" ng-class="($index === 0 && folder_id === 'null') ? 'tooltip_top_index_zero_video_course' : 'tooltip_top_index_not_zero'">
+												<div class="video_courses_tooltip_message_pdf" style="pointer-events: none;" disabled>
+													<div>Click on icons at right to view or download E-Book</div>
+												</div>
+											</div>
 											<div class="col-md-12 col-lg-12 col-xl-12">
 												<div class="row live_class_free_class_bottom_card" style="background: #FFF; border-top: 1px solid #E5E5E5; position: relative;">
-													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" ng-click="show_amount_and_btn !== true && openPdfViewer(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])" style="height: 52px; display: flex; align-items: center;" ng-class="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? 'ebco_popup_card_free' : 'ebco_popup_card_purchase'" ng-mouseenter="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], false, true)" ng-mouseleave="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])">
+													<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="vdo_card{{!e_library_accordion_details[0].split(':')[1]}}" ng-click="show_amount_and_btn !== true && !((e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7]) && allow_ebooks_download) && openPdfViewer(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])" style="height: 52px; display: flex; align-items: center;" ng-class="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? 'ebco_popup_card_free' : 'ebco_popup_card_purchase'" ng-mouseenter="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], allow_ebooks_download, 'ebook_pdf_download')" ng-mouseleave="unlockCourse(e_library_accordion_details[0].split(':')[1], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], allow_ebooks_download, false)">
 														<div class="row video_courses_inner_card_free" style="align-items: center; width: 100%; margin: 0 8px !important;">
 															<div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" style="display: flex; flex-direction: row; align-items: center; padding: 0px;">
 																<img class="ebco_thumbnail" src="/static/images/l2_page/pdf_file_icn.png">
@@ -847,7 +852,8 @@
 																</div>
 															</div>
 															<div class="col-xs-3 col-sm-3 col-md-3 col-lg-3" style="display: flex; align-items: center; justify-content: end; padding-right: 0px;">
-																<img src="/static/images/l2_page/ebco_eye_icon.png" ng-style="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" style="opacity: 1;">
+																<img id="ply_btn_id{{!e_library_accordion_details[0].split(':')[1]}}" src="/static/images/l2_page/ebco_eye_icon.png" ng-click="show_amount_and_btn !== true && openPdfViewer(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7])"  alt="view_ebook" ng-style="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" style="cursor: pointer;">
+																<img id="pdf_icon_id{{!e_library_accordion_details[0].split(':')[1]}}" ng-if="allow_ebooks_download === true" src="/static/images/l2_page/download_pdf_icon.png" ng-click="show_amount_and_btn !== true && allow_ebooks_download && openPdfViewer(this, current_ebco_id, e_library_accordion_details[0], e_library_accordion_details[2], e_library_course_details_accordion_data[current_ebco_id][1][7], null, true)"  ng-style="e_library_accordion_details[2] || e_library_course_details_accordion_data[current_ebco_id][1][7] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="download_ebook_icon" style="margin-left: 21px; cursor: pointer;">
 															</div>
 														</div>
 													</div>

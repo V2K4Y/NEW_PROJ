@@ -20,6 +20,7 @@ $('body').on('website_feature_loaded', function() {
 function init() {
     showCreateNewCourseCard();
     resetExistingCoursesFilters(1);
+    showAllowDownloadPdfStatus();
 
     // For desktop view, we need the modal to be larger than achievable from "modal-lg". Hence we are setting it manually below.
     const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
@@ -61,6 +62,24 @@ function showCreateNewCourseCard() {
     $(".create_ebook_course_step_2_items").hide();
     $("#card_create_new_ebook_course").fadeIn();
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+}
+
+function showAllowDownloadPdfStatus() {
+    let url = "/wl_admin/packages/e_library_packages";
+    let request_ds = {
+        "action": "get_allow_pdf_download_feature_status",
+    };
+    $.post(url, request_ds, function(resp) {
+        if (resp.status) {
+            if (resp.result.data == 2) {
+                $('#card_existing_courses input[name="enable_disable_allow_download"]').prop("checked", true);
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
 }
 
 function updateExistingCoursesCard(page_id) {
@@ -1589,6 +1608,33 @@ function getAttachedEbook(element, ebook_id){
     }).fail(function () {
         alert("Server side error");
     })
+}
+
+function enableDisableAllowDownloadEbooks(element) {
+    let current_status = element.checked;
+    if (confirm(`Are you sure you want to ${current_status ? "enable" : "disable"} the feature to download E-Library PDFs from the portal?`)) {
+        $(element).prop('disabled', true);
+        let url = "/wl_admin/packages/e_library_packages";
+        let request_ds = {
+            "action": "change_allow_pdf_download_feature_status",
+            "status": current_status ? 2 : 1        // Used value 2 for enable and 1 for disable because used the value to directly store in meta_value
+        };
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                generateAlert(true, "Successfully Updated");
+            } else {
+                generateAlert(false, resp.msg);
+                $(element).prop('checked', !current_status);
+            }
+        }).fail(function() {
+            alert("Server side error");
+            $(element).prop('checked', !current_status);
+        }).always(function() {
+            $(element).prop('disabled', false);
+        });
+    } else {
+        $(element).prop('checked', !current_status);
+    }
 }
 
 function loadUploadedImageFile(event, row_id, tag_name, input_object, type) {

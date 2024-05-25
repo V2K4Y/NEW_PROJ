@@ -16845,5 +16845,31 @@ class ELibraryPackages(BaseHandler):
 
             return self.write_api_response(1)
         
+        elif action == "get_allow_pdf_download_feature_status":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                e_library_feature_key_value = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_e_library')
+                if e_library_feature_key_value:
+                    return self.write_api_response(e_library_feature_key_value)
+            return self.write_api_response("", False, 'Something Went Wrong')
+
+        elif action == "change_allow_pdf_download_feature_status":
+            status = self.get_body_argument('status')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_whitelabel_client_features
+                        SET meta_value = $1
+                        WHERE client_id = $2 AND meta_key = $3;
+                        '''
+                    await connection.execute(q, status, self.eg_hosttable_prefix, 'ft_allow_e_library')
+
+            return self.write_api_response(1)
+        
         else:
             return self.write_api_response("", False, "Invalid action")
