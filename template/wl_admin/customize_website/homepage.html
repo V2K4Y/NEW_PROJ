@@ -2274,7 +2274,7 @@
                                     const img_static_path = '/static/eg_dynamics_page/images';
                                     const doc_script = document.currentScript.previousElementSibling.getElementsByClassName('row')[0];
                                     const xhr = new XMLHttpRequest();
-                                    xhr.open('GET', `/api/v1/ecatalog/L0?action=get_count_for_t2`);
+                                    xhr.open('GET', `/api/v1/ecatalog/L0`);
                                     xhr.onload = function () {
                                         if (xhr.status === 200) {
                                             const resp = JSON.parse(xhr.responseText);

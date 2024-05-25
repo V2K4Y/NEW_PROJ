@@ -601,39 +601,67 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        action = self.get_argument('action', None)
-        res = ''
         async with self.settings['pool'].acquire() as connection:
-            if action != 'get_count_for_t2':
-                q = '''
-                    SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
-                    FROM eg_exams AS L0
-                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    WHERE LL0.level = 0
-                    ORDER BY LL0.popularity;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q)
             q = '''
-                SELECT key_name, key_value
-                FROM eg_cached_data_per_portal
-                WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id = $2;
+                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
+                FROM eg_exams AS L0
+                INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                WHERE LL0.level = 0
+                ORDER BY LL0.popularity;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            res = await connection.fetch(q)
+
+            q = '''
+                SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            db_result_fetch_product_and_test_data = await connection.fetch(q, ['total_tests', 'products_count'], self.eg_hosttable_prefix)
-            fetch_product_and_test_data = {_['key_name'] : _['key_value'] for _ in db_result_fetch_product_and_test_data}
-            products = escape.json_decode(fetch_product_and_test_data['products_count'])
-            total_tests = escape.json_decode(fetch_product_and_test_data['total_tests']) if fetch_product_and_test_data.get('total_tests') else 0
-            if total_tests:
-                total_tests = sum(total_tests.values())
-            
+            enabled_features_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes'])
+            enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
+
+            optional_q, optional_course_count_key, products = "", [], dict()
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT total_books.total_books_count, total_pi.total_pi_count
+                        FROM (SELECT COUNT(1) AS total_books_count FROM eg_book_details WHERE flipkart_pod_status = TRUE) AS total_books,
+                             (SELECT COUNT(1) AS total_pi_count FROM eg_personal_interview_packages WHERE active = TRUE) AS total_pi;
+                        '''
+                    db_result_pi_and_books_count = await connection.fetchrow(q)
+                    if db_result_pi_and_books_count['total_books_count'] > 0:
+                        products['total_books_count'] = db_result_pi_and_books_count['total_books_count']
+                    if db_result_pi_and_books_count['total_pi_count'] > 0:
+                        products['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
+            if 'ft_allow_video_course' in enabled_features:
+                optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
+            if 'ft_allow_live_classes' in enabled_features:
+                optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
+            if 'ft_allow_e_library' in enabled_features:
+                optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+            optional_course_count_key = ", ".join(optional_course_count_key)
+            if optional_course_count_key:
+                q = '''
+                    SELECT %s
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if 'ft_allow_video_course' in enabled_features and db_result_courses_count['total_video_courses'] > 0:
+                    products[ 'total_video_courses'] = db_result_courses_count['total_video_courses']
+                if 'ft_allow_live_classes' in enabled_features and db_result_courses_count['total_live_class_courses'] > 0:
+                    products['total_live_classes_courses'] = db_result_courses_count['total_live_class_courses']
+                if 'ft_allow_e_library' in enabled_features and db_result_courses_count['total_ebook_courses'] > 0:
+                    products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
             q = '''
-                SELECT x1.total_exams, x2.total_users FROM
+                SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
+                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
             stats = await connection.fetchrow(q)
 
@@ -641,7 +669,7 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': '',
             'exams_covered': stats['total_exams'],
-            'tests_available': total_tests,
+            'tests_available': stats['total_tests'],
             'questions_attempted': '',
             'L0': [],
             'products': products
@@ -657,22 +685,21 @@ class EC_L0(BaseHandler):
             data['users_month'] = count + stats['total_users']
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
-        if res:
-            for x in res:
-                if x['image_url'] is None:
-                    image_url = 'static/images/default_exam.png'        # Default image for exams
-                else:
-                    image_url = x['image_url']
-                data['L0'].append({
-                    'name': x['exam_name'],
-                    'url': '/api/v1/ecatalog/L1/' + str(x['id']),
-                    'L1': [],
-                    'id': x['id'],
-                    'image_url': image_url
-                })
+        for x in res:
+            if x['image_url'] is None:
+                image_url = 'static/images/default_exam.png'        # Default image for exams
+            else:
+                image_url = x['image_url']
+            data['L0'].append({
+                'name': x['exam_name'],
+                'url': '/api/v1/ecatalog/L1/' + str(x['id']),
+                'L1': [],
+                'id': x['id'],
+                'image_url': image_url
+            })
 
-            if data['L0']:
-                data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.isAndroidOrIos())
+        if data['L0']:
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.isAndroidOrIos())
         self.write_api_response(data)
 
 
