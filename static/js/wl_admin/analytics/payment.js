@@ -151,7 +151,7 @@ function getPaymentReport() {
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
                 if (row[11] !== null) {
                     client_revenue = row[11];
-                    if (row[13] !== null) {
+                    if (row[13] !== null && row[12] !== null) {
                         if (meta[row[12]][0] == 1) {
                             // Base Price sharing model
                             let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
