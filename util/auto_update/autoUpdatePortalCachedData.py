@@ -306,6 +306,50 @@ async def main():
                         db_keys_data['analytics_free_attended_live_class_%s_days' % days] = escape.json_encode(free_attended_live_class_graph_data)
 
                     ######################################################################
+                    # METRIC 9 : Get Products data count.
+                    q = '''
+                        SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                        '''
+                    enabled_features_data = await connection.fetch(q, wlc['id'], ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes'])
+                    enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
+
+                    optional_q, optional_course_count_key, products = "", [], dict()
+                    if wlc['id'] == 1:
+                            q = '''
+                                SELECT total_books.total_books_count, total_pi.total_pi_count
+                                FROM (SELECT COUNT(1) AS total_books_count FROM eg_book_details WHERE flipkart_pod_status = TRUE) AS total_books,
+                                    (SELECT COUNT(1) AS total_pi_count FROM eg_personal_interview_packages WHERE active = TRUE) AS total_pi;
+                                '''
+                            db_result_pi_and_books_count = await connection.fetchrow(q)
+                            if db_result_pi_and_books_count['total_books_count'] > 0:
+                                products['total_books_count'] = db_result_pi_and_books_count['total_books_count']
+                            if db_result_pi_and_books_count['total_pi_count'] > 0:
+                                products['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
+                    if 'ft_allow_video_course' in enabled_features:
+                        optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                        optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
+                    if 'ft_allow_live_classes' in enabled_features:
+                        optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                        optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
+                    if 'ft_allow_e_library' in enabled_features:
+                        optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                        optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+                    optional_course_count_key = ", ".join(optional_course_count_key)
+                    if optional_course_count_key:
+                        q = '''
+                            SELECT %s
+                            FROM eg_exams AS L2
+                            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                            ''' % (optional_course_count_key, wlc['id'], optional_q)
+                        db_result_courses_count = await connection.fetchrow(q, wlc['id'])
+                        if 'ft_allow_video_course' in enabled_features and db_result_courses_count['total_video_courses'] > 0:
+                            products[ 'total_video_courses'] = db_result_courses_count['total_video_courses']
+                        if 'ft_allow_live_classes' in enabled_features and db_result_courses_count['total_live_class_courses'] > 0:
+                            products['total_live_classes_courses'] = db_result_courses_count['total_live_class_courses']
+                        if 'ft_allow_e_library' in enabled_features and db_result_courses_count['total_ebook_courses'] > 0:
+                            products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
+                    db_keys_data['products_count'] = escape.json_encode(products)
+                    
                     # INSERT / UPDATE values in database
                     current_update_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     db_insert_update_data = [(wlc['id'], key_name, key_value, current_update_time) for key_name, key_value in db_keys_data.items()]
