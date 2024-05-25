@@ -3395,7 +3395,15 @@ CREATE TABLE eg_current_affairs (
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
 The keys cannot be repeated for a give "origin_wl_id" and currently reserved ones are listed below:
-    • total_tests                           : L5 count
+    • total_tests                           : {
+                                                Current Affairs: current affairs count
+                                                Mock Test: mock test count
+                                                Practice Test: practice test count
+                                                Previous Year Paper: previous year paper count
+                                                Sectional Test: sectional test count
+                                                Topic-Wise Test: topic wise test count
+                                              }
+    • total_quizes_count                    : quizes count
     • total_exams                           : L2 count
     • total_question_attempted              : Total count of questions derived from eg_tests and eg_user_report table
     • trending_l2s                          : Top 10 L2s with name, attempted no and image derived from eg_user_report
