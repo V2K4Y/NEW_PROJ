@@ -9145,7 +9145,7 @@ class LiveStatsHandler(BaseHandler):
         
         async with self.settings['pool'].acquire() as connection:
             response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
-        
+            response_ds['total_tests'] = sum(escape.json_decode(response_ds['total_tests']).values()) if response_ds.get('total_tests') else 0
         return self.write_api_response(response_ds)
 
 

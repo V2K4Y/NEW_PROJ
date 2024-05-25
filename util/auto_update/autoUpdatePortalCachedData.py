@@ -131,16 +131,38 @@ async def main():
                 # Update cache for all the clients
                 for wlc in curr_batch_wl_clients:
                     print('Updating for client:', wlc['domain'])
-
+                    allowed_origin_wl_ids = [1, wlc['id']]
+                    allowed_visiblity = [9]
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                    show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', wlc['id'])
+                    if show_in_review_tests:
+                        allowed_visiblity.append(7)
                     ######################################################################
                     # Metric 1: Get total L2 and L5 count for the client
+                    q = "SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2" % (wlc['id'])
+                    total_exam_tests = await connection.fetchval(q)
+                    
                     q = '''
-                        SELECT x1.total_exams, x2.total_tests FROM
-                            (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
-                            (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level = 4)) AS x2
+                        SELECT L3T.tag_name_1, COUNT(ET.ID)
+                        FROM eg_%s_section_subscription AS LL3
+                        INNER JOIN eg_sections AS L4 ON L4.parent_id = LL3.ID
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
+                        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = LL3.ID
+                        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
+                        GROUP BY L3T.tag_name_1;
                         ''' % (wlc['id'], wlc['id'])
-                    total_exam_tests = await connection.fetchrow(q)
-
+                    db_result_tag_wise_L3_count = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids)
+                    
+                    q = '''
+                        SELECT COUNT(EQ.ID)
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = EQ.l2_id
+                        INNER JOIN eg_quiz_meta AS EQM ON EQ.ID = EQM.ID
+                        WHERE EQM.visibility = 9;
+                        ''' % wlc['id']
+                    quizes_count = await connection.fetchval(q)
                     ######################################################################
                     # Metric 2: Calculate total_attempted_questions from attempted L5 insight
                     q = '''
@@ -167,10 +189,11 @@ async def main():
                     ######################################################################
                     # Aggregate keys for which data has been calculated, keys for homepage graph will be created dynamically according to `WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS`
                     db_keys_data = {
-                        'total_exams': str(total_exam_tests['total_exams']),
-                        'total_tests': str(total_exam_tests['total_tests']),
+                        'total_exams': str(total_exam_tests),
+                        'total_tests': escape.json_encode(dict(db_result_tag_wise_L3_count) if db_result_tag_wise_L3_count else {}),
                         'total_question_attempted': str(total_attempted_questions),
-                        'trending_l2s': escape.json_encode(trending_l2s_formatted_data)
+                        'trending_l2s': escape.json_encode(trending_l2s_formatted_data),
+                        'total_quizes_count' : str(quizes_count)
                     }
 
                     for days in WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS:

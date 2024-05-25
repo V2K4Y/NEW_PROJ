@@ -1183,28 +1183,15 @@ class GenericHandler(BaseHandler):
                 # -1 value of L1 id represents a special case because we know IDs cannot be negative. We went for this design to prevent having the complexity of a new argument in request.
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT L3T.tag_name_1, COUNT(ET.ID)
-                        FROM eg_%s_section_subscription AS LL3
-                        INNER JOIN eg_sections AS L4 ON L4.parent_id = LL3.ID
-                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                        INNER JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
-                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
-                        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = LL3.ID
-                        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
-                        GROUP BY L3T.tag_name_1;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    db_result_tag_wise_L3_count = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids)
-                    q = '''
-                        SELECT COUNT(EQ.ID)
-                        FROM eg_quizes AS EQ
-                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = EQ.l2_id
-                        INNER JOIN eg_quiz_meta AS EQM ON EQ.ID = EQM.ID
-                        WHERE EQM.visibility = 9;
-                        ''' % self.eg_hosttable_prefix
-                    quizes_count = await connection.fetchval(q)
+                        SELECT key_name, key_value
+                        FROM eg_cached_data_per_portal
+                        WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id = $2;
+                        '''
+                    db_result_cached_data = await connection.fetch(q, ['total_tests', 'total_quizes_count'], self.eg_hosttable_prefix)
+                test_cached_data = {_['key_name'] : _['key_value'] for _ in db_result_cached_data}
                 response_ds = {
-                    'tag_wise_test_count': dict(db_result_tag_wise_L3_count),
-                    'quizes_count': quizes_count
+                    'tag_wise_test_count': escape.json_decode(test_cached_data['total_tests']),
+                    'quizes_count': test_cached_data['total_quizes_count']
                 }
                 return self.write_api_response(response_ds)
 
