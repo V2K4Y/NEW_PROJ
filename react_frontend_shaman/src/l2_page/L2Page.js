@@ -384,7 +384,7 @@ export default class L2Page extends Component {
                             }
                         };
                     } else if (e.data.if_action === 'get_ios_app_build_version_and_google_config_client_id') {
-                        if (window.eg_new_app_build_version_check !== undefined && window.eg_new_app_build_version_check > 5.3) {
+                        if (isAppUpdatedToLatestVersion(5.4)) {
                             window.getGoogleClientId = (google_client_id) => {
                                 // Send event to Angular JS to check app version and google client id and then update UI accordingly.
                                 let msg_child = {
