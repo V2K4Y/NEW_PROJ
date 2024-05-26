@@ -250,6 +250,7 @@ class Application(tornado.web.Application):
             (r"/admin/update_test_answer", handlers.admin.UpdateTestAnswer),
             (r"/admin/activate_all_tests", handlers.admin.ActivateAllTests),
             (r"/admin/reported_questions_analytics", handlers.admin.ReportedQuestionsAnalytics),
+            (r"/admin/import_external_site_data", handlers.admin.importExternalSiteData),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),

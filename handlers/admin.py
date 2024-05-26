@@ -358,7 +358,9 @@ class PluggableImportFromJSON(BaseHandler):
             }
         agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
         await externalServices(self.settings['log'], agent_url, data)
-
+        data_map = escape.json_decode(data_map)
+        if 'source_data' in data_map and data_map['source_data'] == 'scrap_data':
+            self.write_api_response(session_id)
 
 class L3Tagging(BaseHandler):
     @privdomainauthenticated
@@ -5338,3 +5340,9 @@ class TechTeam(BaseHandler):
 
         else:
             return self.write_api_response("", False, "Invalid action")
+
+class importExternalSiteData(BaseHandler):
+    @privdomainauthenticated
+    @contentTeam
+    async def get(self):
+        return self.render("admin/import_external_site_data.html")
