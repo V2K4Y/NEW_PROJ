@@ -1,0 +1,149 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+    .text-center {
+        text-align: center;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form method="post" onsubmit="formSubmit()" id="form_data">
+    <h3 style="text-align: center;" id="message">Choose Level 4 to Import Data</h3>
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+                <th style="text-align: center;">Level 4</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L4' name='L4' required></select></td>
+            </tr>
+        </table>
+    </div>
+    <table align="center">
+        <tr>
+            <td>Examsnet Exam URL:</td>
+            <td><input type="text" id="site_url" name="site_url" required></td>
+        </tr>
+        <tr>
+            <td>Examsnet L4 Name:</td>
+            <td><input type="text" id="l4_name" name="l4_name" required></td>
+        </tr>
+    </table>
+    <p class="text-center"><button type="submit" id="submit_button">Submit</button></p>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+
+    function getCookie() {
+        let cookie_arr = document.cookie.split(";");
+        for(let i = 0; i < cookie_arr.length; i++) {
+            let cookie_str = cookie_arr[i];
+            let index = cookie_str.indexOf("=");
+            if (index > -1) {
+                let cookie_name = cookie_str.substring(0, index).trim();
+                let cookie_value = cookie_str.substring(index + 1);
+                if (cookie_name === 'eg_user') {
+                    // Remove all double quotes
+                    cookie_value = cookie_value.replace(/"/g, '');
+                    return decodeURIComponent(cookie_value);
+                }
+            }
+        }
+        return null;
+    }
+
+    function formSubmit() {
+        event.preventDefault();
+        let site_url = $('#site_url').val()
+        let pattern = /^https:\/\/www\.examsnet\.com\/exams\/[\w-]+$/;
+        if (!pattern.test(site_url)) {
+            alert('Invalid URL! Please enter valid url.');
+        }
+        let request_ds = {
+            'l0_id': $('#L0').val(),
+            'l1_id': $('#L1').val(),
+            'l2_id': $('#L2').val(),
+            'l3_id': $('#L3').val(),
+            'l4_id': $('#L4').val(),
+            'site_url': site_url,
+            'l4_name': $('#l4_name').val(),
+            'base_url': window.location.origin,
+            'user_cookie': getCookie()
+        };
+        $('#submit_button').prop('disabled', true);
+        let url = 'http://192.168.9.21:8000/scrap_data_external_site';
+        if (window.location.origin === 'https://stgtestseries.edugorilla.com'){
+            url = 'http://192.168.9.21:8090/scrap_data_external_site';
+        }
+
+        $.ajax({
+            type: "POST",
+            url: url,
+            data: request_ds,
+            headers: {
+                'Origin': ''
+            },
+            success: function(resp) {
+                alert(resp.msg);
+                $('#form_data')[0].reset();
+                $('#submit_button').prop('disabled', false);
+            },
+            error: function() {
+                html_string = `<style>
+                        ol {
+                            display:grid; 
+                            justify-content: center; 
+                            align-items: center;
+                            font-size:20px;
+                        }
+                        p {
+                            font-size:20px;
+                            margin-top:20px
+                        }
+                        img {
+                            margin-top: 10px;
+                        }
+                    </style>
+                    <h3 style="color: red; text-align:center;margin-top:50px">Please follow below mentioned steps!</h3>
+                    <ol>
+                        <li>
+                            <p>Click the Secured icon.</p>
+                            <img src="static/images/secure_icon.png">
+                        </li>
+                        <li>
+                            <p>Click On "Site settings" open in Popup.</p>
+                            <img src="static/images/site_setting.png">
+                        </li>
+                        <li>
+                            <p>Change "Insecure content" into Allow.</p>
+                            <img src="static/images/insecure_content.png">
+                        </li>
+                    </ol>`
+                $('body').html(html_string).removeAttr('style');
+            },
+            complete: function() {
+                $('#submit_button').prop('disabled', false);
+            }
+        });
+    }
+
+</script>
+{% end %}
