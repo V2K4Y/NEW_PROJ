@@ -346,10 +346,10 @@ async function egRecordingStart() {
             }
             let [camera_stream, screen_stream] = [new MediaStream(camera_tracks), new MediaStream(screen_tracks)];
             screen_stream.getVideoTracks().forEach((track) => track_settings = track.getSettings());
-            // Painting canvas to make camera stream play at lower right of the screen
+            // Painting canvas to make camera stream play at upper right corner of the screen
             [screen_stream.width, screen_stream.height, camera_stream.width, camera_stream.height] = [track_settings.width, track_settings.height, track_settings.width / 5, track_settings.height / 5];
             screen_stream.fullcanvas = true;
-            [camera_stream.top, camera_stream.left] = [screen_stream.height - camera_stream.height, screen_stream.width - camera_stream.width]
+            [camera_stream.top, camera_stream.left] = [0, screen_stream.width - camera_stream.width]
             let multiple_stream_array = [camera_stream, screen_stream];
             return multiple_stream_array
         } else if (window[0].eg_media_stream || window[0].eg_video_stream) {    // Record either camera or screen
