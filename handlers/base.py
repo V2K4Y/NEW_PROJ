@@ -831,7 +831,8 @@ def contentTeam(method):
             # 1436      - Shubham
             # 124663    - Atif Zaheer Khan
             # 685215    - Sanjeev Pandey
-            user_ids = [1, 901, 1436, 124663, 685215]
+            # 1872125   - Akansha Gupta
+            user_ids = [1, 901, 1436, 124663, 685215, 1872125]
             if self.request.host == 'stgtestseries.edugorilla.com':
                 user_ids.extend([2758550])
             if self.current_user in user_ids:
