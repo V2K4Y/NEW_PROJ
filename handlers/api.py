@@ -1529,6 +1529,8 @@ class TestReport(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_user_report = await connection.fetchrow(q, rid)
             self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
+            if res_user_report is None:
+                return self.write_api_response("", False, "Requested report is no longer avialable")
             # Check if global user ranking is allowed for the client
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
             global_ranking_enabled = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
