@@ -55,7 +55,8 @@ export default class SearchExams extends Component {
                     let url = '/api/v1/ecatalog/examajaxsearch';
                     let resp = await egAPICall(url, null, null, opt_req_parameters);
                     if (resp.status) {
-                        this.setState({ searched_exam_data: resp.result.data }, () => {
+                        // Filter the L2 exams as response also includes L1 exam data
+                        this.setState({ searched_exam_data: resp.result.data.filter((data) => data.url.split("/")[1].includes("tests")) }, () => {
                             // If string not matched with any exam, then we will update the text accordingly.
                             if (this.state.searched_exam_data.length === 0) {
                                 this.setState({ modal_body_search_text: "Oops! Wrong exam name, please try again" });
