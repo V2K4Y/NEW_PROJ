@@ -55,8 +55,8 @@
                         // Array includes the client portals who don't want Apple Login in their portal.
                         const hide_apple_login_for_client = ["studententrance.com"].includes(window.location.host);
                         $scope.$apply(() => {
-                            // Will show Apple Login only if app version > 4.3 and 'hide_apple_login_for_client' value is false.
-                            $scope.is_apple_login_allowed = e.data.if_data.eg_version > 4.3 && !hide_apple_login_for_client;
+                            // Will show Apple Login only if app is updated and 'hide_apple_login_for_client' value is false.
+                            $scope.is_apple_login_allowed = e.data.if_data.is_app_updated && !hide_apple_login_for_client;
                             // Will show google login only either if client id stored in DB and client id configured in XCode are same or if priviledged client.
                             $scope.is_google_login_allowed = (e.data.if_data.eg_google_client_id === $('.ios_google_client_id').text()) || WHITELABEL_PRIVILEDGE_CLIENT;
                         });

@@ -387,10 +387,11 @@ export default class L2Page extends Component {
                         if (isAppUpdatedToLatestVersion(5.4)) {
                             window.getGoogleClientId = (google_client_id) => {
                                 // Send event to Angular JS to check app version and google client id and then update UI accordingly.
+                                // As Apple Login released in version 4.4 and control here implies that app is updated to 5.4 so we set the 'is_app_updated' value to true here.
                                 let msg_child = {
                                     'if_action': 'ios_app_build_version_and_google_config_client_id',
                                     'if_data': {
-                                        eg_version: window.eg_new_app_build_version_check,
+                                        is_app_updated: true,
                                         eg_google_client_id: google_client_id.replace('.apps.googleusercontent.com', '')
                                     }
                                 }
@@ -407,7 +408,7 @@ export default class L2Page extends Component {
                             let msg_child = {
                                 'if_action': 'ios_app_build_version_and_google_config_client_id',
                                 'if_data': {
-                                    eg_version: window.eg_new_app_build_version_check,
+                                    is_app_updated: isAppUpdatedToLatestVersion(4.4),
                                     eg_google_client_id: null
                                 }
                             }
