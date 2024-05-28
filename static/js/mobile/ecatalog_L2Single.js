@@ -362,7 +362,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 					if ($scope.all_test.tests_available === 0) {
 						$('.no_testseries_container').css('display', 'flex');
-						if (is_iOS && 'ft_ios_app_created' in client_features_status_cookie_value || is_android && 'android_main_app_url' in client_meta_cookie_value) {
+						if (is_iOS && 'ft_ios_app_created' in client_features_status_cookie_value && client_features_status_cookie_value['ft_ios_app_created'] || is_android && 'android_main_app_url' in client_meta_cookie_value && client_meta_cookie_value['android_main_app_url']) {
 							$('.app_redirect_container').css('display', 'grid');
 							$scope.showRedirectDataToApp();
 						} else {
