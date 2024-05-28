@@ -27,7 +27,7 @@
     - [ ] **JS & CSS file change**
         - Find all the occurrences of the **JS** and **CSS** files in which current changes are done using `CTRL + SHIFT + F` on the filename.
     - [ ] **Base file change**
-        - Find all the occurrences of the .template file in which the current cahnges are done using `CTRL + SHIFT + F` on the `{% extends <filename>.template %}`
+        - Find all the occurrences of the .template file in which the current changes are done using `CTRL + SHIFT + F` on the `{% extends <filename>.template %}`
 - Special case testing:
     - [ ] Test on iOS and Android app in case web-view is used, to confirm regarding the use of web-view, contact respective project owners.
     - [ ] Test for logged-in and logged-out users if changes occurred on L2 page.
