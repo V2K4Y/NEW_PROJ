@@ -36,13 +36,15 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
     // If app is updated, then we set the value as true otherwise depends on the Global loader
     const is_global_loader_active = isAppUpdatedToLatestVersion(6.0) ? true : GLOBAL_LOADER_READY.active;
 
-    if (show_loader_api_call && is_global_loader_active) {
-        updateLoaderCounterState(true);
-    }
-
     const options = {
         url: url,
         xhrFields: { withCredentials: true },
+        beforeSend: () => {
+            // Incrementing loader count just before sending the request
+            if (show_loader_api_call && is_global_loader_active) {
+                updateLoaderCounterState(true);
+            }
+        },
         success: (resp) => {
             if (resp.status) {
                 // If callback is present then we will handle the success response here, otherwise calling component will handle the success response.
