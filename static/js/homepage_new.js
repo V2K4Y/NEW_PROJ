@@ -500,7 +500,7 @@
                             $scope.product_index = 0;
                             if (data.tests_available > 0) {
                                 let tests_count = convertToNumberSystem(data.tests_available, ft_allow_international_currency);
-                                let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent["analytics_data_text"][3] ? 'Tests' : $scope.vernacularStaticTextContent["analytics_data_text"][3];
+                                let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent["analytics_data_text"][3] ? 'Tests' : $scope.vernacularStaticTextContent["analytics_data_text"][3][data.tests_available > 1 ? 0 : 1];
                                 $scope.product_data.push(["nobs_icon-4", tests_count, title]);
                                 $scope.current_product  = $scope.product_data[$scope.product_index];
                             }
@@ -508,22 +508,22 @@
                             if ('products' in data) {
                                 if ('total_video_courses' in data.products) {
                                     let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
-                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5];
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5][data.products.total_video_courses > 1 ? 0 : 1];
                                     $scope.product_data.push(["nobs_icon-5", video_courses_count, title]);     
                                 }
                                 if ('total_live_classes_courses' in data.products) {
                                     let total_live_classes_courses = convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
-                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][6] ? 'Live Class Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][6];
-                                    $scope.product_data.push(["nobs_icon-6", total_live_classes_courses, title]);     
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][6] ? 'Live Class Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][6][data.products.total_live_classes_courses > 1 ? 0 : 1];
+                                    $scope.product_data.push(["nobs_icon-6", total_live_classes_courses, title]);
                                 }
                                 if ('total_e_book_courses' in data.products) {
                                     let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
-                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
+                                    let title =  !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7][data.products.total_e_book_courses > 1 ? 0 : 1];
                                     $scope.product_data.push(["nobs_icon-7", total_e_book_courses, title]);
                                 }
                                 if ('total_pi_count' in data.products) {
                                     let total_pi_count = convertToNumberSystem(data.products.total_pi_count, ft_allow_international_currency);
-                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][8] ? 'Mock Interviews' : $scope.vernacularStaticTextContent['analytics_data_text'][8];
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][8] ? 'Mock Interviews' : $scope.vernacularStaticTextContent['analytics_data_text'][8][data.products.total_pi_count > 1 ? 0 : 1];
                                     $scope.product_data.push(["nobs_icon-8", total_pi_count, title]);
                                 }
                                 if ('total_books_count' in data.products) {
