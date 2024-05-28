@@ -57,10 +57,7 @@ export default class ELibraryListScreenBase extends Component {
 
     refreshELibraryListScreen = () => {
         // It will refresh the api after course purchase.
-        this.updateLoaderState(true);
-        this.props.refreshParentResponseState(() => {
-            this.updateLoaderState(false);
-        });
+        this.props.refreshParentResponseState();
     }
 
     openCartPage = (cart_page_url) => {
@@ -208,7 +205,7 @@ export class ELibraryCard extends Component {
         }
         // API call for pdf url
         let url = '/api/v1/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             // Callback to be executed either to download ebook or open it directly.
             callback(resp.result.data);

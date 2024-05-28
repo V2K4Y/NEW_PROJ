@@ -1,6 +1,5 @@
 import { Component } from 'react';
 import { egAPICall, custom_modal_styles } from '../../../Constant';
-import { Loader } from '../../../general_components/loader/Loader';
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../../general_components/EGBackArrow';
 import VideosListScreenBase from '../video_list_section/VideoListScreenBase';
@@ -15,21 +14,15 @@ export default class VideoCoursesScreen extends Component {
         this.state = {
             video_courses_data: [],
             video_course_api_response: null,
-            api_call_data_loading: false,
             show_next_modal: false
         };
         // The only point of adding "l2_id" and "video_course_id" as class variable is to help prevent repeated API calls during consecutive opening
         this.l2_id = null; this.video_course_id = null;
     }
 
-    async load(l2_id, video_course_ids_array, tabSwitchPostReady) {
-        /* 
-        1. We have kept the name of argument "tabSwitchPostReady" like that, instead of "callback" because its exclusively getting used for callback, after tab switching.
-           Same convention has also been followed for other functions defined in L2Page.js like "updateTestTabIframeUrl" or "apiCallForQuizAndTests".
-        2. Also if data is already available for the L2, then this function avoids doing API call.
-        */
-       if (this.l2_id === l2_id && this.state.video_courses_data.length > 0) { 
-            tabSwitchPostReady();
+    async load(l2_id, video_course_ids_array) {
+        // If data is already available for the L2, then this function avoids doing API call.
+        if (this.l2_id === l2_id && this.state.video_courses_data.length > 0) { 
             return;
         }
         // Show loader
@@ -46,12 +39,10 @@ export default class VideoCoursesScreen extends Component {
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         this.setState({
             video_courses_data: resp.result.data
-        }, () => {
-            tabSwitchPostReady();
         });
     }
 
-    updateVideoCourseDataInState = (callback) => {
+    updateVideoCourseDataInState = (callback = null) => {
         // Get data of video courses
         let url = `/api/v3/cart/exam_package/0?vdco_id=${this.video_course_id}`;
         egAPICall(url, (eg_this, resp) => {
@@ -81,7 +72,6 @@ export default class VideoCoursesScreen extends Component {
             return;
         }
         this.video_course_id = video_course_id;
-        this.setState({ api_call_data_loading: true });
         this.updateVideoCourseDataInState(() => {
             this.setState({
                 show_next_modal: true
@@ -92,10 +82,6 @@ export default class VideoCoursesScreen extends Component {
     render() {
         return (
             <div className="row">
-                {this.state.api_call_data_loading
-                    ? <Loader />
-                    : null
-                }
                 {this.state.video_courses_data.length > 0
                     ? <div className="col-12">
                         <CourseBanners banner_data={this.state.video_courses_data} bannerClickHandler={this.toggleNextModal} />
@@ -104,7 +90,7 @@ export default class VideoCoursesScreen extends Component {
                     : null
                 }
                 {this.state.video_course_api_response !== null
-                    ? <Modal show={this.state.show_next_modal} fullscreen={true} onEntered={() => { this.setState({ api_call_data_loading: false }) }}>
+                    ? <Modal show={this.state.show_next_modal} fullscreen={true}>
                         <Modal.Header style={{ justifyContent: 'unset' }}>
                             <MdArrowBackIosNew onClick={() => this.toggleNextModal(null)}></MdArrowBackIosNew>
                             <div style={{ fontWeight: '600' }}>{this.state.video_course_api_response.video_course_details[1]}</div>

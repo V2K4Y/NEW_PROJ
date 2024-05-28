@@ -53,7 +53,7 @@ export default class SearchExams extends Component {
                     }
                     // API call for exams search
                     let url = '/api/v1/ecatalog/examajaxsearch';
-                    let resp = await egAPICall(url, null, null, opt_req_parameters);
+                    let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                     if (resp.status) {
                         // Filter the L2 exams as response also includes L1 exam data
                         this.setState({ searched_exam_data: resp.result.data.filter((data) => data.url.split("/")[1].includes("tests")) }, () => {

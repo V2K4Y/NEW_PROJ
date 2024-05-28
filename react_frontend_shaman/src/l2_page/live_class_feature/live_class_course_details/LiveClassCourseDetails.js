@@ -56,11 +56,6 @@ export default class LiveClassCourseDetails extends Component {
                 show_expand_collapse_arrow: true
             });
         }
-        // When course data comes from cache, we don't do API call and hence no loader is shown, and hence no need to hide as well.
-        // Also its not clubbed with the logic of "course_data_not_cached" few lines above, becasue some DOM calculations needs to be performed before we hide the loader.
-        if (course_data_not_cached) {
-            this.setState({ api_call_data_loading: false });
-        }
     }
 
     /*
@@ -85,9 +80,8 @@ export default class LiveClassCourseDetails extends Component {
         this.setState({
             show_modal_course_details_screen: true
         }, async () => {
-            // Show the loader and set selected course data
+            // Set selected course data
             this.setState({
-                api_call_data_loading: true,
                 live_class_selected_course_data: course_data
             });
             this.course_data = course_data;
@@ -149,10 +143,7 @@ export default class LiveClassCourseDetails extends Component {
 
     getZoomSDKCredentials = async (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
         // API call for zoom sdk credentials
-        this.setState({ api_call_data_loading: true });
-        joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.props.username, () => {
-            this.setState({ api_call_data_loading: false });
-        }, (error_msg) => {
+        joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.props.username, (error_msg) => {
             this.errorStateHandler(error_msg);
         });
     }
@@ -214,7 +205,8 @@ export default class LiveClassCourseDetails extends Component {
         }
         // Get url of video
         let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         // Set video URL so that modal will show
         if (resp.status) {
             this.setState({
@@ -306,7 +298,8 @@ export default class LiveClassCourseDetails extends Component {
             method: 'POST'
         };
         let url = '/api/v2/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             const download_video_api_response = JSON.parse(atob(new URLSearchParams(new URL(resp.result.data).search).get('digest')));
             let download_video_url = download_video_api_response.temp_link;

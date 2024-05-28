@@ -2,7 +2,6 @@ import { Component, createRef } from 'react';
 import styles from './AddMoreExamsScreen2.module.css';
 import { Modal, Accordion } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
-import { Loader } from '../general_components/loader/Loader';
 import accordion_loader from '../general_components/loader/iPhone_loading.gif';
 import CardImages from '../general_components/CardImage';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -18,7 +17,6 @@ export class AddMoreExamsScreen2 extends Component {
             l1_ds_array: [],
             all_exams_data: [],
             show_modal: false,
-            api_call_data_loading: false,
             show_accordion_loader: false,
             active_accordion_idx: null
         }
@@ -29,12 +27,10 @@ export class AddMoreExamsScreen2 extends Component {
         this.setState({ show_modal: !this.state.show_modal }, () => {
             if (this.state.show_modal && l0_name !== null) {
                 this.setState({
-                    api_call_data_loading: true,
                     l0_name: l0_name
                 });
                 let callback = (eg_this, resp) => {
                     eg_this.setState({
-                        api_call_data_loading: false,
                         l1_ds_array: resp.result.data
                     });
                 }
@@ -78,7 +74,8 @@ export class AddMoreExamsScreen2 extends Component {
                     show_accordion_loader: false
                 })
             }
-            egAPICall(url, callback, this);
+            // Not showing global loader for this as gloabl loader is defined for full screen and this is accordion loader which doesn't cover full screen.
+            egAPICall(url, callback, this, null, null, false);
         }
     }
 
@@ -87,7 +84,6 @@ export class AddMoreExamsScreen2 extends Component {
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
-                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className={styles.l1_modal_header}><MdArrowBackIosNew className={styles.back_arrow_l1} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
                         <Modal.Body className={styles.l1_modal_body}>
                             <Accordion alwaysOpen>
