@@ -5608,6 +5608,38 @@ async def addMainTables(pool):
                     'user_phone': '1200567899',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'EducationDemo',
+                    'user_email': 'educationdemo@education.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0008121997',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Smart Learning',
+                    'user_email': 'smartlearning@learn.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '0008121996',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'Advance Education',
+                    'user_email': 'demoadvanceeducation@education.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1324981237',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'EduSphere Demo',
+                    'user_email': 'edusphere@sphere.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '2324981237',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
