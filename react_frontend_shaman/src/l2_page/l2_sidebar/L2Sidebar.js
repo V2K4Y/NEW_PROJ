@@ -256,7 +256,8 @@ export default class L2Sidebar extends Component {
                             },
                             method: 'POST'
                         }
-                        let resp = await egAPICall(url, null, null, opt_req_parameters);
+                        // Hiding global loader for this API call otherwise it will overwrite the local loader and it's text.
+                        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                         if (resp.status) {
                             // Decoding the data from the url that we get from the API response.
                             const api_response_data = JSON.parse(atob(new URLSearchParams(new URL(`${BASE_URL}${resp.result.data}`).search).get('digest')));
@@ -270,7 +271,7 @@ export default class L2Sidebar extends Component {
                                 method: 'POST'
                             };
                             let url = '/api/v2/android/generic_handler';
-                            let zoom_sdk_jwt_resp = await egAPICall(url, null, null, opt_req_parameters);
+                            let zoom_sdk_jwt_resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                             if (zoom_sdk_jwt_resp.status) {
                                 // Sending message to Swift to start zoom meeting as host.
                                 let msg_wv = {
@@ -294,6 +295,7 @@ export default class L2Sidebar extends Component {
                                         method: 'POST'
                                     };
                                     let url = '/wl_admin/live_classes';
+                                    // Hiding loader here as this API call is to notify the DB about the host's actions i.e. joining, class end and last ping. And as it is opened inside iframe, local loader is already defined.
                                     egAPICall(url, (eg_this, resp) => {
                                         if (resp.status) {
                                             // API call successful.
@@ -301,7 +303,7 @@ export default class L2Sidebar extends Component {
                                             console.log(resp.msg)
                                         }
                                         if (callback) { callback(); }
-                                    }, this, opt_req_parameters);
+                                    }, this, opt_req_parameters, null, false);
                                 }
                                 
                                 // Global function called from Swift when host successfully starts the meeting.

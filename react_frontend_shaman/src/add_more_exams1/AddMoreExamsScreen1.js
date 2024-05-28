@@ -3,7 +3,6 @@ import './AddMoreExamsScreen1.css';
 import $ from 'jquery';
 import { Card, Modal } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
-import { Loader } from '../general_components/loader/Loader';
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import { HiSearch } from "react-icons/hi";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
@@ -19,7 +18,6 @@ export class AddMoreExamsScreen1 extends Component {
             all_exams_data: [],
             popular_exams_data: [],
             show_modal: false,
-            api_call_data_loading: false,
             show_search_component: false
         }
         this.add_more_exam_page2_ref = createRef();
@@ -32,7 +30,6 @@ export class AddMoreExamsScreen1 extends Component {
     toggleModal() {
         this.setState({ show_modal: !this.state.show_modal }, () => {
             if (this.state.show_modal) {
-                this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/live_stats?p=homepage_popular_exams";
                 let callback = (eg_this, resp) => {
                     // Parsing trending_l2s if response is true and 'trending_l2s' key is available.
@@ -57,8 +54,7 @@ export class AddMoreExamsScreen1 extends Component {
                 url = "/api/v1/ecatalog/L0";
                 callback = (eg_this, resp) => {
                     eg_this.setState({
-                        all_exams_data: resp.result.data.L0,
-                        api_call_data_loading: false
+                        all_exams_data: resp.result.data.L0
                     })
                 }
                 egAPICall(url, callback, this);
@@ -138,7 +134,6 @@ export class AddMoreExamsScreen1 extends Component {
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
-                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>
                             <span>Choose your exam</span>
                             <HiSearch style={{ width: '25px', height: '25px' }} onClick={() => this.showHideSearchModal(true)}/>

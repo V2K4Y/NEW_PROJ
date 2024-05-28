@@ -24,10 +24,9 @@ export default class LiveClassCoursesScreen extends Component {
         });
     }
 
-    async load(l2_id, tabSwitchPostReady = null, force_refresh = false) {
+    async load(l2_id, force_refresh = false) {
         // If data is already available for the L2, then this function avoids doing API call.
         if (this.l2_id === l2_id && (this.state.live_class_unpurchased_courses_data.length > 0 || this.state.live_class_purchased_courses_data.length > 0) && !force_refresh) {
-            if (tabSwitchPostReady) tabSwitchPostReady();
             return;
         }
         this.l2_id = l2_id;
@@ -46,7 +45,6 @@ export default class LiveClassCoursesScreen extends Component {
             live_class_unpurchased_courses_data: resp.result.data.live_class_course_details.filter(data => data[10] === false),
             live_class_purchased_courses_data: resp.result.data.live_class_course_details.filter(data => data[10] === true)
         }, () => {
-            if (tabSwitchPostReady) tabSwitchPostReady();
             if (this.state.live_class_purchased_courses_data.length > 0) {
                 // To show the 'My Learning' (Purchased Courses) initially if available
                 this.toggleLiveClassScreen(false);
@@ -57,7 +55,7 @@ export default class LiveClassCoursesScreen extends Component {
     }
 
     refreshData = async () => {
-        await this.load(this.l2_id, null, true);
+        await this.load(this.l2_id, true);
     }
 
     render() {

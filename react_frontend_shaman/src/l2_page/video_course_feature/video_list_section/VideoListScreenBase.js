@@ -77,10 +77,7 @@ export default class VideosListScreenBase extends Component {
     }
 
     refreshVideoListScreen = () => {
-        this.setState({ api_call_data_loading: true });
-        this.props.refreshParentResponseState(() => {
-            this.setState({ api_call_data_loading: false });
-        });
+        this.props.refreshParentResponseState();
     }
 
     getCookieJSONVideoKeyName = (video_course_id, video_id) => {
@@ -306,7 +303,8 @@ class VideoListCard extends Component {
                 };
                 // Get url of video player
                 let url = '/api/v1/android/generic_handler';
-                let resp = await egAPICall(url, null, null, opt_req_parameters);
+                // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
+                let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                 // Set video URL
                 this.setState({
                     video_player_url: resp.result.data
@@ -367,7 +365,8 @@ class VideoListCard extends Component {
                 }
                 // Get url of video player
                 let url = '/api/v1/android/generic_handler';
-                let resp = await egAPICall(url, null, null, opt_req_parameters);
+                // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
+                let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                 // Set video URL so that modal will show
                 this.setState({
                     video_player_url: resp.result.data
@@ -432,7 +431,8 @@ class VideoListCard extends Component {
         };
         // Get url of video player
         let url = '/api/v1/android/generic_handler';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             const download_video_api_response = JSON.parse(atob(new URLSearchParams(new URL(resp.result.data).search).get('digest')));
             let download_video_url = download_video_api_response.temp_link;

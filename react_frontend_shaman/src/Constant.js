@@ -9,27 +9,68 @@ export let apn_data = {
     apn_key_id: null,
     app_bundle_id: null
 };
+// This global variable is defined to track whether 'GlobalLoader' component is rendered or not.
+export let GLOBAL_LOADER_READY = {
+    'active': false
+};
 
-export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null) {
-    let url = BASE_URL + rel_url
-    if (callback !== null) {
-        $.ajax({
-            url: url,
-            xhrFields: { withCredentials: true },
-            success: (resp) => {
-                callback(eg_this, resp);
-            },
-            error: () => {
-                if (error_callback) { error_callback(eg_this); }
-            },
-            ...opt_req_parameters
-        });
+export function updateLoaderCounterState(global_loader_state) {
+    if (isAppUpdatedToLatestVersion(6.0)) {
+        // Send message to Swift either to increment or decrement loader count
+        let msg_wv = {
+            'wv_action': global_loader_state ? 'increment_loader_counter' : 'decrement_loader_counter'
+        }
+        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
     } else {
-        return $.ajax({
-            url: url,
-            xhrFields: { withCredentials: true },
-            ...opt_req_parameters
+         // Send message to update global loader counter
+        const bd_comm_channel = getInternalBroadcastChannel();
+        bd_comm_channel.postMessage({
+            'if_action': global_loader_state ? "increment_global_loader_counter" : "decrement_global_loader_counter"
         });
+    }
+}
+
+export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null, show_loader_api_call = true) {
+    let url = BASE_URL + rel_url
+
+    // If app is updated, then we set the value as true otherwise depends on the Global loader
+    const is_global_loader_active = isAppUpdatedToLatestVersion(6.0) ? true : GLOBAL_LOADER_READY.active;
+
+    if (show_loader_api_call && is_global_loader_active) {
+        updateLoaderCounterState(true);
+    }
+
+    const options = {
+        url: url,
+        xhrFields: { withCredentials: true },
+        success: (resp) => {
+            if (resp.status) {
+                // If callback is present then we will handle the success response here, otherwise calling component will handle the success response.
+                if (callback) {
+                    callback(eg_this, resp);
+                }
+                if (show_loader_api_call && is_global_loader_active) {
+                    updateLoaderCounterState(false);
+                }
+            } else {
+                if (show_loader_api_call && is_global_loader_active) {
+                    updateLoaderCounterState(false);
+                }
+            }
+        },
+        error: () => {
+            if (show_loader_api_call && is_global_loader_active) {
+                updateLoaderCounterState(false);
+            }
+            if (error_callback) { error_callback(eg_this); }
+        },
+        ...opt_req_parameters
+    }
+
+    if (callback !== null) {
+        $.ajax(options);
+    } else {
+        return $.ajax(options);
     }
 }
 
@@ -416,7 +457,7 @@ export function getAPNDeviceTokenAndKeyID() {
     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
 }
 
-export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, username, hide_loader_callback, error_callback) {
+export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, username, error_callback) {
     // API call for zoom sdk credentials
     let opt_req_parameters = {
         data: {
@@ -443,7 +484,6 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
             // Show error message
             error_callback(resp.msg);
         }
-        hide_loader_callback();
     }, this, opt_req_parameters);
 
     // Global function called from Swift when user successfully joined the meeting.
@@ -457,12 +497,13 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
             method: 'POST'
         };
         let url = '/api/v1/android/generic_handler';
+        // No need to show the loader in this case as this api call is just to update the attendee coount in DB
         egAPICall(url, (eg_this, resp) => {
             if (resp.status) {
                 // API call successful.
             } else {
                 console.log(resp.msg)
             }
-        }, this, opt_req_parameters);
+        }, this, opt_req_parameters, null, false);
     }
 }

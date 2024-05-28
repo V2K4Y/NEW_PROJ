@@ -2,7 +2,6 @@ import { Component, createRef } from 'react';
 import styles from './Coi.module.css';
 import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
-import { Loader } from '../general_components/loader/Loader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import minus_icon from '../assests/minus_icon.jpg';
 import CardImages from '../general_components/CardImage';
@@ -13,8 +12,7 @@ export class Coi extends Component {
 
         this.state = {
             myprofile_data: [],
-            show: false,
-            api_call_data_loading: false,
+            show: false
         }
         this.ref_add_more_exam_page1 = createRef();
     }
@@ -31,7 +29,6 @@ export class Coi extends Component {
     toggleModal() {
         this.setState({ show: !this.state.show }, () => {
             if (this.state.show) {
-                this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/userprofile?action=myaccount";
                 let callback = (eg_this, resp) => {
                     // Reversing data so that newly added courses appear first
@@ -45,8 +42,7 @@ export class Coi extends Component {
                         }
                     }
                     eg_this.setState({
-                        myprofile_data: coi,
-                        api_call_data_loading: false
+                        myprofile_data: coi
                     });
                 }
                 egAPICall(url, callback, this);
@@ -56,7 +52,6 @@ export class Coi extends Component {
 
     async removeCOI(event, l2_id) {
         event.stopPropagation();
-        this.setState({ api_call_data_loading: true });
         let coi_ids = [], new_myprofile_data = [];
         for (let coi_ds of this.state.myprofile_data) {
             if (coi_ds[0] === l2_id) continue;
@@ -71,8 +66,7 @@ export class Coi extends Component {
         let url = '/api/v2/get_update_coi?action=update_coi';
         await egAPICall(url, null, null, opt_req_parameters);
         this.setState({
-            myprofile_data: new_myprofile_data,
-            api_call_data_loading: false
+            myprofile_data: new_myprofile_data
         });
     }
 
@@ -81,7 +75,6 @@ export class Coi extends Component {
             <div className="row">
                 <div className="col-12">
                     <Modal show={this.state.show} fullscreen={true}>
-                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom}>
                             {this.state.myprofile_data.map((data, idx) => {

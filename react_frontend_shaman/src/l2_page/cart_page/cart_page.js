@@ -125,10 +125,11 @@ export class CartPage extends Component {
                                     if (e.data.if_data.transaction_details) {
                                         payload['transaction_details'] = e.data.if_data.transaction_details;
                                     }
+                                    // Hiding global loader for this API call otherwise it will overwrite the local loader and it's text.
                                     egAPICall('/payment/gateways/apple_inapp_postpayment', null, null, {
                                         method: 'POST',
                                         data: payload
-                                    }).then((resp) => {
+                                    }, null, false).then((resp) => {
                                         if (resp.status) {
                                             this.setState({
                                                 loader_text: 'Successfully validated on server.',

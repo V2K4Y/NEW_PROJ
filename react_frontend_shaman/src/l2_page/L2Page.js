@@ -22,6 +22,7 @@ import ELibraryCoursesScreen from './elibrary_feature/elibrary_course_section/EL
 import ELibraryListScreenBase from './elibrary_feature/elibrary_list_section/ELibraryListScreenBase';
 import ErrorHandling from '../general_components/ErrorHandling';
 import ParentFolderScreen from '../general_components/parent_folder_screen/ParentFolderScreen';
+import GlobalLoader from '../general_components/loader/GlobalLoader';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -65,8 +66,7 @@ export default class L2Page extends Component {
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
-            show_loader_login: false,
-            show_live_class_loader: false
+            show_loader_login: false
         }
         this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
@@ -129,16 +129,10 @@ export default class L2Page extends Component {
         });
     }
 
-    updateVideoCourseDataInState = (callback, ignore_cache = true) => {
-        /*
-        1. We have called the argument "callback" instead of "tabSwitchPostReady" unlike some other functions like "updateTestTabIframeUrl" or "apiCallForQuizAndTests",
-           because other components also pass callback to this function, and is not exclusively being used just for tab switching cases.
-
-        2. The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
-        */
+    updateVideoCourseDataInState = (ignore_cache = true) => {
+        // The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
         if (!ignore_cache) {
             if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
-                callback();
                 return;
             }
         }
@@ -148,17 +142,14 @@ export default class L2Page extends Component {
             if (resp.status) {
                 eg_this.setState({
                     video_course_api_response: resp.result.data
-                }, () => {
-                    if (callback !== null) { callback(); }
                 });
             }
         }, this);
     }
 
-    async updateElibraryCourses(tabSwitchPostReady) {
+    async updateElibraryCourses() {
         // To avoid api call if state is already updated
         if (this.state.elibrary_courses_data.length > 0) {
-            tabSwitchPostReady();
             return;
         }
         let opt_req_parameters = {
@@ -175,21 +166,17 @@ export default class L2Page extends Component {
             this.setState({
                 elibrary_courses_data: resp.result.data
             }, () => {
-                if (this.state.elibrary_courses_data.length > 1) {
-                    // If more than one course, then will open the Course Screen and hide the loader
-                    tabSwitchPostReady();
-                } else {
+                if (this.state.elibrary_courses_data.length === 1) {
                     // If only one course is available then will open the List Screen directly
-                    this.updateELibraryCourseDataInState(tabSwitchPostReady);
+                    this.updateELibraryCourseDataInState();
                 }
             });
         } else {
             this.errorStateHandler(resp.msg);
-            tabSwitchPostReady();
         }
     }
 
-    updateELibraryCourseDataInState = (callback) => {
+    updateELibraryCourseDataInState = () => {
         // API call for e-library course details
         let url = `/api/v2/cart/exam_package/0?ebco_id=${this.state.elibrary_courses_data[0][0]}`;
         egAPICall(url, (eg_this, resp) => {
@@ -200,7 +187,6 @@ export default class L2Page extends Component {
             } else {
                 eg_this.errorStateHandler(resp.msg);
             }
-            if (callback !== null) { callback(); }
         }, this);
     }
 
@@ -221,8 +207,10 @@ export default class L2Page extends Component {
         const tabSwitchPostReady = () => {
             this.setState({ show_loader_l2_page_modal: false });
         };
-        // Start the loader
-        this.setState({ show_loader_l2_page_modal: true });
+        if (idx_tab === 0 || idx_tab === 1) {
+            // Start the loader
+            this.setState({ show_loader_l2_page_modal: true });
+        }
         // Hide last active tab in L2 Page
         this.ref_bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
         // Show the current passed tab index in L2 Page
@@ -252,14 +240,14 @@ export default class L2Page extends Component {
             this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
         } else if (idx_tab === 2) {
             // Calling E-Library courses API
-            await this.updateElibraryCourses(tabSwitchPostReady);
+            await this.updateElibraryCourses();
         } else if (idx_tab === 3) {
             if (this.state.app_features_data.video_course_ids.length === 1) {
                 // Show loader
-                this.updateVideoCourseDataInState(tabSwitchPostReady, false);
+                this.updateVideoCourseDataInState(false);
             } else {
                 // Open course screen if video course ids are more than 1
-                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids, tabSwitchPostReady);
+                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids);
             }
         } else if (idx_tab === 4) {
             if (Object.keys(this.state.language_json).length === 0) {
@@ -267,7 +255,7 @@ export default class L2Page extends Component {
                 await this.updateLanguagesJSONData();
             }
             // Open Live Class courses screen
-            this.ref_live_class_courses_screen.current.load(this.state.l2_id, tabSwitchPostReady);
+            this.ref_live_class_courses_screen.current.load(this.state.l2_id);
         }
     }
 
@@ -465,10 +453,7 @@ export default class L2Page extends Component {
                         getAPNDeviceTokenAndKeyID()
                         // Global function to join zoom meeting from notification
                         window.joinLiveClassFromNotification = (zoom_meeting_id, zoom_meeting_password, live_class_schedule_id) => {
-                            this.setState({ show_live_class_loader: true });
-                            joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.user_data.name, () => {
-                                this.setState({ show_live_class_loader: false });
-                            }, (error_msg) => {
+                            joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_class_schedule_id, this.user_data.name, (error_msg) => {
                                 this.errorStateHandler(error_msg);
                             });
                         }
@@ -620,7 +605,7 @@ export default class L2Page extends Component {
             method: 'GET'
         }
         let url = '/api/v1/currentAffairs';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             this.setState({
                 ca_list_data: this.state.ca_list_data.concat(resp.result.data.data)
@@ -637,7 +622,7 @@ export default class L2Page extends Component {
             method: 'GET'
         }
         let url = '/api/v1/currentNews';
-        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
         if (resp.status) {
             this.setState({
                 dn_data: this.state.dn_data.concat(resp.result.data.data)
@@ -766,14 +751,11 @@ export default class L2Page extends Component {
                     this.setState({ iframe_url_test_tab: null, video_course_api_response: null, elibrary_courses_data: [], article_exam_page_data: [], article_url: null })
                     
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
-                    this.setState({ show_loader_l2_page_modal: true });
                     this.getAppFeatureStatus(this.state.l2_id, () => {
                         // Call the Classroom Assistance API if it's enabled.
                         if (this.state.app_features_data.active_classroom_assistant) {
                             this.getClassroomAssitanceScheduledTestsCount();
                         }
-                        // Hide the L2 page loader.
-                        this.setState({ show_loader_l2_page_modal: false });
                         if (this.state.app_features_data.tests_available) {
                             // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
                             this.tabSwitch(0);
@@ -955,10 +937,7 @@ export default class L2Page extends Component {
                     ? <ErrorHandling errorStateHandler={this.errorStateHandler} />
                     : null
                 }
-                {this.state.show_live_class_loader
-                    ? <Loader />
-                    : null
-                }
+                <GlobalLoader />
             </div>
         )
     }

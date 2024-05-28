@@ -6,7 +6,6 @@ import { egAPICall } from '../../Constant';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import dateFormat from 'dateformat';
-import { Loader } from '../../general_components/loader/Loader';
 
 export class CurrentAffairs extends Component {
     constructor(props) {
@@ -17,7 +16,6 @@ export class CurrentAffairs extends Component {
             show_ca_details: false,
             ca_details_title: null,
             ca_details_html_data: null,
-            show_loader: false
         }
     }
 
@@ -28,11 +26,6 @@ export class CurrentAffairs extends Component {
     toggleCurrentAffairDetailsModal() {
         this.setState({
             show_ca_details: !this.state.show_ca_details,
-        }, () => {
-            if (this.state.show_ca_details) {
-                // Show loader when the modal is opened
-                this.setState({ show_loader: true });
-            }
         });
     }
 
@@ -57,8 +50,7 @@ export class CurrentAffairs extends Component {
         // Prepare HTML from the formatted data
         this.setState({
             ca_details_title: resp.result.data.title,
-            ca_details_html_data: getHTMLFromData(resp.result.data.content),
-            show_loader: false    // Hide loader as the data is loaded
+            ca_details_html_data: getHTMLFromData(resp.result.data.content)
         })
     }
 
@@ -137,7 +129,6 @@ export class CurrentAffairs extends Component {
                         </Modal.Body>
                     </Modal>
                     <Modal show={this.state.show_ca_details} fullscreen={true}>
-                        {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairDetailsModal()}></MdArrowBackIosNew>{this.state.ca_details_title}</Modal.Header>
                         <Modal.Body>
                             <div className={styles.current_affairs_details_text} dangerouslySetInnerHTML={{ __html: this.state.ca_details_html_data }}></div>
