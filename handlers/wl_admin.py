@@ -7143,7 +7143,9 @@ class HomePage(BaseHandler):
                 
                     response_ds['ft_allow_affiliated_dashboard'] = feature_data['ft_allow_affiliated_dashboard']
                     response_ds['remaining_allotment'] = int(feature_data['ft_allow_affiliated_dashboard']) - int(dashboard_alloted_users_count)
-            response_ds['user_count'] = user_count
+            # Remove Additional user on total user count for sync wl dashboard and signup.
+            additional_users =  await getDefaultUsers(self)
+            response_ds['user_count'] = user_count - len(additional_users)
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
 
