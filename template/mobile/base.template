@@ -1354,7 +1354,7 @@
         // This class "lang" needs to be removed due to vernaculer text. Because of this class, we cannot change the name.
         $("#footer_article_heading_blog").removeClass("lang");
         $("#footer_article_heading_blog").html("CBSE Disclosure");
-    } else if (window.location.host === "exams.iprep.in") {
+    } else if (["exams.iprep.in", "parikshabooster.com"].includes(window.location.host)) {
         $('.mob_app_Div').remove();
     }
     </script>
