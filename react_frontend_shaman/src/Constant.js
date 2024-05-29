@@ -51,13 +51,11 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
                 if (callback) {
                     callback(eg_this, resp);
                 }
-                if (show_loader_api_call && is_global_loader_active) {
-                    updateLoaderCounterState(false);
-                }
             } else {
-                if (show_loader_api_call && is_global_loader_active) {
-                    updateLoaderCounterState(false);
-                }
+                if (error_callback) { error_callback(eg_this); }
+            }
+            if (show_loader_api_call && is_global_loader_active) {
+                updateLoaderCounterState(false);
             }
         },
         error: () => {
