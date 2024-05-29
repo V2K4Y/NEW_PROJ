@@ -200,6 +200,7 @@
                     }
                     parent.postMessage(msg_parent, "*");
                 }
+                removeBaseLoader();
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -370,6 +371,7 @@
         }
         $scope.showHideReport = function(status) {
             $scope.showReport = status;
+            $scope.showReport ? $('#ReportQuesModal').show() : $('#ReportQuesModal').hide();
             jQuery(document).ready(function($) {
                 $('.Select_report').select2({
                     placeholder: "Type of Error",

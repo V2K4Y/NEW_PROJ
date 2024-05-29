@@ -263,7 +263,7 @@
     </div>
     <!-- report popup start -->
     <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style" ng-if="showReport">
-        <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" style="display: block;">
+        <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" style="display: none;">
             <div class="modal-dialog marginConf">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -317,5 +317,6 @@
 </div>
 	<script>
 		jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+        showBaseLoader();
 	</script>
 {% end %}
