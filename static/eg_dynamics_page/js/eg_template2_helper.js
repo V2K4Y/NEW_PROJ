@@ -472,9 +472,7 @@ EG_GR_HELPER = {
     getL2PageUrl: (l2_id, l2_name) => {
         return "/tests/" + l2_id + "/" + EG_GR_HELPER.seoTransform(l2_name);
     },
-    live_course_len : 0,
-    getLiveCoursesHtml : function(live_course_data, is_mobile, lang_code_symbol, explore_all_product_case=false, product_count) {
-        EG_GR_HELPER.live_course_len = product_count;
+    getLiveCoursesHtml : function(live_course_data, is_mobile, lang_code_symbol, explore_all_product_case=false) {
         function dateConversion(input_date_data) {
             // For conversion date into like June 9 2024
             const input_date = new Date(input_date_data).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -572,9 +570,7 @@ EG_GR_HELPER = {
             </div>`
         return live_course_html;
     },
-    video_course_len : 0,
-    getVideoCourseHtml : function(video_course_data, is_mobile, explore_all_product_case=false, product_count) {
-        EG_GR_HELPER.video_course_len = product_count;
+    getVideoCourseHtml : function(video_course_data, is_mobile, explore_all_product_case=false) {
         let image_url = '';
         if(video_course_data.course_logo_desktop === null && video_course_data.course_logo_mobile) {
             image_url = video_course_data.course_logo_mobile;
@@ -656,9 +652,7 @@ EG_GR_HELPER = {
             </div>`
         return video_course_html;
     },
-    ebook_course_len : 0,
-    getELibraryCourseHtml : function(e_library_course_data, is_mobile, explore_all_product_case=false, product_len) {
-        EG_GR_HELPER.ebook_course_len = product_len;
+    getELibraryCourseHtml : function(e_library_course_data, is_mobile, explore_all_product_case=false) {
         let image_url = '';
         let original_price = e_library_course_data.original_price;
         let current_price = e_library_course_data.current_price;
@@ -782,11 +776,6 @@ EG_GR_HELPER = {
             console.error('Request error');
         };
         xhr.send();
-    },
-    checkIfTestseriesEnabled: (callback) => {
-        EG_GR_HELPER.getL0L1DSForExploreAllProduct('get_test_series_data', (l0_l1_ds) => {
-            callback(l0_l1_ds.length !== 0);
-        });
     },
     checkDataIsLoaded: () => {
         const checkContentInterval = setInterval(() => {
