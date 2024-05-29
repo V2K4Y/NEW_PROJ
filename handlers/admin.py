@@ -7,6 +7,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 from pypandoc import convert_file
 from collections import OrderedDict
+from werkzeug.security import gen_salt
 import aiohttp
 
 import asyncio
@@ -2612,9 +2613,31 @@ class ajaxToggleFeature(BaseHandler):
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1 RETURNING %s;" % (feature_name, feature_name, feature_name)
-                    feature_status = await connection.fetchval(q, wc_id)
-                    activity_type = 1 if feature_status else 0
+                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1 RETURNING domain, fqdn, %s;" % (feature_name, feature_name, feature_name)
+                    db_result_wc_details = await connection.fetchrow(q, wc_id)
+                    activity_type = 1 if db_result_wc_details[feature_name] else 0
+
+                    if activity_type == 1:
+                        if feature_name == 'ft_allow_sso':
+                            client_name = db_result_wc_details['domain']
+                            client_id = gen_salt(24)
+                            client_secret = gen_salt(48)
+                            token_endpoint_auth_method = 'client_secret_basic'
+                            response_type = escape.json_encode(["code"])
+                            grant_type = escape.json_encode(["authorization_code"])
+                            redirect_uri = escape.json_encode(['%s/sso_client/auth_callback' % db_result_wc_details['fqdn']])
+                            scope = escape.json_encode(["openid", "profile", "email"])
+                            client_sso_login_endpoint = ''
+                            client_cookie_authentication_endpoint = ''
+                            client_login_cookie_name = ''
+
+                            q = '''
+                                INSERT INTO eg_oauth2_clients (client_name, client_id, client_secret, token_endpoint_auth_method, response_type, grant_type, redirect_uri, scope, origin_wl_id, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                                ON CONFLICT (origin_wl_id)
+                                DO NOTHING;
+                                '''
+                            await connection.execute(q, client_name, client_id, client_secret, token_endpoint_auth_method, response_type, grant_type, redirect_uri, scope, wc_id, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name)
 
                     # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
                     q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
