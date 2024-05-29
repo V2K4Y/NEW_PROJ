@@ -299,6 +299,7 @@ export default class L2Page extends Component {
                                 'if_action': 'l2_page_handle_user_logged_in_after_autologout',
                                 'if_data': called_due_to_autologout_with_event_data
                             });
+                            this.verifyLoginAndOpenNext(true);
                         } else {
                             this.verifyLoginAndOpenNext();
                         }
@@ -411,7 +412,7 @@ export default class L2Page extends Component {
         });
     }
 
-    verifyLoginAndOpenNext() {
+    verifyLoginAndOpenNext(called_due_to_autologout = false) {
         const nonLoggedInCallback = () => {
             // This Function will be called when user not logged in.
             this.user_data.email = null;
@@ -458,18 +459,20 @@ export default class L2Page extends Component {
                             });
                         }
                     }
-                    // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
-                    let eg_coi_selection_data = this.getCOISavedInCookie();
-                    if (eg_coi_selection_data !== null) {
-                        // Update state
-                        this.setState({ is_eg_coi_set: true });
-                        // Show the modal
-                        this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
-                    } else {
-                        // Send user to COI page
-                        this.setState({ is_eg_coi_set: false }, () => {
-                            this.ref_add_more_exam_page1.current.toggleModal();
-                        });
+                    if (!called_due_to_autologout) {
+                        // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
+                        let eg_coi_selection_data = this.getCOISavedInCookie();
+                        if (eg_coi_selection_data !== null) {
+                            // Update state
+                            this.setState({ is_eg_coi_set: true });
+                            // Show the modal
+                            this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                        } else {
+                            // Send user to COI page
+                            this.setState({ is_eg_coi_set: false }, () => {
+                                this.ref_add_more_exam_page1.current.toggleModal();
+                            });
+                        }
                     }
                 }
                 // Sending event that React has been loaded and will be useful to detect whether we need to load the webView or not in case of network disconnection and also to remove the launch screen from UI.
