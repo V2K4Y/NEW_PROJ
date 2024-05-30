@@ -45,7 +45,7 @@ async def main():
         if file_extension.lower() == '.json':
             with open(fcm_json_dir_path+ '/' + file) as f:
                 encoded_file_data = escape.json_encode(json.load(f))
-                new_fcm_project_id_server_key_list.append((filename, encoded_file_data))
+                new_fcm_project_id_server_key_list.append((encoded_file_data['project_id'], encoded_file_data))
             async with pool.acquire() as connection:
                 q = '''
                     SELECT fcm_project_id, server_key
