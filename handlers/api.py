@@ -9729,13 +9729,13 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_support_team_working_hours':
             lang_code = self.get_argument('lang_code')
-            if version == '1':
-                def getFormattedTimeString(t_str):
-                    return datetime.strptime(t_str, '%H:%M').strftime('%I:%M %p')
-                time_open = '10:00'
-                time_close = '19:00'
-                default_message = 'Our support team is available from %s to %s. Your call is important to us, and we request you to call us during our working hours.'
+            time_open = '10:00'
+            time_close = '19:00'
 
+            def getFormattedTimeString(t_str):
+                return datetime.strptime(t_str, '%H:%M').strftime('%I:%M %p')
+            
+            default_message = 'Our support team is available from %s to %s. Your call is important to us, and we request you to call us during our working hours.' % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
             if version == '2':
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
@@ -9744,8 +9744,9 @@ class GenericHandler(BaseHandler):
                         WHERE client_id = $1 AND meta_key = $2; 
                         '''
                     support_time = await connection.fetchval(q, self.eg_hosttable_prefix,'support_time')
-                time_open, time_close = support_time.split(' - ')[0], support_time.split(' - ')[1]
-                default_message = 'Your call is important to us, and we request you to call us during our working hours.'
+                if support_time:
+                    time_open, time_close = support_time.split(' - ')[0], support_time.split(' - ')[1]
+                    default_message = 'Your call is important to us, and we request you to call us during our working hours.'
 
             response_ds = {
                 'time_open': time_open,
@@ -9782,7 +9783,7 @@ class GenericHandler(BaseHandler):
                     current_language_message = 'ನಮ್ಮ ಬೆಂಬಲ ತಂಡ %s ರಿಂದ %s ರವರೆಗೆ ಲಭ್ಯವಿದೆ. ನಿಮ್ಮ ಕರೆ ನಮಗೆ ಮುಖ್ಯವಾಗಿದೆ ಮತ್ತು ನಮ್ಮ ಕೆಲಸದ ಸಮಯದಲ್ಲಿ ನಮಗೆ ಕರೆ ಮಾಡಲು ನಾವು ವಿನಂತಿಸುತ್ತೇವೆ.'
                 else:
                     current_language_message = default_message
-                response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
+                response_ds['msg'] = current_language_message
 
             return self.write_api_response(response_ds) 
 
