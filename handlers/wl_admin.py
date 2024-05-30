@@ -11652,6 +11652,66 @@ class LiveClasses(BaseHandler):
             async with aiohttp.ClientSession() as session:
                 resp = await session.post(url, headers=req_headers, json=req_body)
                 resp_json = await resp.json()
+                # As per the Zoom documentation, we get 201 code on success. Documentation : https://developers.zoom.us/docs/api/rest/reference/zoom-api/methods/#operation/meetingCreate
+                if resp.status != 201:
+                    email_body = '''
+                        <p>An error was encountered while starting a live class.</p>
+                        <br><b>Error Details</b>
+                        <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                            <tr>
+                                <th>Account Email</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Code</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Message</th>
+                                <td>%s</td>
+                            </tr>
+                        </table>
+                        <br><b>Client Details</b>
+                        <table border="1" cellspacing="0" cellpadding="5" style="width:100%%;">
+                            <tr>
+                                <th>Client ID</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Domain</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Course ID</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Class ID</th>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <th>Lecture Name</th>
+                                <td>%s</td>
+                            </tr>
+                        </table>
+                        <br><p>Please do the needful to resolve the issue.</p>''' % (db_result_zoom_account['zoom_account_email'], resp_json.get('code', 'No error code'), resp_json.get('message', 'Unknown error occurred'), self.eg_hosttable_prefix, self.settings['whitelabel_clientlist'][self.request.host]['fqdn'], db_result_schedule_details['course_id'], schedule_id, db_result_schedule_details['lecture_name'])
+                    
+                    '''
+                    Send a mail notification to below mentioned team members when the number of available paid Zoom accounts in pool reaches at or below 'zoom_pool_usage_mail_push_threshold'.
+                    1           - Shashwat Vikram
+                    901         - Kshitij Srivastava
+                    4370791     - Shivam Singh
+                    5205768     - Shah Fahad
+                    '''
+                    ds_userdetails = {
+                        'generic_mail_subject': "Alert: Error in hosting Live Class for account (%s)" % db_result_zoom_account['zoom_account_email'],
+                        'generic_mail_body': email_body,
+                        'user_id': 4370791,
+                        'cc_user_ids' : [1, 901, 5205768]
+                    }
+                    await sendMailNotification(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], "GENERIC_MAIL", "USER", ds_userdetails)
+                    # If an error occurs with a Zoom account when starting a live class, re-run the function to allocate a different Zoom account
+                    return await assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id)
 
             meeting_details = {
                 'schedule_id': schedule_id,
