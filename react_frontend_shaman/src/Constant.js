@@ -97,6 +97,43 @@ export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler, h
         if (ev_sign !== ref_iframe.current.getAttribute('ev_sign')) {
             return;
         }
+        /*
+            1. Receiving this event separately because value of 'handle_auto_logout' is false when login page opened from the general flow.
+            2. This event will send another event to Login/signup page and then we get 'login_page_loaded'/'signup_page_loaded' event.
+            3. This is done to centrally manage the auto logged out and general flow of login/signup page.
+        */
+        if (e.data.if_action === 'get_ios_app_build_version_and_google_config_client_id') {
+            if (isAppUpdatedToLatestVersion(5.4)) {
+                window.getGoogleClientId = (google_client_id) => {
+                    // Send event to Angular JS to check app version and google client id and then update UI accordingly.
+                    // As Apple Login released in version 4.4 and control here implies that app is updated to 5.4 so we set the 'is_app_updated' value to true here.
+                    let msg_child = {
+                        'if_action': 'ios_app_build_version_and_google_config_client_id',
+                        'if_data': {
+                            is_app_updated: true,
+                            eg_google_client_id: google_client_id.replace('.apps.googleusercontent.com', '')
+                        }
+                    }
+                    ref_iframe.current.contentWindow.postMessage(msg_child, '*');
+                }
+        
+                // Message sent to Swift to get google client id from info file.
+                let msg_wv = {
+                    'wv_action': 'get_google_client_id'
+                }
+                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            } else {
+                // Send event to Angular JS to check app version and update UI accordingly.
+                let msg_child = {
+                    'if_action': 'ios_app_build_version_and_google_config_client_id',
+                    'if_data': {
+                        is_app_updated: isAppUpdatedToLatestVersion(4.4),
+                        eg_google_client_id: null
+                    }
+                }
+                ref_iframe.current.contentWindow.postMessage(msg_child, '*');
+            }
+        }
         if (handle_auto_logout) {
             if (['signup_page_loaded', 'login_page_loaded'].includes(e.data.if_action)) {
                 // Send broadcatst message to L2Page component to handle the logout case of the user.
