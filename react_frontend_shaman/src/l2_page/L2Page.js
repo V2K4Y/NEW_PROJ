@@ -371,37 +371,6 @@ export default class L2Page extends Component {
                                 this.errorStateHandler("The authorization attempt has failed.");
                             }
                         };
-                    } else if (e.data.if_action === 'get_ios_app_build_version_and_google_config_client_id') {
-                        if (isAppUpdatedToLatestVersion(5.4)) {
-                            window.getGoogleClientId = (google_client_id) => {
-                                // Send event to Angular JS to check app version and google client id and then update UI accordingly.
-                                // As Apple Login released in version 4.4 and control here implies that app is updated to 5.4 so we set the 'is_app_updated' value to true here.
-                                let msg_child = {
-                                    'if_action': 'ios_app_build_version_and_google_config_client_id',
-                                    'if_data': {
-                                        is_app_updated: true,
-                                        eg_google_client_id: google_client_id.replace('.apps.googleusercontent.com', '')
-                                    }
-                                }
-                                this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
-                            }
-    
-                            // Message sent to Swift to get google client id from info file.
-                            let msg_wv = {
-                                'wv_action': 'get_google_client_id'
-                            }
-                            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                        } else {
-                            // Send event to Angular JS to check app version and update UI accordingly.
-                            let msg_child = {
-                                'if_action': 'ios_app_build_version_and_google_config_client_id',
-                                'if_data': {
-                                    is_app_updated: isAppUpdatedToLatestVersion(4.4),
-                                    eg_google_client_id: null
-                                }
-                            }
-                            this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
-                        }
                     } else if (e.data.if_action === 'login_failed') {
                         // Display error dialog in case of server side validation failed for Apple and Google Login.
                         this.errorStateHandler(e.data.if_data);
