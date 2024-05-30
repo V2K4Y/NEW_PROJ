@@ -7251,21 +7251,30 @@ class HomePage(BaseHandler):
 
         if action in ['free_tests_attempted_distribution', 'free_ebook_reading_distribution', 'free_video_play_distribution', 'free_live_class_attend_distribution', 'all']:
             key_mapping = {
-                'free_tests_attempted_distribution' : 'analytics_free_test_attempted_%s_days',
-                'free_ebook_reading_distribution' : 'analytics_free_ebook_reading_%s_days',
-                'free_video_play_distribution' : 'analytics_free_video_play_%s_days',
-                'free_live_class_attend_distribution' : 'analytics_free_attended_live_class_%s_days'
+                'free_tests_attempted_distribution' : 'analytics_free_test_attempted_%s_days' % days,
+                'free_ebook_reading_distribution' : 'analytics_free_ebook_reading_%s_days' % days,
+                'free_video_play_distribution' : 'analytics_free_video_play_%s_days' % days,
+                'free_live_class_attend_distribution' : 'analytics_free_attended_live_class_%s_days' % days
             }
-            key_name = key_mapping[action if not action == 'all' else 'free_tests_attempted_distribution'] % days
+            if action != 'all':
+                action_key_list = [action]
+            else:
+                # action key list used to maintain the order of product keys
+                action_key_list = ['free_live_class_attend_distribution', 'free_video_play_distribution', 'free_ebook_reading_distribution', 'free_tests_attempted_distribution']
             async with self.settings['pool'].acquire() as connection:
-                # Idea of this query is to get all the users who give test without purchasing package
-                q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
-                res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            if res:
-                response_ds[action if not action == 'all' else 'free_tests_attempted_distribution'] = {
-                    'data': escape.json_decode(res['key_value']),
-                    'last_update_date': res['last_update_date']
-                }
+                # Checking for non-empty product key data and break the loop on get non-empty data
+                for action_key in action_key_list:
+                    # Idea of this query is to get all the users who give test without purchasing package
+                    q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
+                    res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_mapping[action_key])
+                    if res:
+                        decoded_data = escape.json_decode(res['key_value'])
+                        if decoded_data:
+                            response_ds[action_key] = {
+                                'data': decoded_data,
+                                'last_update_date': res['last_update_date']
+                            }
+                            break
 
         if action in ['get_product_wise_graph_data', 'all']:
             datetime_end = datetime_end.replace(hour=23, minute=59, second=59)

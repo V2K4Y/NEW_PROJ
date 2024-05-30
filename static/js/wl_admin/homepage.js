@@ -610,7 +610,7 @@ function createQcDatasetWithLabel(dataset) {
 
 //########################################################## PIE CHART #####################################################################
 
-function updateGlobalPieChartDataset(api_response, days) {
+function updateGlobalPieChartDataset(api_response, days, selected_product = null) {
     /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
 
     function prepareFreeTestPieChartDS(data) {
@@ -892,8 +892,17 @@ function updateGlobalPieChartDataset(api_response, days) {
         PIE_CHART_DATASETS['payment_download_data'] = data['download_data'];
     }
 
-    // all Free products Dataset
-    let selected_product = $('#prdouct_list').val();
+    if (!selected_product) {
+        // all Free products Dataset
+        $('#prdouct_list option').each(function () {
+            // Used to select the product option which have API data response
+            if ($(this).val() in api_response) {
+                $(this).prop('selected', true);         // Select product option if data is available in api response
+                selected_product = $(this).val();
+                return false;
+            }
+        });
+    }
     if(selected_product in api_response && api_response[selected_product] != null) {
         PIE_CHART_DATASETS['all_products_device_distribution'] = prepareFreeTestPieChartDS(api_response[selected_product]['data']);
         // Update last_update_date
@@ -994,7 +1003,7 @@ function updatePieChart(el, selected_product = null) {
     var url = `/wl_admin?action=${selected_product ? selected_product : card_id}&days=${selected_dropdown_days}${extra_args ? `&${extra_args}` : ''}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        updateGlobalPieChartDataset(resp_data, selected_dropdown_days);
+        updateGlobalPieChartDataset(resp_data, selected_dropdown_days, selected_product);
         // Redraw all graphs in the card
         var curr_level = chart_level;
         for(; curr_level >=0; curr_level--) {
