@@ -10,12 +10,13 @@ function App() {
  
     useEffect(() => {
         // API call to get app url.
+        // As this API is called before login so passed the argument of 'login_error_handling' as false.
         let get_app_url = '/api/v1/generic_handler?action=get_ios_app_url';
         egAPICall(get_app_url, (eg_this, resp) => {
             if (resp.status) {
                 updateAppURL(resp.result.data);
             }
-        }, this);
+        }, this, {}, null, true, false);
         // Send message to Swift to enable/disable screenshot based on the app url.
         let msg_wv = {
             'wv_action': 'disable_enable_screenshot',

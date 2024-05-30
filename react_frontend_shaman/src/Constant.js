@@ -30,7 +30,38 @@ export function updateLoaderCounterState(global_loader_state) {
     }
 }
 
-export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null, show_loader_api_call = true) {
+export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}, error_callback = null, show_loader_api_call = true, login_error_handling=true) {
+    function apiCallUserNotLoggedInHandling(user_already_logged_in_callback) {
+        // Check if the user is logged in or not.
+        let login_url = "/api/v2/userprofile?action=myaccount";
+        egAPICall(login_url, null, null, {}, null, true, false).always((_, __, xhr) => {
+            let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
+            if (logged_in === false) {
+                // As the user is not logged in, send event to L2Page.js to start the login process.
+                const bd_comm_channel = getInternalBroadcastChannel();
+                bd_comm_channel.postMessage({
+                    'if_action': 'l2_page_handle_user_logged_out',
+                    'if_data': -1
+                });
+                // Attach an event listener on current channel, to listen to the message that the L2Page.js will send after user logs back in.
+                // This handler will be used to do the original API call again and resolve the Promise ones the reponse comes back, so that original API flow can resume back.
+                const message_event = bd_comm_channel.addEventListener === 'attachEvent' ? "onmessage" : "message";
+                const handlePostLogin = (e) => {
+                    if (e.data.if_action === 'l2_page_handle_user_logged_in_after_autologout') {
+                        // We also remove the added eventlistener to prevent consecutive callbacks.
+                        bd_comm_channel.removeEventListener(message_event, handlePostLogin);
+                        // Do the API call again, so that control flow can be restored
+                        egAPICall(rel_url, callback, eg_this, opt_req_parameters, error_callback, show_loader_api_call, false);
+                    }
+                }
+                bd_comm_channel.addEventListener(message_event, handlePostLogin);
+            } else {
+                // User is logged in and error came due to other resons and its handling should be done by the calling component itself.
+                user_already_logged_in_callback();
+            }
+        });
+    }
+
     let url = BASE_URL + rel_url
 
     // If app is updated, then we set the value as true otherwise depends on the Global loader
@@ -46,13 +77,25 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
             }
         },
         success: (resp) => {
-            if (resp.status) {
-                // If callback is present then we will handle the success response here, otherwise calling component will handle the success response.
-                if (callback) {
-                    callback(eg_this, resp);
+            if (!login_error_handling) {
+                // Preserve old flow if API call doesn't want login error handling
+                if (resp.status) {
+                    // If callback is present then we will handle the success response here, otherwise calling component will handle the success response.
+                    if (callback) {
+                        callback(eg_this, resp);
+                    }
                 }
             } else {
-                if (error_callback) { error_callback(eg_this); }
+                // Checking user value also, because in some API calls, the response status is true, but the user is null if not logged in.
+                if (resp.status && resp.result.user !== null) {
+                    if (callback) {
+                        callback(eg_this, resp);
+                    }
+                } else {
+                    apiCallUserNotLoggedInHandling(() => {
+                        callback(eg_this, resp);
+                    });
+                }
             }
             if (show_loader_api_call && is_global_loader_active) {
                 updateLoaderCounterState(false);
@@ -62,7 +105,6 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
             if (show_loader_api_call && is_global_loader_active) {
                 updateLoaderCounterState(false);
             }
-            if (error_callback) { error_callback(eg_this); }
         },
         ...opt_req_parameters
     }
@@ -70,7 +112,16 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
     if (callback !== null) {
         $.ajax(options);
     } else {
-        return $.ajax(options);
+        // Directly return the ajax request if mentioned not to do the login error handling else return the promise.
+        if (!login_error_handling) {
+            return $.ajax(options);
+        } else {
+            return new Promise((p_resolve, p_reject) => {
+                egAPICall(rel_url, (eg_this, resp) => {
+                    p_resolve(resp);
+                }, eg_this, opt_req_parameters, error_callback, show_loader_api_call, login_error_handling);
+            });
+        }
     }
 }
 

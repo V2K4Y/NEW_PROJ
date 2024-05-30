@@ -291,8 +291,9 @@ export default class L2Page extends Component {
                         this.setState({ show_loader_login: true });
                     } else if (e.data.if_action === 'login_success') {
                         this.setState({ show_modal_login: false });
-                        // When "toggleLoginModal" is called for cases when "called_due_to_autologout_with_event_data" is not false, it implies that the user was not on L2 page modal.
-                        // But we needed the functionality of handling login defined in this L2Page component, and therefore such cases need to be handled differently when called from other components.
+                        // When this event is received, it indicates that the user is not on the L2 page. Therefore, we call 'verifyLoginAndOpenNext'.
+                        // The 'verifyLoginAndOpenNext' function takes a parameter to distinguish between an auto-logout scenario and a general case. If it is an auto-logout case, we pass 'true' as the argument.
+                        // If "called_due_to_autologout_with_event_data" is true, it means the user was auto logged out and then logged in again. So, we send an event to resume the flow from that point.
                         if (called_due_to_autologout_with_event_data !== false) {
                             const bd_comm_channel = getInternalBroadcastChannel();
                             bd_comm_channel.postMessage({
@@ -382,6 +383,14 @@ export default class L2Page extends Component {
     }
 
     verifyLoginAndOpenNext(called_due_to_autologout = false) {
+        /*
+            Objective of this function:
+                1. When this function called, it is assumed that user is not on the L2 page. 
+                2. It checks whether app is being opened for the first or not.
+                3. If opened for the first time, it opens the login page.
+                4. If not, then it verifies whether user is logged in or not. If not, then open the login page.
+                5. If logged in then either open the L2 page or AddMoreExamsScreen based on the coi cookie data.
+        */
         const nonLoggedInCallback = () => {
             // This Function will be called when user not logged in.
             this.user_data.email = null;
@@ -404,7 +413,7 @@ export default class L2Page extends Component {
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
             let url = "/api/v2/userprofile?action=myaccount";
-            egAPICall(url, null).always((_, __, xhr) => {
+            egAPICall(url, null, null, {}, null, true, false).always((_, __, xhr) => {
                 // If xhr.getResponseHeader is undefined then will return the control from here.
                 if (xhr.getResponseHeader === undefined) {
                     return;
@@ -808,7 +817,7 @@ export default class L2Page extends Component {
                 // The function is also passed into the error_callback to ensure its execution even if this API call failed. Since this API call is only to configure app for push notifications when live class is enabled, it's important for the app to continue functioning despite any failures in this specific API call.
                 eg_this.verifyLoginAndOpenNext();
             }
-        }, this, {}, (eg_this) => eg_this.verifyLoginAndOpenNext());
+        }, this, {}, (eg_this) => eg_this.verifyLoginAndOpenNext(), true, false);
 
         // Instead of adding broadcast channel in "constructor" we have choosen to add it here, because if its added in constructor then it was getting called 2 times.
         // Currently this channel, is being used exclusively to communicate logout cases.
