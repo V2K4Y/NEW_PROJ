@@ -34,6 +34,7 @@
         </table>
     </div>
     <table align="center">
+        <input type="hidden" name="user_id" id="user_id" value="{{user_id}}">
         <tr>
             <td>Examsnet Exam URL:</td>
             <td><input type="text" id="site_url" name="site_url" required></td>
@@ -86,7 +87,8 @@
             'site_url': site_url,
             'l4_name': $('#l4_name').val(),
             'base_url': window.location.origin,
-            'user_cookie': getCookie()
+            'user_cookie': getCookie(),
+            'user_id': $('#user_id').val()
         };
         $('#submit_button').prop('disabled', true);
         let url = 'http://192.168.9.21:8000/scrap_data_external_site';
