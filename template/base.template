@@ -237,7 +237,7 @@
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal">
                                     <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');">
-                                        <img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
+                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" alt="phone-call-icon">
                                         <div style="margin-left: 10px;">
                                             <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
                                             <p style="margin-bottom: 0;" class="lang header_text" key="timings">(10 AM to 7 PM)</p>
@@ -247,7 +247,7 @@
                                 {% else %}
                                 <li class="tS_Phone_modal">
                                     <a id="phoneMenu" style="display: flex;align-items: center;" href="tel:{{ r_data['contact_no'] }}">
-                                        <img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">
+                                        <img src="{{ static_url('images/Social_media_icons/phone_call_icon.png') }}" alt="phone-call-icon">
                                         <div style="margin-left: 10px;">
                                             <p style="margin-bottom: 0;" class="contact_no header_text"> {{ r_data['contact_no'] }} </p>
                                             <p style="margin-bottom: 0;" class="lang header_text" id="support_time" style="display:none;"></p> 
@@ -871,7 +871,7 @@
                     $("#exam_calendar_footer_link").remove();
                 }
                 if (api_response_data["show_whatsapp_contact"]) {
-                    $("#phoneMenu i").prop("class", "fab fa-whatsapp")
+                    $("#phoneMenu img").replaceWith(`<img src="{{ static_url('images/Social_media_icons/whatsapp-icon.png') }}" alt="whatsapp-icon">`);
                     let contact_no = $("#phoneMenu").prop("href").split(':')[1].replaceAll('-', '');
                     $("#phoneMenu").prop("href", `https://wa.me/${contact_no}`).prop("target", "_blank");
                 }
