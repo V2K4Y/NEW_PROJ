@@ -542,8 +542,9 @@ function cleanHtmlAndMakeTableResponsive(html) {
 
     if (typeof(html) === 'object') {
         $(html).find('*').each(function () {
-            if (!$(this).hasClass('eg_it') && $(this).parents('.eg_it').length == 0) {
-                $(this).removeAttr('style');
+            if ($(this).attr('id') === 'last_focused_node' && !$(this).hasClass('eg_it') && $(this).parents('.eg_it').length == 0) {
+                // Remove style only those text which is pasted not for all
+                $(this).siblings().addBack().find("*").addBack().removeAttr("style");
             }
 
             /* STEP 2 - Make table responsive */
