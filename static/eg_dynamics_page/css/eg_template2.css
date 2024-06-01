@@ -112,6 +112,8 @@
     background-position: center;
     background-repeat: no-repeat;
     min-width: 3em;
+    display: flex;
+    align-items: center;
 }
 .eg_disabled {
     pointer-events: none;
@@ -304,6 +306,9 @@
     }
     .offer_link {
         height: 280px;
+    }
+    .eg_gjs_about_us_description {
+        margin-top: 1.5em;
     }
 }
 @media screen and (max-width: 550px) {
