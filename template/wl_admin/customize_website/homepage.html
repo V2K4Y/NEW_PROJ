@@ -1984,7 +1984,7 @@
                                         "classes": [{"name": "row"}],
                                         "components": [
                                             {
-                                                "classes": [{"name": "col-12"}, {"name": "col-lg-6"}, {"name": "p-0"}, {"name": "text-center"}, {"name": "img_background_loader"}],
+                                                "classes": [{"name": "col-12"}, {"name": "col-lg-6"}, {"name": "p-0"}, {"name": "text-center"}, {"name": "img_background_loader"}, {"name": "d-block"}],
                                                 "components": [
                                                     {
                                                         "type": "image",
@@ -2010,7 +2010,7 @@
                                                 ]
                                             },
                                             {
-                                                "classes": [{"name": "col-12"}, {"name": "col-lg-6"}, {"name": "p-0"}, {"name": "text-center"}, {"name": "img_background_loader"}],
+                                                "classes": [{"name": "col-12"}, {"name": "col-lg-6"}, {"name": "p-0"}, {"name": "text-center"}, {"name": "img_background_loader"}, {"name": "d-block"}],
                                                 "components": [
                                                     {
                                                         "type": "image",
@@ -2455,22 +2455,25 @@
                                         if (resp.status) {
                                             let data = resp.result.data;
                                             let html_testseries_string = '';
-                                            for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
-                                                html_testseries_string += `
+                                            function generateHTMLForTestSeriesData(key, value) {
+                                                let html_string = `
                                                     <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word;padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
                                                         <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
                                                         <span style="font-weight: 600;">${roundedNumber(value)}</span>
-                                                        <span style="font-weight: 400;"> ${key === 'Current Affairs' ? 'Current Affairs': key + 's'}</span>
+                                                        <span style="font-weight: 400;"> ${key + 's'}</span>
                                                     </div>`
+                                                return html_string;
+                                            }
+                                            for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
+                                                if (key === 'Current Affairs') {
+                                                    continue;
+                                                }
+                                                html_testseries_string += generateHTMLForTestSeriesData(key, value);
                                             };
+                                            html_testseries_string += generateHTMLForTestSeriesData('Latest Current Affair', '');
                                             // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
                                             if ('quizes_count' in data) {
-                                                html_testseries_string += `
-                                                    <div style="color: #3B4A54; font-size: 14px; font-family: 'Poppins'; line-height: 28.70px; word-wrap: break-word; padding-top: ` + (is_mobile ? '1px' : '4px') + `; padding-bottom: ` + (is_mobile ? '1px' : '4px') + `">
-                                                        <img class="mx-2" src='/static/eg_dynamics_page/images/check_icon.png' alt="check"/>
-                                                        <span style="font-weight: 600;">${roundedNumber(data.quizes_count)}</span>
-                                                        <span style="font-weight: 400;">Quizzes</span>
-                                                    </div>`
+                                                html_testseries_string += generateHTMLForTestSeriesData('Quizzes', data.quizes_count);
                                             }
                                             doc_script.querySelector('.testseries_body_content').innerHTML = html_testseries_string;
                                         } else {
