@@ -3667,6 +3667,7 @@ Idea of other columns:
     • vdco_amount       : The amount paid by user for the Video Course
     • ebco_amount       : The amount paid by user for the eBooks
     • lcco_amount       : The amount paid by user for the Live Class Course
+    • erpsf_amount      : The amount paid by user for the ERP school fees
     • is_settled        : This key indicates whether the payment for the client has been settled or not. The meaning of the values is explained below:
                             1. True: Payment gateway is Apple, and EduGorilla has received the amount from Apple. The client has also received the amount from EduGorilla.
                             2. False: Payment gateway is Apple, and EduGorilla has received the amount from Apple, but the client has not received the amount from EduGorilla.
@@ -3687,6 +3688,7 @@ CREATE TABLE all_wl_client_payment_transactions (
     vdco_amount NUMERIC(8, 2),
     ebco_amount NUMERIC(8, 2),
     lcco_amount NUMERIC(8, 2),
+    erpsf_amount NUMERIC(8, 2),
     is_settled BOOLEAN,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),

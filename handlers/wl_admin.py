@@ -9553,6 +9553,9 @@ class PaymentAnalytics(BaseHandler):
             elif purchased_product == 'ebook_course':
                 q = '(PT.ebook_course_id IS NOT NULL)'
                 optional_q.append(q)
+            elif purchased_product == 'erp_school_fees':
+                q = '(PT.erpsf_id IS NOT NULL)'
+                optional_q.append(q)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -9566,6 +9569,15 @@ class PaymentAnalytics(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
+                # Check if optional column is applicable for the client
+                erp_optional_school_args = ""
+                q = '''
+                    SELECT COUNT(1) 
+                    FROM information_schema.columns 
+                    WHERE table_name='eg_%s_payment_temp_session' and column_name='erpsf_id';
+                    ''' % self.eg_hosttable_prefix
+                if await connection.fetchval(q):
+                    erp_optional_school_args = "LEFT JOIN eg_school_fees AS SF ON SF.ID = PT.erpsf_id"
                 # Get from_date and to_date from the server and aggregate data according to date_unit
                 # which is calculated from days_gap between from_date and to_date
                 q = '''
@@ -9584,7 +9596,8 @@ class PaymentAnalytics(BaseHandler):
                     LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
                     LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                     %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, erp_optional_school_args, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
 
                 if results['from_date'] and results['to_date']:
@@ -9606,8 +9619,9 @@ class PaymentAnalytics(BaseHandler):
                         LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
                         LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                         %s
+                        %s
                         GROUP BY truncated_date ORDER BY truncated_date;
-                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, erp_optional_school_args, mod_optional_q)
                     results = await connection.fetch(q, *optional_q_args)
                     response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
                     response_ds['date_unit'] = date_unit

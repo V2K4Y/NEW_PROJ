@@ -44,7 +44,8 @@ function showProductFilter() {
                 ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="books">Books</option><option value="personal_interview">Personal Interview</option>' : ''}
                 ${features_cookie_value['ft_allow_video_course'] ? '<option value="video_course">Video Course</option>' : ''}
                 ${features_cookie_value['ft_allow_live_classes'] ? '<option value="live_class_course">Live Class Course</option>' : ''}
-                ${features_cookie_value['ft_allow_e_library'] ? '<option value="ebook_course">E-Library</option>' : ''}`;
+                ${features_cookie_value['ft_allow_e_library'] ? '<option value="ebook_course">E-Library</option>' : ''}
+                ${features_cookie_value['ft_allow_erp'] ? '<option value="erp_school_fees">ERP</option>' : ''}`;
     $("select[name=purchased_product]").html(html);
     $("select[name=purchased_product]").parent().show();
 }
@@ -304,7 +305,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             items_html += da[15] != null ? `<li><div style="text-align:left;"><strong>Video course:</strong> ${da[15]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.vdco})` : ``}</div>` : '';
             items_html += da[17] != null ? `<li><div style="text-align:left;"><strong>E-Book course:</strong> ${da[17]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.ebco})` : ``}</div>` : '';
             items_html += da[18] != null ? `<li><div style="text-align:left;"><strong>Live class course:</strong> ${da[18]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.lcco})` : ``}</div>` : '';
-            items_html += da[19] != null ? `<li><div style="text-align:left;"><strong>School Fees:</strong> ${da[19]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.erpsf})` : ``}</div>` : '';
+            items_html += da[19] != null ? `<li><div style="text-align:left;"><strong>Fees:</strong> ${da[19]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.erpsf})` : ``}</div>` : '';
             items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
