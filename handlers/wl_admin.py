@@ -12635,9 +12635,9 @@ class LiveClasses(BaseHandler):
                         # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
                         q = '''
                             DELETE FROM eg_%s_usermeta
-                            WHERE user_id = $1 AND meta_key = 'hosting_live_class' AND meta_value = $2;
+                            WHERE meta_key = 'hosting_live_class' AND meta_value = $1;
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, live_class_schedule_id)
+                        await connection.execute(q, live_class_schedule_id)
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
