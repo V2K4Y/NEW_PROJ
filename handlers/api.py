@@ -8909,7 +8909,13 @@ class GenLeadsquaredLead(BaseHandler):
 
         elif action == 'gibbon_ppc_landing_page':
             # Setting CORS header as API request will come from another domain
-            self.set_header("Access-Control-Allow-Origin", "https://gibbon.edugorilla.com")
+            ALLOWED_ORIGINS = [
+                "https://gibbon.edugorilla.com",
+                "https://in.gibbon.edugorilla.com"
+            ]
+            origin = self.request.headers.get('Origin')
+            if origin in ALLOWED_ORIGINS:
+                self.set_header("Access-Control-Allow-Origin", origin)
 
             # Accumulate data from request body
             try:
