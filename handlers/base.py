@@ -834,7 +834,7 @@ def contentTeam(method):
             # 1872125   - Akansha Gupta
             user_ids = [1, 901, 1436, 124663, 685215, 1872125]
             if self.request.host == 'stgtestseries.edugorilla.com':
-                user_ids.extend([2758550])
+                user_ids.extend([2758550, 2758541])
             if self.current_user in user_ids:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
