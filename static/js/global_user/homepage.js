@@ -155,27 +155,29 @@ function updateRecentSales(clients_meta_reformed, recent_sales) {
 }
 
 function downloadCatalogue(previous_year = false) {
-    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv' : 'all_exams_catalogue.csv';
-    var url = `/api/v1/global_user/ajax_homepage?action=get_catalogue_data${previous_year ? '&previous_year' : ''}`;
+    let catalogue_file_name = previous_year ? 'previous_year_catalogue.csv' : 'all_exams_catalogue.csv';
+    let catalog_data_type = 'all_exam'
+    if (previous_year) {
+        catalog_data_type = 'previous_year'
+    }
+    let url = 'static/json/exam_catalog.json';
     $.get(url, function (resp) {
-        if (resp.status) {
-            var data = resp.result.data;
-            var csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count,Question Count\n';
-            var csvData = csvColumnTitle;
-            data.forEach(function (row) {
-                csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]},${row[4]}\n`;
-            });
+        let data = resp[catalog_data_type];
+        let csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count,Question Count\n';
+        let csvData = csvColumnTitle;
+        data.forEach(function (row) {
+            csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]},${row[4]}\n`;
+        });
 
-            // Check if the element is already in DOM
-            if (!document.getElementById("csvHiddenLink")) {
-                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
-            }
-            var hiddenElement = document.getElementById("csvHiddenLink");
-            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
-            hiddenElement.target = '_blank';
-            hiddenElement.download = catalogue_file_name;                                       // File name
-            hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+        // Check if the element is already in DOM
+        if (!document.getElementById("csvHiddenLink")) {
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
         }
+        let hiddenElement = document.getElementById("csvHiddenLink");
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.target = '_blank';
+        hiddenElement.download = catalogue_file_name;                                       // File name
+        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
     });
 }
 
