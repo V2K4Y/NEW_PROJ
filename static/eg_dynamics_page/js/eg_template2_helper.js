@@ -613,7 +613,7 @@ EG_GR_HELPER = {
         let video_course_html = `
         <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 img_background_loader ${explore_all_product_case ? 'w-100':''}"">
-                    <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; width: 100%; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
                         <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
                             <div class="row">
                                 <div class="col-12">
