@@ -43,6 +43,14 @@
             <td>Examsnet L4 Name:</td>
             <td><input type="text" id="l4_name" name="l4_name" required></td>
         </tr>
+        <tr>
+            <td>Possitive Marking:</td>
+            <td><input type="number" id="pos_marking" name="pos_marking" required></td>
+        </tr>
+        <tr>
+            <td>Negative Marking:</td>
+            <td><input type="number" id="neg_marking" name="neg_marking" required></td>
+        </tr>
     </table>
     <p class="text-center"><button type="submit" id="submit_button">Submit</button></p>
 </form>
@@ -88,7 +96,9 @@
             'l4_name': $('#l4_name').val(),
             'base_url': window.location.origin,
             'user_cookie': getCookie(),
-            'user_id': $('#user_id').val()
+            'user_id': $('#user_id').val(),
+            'pos_marking': $('#pos_marking').val(),
+            'neg_marking': $('#neg_marking').val()
         };
         $('#submit_button').prop('disabled', true);
         let url = 'http://192.168.9.21:8000/scrap_data_external_site';
