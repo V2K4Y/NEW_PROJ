@@ -2023,7 +2023,7 @@ async def getProductWiseSalesData(self, mod_optional_q, optional_q_args, db_inne
                 date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
             q = '''
                 SELECT date_trunc('%s', PT.date_created AT TIME ZONE '-05:30')::TEXT AS truncated_date, SUM(PT.ts_amount)::FLOAT AS ts_amount, SUM(PT.pi_amount)::FLOAT AS pi_amount, SUM(PT.book_amount)::FLOAT AS book_amount,
-                    SUM(PT.vdco_amount)::FLOAT AS vdco_amount, SUM(PT.ebco_amount)::FLOAT AS ebco_amount, SUM(PT.lcco_amount)::FLOAT AS lcco_amount, COUNT(1)
+                    SUM(PT.vdco_amount)::FLOAT AS vdco_amount, SUM(PT.ebco_amount)::FLOAT AS ebco_amount, SUM(PT.lcco_amount)::FLOAT AS lcco_amount, SUM(PT.erpsf_amount)::FLOAT AS erpsf_amount, COUNT(1)
                 FROM all_wl_client_payment_transactions AS PT
                 %s
                 %s
@@ -2031,7 +2031,7 @@ async def getProductWiseSalesData(self, mod_optional_q, optional_q_args, db_inne
                 ''' % (date_unit, db_inner_join_query_as_per_access_level, mod_optional_q)
             db_result_product_category = await connection.fetch(q, *optional_q_args)
     if db_result_product_category:
-        product_graph_data_ds = [(res['truncated_date'], res['ts_amount'], res['pi_amount'], res['book_amount'], res['vdco_amount'], res['ebco_amount'], res['lcco_amount']) for res in db_result_product_category]
+        product_graph_data_ds = [(res['truncated_date'], res['ts_amount'], res['pi_amount'], res['book_amount'], res['vdco_amount'], res['ebco_amount'], res['lcco_amount'], res['erpsf_amount']) for res in db_result_product_category]
     response_ds = {
         'data': product_graph_data_ds,
         'date_unit': date_unit

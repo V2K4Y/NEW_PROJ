@@ -62,7 +62,7 @@ function updateHomepageElements(days) {
     if (features_cookie_value && 'currency_symbol' in features_cookie_value) {
         currency_symbol  = features_cookie_value['currency_symbol'];
     }
-    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}))(features_cookie_value );
+    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course, ft_allow_erp}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course, ft_allow_erp}))(features_cookie_value );
     let product_option_html = `
         ${courses_cookie_value.ft_allow_live_classes ? '<option value="free_live_class_attend_distribution">Live Class</option>' : ''}
         ${courses_cookie_value.ft_allow_video_course ? '<option value="free_video_play_distribution">Video Courses</option>' : ''}
@@ -76,6 +76,9 @@ function updateHomepageElements(days) {
         ${courses_cookie_value.ft_allow_video_course ? '<option value="2">Video Courses</option>' : ""}
         ${courses_cookie_value.ft_allow_e_library ? '<option value="3">E-Library</option>' : ""}
         <option value="1">Test Series</option>
+        ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="5">Personal Interview</option>' : ""}
+        ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="6">Books</option>' : ""}
+        ${courses_cookie_value.ft_allow_erp ? '<option value="7">ERP</option>' : ""}
         `;
     $('#payment_graph_product_category').html(payment_product_option_html);
     let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}`;
@@ -387,7 +390,7 @@ function preparePaymentData(product_wise_sales_data) {
     product_wise_sales_data.forEach(element => {
         let total_amount = 0;
         if (product === '0') {
-            total_amount += element[1] + element[4] + element[5] + element[6];
+            total_amount += element[1] + element[4] + element[5] + element[6] + element[2] + element[3] + element[7];
         } else if (product === '1') {
             total_amount += element[1];
         } else if (product === '2') {
@@ -396,6 +399,12 @@ function preparePaymentData(product_wise_sales_data) {
             total_amount += element[5];
         } else if (product === '4') {
             total_amount += element[6];
+        } else if (product === '5') {
+            total_amount += element[2];
+        } else if (product === '6') {
+            total_amount += element[3];
+        } else if (product === '7') {
+            total_amount += element[7];
         }
         new_data_set.push([element[0], total_amount]);
     });

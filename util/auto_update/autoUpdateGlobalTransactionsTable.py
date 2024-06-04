@@ -62,7 +62,7 @@ async def updateTransactions(pool):
                     if extra_order_data is None:
                         updated_transaction_data.append(
                             [data_db_result['id'], wlc['id'], data_db_result['amount'], data_db_result['date_created'],
-                                float(data_db_result['amount']), None, None, None, None, None, is_settled]
+                                float(data_db_result['amount']), None, None, None, None, None, None, is_settled]
                         )
                     else:
                         extra_order_data = escape.json_decode(extra_order_data)
@@ -70,16 +70,16 @@ async def updateTransactions(pool):
                         updated_transaction_data.append(
                             [data_db_result['id'], wlc['id'], data_db_result['amount'], data_db_result['date_created'],
                                 packages_price.get('ts'), packages_price.get('pi'), packages_price.get('book'),
-                                packages_price.get('vdco'), packages_price.get('ebco'), packages_price.get('lcco'), is_settled]
+                                packages_price.get('vdco'), packages_price.get('ebco'), packages_price.get('lcco'), packages_price.get('erpsf'), is_settled]
                         )
                 if len(updated_transaction_data):
                     async with connection.transaction():
                         q = '''
                             INSERT INTO all_wl_client_payment_transactions(
                                 local_primary_key, origin_wl_id, sale_amount, date_created, ts_amount,
-                                pi_amount, book_amount, vdco_amount, ebco_amount, lcco_amount, is_settled
+                                pi_amount, book_amount, vdco_amount, ebco_amount, lcco_amount, erpsf_amount, is_settled
                                 )
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
                             '''
                         await connection.executemany(q, updated_transaction_data)
 
