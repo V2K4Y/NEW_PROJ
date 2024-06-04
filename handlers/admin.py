@@ -1172,6 +1172,81 @@ class TaxonomyDeleteL3L4(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def post(self):
+        async def deleteL5(pool, L5_ids, wl_clients):
+            async with pool.acquire() as connection:
+                # Delete the test traces for all whitelabel clients
+                for wlc in wl_clients:
+                    # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for all client in different
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_%s_ranker WHERE test_id = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_test_session WHERE test_id = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_user_report WHERE test_id = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_report_question WHERE test_id = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_test_subscription WHERE ID = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = ANY($1::INT[]);" % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                        q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = ANY($1::INT[]);"  % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = ANY($1::INT[]);"  % wlc['id']
+                        await connection.execute(q, L5_ids)
+                        q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = ANY($1::INT[]);"  % wlc['id']
+                        await connection.execute(q, L5_ids)
+
+                # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
+                async with connection.transaction():
+                    # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
+                    q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    # Delete entry from quiz table that might have been created
+                    q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+
+                    q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_all_imports WHERE l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_tracking_test_visibility_and_pricing_update WHERE l5_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "DELETE FROM eg_whitelabel_client_user_global_ranking WHERE test_id = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+
+                    q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+                    q = "UPDATE eg_tests SET section_id = 84169 WHERE ID = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids)
+
+        async def deleteL4(pool, l4_ids, wl_clients):
+            async with pool.acquire() as connection:
+                q ="SELECT ARRAY_AGG(ID) FROM eg_tests WHERE section_id = ANY($1::INT[]);"
+                L5_ids = await connection.fetchval(q, l4_ids)
+
+            if L5_ids:
+                await deleteL5(pool, L5_ids, wl_clients)
+
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    for wlc in wl_clients:
+                        q = 'DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::INT[]);' % wlc['id']
+                        await connection.execute(q, l4_ids)
+                    q = 'DELETE FROM eg_sections WHERE ID = ANY($1::INT[]);'
+                    await connection.execute(q, l4_ids)
+
         action = self.get_argument('action')
 
         # Fetch all the clients data
@@ -1281,9 +1356,39 @@ class TaxonomyDeleteL3L4(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'delete_l4':
+            async def slave(pool, current_user, l4_id, eg_hosttable_prefix, wl_clients):
+                ds_user_details = None
+                async with pool.acquire() as connection:
+                    q = '''
+                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name
+                        FROM eg_sections AS L4
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L3.exam_id = L2.ID
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE L4.ID = $1;
+                        '''
+                    l4_location = await connection.fetchrow(q, l4_id)
+
+                try:
+                    await deleteL4(pool, [l4_id], wl_clients)
+                    ds_user_details = {
+                        'generic_mail_subject': "Section Deletion Confirmation: Section '%s' Successfully Removed" % l4_location['l4_name'],
+                        'generic_mail_body': "We are pleased to inform you that the section with location <b>%s > %s > %s > %s > %s</b> has been successfully deleted from our portal." % (l4_location['l0_name'], l4_location['l1_name'], l4_location['l2_name'], l4_location['l3_name'], l4_location['l4_name']),
+                        'user_id': current_user
+                    }
+                except Exception as e:
+                    requestHandlerErrorLogging(self, sys.exc_info())
+                    ds_user_details = {
+                        'generic_mail_subject': "Test Deletion Confirmation: Section '%s' not deleted" % l4_location['l4_name'],
+                        'generic_mail_body': "We are inform you that the section with location <b>%s > %s > %s > %s > %s</b> not deleted due to some Technical Issue. Please Contact with Tech Team." % (l4_location['l0_name'], l4_location['l1_name'], l4_location['l2_name'], l4_location['l3_name'], l4_location['l4_name']),
+                        'user_id': current_user
+                    }
+                finally:
+                    await sendMailNotification(pool, eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_user_details)
+
             l4_id = int(self.get_body_argument('l4_id'))
             origin_l4_id = int(self.get_body_argument('origin_l4_id', 0))
-            priviledge_client_test_count, wl_client_test_count = 0, 0
 
             if origin_l4_id:
                 # If we get origin_l4_id variable from frontend, that indicates that this request is to transfer origin_l4_id's L5s to l4_id(L4).
@@ -1304,37 +1409,37 @@ class TaxonomyDeleteL3L4(BaseHandler):
                 # Otherwise it will send messsage/error and data accordingly to frontend.
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT COUNT(1) AS test_count, L5_meta.origin_wl_id as wlc_id
+                        SELECT COUNT(1) AS test_count
                         FROM eg_tests AS L5
                         INNER JOIN eg_test_meta AS L5_meta ON L5.ID = L5_meta.ID
                         INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        WHERE L4.ID = $1
-                        GROUP BY wlc_id;
+                        WHERE  L4.ID = $1 AND L5_meta.origin_wl_id != 1;
                         '''
-                    tests_data = await connection.fetch(q, l4_id)
+                    other_client_tests = await connection.fetchval(q, l4_id)
 
-                for row in tests_data:
-                    if str(row['wlc_id']) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-                        priviledge_client_test_count += row['test_count']
-                    else:
-                        wl_client_test_count += row['test_count']
-
-                if priviledge_client_test_count > 0 and wl_client_test_count > 0:
-                    return self.write_api_response("", False, "%s test exist in this L4 for Edugorilla and %s test exist in this L4 for other clients. To delete this L4 you need to first delete all tests in this L4 from WL Admin panel" % (priviledge_client_test_count, wl_client_test_count))
-                elif priviledge_client_test_count > 0:
-                    return self.write_api_response("", False, "%s test exist in this L4 for Edugorilla. To delete this L4 you need to first delete all tests in this L4 from WL Admin panel" % (priviledge_client_test_count))
-                elif wl_client_test_count > 0:
+                if other_client_tests > 0:
                     # Here we are sending response status as True so that we can differentiate this from other return blocks. "relocate_l5" data will be checked in frontend.
                     # "relocate_l5" in data will initiate the process to allow user to relocate the L4's L5 to other L4.
-                    return self.write_api_response(data="relocate_l5", msg="%s test exist in this L4 for other clients. Please choose a L4 in next step to transfer all L5s from this L4!" % (wl_client_test_count))
+                    return self.write_api_response(data="relocate_l5", msg="%s test exist in this L4 for other clients. Please choose a L4 in next step to transfer all L5s from this L4!" % (other_client_tests))
 
                 async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        for wlc in wl_clients:
-                            q = 'DELETE FROM eg_%s_section_subscription WHERE ID = $1;' % wlc['id']
-                            await connection.execute(q, l4_id)
-                        q = 'DELETE FROM eg_sections WHERE ID = $1;'
-                        await connection.execute(q, l4_id)
+                    q = '''
+                        SELECT EGBD.book_title, EGBD.book_subtitle 
+                        FROM eg_book_details AS EGBD
+                        INNER JOIN eg_book_data AS EBD ON EBD.book_id = EGBD.ID
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        WHERE L4.ID = $1
+                        GROUP BY EGBD.book_title, EGBD.book_subtitle
+                        ORDER BY EGBD.book_title, EGBD.book_subtitle;;
+                        '''
+                    db_result_book_data = await connection.fetch(q, l4_id)
+                if db_result_book_data:
+                    book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
+                    book_name_list = ', '.join(book_list)
+                    return self.write_api_response("", False, "The L4 can't be deleted because this L4 is used in %s book" % book_name_list)
+
+                asyncio.ensure_future(slave(self.settings['pool'], self.current_user, l4_id, self.eg_hosttable_prefix, wl_clients))
                 return self.write_api_response(1)
 
 
