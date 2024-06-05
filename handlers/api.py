@@ -630,6 +630,8 @@ class EC_L0(BaseHandler):
             total_tests = escape.json_decode(fetch_product_and_test_data['total_tests']) if fetch_product_and_test_data.get('total_tests') else 0
             if total_tests:
                 total_tests = sum(total_tests.values())
+            else:
+                total_tests = 0
             
             q = '''
                 SELECT x1.total_exams, x2.total_users FROM
