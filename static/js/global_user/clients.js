@@ -1931,7 +1931,7 @@ function tabClientRevenueRelationship() {
                 }  else if (pack_type === LIVE_CLASS_COURSE_PACK_TYPE) {
                     course_suffix = " (Live Class Course)";
                 } else if (pack_type === ERP_SCHOOL_FEES_PACK_TYPE) {
-                    course_suffix = " (School Fees)";
+                    course_suffix = " (Fees)";
                 }
                 table_html = `
                     <table class="table table-sm table-hover table-bordered text-center">
