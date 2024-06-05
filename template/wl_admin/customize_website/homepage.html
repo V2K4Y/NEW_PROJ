@@ -2311,6 +2311,8 @@
                                                 if (data.tests_available > 0) {
                                                     let tests_count = EG_GR_HELPER.convertToNumberSystem(data.tests_available, ft_allow_international_currency);
                                                     product_data.push(['#998100', tests_count]);
+                                                } else {
+                                                    eg_gjs_product_card[5].parentElement.remove();      // Index value of test series in productData is 5.
                                                 }
 
                                                 let product_card_container_html = '';
