@@ -332,7 +332,7 @@
 						final_package_name_parts.push('Personal Interview Pack');
 					}
 					if($scope.package.erpsf_package !== null) {
-						final_package_name_parts.push('School Fees');
+						final_package_name_parts.push('Fees');
 					}
 					
 					no_of_items = final_package_name_parts.length;
