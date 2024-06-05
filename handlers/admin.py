@@ -2046,7 +2046,7 @@ class GenericHandler(BaseHandler):
                             WHERE ID = $1;
                             ''' % client_feedbacks['client_id']
                         db_result_scheduler_data = await connection.fetchrow(q, client_feedbacks['scheduler_user_id'])
-                        live_class_client_feedbacks.append([client_feedbacks['live_class_id'], client_feedbacks['lecture_name'], client_feedbacks['domain'], db_result_scheduler_data['user_phone'], db_result_scheduler_data['user_email'], client_feedbacks['meeting_scheduled_date'], feedback_data['rating'], feedback_data.get("feedback", "-"), feedback_data.get("investigation", "-")])
+                        live_class_client_feedbacks.append([client_feedbacks['live_class_id'], client_feedbacks['lecture_name'], client_feedbacks['domain'], db_result_scheduler_data['user_phone'] if db_result_scheduler_data else "-", db_result_scheduler_data['user_email'] if db_result_scheduler_data else "-", client_feedbacks['meeting_scheduled_date'], feedback_data['rating'], feedback_data.get("feedback", "-"), feedback_data.get("investigation", "-")])
 
             return self.write_api_response(live_class_client_feedbacks)
         
