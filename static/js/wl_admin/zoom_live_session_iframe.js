@@ -77,6 +77,7 @@ function zoomInitialize() {
         isSupportAV: true,
         disablePreview: true,
         enableHD: true,      // Used to allow HD video quality in live class. Documentation - https://marketplacefront.zoom.us/sdk/meeting/web/modules.html#InMeetingEvent:~:text=Optional-,enableHD,-%3F%3A%20boolean
+        disableZoomLogo: true,      // Used to hide zoom logo in a meetig. Documentation - https://developers.zoom.us/changelog/meeting-sdk/web/3.7.0/
         success: (success) => {
             zoomJoinMeet();
         },
@@ -94,9 +95,6 @@ function zoomJoinMeet() {
         sdkKey: ZOOM_URL_DS.zoom_sdk_client_id,
         passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
-            // Start service that enables auto-joining host's audio.
-            // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
-            egServiceAudioAutoJoin();
             // Send user name to be set in the canvas
             setUserNameInCanvas();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
@@ -216,33 +214,6 @@ function egHostMeetingAutoRenew() {
     });
 }
 
-function egServiceAudioAutoJoin(element_found_and_click_done = false) {
-    /*
-    Auto-select join-by-audio UI. Idea is to find the "Join-by-Audio" button in DOM, and then click on it.
-    While implementing this below things have to be addressed:
-        1. We are continuously searching for this element in DOM every 300 ms.
-        2. When we find it in DOM, then the element might not be clickable immediately.
-        3. Therefore we are keeping an additional argument "element_found_and_click_done" to function "egServiceAudioAutoJoin". It adds value in below way:
-           >> We need to detect when it got added in DOM and then after our clicking it disappeared.
-           >> Therefore when "egServiceAudioAutoJoin" is called with "element_found_and_click_done" as true, and the control enters a place
-              such that it is no longer available in DOM, it implies that we had successfully removed it.
-    */
-    let element = $("#voip-tab div button");
-    if (element.length == 0) {
-        if (!element_found_and_click_done) {
-            setTimeout(egServiceAudioAutoJoin, 300);
-        }
-    } else if (element.length == 1) {
-        element.click();
-        // The timeout for below can be substantially less than 300 ms, because now we just need to wait for the elemenet to become clickable.
-        setTimeout(() => {
-            egServiceAudioAutoJoin(true);
-        }, 150);
-    } else {
-        alert("Invalid DOM configuration");
-    }
-}
-
 function egParticipantMeetingAutoRenewService() {
     function getStandardDate(date) {
         // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
@@ -322,12 +293,27 @@ function whiteboardButtonHandler() {
             </div>
         </div>`;
     $('.footer__btns-container').prepend(html);
-    let dropdown_html =`
-        <li class="whiteboard-in-dropdown" role="whiteboard" onclick="renderWhiteboard()">
-            <a tabindex="-1" aria-label="open the whiteboard" role="menuitem" href="#">Whiteboard</a>
-        </li>
-        <div class="common-ui-component__dropdown-divider whiteboard-in-dropdown"></div>`;
-    $('ul.more-button__pop-menu').prepend(dropdown_html);
+    // Add onclick function to append whiteborad option in more button dropup. (Dropup options of more button render on click)
+    $('#moreButton button[aria-label="More meeting control"]').attr('onClick', 'addOptionsInDropDown()');
+}
+
+function addOptionsInDropDown() {
+    // Function used setTimeout because of the drop-up options of the "More" button take time to render
+    setTimeout(() => {
+        if ($('#moreButton a[aria-label="open the whiteboard"]').length === 0) {
+            let whiteborad_dropdown_html =`
+                <a tabindex="-1" aria-label="open the whiteboard" aria-selected="false" data-rr-ui-dropdown-item="" class="dropdown-item whiteboard-in-dropdown" role="button" href="#" onclick="renderWhiteboard()">Whiteboard</a>
+                <div class="common-ui-component__dropdown-divider2 whiteboard-in-dropdown"></div>`;
+            $("#moreButton div.more-button__pop-menu").prepend(whiteborad_dropdown_html);
+        }
+        // Add custom record button if Zoom account is not paid (This will be the case for Free Pools).
+        if (ZOOM_URL_DS.is_account_paid === false && !$('a[aria-label="Record"]').length && !$('button[aria-label="Record"]').length) {
+            let record_dropdown_html =`
+                <a tabindex="-1" aria-label="Record" aria-selected="false" data-rr-ui-dropdown-item="" class="dropdown-item dropdown_recording_button" role="button" href="#">Record</a>
+                <div class="common-ui-component__dropdown-divider2 whiteboard-in-dropdown"></div>`;
+            $("#moreButton div.more-button__pop-menu").prepend(record_dropdown_html);   // For mobile view attach the buttons
+        }
+    }, 10);
 }
 
 function annotationButtonHandler() {
@@ -405,7 +391,7 @@ function intervalTrigger() {
             estimated_width = chat_container_width
         }
 
-        if (($('#moreButton').attr('open')) || ($('#audioOptionMenu').attr('open')) || ($('#videoOptionMenu').attr('open')) || ($('#sharePermissionMenu').attr('open')) || ($('#footer-chat-button-dropdown').attr('open')) || ($('div.footer__leave-btn-container button').attr('aria-expanded') === 'true') || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.new-LT__tip-wrapper').length)) {
+        if (($('#moreButton').hasClass('show dropup')) || ($('#audioOptionMenu').hasClass('show dropup')) || ($('#videoOptionMenu').hasClass('show dropup')) || ($('#sharePermissionMenu').hasClass('show dropup')) || ($('#footer-chat-button-dropdown').hasClass('show dropup')) || ($('div.leave-option-container__btns').length) || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.tip-wrapper').length)) {
             $('.resizable').hide();
         } else {
             $('.resizable').show();
@@ -514,18 +500,12 @@ function addStartRecordingButton() {
                 </div>
             </div>`;
 
-        let dropdown_html = `
-            <li role="presentation" class="dropdown_recording_button">
-                <a aria-label="Record" role="menuitem" tabindex="-1" href="#">Record</a>
-            </li>
-            <div class="common-ui-component__dropdown-divider dropdown_recording_divider"></div>`;
+        // Add onclick function to append record option in more button dropup. (Dropup options of more button render on click)
+        $('#moreButton button[aria-label="More meeting control"]').attr('onClick', 'addOptionsInDropDown()');
 
         if ($('button[aria-label="Record"]')) {  // For desktop view if the button is present then attach the buttons
             $('div[feature-type="chat"]').after(html);
             $('div[feature-type="record"]').show();
-        }
-        if (!$('a[aria-label="Record"]').length && !$('button[aria-label="Record"]').length) {
-            $('ul.more-button__pop-menu').prepend(dropdown_html);   // For mobile view attach the buttons
         }
     }
     setTimeout(() => {  // Attach onClick event listener functions for recording and pausing
