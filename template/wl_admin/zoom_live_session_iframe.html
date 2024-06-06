@@ -1,8 +1,8 @@
 <html>
     <head>
         <!-- import #zmmtg-root css -->
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.1.6/css/bootstrap.css" />
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.1.6/css/react-select.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.7.0/css/bootstrap.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/3.7.0/css/react-select.css" />
 
         <!-- This style tag is added to hide the record button, pause and stop recording buttons and the alert which notifies the user that this meeting is being recorded provided by zoom.
             It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK. -->
@@ -14,7 +14,9 @@
             /* This CSS is used to hide the recording popup alerts content provided by Zoom that create confusion and don't serve a real purpose for us */
             div[aria-label="This meeting is being recorded"] div.zm-modal-body-content,
             /* This CSS used to hide the meeting info container after joining the meeting. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
-            .meeting-info-container--left-side,
+            #meeting-info-indication, #app-signal, .meeting-info-container hr,
+            /* Hiding audio profile setting section from setting */
+            .audio-profile,
             /* This CSS is used to hide the Zoom's 'about' section from the settings popup */
             div#about,
             /* This CSS used to Hide the Invite Button. This is important to prevent leaking the meeting details which can be shared to other students for joining the session. */
@@ -124,17 +126,17 @@
             </div>
             <iframe id="whiteboard_iframe" frameborder="0" src="/api/v1/generic_handler?action=live_class&sub_action=zoom_whiteboard_iframe" style="z-index: 10; position: absolute; width: 100%; height: 100%; display: flex;"></iframe>
         </div>
-        <script src="https://source.zoom.us/3.1.6/lib/vendor/react.min.js"></script>
-        <script src="https://source.zoom.us/3.1.6/lib/vendor/react-dom.min.js"></script>
-        <script src="https://source.zoom.us/3.1.6/lib/vendor/redux.min.js"></script>
-        <script src="https://source.zoom.us/3.1.6/lib/vendor/redux-thunk.min.js"></script>
-        <script src="https://source.zoom.us/3.1.6/lib/vendor/lodash.min.js"></script>
+        <script src="https://source.zoom.us/3.7.0/lib/vendor/react.min.js"></script>
+        <script src="https://source.zoom.us/3.7.0/lib/vendor/react-dom.min.js"></script>
+        <script src="https://source.zoom.us/3.7.0/lib/vendor/redux.min.js"></script>
+        <script src="https://source.zoom.us/3.7.0/lib/vendor/redux-thunk.min.js"></script>
+        <script src="https://source.zoom.us/3.7.0/lib/vendor/lodash.min.js"></script>
 
         <!-- Import ZoomMtg
             Adding Zoom meeting script locally for handling recording
-            Hardcoded "/static/js/wl_admin/js_media.min.js" in "zoom-meeting-3.1.6.min.js" for recording
+            Hardcoded "/static/js/wl_admin/js_media.min.js" in "zoom-meeting-3.7.0.min.js" for recording
             When updating the SDK we also need to update "/static/js/wl_admin/js_media.min.js".-->
-        <script src="{{ static_url('js/wl_admin/zoom-meeting-3.1.6.min.js') }}"></script>
+        <script src="{{ static_url('js/wl_admin/zoom-meeting-3.7.0.min.js') }}"></script>
     </body>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
     <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe.js') }}"></script>
