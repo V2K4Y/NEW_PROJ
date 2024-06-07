@@ -778,7 +778,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
+                    <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com', 'unitytraders.co.in'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>
