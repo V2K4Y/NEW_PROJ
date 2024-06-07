@@ -1112,11 +1112,11 @@ function selectRepeatClass(enable_repeat_toggle_button_reference, check_calender
 function selectLiveStreamMode(obj) {
     if($(obj).prop('checked')) {
         $('#live_stream_url').show();
-        $('.row_checkbox_recording_enabled,.add_more_classes_button,.repeat_schedule_class').hide();
+        $('.row_checkbox_recording_enabled, .add_more_classes_button, .repeat_schedule_class, #screen_camera_together_alert_msg').hide();
         $("input[name='live_stream_url'").attr("required", true);
     } else {
         $('#live_stream_url').hide();
-        $('.add_more_classes_button,.repeat_schedule_class').show();
+        $('.add_more_classes_button, .repeat_schedule_class, #screen_camera_together_alert_msg').show();
         $("input[name='live_stream_url'").attr("required", false);
     }
 }
@@ -2966,7 +2966,9 @@ function appendLiveClassScheduleHTML() {
         </div>`;
     $(`#card_live_classes form`).append(html);
     // Initiating the selectpicker for weekly schedule options.
-    initializeSelectPicker(); 
+    initializeSelectPicker();
+    // Show Screen camera together alert message on load schedule live class card
+    $('#screen_camera_together_alert_msg').show();
     if (live_class_cards_count > 0) {
         $(`#checkbox_enable_live_stream, .repeat_schedule_class`).hide();
         $(`.bulk_schedule_close_button`).css("display", "flex");
