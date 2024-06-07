@@ -119,6 +119,10 @@ function zoomJoinMeet() {
                     }
                 }
             } else if (ZOOM_URL_DS.role === "0") {
+                if (ZOOM_URL_DS.is_account_paid === true) {
+                    // Used to hide request cloud recording button from participants availaible for paid accounts
+                    hideParticipantsRecordButton();
+                }
                 // Start the timer for meeting auto-renew
                 egParticipantMeetingAutoRenewService();
             } else {
@@ -270,6 +274,17 @@ function egParticipantMeetingAutoRenewService() {
     }).fail(function () {
         alert("Server side error");
     });
+}
+
+function hideParticipantsRecordButton() {
+    let request_record_button = $('div.footer-record-button');
+    if (request_record_button.length === 1) {
+        request_record_button.addClass('participants_record_button');
+    } else {
+        setTimeout(() => {
+            hideParticipantsRecordButton();
+        }, 300);
+    }
 }
 
 function whiteboardButtonHandler() {
