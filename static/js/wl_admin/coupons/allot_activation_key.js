@@ -87,22 +87,22 @@ function fillCouponDropdownAndShowCard() {
         }
 
         let data = resp.result.data;
-        if(data.testseries_coupon.length || data.live_class_course_coupons_count) {
-            if (data.testseries_coupon.length) {
-                $.each(data.testseries_coupon, function(_, dt) {
-                    if(!dt[4] || dt[3] == 0) {
-                        // List only the coupon groups that are activation code and not yet exhausted.
-                        // Non-activation code coupon group can be those like % discount coupons.
-                        return;
-                    }
-                    // Update global variable to give live status update to user on coupon change
-                    PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
-                    if ([7, 8, 9].includes(dt[7])) {
-                        return;
-                    }
-                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
-                });
-            }
+        if (data.testseries_coupon.length) {
+            $.each(data.testseries_coupon, function(_, dt) {
+                if(!dt[4] || dt[3] == 0) {
+                    // List only the coupon groups that are activation code and not yet exhausted.
+                    // Non-activation code coupon group can be those like % discount coupons.
+                    return;
+                }
+                // Update global variable to give live status update to user on coupon change
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
+                if ([7, 8, 9].includes(dt[7])) {
+                    return;
+                }
+                html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
+            });
+        }
+        if(Object.keys(PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA).length !== 0 || data.live_class_course_coupons_count || data.video_course_coupons_count || data.ebook_course_coupons_count) {
             if (data.video_course_coupons_count) {
                 let features_cookie_value = getCookie('website_features_status');
                 if (features_cookie_value != null) {
@@ -151,7 +151,7 @@ function fillCouponDropdownAndShowCard() {
             html = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No coupons purchased</div>
+                    <div class="text-muted">No coupons available</div>
                 </div>`;
             $('#coupongroup_type').html(html);
         }
