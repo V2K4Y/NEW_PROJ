@@ -1,90 +1,112 @@
-function template2HelperJsInit (data) {
+function template2HelperJsInit (data=null, template=null) {
     enableAutoAPICallsLoader();
-    renderJsonData(data);
+    renderJsonData(data, template);
 }
 
+function renderJsonData(data, template) {
+    if (!data) {
+        let url = `/api/v1/generic_handler?action=get_v2_homepage_customized_json&template=${template}`;
+        $.get(url, function(resp) {
+            // Fetch JSON data using AJAX GET request
+            if(resp.status) {
+                overall_elements = [];
+                data = resp.result.data;
+                appendExportedData(data);
+            } else {
+                console.log("Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            console.log("Something went wrong");
+        });
+    } else {
+        appendExportedData(data);
+    }
+}
 
-function renderJsonData(data) {
+function appendExportedData(data){
+    let overall_elements = [];
     function grapejsJsonToHTML(json) {
         const editor = grapesjs.init({ headless: true });
         const components = editor.addComponents(json);
         return components.map(cmp => cmp.toHTML()).join('');
     }
-    let overall_elements = [];
-    let exported_data = data;
-    // Append the style element to the head of DOM
-    let style_element = document.createElement('style');
-    style_element.innerHTML =  exported_data.style;
-    document.head.appendChild(style_element);
-    // Append the element to the body of DOM
-    for (const parent_component_ds of exported_data.comps) {
-        // Create a mapping of component types to corresponding element types
-        const element_mapping = {
-            'image': 'img',
-            'video': 'iframe',
-            'link': 'a',
-            'map': 'iframe',
-            'text': 'div',
-            undefined: 'div'
-        };
-        // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
-        let parent_element = document.createElement(element_mapping[parent_component_ds.type]);
-        for (const attribute_name in parent_component_ds.attributes) {
-            // Iterate through attribute_name of each parent component ds attributes.
-            if (parent_component_ds.attributes.hasOwnProperty(attribute_name)) {
-                // set attributes into parent_element
-                parent_element.setAttribute(attribute_name, parent_component_ds.attributes[attribute_name]);
-            }
-        }
-        // Some properties like "src" are not present inside "attributes" property of the component, but rather they lie outside.
-        if (parent_component_ds.src) {
-            parent_element.setAttribute("src", parent_component_ds.src);
-        }
-        // Some properties like "class" are not present inside "attributes" property of the component, but rather they lie outside.
-        if (parent_component_ds.classes) {
-            let class_names = parent_component_ds.classes.map(item => item.name).join(' ');
-            parent_element.setAttribute("class", class_names);
-        }
-        if (parent_component_ds.components) {
-            for (const component of parent_component_ds.components) {
-                // Iterate through components of each parent component
-                let tag_name = component.tagName;
-                if (!tag_name) {
-                    // Set default tag name as 'div' if not provided
-                    tag_name = 'div';
-                }
-                // Create HTML element based on component type
-                let child_element = document.createElement(tag_name);
-                if (component.components) {
-                    // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
-                    child_element.innerHTML = grapejsJsonToHTML(component);
-                    // Re-create script tag as "innerHTML" based script tag won't be exeucted
-                    Array.from(child_element.querySelectorAll("script")).forEach( script_tag_old => {
-                        const script_tag_new = document.createElement("script");
-                        Array.from(script_tag_old.attributes).forEach( attr => {
-                            script_tag_new.setAttribute(attr.name, attr.value) 
-                        });
-                        const script_text = document.createTextNode(script_tag_old.innerHTML);
-                        script_tag_new.appendChild(script_text);
-                        script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
-                    });
-                    parent_element.append(child_element)
-                    // Remove the extra container tag that got created because it creates issue with native GrapeJS component like "row".
-                    // Also for "replaceWith" to work, parent element needs to exists, and hence we can use it only after adding to parent element.
-                    child_element.replaceWith(...child_element.childNodes);
-                } else if (component.content) {
-                    // Otherwise, use the provided content
-                    child_element.innerHTML = component.content;
-                    parent_element.append(child_element)
-                }
-            }
-        } else if (parent_component_ds.content) {
-            parent_element.innerHTML = parent_component_ds.content;
-        }
-        overall_elements.push(parent_element);
+    if (data === null || !data || data === '') {
+        return;
     }
-    // Append overall elements to the 'main' element in the document
-    document.getElementById('main').append(...overall_elements);
+    let exported_data = data;
+        // Append the style element to the head of DOM
+        let style_element = document.createElement('style');
+        style_element.innerHTML =  exported_data.style;
+        document.head.appendChild(style_element);
+        // Append the element to the body of DOM
+        for (const parent_component_ds of exported_data.comps) {
+            // Create a mapping of component types to corresponding element types
+            const element_mapping = {
+                'image': 'img',
+                'video': 'iframe',
+                'link': 'a',
+                'map': 'iframe',
+                'text': 'div',
+                undefined: 'div'
+            };
+            // The parentElement.remove() property always removes its parent. Due to this, we added a separate parent for every component.
+            let parent_element = document.createElement(element_mapping[parent_component_ds.type]);
+            for (const attribute_name in parent_component_ds.attributes) {
+                // Iterate through attribute_name of each parent component ds attributes.
+                if (parent_component_ds.attributes.hasOwnProperty(attribute_name)) {
+                    // set attributes into parent_element
+                    parent_element.setAttribute(attribute_name, parent_component_ds.attributes[attribute_name]);
+                }
+            }
+            // Some properties like "src" are not present inside "attributes" property of the component, but rather they lie outside.
+            if (parent_component_ds.src) {
+                parent_element.setAttribute("src", parent_component_ds.src);
+            }
+            // Some properties like "class" are not present inside "attributes" property of the component, but rather they lie outside.
+            if (parent_component_ds.classes) {
+                let class_names = parent_component_ds.classes.map(item => item.name).join(' ');
+                parent_element.setAttribute("class", class_names);
+            }
+            if (parent_component_ds.components) {
+                for (const component of parent_component_ds.components) {
+                    // Iterate through components of each parent component
+                    let tag_name = component.tagName;
+                    if (!tag_name) {
+                        // Set default tag name as 'div' if not provided
+                        tag_name = 'div';
+                    }
+                    // Create HTML element based on component type
+                    let child_element = document.createElement(tag_name);
+                    if (component.components) {
+                        // If component type is 'text', convert GrapeJS JSON to HTML. This is not the ideal way of doing things but currently we need to do it like this because of the way data is exported at the time of saving.
+                        child_element.innerHTML = grapejsJsonToHTML(component);
+                        // Re-create script tag as "innerHTML" based script tag won't be exeucted
+                        Array.from(child_element.querySelectorAll("script")).forEach( script_tag_old => {
+                            const script_tag_new = document.createElement("script");
+                            Array.from(script_tag_old.attributes).forEach( attr => {
+                                script_tag_new.setAttribute(attr.name, attr.value) 
+                            });
+                            const script_text = document.createTextNode(script_tag_old.innerHTML);
+                            script_tag_new.appendChild(script_text);
+                            script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                        });
+                        parent_element.append(child_element)
+                        // Remove the extra container tag that got created because it creates issue with native GrapeJS component like "row".
+                        // Also for "replaceWith" to work, parent element needs to exists, and hence we can use it only after adding to parent element.
+                        child_element.replaceWith(...child_element.childNodes);
+                    } else if (component.content) {
+                        // Otherwise, use the provided content
+                        child_element.innerHTML = component.content;
+                        parent_element.append(child_element)
+                    }
+                }
+            } else if (parent_component_ds.content) {
+                parent_element.innerHTML = parent_component_ds.content;
+            }
+            overall_elements.push(parent_element);
+        }
+        // Append overall elements to the 'main' element in the document
+        document.getElementById('main').append(...overall_elements);
 }
 
 function enableAutoAPICallsLoader() {
