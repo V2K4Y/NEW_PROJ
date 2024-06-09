@@ -13839,21 +13839,22 @@ class CustomizeWebPages(BaseHandler):
                         return self.write_api_response(response_ds)
                     return self.write_api_response("", False, "No Contact Info Found")
             
-            if sub_action == 'get_template_2':
+            if sub_action == 'get_template_json':
+                template = self.get_argument('template')
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
                     ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if ft_allow_homepage_customization and "2" in escape.json_decode(ft_allow_homepage_customization)[1]:
+                    if ft_allow_homepage_customization and template in escape.json_decode(ft_allow_homepage_customization)[1]:
                         q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
-                        homepage_template_2_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
-                        if homepage_template_2_json is None:
+                        homepage_template_json = await connection.fetchval(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template)
+                        if homepage_template_json is None:
                             q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
-                            homepage_template_2_json = await connection.fetchval(q, 'default_homepage_template_2_json')
+                            homepage_template_json = await connection.fetchval(q, 'default_homepage_template_%s_json' % template)
                     else:
                         q = "SELECT meta_value FROM eg_general_configurations_data WHERE  meta_key = $1;"
-                        homepage_template_2_json = await connection.fetchval(q, 'default_homepage_template_2_json')
+                        homepage_template_json = await connection.fetchval(q, 'default_homepage_template_%s_json' % template)
 
-                return self.write_api_response(homepage_template_2_json)
+                return self.write_api_response(homepage_template_json)
 
         ##################### Customize App #####################
         elif action == 'app_theme_color':
@@ -14300,12 +14301,13 @@ class CustomizeWebPages(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'customize_homepage_template_2':
-            if sub_action == 'submit_template_2':
+            if sub_action == 'submit_template_json':
+                template = self.get_argument('template')
                 async with self.settings['pool'].acquire() as connection:
                     # Extra security check to prevent un-authorize API call when feature not enabled
                     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_homepage_customization';"
                     ft_allow_homepage_customization = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if ft_allow_homepage_customization is None or not "2" in escape.json_decode(ft_allow_homepage_customization)[1]:
+                    if ft_allow_homepage_customization is None or not template in escape.json_decode(ft_allow_homepage_customization)[1]:
                         return self.write_api_response("", False, "Action not allowed")
                     # Update data in DB
                     async with connection.transaction():
@@ -14315,14 +14317,15 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) 
                             DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json', self.request.body.decode())
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template, self.request.body.decode())
                 return self.write_api_response(1)
             
             elif sub_action == 'restore_default_template':
+                template = self.get_argument('template')
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = "DELETE FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
-                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_2_json')
+                        await connection.execute(q, self.eg_hosttable_prefix, 'homepage_template_%s_json' % template)
                 return self.write_api_response(1)
 
         ############ Purchase option for tempate 2 ##############
@@ -14364,21 +14367,21 @@ class CustomizeWebPages(BaseHandler):
                             await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'])
                             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                             ft_allow_homepage_customization = await connection.fetchval(q, 'ft_allow_homepage_customization', self.eg_hosttable_prefix)
-                            transaction_type_template_mapping = {7 : "2"} # addon type 7 is used for template 2
-                            transaction_type_combined_pack_mapping = {9 : "2"} # addon type 9 is used for combined pack template 2 + customisation of template 2
+                            transaction_type_template_mapping = {7 : "2", 10 : "3"} # addon type 7 is used for template 2
+                            transaction_type_combined_pack_mapping = {9 : "2", 12 : "3"} # addon type 9 is used for combined pack template 2 + customisation of template 2
                             if ft_allow_homepage_customization:
                                 ft_allow_homepage_customization = escape.json_decode(ft_allow_homepage_customization)
                                 # below condtion is used to add template
-                                if temp_session['add_on_type'] in [7, 9]:
-                                    if temp_session['add_on_type'] in [7]:
+                                if temp_session['add_on_type'] in [7, 9, 10, 12]:
+                                    if temp_session['add_on_type'] in [7, 10]:
                                         template = str(transaction_type_template_mapping[temp_session['add_on_type']])
                                     else:
                                         template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
                                     ft_allow_homepage_customization[1].append(template)
                                 # below condition is used to add template with customisation
-                                if temp_session['add_on_type'] in [8, 9]:
-                                    transaction_type_template_customisation_mapping = {8 : "2"} # addon type 8 is used for customisation of template 2
-                                    if temp_session['add_on_type'] in [8]:
+                                if temp_session['add_on_type'] in [8, 9, 11, 12]:
+                                    transaction_type_template_customisation_mapping = {8 : "2", 9 : "2", 11 : "3", 12 : "3"} # addon type 8 is used for customisation of template 2
+                                    if temp_session['add_on_type'] in [8, 11]:
                                         allowed_customisation_template = str(transaction_type_template_customisation_mapping[temp_session['add_on_type']])
                                     else:
                                         allowed_customisation_template = str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])
@@ -14389,7 +14392,7 @@ class CustomizeWebPages(BaseHandler):
                                 q = "UPDATE eg_whitelabel_client_features SET meta_value = $1 WHERE meta_key = $2 AND client_id = $3;"
                                 await connection.execute(q, escape.json_encode(ft_allow_homepage_customization), 'ft_allow_homepage_customization', self.eg_hosttable_prefix) 
                             else:
-                                if temp_session['add_on_type'] in [7]:
+                                if temp_session['add_on_type'] in [7, 10]:
                                     feature_value = ["1", ["1", str(transaction_type_template_mapping[temp_session['add_on_type']])]]
                                 else:
                                     feature_value = ["1", ["1", str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])], [str(transaction_type_combined_pack_mapping[temp_session['add_on_type']])]]
@@ -14400,7 +14403,10 @@ class CustomizeWebPages(BaseHandler):
                 purchase_type_name_mapping = {
                     7 : ['Theme 2', '11,799'],
                     8 : ['Live Editor For Theme 2', '52,999'],
-                    9 : ['Theme 2 With Live Editor', '58,999']
+                    9 : ['Theme 2 With Live Editor', '58,999'],
+                    10 : ['Theme 3', '11,799'],
+                    11 : ['Live Editor For Theme 3', '52,999'],
+                    12 : ['Theme 3 With Live Editor', '58,999']
                 }
                 async with self.settings['pool'].acquire() as connection:
                     q = '''

@@ -4,6 +4,7 @@ const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 8
 const TEMPLATE_INITIALIZATION_STATE = {
     '1': false,
     '2': false,
+    '3': false
 }
 let BLOCK_DRAG_HAPPENED_BY_USER = false;
 let LAST_AUTOSCROLL_TIMESTAMP = 0;
@@ -21,12 +22,17 @@ function init() {
         $('#template_1 div').css('display', window.innerWidth < 992 ? 'none' : '');
         $('#homepage_title_container .bg-white').css('display', 'inline-block');
         // This check has been added due to issue, in the absence of the key,the ternary operator "window.innerWidth < 992 ? 'none' : ''" causes the display property of template2 to be set to 'block'.
-        if (getActiveHomepageTemplateTab() === '2') {
+        if (getActiveHomepageTemplateTab() !== '1') {
             $('#template_2').css('display', window.innerWidth < 992 ? 'none' : '');
         }
         $('#template_toggle_buttons div').css('display', window.innerWidth < 992 ? 'none' : '');
     }
     $('body').on('website_feature_loaded', () => {
+        if (['stgtestseries.edugorilla.com', 'testseries.edugorilla.com'].includes(location.hostname)) {
+            $('#template_3_btn').show();
+        } else {
+            $('#template_3_btn').remove();
+        }
         let website_features_status = JSON.parse(getCookie('website_features_status'));
         // Called it here to update UI when opened in mobile directly.
         enableDisableMobileDesktopUI(website_features_status);
@@ -46,24 +52,23 @@ function init() {
             let homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
             $('#template_activation_button').data().active_template = homepage_customization_data[0];
             if (localStorage.getItem("template_2_or_customization_enabled")) {
-                template_value = "2";
+                template_value = localStorage.getItem("template_2_or_customization_enabled");
                 localStorage.removeItem('template_2_or_customization_enabled');
             } else {
                 template_value = homepage_customization_data[0];
             }
-            if (homepage_customization_data[1].includes("2")) {
+            if (homepage_customization_data[1].includes(template_value)) {
                 $("#template_activation_button").addClass('mr-1').show();
-                $('#purchase_select_option').remove();
+                $('#purchase_select_option').hide();
                 $('#purchase_customization_button').show();
             }
-
             if (homepage_customization_data.length === 3) {
-                homepage_customization_allowed = homepage_customization_data[2].includes("2");
+                homepage_customization_allowed = homepage_customization_data[2].includes(template_value);
                 if (homepage_customization_allowed) {
-                    $('#purchase_select_option').remove();
+                    $('#purchase_select_option').hide();
                 }
             }
-            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && !homepage_customization_data[2].includes("2"))) {
+            if (homepage_customization_data.length !== 3 || (homepage_customization_data.length === 3 && !homepage_customization_data[2].includes(template_value))) {
                 $('#purchase_customization_button').show();
             }
         } else {
@@ -72,240 +77,10 @@ function init() {
         $(`input[name=homepage_template_id][value=${template_value}]`).click();
         if (!homepage_customization_allowed) {
             previewTemplate2Html();
-            $('#template_2_customizable_iframe').remove();
+            $('#template_2_customizable_iframe').hide();
+            $('#template_2_non_customizable_iframe').show();
         } else {
-            function createLineUI(start_node, end_node, line_text, timeout=0, end_label='') {
-                setTimeout(() => {
-                    const line = new LeaderLine(
-                        LeaderLine.pointAnchor(start_node, {x: '50%', y: '50%'}),
-                        end_node,
-                        {
-                            startSocket: 'bottom',
-                            startPlug: 'square',
-                            endPlug: 'hand',
-                            dash: {animation: true},
-                            dropShadow: true,
-                            gradient: true,
-                            startLabel: LeaderLine.pathLabel(line_text, {
-                                'fontWeight': 'bold',
-                                'lineOffset': 40,
-                                'textShadow': 'white 0px 0px 10px'
-                            }),
-                            endLabel: end_label
-                        }
-                    );
-                    // Hide the line when clicked anywhere else
-                    document.addEventListener("mousedown", () => {
-                        line.remove();
-                    });
-                }, timeout);
-            }
-            // iFrame and overall container needs to be resized so that scrolling doesn't happen.
-            // If scrolling will happen, then line arrow UI gets broken and it wasn't getting fixed by using the re-rendering option.
-            const editor_iframe_node = document.querySelector("#gjs iframe");
-            window.setInterval(() => {
-                editor_iframe_node.style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
-                document.querySelector("#gjs .gjs-editor").style.minHeight = editor_iframe_node.contentWindow.document.documentElement.scrollHeight + 'px';
-                document.querySelector("main div.container-fluid").style.minHeight = document.querySelector("main div.container-fluid").scrollHeight + 'px';
-            }, 1000);
-            let settings_title = document.querySelector("span[title='Settings']");
-            // We want show helper texts, when it gets created after user has converted text to link.
-            document.querySelector('[title="Link"]').addEventListener('click', function() {
-                setTimeout(() => {
-                    createLineUI(
-                        gJeditor.getSelected().view.$el[0],
-                        document.querySelector("span[title='Settings']"),
-                        'You can update the link URL from Settings',
-                        1000);
-                        // Trigger click event on settings
-                        settings_title.click();
-                });
-            });
-            gJeditor.on('component:add', model => {
-                // Component add event is also triggered when already saved element is rendered on canvas.
-                // Therefore to distiguish, we only want show helper texts, when it gets created after user has dropped manually.
-                if (BLOCK_DRAG_HAPPENED_BY_USER) {
-                    const model_name = model.getName();
-                    if (model_name === 'Container (Editable)') {
-                        $("span[title='Open Style Manager']").show();
-                        // As a quick hack, we have kept API based components to show after 2.5 seconds as API call can change the height of element.
-                        // However this logic needs to be changed to detect after API call is complete, and height has been updated.
-                        createLineUI(
-                            model.getEl(),
-                            document.querySelector("span[title='Open Style Manager']"),
-                            'To customise UI, click on it and goto Style Manager',
-                            2500,
-                            'Style Manager');
-                    } else if (model_name === 'Link') {
-                        // Timeout has been set for 1000ms because the target icons are conditionally shown
-                        // and if we enable arrow before the target element is present, then arrow UI will look broken.
-                        createLineUI(
-                            model.getEl(),
-                            document.querySelector("span[title='Settings']"),
-                            'You can update the link URL from Settings',
-                            1000);
-                            settings_title.click();
-                    } else if (model_name === 'Map') {  // Show arrow to settings if Map is selected
-                        createLineUI(
-                            model.getEl(),
-                            document.querySelector("span[title='Settings']"),
-                            'You can update the Address from Settings',
-                            1000);
-                            settings_title.click();
-                    } else if (model_name === 'Video') {    // Show arrow to settings if Video is selected
-                        createLineUI(
-                            model.getEl(),
-                            document.querySelector("span[title='Settings']"),
-                            'You can update the Video URL from Settings',
-                            1000);
-                            settings_title.click();
-                    } else {
-                        $("span[title='Open Style Manager']").show();
-                        // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
-                        // We don't want to show text for our "Text" node because they are so high in quantity that UI looks very crowded.
-                        if (model.attributes.type === 'text') {
-                            // Timeout has been set for 1000ms because the target icons are conditionally shown
-                            // and if we enable arrow before the target element is present, then arrow UI will look broken.
-                            createLineUI(
-                                model.getEl(),
-                                document.querySelector("span[title='Open Style Manager']"),
-                                'To customise UI, click on it and goto Style Manager',
-                                1000,
-                                'Style Manager');
-                        }
-                    }
-                    if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
-                        let page_id = -1;
-                        // Live Course
-                        let lcco_request_ds = {
-                            'action': 'get_existing_courses',
-                            'page_id': page_id,
-                            'get_active_only': true
-                        }
-                        let lcco_url = "/wl_admin/live_classes";
-                        // Video Course
-                        let vcco_request_ds = {
-                            'action': 'get_existing_courses',
-                            'page_id': page_id,
-                            'get_active_only': true
-                        }
-                        let vcco_url = "/wl_admin/packages/video_course_packages";
-                        // E-Library
-                        let ebco_request_ds = {
-                            'action': 'get_existing_courses',
-                            'page_id': page_id,
-                            'get_active_only': true
-                        }
-                        let ebco_url = "/wl_admin/packages/e_library_packages";
-                        ['Video Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
-                        ['Live Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
-                        ['E-Library (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
-                        // Open Modal
-                        gJeditor.on('modal:open', props => {
-                            $('body').css('overflow', 'hidden');
-                        });
-                        gJeditor.Modal.open({
-                            title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
-                            content: ` 
-                                <div class="container text-center">
-                                    <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
-                                    <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;" data-model_name="${model_name}"></div>
-                                    <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
-                                </div>`
-                        });
-                        let course_key = {
-                            'Video Courses (Editable)': 'video_course_id',
-                            'Live Courses (Editable)': 'live_class_course_id',
-                            'E-Library (Editable)': 'ebook_id'
-                        }
-                        gJeditor.on('modal:close', props => {
-                            $('body').css('overflow', 'auto');
-                            let courses_data_ids = []
-                            $('.card-select-active').each((idx, node)=>{
-                                courses_data_ids.push(parseInt($(node).data().course_id));
-                            });
-                            // After closing modal scripts of all elements are coming so adding condtion "$('#course_card_idd').data().model_name === model_name" to take only those script which is to be updated.
-                            if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
-                                let script_tag_old = model.getEl().querySelectorAll("script")[0];
-                                let script_tag_new = document.createElement("script");
-                                courses_data_ids = JSON.stringify(courses_data_ids)
-                                let form_data_string = `form_data.append('${course_key[model_name]}', JSON.stringify(${courses_data_ids}));`;
-                                let indexToUpdate = script_tag_old.innerHTML.indexOf('new FormData()');
-                                let charArray = script_tag_old.innerHTML.split('');
-                                charArray.splice(indexToUpdate + 'new FormData();'.length, 0, '\n' + form_data_string);
-                                const script_text = document.createTextNode(charArray.join(''));
-                                model.attributes.components.models[3].attributes.content = charArray.join('');
-                                script_tag_new.appendChild(script_text);
-                                script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
-                                $('.card-select-active').each((idx, node)=>{
-                                    // Removing active class to unselect all cards.
-                                    $(node).removeClass('card-select-active');
-                                });
-                            }
-                        });
-                    }
-                }
-            });
-            gJeditor.on('block:drag:start', () => {
-                BLOCK_DRAG_HAPPENED_BY_USER = true;
-            });
-            gJeditor.on('block:drag', () => {
-                // Threshold for triggering scroll down/up
-                const lower_threshold = 3 * window.innerHeight / 4;
-                const upper_threshold = window.innerHeight / 4;
-                // Scroll down when dragging towards the bottom of the viewport
-                if (event.screenY > lower_threshold) {
-                    if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
-                        window.scrollBy({ top: 35, behavior: 'instant' });
-                        LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
-                    }
-                }
-                // Scroll up when dragging towards the top of the viewport
-                else if (event.screenY < upper_threshold) {
-                    if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
-                        window.scrollBy({ top: -35, behavior: 'instant' });
-                        LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
-                    }
-                }
-            });
-            // Event listener for showing save button on updating components.
-            gJeditor.on('component:update', (model) => {
-                if (JSON.stringify(gJeditor.getComponents()) !== localStorage.getItem('default_json_2')) {
-                    showHideSaveButton(true);
-                }
-    
-                let get_selected_component = gJeditor.getSelected();
-                if (get_selected_component) {
-                    $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
-
-                    let style_manager_button = $(`.fa-paint-brush`);
-                    if (get_selected_component.attributes.classes.toJSON().includes('hide_style_manager')) {
-                        style_manager_button.hide();
-                    } else {
-                        style_manager_button.show();
-                    }
-                }
-                localStorage.removeItem('default_json_2');
-            });
-            // Event for copy components
-            gJeditor.on('component:clone', (model) => {
-                setTimeout(() => {
-                    if (model.attributes.type === 'link') {
-                        $(`[title="Settings"]`).show();
-                        createLineUI(
-                            gJeditor.getSelected().view.$el[0].nextSibling,
-                            document.querySelector("span[title='Settings']"),
-                            'You can update the link URL from Settings by selecting this component',
-                            1000);
-                    }
-                });
-            })
-            // Event listener for showing save button on dragging the components onto the canvas.
-            gJeditor.on('block:drag:stop', () => {
-                BLOCK_DRAG_HAPPENED_BY_USER = false;
-                showHideSaveButton(true);
-            });
-            $('#template_2_non_customizable_iframe').remove();
+            initializeGJEditor();
         }
     });
 }
@@ -377,7 +152,8 @@ function restoreDefaultTemplate () {
     if (!confirm("Are you sure you want to restore the default template?\nThis action will erase any customizations you have made.")) {
         return;
     }
-    let url = '/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=restore_default_template';
+    let template = getActiveHomepageTemplateTab();
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=restore_default_template&template=${template}`;
     $.post(url, function(resp) {
         if (resp.status) {
             homepageTemplate2Utilities(1);
@@ -391,6 +167,7 @@ function restoreDefaultTemplate () {
 }
 
 function previewTemplate2Html () {
+    let template = getActiveHomepageTemplateTab();
     let iframe = document.getElementById('iframe_template2_preview');
     iframe.style.height = '100vh';
     $('#template_2_non_customizable_iframe').css('display', window.innerWidth < 992 ? 'none' : '')
@@ -422,6 +199,9 @@ function previewTemplate2Html () {
                 </div>
                 <div id="main"></div>
                 <script src="/static/js/wl_admin/customize_website/homepage_template_2_helper.js"></script>
+                <script>
+                template2HelperJsInit(${null},${template});
+                </script>
             </body>
         </html>`;
     // Set the srcdoc attribute of the iframe with the HTML content
@@ -839,6 +619,43 @@ function generateAlert(status, msg, msg_delay_time = 2000) {
     $(".egAlertTop").fadeIn(1000).delay(msg_delay_time).fadeOut();
 }
 
+function hideShowpurchaseButtons() {
+    let template = getActiveHomepageTemplateTab();
+    let homepage_customization_data = '';
+    let website_features_status = JSON.parse(getCookie('website_features_status'));
+    if (template !== '1') {
+        if ('ft_allow_homepage_customization' in website_features_status) {
+            homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+            // Here using ?. to prevent error of undefined, it will first check presence of that index in array then check includes.
+            let is_theme_enabled = homepage_customization_data[1]?.includes(template) || false;
+            let is_customization = homepage_customization_data[2]?.includes(template) || false;
+            if (is_theme_enabled && !is_customization) {
+                $('#purchase_select_option').hide();
+                $('#purchase_customization_button').show();
+                $("#template_activation_button").addClass('mr-1').show();
+                $('#v2_ui_save_icon').hide();
+            } else if (!is_theme_enabled && !is_customization) {
+                $('#purchase_customization_button').hide();
+                $("#template_activation_button").addClass('mr-1').hide();
+                $('#purschase_btn_grp').show();
+                $('#purchase_select_option').show();
+                $('#v2_ui_save_icon').hide();
+            } else if (is_theme_enabled && is_customization) {
+                $("#template_activation_button").addClass('mr-1').show();
+                $('#purchase_customization_button').hide();
+                $('#purchase_select_option').hide();
+            }
+        } else {
+            $('#purchase_select_option').show();
+            $("#template_activation_button").hide();
+        }
+    } else {
+        $("#template_activation_button").show();
+        $('#purchase_customization_button').hide();
+        $('#purchase_select_option').hide();
+    }
+}
+
 function homepageTemplate2Utilities(mode, optional_arguments={}) {
     /*
     This functions is for all utilities of multiple homepage cusotmizations. Its different modes are documented below:
@@ -848,13 +665,14 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
     */
     if (mode === 1) {
         // Reset template 2 changes.
-        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_template_2`;
+        let template = getActiveHomepageTemplateTab();
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=get_template_json&template=${template}`;
         $.get(url, function(resp) {
             if(resp.status) {
                 const data = JSON.parse(resp.result.data);
                 gJeditor.setComponents(data.comps);
                 gJeditor.setStyle(data.style);
-                localStorage.setItem("default_json_2", JSON.stringify(data.comps));
+                localStorage.setItem(`default_json_${template}`, JSON.stringify(data.comps));
             }
             else {
                 generateAlert(false, resp.msg);
@@ -870,7 +688,7 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         $.post(url, function(resp) {
             if(resp.status) {
                 document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${window.location.hostname};`;
-                $('#template_activation_button').data().active_template = $('#template_activation_button').data().active_template === '2' ? '1' : '2';
+                $('#template_activation_button').data().active_template = getActiveHomepageTemplateTab();
                 $('#template_activation_button').html(`<i class="fa fa-check-circle"></i> Theme ${$('#template_activation_button').data().active_template} Active On Homepage`).addClass('btn-success').removeClass('btn-warning').css('pointer-events', 'none');
                 updateFeaturesVisibilityInMenuBasedOnStatus();
                 generateAlert(true, `Successfully Activated Template ${template}`);
@@ -883,10 +701,19 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         });
     } else if (mode === 4) {
         // Toggle template
-        const template = getActiveHomepageTemplateTab();
+        let template = getActiveHomepageTemplateTab();
+        let homepage_customization_data = null;
+        let website_features_status = JSON.parse(getCookie('website_features_status'));
+        if ('ft_allow_homepage_customization' in website_features_status) {
+            homepage_customization_data = JSON.parse(website_features_status.ft_allow_homepage_customization);
+        }
+        hideShowpurchaseButtons();
+        $("#purchase_select_option").html(`<svg style="height: 27px;" viewBox="0 0 64.00 64.00" xmlns="http://www.w3.org/2000/svg" stroke-width="3.4560000000000004" stroke="#ffffff" fill="none"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><rect x="7.18" y="16.7" width="50.86" height="29.87"></rect><path d="M17.22,16.55a10,10,0,0,1-10,10.05"></path><path d="M17.51,46.57a10.05,10.05,0,0,0-10-10"></path><path d="M48.16,16.55A10.05,10.05,0,0,0,58.21,26.6"></path><path d="M48,46.57a10.05,10.05,0,0,1,10-10"></path><path d="M28.47,22.3H31c2.49,0,5.23.81,5.23,4.6,0,4.11-3.48,5.68-7.18,5.26a.21.21,0,0,0-.17.36L36.74,41" stroke-linecap="round"></path><line x1="39.24" y1="22.3" x2="30.45" y2="22.3" stroke-linecap="round"></line><line x1="28.59" y1="27.03" x2="39.3" y2="27.03" stroke-linecap="round"></line></g></svg> Buy 'Theme ${template}' To Activate`);
+        $("#purchase_customization_button").html(`<svg style="height: 27px;" viewBox="0 0 64.00 64.00" xmlns="http://www.w3.org/2000/svg" stroke-width="3.4560000000000004" stroke="#ffffff" fill="none"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><rect x="7.18" y="16.7" width="50.86" height="29.87"></rect><path d="M17.22,16.55a10,10,0,0,1-10,10.05"></path><path d="M17.51,46.57a10.05,10.05,0,0,0-10-10"></path><path d="M48.16,16.55A10.05,10.05,0,0,0,58.21,26.6"></path><path d="M48,46.57a10.05,10.05,0,0,1,10-10"></path><path d="M28.47,22.3H31c2.49,0,5.23.81,5.23,4.6,0,4.11-3.48,5.68-7.18,5.26a.21.21,0,0,0-.17.36L36.74,41" stroke-linecap="round"></path><line x1="39.24" y1="22.3" x2="30.45" y2="22.3" stroke-linecap="round"></line><line x1="28.59" y1="27.03" x2="39.3" y2="27.03" stroke-linecap="round"></line></g></svg> Buy Live Editor For Theme ${template}`);
+        
         // Adjusts the minimum height of the container fluid to match the current template's height. This prevents additional space in other templates caused by setting the container fluid's minimum height to a value greater than the current template's height.
-        document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_${template}`).style.height;
         if (template === '1') {
+            document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_1`).style.height;
             // Initialize template 1 if not already initialized
             if (!TEMPLATE_INITIALIZATION_STATE['1']) {
                 initializeTemplate1();
@@ -897,10 +724,17 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
             $('#template_1').show();
             $('#template_2').hide();
         } else {
-            // Initialize template 2 if not already initialized
-            if (!TEMPLATE_INITIALIZATION_STATE['2']) {
-                homepageTemplate2Utilities(1);
+            document.querySelector("main div.container-fluid").style.minHeight = document.querySelector(`#template_2`).style.height;
+            if (homepage_customization_data && homepage_customization_data[2]?.includes(template)) {
+                $('#template_2_customizable_iframe').show();
+                initializeGJEditor();
+                $('#template_2_non_customizable_iframe').hide();
+            } else {
+                $('#template_2_customizable_iframe').hide();
+                previewTemplate2Html();
+                $('#template_2_non_customizable_iframe').show();
             }
+            homepageTemplate2Utilities(1);
             // Disable template 1 tooltips
             $(".masthed_backgrounnd_color_capture input").tooltip('hide');
             // Do rest of the changes
@@ -952,7 +786,7 @@ function homepageTemplate2Utilities(mode, optional_arguments={}) {
         gJeditor.selectRemove(gJeditor.getSelected());
         gJeditor.setComponents([]);
         showHideSaveButton(true);
-    }
+    } 
 }
 
 function selectCard(node) {
@@ -1177,13 +1011,14 @@ function saveHomePageDetails() {
 
         Pace.track(function () {
             sendTitleDetails(2);
-            let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_2`;
+            let template = getActiveHomepageTemplateTab();
+            let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage_template_2&sub_action=submit_template_json&template=${template}`;
             $.post(url, JSON.stringify(data), function(resp) {
                 if(resp.status) {
                     showHideSaveButton(false);
                     // Setting 'disabled' to false here ensures that when we edit again after saving, the button will be enabled.
                     v2_ui_save_icon.disabled = false;
-                    activeTemplate() === '2' ? generateAlert(true, "Changes saved!") : generateAlert(true, "Changes saved! These changes will not be reflected on homepage until 'Template 2' is not activated.", 5000);
+                    activeTemplate() === template ? generateAlert(true, "Changes saved!") : generateAlert(true, `Changes saved! These changes will not be reflected on homepage until 'Template ${template}' is not activated.`, 5000);
                 }
                 else {
                     generateAlert(false, "Something went wrong, try again later!");
@@ -1261,7 +1096,7 @@ function razorpay_response(result) {
     $.post(url, formData).done(function(resp) { 
         if(resp.status) {
             $("#signupLoadingPayment").hide();
-            localStorage.setItem("template_2_or_customization_enabled", true);
+            localStorage.setItem("template_2_or_customization_enabled", getActiveHomepageTemplateTab());
             $("#payment_success_modal").modal('toggle');
             // localStorage.setItem("payment_success_message", 'Purchased Successfully');
             document.cookie = `website_features_status=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${window.location.hostname};`;
@@ -1279,14 +1114,293 @@ function razorpay_response(result) {
     });
 }
 
+function initializeGJEditor() {
+    function createLineUI(start_node, end_node, line_text, timeout=0, end_label='') {
+        setTimeout(() => {
+            const line = new LeaderLine(
+                LeaderLine.pointAnchor(start_node, {x: '50%', y: '50%'}),
+                end_node,
+                {
+                    startSocket: 'bottom',
+                    startPlug: 'square',
+                    endPlug: 'hand',
+                    dash: {animation: true},
+                    dropShadow: true,
+                    gradient: true,
+                    startLabel: LeaderLine.pathLabel(line_text, {
+                        'fontWeight': 'bold',
+                        'lineOffset': 40,
+                        'textShadow': 'white 0px 0px 10px'
+                    }),
+                    endLabel: end_label
+                }
+            );
+            // Hide the line when clicked anywhere else
+            document.addEventListener("mousedown", () => {
+                line.remove();
+            });
+        }, timeout);
+    }
+    // iFrame and overall container needs to be resized so that scrolling doesn't happen.
+    // If scrolling will happen, then line arrow UI gets broken and it wasn't getting fixed by using the re-rendering option.
+    const editor_iframe_node = document.querySelector("#gjs iframe");
+    window.setInterval(() => {
+        // Finding only content element that are inside the wrapper element.
+        let wrapper_children = editor_iframe_node.contentWindow.document.querySelectorAll('[data-gjs-type=wrapper] > div');
+        // Iterate through each descendant element and get its height
+        let total_content_height = 0;
+        wrapper_children.forEach((element, index) => {
+            let height = element.offsetHeight; // Get the height of the descendant element
+            total_content_height += height;
+        });
+        if (total_content_height === 0) {
+            // Section for preview of UI
+            let iframe_preview_node = document.querySelector("#template_2_non_customizable_iframe iframe");
+            let iframe_preview_main_element = iframe_preview_node.contentWindow.document.querySelector('#main');
+            if (iframe_preview_main_element) {
+                total_content_height = iframe_preview_main_element.clientHeight;
+                iframe_preview_node.style.minHeight = total_content_height + 5 +'px';
+            }
+        }
+        editor_iframe_node.style.minHeight = total_content_height + 'px';
+        document.querySelector("#gjs .gjs-editor").style.minHeight = total_content_height + 'px';
+        // Adding more 105px to make inner page non-scrollable
+        document.querySelector("main div.container-fluid").style.minHeight = total_content_height + $('#homepage_theme_2_title_container').height() + $('#template_toggle_buttons').height() + 'px';
+    }, 1000);
+    let settings_title = document.querySelector("span[title='Settings']");
+    // We want show helper texts, when it gets created after user has converted text to link.
+    document.querySelector('[title="Link"]').addEventListener('click', function() {
+        setTimeout(() => {
+            createLineUI(
+                gJeditor.getSelected().view.$el[0],
+                document.querySelector("span[title='Settings']"),
+                'You can update the link URL from Settings',
+                1000);
+                // Trigger click event on settings
+                settings_title.click();
+        });
+    });
+    gJeditor.on('component:add', model => {
+        // Component add event is also triggered when already saved element is rendered on canvas.
+        // Therefore to distiguish, we only want show helper texts, when it gets created after user has dropped manually.
+        if (BLOCK_DRAG_HAPPENED_BY_USER) {
+            const model_name = model.getName();
+            if (model_name === 'Container (Editable)') {
+                $("span[title='Open Style Manager']").show();
+                // As a quick hack, we have kept API based components to show after 2.5 seconds as API call can change the height of element.
+                // However this logic needs to be changed to detect after API call is complete, and height has been updated.
+                createLineUI(
+                    model.getEl(),
+                    document.querySelector("span[title='Open Style Manager']"),
+                    'To customise UI, click on it and goto Style Manager',
+                    2500,
+                    'Style Manager');
+            } else if (model_name === 'Link') {
+                // Timeout has been set for 1000ms because the target icons are conditionally shown
+                // and if we enable arrow before the target element is present, then arrow UI will look broken.
+                createLineUI(
+                    model.getEl(),
+                    document.querySelector("span[title='Settings']"),
+                    'You can update the link URL from Settings',
+                    1000);
+                    settings_title.click();
+            } else if (model_name === 'Map') {  // Show arrow to settings if Map is selected
+                createLineUI(
+                    model.getEl(),
+                    document.querySelector("span[title='Settings']"),
+                    'You can update the Address from Settings',
+                    1000);
+                    settings_title.click();
+            } else if (model_name === 'Video') {    // Show arrow to settings if Video is selected
+                createLineUI(
+                    model.getEl(),
+                    document.querySelector("span[title='Settings']"),
+                    'You can update the Video URL from Settings',
+                    1000);
+                    settings_title.click();
+            } else {
+                $("span[title='Open Style Manager']").show();
+                // Instead of doing "model_name" check of "Text", we have done using innerHTML in order to distinguish our "Text" node form the basic component
+                // We don't want to show text for our "Text" node because they are so high in quantity that UI looks very crowded.
+                if (model.attributes.type === 'text') {
+                    // Timeout has been set for 1000ms because the target icons are conditionally shown
+                    // and if we enable arrow before the target element is present, then arrow UI will look broken.
+                    createLineUI(
+                        model.getEl(),
+                        document.querySelector("span[title='Open Style Manager']"),
+                        'To customise UI, click on it and goto Style Manager',
+                        1000,
+                        'Style Manager');
+                }
+            }
+            if (['Video Courses (Editable)', 'Live Courses (Editable)', 'E-Library (Editable)'].includes(model_name)) {
+                let page_id = -1;
+                // Live Course
+                let lcco_request_ds = {
+                    'action': 'get_existing_courses',
+                    'page_id': page_id,
+                    'get_active_only': true
+                }
+                let lcco_url = "/wl_admin/live_classes";
+                // Video Course
+                let vcco_request_ds = {
+                    'action': 'get_existing_courses',
+                    'page_id': page_id,
+                    'get_active_only': true
+                }
+                let vcco_url = "/wl_admin/packages/video_course_packages";
+                // E-Library
+                let ebco_request_ds = {
+                    'action': 'get_existing_courses',
+                    'page_id': page_id,
+                    'get_active_only': true
+                }
+                let ebco_url = "/wl_admin/packages/e_library_packages";
+                ['Video Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":vcco_url, "request_ds":vcco_request_ds}) : '';
+                ['Live Courses (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":lcco_url, "request_ds":lcco_request_ds}) : '';
+                ['E-Library (Editable)'].includes(model_name) ? homepageTemplate2Utilities(5, {"url":ebco_url, "request_ds":ebco_request_ds}) : '';
+                // Open Modal
+                gJeditor.on('modal:open', props => {
+                    $('body').css('overflow', 'hidden');
+                });
+                gJeditor.Modal.open({
+                    title: `<div style="text-align: center; font-size: 18px; font-weight: 600;">Select Any 10 Course</div>`,
+                    content: ` 
+                        <div class="container text-center">
+                            <div id="selection_message" clas="text-white">*To update your preferences select at least one course. If no courses are chosen, then latest updated courses are visible.</div>
+                            <div id="course_card_idd" class="row text-center pt-2" style="overflow-y: auto; max-height: 500px;" data-model_name="${model_name}"></div>
+                            <button id="update_list_btn_id" type="button" class="btn my-2" style="background-color: #F53838; color: white;" onclick="homepageTemplate2Utilities(6)">Update Course List</button>
+                        </div>`
+                });
+                let course_key = {
+                    'Video Courses (Editable)': 'video_course_id',
+                    'Live Courses (Editable)': 'live_class_course_id',
+                    'E-Library (Editable)': 'ebook_id'
+                }
+                gJeditor.on('modal:close', props => {
+                    $('body').css('overflow', 'auto');
+                    let courses_data_ids = []
+                    $('.card-select-active').each((idx, node)=>{
+                        courses_data_ids.push(parseInt($(node).data().course_id));
+                    });
+                    // After closing modal scripts of all elements are coming so adding condtion "$('#course_card_idd').data().model_name === model_name" to take only those script which is to be updated.
+                    if (courses_data_ids.length > 0 && $('#course_card_idd').data().model_name === model_name) {
+                        let script_tag_old = model.getEl().querySelectorAll("script")[0];
+                        let script_tag_new = document.createElement("script");
+                        courses_data_ids = JSON.stringify(courses_data_ids)
+                        let form_data_string = `form_data.append('${course_key[model_name]}', JSON.stringify(${courses_data_ids}));`;
+                        let indexToUpdate = script_tag_old.innerHTML.indexOf('new FormData()');
+                        let charArray = script_tag_old.innerHTML.split('');
+                        charArray.splice(indexToUpdate + 'new FormData();'.length, 0, '\n' + form_data_string);
+                        const script_text = document.createTextNode(charArray.join(''));
+                        model.attributes.components.models[3].attributes.content = charArray.join('');
+                        script_tag_new.appendChild(script_text);
+                        script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+                        $('.card-select-active').each((idx, node)=>{
+                            // Removing active class to unselect all cards.
+                            $(node).removeClass('card-select-active');
+                        });
+                    }
+                });
+            }
+        }
+    });
+    gJeditor.on('block:drag:start', () => {
+        BLOCK_DRAG_HAPPENED_BY_USER = true;
+    });
+    gJeditor.on('block:drag', () => {
+        // Threshold for triggering scroll down/up
+        const lower_threshold = 3 * window.innerHeight / 4;
+        const upper_threshold = window.innerHeight / 4;
+        // Scroll down when dragging towards the bottom of the viewport
+        if (event.screenY > lower_threshold) {
+            if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+                window.scrollBy({ top: 35, behavior: 'instant' });
+                LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+            }
+        }
+        // Scroll up when dragging towards the top of the viewport
+        else if (event.screenY < upper_threshold) {
+            if ((new Date()).getTime() - LAST_AUTOSCROLL_TIMESTAMP > 20) {
+                window.scrollBy({ top: -35, behavior: 'instant' });
+                LAST_AUTOSCROLL_TIMESTAMP = (new Date()).getTime()
+            }
+        }
+    });
+    // Event listener for showing save button on updating components.
+    gJeditor.on('component:update', (model) => {
+        let template = getActiveHomepageTemplateTab();
+        if (JSON.stringify(gJeditor.getComponents()) !== localStorage.getItem(`default_json_${template}`)) {
+            localStorage.removeItem(`default_json_${template}`);
+            showHideSaveButton(true);
+        }
+
+        let get_selected_component = gJeditor.getSelected();
+        if (get_selected_component) {
+            $(`[title="Settings"]`).toggle(['link', 'map', 'video'].includes(get_selected_component.attributes.type))
+
+            let style_manager_button = $(`.fa-paint-brush`);
+            if (get_selected_component.attributes.classes.toJSON().includes('hide_style_manager')) {
+                style_manager_button.hide();
+            } else {
+                style_manager_button.show();
+            }
+        }
+    });
+    // Event for copy components
+    gJeditor.on('component:clone', (model) => {
+        setTimeout(() => {
+            if (model.attributes.type === 'link') {
+                $(`[title="Settings"]`).show();
+                createLineUI(
+                    gJeditor.getSelected().view.$el[0].nextSibling,
+                    document.querySelector("span[title='Settings']"),
+                    'You can update the link URL from Settings by selecting this component',
+                    1000);
+            }
+        });
+    })
+    // Event listener for showing save button on dragging the components onto the canvas.
+    gJeditor.on('block:drag:stop', () => {
+        BLOCK_DRAG_HAPPENED_BY_USER = false;
+        showHideSaveButton(true);
+    });
+    // $('#template_2_non_customizable_iframe').hide();
+    hideShowpurchaseButtons();
+}
+
 $('#purchase_customization_button').click(() => {
-    $('#title_text').text('Live Editor For Theme 2');
+    let template = getActiveHomepageTemplateTab();
+    let addon_template_map = {
+        '2' : 8,
+        '3' : 11
+    }
+    $('#title_text').text(`Live Editor For Theme ${template}`);
+    $('#only_theme_title').text(`Theme ${template}`);
     $('#add_on_price').text('₹52,999');
-    $("#theme_2_and_editor").attr('onclick', "paymentHandler(8, 52999)");
+    $("#theme_2_and_editor").attr('onclick', `paymentHandler(${addon_template_map[template]}, 52999)`);
     $('.card-text:eq(1)').text('This pack includes Live Editor for easy drag-and-drop customization on Homepage.');
     $('.feature-title:eq(2)').text('Customize your homepage using drag-and-drop features for components and design.');
     $('.feature-title:eq(3), .feature-title:eq(4)').parent().remove();
-    $('#theme_2_check_btn').css('pointer-events','none').html(`<i class="fa fa-check-circle"></i> Theme 2 Purchased`).addClass('btn-success').removeClass('btn-primary');
+    $('#theme_2_check_btn').css('pointer-events','none').html(`<i class="fa fa-check-circle"></i> Theme ${template} Purchased`).addClass('btn-success').removeClass('btn-primary');
+});
+
+$('#purchase_select_option').click(() => {
+    let template = getActiveHomepageTemplateTab();
+    let theme_addon_mapping = {
+        '2' : 7,
+        '3' : 10
+    };
+    let editor_addon_mapping = {
+        '2' : 9,
+        '3' : 12
+    };
+    $('#theme_2_check_btn').attr('onclick', `paymentHandler(${theme_addon_mapping[template]}, 11799)`);
+    $('#theme_2_and_editor').attr('onclick', `paymentHandler(${editor_addon_mapping[template]}, 58999)`);
+    $('#theme_2_check_btn').css('pointer-events', 'unset').html(`Checkout <svg class="ml-3" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>`).removeClass('btn-success').addClass('btn-primary');
+    $('#theme_purchase_modal card-title').text(`Theme ${template}`);
+    $('#only_theme_title').text(`Theme ${template}`);
+    $('#title_text').text(`Theme ${template} + Live Editor`);
 });
 
 //  Event listeners with all editable items associated with new flow of customizing homepage UI so that "SAVE" button can be shown automatically.

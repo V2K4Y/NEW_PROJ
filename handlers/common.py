@@ -189,7 +189,7 @@ class HomePage(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                if active_template == '2':
+                if active_template in ['2', '3']:
                     return self.render('mobile/homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
                     return self.render('mobile/homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
@@ -199,7 +199,7 @@ class HomePage(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
-                if active_template == '2':
+                if active_template in ['2', '3']:
                     return self.render('homepage_template_2_iframe.html', r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
                 else:
                     return self.render('homepage_new.html', data= data, r_data={**self.eg_hosttable_meta, **{'homepage_meta_desc' : homepage_page_meta_desc}})
