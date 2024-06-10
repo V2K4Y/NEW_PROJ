@@ -49,8 +49,8 @@ export default class VideosListScreenBase extends Component {
 
         this.state = {
             api_call_data_loading: isAppUpdatedToLatestVersion(5.5) ? true : false,
-            show_loader_video_player: false,
-            show_modal_video_player: false,
+            show_iframe_loader_video_player: false,
+            show_iframe_modal_video_player: false,
             show_video_player_error_dialog: null,
             iframe_url_cart_page: null,
             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies(),
@@ -58,7 +58,8 @@ export default class VideosListScreenBase extends Component {
             show_loader_pdf_viewer: false,
             show_api_call_error_msg: null,
             loader_text: null,
-            downloaded_videos_ids: []
+            downloaded_videos_ids: [],
+            iframe_video_player_url: null
         };
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
@@ -126,10 +127,13 @@ export default class VideosListScreenBase extends Component {
         this.setState({ show_api_call_error_msg: error_msg });
     }
 
-    updateVideoLoaderAndModalState = (loader_state, modal_state) => {
+    updateIframeVideoPlayerStates = (loader_state, modal_state, video_url = null, callback = null) => {
         this.setState({
-            show_loader_video_player: loader_state,
-            show_modal_video_player: modal_state
+            show_iframe_loader_video_player: loader_state,
+            show_iframe_modal_video_player: modal_state,
+            iframe_video_player_url: video_url
+        }, () => {
+            if (callback) callback();
         });
     }
 
@@ -190,7 +194,7 @@ export default class VideosListScreenBase extends Component {
                                     data={data}
                                     getLatestVideoPlayDataFromCookies={this.getLatestVideoPlayDataFromCookies}
                                     getCookieJSONVideoKeyName={this.getCookieJSONVideoKeyName}
-                                    updateVideoLoaderAndModalState={this.updateVideoLoaderAndModalState}
+                                    updateIframeVideoPlayerStates={this.updateIframeVideoPlayerStates}
                                     openCartPage={this.openCartPage}
                                     updateLoaderState={this.updateLoaderState}
                                     updateVideoCoursePlayResumeCookieData={() => this.setState({ vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies() })}
@@ -210,13 +214,13 @@ export default class VideosListScreenBase extends Component {
                         })}
                     </div>
                 </div>
-                <Modal ref={this.ref_modal_video_player} show={this.state.show_modal_video_player} fullscreen={true}>
+                <Modal ref={this.ref_modal_video_player} show={this.state.show_iframe_modal_video_player} fullscreen={true}>
                     <Modal.Body style={{ padding: "0" }}>
-                        {this.state.show_loader_video_player
+                        {this.state.show_iframe_loader_video_player
                             ? <Loader />
                             : null
                         }
-                        <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
+                        <iframe src={this.state.iframe_video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                     </Modal.Body>
                 </Modal>
                 <Modal show={this.state.show_video_player_error_dialog !== null} centered={true}>
@@ -265,7 +269,7 @@ class VideoListCard extends Component {
             2. data - video list card data
             3. getLatestVideoPlayDataFromCookies - Function to get video play resume time from cookie
             4. getCookieJSONVideoKeyName - Function to get cookie name which stored resume time of the video
-            5. updateVideoLoaderAndModalState - Function to show/hide loader and modal of video player
+            5. updateIframeVideoPlayerStates - Function to show/hide loader and modal of video player
             6. openCartPage - Function to open the cart page
             7. updateLoaderState - Function to show/hide api call loader
             8. updateVideoCoursePlayResumeCookieData - Function to update the state of resume cookie data
@@ -277,7 +281,6 @@ class VideoListCard extends Component {
         super(props);
 
         this.state = {
-            video_player_url: null,
             video_download_completed: false
         };
         this.cookie_for_iphone_version_4 = getCookie('eg_version_4');
@@ -305,40 +308,35 @@ class VideoListCard extends Component {
                 let url = '/api/v1/android/generic_handler';
                 // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
                 let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
-                // Set video URL
-                this.setState({
-                    video_player_url: resp.result.data
-                }, () => {
-                    // Getting cookie key to fetch the 'start_time' if available
-                    let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
-                    let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
-                    let start_time = 0;
-                    if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
-                        start_time = current_video_cookie_key_value[0];
+                // Getting cookie key to fetch the 'start_time' if available
+                let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
+                let current_video_cookie_key_value = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
+                let start_time = 0;
+                if (current_video_cookie_key_value !== undefined && video_duration - current_video_cookie_key_value[0] > 4 && video_duration !== current_video_cookie_key_value[0]) {
+                    start_time = current_video_cookie_key_value[0];
+                }
+                // Calling function to fetch relevant video data.
+                fetchVideoData(resp.result.data, () => {
+                    this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
+                    this.props.updateLoaderState(false);
+                }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
+                // Global function called from Swift to store start_time of video in cookie and hide the loader.
+                window.videoPlayerClosed = (data) => {
+                    let video_data = JSON.parse(data);
+                    let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                    if (play_resume_cookie_value !== null) {
+                        play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                    } else {
+                        play_resume_cookie_value = {};
                     }
-                    // Calling function to fetch relevant video data.
-                    fetchVideoData(this.state.video_player_url, () => {
-                        this.props.showVideoPlayerErrorDialogMsg(Math.ceil(video_duration / 3600) + 2);
-                        this.props.updateLoaderState(false);
-                    }, start_time, video_id, this.props.video_course_api_response.video_course_details[0])
-                    // Global function called from Swift to store start_time of video in cookie and hide the loader.
-                    window.videoPlayerClosed = (data) => {
-                        let video_data = JSON.parse(data);
-                        let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                        if (play_resume_cookie_value !== null) {
-                            play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                        } else {
-                            play_resume_cookie_value = {};
-                        }
-                        // Storing start time of the video.
-                        play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
-                        // Set the cookie for storing video player start time.
-                        // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
-                        setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                        this.props.updateVideoCoursePlayResumeCookieData();
-                        this.props.updateLoaderState(false);
-                    }
-                });
+                    // Storing start time of the video.
+                    play_resume_cookie_value[this.props.getCookieJSONVideoKeyName(video_data.course_id, video_data.video_id)] = video_data.start_time;
+                    // Set the cookie for storing video player start time.
+                    // Cookie value is set as json object - {<cousre_id>_<video_id>: start_time}.
+                    setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                    this.props.updateVideoCoursePlayResumeCookieData();
+                    this.props.updateLoaderState(false);
+                }
             } else {
                 // Change the screen orientation to landscape when clicked on video
                 let msg_wv = {
@@ -347,7 +345,7 @@ class VideoListCard extends Component {
                 }
                 window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                 // To show the video player loader and modal
-                this.props.updateVideoLoaderAndModalState(true, true)
+                this.props.updateIframeVideoPlayerStates(true, true)
                 // Getting cookie key to fetch the 'start_time' if available
                 let current_video_cookie_key_name = this.props.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
                 let start_time = this.props.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
@@ -368,9 +366,7 @@ class VideoListCard extends Component {
                 // Hiding global loader as of now as it's loader is not getting hide when api call completes instead relies on the swift callback function
                 let resp = await egAPICall(url, null, null, opt_req_parameters, null, false);
                 // Set video URL so that modal will show
-                this.setState({
-                    video_player_url: resp.result.data
-                }, () => {
+                this.props.updateIframeVideoPlayerStates(true, true, resp.result.data, () => {
                     // Set iframe event listener
                     const ev_sign = randString(); this.props.refs.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
                     getIframeEventHandler(this.props.refs.ref_modal_video_player, this.props.refs.ref_iframe_video_player, ev_sign, async (e) => {
@@ -396,13 +392,14 @@ class VideoListCard extends Component {
                                 setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
                                 this.props.updateVideoCoursePlayResumeCookieData();
                             }
-                            this.setState({ video_player_url: null });
-                            this.props.updateVideoLoaderAndModalState(false, false);
+                            // Reset all the states of iframe video player
+                            this.props.updateIframeVideoPlayerStates(false, false);
                         } else if (e.data.if_action === 'video_playing') {
                             // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
                             // So delay of 2 seconds will hide the 'JS Player' behind loader
+                            // Here we are only hiding the loader so arguments for all other parameters are passed as before
                             setTimeout(() => {
-                                this.props.updateVideoLoaderAndModalState(false)
+                                this.props.updateIframeVideoPlayerStates(false, true, resp.result.data)
                             }, 2000)
                         } else if (e.data.if_action === 'webm_video_format') {
                             let conversion_waiting_time = (Math.ceil(video_duration / 3600) + 2);
