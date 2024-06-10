@@ -7,7 +7,7 @@ import json
 from tornado.web import escape
 ####################################### AUDIENCE SHORTCODES GETTER ###########################################
 
-async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id, cc_user_ids = None):
+async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id, cc_user_ids = None, cc_user_emails = None):
     """ Get `USER` audience shortcodes using `user_id` """
     # Get user basic deails
     q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
@@ -39,6 +39,8 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id, cc_user_
     }
     if db_result_cc_user_emails:
         DS['cc_users_emails'] = db_result_cc_user_emails
+    elif cc_user_emails:
+        DS['cc_users_emails'] = cc_user_emails
     return DS
 
 async def AUD_USER_BY_temp_user_id(connection, eg_hosttable_prefix, user_id):
