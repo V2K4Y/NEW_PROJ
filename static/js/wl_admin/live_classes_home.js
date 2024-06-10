@@ -1112,12 +1112,15 @@ function selectRepeatClass(enable_repeat_toggle_button_reference, check_calender
 function selectLiveStreamMode(obj) {
     if($(obj).prop('checked')) {
         $('#live_stream_url').show();
-        $('.row_checkbox_recording_enabled, .add_more_classes_button, .repeat_schedule_class, #screen_camera_together_alert_msg').hide();
+        $('.row_checkbox_recording_enabled, .add_more_classes_button, .repeat_schedule_class, #screen_camera_together_alert_msg, .row_checkbox_recording_enabled').hide();
         $("input[name='live_stream_url'").attr("required", true);
     } else {
         $('#live_stream_url').hide();
         $('.add_more_classes_button, .repeat_schedule_class, #screen_camera_together_alert_msg').show();
         $("input[name='live_stream_url'").attr("required", false);
+        if (CHECK_RECORDING_FEATURE_ENABLED) {
+            $('.row_checkbox_recording_enabled').show();
+        }
     }
 }
 
@@ -2914,7 +2917,7 @@ function appendLiveClassScheduleHTML() {
                     <label class="col-md-3 col-form-label">Enable Auto Recording <sup class="optional">optional</sup></label>
                     <div class="col-md-6 mt-1">
                         <label class="switch-sm switch-label switch-pill switch-primary mt-1 mb-0">
-                            <input class="switch-input" type="checkbox" name="checkbox_enable_recording">
+                            <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="hideLiveStreamOptionOnEnable(this)">
                             <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                         </label>
                         <div class="small field_name_help_text text-muted">You can also start recording anytime within the class.</div>
@@ -2977,6 +2980,14 @@ function appendLiveClassScheduleHTML() {
             $(`#checkbox_enable_live_stream`).show();
         }
         $('.repeat_schedule_class').show();
+    }
+}
+
+function hideLiveStreamOptionOnEnable(obj) {
+    if($(obj).prop('checked')) {
+        $('#checkbox_enable_live_stream').hide();
+    } else {
+        $('#checkbox_enable_live_stream').show();
     }
 }
 
