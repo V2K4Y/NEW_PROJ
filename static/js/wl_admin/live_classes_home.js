@@ -487,6 +487,11 @@ function scheduleNewLiveClass(btn_node, get_current_date) {
 
     // Prevent user from scheduling the live class before current time
     let [start_date, today_date] = [new Date($("input[name='schedule_date']").val()), new Date()];
+    // Reset seconds and miliseconds to 0 for allow to schedule live class in current time
+    start_date.setSeconds(0);
+    start_date.setMilliseconds(0);
+    today_date.setSeconds(0);
+    today_date.setMilliseconds(0);
     let course_id = parseInt(form_node.find("select[name='course_id']").val());
     let total_schedule_live_classes_count = 0;
 
@@ -831,6 +836,11 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
 
         // Prevent user from scheduling the live class before current time
         let [start_date, today_date] = [new Date($("input[name='schedule_date']").val()), new Date()];
+        // Reset seconds and miliseconds to 0 for allow to schedule live class in current time
+        start_date.setSeconds(0);
+        start_date.setMilliseconds(0);
+        today_date.setSeconds(0);
+        today_date.setMilliseconds(0);
         if (start_date.getTime() < today_date.getTime()) {
             scheduled_for_past = true;
             return alert("You can't schedule a live class for a time that has already passed.");
