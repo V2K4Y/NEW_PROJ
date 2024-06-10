@@ -1474,7 +1474,9 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>${row[1]}</td>
                     <td>
-                        <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
+                        <div class="d-flex justify-content-center align-items-center">
+                            <div class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</div>                        
+                        </div>
                     </td>
                     <td>${row[2]}</td>
                     <td>${row[3]}</td>
