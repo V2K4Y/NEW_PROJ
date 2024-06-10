@@ -147,6 +147,20 @@
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
             $scope.getUserTransactions();
+            let url_get_section = url_all_params.get('type');
+            // Execute required angular function as per selected section on page onload
+            if (url_get_section === 'live_class_section') {
+                $scope.showLiveClassCalendar();
+            } else if (url_get_section === 'upcoming_exams_section') {
+                $scope.getSchedule();
+            } else if (url_get_section === 'package_info_section') {
+                $scope.getUserTransactions();
+            } else if (url_get_section === 'my_account_info_section') {
+                $scope.getCitiesStates();
+                $scope.hideShowChange();
+            } else if (url_get_section === 'refer_and_earn_section') {
+                $scope.hideShowChange();
+            }
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s = 0;

@@ -56,32 +56,33 @@
 				<div class="usrTS_sidebarFixed">
 
 					<div class="usrTS_tab">
-						<button class="usrTS_Tab_links tabLink_Mtest" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_MyTests')"
-							id="defaultOpen" ng-click="showFilter = true;"><span class="tabLink_icon"> </span><span
-								ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span></button>
-						<button class="usrTS_Tab_links tabLink_MAttempted" ng-if="!client_without_testseries"
-							onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span
-								class="tabLink_icon"> </span><span
-								ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></button>
+						<button id="my_test_section" class="usrTS_Tab_links tabLink_Mtest" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_MyTests')" ng-click="showFilter = true;">
+							<span class="tabLink_icon"></span>
+							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span>
+						</button>
+						<button id="attempted_test_section" class="usrTS_Tab_links tabLink_MAttempted" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;">
+							<span class="tabLink_icon"> </span>
+							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span>
+						</button>
                         {% if r_data.get("ft_allow_clap") %}
-                        <button class="usrTS_Tab_links tabLink_upExam" ng-if="!client_without_testseries" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false">
+                        <button id="upcoming_exams_section" class="usrTS_Tab_links tabLink_upExam" ng-if="!client_without_testseries" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false">
                             <span class="tabLink_icon"></span>
                             <span ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span>
                         </button>
                         {% end %}
-						<button class="usrTS_Tab_links tabLink_Mpackages" id="open_package_info" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false">
+						<button id="package_info_section" class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false">
 							<span class="tabLink_icon"></span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span>
 						</button>
-						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false; hideShowChange();">
+						<button id="my_account_info_section" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false; hideShowChange();">
 							<span class="tabLink_icon"> </span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span>
 						</button>
-						<button ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
+						<button id="live_class_section" ng-if="live_class_courses_enabled" class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'live_class_card')" ng-click="showLiveClassCalendar()">
 							<span class="tabLink_icon_live_class"> </span>
 							<span ng-bind="vernacularStaticTextContent['package_info_2'][14]"></span>
 						</button>
-						<button ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn')" ng-click="showFilter = false; hideShowChange();">
+						<button id="refer_and_earn_section" ng-if="show_refer_and_earn" class="usrTS_Tab_links tab_link_refer_earn" onclick="openActivity(event, 'refer_and_earn')" ng-click="showFilter = false; hideShowChange();">
 							<span class="tabLink_icon"> </span>
 							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][5]"></span>
 						</button>
@@ -1221,17 +1222,22 @@
 		}
 		document.getElementById(cityName).style.display = "block";
 		evt.currentTarget.className += " active";
+		// Use pushState to update the URL with an empty search string without reloading the page
+		history.pushState({}, '', window.location.pathname + `?type=${evt.currentTarget.id}`);
 	}
 	let url_params = new URLSearchParams(window.location.search);
 	if (url_params.get('type') && url_params.get('type') === 'bought') {
 		// Open ordeer history after buying a package.
-		$("#open_package_info")[0].click();
+		$("#package_info_section")[0].click();
+	} else if (url_params.get('type')) {
+		// Retrieve and display the selected section when the page loads, with the 'My Test' section set to open by default.
+		$(`#${url_params.get('type')}`)[0].click();
 	} else {
-		// Get the element with id="defaultOpen" and click on it if client is not prodigytech.in
+		// Get the element with id="my_test_section" and click on it if client is not prodigytech.in
 		if (location.host === 'www.prodigytech.in') {
 			$('.tabLink_Maccount')[0].click();
 		} else {
-			$("#defaultOpen")[0].click();
+			$("#my_test_section")[0].click();
 		}
 	}
 	//modal
