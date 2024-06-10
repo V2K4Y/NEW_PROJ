@@ -256,33 +256,35 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$q.all([promise1, promise2, promise3, promise4, promise5]).then(function (_) {
 			$timeout(function() {
 				$scope.setSideBarPosition();
-			}, 1000);
-			if ($scope.is_priveledged_client) {
-				$('.slider').lightSlider({
-					loop: true,
-					keyPress: true,
-					item: 6,
-					auto: true,
-					pauseOnHover: true,
-					responsive: [
-						{
-							breakpoint: 800,
-							settings: {
-								item: 4,
-								slideMove: 1
-							}
-						},
-						{
-							breakpoint: 480,
-							settings: {
-								item: 2,
-								slideMove: 1
-							}
-						}
-					],
-					pager: false
+				Promise.resolve().then(() => {
+					if ($scope.is_priveledged_client) {
+						$('.slider').lightSlider({
+							loop: true,
+							keyPress: true,
+							item: 6,
+							auto: true,
+							pauseOnHover: true,
+							responsive: [
+								{
+									breakpoint: 800,
+									settings: {
+										item: 4,
+										slideMove: 1
+									}
+								},
+								{
+									breakpoint: 480,
+									settings: {
+										item: 2,
+										slideMove: 1
+									}
+								}
+							],
+							pager: false
+						});
+					}
 				});
-			}
+			}, 1000);
 		});
 		if ($scope.is_priveledged_client) {
 			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
