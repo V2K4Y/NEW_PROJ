@@ -1164,12 +1164,12 @@
     function generateProductCardComponents() {
         // Generate product card
         const productData = [
-            { imgSrc: '/static/eg_dynamics_page/images/total_user.png', productName: 'Users' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_exam.png', productName: 'Exams' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_live_class.png', productName: 'Live Courses' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_vdo.png', productName: 'Video Courses' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_ebook.png', productName: 'E-Books' },
-            { imgSrc: '/static/eg_dynamics_page/images/total_test.png', productName: 'Tests' }
+            { imgSrc: '/static/eg_dynamics_page/images/total_user.png', productName: 'User' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_exam.png', productName: 'Exam' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_live_class.png', productName: 'Live Course' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_vdo.png', productName: 'Video Course' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_ebook.png', productName: 'E-Book' },
+            { imgSrc: '/static/eg_dynamics_page/images/total_test.png', productName: 'Test' }
         ];
 
         return productData.map(data => ({
@@ -2326,6 +2326,10 @@
                                                 for (let i = 0; i < Math.min(eg_gjs_card_count.length, product_data.length); i++) {
                                                     eg_gjs_card_count[i].style.color = product_data[i][0];
                                                     eg_gjs_card_count[i].innerHTML = product_data[i][1];
+                                                }
+                                                let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
+                                                for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
+                                                    eg_gjs_product_name[i].innerHTML = product_data[i][1] === "1" ? eg_gjs_product_name[i].innerHTML:  eg_gjs_product_name[i].innerHTML + 's' 
                                                 }
                                             } else {
                                                 console.error(resp.msg);
