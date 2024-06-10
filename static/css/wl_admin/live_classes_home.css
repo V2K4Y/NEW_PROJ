@@ -178,12 +178,16 @@ th, td {
 }
 
 .lang_style {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   background-color: #73818f !important;
   border-radius: 50%;
-  padding: 0px 5px;
   cursor: default;
   color: #fff;
-  font-size: 20px;
+  height: 30px;
+  width: 30px;
+  padding-top: 2px;
 }
 
 .opened_in_iphone .iphone_date_time_css {
