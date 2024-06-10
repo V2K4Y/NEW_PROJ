@@ -882,6 +882,8 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         scheduled_live_classes_form_data.push(current_live_classes_form_data);
     });
 
+    if (scheduled_for_past) return;    // Even if multiple classes were scheduled for past return from function
+
     if (scheduled_live_classes_form_data.length === 0) {
         form_node.html('');
         showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
