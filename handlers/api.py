@@ -9869,7 +9869,7 @@ class GenericHandler(BaseHandler):
                     FROM eg_whitelabel_client_meta
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_meta = await connection.fetch(q, ['homepage_title', 'name_brand', 'homepage_masthead', 'homepage_slider', 'homepage_banner'], self.eg_hosttable_prefix)
+                db_result_client_meta = await connection.fetch(q, ['homepage_title', 'name_brand', 'homepage_masthead', 'homepage_slider', 'homepage_banner', 'logo_header'], self.eg_hosttable_prefix)
 
             response_ds = dict()
             for _ in db_result_ft_allowed:
