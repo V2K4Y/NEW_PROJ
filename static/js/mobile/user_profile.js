@@ -105,6 +105,18 @@
             
             $scope.getSchedule();
             $scope.getLiveData();
+            let url_all_params = new URLSearchParams(window.location.search);
+            let url_get_section = url_all_params.get('type');
+            // Execute required angular function as per selected section on page onload
+            if (url_get_section === 'package_info_section') {
+                $scope.getUserTransactions();
+            } else if (url_get_section === 'my_account_info_section') {
+                $scope.getCitiesStates();
+                $scope.hideShowChange();
+            } else if (url_get_section === 'refer_and_earn_section') {
+                $scope.hideShowChange();
+            }
+
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
