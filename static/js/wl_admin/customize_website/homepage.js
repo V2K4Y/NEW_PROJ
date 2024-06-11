@@ -59,8 +59,8 @@ function init() {
             }
             if (homepage_customization_data[1].includes(template_value)) {
                 $("#template_activation_button").addClass('mr-1').show();
-                $('#purchase_select_option').hide();
-                $('#purchase_customization_button').show();
+                $('#purchase_select_option').hide();                            // Hide new theme UI purchase button.
+                $('#purchase_customization_button').show();                     // Show new theme UI + Customization purchase button.
             }
             if (homepage_customization_data.length === 3) {
                 homepage_customization_allowed = homepage_customization_data[2].includes(template_value);
@@ -1397,7 +1397,7 @@ $('#purchase_select_option').click(() => {
     };
     $('#theme_2_check_btn').attr('onclick', `paymentHandler(${theme_addon_mapping[template]}, 11799)`);
     $('#theme_2_and_editor').attr('onclick', `paymentHandler(${editor_addon_mapping[template]}, 58999)`);
-    $('#theme_2_check_btn').css('pointer-events', 'unset').html(`Checkout <svg class="ml-3" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>`).removeClass('btn-success').addClass('btn-primary');
+    $('#theme_2_check_btn').css('pointer-events', 'unset').html(`Buy <svg class="ml-2" style="height: 19px; margin-top: -2px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.2929 4.29289C12.6834 3.90237 13.3166 3.90237 13.7071 4.29289L20.7071 11.2929C21.0976 11.6834 21.0976 12.3166 20.7071 12.7071L13.7071 19.7071C13.3166 20.0976 12.6834 20.0976 12.2929 19.7071C11.9024 19.3166 11.9024 18.6834 12.2929 18.2929L17.5858 13H4C3.44772 13 3 12.5523 3 12C3 11.4477 3.44772 11 4 11H17.5858L12.2929 5.70711C11.9024 5.31658 11.9024 4.68342 12.2929 4.29289Z" fill="#ffffff"></path> </g></svg>`).removeClass('btn-success').addClass('btn-primary');
     $('#theme_purchase_modal card-title').text(`Theme ${template}`);
     $('#only_theme_title').text(`Theme ${template}`);
     $('#title_text').text(`Theme ${template} + Live Editor`);

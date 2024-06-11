@@ -1250,8 +1250,8 @@ Currently listed configurations:
     • phonepe_api_url
         The idea of this key is to store the production api url of the phonepe.
 
-    • default_homepage_template_2_json
-        The idea of this key is to store the default JSON of homepage template 2 that will render when template 2 enabled and no customization done.
+    • default_homepage_template_{template}_json
+        The idea of this key is to store the default JSON of homepage templates that will render when that template enabled and no customization done.
 
     • default_base_price_sharing_prices_map
         Stores JSON string having base prices of revenue breakdown modal for base price sharing. 
@@ -2679,8 +2679,8 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
-    • homepage_template_2_json
-        This key is used to store the customized JSON of the homepage that we are using in template 2.
+    • homepage_template_{template}_json
+        This key is used to store the customized JSON of the homepage that we are using in the respective template.
         This key should be deleted on disabling the feature allow homepage customization.
     • header_footer_color_data
         This key is used for saving the background and text color data of header and footer.
@@ -3030,11 +3030,10 @@ Currently below are the defined feature keys:
 
     • ft_allow_homepage_customization
         Idea:
-            Presence of this key represents that client has saved any template on its own and may have ability to customize the template 2 on the basis of second index of the array.
-            If the value of second index will be true than client can be able to customize the homepage template 2.
+            Presence of this key represents that client has purchased any template or template and customization feature may have ability to customize the template on the basis of second index of the array.
         Value:
-            ["active_template_number", purchased_templates_list, customisation_allowed_templates_list]
-        NOTE: Delete the key 'homepage_template_2_json' on disabling this feature.
+            ["active_template_number", [purchased_templates_list], [customisation_allowed_templates_list]]
+        NOTE: Delete the keys 'homepage_template_{template}_json' on disabling this feature.
     • ft_reduce_min_base_price_to_10
         Presence of this key represents that client has minimum base price to 10.
         This feature will be accessible exclusively to clients who have already enabled 'ft_reduce_min_base_price_to_10'.
