@@ -11960,7 +11960,7 @@ class LiveClasses(BaseHandler):
 
         action = self.get_body_argument('action', None)
 
-        restricted_action_for_access_level_10 = ['delete_recorded_class', 'delete_scheduled_live_class', 'add_new_live_class_course', 'save_edited_live_class_course_details', 'delete_live_class_course', 'change_live_class_schedule_free_status']    # These actions are resrticted if access level is 10
+        restricted_action_for_access_level_10 = ['delete_recorded_class', 'delete_scheduled_live_class', 'add_new_live_class_course', 'save_edited_live_class_course_details', 'delete_live_class_course']    # These actions are resrticted if access level is 10
         if self.access_level == 10 and action in restricted_action_for_access_level_10:
             raise HTTPError(403, "Not admin authenticated")
 
@@ -12737,8 +12737,37 @@ class LiveClasses(BaseHandler):
             time_durations = int(self.get_body_argument('time_durations'))
             subject_id = self.get_body_argument('subject_id', None)
             scheduled_date_changed = int(self.get_body_argument('scheduled_date_changed'))
+            updated_live_class_status = True if self.get_body_argument('updated_live_class_status', None) == 'true' else None
+            course_id = int(self.get_body_argument('course_id'))
 
             async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
+               
+                q = '''
+                    SELECT is_free
+                    FROM eg_zoom_scheduled_live_classes
+                    WHERE course_id = $1 AND ID = $2;
+                    '''
+                live_class_status = await connection.fetchval(q, course_id, live_class_schedule_id)
+                # prevent update live class free status for access level 10
+                if live_class_status != updated_live_class_status and self.access_level == 10:
+                    return self.write_api_response("", False, "Not admin authenticated")
+                
+                max_allowed_classes = 2    # Number classes allowed to mark free in per course.
+                if self.eg_hosttable_prefix not in [2469] and updated_live_class_status:
+                    # Maximum free classes in single course limit removed as per request from client socialwelfare.teachpro.live (2469)
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE course_id = $1 AND ID != $2 AND is_free;
+                        '''
+                    classes_allowed_in_course_or_subject = await connection.fetchval(q, course_id, live_class_schedule_id)
+                    if classes_allowed_in_course_or_subject >= max_allowed_classes:
+                        return self.write_api_response("", False, "Maximum %s classes are allowed to mark free in a course." % max_allowed_classes)
                 q = '''
                     SELECT LCC.description
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -12753,11 +12782,11 @@ class LiveClasses(BaseHandler):
                     # Update course details
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET lecture_name = $1, meeting_scheduled_date = $2, duration_minutes = $3, subject_id = $4
-                        WHERE ID = $5
+                        SET lecture_name = $1, meeting_scheduled_date = $2, duration_minutes = $3, subject_id = $4, is_free = $5
+                        WHERE ID = $6
                         RETURNING course_id;
                         '''
-                    course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, live_class_schedule_id)
+                    course_id = await connection.fetchval(q, live_class_name, live_class_start_date, time_durations, subject_id, updated_live_class_status, live_class_schedule_id)
 
                 q = "SELECT COUNT(1) FROM eg_whitelabel_client_meta WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
                 check_email_provider_configuration = (await connection.fetchval(q, ['notif_email', 'notif_delivery_agent'], self.eg_hosttable_prefix)) == 2
@@ -13482,35 +13511,6 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
-
-        elif action == 'change_live_class_schedule_free_status':
-            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
-            course_id = int(self.get_body_argument('course_id'))
-            updated_live_class_status = True if self.get_body_argument('updated_live_class_status', None) == 'true' else None
-
-            async with self.settings['pool'].acquire() as connection:
-                # Checking if course is owned by the client.
-                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
-                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
-                if not course_owned_by_domain:
-                    return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
-
-                max_allowed_classes = 2    # Number classes allowed to mark free in per course.
-                if self.eg_hosttable_prefix not in [2469] and updated_live_class_status:
-                    # Maximum free classes in single course limit removed as per request from client socialwelfare.teachpro.live (2469)
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE course_id = $1 AND is_free;
-                        '''
-                    classes_allowed_in_course_or_subject = await connection.fetchval(q, course_id)
-                    if classes_allowed_in_course_or_subject >= max_allowed_classes:
-                        return self.write_api_response("", False, "Maximum %s classes are allowed to mark free in a course." % max_allowed_classes)
-
-                async with connection.transaction():
-                    q = "UPDATE eg_zoom_scheduled_live_classes SET is_free = $1 WHERE ID = $2;"
-                    await connection.execute(q, updated_live_class_status, live_class_schedule_id)
-            return self.write_api_response(1)
 
         elif action == 'save_client_feedback_live_class':
             rating = int(self.get_body_argument('rating'))

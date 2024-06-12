@@ -242,7 +242,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     ${html_btn_recording_action}
                     <div class="row" style="margin-top: 20px;">
                         <div class="col-md-6 event_head">Is Free</div>
-                        <div class="col-md-6"><input class="check_isfree" type="checkbox" value="1" ${info.event._def.extendedProps.is_free ? "checked" : ""} disabled onclick="changeLiveClassStatusToPaidOrFree(this, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${info.event._def.extendedProps.subject_id}')"></div>
+                        <div class="col-md-6"><input class="check_isfree" type="checkbox" value="1" ${info.event._def.extendedProps.is_free ? "checked" : ""} disabled></div>
                     </div>
                     <div class="row" style="margin-top: 20px;">
                         <div class="col-md-6 event_head ">Start Date</div>
@@ -266,7 +266,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                     <button class="btn btn-sm btn-warning edit_live_class_details" type="button" onclick="editLiveClassByCalendarView('${info.event._def.extendedProps.course_start_date}', '${info.event._def.extendedProps.course_end_date}', '${new Date(info.event.start).toUTCString()}', ${is_date_editable}, '${info.event._def.extendedProps.subject_id}', '${encodeDataToString(subjects_data)}', ${user_access_level})" data-toggle="tooltip" data-placement="top" data-original-title="Edit Live Class details">
                         <i class="fa fa-pencil"></i>
                     </button>
-                    <button class="btn btn-sm btn-success save_live_class_details" type="button" onclick="saveEditedLiveClassDetailsByCalendarView(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${info.event.start}')" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
+                    <button class="btn btn-sm btn-success save_live_class_details" type="button" onclick="saveEditedLiveClassDetailsByCalendarView(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${info.event.start}', ${info.event._def.extendedProps.course_id})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited live class details" style="display: none;">
                         <i class="fa fa-save"></i>
                     </button>`;
                 $('#calendar_view_class_details_modal .modal-body .container form').html(html);
@@ -2269,7 +2269,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <td><span class="live_class_subjects">${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</span></td>
                     <td><div class="live_class_scheduled_date">${showFormattedDate(row[2], true)}</div></td>
                     <td>${row[3] ? `<input class="form-control live_class_duration" type="number" name="live_class_duration" value="${row[3]}"  min="1" max='1800' required disabled>` : '-'}</td>
-                    <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
+                    <td class="iphone_not_compatible"><input class="check_isfree" type="checkbox" value="1" ${row[10] ? "checked" : ""} disabled></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
@@ -2350,7 +2350,7 @@ function editLiveClassByCalendarView(course_start_date, course_end_date, live_cl
     }
 }
 
-function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_class_name, meeting_scheduled_date) {
+function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_class_name, meeting_scheduled_date, course_id) {
     let live_class_form_node = $(`#calendar_view_class_details_modal form`);
     if (!live_class_form_node[0].checkValidity()) {
         live_class_form_node.find(':submit').click();
@@ -2373,7 +2373,9 @@ function saveEditedLiveClassDetailsByCalendarView(btn_node, live_class_id, live_
         "live_class_name": live_class_name,
         "time_durations": time_duration,
         "live_class_start_date": live_class_start_date,
-        "scheduled_date_changed": scheduled_date_changed
+        "scheduled_date_changed": scheduled_date_changed,
+        "updated_live_class_status": live_class_form_node.find("input.check_isfree").is(":checked"),
+        "course_id": course_id
     }
     if (subject_id) {
         request_ds['subject_id'] = subject_id
@@ -2420,7 +2422,9 @@ function saveEditedLiveClassDetails(btn_node, live_class_id, course_id, encoded_
         "live_class_name": live_class_name,
         "time_durations": time_duration,
         "live_class_start_date": live_class_start_date,
-        "scheduled_date_changed": scheduled_date_changed
+        "scheduled_date_changed": scheduled_date_changed,
+        "updated_live_class_status": tr_live_class.find("input.check_isfree").is(":checked"),
+        "course_id": course_id
     }
     if (subject_id) {
         request_ds['subject_id'] = subject_id
@@ -2482,40 +2486,6 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
-}
-
- function changeLiveClassStatusToPaidOrFree(element, schedule_id, course_id, subject_id) {
-    let current_live_class_status = element.checked;
-    if (confirm(`Do you really want to change status to ${current_live_class_status ? "Free" : "Paid"} ?`)){
-        $(element).prop('disabled', true);
-        let url = "/wl_admin/live_classes";
-        let request_ds = {
-            "action": "change_live_class_schedule_free_status",
-            "live_class_schedule_id": schedule_id,
-            'course_id': course_id
-        };
-        if (current_live_class_status) {
-            request_ds["updated_live_class_status"] = current_live_class_status;
-        }
-        if (subject_id !== 'null') {
-            request_ds["subject_id"] = subject_id;
-        }
-        $.post(url, request_ds, function(resp) {
-            if (resp.status) {
-                alert("Successfully Updated");
-            } else {
-                alert(resp.msg);
-                $(element).prop('checked', !current_live_class_status);
-            }
-        }).fail(function() {
-            alert("Server side error");
-            $(element).prop('checked', !current_live_class_status);
-        }).always(function() {
-            $(element).prop('disabled', false);
-        });
-    } else {
-        $(element).prop('checked', !current_live_class_status);
-    }
 }
 
 function setMinEndDate() {
