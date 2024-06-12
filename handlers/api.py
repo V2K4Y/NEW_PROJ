@@ -9754,7 +9754,10 @@ class GenericHandler(BaseHandler):
                     support_time = await connection.fetchval(q, self.eg_hosttable_prefix,'support_time')
                 if support_time:
                     time_open, time_close = support_time.split(' - ')[0], support_time.split(' - ')[1]
-                    default_message = 'Your call is important to us, and we request you to call us during our working hours.'
+                else:
+                    time_open = '04:30' # UTC time of IST 10:00
+                    time_close = '13:30' # UTC time of IST 19:00
+                default_message = 'Your call is important to us, and we request you to call us during our working hours.'
 
             response_ds = {
                 'time_open': time_open,
