@@ -30,10 +30,6 @@
         .sidebar * {
             font-size: 98%;
         }
-        .sidebar-nav ul li a {
-            display: flex !important;
-            align-items: center;
-        }
     </style>
 </head>
 
@@ -153,7 +149,7 @@
                     </li>
                 </ul>
             </nav>
-            <button class="sidebar-minimizer brand-minimizer" type="button"></button>
+            <button class="sidebar-minimizer brand-minimizer" type="button" onclick="toggleSidebarAnchorDisplayFlex();"></button>
         </div>
         <main class="main">
             <br>
@@ -185,6 +181,17 @@
         // Update Current Year
         let current_year = new Date().getFullYear();
         $('#current_year').html(current_year);
+
+        const sidebar_links = $('.sidebar-nav a');
+        sidebar_links.addClass('d-flex align-items-center');
+        function toggleSidebarAnchorDisplayFlex() {
+            let side_bar_minimized = $('body').hasClass('sidebar-minimized');
+            if (side_bar_minimized) {
+                sidebar_links.addClass('d-flex align-items-center');
+            } else {
+                sidebar_links.removeClass('d-flex align-items-center');
+            }
+        }
     </script>
     <!-- Plugins and scripts required by this view-->
     {% block resources_footer %}

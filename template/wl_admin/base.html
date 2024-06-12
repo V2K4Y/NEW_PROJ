@@ -65,14 +65,6 @@
         .sidebar-nav ul li ul {
             padding-left: 6px !important;
         }
-        .sidebar-nav ul li  a {
-            display: flex !important;
-            align-items: center;
-        }
-        .sidebar-nav ul li ul li a {
-            display: flex !important;
-            align-items: center;
-        }
         .update_loading {
             display: none;
             position: fixed;
@@ -686,7 +678,7 @@
                     </li>
                 </ul>
             </nav>
-            <button class="sidebar-minimizer brand-minimizer" type="button"></button>
+            <button class="sidebar-minimizer brand-minimizer" type="button" onclick="toggleSidebarAnchorDisplayFlex();"></button>
         </div>
         <main class="main {% if rdata.get('hide_header_footer_sidebar') %}ml-0{% end %}">
             <br>
@@ -726,6 +718,17 @@
     <script src="{{ static_url('js/wl_admin/common.js') }}"></script>
     <script data-pace-options='{"eventLag": false, "restartOnRequestAfter":true}' src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
     <script>
+        const sidebar_links = $('.sidebar-nav a');
+        sidebar_links.addClass('d-flex align-items-center');
+        function toggleSidebarAnchorDisplayFlex() {
+            let side_bar_minimized = $('body').hasClass('sidebar-minimized');
+            if (side_bar_minimized) {
+                sidebar_links.addClass('d-flex align-items-center');
+            } else {
+                sidebar_links.removeClass('d-flex align-items-center');
+            }
+        }
+
         function removeOverlay() {
             document.getElementById('pace_overlay').style.display = 'none';
         }
