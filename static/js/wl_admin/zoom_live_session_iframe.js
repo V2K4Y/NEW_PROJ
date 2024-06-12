@@ -396,8 +396,8 @@ function showFullscreenWhiteboard() {
 
 function intervalTrigger() {
     return setInterval(() => {
-        let participant_video_container_height = $('div.speaker-bar-container__video-frame').length ? $('div.speaker-bar-container__video-frame').height() : 0;
-        let participants_container_width = $('#participants-ul').length ? ($('#participants-ul').width() === 396 ? $('#participants-ul').width() : 0) : 0;
+        let participant_video_container_height = $('div.speaker-bar-container__video-frame').length ? $('div.speaker-bar-container__video-frame').height() + $('div.zoom-meetingsdk-meeting-header').height() : $('div.zoom-meetingsdk-meeting-header').height();
+        let participants_container_width = $('#participants-ul').length ? (Math.round($('#participants-ul').width()) === 396 ? $('#participants-ul').width() : 0) : 0;
         let chat_container_width = $('div#chat-window').length ? 0 : ($('div.chat-container--normal').length ? $('div.chat-container--normal').width() : 0);
         let estimated_width = 0;
         if (participants_container_width) {
@@ -406,7 +406,7 @@ function intervalTrigger() {
             estimated_width = chat_container_width
         }
 
-        if (($('#moreButton').hasClass('show dropup')) || ($('#audioOptionMenu').hasClass('show dropup')) || ($('#videoOptionMenu').hasClass('show dropup')) || ($('#sharePermissionMenu').hasClass('show dropup')) || ($('#footer-chat-button-dropdown').hasClass('show dropup')) || ($('div.leave-option-container__btns').length) || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.tip-wrapper').length)) {
+        if (($('#moreButton').hasClass('show dropup')) || ($('#audioOptionMenu').hasClass('show dropup')) || ($('#videoOptionMenu').hasClass('show dropup')) || ($('#sharePermissionMenu').hasClass('show dropup')) || ($('#footer-chat-button-dropdown').hasClass('show dropup')) || ($('#full-screen-dropdown').hasClass('show dropdown')) || ($('div.leave-option-container__btns').length) || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.tip-wrapper').length)) {
             $('.resizable').hide();
         } else {
             $('.resizable').show();
