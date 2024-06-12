@@ -11,16 +11,6 @@
     transform: translateX(-50%);
 }
 
-@media (max-width: 767px) {
-    .icon_margin_md {
-        margin-right: 10% !important;
-    }
-
-    #help_video_button {
-        top: -33px !important;
-    }
-}
-
 th, td {
     vertical-align: middle !important;
 }
