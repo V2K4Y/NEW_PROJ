@@ -216,3 +216,9 @@ th, td {
       1em 50%
   );
 }
+
+@media screen and (max-width: 480px) {
+  #annotation_notification {
+      display: none !important;
+  }
+}
