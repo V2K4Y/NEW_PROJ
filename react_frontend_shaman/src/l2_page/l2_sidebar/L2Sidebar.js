@@ -115,23 +115,26 @@ export default class L2Sidebar extends Component {
     }
 
     async callSupportTeam() {
+        let support_start_time, support_end_time;
         const isWorkingHours = (open_time, close_time) => {
             // To check whether user is calling in between working hours or not.
-            const current_time = new Date();
-            const start_time = new Date(current_time);
-            const end_time = new Date(current_time);
+            const current_time = new Date(), start_time = new Date(), end_time = new Date();
+            const [start_hours, start_minutes] = open_time.split(':').map(Number);
+            const [end_hours, end_minutes] = close_time.split(':').map(Number);
+            start_time.setUTCHours(start_hours, start_minutes, 0, 0);
+            end_time.setUTCHours(end_hours, end_minutes, 0, 0);
 
-            // Set the hours and minutes for the start and end time
-            start_time.setHours(Number(open_time.split(':')[0]), Number(open_time.split(':')[1]), 0, 0);
-            end_time.setHours(Number(close_time.split(':')[0]), Number(close_time.split(':')[1]), 0, 0);
+            // Convert UTC time to local time zone.
+            support_start_time = start_time.toLocaleTimeString('en-US', { hour12: true, hour: 'numeric', minute: 'numeric'});
+            support_end_time = end_time.toLocaleTimeString('en-US', { hour12: true, hour: 'numeric', minute: 'numeric'});
 
-            // Check if the current time is between the start and end time
+            // Return true if current time is under the support working hours.
             return current_time >= start_time && current_time <= end_time;
         }
         // Show the loader
         this.setState({ show_loader_api_call: true });
         // API call to get the working hours
-        let url = '/api/v1/generic_handler';
+        let url = '/api/v2/generic_handler';
         let opt_req_parameters = {
             data: {
                 'action': 'get_support_team_working_hours',
@@ -147,7 +150,7 @@ export default class L2Sidebar extends Component {
             }
             window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
         } else {
-            this.errorStateHandler(resp.result.data.msg);
+            this.errorStateHandler(`Our support team is available from ${support_start_time} to ${support_end_time}. ${resp.result.data.msg}`);
         }
         // Hide the loader
         this.setState({ show_loader_api_call: false });
