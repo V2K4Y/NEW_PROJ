@@ -10,7 +10,7 @@
 {% end %}
 
 {% block body %}
-<form action="" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+<form action="" method="POST" onsubmit="return confirm('Confirm Delete ?');">
     <div class="taxonomy_band band">
         <table border="1" width="1000" align="center" style="text-align: center;">
             <tr>
@@ -18,14 +18,12 @@
                 <th style="text-align: center;">Level 1</th>
                 <th style="text-align: center;">Level 2</th>
                 <th style="text-align: center;">Level 3</th>
-                <th class="transfer_l3_container" style="text-align: center; display: none;">Transfer Level 3</th>
             </tr>
             <tr>
                 <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L3' name='L3' required></select></td>
-                <td class="transfer_l3_container" style="display: none;" colspan="4"><select id='transfer_l3' name='transfer_l3'></select></td>
             </tr>
         </table>
     </div>
@@ -42,16 +40,12 @@
     window.onload = updateL0();
 
     function formSubmit() {
-        if (!$('form')[0].checkValidity() || !confirm('Confirm Submisison ?')) {
+        if (!$('form')[0].checkValidity() || !confirm('Confirm Delete ?')) {
             $('#hidden_submit').click();
             return;
         }
-        let transfer_l3_id = $('#transfer_l3').val();
         let url = "/admin/taxonomy_delete/L3L4?action=delete_l3";
         let data = {'l3_id': $('#L3').val()};
-        if (transfer_l3_id != null) {
-            data['transfer_l3_id'] = transfer_l3_id;
-        }
 
         $.ajax({
             type: 'POST',
@@ -59,17 +53,8 @@
             data: data,
             success: function(resp) {
                 if(resp.status) {
-                    if(resp.result.data == "l3_exist_in_book") {
-                        alert(resp.msg);
-                        $('#transfer_l3').html($('#L3').html()).prop('required', true);
-                        $('.transfer_l3_container').css('display', 'block');
-                        $(`#transfer_l3 option[value='${$('#L3').val()}']`).remove();
-                        $('#L0,#L1,#L2,#L3').prop('disabled', true);
-                        $('#form_submit_btn').html('Submit');
-                    } else {
-                        alert('Successfully deleted');
-                        window.location.reload();
-                    }
+                    alert('You will get a mail when the L3 is deleted!');
+                    window.location.reload();
                 } else {
                     alert(resp.msg);
                 }
