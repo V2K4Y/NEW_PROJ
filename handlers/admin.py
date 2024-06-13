@@ -1173,6 +1173,10 @@ class TaxonomyDeleteL3L4(BaseHandler):
     @userLevel6
     async def post(self):
         async def deleteL5(pool, L5_ids, wl_clients):
+            l4_id = 84169
+            if os.getenv('HOME_URL') == 'https://stgtestseries.edugorilla.com':
+                l4_id = 49860
+
             async with pool.acquire() as connection:
                 # Delete the test traces for all whitelabel clients
                 for wlc in wl_clients:
@@ -1200,6 +1204,7 @@ class TaxonomyDeleteL3L4(BaseHandler):
                         q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = ANY($1::INT[]);"  % wlc['id']
                         await connection.execute(q, L5_ids)
 
+            async with pool.acquire() as connection:
                 # Due to increases of max_locks_per_transaction with 64 bit that's why we add trasection for global tables trasection different
                 async with connection.transaction():
                     # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
@@ -1228,8 +1233,8 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
                     q = "UPDATE eg_test_meta SET visibility = 0 WHERE ID = ANY($1::INT[]);"
                     await connection.execute(q, L5_ids)
-                    q = "UPDATE eg_tests SET section_id = 84169 WHERE ID = ANY($1::INT[]);"
-                    await connection.execute(q, L5_ids)
+                    q = "UPDATE eg_tests SET section_id = $2 WHERE ID = ANY($1::INT[]);"
+                    await connection.execute(q, L5_ids, l4_id)
 
         async def deleteL4(pool, l4_ids, wl_clients):
             async with pool.acquire() as connection:
@@ -1247,48 +1252,21 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     q = 'DELETE FROM eg_sections WHERE ID = ANY($1::INT[]);'
                     await connection.execute(q, l4_ids)
 
-        action = self.get_argument('action')
+        async def deleteL3(pool, l3_id, wl_clients):
+            async with pool.acquire() as connection:
+                q = '''
+                    SELECT ARRAY_AGG(L5.ID) 
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    WHERE L3.ID= $1;
+                    '''
+                L5_ids = await connection.fetchval(q, l3_id)
 
-        # Fetch all the clients data
-        async with self.settings['pool'].acquire() as connection:
-            q = 'SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;'
-            wl_clients = await connection.fetch(q)
+            if L5_ids:
+                await deleteL5(pool, L5_ids, wl_clients)
 
-        if action == 'delete_l3':
-            l3_id = int(self.get_body_argument('l3_id'))
-            transfer_l3_id = int(self.get_body_argument('transfer_l3_id', 0))
-
-            l3_count_in_book_table, test_count = 0, 0
-
-            async with self.settings['pool'].acquire() as connection:
-                for wlc in wl_clients:
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_tests AS L5
-                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
-                        INNER JOIN eg_%s_section_subscription AS L3 ON L3.ID=L4.parent_id
-                        WHERE L3.ID=$1;
-                        ''' % (wlc['id'], wlc['id'])
-                    test_count = await connection.fetchval(q, l3_id)
-                    if test_count > 0:
-                        break
-                if transfer_l3_id == 0:
-                    q = '''
-                        SELECT COUNT(L4.parent_id) FROM eg_book_data AS EBD
-                        INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        WHERE L4.parent_id = $1;
-                        '''
-                    l3_count_in_book_table = await connection.fetchval(q, l3_id)
-
-            if l3_count_in_book_table > 0:
-                return self.write_api_response(data="l3_exist_in_book", msg="This L3 is used in book project. Please proceed next to update which L3 has to be used in its place.")
-
-            if test_count > 0:
-                return self.write_api_response("", False, "%s tests exist in this L3 for wl_clients." %(test_count))
-
-            async with self.settings['pool'].acquire() as connection:
+            async with pool.acquire() as connection:
                 async with connection.transaction():
                     # STEP 1: Delete from package mapping
                     q = "DELETE FROM eg_l3_id_package_map WHERE l3_id = $1;"
@@ -1337,26 +1315,86 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     q = 'DELETE FROM eg_sections WHERE ID=ANY($1::int[]);'
                     await connection.execute(q, L4_ids)
 
-                    # STEP 8: Update Old L3 ID and name to Another L3 in eg_book_data table
-                    if transfer_l3_id != 0:
-                        q = '''
-                            UPDATE eg_book_data AS EBD
-                            SET last_l3_updated_date =  NOW() AT TIME ZONE 'UTC'
-                            FROM eg_tests AS L5
-                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            WHERE L5.ID = EBD.test_id
-                            AND L4.parent_id = $1;
-                            '''
-                        await connection.execute(q, l3_id)
-
                     # STEP 9: Delete L3 from global table
                     q = "DELETE FROM eg_sections WHERE ID = $1 AND level=3;"
                     await connection.execute(q, l3_id)
 
+        action = self.get_argument('action')
+        # Fetch all the clients data
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;'
+            wl_clients = await connection.fetch(q)
+
+        if action == 'delete_l3':
+            async def slaveL3(pool, current_user, l3_id, eg_hosttable_prefix, wl_clients, current_user_name):
+                ds_user_details = None
+                async with pool.acquire() as connection:
+                    q = '''
+                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name
+                        FROM eg_sections AS L3
+                        INNER JOIN eg_exams AS L2 ON L3.exam_id = L2.ID
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE L3.ID = $1;
+                        '''
+                    l3_location = await connection.fetchrow(q, l3_id)
+
+                try:
+                    await deleteL3(pool, l3_id, wl_clients)
+                    ds_user_details = {
+                        'generic_mail_subject': "L3 Deletion Confirmation: L3 '%s' Successfully Removed" % l3_location['l3_name'],
+                        'generic_mail_body': "Hello %s,<br>We are pleased to inform you that the L3 with location <b>%s > %s > %s > %s</b> has been successfully deleted." % (current_user_name, l3_location['l0_name'], l3_location['l1_name'], l3_location['l2_name'], l3_location['l3_name']),
+                        'user_id': current_user
+                    }
+
+                except Exception as e:
+                    requestHandlerErrorLogging(self, sys.exc_info())
+                    ds_user_details = {
+                        'generic_mail_subject': "Test Deletion Confirmation: L3 '%s' not deleted" % l3_location['l3_name'],
+                        'generic_mail_body': "Hello %s,<br>We are inform you that the L3 with location <b>%s > %s > %s > %s</b> not deleted due to some Technical Issue. Please Contact with Tech Team." % (current_user_name, l3_location['l0_name'], l3_location['l1_name'], l3_location['l2_name'], l3_location['l3_name']),
+                        'user_id': current_user
+                    }
+                finally:
+                    await sendMailNotification(pool, eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_user_details)
+
+            l3_id = int(self.get_body_argument('l3_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) AS test_count
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS L5_meta ON L5.ID = L5_meta.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    WHERE L3.ID = $1 AND L5_meta.origin_wl_id != 1;
+                    '''
+                other_client_test_count = await connection.fetchval(q, l3_id)
+            if other_client_test_count > 0:
+                return self.write_api_response("", False, "%s tests exist in this L3 for other whitelabel clients." %(other_client_test_count))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EGBD.ID, EGBD.book_title, EGBD.book_subtitle 
+                    FROM eg_book_details AS EGBD
+                    INNER JOIN eg_book_data AS EBD ON EBD.book_id = EGBD.ID
+                    INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    WHERE L3.ID = $1
+                    GROUP BY EGBD.book_title, EGBD.book_subtitle, EGBD.ID
+                    ORDER BY EGBD.book_title, EGBD.book_subtitle, EGBD.ID;
+                    '''
+                db_result_book_data = await connection.fetch(q, l3_id)
+            if db_result_book_data:
+                book_list = ['%s. Book Name:-"%s %s", Book Id:- %s\n' % (index, _['book_title'], _['book_subtitle'], _['id']) for index, _ in enumerate(db_result_book_data, start=1)]
+                book_name_list = ''.join(book_list)
+                return self.write_api_response("", False, "This L3 can't be deleted because some tests of this L3 are used in below books:\n%s" % book_name_list)
+
+            asyncio.ensure_future(slaveL3(self.settings['pool'], self.current_user, l3_id, self.eg_hosttable_prefix, wl_clients, self.current_user_name))
             return self.write_api_response(1)
 
         elif action == 'delete_l4':
-            async def slave(pool, current_user, l4_id, eg_hosttable_prefix, wl_clients):
+            async def slaveL4(pool, current_user, l4_id, eg_hosttable_prefix, wl_clients):
                 ds_user_details = None
                 async with pool.acquire() as connection:
                     q = '''
@@ -1374,7 +1412,7 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     await deleteL4(pool, [l4_id], wl_clients)
                     ds_user_details = {
                         'generic_mail_subject': "Section Deletion Confirmation: Section '%s' Successfully Removed" % l4_location['l4_name'],
-                        'generic_mail_body': "We are pleased to inform you that the section with location <b>%s > %s > %s > %s > %s</b> has been successfully deleted from our portal." % (l4_location['l0_name'], l4_location['l1_name'], l4_location['l2_name'], l4_location['l3_name'], l4_location['l4_name']),
+                        'generic_mail_body': "We are pleased to inform you that the section with location <b>%s > %s > %s > %s > %s</b> has been successfully deleted." % (l4_location['l0_name'], l4_location['l1_name'], l4_location['l2_name'], l4_location['l3_name'], l4_location['l4_name']),
                         'user_id': current_user
                     }
                 except Exception as e:
@@ -1439,7 +1477,7 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     book_name_list = ', '.join(book_list)
                     return self.write_api_response("", False, "The L4 can't be deleted because this L4 is used in %s book" % book_name_list)
 
-                asyncio.ensure_future(slave(self.settings['pool'], self.current_user, l4_id, self.eg_hosttable_prefix, wl_clients))
+                asyncio.ensure_future(slaveL4(self.settings['pool'], self.current_user, l4_id, self.eg_hosttable_prefix, wl_clients))
                 return self.write_api_response(1)
 
 
