@@ -641,10 +641,7 @@ EG_GR_HELPER = {
                             </div>
                         </div>
                         <div class="d-flex" style="margin-top: 5px; ${is_mobile ? 'justify-content: center' : ''}">
-                            ${video_course_data.validity !== null ?
-                            `<div style="color: #3B4A54; ${is_mobile ? 'font-size: 13px' : 'font-size: 14px'}; font-family: 'Poppins'; font-weight: 500; word-wrap: break-word">
-                                <span style="font-weight: 600;">Validity: </span><span>${video_course_data.validity}</span>${video_course_data.validity > 1 ? ' Days' : ' Day'} 
-                            </div>` : ''}
+                            ${explore_all_product_case ? `<div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${video_course_data.l2_name}</div>` : ''}
                         </div>
                     </div>
                     ${pricing_html}
