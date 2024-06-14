@@ -12484,24 +12484,11 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.execute(q, live_class_schedule_id)
                     q = '''
-                        SELECT meta_value
-                        FROM eg_%s_usermeta
-                        WHERE meta_key = $1 AND meta_value = $2;
+                        INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(user_id, meta_key) DO UPDATE SET meta_value = $3;
                         ''' % self.eg_hosttable_prefix
-                    check_hosting_live_class_key = await connection.fetchval(q, 'hosting_live_class', str(live_class_schedule_id))
-                    if check_hosting_live_class_key:
-                        q = '''
-                            UPDATE eg_%s_usermeta
-                            SET user_id = $1
-                            WHERE meta_key = $2 AND meta_value = $3; 
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))
-                    else:
-                        q = '''
-                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                            VALUES ($1, $2, $3);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))   
+                    await connection.execute(q, self.current_user, 'hosting_live_class', str(live_class_schedule_id))
             return self.write_api_response(1)
 
         elif action == "update_dropbox_file_upload_data":
@@ -12626,10 +12613,10 @@ class LiveClasses(BaseHandler):
                     '''
                 db_result_current_meeting_details = await connection.fetchrow(q, int(live_class_schedule_id))
 
-                if db_result_current_meeting_details:
-                    # Call function to end meeting on Zoom's end
-                    await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
-                    async with connection.transaction():
+                async with connection.transaction():
+                    if db_result_current_meeting_details:
+                        # Call function to end meeting on Zoom's end
+                        await endExistingMeeting(db_result_current_meeting_details['zoom_s2s_oauth_access_token'], db_result_current_meeting_details['zoom_meeting_id'])
                         # Update eg_zoom_accounts_pool to reflect that meeting isn't active
                         q = '''
                             UPDATE eg_zoom_accounts_pool
@@ -12646,14 +12633,13 @@ class LiveClasses(BaseHandler):
                             '''
                         await connection.execute(q, int(live_class_schedule_id))
 
-                        # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
-                        q = '''
-                            DELETE FROM eg_%s_usermeta
-                            WHERE meta_key = 'hosting_live_class' AND meta_value = $1;
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, live_class_schedule_id)
-                        return self.write_api_response(1)
-            return self.write_api_response("", False, "Something went wrong!")
+                    # Update eg_%s_usermeta to reflect that the current user is no longer hosting a meeting
+                    q = '''
+                        DELETE FROM eg_%s_usermeta
+                        WHERE meta_key = 'hosting_live_class' AND meta_value = $1;
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, live_class_schedule_id)
+            return self.write_api_response(1)
 
         elif action == 'delete_recorded_class':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
