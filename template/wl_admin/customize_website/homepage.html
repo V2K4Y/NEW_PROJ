@@ -1485,7 +1485,7 @@
                                 <div class="container" style="padding-bottom: 10px;">
                                     <div class="row align-items-center">
                                         <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center live-carousel-btn">
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
@@ -1493,7 +1493,7 @@
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center live-carousel-btn">
                                             <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
                                         </div>
                                     </div>
@@ -1564,6 +1564,12 @@
                                                 if (temp_live_course_data_array.length === 0) {
                                                     // Remove parent div of live course
                                                     doc_script.parentElement.remove();
+                                                }
+                                                if (temp_live_course_data_array.length === 1) {
+                                                    let carousel_elements = doc_script.querySelectorAll('.live-carousel-btn');
+                                                    carousel_elements.forEach(element => {
+                                                        element.style.opacity = '0';
+                                                    });
                                                 }
                                                 let live_course_data_array = [];
                                                 for (let data of temp_live_course_data_array) {
@@ -1650,7 +1656,7 @@
                                 <div class="container" style="padding-bottom: 10px;">
                                     <div class="row align-items-center">
                                         <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center video-course-carousel-btn">
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
@@ -1658,7 +1664,7 @@
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center video-course-carousel-btn">
                                             <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
                                         </div>
                                     </div>
@@ -1730,6 +1736,12 @@
                                             if (temp_video_course_data_array.length === 0) {
                                                 // Remove parent div of video course
                                                 doc_script.parentElement.remove();
+                                            }
+                                            if (temp_video_course_data_array.length === 1) {
+                                                let carousel_elements = doc_script.querySelectorAll('.video-course-carousel-btn');
+                                                carousel_elements.forEach(element => {
+                                                    element.style.opacity = '0';
+                                                });
                                             }
                                             let video_course_data_array = [];
                                             for (let data of temp_video_course_data_array) {
@@ -1810,7 +1822,7 @@
                                 <div class="container" style="padding-bottom: 10px;">
                                     <div class="row align-items-center">
                                         <!-- Custom prev button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center e-library-carousel-btn">
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
@@ -1818,7 +1830,7 @@
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
-                                        <div class="col-1 text-center">
+                                        <div class="col-1 text-center e-library-carousel-btn">
                                             <img class="carousel-control-next-icon" style="cursor: pointer;" aria-hidden="true" src="/static/eg_dynamics_page/images/right_arrow.png" alt="arrow_icon"/>
                                         </div>
                                     </div>
@@ -1888,6 +1900,12 @@
                                             if (temp_e_library_course_data_array.length === 0) {
                                                 // Remove parent div of ebook course
                                                 doc_script.parentElement.remove();
+                                            }
+                                            if (temp_e_library_course_data_array.length === 1) {
+                                                let carousel_elements = doc_script.querySelectorAll('.e-library-carousel-btn');
+                                                carousel_elements.forEach(element => {
+                                                    element.style.opacity = '0';
+                                                });
                                             }
                                             let e_library_course_data_array = [];
                                             for (let data of temp_e_library_course_data_array) {
