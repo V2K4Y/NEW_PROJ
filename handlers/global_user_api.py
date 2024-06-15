@@ -9,6 +9,7 @@ from tornado.ioloop import IOLoop
 from uuid import uuid4
 from dateutil import tz
 from hashlib import sha256
+import dns.resolver
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData
 
@@ -1122,11 +1123,30 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'add_new_client':
+            def getDNSRecords(domain, record_name):
+                try:
+                    all_records = dns.resolver.query(domain, record_name)
+                    return all_records
+                except dns.resolver.NoAnswer:
+                    return False
+                except dns.resolver.NXDOMAIN:
+                    return False
+                except Exception as e:
+                    return False
+
             if os.path.exists('/home/ubuntu/certbot/work/.certbot.lock'):
                 return self.write_api_response("", False, "Domain Migration/On-boarding or SSL renewal for another domain is in process. Please try again later.")
 
             is_domain_migration = self.get_body_argument('is_domain_migration', None)
             name_domain = self.get_body_argument('name_domain').strip().lower()
+            domain_record_for_aaaa = getDNSRecords(name_domain, "AAAA")
+            if domain_record_for_aaaa:
+                return self.write_api_response("", False, "We are unable to proceed because an AAAA record exists for the provided domain.")
+
+            domain_record_for_a = getDNSRecords(name_domain, "A")
+            if domain_record_for_a and len(domain_record_for_a) > 1:
+                return self.write_api_response("", False, "We are unable to proceed because multiple A record present for the provided domain.")
+
             if is_domain_migration:
                 client_id = int(self.get_body_argument('client_id'))
             else:
