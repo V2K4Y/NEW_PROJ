@@ -357,6 +357,14 @@ function renderWhiteboard() {
         // Hide the whiteboard.
         $('.resizable').hide();
     } else {
+        // Check if the screen share button is available and whether the screen is already being shared.
+        let sharescreen_button = $('#sharing-entry-button-container-dropdown button');
+        if (sharescreen_button.length !== 0 && $('div[feature-type="sharingPause"]').length === 0) {
+            // Confirm about to sharescreen on whiteboad open for web.
+            if (confirm("Your whiteboard is about to open, but screen sharing is not enabled. Would you like to share your screen?")) {
+                sharescreen_button.click();
+            }
+        }
         $('.resizable').css({'height': 'calc(100vh - 50px)', 'width': '100vw', "top": '0px'});
         $('#moreButton').removeAttr('open');
         NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = intervalTrigger();
