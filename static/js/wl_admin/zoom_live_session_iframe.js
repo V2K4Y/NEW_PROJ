@@ -355,7 +355,7 @@ function renderWhiteboard() {
         clearInterval(NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height);
         NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
         // Hide the whiteboard.
-        $('.resizable').hide();
+        $('.whiteboard-parent-container').hide();
     } else {
         // Check if the screen share button is available and whether the screen is already being shared.
         let sharescreen_button = $('#sharing-entry-button-container-dropdown button');
@@ -365,11 +365,11 @@ function renderWhiteboard() {
                 sharescreen_button.click();
             }
         }
-        $('.resizable').css({'height': 'calc(100vh - 50px)', 'width': '100vw', "top": '0px'});
+        $('.whiteboard-parent-container').css({'height': 'calc(100vh - 50px)', 'width': '100vw', "top": '0px'});
         $('#moreButton').removeAttr('open');
         NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = intervalTrigger();
         // Show the whiteboard.
-        $('.resizable').show();
+        $('.whiteboard-parent-container').show();
     }
 }
 
@@ -391,7 +391,7 @@ function closeWhiteBoard() {
     clearInterval(NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height);
     NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
     // Hide the whiteboard.
-    $('.resizable').hide();
+    $('.whiteboard-parent-container').hide();
 }
 
 function showFullscreenWhiteboard() {
@@ -399,7 +399,7 @@ function showFullscreenWhiteboard() {
     NETWORK_AND_WHITEBOARD_SETTINGS.auto_update_whiteboard_height = null;
     $('#show_fullscreen_whiteboard_button').hide();
     $('#hide_fullscreen_whiteboard_button').show();
-    $('.resizable').css({'height': '100vh', 'width': '100vw', "top": '0px'});
+    $('.whiteboard-parent-container').css({'height': '100vh', 'width': '100vw', "top": '0px'});
 }
 
 function autoAdjustWhiteboard () {
@@ -414,13 +414,13 @@ function autoAdjustWhiteboard () {
     }
 
     if (($('#moreButton').hasClass('show dropup')) || ($('#audioOptionMenu').hasClass('show dropup')) || ($('#videoOptionMenu').hasClass('show dropup')) || ($('#sharePermissionMenu').hasClass('show dropup')) || ($('#footer-chat-button-dropdown').hasClass('show dropup')) || ($('#full-screen-dropdown').hasClass('show dropdown')) || ($('div.leave-option-container__btns').length) || ($('div.security-option-menu').length) || ($('#reactionPicker').length) || ($('div.tip-wrapper').length)) {
-        $('.resizable').hide();
+        $('.whiteboard-parent-container').hide();
     } else {
-        $('.resizable').show();
+        $('.whiteboard-parent-container').show();
     }
-    $('.resizable').css('top', `${participant_video_container_height}px`);
-    $('.resizable').css({ 'height': `calc(100vh - ${participant_video_container_height}px - ${50}px)`});
-    $('.resizable').css({ 'width': `calc(100vw - ${estimated_width}px)`});
+    $('.whiteboard-parent-container').css('top', `${participant_video_container_height}px`);
+    $('.whiteboard-parent-container').css({ 'height': `calc(100vh - ${participant_video_container_height}px - ${50}px)`});
+    $('.whiteboard-parent-container').css({ 'width': `calc(100vw - ${estimated_width}px)`});
 }
 
 function intervalTrigger() {
