@@ -972,25 +972,18 @@
                     $('#footer_article_heading_blog').attr('href', local_storage_data['url_blog']);
                     $('#eg_url_blog').show();
                 }
-                if (local_storage_data['url_facebook']) {
-                    $('#eg_url_facebook a').attr('href', local_storage_data['url_facebook']);
-                    $('#eg_url_facebook').show();
-                }
-                if (local_storage_data['url_twitter']) {
-                    $('#eg_url_twitter a').attr('href', local_storage_data['url_twitter']);
-                    $('#eg_url_twitter').show();
-                }
-                if (local_storage_data['url_youtube']) {
-                    $('#eg_url_youtube a').attr('href', local_storage_data['url_youtube']);
-                    $('#eg_url_youtube').show();
-                }
-                if (local_storage_data['url_linkedin']) {
-                    $('#eg_url_linkedin a').attr('href', local_storage_data['url_linkedin']);
-                    $('#eg_url_linkedin').show();
-                }
-                if (local_storage_data['url_instagram']) {
-                    $('#eg_url_instagram a').attr('href', local_storage_data['url_instagram']);
-                    $('#eg_url_instagram').show();
+                const social_media_url_key = ['url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'];
+                let any_social_media_url_key_exists = false;
+                social_media_url_key.forEach(url_key => {
+                    if (local_storage_data[url_key]) {
+                        $(`#eg_${url_key} a`).attr('href', local_storage_data[url_key]);
+                        $(`#eg_${url_key}`).show();
+                        any_social_media_url_key_exists = true;
+                    }
+                });
+
+                if (!any_social_media_url_key_exists) {
+                    $('#footer_follow_us_section').remove();
                 }
                 if (local_storage_data['header_footer_color_data']) {
                     let header_footer_color_data = JSON.parse(local_storage_data['header_footer_color_data']);
