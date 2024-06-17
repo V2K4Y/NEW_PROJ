@@ -62,7 +62,7 @@ function updateHomepageElements(days) {
     if (features_cookie_value && 'currency_symbol' in features_cookie_value) {
         currency_symbol  = features_cookie_value['currency_symbol'];
     }
-    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course, ft_allow_erp}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course, ft_allow_erp}))(features_cookie_value );
+    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}))(features_cookie_value );
     let product_option_html = `
         ${courses_cookie_value.ft_allow_live_classes ? '<option value="free_live_class_attend_distribution">Live Class</option>' : ''}
         ${courses_cookie_value.ft_allow_video_course ? '<option value="free_video_play_distribution">Video Courses</option>' : ''}
@@ -70,6 +70,7 @@ function updateHomepageElements(days) {
         '<option value="free_tests_attempted_distribution">Test Series</option>'
         `;
     $('#prdouct_list').html(product_option_html);
+    let ft_allow_erp = features_cookie_value && 'ft_allow_erp' in features_cookie_value && features_cookie_value['ft_allow_erp'];
     let payment_product_option_html = `
         <option value="0">All Products</option>
         ${courses_cookie_value.ft_allow_live_classes ? '<option value="4">Live Class Courses</option>' : ""}
@@ -78,7 +79,7 @@ function updateHomepageElements(days) {
         <option value="1">Test Series</option>
         ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="5">Personal Interview</option>' : ""}
         ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="6">Books</option>' : ""}
-        ${courses_cookie_value.ft_allow_erp ? '<option value="7">ERP</option>' : ""}
+        ${ft_allow_erp ? '<option value="7">ERP</option>' : ""}
         `;
     $('#payment_graph_product_category').html(payment_product_option_html);
     let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}`;
