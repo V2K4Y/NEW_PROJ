@@ -11,7 +11,7 @@ from dateutil import tz
 from hashlib import sha256
 import dns.resolver
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -1171,6 +1171,10 @@ class Clients(GlobalUser_BaseHandler):
                     return self.write_api_response("", False, "Invalid domain")
 
             # Make sure that the passed domain name didn't exist earlier
+
+            default_users_list = await getDefaultUsers(self)
+            if user_email in default_users_list:
+                return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
                 if await connection.fetchval(q, name_domain) != 0:
