@@ -215,6 +215,9 @@
     visibility: hidden;
     display: none;
 }
+.lo_scrollbar_style:hover {
+    overflow-x: auto !important;
+}
 .lo_scrollbar_style::-webkit-scrollbar {
     height: 5px;
 }
