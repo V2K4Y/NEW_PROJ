@@ -197,7 +197,9 @@
             };
             $http(req).then(function(response){
                 $scope.liveData = response.data.result.data;
-                $scope.trendingEx = JSON.parse(response.data.result.data.trending_l2s);
+                if ('trending_l2s' in response.data.result.data) {
+                    $scope.trendingEx = JSON.parse(response.data.result.data.trending_l2s);
+                }
             }, function(error){});
         }
         $scope.parseYourJSON = function (arg) {
