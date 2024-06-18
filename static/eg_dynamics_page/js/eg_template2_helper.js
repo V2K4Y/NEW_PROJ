@@ -61,6 +61,7 @@ EG_GR_HELPER = {
                     let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
                     card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                     card_parent_node.innerHTML = final_html;
+                    EG_GR_HELPER.commonScriptExecutionFunction(card_parent_node);
                 } else {
                     console.error(resp.msg);
                 }
@@ -119,6 +120,7 @@ EG_GR_HELPER = {
                 let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
                 card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                 card_parent_node.innerHTML = final_html;
+                EG_GR_HELPER.commonScriptExecutionFunction(card_parent_node);
             } else {
                 console.error(resp.msg);
             }
@@ -174,6 +176,7 @@ EG_GR_HELPER = {
                 let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
                 card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '290px' : '715px';
                 card_parent_node.innerHTML = final_html;
+                EG_GR_HELPER.commonScriptExecutionFunction(card_parent_node);
             } else {
                 console.error(resp.msg);
             }
@@ -222,6 +225,7 @@ EG_GR_HELPER = {
                 let card_left_side_ul_list_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(1) ul")[0];
                 card_left_side_ul_list_node.style.maxHeight = EG_GR_HELPER.isMobile() ? '440px' : '655px';
                 $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0].innerHTML = final_html;
+                EG_GR_HELPER.commonScriptExecutionFunction(card_parent_node);
             } else {
                 console.error(resp.msg);
             }
@@ -567,7 +571,10 @@ EG_GR_HELPER = {
                         </div>
                     </div>
                 </div>
-            </div>`
+            </div>
+            <script>
+                EG_GR_HELPER.restructureProductTabs(0, "${live_course_data.l2_name}");
+            </script>`;
         return live_course_html;
     },
     getVideoCourseHtml : function(video_course_data, is_mobile, explore_all_product_case=false) {
@@ -646,7 +653,10 @@ EG_GR_HELPER = {
                     </div>
                     ${pricing_html}
                 </div>
-            </div>`
+            </div>
+            <script>
+                EG_GR_HELPER.restructureProductTabs(1, "${video_course_data.l2_name}");
+            </script>`;
         return video_course_html;
     },
     getELibraryCourseHtml : function(e_library_course_data, is_mobile, explore_all_product_case=false) {
@@ -721,13 +731,16 @@ EG_GR_HELPER = {
                         </div>
                     </div>
                 </div>
-            </div>`;
+            </div>
+            <script>
+                EG_GR_HELPER.restructureProductTabs(0, "${e_library_course_data.l2_name}");
+            </script>`;
         return e_library_course_html;
     },
     getTestseriesCourseHtml : function(testseries_course_data, is_mobile) {
         let testseries_course_html = `
-            <div class="eg_gjs_card_hover_effect" style="position: relative; height: 100%; margin-top: 4px; margin-bottom: 24px; padding-bottom: 70px; border: 1px solid #f4433617; background: linear-gradient(180deg, #FEEBE7 0%, #FFF 100%); box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.15); border-radius: 8px;">
-                <div style="margin-top: 16px;">
+            <div class="eg_gjs_card_hover_effect" style="height: 100%; margin-top: 4px; margin-bottom: 4px; border: 1px solid #f4433617; background: linear-gradient(180deg, #FEEBE7 0%, #FFF 100%); box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.15); border-radius: 8px; padding-top: 16px; padding-bottom: 8px">
+                <div>
                     <div style="width: 56px; height: 56px; margin: auto; border: 1px solid #E3E3E3; background: #fff; border-radius: 4px; display: flex; justify-content: center; align-items: center;">
                         <img class="m-auto" style="width: 80%" src="`+ testseries_course_data.image_url +`" alt="l2_logo"/>
                     </div>
@@ -735,7 +748,7 @@ EG_GR_HELPER = {
                 <div style="margin-top: 12px; padding: 0 15px;">
                     <div class="text-center" style="padding: 0 10px; margin-bottom: 2px; font-family: 'Poppins'; font-style: normal; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${testseries_course_data.exam_name}">${testseries_course_data.exam_name}</div>
                 </div>
-                <div class="row" style="margin-top: 24px; margin-bottom: 30px; border-radius: 4px; position: absolute; bottom: 10%; left: 50%; transform: translate(-40%, 40%);">
+                <div class="row" style="border-radius: 4px;">
                     <div class="col-12 w-auto m-auto">
                         <div class="d-flex" style="margin-bottom: 16px; margin-top: 12px;">
                             <div style="background: #FFC224; border-radius: 3.20px; margin: auto; padding: 2px 8px; display:flex; align-items: center; border: 1px #FFC224 solid; color: #282828; font-size: 13px; font-family: Poppins; font-weight: 500;">
@@ -743,14 +756,17 @@ EG_GR_HELPER = {
                                 <span style="margin:0 3px; font-weight: 600;">${testseries_course_data.total_tests_count}</span>${testseries_course_data.total_tests_count > 1 ? 'Tests' : 'Test'}
                             </div>
                         </div>
-                        <div style="padding: 4px 12px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="EG_GR_HELPER.redirectToL2Url('${testseries_course_data.l2_url}')" >
+                        <div style="padding: 4px; background: #F53838; border-radius: 4.80px; border: 1px #F53838 solid; cursor: pointer;" onclick="EG_GR_HELPER.redirectToL2Url('${testseries_course_data.l2_url}')" >
                             <div style="background: rgba(255, 255, 255, 0); text-align: center;">
                                 <div style="color: white; ${is_mobile ? 'font-size: 14px' : 'font-size: 16px'}; font-family: 'Poppins'; font-weight: 400; word-wrap: break-word">Explore</div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>`;
+            </div>
+            <script>
+                EG_GR_HELPER.restructureProductTabs();
+            </script>`;
         return testseries_course_html;
     },
     getL0L1DSForExploreAllProduct: (sub_action, callback) => {
@@ -913,6 +929,62 @@ EG_GR_HELPER = {
         });
         if (!window.location.href.includes('/wl_admin/')) {
             EG_GR_HELPER.checkDataIsLoaded();
+        }
+    },
+    commonScriptExecutionFunction: (card_parent_node) => {
+        Array.from(card_parent_node.querySelectorAll("script")).forEach( script_tag_old => {
+            const script_tag_new = document.createElement("script");
+            Array.from(script_tag_old.attributes).forEach( attr => {
+                script_tag_new.setAttribute(attr.name, attr.value) 
+            });
+            const script_text = document.createTextNode(script_tag_old.innerHTML);
+            script_tag_new.appendChild(script_text);
+            script_tag_old.parentNode.replaceChild(script_tag_new, script_tag_old);
+        });
+    },
+    restructureProductTabs: (order=null, l2_name=null) => {
+        /*
+        Order: On the basis of order we are appending or prepending the tags HTML
+        If order value will be 1 then do append
+        If order value will be 0 then do prepend.
+        */
+       function tagHTML(level_name) {
+            return `
+                <div class="mx-1 mt-1 w-auto" style="padding: 5px 12px; background: #e2e2e2; border-radius: 50px;">
+                    <div style="color: #4c4646; font-size: 9px; font-family: 'Poppins';">${level_name}</div>
+                </div>
+            `;
+       }
+        let l1_node = $(document.currentScript).parents(".row")[1].querySelector(".col-4");
+        let l0_node = $(document.currentScript).parents(".explore_all_product_tab_body").find(".row:nth-child(2)")[0];
+        let l0_name = '', l1_name = '', temp_html = '';
+        // Here putting condition on L2 name because in case of testseries we are not sending and showing L2 name.
+        if (l2_name !== null) {
+            temp_html = tagHTML(l2_name);
+        }
+        if (l1_node.querySelectorAll("ul li").length <= 1) {
+            l1_name = l1_node.querySelectorAll("ul li div")[0].innerHTML;
+            $(l1_node).hide();
+            $('.scrollbar_style').addClass('justify-content-center');
+            $(l1_node).next().addClass('mx-auto');
+            temp_html += tagHTML(l1_name);
+        } else {
+            $(l1_node).show();
+            $('.scrollbar_style').removeClass('justify-content-center');
+            $(l1_node).next().removeClass('mx-auto');
+        }
+        if (l0_node.querySelectorAll("ul li").length <= 1) {
+            l0_name = l0_node.querySelectorAll("ul li a div div")[0].innerHTML;
+            $(l0_node).hide();
+            temp_html += tagHTML(l0_name);
+        } else {
+            $(l0_node).show();
+        }
+        temp_html = `<div style="position: relative;" class="card_tag_element justify-content-center row col-12 align-self-center w-100 mx-auto">${temp_html}</div>`;
+        if (order === 0) {
+            $(document.currentScript).prev().prepend(temp_html);
+        } else {
+            $(document.currentScript).prev().append(temp_html);
         }
     }
 }
