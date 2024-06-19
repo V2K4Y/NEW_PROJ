@@ -1155,6 +1155,11 @@ class Clients(GlobalUser_BaseHandler):
                 user_pass = self.get_body_argument('password').strip()
                 user_phone = self.get_body_argument('phone').strip()
 
+                # Check for admin email, default user email cannot used as the Admin Email.
+                default_users_list = await getDefaultUsers(self)
+                if user_email in default_users_list:
+                    return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
+
             # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
             async with aiohttp.ClientSession() as session:
                 abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
@@ -1171,10 +1176,6 @@ class Clients(GlobalUser_BaseHandler):
                     return self.write_api_response("", False, "Invalid domain")
 
             # Make sure that the passed domain name didn't exist earlier
-
-            default_users_list = await getDefaultUsers(self)
-            if user_email in default_users_list:
-                return self.write_api_response("", False, "The email '%s' cannot be used as the Admin Email, as it is reserved for our default user." % user_email)
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
                 if await connection.fetchval(q, name_domain) != 0:
