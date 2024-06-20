@@ -957,6 +957,8 @@ EG_GR_HELPER = {
        }
         let l1_node = $(document.currentScript).parents(".row")[1].querySelector(".col-4");
         let l0_node = $(document.currentScript).parents(".explore_all_product_tab_body").find(".row:nth-child(2)")[0];
+        let product_count = $(document.currentScript).parents(".explore_all_product_tab_body").find(".row:nth-child(1) ul li").length;
+        let courses_count = $(document.currentScript).parents(".row")[0].querySelectorAll(".eg_gjs_card_hover_effect").length;
         let l0_name = '', l1_name = '', temp_html = '';
         // Here putting condition on L2 name because in case of testseries we are not sending and showing L2 name.
         if (l2_name !== null) {
@@ -985,6 +987,9 @@ EG_GR_HELPER = {
             $(document.currentScript).prev().prepend(temp_html);
         } else {
             $(document.currentScript).prev().append(temp_html);
+        }
+        if (courses_count <= 1 && product_count <= 1 && l0_node.querySelectorAll("ul li").length <= 1 && l1_node.querySelectorAll("ul li").length <= 1) {
+            $(".explore_all_product_container").parent().parent().remove();
         }
     }
 }
