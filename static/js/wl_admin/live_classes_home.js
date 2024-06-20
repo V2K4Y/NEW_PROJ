@@ -191,7 +191,7 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                 let html_btn_schedule_action = '';
                 let html_btn_network_data = '';
                 let html_btn_recording_action = '';
-                if (info.event._def.extendedProps.is_schedule_active) {
+                if (!info.event._def.extendedProps.live_stream_id && info.event._def.extendedProps.is_schedule_active) {
                     $('#calendar_view_class_details_modal .modal-body .container div[role="alert"]').show();
                     html_btn_schedule_action = `
                         <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${info.event._def.extendedProps.slc_id}, ${info.event._def.extendedProps.course_id}, '${encodeDataToString(info.event._def.title)}')">
@@ -201,28 +201,32 @@ function toggleScheduleLiveClassCalender(event, view_month='') {
                             <i class="fa fa-share-alt"></i>
                         </button>`;
                 } else {
-                    $('#calendar_view_class_details_modal .modal-body .container div[role="alert"]').hide();
-                    html_btn_schedule_action = `
-                        <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
-                            <i class="fa fa-users"></i>
-                        </button>`;
-                    html_btn_network_data = `
-                        <button class="btn btn-sm btn-success" type="button" onclick="getScheduledLiveClassNetworkData(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${encodeDataToString(info.event._def.extendedProps.last_ping_from_host)}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
-                            <i class="fa fa-signal"></i>
-                        </button>`;
-
-                    let html_btn_recording = `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" onclick="showUploadLiveClassRecordingModal(${info.event._def.extendedProps.slc_id}, '${encodeDataToString(info.event._def.title)}')"></i>`;
-                    if (info.event._def.extendedProps.dropbox_video_available) {
-                        let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" onclick="deleteRecordedVideo($(this), ${info.event._def.extendedProps.slc_id})"></i>` : '';
-                        html_btn_recording = `
-                            <i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${info.event._def.extendedProps.slc_id}, '${encodeDataToString(info.event._def.title)}')"></i>
-                            ${delete_button_html}`;
+                    if (!info.event._def.extendedProps.live_stream_id) {
+                        $('#calendar_view_class_details_modal .modal-body .container div[role="alert"]').hide();
+                        html_btn_schedule_action = `
+                            <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Attendees Details">
+                                <i class="fa fa-users"></i>
+                            </button>`;
+                        html_btn_network_data = `
+                            <button class="btn btn-sm btn-success" type="button" onclick="getScheduledLiveClassNetworkData(this, ${info.event._def.extendedProps.slc_id}, '${info.event._def.title}', '${encodeDataToString(info.event._def.extendedProps.last_ping_from_host)}', true)" data-toggle="tooltip" data-placement="top" data-original-title="Network Data">
+                                <i class="fa fa-signal"></i>
+                            </button>`;
                     }
-                    html_btn_recording_action = `
-                        <div class="row" style="margin-top: 20px;">
-                            <div class="col-md-6 event_head">Recording</div>
-                            <div class="col-md-6" id="live_class_calender_view_recording_buttons"><span>${html_btn_recording}</span></div>
-                        </div>`;
+                    // Show upload or video play button after scheduled time + duration passed for live stream
+                    if (!info.event._def.extendedProps.live_stream_id  || (info.event._def.extendedProps.live_stream_id && (new Date() >= new Date((new Date(info.event.start)).getTime() + info.event._def.extendedProps.duration_minutes*60000)))) {
+                        let html_btn_recording = `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" onclick="showUploadLiveClassRecordingModal(${info.event._def.extendedProps.slc_id}, '${encodeDataToString(info.event._def.title)}')"></i>`;
+                        if (info.event._def.extendedProps.dropbox_video_available) {
+                            let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" onclick="deleteRecordedVideo($(this), ${info.event._def.extendedProps.slc_id})"></i>` : '';
+                            html_btn_recording = `
+                                <i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${info.event._def.extendedProps.slc_id}, '${encodeDataToString(info.event._def.title)}')"></i>
+                                ${delete_button_html}`;
+                        }
+                        html_btn_recording_action = `
+                            <div class="row" style="margin-top: 20px;">
+                                <div class="col-md-6 event_head">Recording</div>
+                                <div class="col-md-6" id="live_class_calender_view_recording_buttons"><span>${html_btn_recording}</span></div>
+                            </div>`;
+                    }
                 }
                 let html = `
                     <div class="row" style="margin-top: 10px;">
@@ -2254,7 +2258,9 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                         html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" id="live_class_upload_btn_${(row[0])}" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}')"></i>`;
                     }
                 }
-            }       
+            } else if (!row[5] && (new Date() >= new Date((new Date(row[2])).getTime() + row[3]*60000))) {      // Show upload or video play button after scheduled time + duration passed for live stream
+                html_btn_recording_and_delete += `<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" id="live_class_upload_btn_${(row[0])}" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}')"></i>`;
+            }
             let delete_scheduled_class_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger iphone_not_compatible mt-1" type="button" onclick="deleteSelectedCourseOrLiveClass(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
