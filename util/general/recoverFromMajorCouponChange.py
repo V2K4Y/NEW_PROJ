@@ -80,7 +80,7 @@ async def main():
            extra 3 packages created there.
 
         2. For the coupons only different category of packages were created that were kept invisible.
-           They were for 1 month in prestigious section.
+           They were for 1 month in Type A section.
            They have to be deleted.
 
             # Firstly we delete the foreign key constraint in "eg_examid_package_map"
@@ -116,9 +116,9 @@ async def main():
 
         8. Update columns "level_applicable", "exam_id" to be NOT NULL
 
-        9. Add new packages for PRESTIGIOUS
+        9. Add new packages for Type A
 
-        10. Add new packages for NON-PRESTIGIOUS
+        10. Add new packages for Type B
 
         11. Empty table "eg_coupongroup_package_map"
 
@@ -269,14 +269,14 @@ async def main():
             print('> DONE: STEP 8')
 
 
-            # PRESTIGIOUS : ['Civil Services', 'Engineering Entrance', 'Medical']
+            # Type A : ['Civil Services', 'Engineering Entrance', 'Medical']
             # Visibility of packages created 
             visibility = 0
             pack_type = 2
 
 
             ### STEP 9
-            # PRESTIGIOUS FLAVOURS: [(0, 30, 398, 199), (0, 365, 1398, 699)]    # (visibility, validity, price, original_price)
+            # Type A FLAVOURS: [(0, 30, 398, 199), (0, 365, 1398, 699)]    # (visibility, validity, price, original_price)
             q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 AND exam_name = ANY(array['Civil Services', 'Engineering Entrance', 'Medical']) ORDER BY popularity;"
             L0s = await connection.fetch(q)
             for idx, L0 in enumerate(L0s):
@@ -285,7 +285,7 @@ async def main():
 
 
             ### STEP 10
-            # NON-PRESTIGIOUS FLAVOURS: [(0, 30, 99, 198), (0, 365, 499, 998)]    # (visibility, validity, price, original_price)
+            # Type B FLAVOURS: [(0, 30, 99, 198), (0, 365, 499, 998)]    # (visibility, validity, price, original_price)
             q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 AND exam_name != ALL(array['Civil Services', 'Engineering Entrance', 'Medical']) ORDER BY popularity;"
             L0s = await connection.fetch(q)
             for idx, L0 in enumerate(L0s):

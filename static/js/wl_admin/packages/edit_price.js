@@ -65,9 +65,9 @@ function getPackagesData(page_id = 1, text=null) {
             let pack_type_option_html = '';
             json_data.enabled_pack_type.forEach(element => {
                 if (element === 'PT_1') {
-                    pack_type_option_html += `<option value="PT_1">All Type A L0 Packages (Prestigious)</option>`;
+                    pack_type_option_html += `<option value="PT_1">All Type A L0 Packages</option>`;
                 } else if (element === 'PT_2') {
-                    pack_type_option_html += `<option value="PT_2">All Type B L0 Packages (Non-Prestigious)</option>`;
+                    pack_type_option_html += `<option value="PT_2">All Type B L0 Packages</option>`;
                 } else {
                     pack_type_option_html += `<option value="PT_4">All L2 Packages</option>`;
                 }

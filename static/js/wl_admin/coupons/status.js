@@ -506,7 +506,7 @@ function tooltipDataFromCoverageDS(coverage) {
     if(coverage.length > 1) {
         // These are coupon groups which cover multiple packages, but only 1  can be activated at a time
         // Also its assumed here that each suck package unlocks only 1 exam at same level, which is why we are writing "arr[0]"
-        // E.g. Non-Prestigious
+        // E.g. Type B
         description += "Any 1 of ";
         coverage = coverage.map(function(arr) { return arr[0]; });
     } else if (coverage.length == 1) {

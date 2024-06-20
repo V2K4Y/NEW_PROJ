@@ -10,15 +10,15 @@ from tornado.ioloop import IOLoop
 
 class CheckIfExamPrestigioius(BaseHandler):
     '''
-    This handler is just meant to make an android app aware whether it belongs to Prestigious category.
-    Currently this feature is used to prevent showing non-prestigious offers getting displayed in prestigious apps.
+    This handler is just meant to make an android app aware whether it belongs to Type A category.
+    Currently this feature is used to prevent showing Type B offers getting displayed in Type A apps.
     The way Android decides to show offer is based on 2 logic as we have a single API handler for offers used across all platforms:
 
-        1. Decide whether the package belongs to prestigious
+        1. Decide whether the package belongs to Type A
             This is done based on the static JSON file: statis/json/prestigious_exam_package_ids.json
-            Prestigious packages are very less.
+            Type A packages are very less.
 
-        2. Decide whether app itself is prestigious
+        2. Decide whether app itself is Type A
             As we can't store so many exam ids in JSON file statically, its resolved using the handler below.
 
     This handler expects below arguments in POST body:
@@ -43,7 +43,7 @@ class CheckIfExamPrestigioius(BaseHandler):
             return self.write_api_response("", False, "Invalid POST body values")
 
         exam_id = int(exam_id)
-        # Get the L0 id and check if it is prestigious
+        # Get the L0 id and check if it is Type A
         l0_id = None
         async with self.settings['pool'].acquire() as connection:
             if level == "2":
@@ -72,10 +72,10 @@ class CheckIfExamPrestigioius(BaseHandler):
             return self.write_api_response("", False, "No 'exam_id' present at this 'level'")
         else:
             if l0_id in self.settings['prestigious_exam_l0_ids']:
-                # Return true response for prestigious
+                # Return true response for Type A
                 return self.write_api_response(True)
             else:
-                # Return false response as its not in prestigious
+                # Return false response as its not in Type A
                 return self.write_api_response(False)
 
 
@@ -230,9 +230,9 @@ class SingleAppOffers(BaseHandler):
 
         '''
         For priviledge client we are experimenting with sending selective offers. This filtering occurs in below ways:
-            1. In some L2s we want to only promote L2 package offers as we want them to operate outside Prestigious/Non-Prestgious
-            2. Some L0s we want them to not come in NonPrestigious (hence MegaPackage shouldn't cover it), but due to business problems
-               we couldn't directly move them in Prestigious, hence handling it in this way
+            1. In some L2s we want to only promote L2 package offers as we want them to operate outside Type A/Type B
+            2. Some L0s we want them to not come in Type B (hence MegaPackage shouldn't cover it), but due to business problems
+               we couldn't directly move them in Type A, hence handling it in this way
         '''
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
             if level == 2 and exam_id in self.settings['l2_ids_that_must_show_only_l2_package']:

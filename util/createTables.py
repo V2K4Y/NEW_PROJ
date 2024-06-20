@@ -1257,8 +1257,8 @@ Currently listed configurations:
         Stores JSON string having base prices of revenue breakdown modal for base price sharing. 
         {
             'model_breakdown' : {
-                'PT_1': {'30': 199, '90': 399, '180': 599, '365': 699},     Prestigious
-                'PT_2': {'30': 99, '90': 199, '180': 299, '365': 499},      Non-Prestigious
+                'PT_1': {'30': 199, '90': 399, '180': 599, '365': 699},     Type A
+                'PT_2': {'30': 99, '90': 199, '180': 299, '365': 499},      Type B
                 'PT_3': {'30': 149, '90': 249, '180': 449, '365': 599},     Mega Package
                 'PT_6': {'30': 299, '90': 499, '180': 699, '365': 899},     Premium Package
             },
@@ -1413,10 +1413,10 @@ CREATE TABLE eg_%s_ranker (
 
 '''
 • Some of the defined groups:
-    1. Prestigious 1 month                      group_code: 1000
-    2. Prestigious 12 months                    group_code: 1001
-    3. Non-Prestigious 1 month                  group_code: 1002
-    4. Non-Prestigious 12 months                group_code: 1003
+    1. Type A 1 month                      group_code: 1000
+    2. Type A 12 months                    group_code: 1001
+    3. Type B 1 month                      group_code: 1002
+    4. Type B 12 months                    group_code: 1003
 
     Live Usage Coupon Groups code prefix: 1xxx
     Testing Coupon Group code prefix    : 9xxx
@@ -1537,11 +1537,11 @@ Coupon Types:
         • Also it can be applied even before login, as "total_issueable" == "per_user_count",
           hence per user activation check can be bypassed.
         • Coupongroups listed under this are:
-            > Prestigious 1, 12             : 1000, 1001
-            > Non-Prestigious 1, 12         : 1002, 1003
-            > Testing Prestigious 1, 12     : 9000, 9001
-            > Testing Non-Prestigious 1, 12 : 9002, 9003
-            > Activate package              : 1008
+            > Type A 1, 12             : 1000, 1001
+            > Type B 1, 12             : 1002, 1003
+            > Testing Type A 1, 12     : 9000, 9001
+            > Testing Type B 1, 12     : 9002, 9003
+            > Activate package         : 1008
 
     ## Type 4 (LOGIN)
         • This is an activation code meant for online campaigns
@@ -1979,13 +1979,13 @@ For testpackages that will be offered
     • validity is in days
 
 "pack_type"
-    • This column holds the category of package. Category doesn't only mean the type of package like "Prestigious",
-      "Non-Prestigious", but also the capability of the package, like "Ability to unlock 1 L0", "Ability to unlock multiple L0"
+    • This column holds the category of package. Category doesn't only mean the type of package like "Type A",
+      "Type B", but also the capability of the package, like "Ability to unlock 1 L0", "Ability to unlock multiple L0"
     • For each of the pack_type, there will be an entry in the settlement relationship for the whitelabel client
     • Types:
-        • PT_1 : Unlocks 1 Prestigious L0
-        • PT_2 : Unlocks 1 Non-Prestigious L0
-        • PT_3 : Unlocks all Non-Prestigious L0
+        • PT_1 : Unlocks 1 Type A L0
+        • PT_2 : Unlocks 1 Type B L0
+        • PT_3 : Unlocks all Type B L0
         • PT_4 : Unlocks 1 L2
         • PT_5 : Unlocks 1 L3
         • PT_6 : Unlocks all L0
@@ -1994,7 +1994,7 @@ For testpackages that will be offered
         • PT_9 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 2) : Client needed to allot different test limit on same
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
         • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
-        • PT_12: Unlocks all Prestigious L0
+        • PT_12: Unlocks all Type A L0
         • PT_40: Unlock L0 (New Level 0) only for particular client (678)
         
         Note: PT_1000: This is a special pack type which is reserved for video courses present in table "eg_video_courses". Hence no package should be created in this table of that pack type as it holds a special meaning.
