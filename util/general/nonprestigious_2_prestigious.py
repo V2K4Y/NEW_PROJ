@@ -1,5 +1,5 @@
 '''
-Below L0 ids will be moved to Prestigious:
+Below L0 ids will be moved to Type A:
 
 541     IT Placement Papers
 519     Management
@@ -13,7 +13,7 @@ Algorithm:
         @@ SELECT DISTINCT(package_id) package_id FROM eg_examid_package_map_theoretical WHERE exam_id IN (541, 519, 522, 535);
         >> [949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978]
 
-    2. Get all the coupon-groups that cover these packages, but keep only the non-prestigious one:
+    2. Get all the coupon-groups that cover these packages, but keep only the Type B one:
         @@  SELECT DISTINCT(CG.ID) cg_id, CG.group_name, CG.level_applicable, CG.validity
             FROM eg_coupon_groups AS CG
             INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
@@ -25,31 +25,31 @@ Algorithm:
         >>
          cg_id |                          group_name                          | level_applicable | validity
         -------+--------------------------------------------------------------+------------------+----------
-            11 | Non-Prestigious                                              |                0 |       30
-            12 | Non-Prestigious                                              |                0 |      365
-            15 | Testing Category Non-Prestigious                             |                0 |       30
-            16 | Testing Category Non-Prestigious                             |                0 |      365
-            35 | Online Campaign, All Non-Prestigious Exams                   |                0 |       30
-            38 | Testing Category: Online Campaign, All Non-Prestigious Exams |                0 |       30
-            43 | Mega Package Non-Prestigious                                 |                0 |      365
-            45 | Non-Prestigious                                              |                0 |       90
-            49 | Mega Package Non-Prestigious                                 |                0 |       30
-            50 | Mega Package Non-Prestigious                                 |                0 |       90
-           150 | Mega Package Non-Prestigious                                 |                0 |      180
+            11 | Type B                                                       |                0 |       30
+            12 | Type B                                                       |                0 |      365
+            15 | Testing Category Type B                                      |                0 |       30
+            16 | Testing Category Type B                                      |                0 |      365
+            35 | Online Campaign, All Type B Exams                            |                0 |       30
+            38 | Testing Category: Online Campaign, All Type B Exams          |                0 |       30
+            43 | Mega Package Type B                                          |                0 |      365
+            45 | Type B                                                       |                0 |       90
+            49 | Mega Package Type B                                          |                0 |       30
+            50 | Mega Package Type B                                          |                0 |       90
+           150 | Mega Package Type B                                          |                0 |      180
 
-    3. Get all the prestigious coupon groups below:
+    3. Get all the Type A coupon groups below:
          cg_id |                       group_name                        | level_applicable | validity
         -------+---------------------------------------------------------+------------------+----------
-             9 | Prestigious                                             |                0 |       30
-            10 | Prestigious                                             |                0 |      365
-            13 | Testing Category Prestigious                            |                0 |       30
-            14 | Testing Category Prestigious                            |                0 |      365
-            34 | Online Campaign, All Prestigious Exams                  |                0 |       30
-            37 | Testing Category Online Campaign, All Prestigious Exams |                0 |       30
-            51 | Prestigious                                             |                0 |       90
+             9 | Type A                                                       |                0 |       30
+            10 | Type A                                                       |                0 |      365
+            13 | Testing Category Type A                                      |                0 |       30
+            14 | Testing Category Type A                                      |                0 |      365
+            34 | Online Campaign, All Type A Exams                            |                0 |       30
+            37 | Testing Category Online Campaign, All Type A Exams           |                0 |       30
+            51 | Type A                                                       |                0 |       90
 
     4. Delete the "package_id" entries in "eg_coupongroup_package_map" for "coupongroup_id" that cannot be mapped
-       into prestigious coupon groups
+       into Type A coupon groups
 
     5. Map the below ids from 2 to 3:
         UPDATE eg_coupongroup_package_map
@@ -70,7 +70,7 @@ Algorithm:
             WHERE exam_id IN (541, 519, 522, 535)
         )
 
-    6. Delete these package ids from certain "eg_coupongroup_package_map" as they don't have any prestigious counterpart for new mapping.
+    6. Delete these package ids from certain "eg_coupongroup_package_map" as they don't have any Type A counterpart for new mapping.
        As we will be later alloting them with separate packages.
         @@ DELETE FROM eg_coupongroup_package_map WHERE coupongroup_id IN (43, 49, 50, 150) AND package_id IN (949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978);
 
@@ -78,9 +78,9 @@ Algorithm:
 
     8. Allot all the students who bought mega-package with same validity of packages of all the 4 exams
        having same day of transaction as that of "Mega Package". This is necessary because the sudents wh might have bought Meg Package
-       for only the 4 exams (which we are moved from Non-Prestigious to Prestigious) will loose their access.
+       for only the 4 exams (which we are moved from Type B to Type A) will loose their access.
 
-    9. Update the pricing of packages to match that of Prestigious
+    9. Update the pricing of packages to match that of Type A
 '''
 
 
@@ -110,7 +110,7 @@ async def main(db_commit):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # Update mapping having prestigious counterpart
+            # Update mapping having Type A counterpart
             q = '''
                 UPDATE eg_coupongroup_package_map
                 SET coupongroup_id = B.new_cg_id
@@ -133,7 +133,7 @@ async def main(db_commit):
             if db_commit:
                 await connection.execute(q)
 
-            # Delete from coupongroup mapping having no prestigious counterpart like the ones for Mega Package
+            # Delete from coupongroup mapping having no Type A counterpart like the ones for Mega Package
             q = "DELETE FROM eg_coupongroup_package_map WHERE coupongroup_id IN (43, 49, 50, 150) AND package_id IN (949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978);"
             if db_commit:
                 await connection.execute(q)

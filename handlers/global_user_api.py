@@ -2697,14 +2697,14 @@ class AddClient(GlobalUser_BaseHandler):
                 # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
                 # their EduGorilla relationship, but the affiliate would be able to offer for a client.
                 'model_breakdown': OrderedDict((
-                    # Prestigious
+                    # Type A
                     ('PT_1', OrderedDict((
                         ('30', 199),
                         ('90', 399),
                         ('180', 599),
                         ('365', 699))
                     )),
-                    # Non-Prestigious
+                    # Type B
                     ('PT_2', OrderedDict((
                         ('30', 99),
                         ('90', 199),

@@ -23,11 +23,11 @@ from datetime import datetime
 from dateutil import tz
 
 
-async def getPrestigiousNonPrestigiousIds(pool):
+async def getTypeATypeBIds(pool):
     PREST_EXAMS = ['Civil Services', 'Engineering Entrance', 'Medical']
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # Prestigious: Get L0 id from L0 name
+            # Type A: Get L0 id from L0 name
             q = "SELECT ID FROM eg_exams WHERE exam_name=ANY(array%s) AND level=0;" % PREST_EXAMS
             L0_ids = await connection.fetch(q)
             # L0 name uniqueness check (saves the cases when package name has been typed wrongly, or got changed in future)
@@ -36,7 +36,7 @@ async def getPrestigiousNonPrestigiousIds(pool):
                 sys.exit()
             PREST_EXAMS_L0_IDS = [l['id'] for l in L0_ids]
 
-            # Non-Prestigious: Get L0_ids
+            # Type B: Get L0_ids
             q = "SELECT ID, exam_name FROM eg_exams WHERE ID != ALL($1::int[]) AND level=0;"
             L0_ids = await connection.fetch(q, PREST_EXAMS_L0_IDS)
             NON_PREST_EXAMS_L0_IDS = [l['id'] for l in L0_ids]
@@ -87,51 +87,51 @@ async def main_type_3(db_commit):
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    PREST_EXAMS_L0_IDS, NON_PREST_EXAMS_L0_IDS = await getPrestigiousNonPrestigiousIds(pool)
-    print('\nPrestigious Ids     :', len(PREST_EXAMS_L0_IDS))
-    print('Non-Prestigious ids :', len(NON_PREST_EXAMS_L0_IDS))
+    PREST_EXAMS_L0_IDS, NON_PREST_EXAMS_L0_IDS = await getTypeATypeBIds(pool)
+    print('\nType A Ids     :', len(PREST_EXAMS_L0_IDS))
+    print('Type B ids :', len(NON_PREST_EXAMS_L0_IDS))
     print('Creation Date       :', date_created, '\n')
 
     # Coupon Groups (1000 - 1003, 9000 - 9003)
     #####################################################
-    # Prestigious 1 month  - group_code: 1000
-    # Testing Prestigious 1 month  - group_code: 9000
-    group_name = 'Testing Category Prestigious 1 month'
+    # Type A 1 month  - group_code: 1000
+    # Testing Type A 1 month  - group_code: 9000
+    group_name = 'Testing Category Type A 1 month'
     group_code = '9000'
-    description = "Testing Category: This covers the exam packages of prestigious category for 1 month duration."
+    description = "Testing Category: This covers the exam packages of Type A category for 1 month duration."
     validity = 30
     # Create group
     await create_coupongroup(pool, PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
     #####################################################
 
     #####################################################
-    # Prestigious 12 month - group_code: 1001
-    # Testing Prestigious 12 month - group_code: 9001
-    group_name = 'Testing Category Prestigious 12 month'
+    # Type A 12 month - group_code: 1001
+    # Testing Type A 12 month - group_code: 9001
+    group_name = 'Testing Category Type A 12 month'
     group_code = '9001'
-    description = "Testing Category: This covers the exam packages of prestigious category for 12 month duration."
+    description = "Testing Category: This covers the exam packages of Type A category for 12 month duration."
     validity = 365
     # Create group
     await create_coupongroup(pool, PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
     #####################################################
 
     #####################################################
-    # Non-Prestigious 1 month - group_code: 1002
-    # Testing Non-Prestigious 1 month - group_code: 9002
-    group_name = 'Testing Category Non-Prestigious 1 month'
+    # Type B 1 month - group_code: 1002
+    # Testing Type B 1 month - group_code: 9002
+    group_name = 'Testing Category Type B 1 month'
     group_code = '9002'
-    description = "Testing Category: This covers the exam packages of non-prestigious category for 12 month duration."
+    description = "Testing Category: This covers the exam packages of Type B category for 12 month duration."
     validity = 30
     # Create group
     await create_coupongroup(pool, NON_PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
     #####################################################
 
     #####################################################
-    # Non-Prestigious 12 month - group_code: 1003
-    # Testing Non-Prestigious 12 month - group_code: 9003
-    group_name = 'Testing Category Non-Prestigious 12 month'
+    # Type B 12 month - group_code: 1003
+    # Testing Type B 12 month - group_code: 9003
+    group_name = 'Testing Category Type B 12 month'
     group_code = '9003'
-    description = "Testing Category: This covers the exam packages of non-prestigious category for 12 month duration."
+    description = "Testing Category: This covers the exam packages of Type B category for 12 month duration."
     validity = 365
     # Create group
     await create_coupongroup(pool, NON_PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
@@ -148,28 +148,28 @@ async def main_type_4(db_commit):
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
     #####################################################
 
-    PREST_EXAMS_L0_IDS, NON_PREST_EXAMS_L0_IDS = await getPrestigiousNonPrestigiousIds(pool)
-    print('\nPrestigious Ids     :', len(PREST_EXAMS_L0_IDS))
-    print('Non-Prestigious ids :', len(NON_PREST_EXAMS_L0_IDS))
+    PREST_EXAMS_L0_IDS, NON_PREST_EXAMS_L0_IDS = await getTypeATypeBIds(pool)
+    print('\nType A Ids     :', len(PREST_EXAMS_L0_IDS))
+    print('Type B ids :', len(NON_PREST_EXAMS_L0_IDS))
     print('Creation Date       :', date_created, '\n')
 
 
     # Coupon Groups (1004, 1005)
     #####################################################
-    # Prestigious 1 month  - group_code: 1004
-    group_name = 'Online Campaign, All Prestigious Exams, 1 month'
+    # Type A 1 month  - group_code: 1004
+    group_name = 'Online Campaign, All Type A Exams, 1 month'
     group_code = '1004'
-    description = "This covers all the prestigious exam packages at level 0, and holds Type 4 coupon. It can therefore be activated many number of times, but only ones per user."
+    description = "This covers all the Type A exam packages at level 0, and holds Type 4 coupon. It can therefore be activated many number of times, but only ones per user."
     validity = 30
     # Create group
     await create_coupongroup(pool, PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
     #####################################################
 
     #####################################################
-    # Non Prestigious 1 month  - group_code: 1005
-    group_name = 'Online Campaign, All Non-Prestigious Exams, 1 month'
+    # Type B 1 month  - group_code: 1005
+    group_name = 'Online Campaign, All Type B Exams, 1 month'
     group_code = '1005'
-    description = "This covers all the non-prestigious exam packages at level 0, and holds Type 4 coupon. It can therefore be activated many number of times, but only ones per user."
+    description = "This covers all the Type B exam packages at level 0, and holds Type 4 coupon. It can therefore be activated many number of times, but only ones per user."
     validity = 30
     # Create group
     await create_coupongroup(pool, NON_PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)

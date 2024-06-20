@@ -148,7 +148,7 @@ if not exists("static/sitemaps"):
 # Generate config for tornado
 
 '''
-Below L0 exams are currently listed in prestigious
+Below L0 exams are currently listed in Type A
 
  id  |             exam_name            | level
 -----+----------------------------------+-------
@@ -186,7 +186,7 @@ async def get_config():
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
-        'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Non-Prestigious category and were eventually moved into Prestigiou. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
+        'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Type B category and were eventually moved into Type A. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
         'login_url': "/signup",
         'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),

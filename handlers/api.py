@@ -4951,9 +4951,9 @@ async def getPackageDetails(self, version, L3_id):
 
     '''
     For priviledge client and edwaar client we are experimenting with sending selective packages. This filtering occurs in below ways:
-        1. In some L2s we want to only promote L2 packages as we want them to operate outside Prestigious/Non-Prestgious
-        2. Some L0s we want them to not come in NonPrestigious (hence MegaPackage shouldn't cover it), but due to business problems
-            we couldn't directly move them in Prestigious.
+        1. In some L2s we want to only promote L2 packages as we want them to operate outside Type A/Type B
+        2. Some L0s we want them to not come in Type B (hence MegaPackage shouldn't cover it), but due to business problems
+            we couldn't directly move them in Type A.
     '''
     if self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 515]:
         # If considered L2 id is being expeimented with, then we send only the L2 package
@@ -4968,7 +4968,7 @@ async def getPackageDetails(self, version, L3_id):
 
         # If the considered exams falls in an L0 which is marked as to not show "Mega Package", then we remove it.
         if current_l0_id in self.settings['l0_ids_that_must_not_show_mega_pack']:
-            # 'PT_3' meaning as defined in createTables.py, is a package type that "Unlocks all Non-Prestigious L0". We also call it "Mega Package"
+            # 'PT_3' meaning as defined in createTables.py, is a package type that "Unlocks all Type B L0". We also call it "Mega Package"
             # Also in this case we don't do a length check because L0 packages exist for all and created whenever a new L0 is created
             db_result_ts_packages = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3', db_result_ts_packages))
 

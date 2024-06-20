@@ -79,14 +79,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     ]
     all_180_days_packages.extend(np_6_month_package_range)
 
-    # Below packages includes mega packages ids which Unlocks all Non-Prestigious L0
+    # Below packages includes mega packages ids which Unlocks all Type B L0
     mega_packages = [
         [981, 981],
         [982, 982],
         [1018, 1018],
         [3807, 3807]
     ]
-    # Below packages includes all premium packages ids which unlock all the L0s (Prestigious + Non-Prestigious)
+    # Below packages includes all premium packages ids which unlock all the L0s (Type A + Type B)
     premium_packages = [
         [2256, 2256],                   # Premium Package 30 days
         [2305, 2305],                   # Premium Package 90 days
@@ -210,10 +210,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     default_test_series_packages = [
         [937, 1005],                    # Normal L0, Mega Packages
         [1018, 1018],                   # Mega package 90 days
-        [1270, 1272],                   # Prestigious 90 days
+        [1270, 1272],                   # Type A 90 days
         [1488, 1490],                   # Normal L0
         [2157, 2159],                   # Packages for new L0 Finance
-        [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
+        [2322, 2325],                   # Newly added 6 month versions of Type A L0s: Civil Services, Engineering Entrance, Medical, Finance
         [11884, 11887],                 # Newly created packages for L0 "License"
         [11888, 11891],                 # Newly created packages for L0 "New Level 0"
         *np_6_month_package_range,

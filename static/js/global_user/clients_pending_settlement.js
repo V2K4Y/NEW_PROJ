@@ -54,7 +54,7 @@ function init() {
             var revenue_relationship = clients_meta_reformed[client_id]['revenue_relationship'];
             if(revenue_relationship['model_code'] == 1) {
                 // Base value settlement
-                var is_prestigious = false, client_base_price = null, total = 0;
+                var client_base_price = null, total = 0;
                 var DS = []
                 $.each(sales, function(_, node) {
                     client_base_price = revenue_relationship['model_breakdown'][node['pack_type']][node['validity']];
