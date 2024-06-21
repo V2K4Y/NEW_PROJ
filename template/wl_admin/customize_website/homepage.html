@@ -1489,7 +1489,7 @@
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
+                                            <div class="carousel-indicators live-carousel-btn" style="bottom: -35px; color:red;"></div>
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
@@ -1570,6 +1570,7 @@
                                                     carousel_elements.forEach(element => {
                                                         element.style.opacity = '0';
                                                     });
+                                                    explore_all_btn.remove();
                                                 }
                                                 let live_course_data_array = [];
                                                 for (let data of temp_live_course_data_array) {
@@ -1660,7 +1661,7 @@
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
+                                            <div class="carousel-indicators video-course-carousel-btn" style="bottom: -35px; color:red;"></div>
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
@@ -1742,6 +1743,7 @@
                                                 carousel_elements.forEach(element => {
                                                     element.style.opacity = '0';
                                                 });
+                                                explore_all_btn.remove();
                                             }
                                             let video_course_data_array = [];
                                             for (let data of temp_video_course_data_array) {
@@ -1826,7 +1828,7 @@
                                             <img class="carousel-control-prev-icon" style="cursor: pointer;" src="/static/eg_dynamics_page/images/left_arrow.png" aria-hidden="true" alt="arrow_icon"/>
                                         </div>
                                         <div class="carousel slide carousel_container" data-bs-ride="carousel" data-bs-touch="true" data-bs-interval="false">
-                                            <div class="carousel-indicators" style="bottom: -35px; color:red;"></div>
+                                            <div class="carousel-indicators e-library-carousel-btn" style="bottom: -35px; color:red;"></div>
                                             <div class="carousel-inner my-3"></div>
                                         </div>
                                         <!-- Custom next button outside the carousel -->
@@ -1906,6 +1908,7 @@
                                                 carousel_elements.forEach(element => {
                                                     element.style.opacity = '0';
                                                 });
+                                                explore_all_btn.remove();
                                             }
                                             let e_library_course_data_array = [];
                                             for (let data of temp_e_library_course_data_array) {
