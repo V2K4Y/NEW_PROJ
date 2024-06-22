@@ -377,6 +377,34 @@
                     </div>
                 </form>
         </div>
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Site Settings</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="portal_settings_form">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="number-input">Disable Purchase</label>
+                        <div class="col-md-9 mt-2">
+                            <div style="margin-bottom: -12px;">
+                                <label class="switch-sm switch-label switch-pill switch-primary">
+                                    <input class="switch-input" type="checkbox" name="enable_disable_packages_pricing" value="0">
+                                    <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                </label>
+                            </div>
+                            <span class="small text-muted">With this feature enabled, students won't be able to purchase directly and pricing will be hidden. You can allot through activation keys.</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="updatePortalSettings(this);">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetAllowedSiteSettings();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
     </div>
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
