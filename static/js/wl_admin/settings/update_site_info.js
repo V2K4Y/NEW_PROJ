@@ -13,6 +13,7 @@ function init() {
     resetSEOMetaInfo();
     resetEmailServiceProviderInfo();
     hideUnhideDynamicName();
+    resetAllowedSiteSettings();
     if (location.host !== 'testseries.edugorilla.com') {
         $('#support_time_block').show()
         $('#support_time').daterangepicker({
@@ -755,6 +756,40 @@ function togglePassword(node) {
         password_field.attr("type", "password");
         eye_icon.removeClass("fa fa-eye").addClass("fa fa-eye-slash");
     }
+}
+
+function updatePortalSettings(btn) {
+    $(btn).prop('disabled', true);
+    let formData = new FormData();
+    formData.append('hide_packages_pricing', $('input[name="enable_disable_packages_pricing"').is(':checked'));
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+            $(btn).prop('disabled', false);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong");
+            $(btn).prop('disabled', false);
+        }
+    });
+}
+
+function resetAllowedSiteSettings() {
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?allowed_portal_settings";
+    $.getJSON(url, function (json_data) {
+        if (json_data['enabled_hide_packages']) {
+            $('input[name="enable_disable_packages_pricing"').prop('checked', true);
+        } else {
+            $('input[name="enable_disable_packages_pricing"').prop('checked', false);
+        }
+    });
 }
 
 $("#teaser_modal").on("hidden.bs.modal", function() {
