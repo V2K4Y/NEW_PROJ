@@ -1,11 +1,12 @@
 .scrollbar_style::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
     background: #7A7A7A;
     border-radius: 44.01px
 }
 /* Track */
 .scrollbar_style::-webkit-scrollbar-track {
-    background: #777777;
+    background: #dadada;
+    border-radius: 10px;
 }
 /* Handle on hover */
 .scrollbar_style::-webkit-scrollbar-thumb:hover {
@@ -13,7 +14,8 @@
 }
 /* Handle */
 .scrollbar_style::-webkit-scrollbar-thumb {
-    background: #464646;
+    background: #575757;
+    border-radius: 10px;
 }
 .eg_gjs_main_heading {
     text-align: center;
@@ -219,11 +221,12 @@
     overflow-x: auto !important;
 }
 .lo_scrollbar_style::-webkit-scrollbar {
-    height: 5px;
+    height: 7px;
 }
 /* Track */
 .lo_scrollbar_style::-webkit-scrollbar-track {
-    background: #777777;
+    background: #dadada;
+    border-radius: 10px;
 }
 /* Handle on hover */
 .lo_scrollbar_style::-webkit-scrollbar-thumb:hover {
@@ -231,7 +234,8 @@
 }
 /* Handle */
 .lo_scrollbar_style::-webkit-scrollbar-thumb {
-    background: #464646;
+    background: #575757;
+    border-radius: 10px;
 }
 .eg_gjs_l1_sidebar_hover_style:hover {
     background-color: #F53838;
