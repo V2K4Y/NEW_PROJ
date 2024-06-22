@@ -2327,7 +2327,7 @@
                                                 ];
 
                                                 for (const { key, index, color } of productTypes) {
-                                                    if (key in data.products) {
+                                                    if (key in data.products && data.products[key] > 0) {
                                                         const count = EG_GR_HELPER.convertToNumberSystem(data.products[key], ft_allow_international_currency);
                                                         product_data.push([color, count]);
                                                     } else {
@@ -2351,6 +2351,10 @@
                                                 let eg_gjs_product_name = doc_script.querySelectorAll('.eg_gjs_card_product_name');
                                                 for (let i = 0; i < Math.min(eg_gjs_product_name.length, product_data.length); i++) {
                                                     eg_gjs_product_name[i].innerHTML = product_data[i][1] === "1" ? eg_gjs_product_name[i].innerHTML:  eg_gjs_product_name[i].innerHTML + 's' 
+                                                }
+                                                // Removing exams tab if count is 1
+                                                if (data.exams_covered <= 1) {
+                                                    eg_gjs_product_card[1].parentElement.remove();
                                                 }
                                             } else {
                                                 console.error(resp.msg);
