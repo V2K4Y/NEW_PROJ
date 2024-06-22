@@ -255,6 +255,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 
 		$q.all([promise1, promise2, promise3, promise4, promise5]).then(function (_) {
 			$timeout(function() {
+				// For Successfull Login from redirect open Modal.
+				$scope.openModalOnRedirectSuccessLogin();
 				$scope.setSideBarPosition();
 				Promise.resolve().then(() => {
 					if ($scope.is_priveledged_client) {
@@ -1664,8 +1666,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					// For disable the package wait animation after loading unlocktest. 
 					$scope.package_loader_animation = false;
 					$scope.removeLoaderAndMakeBodyBeneathVisibleModalUnscrollable();
-					// For Successfull Login from redirect open Modal.
-					$scope.openModalOnRedirectSuccessLogin();
 				}, 1000);
 			}
 			else {
