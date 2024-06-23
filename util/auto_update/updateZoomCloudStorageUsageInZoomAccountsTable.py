@@ -18,6 +18,12 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+async def moveExpiredAccountToFreePool(pool, account_email):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "UPDATE eg_zoom_accounts_pool SET is_account_paid = False WHERE account_email = $1;"
+            await connection.execute(q, account_email)
+            print(">> Account %s moved to free pool due to plan expiry" % account_email)
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -46,6 +52,10 @@ async def main():
         url = "https://api.zoom.us/v2/accounts/me/plans/usage"
         async with aiohttp.ClientSession() as session:
             resp = await session.get(url, headers=req_headers)
+            # Move the account into free pool if the plam is expired. Documentation- https://developers.zoom.us/docs/api/rest/reference/billing/ma/#operation/GetPlanUsage
+            if resp.status == 400:
+                await moveExpiredAccountToFreePool(pool, db_row_zoom_account['account_email'])
+                continue
             resp_json = await resp.json()
         used_cloud_storage_string = resp_json['plan_recording']['plan_storage_usage']
         used_cloud_storage = float(used_cloud_storage_string.split()[0])
