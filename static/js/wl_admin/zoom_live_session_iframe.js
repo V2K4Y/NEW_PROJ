@@ -313,23 +313,26 @@ function whiteboardButtonHandler() {
 }
 
 function addPIPButton() {
-    let html =`
-        <div feature-type="pip" class="footer__button-wrap" id="footer-pip-button">
-            <div class="custom-pip-button" onclick="togglePIP()">
-                <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="pip">
-                    <div class="footer-button-base__img-layer">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="SvgPipHovered">
-                            <path d="M3.737 14.805c-.92 0-1.611-.226-2.074-.677-.457-.457-.685-1.14-.685-2.048V3.186c0-.909.228-1.588.685-2.04C2.126.69 2.817.461 3.737.461h12.824c.914 0 1.6.228 2.056.685.463.458.694 1.137.694 2.04v5.168h-1.415v-5.09c0-.456-.12-.802-.36-1.036-.234-.235-.568-.352-1.002-.352H3.754c-.439 0-.775.117-1.01.352-.234.234-.351.58-.351 1.037V12c0 .457.117.803.351 1.037.235.235.571.352 1.01.352h6.487v1.415H3.737Zm8.622 4.069c-.92 0-1.611-.229-2.074-.685-.457-.452-.685-1.131-.685-2.04v-5.695c0-.908.228-1.588.685-2.039.463-.457 1.155-.686 2.074-.686H21c.914 0 1.6.229 2.057.686.463.451.694 1.13.694 2.04v5.694c0 .903-.231 1.582-.694 2.04-.457.456-1.143.685-2.057.685h-8.64ZM4.335 7.062 3.843 3.88a.448.448 0 0 1 .123-.396.46.46 0 0 1 .404-.123l3.173.493c.135.017.249.1.343.246.093.146.052.301-.123.465l-.967.976 1.441 1.441a.526.526 0 0 1 .159.387.526.526 0 0 1-.159.387.526.526 0 0 1-.386.158.526.526 0 0 1-.387-.158L6.03 6.314l-.975.967c-.17.176-.328.217-.475.123-.146-.093-.228-.208-.246-.342Z" fill="#fff" fill-opacity="0.8"></path>
-                        </svg>
-                    </div>
-                    <span class="footer-button-base__button-label">Pop Out Speaker</span>
-                </button>
-            </div>
-        </div>`;
-    // This is done since pause sharing button takes a little time to be rendered.
-    setTimeout(() => {
-        $('[feature-type="chat"]').before(html);
-    }, 100);
+    if ('documentPictureInPicture' in window) {
+        // Add PIP button if "documentPictureInPicture" is supported. Documentation-https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API
+        let html =`
+            <div feature-type="pip" class="footer__button-wrap" id="footer-pip-button">
+                <div class="custom-pip-button" onclick="togglePIP()">
+                    <button type="button" class="footer-button-base__button ax-outline footer-button__button" tabindex="0" aria-label="pip">
+                        <div class="footer-button-base__img-layer">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="SvgPipHovered">
+                                <path d="M3.737 14.805c-.92 0-1.611-.226-2.074-.677-.457-.457-.685-1.14-.685-2.048V3.186c0-.909.228-1.588.685-2.04C2.126.69 2.817.461 3.737.461h12.824c.914 0 1.6.228 2.056.685.463.458.694 1.137.694 2.04v5.168h-1.415v-5.09c0-.456-.12-.802-.36-1.036-.234-.235-.568-.352-1.002-.352H3.754c-.439 0-.775.117-1.01.352-.234.234-.351.58-.351 1.037V12c0 .457.117.803.351 1.037.235.235.571.352 1.01.352h6.487v1.415H3.737Zm8.622 4.069c-.92 0-1.611-.229-2.074-.685-.457-.452-.685-1.131-.685-2.04v-5.695c0-.908.228-1.588.685-2.039.463-.457 1.155-.686 2.074-.686H21c.914 0 1.6.229 2.057.686.463.451.694 1.13.694 2.04v5.694c0 .903-.231 1.582-.694 2.04-.457.456-1.143.685-2.057.685h-8.64ZM4.335 7.062 3.843 3.88a.448.448 0 0 1 .123-.396.46.46 0 0 1 .404-.123l3.173.493c.135.017.249.1.343.246.093.146.052.301-.123.465l-.967.976 1.441 1.441a.526.526 0 0 1 .159.387.526.526 0 0 1-.159.387.526.526 0 0 1-.386.158.526.526 0 0 1-.387-.158L6.03 6.314l-.975.967c-.17.176-.328.217-.475.123-.146-.093-.228-.208-.246-.342Z" fill="#fff" fill-opacity="0.8"></path>
+                            </svg>
+                        </div>
+                        <span class="footer-button-base__button-label">Pop Out Speaker</span>
+                    </button>
+                </div>
+            </div>`;
+        // This is done since pause sharing button takes a little time to be rendered.
+        setTimeout(() => {
+            $('[feature-type="chat"]').before(html);
+        }, 100);
+    }
 }
 
 function removePIPButton() {
