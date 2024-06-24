@@ -22,7 +22,7 @@ function pdfViewer (ebook_temp_link) {
                 <button id="show_full_screen_pdf" class="btn" onclick="toggleFullScreen()" style="margin-left: 8px;" data-toggle="tooltip" data-placement="bottom" data-original-title="Show Fullscreen"><i class="fa fa-expand"></i></button>
                 <button id="hide_full_screen_pdf" class="btn" onclick="toggleFullScreen()" style="display: none; margin-left: 8px;" data-toggle="tooltip" data-placement="bottom" data-original-title="Hide Fullscreen"><i class="fa fa-compress"></i></button>
             </div>
-            <canvas id="pdf-canvas" style="padding-top: 50px; margin-top: auto; margin-bottom: auto;"></canvas>
+            <canvas id="pdf-canvas" style="padding-top: 50px; margin-top: auto; margin-bottom: auto; pointer-events: none;"></canvas>
         </div>
     `;
     document.getElementById('pdf_container').innerHTML = html;
