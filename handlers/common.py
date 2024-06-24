@@ -971,6 +971,17 @@ class DisclaimerPage(BaseHandler):
             return self.settings['default_handler_class'].get(self)
 
 
+class RefundPolicyPage(BaseHandler):
+    def get(self):
+        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
+        # Therefore please make sure that any change in 1 place is reflected in both the locations.
+        template_path = "%s/refund_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Refund Policy")
+        else:
+            return self.settings['default_handler_class'].get(self)
+
+
 class ExamCalendar(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)

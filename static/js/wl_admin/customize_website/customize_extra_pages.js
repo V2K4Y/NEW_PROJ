@@ -13,6 +13,7 @@ function init() {
             updateCardData(resp, 'card_privacy_policy', 'privacy_policy');
             updateCardData(resp, 'card_terms_and_conditions', 'terms_and_conditions');
             updateCardData(resp, 'card_disclaimer', 'disclaimer');
+            updateCardData(resp, 'card_refund_policy', 'refund_policy');
         } else {
             generateAlert(false, resp.msg);
         }

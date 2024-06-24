@@ -494,7 +494,7 @@ class OrderStatus(BaseHandler):
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):
         self.page_type_resource_name_mapping = {
-            # The keys mentioned here ('about_us', 'contact_us', 'privacy_policy', 'terms_and_conditions', 'disclaimer') are the same keys that are passed from front-end for page types
+            # The keys mentioned here ('about_us', 'contact_us', 'privacy_policy', 'terms_and_conditions', 'disclaimer', 'refund_policy') are the same keys that are passed from front-end for page types
             # The same key-name convention is also used while sending back the API response.
             'about_us': {
                 'official_rurl': "/about_us",       # Official relative URL
@@ -520,6 +520,11 @@ class CustomizeExtraPages(BaseHandler):
                 'official_rurl': "/disclaimer",     # Official relative URL
                 'meta_key': 'url_disclaimer',
                 'html_file': 'disclaimer.html'
+            },
+            'refund_policy': {
+                'official_rurl': "/refund_policy",     # Official relative URL
+                'meta_key': 'url_refund_policy',
+                'html_file': 'refund_policy.html'
             }
         }
 

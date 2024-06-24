@@ -44,6 +44,7 @@ class Application(tornado.web.Application):
             (r"/privacy_policy", handlers.common.PrivacyPolicyPage),
             (r"/terms_and_conditions", handlers.common.TermsAndConditionsPage),
             (r"/disclaimer", handlers.common.DisclaimerPage),
+            (r"/refund_policy", handlers.common.RefundPolicyPage),
             (r"/exam_calendar", handlers.common.ExamCalendar),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
