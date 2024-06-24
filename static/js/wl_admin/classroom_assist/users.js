@@ -10,10 +10,41 @@ function init() {
     }
 }
 
+function updateSelectedCount(element) {
+    if ($('#select_all_check_box')[0].checked && $('[name="u_id"]:checked').length != $('[name="u_id"]').length) {
+        $('#select_all_check_box')[0].checked = false;
+        $('#select_all_check_box').data('all_over_selection', false);
+    }
+    if (!$('#select_all_check_box').data('all_over_selection')) {
+        let total_count = $('[name="u_id"]:checked').length;
+        let total_count_message = '';
+        if (total_count > 0) {
+            $('#multi_update_button button').text('Update users to classroom');
+            if (total_count > 1) {
+                total_count_message = `${$('[name="u_id"]:checked').length == $('[name="u_id"]').length ? 'All' : ''} ${total_count} students are selected on this page.`;
+            } else if (total_count === 1) {
+                total_count_message = `${total_count} student is selected on this page.`;
+            }
+            $('#total_select_count').text(total_count_message);
+            $('#total_select_count').show();
+
+            if($('#count_section').css('display') === 'none') {
+                $('#count_section').show();
+            }
+            if($('#total_count_element').css('display') === 'none') {
+                $('#total_count_element').show();
+            }
+        } else {
+            $('#multi_update_button button').text('Select User To Update');
+            $('#count_section').hide();
+        }
+        if($('[name="u_id"]:checked').length == $('[name="u_id"]').length) {
+            $('#select_all_check_box')[0].checked = true;
+        }
+    }
+}
+
 function updateCard1(page_id = 1, user = null) {
-    // Hiding Bulk Update Button and Multi_update_button during pagination call
-    $('#multi_update_button').fadeOut(500);
-    $('#bulk_update').fadeIn(500);
     // Fills the Users table with groups and action
     var html = "";
     var request_ds = {
@@ -31,7 +62,7 @@ function updateCard1(page_id = 1, user = null) {
                     <tr>
                         <td class="align-middle" style="display: none;">
                             <label>
-                                <input type="checkbox" value=${index} name="u_id">
+                                <input type="checkbox" value=${index} name="u_id" onchange="updateSelectedCount(this)">
                             </label>
                         </td>
                         <td class="align-middle">${ (count) + 1 + (current_page - 1) * 50}</td>
@@ -83,6 +114,24 @@ function updateCard1(page_id = 1, user = null) {
             `;
             $(".card-footer").html(html);
             $('#card_1').fadeIn();
+            $('#total_select_count span').text(`${json_data.user_count}`);
+            $('#total_select_count').data('total_selected_count', json_data.user_count);
+            $('#total_count').text(json_data.user_count);
+            if($('#select_all_check_box').data('all_over_selection')) {
+                multiselectusers();
+                selectall();
+            } else {
+                if ($('#bulk_update').parent().css('display') === 'none') {
+                    $('#select_all_check_box').parent().parent().hide();
+                    $('#bulk_update').show();
+                    $('#bulk_update').parent().show();
+                }
+                $('#select_all_check_box').prop('checked', false);
+                $('#count_section').hide();
+            }
+            if (!$('#select_all_check_box').data('all_over_selection') && $('#multi_update_button').css('display') === 'block') {
+                multiselectusers();
+            }
         } else {
             $('#users_table_body').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
             $(".card-footer").html('');
@@ -121,6 +170,7 @@ function addGroupToUser(bulk_update) {
             generateAlert(false, "Create atleast 1 group from 'Groups' option !");
         }
     } else {
+        $('#ajax_loader').css('display', 'flex');
         $('#group_id').val($('#st_group').val());
         if(bulk_update) {
             // bulk_update is used to differentiate single And multiple update of group to users
@@ -130,7 +180,13 @@ function addGroupToUser(bulk_update) {
             $('#user_id').val($('#modal_user_id').val());
             var url = "/wl_admin/classroom_assist/users?action=grp_add";
         }
-        var formData = new FormData($('#form_1')[0] );
+        let formData = new FormData();
+        if ($('#select_all_check_box').data('all_over_selection')) {
+            formData.set('group_id', $('#group_id').val());
+            formData.set('select_all', true);
+        } else {
+            formData = new FormData($('#form_1')[0]);
+        }
         $.ajax({
             type: 'POST',
             url: url,
@@ -140,7 +196,14 @@ function addGroupToUser(bulk_update) {
             cache: false,
             success: function (resp) {
                 if(resp.status) {
-                    window.location = window.location.href;
+                    if ($('#select_all_check_box').data('all_over_selection')) {
+                        generateAlert(true, "The classroom assignment process for students is currently underway. Upon completion, we will notify you via email.");
+                    } else {
+                        generateAlert(true, "Classroom Allotted Successfull");
+                    }
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
                 } else {
                     generateAlert(false, resp.msg);
                 }
@@ -148,6 +211,8 @@ function addGroupToUser(bulk_update) {
             error: function (xhr, status, err) {
                 generateAlert(false, "Something went wrong");
             }
+        }).always(() => {
+            $('#ajax_loader').hide();
         });
         $('#myModal').modal("hide");
     }
@@ -234,11 +299,13 @@ function deleteGroup(group_id){
     });
 }
 
-function multiselectusers(obj) {
+function multiselectusers(obj=null) {
     // Hiding The bulk upload button and showing update group button for multiple user update
-    $(obj).fadeOut(500, function() {
-        $('#multi_update_button').fadeIn(500);
-    });
+    if (obj) {
+        $(obj).fadeOut(500, function() {
+            $('#multi_update_button').fadeIn(500);
+        });
+    }
     // Hiding existing groups tab from modal for bulk upload
     $('#nav_active_tests').parent().hide();
     // Showing the checkbox for multi-tick
@@ -249,14 +316,41 @@ function multiselectusers(obj) {
     $('.modal .modal-title').html(`Add classroom for <u>Multiple Users</u>`);
     // adding 'this' attribute to submitBtn to differentiate between bulk_update and single_update
     $('#submitBtn').attr("onclick", "addGroupToUser(this)");
+    $("#users_table_body tr:first-child").append(`
+        <td rowspan="50">
+            <div id="multi_update_button" style="display:${$('#select_all_check_box').data('all_over_selection') ? 'block' : 'none'};" class="my-1">
+                <button onclick="usersSelectedCheck()" value="" type="button" class="mb-1 btn btn-sm btn-warning"  >
+                    Select User To Update
+                </button>
+            </div>
+        </td>
+    `);
 }
 
 function selectall() {
     if( $("#users_table th:first-child input").is(":checked") ) {
         $("#users_table td:first-child input").prop('checked', true);
+        updateSelectedCount();
+        $('#count_section').show();
+        $('#multi_update_button button').text('Update users to classroom');
     } else {
-        $("#users_table td:first-child input").prop('checked', false);
+        $("#users_table td:first-child input").prop('checked', false);  
+        $('#count_section').hide();
+        $('#select_all_check_box').data('all_over_selection', false);
+        $('#multi_update_button button').text('Select User To Update');
+
     }
+}
+
+function selectAllOver(element) {
+    let total_selected_count = $('#total_select_count').data().total_selected_count;
+    if(total_selected_count) {
+        $('#select_all_check_box').prop('checked', true);
+        $('#total_select_count').text(`All ${total_selected_count} students are selected.`);
+        $('#select_all_check_box').data('all_over_selection', true);
+    }
+    $('[name="u_id"]').prop('checked', true);
+    $('#total_count_element').hide();
 }
 
 //pagination system with dot

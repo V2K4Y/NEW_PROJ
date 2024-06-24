@@ -23,6 +23,16 @@
     sup.red {
         color: red;
     }
+    .update_loading {
+        text-align: center;
+    }
+    .update_loading center {
+        margin-top: 25%;
+    }
+    .update_loading img {
+        width: 4%;
+        margin-top: 25%;
+    }
 </style>
 {% end %}
 
@@ -37,12 +47,12 @@
             <div class="card-body">
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
                     <div class="row">
-                        <div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="margin-top: 0.5em;">
-                            <button class="mb-1 btn btn-sm btn-primary" type="button" onclick="multiselectusers(this)" id="bulk_update">Bulk Update</button>
-                            <div id="multi_update_button" style="display:none;">
-                                <button onclick="usersSelectedCheck()" value="" type="button" class="mb-1 btn btn-sm btn-warning">
-                                    Update Classroom
-                                </button>
+                        <div class="col-sm-8 col-md-8 col-lg-8 col-xl-8" style="margin-top: 0.5em;">
+                            <div id="count_section" class="text-center mb-2">
+                                <span id="total_select_count"></span>
+                                <span id="total_count_element">
+                                    <button class="btn btn-primary btn-sm" onclick="selectAllOver(this)">Select all <span id="total_count"></span> users</button>
+                                </span>
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="margin-left: auto;">
@@ -65,15 +75,19 @@
                                 <tr>
                                     <th class="align-middle" style="display: none;">
                                         <label>
-                                            <input type="checkbox" onclick="selectall()">
+                                            <input id="select_all_check_box" type="checkbox" onclick="selectall()">
                                         </label>
                                     </th>
                                     <th class="align-middle">#</th>
                                     <th class="align-middle">Name</th>
                                     <th class="align-middle">Phone</th>
                                     <th class="align-middle">Email</th>
-                                    <th class="align-middle">Classroom</th>
-                                    <th class="align-middle">Actions</th>
+                                    <th class="align-middle">
+                                        <span id="classroom_header">Classroom</span>
+                                    </th>
+                                    <th class="align-middle">
+                                        <button class="mb-1 btn btn-sm btn-primary" type="button" onclick="multiselectusers(this)" id="bulk_update"><i class="fa fa-check-square-o mx-2"></i>Bulk Update</button>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody id="users_table_body">
@@ -149,6 +163,11 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Loader -->
+<div id="ajax_loader" class="update_loading" style="display: none;">
+    <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
 </div>
 
 <!-- Alert -->

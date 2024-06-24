@@ -5572,19 +5572,55 @@ class ClassroomAssistUsers(BaseHandler):
             else:
                 return self.write_api_response("", False, "User already added to this group !")
         elif action == 'bulk_update':
-            user_list = list(map(int, self.get_body_arguments('u_id', None)))
-            data = [ (u_id, group_id) for u_id in user_list ]
+            select_all = self.get_body_arguments('select_all', None)
+            data = []
+            if not select_all:
+                user_list = list(map(int, self.get_body_arguments('u_id', None)))
+                data = [ (u_id, group_id) for u_id in user_list ]
             # Multiple Group Addition to user
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
+            if select_all:
+                async def slave():
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT name FROM eg_%s_user_groups WHERE id = $1;" % self.eg_hosttable_prefix
+                        classroom_name  = await connection.fetchval(q, group_id)
+                        async with connection.transaction():
+                            q = '''
+                                SELECT ID FROM eg_%s_users AS EU WHERE NOT EXISTS
+                                (SELECT ID FROM eg_%s_group_user_map AS EGUM WHERE EGUM.user_group_id = $1 AND EGUM.user_id = EU.ID);
+                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            db_result_user_ids = await connection.fetch(q, group_id)
+                            batch_size = 200
+                            for start_index in range(0, len(db_result_user_ids), batch_size):
+                                data = [[_['id'], group_id] for _ in db_result_user_ids[start_index: start_index+batch_size]]
+                                q = '''
+                                    INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                                    VALUES ($1, $2);
+                                    ''' %  self.eg_hosttable_prefix
+                                await connection.executemany(q, data)
+                        email_body = '''
+                                    <p>Dear %s,<br/><br/></p>
+                                    <p>We hope you are doing well.<br/><br/></p>
+                                    <p>Classroom <b>'%s'</b> alloted to all the students successfully.</p>
+                                    ''' % (self.current_user_name, classroom_name)
+                        ds_userdetails = {
+                            'generic_mail_subject': "Successful Classroom Allotment To Students",
+                            'generic_mail_body': email_body,
+                            'user_id': self.current_user
+                        }
+                        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+                asyncio.ensure_future(slave())
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
                     # MAP USER TO GROUP IF NOT EXISTS IN TABLE
-                    q = '''
-                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
-                        SELECT $1, $2 WHERE NOT EXISTS
-                        ( SELECT ID FROM eg_%s_group_user_map WHERE user_id = $1 AND user_group_id=$2 );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    await connection.executemany(q, data)
+                        q = '''
+                            INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                            SELECT $1, $2 WHERE NOT EXISTS
+                            ( SELECT ID FROM eg_%s_group_user_map WHERE user_id = $1 AND user_group_id=$2 );
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        await connection.executemany(q, data)
             return self.write_api_response(1)
+        
         elif action == 'grp_del':
             user_id = int(self.get_body_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
