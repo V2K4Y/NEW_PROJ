@@ -51,7 +51,7 @@ EG_GR_HELPER = {
                     for (let live_course of current_active_l1_courses_array) {
                         let lang_code_symbol = lang_code_mapping[live_course.lang_supported].symbol;
                         let temp_html = EG_GR_HELPER.getLiveCoursesHtml(live_course, true, lang_code_symbol , true);
-                        final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 eg_gjs_card_hover_effect" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : ('width: 48%; margin: 1%')};; box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div>`
+                        final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                     }
                     let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                     // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -110,7 +110,7 @@ EG_GR_HELPER = {
                 }
                 for (let video_course of current_active_l1_courses_array) {
                     let temp_html = EG_GR_HELPER.getVideoCourseHtml(video_course, true, true);
-                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 eg_gjs_card_hover_effect" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : ('width: 48%; margin: 1%')};; box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div>`
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style=" box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -166,7 +166,7 @@ EG_GR_HELPER = {
                 }
                 for (let ebooks of current_active_l1_courses_array) {
                     let temp_html = EG_GR_HELPER.getELibraryCourseHtml(ebooks, true, true);
-                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 eg_gjs_card_hover_effect" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : ('width: 48%; margin: 1%')};; box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div>`
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 py-2"><div class="h-100 eg_gjs_card_hover_effect" style="box-shadow: -1.12px 1.12px 4.479px 0px rgba(0, 0, 0, 0.15); background: #FFF; border: 1px solid #FFF; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : 'padding: 15px'};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -215,7 +215,7 @@ EG_GR_HELPER = {
                 }
                 for (let testseries of current_active_l1_courses_array) {
                     let temp_html = EG_GR_HELPER.getTestseriesCourseHtml(testseries, true);
-                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-4 p-0" style="${window.innerWidth < 992 ? ('width: 96%; margin: 2%') : (' width: 31.33%; margin-left: 0.7%; margin-right: 0.7%;')}; margin-bottom: 1.4%; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : ''};">${temp_html}</div>`
+                    final_html += `<div class="col-xs-12 col-sm-12 col-md-6 col-lg-4 py-1"><div class="w-100" style="margin-bottom: 1.4%; border-radius: 8px; ${window.innerWidth < 992 ? 'padding-top: 10px; padding-bottom: 10px;' : ''};">${temp_html}</div></div>`
                 }
                 let card_parent_node = $(node_tab_clicked).parents(".explore_all_product_tab_body").find("div.row:nth-child(3) div:nth-child(2) .row")[0];
                 // Height of parent card is necessary if card is more than 2 in case of desktop and more than 1 in case of mobile.
@@ -968,12 +968,14 @@ EG_GR_HELPER = {
             l1_name = l1_node.querySelectorAll("ul li div")[0].innerHTML;
             $(l1_node).hide();
             $('.scrollbar_style').addClass('justify-content-center');
-            $(l1_node).next().addClass('mx-auto');
+            $('.scrollbar_style .eg_gjs_card_hover_effect').parent().addClass('col-md-4 col-lg-4').removeClass('col-md-6 col-lg-6');
+            $(l1_node).next().addClass('mx-auto col-12').removeClass('col-8 col-lg-9');
             temp_html += tagHTML(l1_name);
         } else {
             $(l1_node).show();
             $('.scrollbar_style').removeClass('justify-content-center');
-            $(l1_node).next().removeClass('mx-auto');
+            $('.scrollbar_style .eg_gjs_card_hover_effect').parent().addClass('col-md-6 col-lg-6').removeClass('col-md-4 col-lg-4');
+            $(l1_node).next().removeClass('mx-auto col-12').addClass('col-8 col-lg-9');
         }
         if (l0_node.querySelectorAll("ul li").length <= 1) {
             l0_name = l0_node.querySelectorAll("ul li a div div")[0].innerHTML;
