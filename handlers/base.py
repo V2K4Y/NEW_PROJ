@@ -139,7 +139,8 @@ USER_LEVEL_6 = {
         ('BookAnalytics', {'get'}),
         ('TestSeriesPrintKit', {'get'}),
         ('L2ExamSummary', {'get'}),
-        ('FreeTestUserDetails', {'get'})
+        ('FreeTestUserDetails', {'get'}),
+        ('GenerateCertificate', {'get', 'post'})
     ], *list(USER_LEVEL_7['handlers.wl_admin'].items()),
        *[('ClassroomAssistEditUser', {'get','post'})]]),
     'handlers.admin': {

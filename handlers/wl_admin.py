@@ -10590,6 +10590,67 @@ class SingleTestReport(BaseHandler):
                         await connection.execute(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
                         return self.write_api_response(1)
 
+class GenerateCertificate(BaseHandler):
+    @userAccessByRole
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render('wl_admin/generate_certificate.html',  rdata=self.eg_hosttable_meta)
+
+        if action == 'get_certificate_field_structure':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_meta
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                certificate_data = await connection.fetchval(q, 'certificate_data', self.eg_hosttable_prefix)
+                if certificate_data:
+                    return self.write_api_response(certificate_data)
+            return self.write_api_response("", False, "No certificate data available")
+    
+    @userAccessByRole
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'save_certificate_field_structure':
+            certificate_image = self.request.files.get('certificate_path')
+            fields_structure = self.get_body_argument('fields_structure')
+            previous_certificate_path = self.get_body_argument('previous_certificate_path', None)
+            certificate_data = dict()
+            if certificate_image:
+                file_path_certificate_image = saveImageFileUsingFileHandle("certificates", self.eg_hosttable_prefix, certificate_image[0])
+                if previous_certificate_path:
+                        image_file_name = previous_certificate_path.split("/")[-1]
+                        if image_file_name != "null":
+                            # try and except block is used because if somebody can try to use it on local machine he/she can use it smoothly. 
+                            try:
+                                deleteImageFileUsingIdFilename('certificates', self.eg_hosttable_prefix, image_file_name)
+                            except:
+                                pass
+                certificate_data = {
+                    'fields_structure' : fields_structure,
+                    'certificate_image_path' : file_path_certificate_image
+                }
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                    certificate_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'certificate_data')
+                
+                if certificate_data:
+                    certificate_data = escape.json_decode(certificate_data)
+                    certificate_data['fields_structure'] = fields_structure
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data' , escape.json_encode(certificate_data))
+                    return self.write_api_response(1)
+        return self.write_api_response("", False, "Something went wrong.")
+
 class DiscountCoupons(BaseHandler):
     def initialize(self):
         # Based on this contant, the value of "min_cart_value" value will be calculated. Currently its random guessed, and can be un-optimal
