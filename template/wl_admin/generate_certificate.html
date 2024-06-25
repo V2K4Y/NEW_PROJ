@@ -1,0 +1,109 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .field-input a {
+        align-content: center;
+    }
+    .form-design {
+        position: relative;
+        padding: 0 1rem;
+        margin: 1rem 0;
+        border: 1px solid #c8ced3;
+        border-left: 4px solid #c8ced3;
+        border-radius: 0.25rem;
+        border-left-color: #63c2de;
+    }
+</style>
+
+{% end %}
+
+{% block main %}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Generate Certificate</strong>
+            </div>
+            <div class="card-body">
+                <form id="certificate_form">
+                    <div class="form-group row justify-content-center" id="certificate_image_upload" style="align-items: center">
+                        <label class="col-sm-2 col-form-label pr-0 font-weight-bold">Upload Certificate Image:<br></label>
+                        <div class="col-sm-2">
+                            <input type="file" id="upload_image" name="course_image_desktop" accept="image/png, image/jpeg"  required>
+                        </div>
+                    </div>
+                </form>
+                <div id="certificate_canvas_area" style="display: none;">
+                    <div id="help_text" class="row justify-content-center mt-2">
+                        <div class="col-md-12 text-center">
+                            <div class="active mb-4" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
+                                <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                                Please select the fields on the certificate where you would like to create it by dragging the mouse over the desired areas.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="canvas-wrapper" style="overflow: auto; max-height:750px; display: inline-block;">
+                            <canvas id="certificate_canvas" width="800" height="600" style="cursor: crosshair;"></canvas>
+                        </div>
+                    </div>
+                    <div id="bottom_help_text" class="row justify-content-center mt-2" style="display: none;">
+                        <div class="col-md-12 text-center">
+                            <div class="active" style="cursor: default; background-color: #f0f3f5; border-radius: 5px; display: inline-block; padding: 8px;">
+                                <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                                After saving the certificate template, you can download the certificate by completing the form.
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+                <div class="form-design" style="display: none;" class=" my-4">
+                    <form id="create_certificate" class="mt-2">
+                        <div class="form-group">
+                            <div id="field_inputs">
+                                <div id="header" class="field-input form-group row justify-content-center mb-0">
+                                    <div class="col-md-1"></div>
+                                    <div id="text_label" class="col-sm-2 m-1 font-weight-bold text-center">Field Text</div>
+                                    <div class="col-sm-1 m-1 font-weight-bold">Font Style</div>
+                                    <div class="col-sm-1 m-1 font-weight-bold">Font Size</div>
+                                    <div class="m-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="generate_certificate_hidden_btn" type="submit" style="display: none;"></button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-center">
+                <button id="download_btn" class="btn btn-sm btn-success ml-1" style="display:none;"><i class="fa fa-download" aria-hidden="true"></i> Download Certificate</button>
+                <button id="save_structure_btn" style="display: none;" class="btn btn-sm btn-primary btn-primary ml-1" onclick="saveFieldStructure()"><i class="fa fa-save" aria-hidden="true"></i> Save Certificate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+    <script src="{{ static_url('js/wl_admin/generate_certificate.js') }}"></script>
+{% end %}
