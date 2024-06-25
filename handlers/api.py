@@ -3016,7 +3016,7 @@ class MyTestsAttempted(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT COALESCE(EEP.pack_name, EEPWC.pack_name) AS pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
+                        SELECT COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = PT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
@@ -3373,7 +3373,7 @@ class UserProfileHandler(BaseHandler):
                     Some packages cover multiple exams. For those packages we use default image to show as package image.
                     '''
                     q = '''
-                        SELECT COALESCE(EEP.pack_name, EEPWC.pack_name) AS package_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
+                        SELECT COALESCE(EEPWC.pack_name, EEP.pack_name) AS package_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = PT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
