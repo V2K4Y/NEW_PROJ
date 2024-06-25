@@ -217,6 +217,7 @@ function addFieldInput(field, index) {
     });
     font_select.classList.add('form-control', 'col-sm-1', 'm-1');
     addFontOptions(font_select);
+    font_select.value = field.font;
     field_div.appendChild(font_select);
 
     const font_size_input = document.createElement('input');
