@@ -68,8 +68,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$('body').on('client_features_status_created', function() {
 		$scope.currency_symbol = getCurrencySymbol();
+		$scope.ft_active_creator_mode = checkCreatorModeStatus();
 	});
-	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com', 'unitytraders.co.in'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
@@ -225,6 +225,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load = function() {
 		$scope.currency_symbol = getCurrencySymbol();
+		$scope.ft_active_creator_mode = checkCreatorModeStatus();
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
@@ -378,9 +379,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 				if($scope.all_test.L3.length > 0) {
 					if ($scope.all_test.L3[0].package_bought) {
-						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_course' : 'start_test';
+						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_course' : 'start_test';
 					} else {
-						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_free_courses' : 'start_free_test';
+						$scope.start_test_button_key = $scope.ft_active_creator_mode ? 'start_free_courses' : 'start_free_test';
 					}
 					$scope.show_pk();
 					var temp = [];
@@ -508,7 +509,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook'), refreshDataEBookDescription();
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
-					if ($scope.clientWithCourse) bundle_package_names.push('Courses');
+					if ($scope.ft_active_creator_mode) bundle_package_names.push('Courses');
 
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
@@ -683,7 +684,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						if ($scope.selectedLiveCoursePack.id != 0) {
 							active_packages_arr.push('Live Class Course');
 						}
-						if ($scope.clientWithCourse) {
+						if ($scope.ft_active_creator_mode) {
 							active_packages_arr.push('Courses');
 						}
 						$scope.active_packages = active_packages_arr.join(" + ");

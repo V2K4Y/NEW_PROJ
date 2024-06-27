@@ -108,6 +108,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'contact': 'Contact Us',
                 'career': 'Career With Us',
                 'examCalendar': 'Exam Calendar',
+                'courseCalendar': 'Course Calendar',
                 'support': 'Support',
                 'student': 'STUDENT',
                 'listofcoaching': 'List of Coachings',
@@ -154,6 +155,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'contact': 'संपर्क करें',
                 'career': 'हमारे साथ करियर',
                 'examCalendar': 'परीक्षा कैलेंडर',
+                'courseCalendar': 'पाठ्यक्रम कैलेंडर',
                 'support': 'सहयोग',
                 'student': 'छात्र',
                 'listofcoaching': 'कोचिंग की सूची',
@@ -200,6 +202,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'contact': 'Contacto',
                 'career': 'Carrera con nosotras',
                 'examCalendar': 'Calendario de exámenes',
+                'courseCalendar': 'Calendario de Cursos',
                 'support': 'Apoyo',
                 'student': 'ALUMNO',
                 'listofcoaching': 'Lista de Entrenamientos',
@@ -238,9 +241,17 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         };
         let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
-            $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
-            $(".lang").each(function (index, element) {
-                $(this).text(arrLang[lang][$(this).attr("key")]);
+            // Required updated creator mode key
+            $('body').on('client_features_status_created', function() {
+                let creator_mode = checkCreatorModeStatus();
+                $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
+                $(".lang").each(function (index, element) {
+                    let key = $(this).attr("key");
+                    if (key === 'examCalendar' && creator_mode) {
+                        key = 'courseCalendar';
+                    }
+                    $(this).text(arrLang[lang][key]);
+                });
             });
         });
 
@@ -293,7 +304,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         $scope.examSearchLoadingHead = false;
 
         $scope.header_init = function() {
-            generateMenu()
+            getClientFeatureDataForLocalStorage();
+            generateMenu();
         }
 
         function getCookie(key) {
@@ -778,7 +790,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com', 'unitytraders.co.in'].includes(window.location.host) ? text[lang]['courses'] : text[lang]['exams'] }
+                    <a class="dropdown-toggle header_text" data-toggle="dropdown">  ${checkCreatorModeStatus() ? text[lang]['courses'] : text[lang]['exams'] }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>

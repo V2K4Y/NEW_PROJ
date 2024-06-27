@@ -7,6 +7,7 @@
         $scope.is_international = false;
         $('body').on('client_features_status_created', function() {
             $scope.setCountryCode();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
         $scope.load = function () {
             $scope.loadder();
@@ -28,6 +29,7 @@
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
             $scope.setCountryCode();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -68,6 +70,15 @@
                         parent.postMessage(msg_parent, "*");
                     }
                 });
+            }
+        }
+
+        // Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
             }
         }
 

@@ -261,7 +261,7 @@
 		<div class="Nhm_TestCounter" ng-if="!client_without_statistics">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
-					<div class="col-xs-3 col-sm-3 col-md-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
+					<div class="col-xs-3 col-sm-3 col-md-3" ng-class="ft_active_creator_mode ? 'col-md-6' : 'col-md-3'">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-1"></span>
 							<h3 ng-bind="analyticsData.users"></h3>
@@ -275,12 +275,12 @@
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
-						<div class="Nhm_countNob" ng-class="!clientWithCourse ? 'Nhm_rightLine' : ''">
+					<div class="col-xs-3 col-sm-3" ng-class="ft_active_creator_mode ? 'col-md-6' : 'col-md-3'">
+						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-3"></span>
 							<h3 ng-bind="analyticsData.exams"></h3>
-							<p ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
-							<p ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
+							<p ng-if="!ft_active_creator_mode" ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
+							<p ng-if="ft_active_creator_mode" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
 					<div class="col-xs-3 col-sm-3" id="products">
@@ -336,7 +336,7 @@
 							<div class="Nhm_explore exp-cards h-85">
 								<img class="sec-card-icon" src="/static/images/mobile_homepage/book-publication-eg.svg" alt="Books">
 								<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][3]'></h4>
-								<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][3]'></p>
+								<p ng-bind='updateStringContentExamToCourse(vernacularStaticTextContent["block_1_sub_heading_meta_text"][3])'></p>
 							</div>
 						</div>
 						{% end %}
@@ -352,7 +352,7 @@
 							<div class="Nhm_explore exp-cards test-series-card h-85" ng-click='exploreYourExamMoengageEvent($event);'>
 								<img class="sec-card-icon" src="/static/images/mobile_homepage/test-gradient-eg.svg" alt="Test">
 								<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'></h4>
-								<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'></p>
+								<p ng-bind='updateStringContentExamToCourse(vernacularStaticTextContent["block_1_sub_heading_meta_text"][1])'></p>
 							</div>
 						</div>
 						{% end %}
@@ -374,8 +374,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text_1"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_2_heading_text_1"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
@@ -395,8 +395,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
-						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="!ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
 					</div>
 					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allExamsData" ng-init="vDataL0Index = $index; $index > 0 ? showVerticleData = false : showVerticleData = true" >
 						<h3 class="Jp_heading" ng-style="{'border-bottom':showVerticleData?'unset':''}" ng-click="fetchL1L2ExamDataWithSelectedL0($index); showVerticleData = !showVerticleData">
@@ -438,8 +438,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="ft_active_creator_mode" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm_ExlistSlide">

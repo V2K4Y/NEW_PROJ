@@ -89,6 +89,8 @@
 
         $('body').on('client_features_status_created', function() {
             $scope.currency_symbol = getCurrencySymbol();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
         });
 
         $scope.load = function(){
@@ -96,6 +98,8 @@
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getLangs();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
             // $scope.ajaxLoading = true;
             $scope.getAttemptedExams(0);
             // $scope.getUserTransactions();
@@ -124,6 +128,15 @@
             $scope.timer_2 = '(60)';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
+            }
+        }
+
+        // Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
             }
         }
        
