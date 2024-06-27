@@ -3551,3 +3551,9 @@ footer {
     max-width: 100%;
     margin: auto;
 }
+/* This CSS is added to prevent users from printing the PDFs being. Document reference : https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Printing */
+@media print {
+  body {
+      display: none !important;
+  }
+}
