@@ -20,6 +20,7 @@
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function () {
 			$scope.setCountryCode();
+			$scope.ft_active_creator_mode = checkCreatorModeStatus();
 		});
 
 		$scope.load = function() {
@@ -28,6 +29,7 @@
             }
 			// $scope.currency_symbol = getCurrencySymbol();
 			getVernacularTextContent(getLanguageCode());
+			$scope.ft_active_creator_mode = checkCreatorModeStatus();
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 			client_features_value = localStorage.getItem('client_features_status');
@@ -76,6 +78,15 @@
 				}
 			}, 0)
 		}
+
+		// Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
+            }
+        }
 
 		$scope.setCountryCode = function () {
 			client_features_value = localStorage.getItem('client_features_status');

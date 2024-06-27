@@ -761,7 +761,8 @@ function togglePassword(node) {
 function updatePortalSettings(btn) {
     $(btn).prop('disabled', true);
     let formData = new FormData();
-    formData.append('hide_packages_pricing', $('input[name="enable_disable_packages_pricing"').is(':checked'));
+    formData.append('ft_hide_packages', $('input[name="enable_disable_packages_pricing"').is(':checked'));
+    formData.append('ft_active_creator_mode', $('input[name="update_content_course_with_exam"').is(':checked'));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
     $.ajax({
         type: 'POST',
@@ -771,7 +772,7 @@ function updatePortalSettings(btn) {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
             $(btn).prop('disabled', false);
         },
         error: function (xhr, status, err) {
@@ -784,10 +785,15 @@ function updatePortalSettings(btn) {
 function resetAllowedSiteSettings() {
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?allowed_portal_settings";
     $.getJSON(url, function (json_data) {
-        if (json_data['enabled_hide_packages']) {
+        if (json_data['ft_hide_packages']) {
             $('input[name="enable_disable_packages_pricing"').prop('checked', true);
         } else {
             $('input[name="enable_disable_packages_pricing"').prop('checked', false);
+        }
+        if (json_data['ft_active_creator_mode']) {
+            $('input[name="update_content_course_with_exam"').prop('checked', true);
+        } else {
+            $('input[name="update_content_course_with_exam"').prop('checked', false);
         }
     });
 }

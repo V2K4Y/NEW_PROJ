@@ -61,7 +61,6 @@
         $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
-        $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com', 'unitytraders.co.in'].includes(location.host);
         $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'meritbodhi.com', 'purpleframes.net', 'namoics.com', 'theinvestmaster.in', 'learn.devincept.com', 'www.prodigytech.in', 'pranavayoga.online', 'sharebazarshastra.com', 'mannpreetmusicacademy.com', 'jyotihydroponics.com', 'deepakbadade.com', 'moohdrah.com'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
@@ -76,12 +75,14 @@
 
         $('body').on('client_features_status_created', function() {
             $scope.currency_symbol = getCurrencySymbol();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
 
         //############################ EXTERNAL FUNCTIONS ############################
         // Auto invoked after page load
         $scope.initialLoading = function() {
             $scope.currency_symbol = getCurrencySymbol();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
             if ($scope.is_priveledged_client) {
                 // If user logged in then trigger the event
                 if(getCookie('eg_user')) {
@@ -102,7 +103,7 @@
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);
                 angular.element('footer').slideDown(200);
-                if ($scope.clientWithCourse) {
+                if ($scope.ft_active_creator_mode) {
                     $(`#question-count`).remove();
                     $(`#test-count`).remove();
                 }
@@ -158,6 +159,15 @@
                 removeBaseLoader();
             });
         };
+
+        // Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
+            }
+        }
 
         // Check if the Object is empty or not
         $scope.isNotEmptyObj = function(obj) {

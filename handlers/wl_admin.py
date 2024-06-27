@@ -6792,9 +6792,9 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 return self.write(data)
         elif self.get_argument('allowed_portal_settings', None) is not None:
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                enabled_hide_packages = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_hide_packages')
-                data = {'enabled_hide_packages' : enabled_hide_packages}
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_meta_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_hide_packages', 'ft_active_creator_mode'])
+                data = {_['meta_key'] : _['meta_value'] for _ in db_result_meta_keys}
                 return self.write(data)
         else:
             return
@@ -7006,23 +7006,32 @@ class ajaxUpdateSiteInfo(BaseHandler):
             return self.write_api_response(status)
 
         elif action == 'update_portal_settings':
-            hide_packages_pricing = self.get_body_argument('hide_packages_pricing') == 'true'
+            ft_hide_packages = self.get_body_argument('ft_hide_packages') == 'true'
+            ft_active_creator_mode = self.get_body_argument('ft_active_creator_mode') == 'true'
+
+            add_keys_list, delete_keys_list = [], []
+            if ft_hide_packages:
+                add_keys_list.append([self.eg_hosttable_prefix, 'ft_hide_packages', '1'])
+            else:
+                delete_keys_list.append('ft_hide_packages')
+
+            if ft_active_creator_mode:
+                add_keys_list.append([self.eg_hosttable_prefix, 'ft_active_creator_mode', '1'])
+            else:
+                delete_keys_list.append('ft_active_creator_mode')
+
             async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE client_id = $1 AND meta_key = $2;
-                    '''
-                hide_packages_feature_enabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_hide_packages')
-                if hide_packages_feature_enabled and hide_packages_pricing:
-                    return self.write_api_response("", False, "Packages Pricing already hide for the portal")
                 async with connection.transaction():
-                    if hide_packages_pricing:
-                        q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
-                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_hide_packages', '1')
-                    else:
-                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_hide_packages')
+                    if add_keys_list:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3)
+                            ON CONFLICT DO NOTHING;
+                            '''
+                        await connection.executemany(q, add_keys_list)
+                    if delete_keys_list:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                        await connection.execute(q, self.eg_hosttable_prefix, delete_keys_list)
             self.write_api_response(1)
 
 

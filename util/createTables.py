@@ -3037,6 +3037,8 @@ Currently below are the defined feature keys:
     • ft_reduce_min_base_price_to_10
         Presence of this key represents that client has minimum base price to 10.
         This feature will be accessible exclusively to clients who have already enabled 'ft_reduce_min_base_price_to_10'.
+    • ft_active_creator_mode
+        Presence of this key is used to on creater mode, which will replace content "Exam" with "Course" in the portal.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

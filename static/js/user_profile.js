@@ -110,6 +110,8 @@
         
         $('body').on('client_features_status_created', function() {
             $scope.updateProfileProperty();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
         });
 
         $scope.updateProfileProperty = function() {
@@ -147,6 +149,8 @@
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
             $scope.getUserTransactions();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
+            $scope.content_exam_or_course = $scope.ft_active_creator_mode ? "Course" : "Exam";
             let url_get_section = url_all_params.get('type');
             // Execute required angular function as per selected section on page onload
             if (url_get_section === 'live_class_section') {
@@ -168,6 +172,15 @@
             $scope.timer_2 = '(60)';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
+            }
+        }
+
+        // Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
             }
         }
 

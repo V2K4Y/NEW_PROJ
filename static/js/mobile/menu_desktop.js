@@ -177,6 +177,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'contact': 'CONTACT',
               'career': 'Career With Us',
               'examCalendar': 'Exam Calendar',
+              'courseCalendar': 'Course Calendar',
               'support': 'Support',
               'student': 'STUDENT',
               'listofcoaching': 'List of Coachings',
@@ -228,6 +229,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'contact': 'संपर्क करें',
                 'career': 'हमारे साथ करियर',
                 'examCalendar': 'परीक्षा कैलेंडर',
+                'courseCalendar': 'पाठ्यक्रम कैलेंडर',
                 'support': 'सहयोग',
                 'student': 'छात्र',
                 'listofcoaching': 'कोचिंग की सूची',
@@ -279,6 +281,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'contact': 'Contacto',
                 'career': 'Carrera con nosotras',
                 'examCalendar': 'Calendario de exámenes',
+                'courseCalendar': 'Calendario de Cursos',
                 'support': 'Apoyo',
                 'student': 'ALUMNO',
                 'listofcoaching': 'Lista de Entrenamientos',
@@ -322,12 +325,19 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
           };
           let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
-            client_with_course = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'cadcoursesinbangalore.com', 'skillkrafterz.anshinfotech.org', 'literatureworld.online'].includes(location.host);
-            let menu_element =  client_with_course ? $("#ex_exams") : $("#ex_courses");
-            $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
-            menu_element.remove()
-            $(".lang").each(function (index, element) {
-                $(this).text(arrLang[lang][$(this).attr("key")]);
+            // Required updated creator mode key
+            $('body').on('client_features_status_created', function() {
+                let creator_mode = checkCreatorModeStatus();
+                let menu_element =  creator_mode ? $("#ex_exams") : $("#ex_courses");
+                $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
+                menu_element.remove()
+                $(".lang").each(function (index, element) {
+                    let key = $(this).attr("key");
+                    if (key === 'examCalendar' && creator_mode) {
+                        key = 'courseCalendar';
+                    }
+                    $(this).text(arrLang[lang][key]);
+                });
             });
         });
 
@@ -392,12 +402,15 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
         $scope.showNoDataInSearchResult = false;
-        $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com', 'www.prodigytech.in', 'cadcoursesinbangalore.com', 'pranavayoga.online', 'sharebazarshastra.com',  'skillkrafterz.anshinfotech.org', 'literatureworld.online', 'jyotihydroponics.com', 'moohdrah.com', 'iiofc.org', 'astroanswer.org', 'deepakbadade.com', 'unitytraders.co.in'].includes(location.host);
 
         // Menu URL & response
         let EXAM_MENU_URL = null;
-        
+
+        $('body').on('client_features_status_created', function() {
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
+        });
         $scope.load = function(){
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
             generateMenu();
             $scope.getLiveStats();
         }
@@ -770,7 +783,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 let data = response.data;
                 if (data.status) {
                     EXAM_MENU_URL = data.result.data.exam_menu_url;
-                    let element =  $scope.clientWithCourse ? $("#ex_exams") : $("#ex_courses")
+                    let element =  $scope.ft_active_creator_mode ? $("#ex_courses") : $("#ex_exams");
                     element.show();
                     initilizeMenuJs();
                 }
@@ -833,7 +846,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                                 <div class="col-sm-12">
                                     <h4 id="back_button">
                                         <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i>
-                                        <b> Exams</b>
+                                        <b> ${checkCreatorModeStatus() ? "Courses" : "Exams"}</b>
                                     </h4>
                                 </div>
                             </div>
@@ -881,7 +894,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         }
 
         function initilizeMenuJs() {
-            let element =  $scope.clientWithCourse ? $("#ex_exams") : $("#ex_courses")
+            let element =  $scope.ft_active_creator_mode ? $("#ex_courses") : $("#ex_exams");
             element.click(function() {
                 if($('#new_menu').children().length > 0) {
                     $('#new_menu').fadeIn();

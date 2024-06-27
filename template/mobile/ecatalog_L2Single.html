@@ -94,12 +94,12 @@
 				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details && exam_stat.test_and_quizes > 0">
 					<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
 						<b ng-bind="cookie_for_iPhone ? exam_stat.tests_available.toLocaleString('en-IN') : exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][0] : (cookie_for_iPhone ? vernacularStaticTextContent["block_1_text"][0] : vernacularStaticTextContent["block_1_text"][3])' ng-show="show_quizes_section==1"></p>
+						<p ng-bind='ft_active_creator_mode  ? vernacularStaticTextContent["block_1_text_courses"][0] : (cookie_for_iPhone ? vernacularStaticTextContent["block_1_text"][0] : vernacularStaticTextContent["block_1_text"][3])' ng-show="show_quizes_section==1"></p>
 						<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator" ng-if="!client_features_configurations.hide_test_taken_students_count && exam_stat.tests_taken">
 						<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
-						<p ng-bind='clientWithCourse  ? vernacularStaticTextContent["block_1_text_courses"][1] : vernacularStaticTextContent["block_1_text"][1]'></p>
+						<p ng-bind='ft_active_creator_mode  ? vernacularStaticTextContent["block_1_text_courses"][1] : vernacularStaticTextContent["block_1_text"][1]'></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob" ng-if="!client_features_configurations.hide_test_taken_students_count && exam_stat.students">
 						<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
@@ -114,7 +114,7 @@
 				<div class="getTsLink_bg">
 					<div  id="navigation_bar" class="quest_paper_tab">
 						<a style="text-decoration: none;" id="quizzes_scroll" ng-class="scrollClickName=='quizzes_scroll'?'active':''" ng-click="goToUnlock('quizes-section');scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll'); expandQuizSection();" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
-						<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]' ng-if="all_test.tests_available > 0"></a>
+						<a style="text-decoration: none;" ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]' ng-if="all_test.tests_available > 0"></a>
 						<span class="dropdown">
 							<span class="dropdown-toggle quest_topictablinks" ng-class="scrollClickName==article_mapping_with_nav_bar_ids[current_article_id][0]?'active':''" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 								<a style="text-decoration: none; color: #fff;" class= "navbar_about" ng-show="leftSideBar.length>0"><span  ng-bind="article_mapping_with_nav_bar_ids[current_article_id][0]"></span> <span class="caret"></span></a>
@@ -181,7 +181,7 @@
 									<div class="mbTS_examlistt" style="margin-top: -9px;">
 										<div class="MbExam_catg">
 											<div class="M_catgLeft">
-												<h3 class="getTs_AbtHeading" ng-bind='clientWithCourse ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></h3>
+												<h3 class="getTs_AbtHeading" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["l3_section_heading_courses"] : vernacularStaticTextContent["l3_section_heading"]'></h3>
 											</div>
 											<div class="M_catgRight">
 												<p class="catg_open"  ng-click="toggleCategoryPopUp()"><span class="m_catgName" ng-bind="sub_data.name"></span> <span class="m_catgArrow"><i class="fa fa-angle-down"></i></span></p>
@@ -320,8 +320,8 @@
 				<div class="container">
 					<div class="row">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="clientWithCourse ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
-							<p class="testSunlock_text" ng-bind='clientWithCourse ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"]'></p>
+							<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="ft_active_creator_mode ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
+							<p class="testSunlock_text" ng-bind='ft_active_creator_mode ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"]'></p>
 						</div>
 					</div>
 					<div class="row" id="package_section">
@@ -817,13 +817,13 @@
 								<div class="tsUn_KeyInfo">
 									<ul>
 										<li ng-if="is_priveledged_client"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][3]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][0] : vernacularStaticTextContent["block_4_text"][4]'></span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][1] : vernacularStaticTextContent["block_4_text"][5]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='ft_active_creator_mode ?  vernacularStaticTextContent["block_4_text_courses"][0] : vernacularStaticTextContent["block_4_text"][4]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='ft_active_creator_mode ?  vernacularStaticTextContent["block_4_text_courses"][1] : vernacularStaticTextContent["block_4_text"][5]'></span></li>
 									</ul>
 								</div>
 								<div class="tsUn_KeyInfo">
 									<ul>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='clientWithCourse ?  vernacularStaticTextContent["block_4_text_courses"][2] : vernacularStaticTextContent["block_4_text"][7]'></span></li>
+										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='ft_active_creator_mode ?  vernacularStaticTextContent["block_4_text_courses"][2] : vernacularStaticTextContent["block_4_text"][7]'></span></li>
 										<li ng-if="is_priveledged_client"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][8]'></span></li>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][6]'></span></li>
 									</ul>

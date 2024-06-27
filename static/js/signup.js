@@ -22,12 +22,14 @@
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$('body').on('client_features_status_created', function() {
             $scope.setCountryCode();
+			$scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
 		$scope.load = function(){
+			$scope.ft_active_creator_mode = checkCreatorModeStatus();
 			getBackgroundImage();
 			showReferAndEarn();
 			function delete_cookie(name) {
@@ -41,6 +43,15 @@
 				$('.sso_block').show();
 			}
 		}
+
+		// Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
+            }
+        }
 
 		$scope.setCountryCode = function () {
 			let client_features_value = localStorage.getItem('client_features_status');
@@ -256,7 +267,7 @@
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
-                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
+                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.updateStringContentExamToCourse($scope.vernacularStaticTextContent['para_text_1'][1])}`);
                     }
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
@@ -269,7 +280,7 @@
                         $('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
                     }
 				} else {
-					$('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
+					$('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.updateStringContentExamToCourse($scope.vernacularStaticTextContent['para_text_1'][1])}`);
 					$('#heading_1').html($scope.vernacularStaticTextContent['hello']);
 					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
 					removeBaseLoader();

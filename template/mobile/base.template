@@ -909,6 +909,39 @@
             return null;
         }
 
+        // Check creater mode status
+        function checkCreatorModeStatus() {
+            let client_features_value = getLocalStorageByName('client_features_status');
+            if (client_features_value) {
+                client_features_value = JSON.parse(client_features_value);
+                if (client_features_value['ft_active_creator_mode']) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Convert text content Exam to Course
+        function updateContentExamToCourse(text, language_code) {
+            let result_string = text;
+            language_code = parseInt(language_code)         // Used to convert into number on case of string
+            switch (language_code) {
+                case 1: // English
+                    result_string = text.replaceAll("Exam", "Course").replaceAll("exam", "course");
+                    break;
+                case 2: // Hindi
+                    result_string = text.replaceAll("परीक्षाओं", "पाठ्यक्रम").replaceAll("परीक्षा", "पाठ्यक्रम");
+                    break;
+                case 14: // Spanish
+                    result_string = text.replaceAll("Ex\u00e1menes", "Cursos")
+                                        .replaceAll("ex\u00e1menes", "cursos")
+                                        .replaceAll("examen", "curso")
+                                        .replaceAll("Examen", "Curso");
+                    break;
+            }
+            return result_string;
+        }
+
         function deleteCookie(name) {
             if (getCookieValueByName(name)) {
                 document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";

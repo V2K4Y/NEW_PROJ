@@ -17,6 +17,7 @@
         $scope.is_international = false;
         $('body').on('client_features_status_created', function() {
             $scope.setCountryCode();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
         $scope.load = function () {
             $scope.loadder();
@@ -40,6 +41,7 @@
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
             $scope.setCountryCode();
+            $scope.ft_active_creator_mode = checkCreatorModeStatus();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -60,6 +62,15 @@
             }
             $scope.set_margin = {
                 'margin-top' : '20%'
+            }
+        }
+
+        // Function used to update content Exam to Course for selected string
+        $scope.updateStringContentExamToCourse = function(content) {
+            if ($scope.ft_active_creator_mode && typeof(content) == 'string') {
+                return updateContentExamToCourse(content, getLanguageCode());
+            } else {
+                return content;
             }
         }
 
@@ -187,7 +198,7 @@
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
-                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
+                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.updateStringContentExamToCourse($scope.vernacularStaticTextContent['para_text_1'][1])}`);
                     }
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
@@ -200,7 +211,7 @@
                         $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
                     }
 				} else {
-                    $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
+                    $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.updateStringContentExamToCourse($scope.vernacularStaticTextContent['para_text_1'][1])}`);
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
 				}

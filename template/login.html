@@ -292,7 +292,7 @@
 		// Return null if not found
 		return null;
 	}
-    let client_feature_data = JSON.parse(localstorage.getItem('client_features_status'));
+    let client_feature_data = JSON.parse(localStorage.getItem('client_features_status'));
     if (client_feature_data !== null) {
         if (client_feature_data['ft_disable_signup']) {
             $("#login_page_signup_button").hide();
