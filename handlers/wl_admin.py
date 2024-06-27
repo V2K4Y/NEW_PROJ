@@ -13084,8 +13084,14 @@ class LiveClasses(BaseHandler):
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                ft_reduce_min_base_price_to_10 = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_reduce_min_base_price_to_10')
             response_ds = {
-                'lcco_base_price' : float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
+                'lcco_base_price' : 10 if ft_reduce_min_base_price_to_10 else float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
@@ -14860,8 +14866,14 @@ class VideoCoursePackages(BaseHandler):
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                ft_reduce_min_base_price_to_10 = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_reduce_min_base_price_to_10')
             response_ds = {
-                'vdco_base_price' : float(os.getenv('VIDEO_COURE_BASE_PRICE')),
+                'vdco_base_price' : 10 if ft_reduce_min_base_price_to_10 else float(os.getenv('VIDEO_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
@@ -16407,10 +16419,16 @@ class ELibraryPackages(BaseHandler):
                     ORDER BY date_created DESC %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, result_limit_query)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                ft_reduce_min_base_price_to_10 = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_reduce_min_base_price_to_10')
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
                 # Hardcoded client ID 3056 for "ixammr.com" to remove e-library base price
-                'ebco_base_price' : 0 if self.eg_hosttable_prefix in [3056] else float(os.getenv('EBOOK_COURE_BASE_PRICE')),
+                'ebco_base_price' : 0 if self.eg_hosttable_prefix in [3056] else 10 if ft_reduce_min_base_price_to_10 else float(os.getenv('EBOOK_COURE_BASE_PRICE')),
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
                     [
