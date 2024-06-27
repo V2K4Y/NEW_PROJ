@@ -2793,6 +2793,34 @@
                                         ]
                                     }
                                 ]
+                            },
+                            {
+                                tagName: 'script',
+                                selectable: false,
+                                content: "(" + (() => {
+                                    const doc_script = document.currentScript.previousElementSibling;
+                                    let default_string = "Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Unlock this innovative learning experience exclusively through our comprehensive platform!";
+                                    let default_img = "/static/images/Image4_wl.png"
+                                    // Below should be run only if the text and image equals the default data.
+                                    if (default_string === doc_script.querySelector(".eg_gjs_about_us_description").innerHTML && default_img === doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').getAttribute('src')) {
+                                        const xhr = new XMLHttpRequest();
+                                        xhr.open('GET', "/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage");
+                                        xhr.onload = function () {
+                                            if (xhr.status === 200) {
+                                                const resp = JSON.parse(JSON.parse(xhr.responseText).result.data.homepage_banner);
+                                                doc_script.querySelector(".eg_gjs_main_heading").innerHTML = resp.title
+                                                doc_script.querySelector(".eg_gjs_about_us_description").innerHTML = resp.descr;
+                                                doc_script.querySelector('.eg_gjs_about_us_body .img_background_loader>img').src = resp.img; 
+                                            } else {
+                                                console.error('something went wrong');
+                                            }
+                                        }
+                                        xhr.onerror = function () {
+                                            console.error('Request error');
+                                        };
+                                        xhr.send();
+                                    }
+                                }).toString() + ")()"
                             }
                         ]
                     },
