@@ -189,6 +189,9 @@
 				$scope.viewLangInt = index_id + 1;
 			}
 			$scope.setTestDefaultTime($scope.viewLang, $scope.test_data['test_time']);
+			$timeout(() => {
+				renderMathMlText();
+			}, 0);
 		}
 
 		$scope.changeLangINS = function (arg) {
