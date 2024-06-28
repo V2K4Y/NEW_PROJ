@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './Coi.module.css';
 import { Card, Modal, Button } from 'react-bootstrap';
-import { egAPICall, BASE_URL } from '../Constant';
+import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import minus_icon from '../assests/minus_icon.jpg';
 import CardImages from '../general_components/CardImage';
@@ -99,7 +99,7 @@ export class Coi extends Component {
                             })}
                         </Modal.Body>
                         <div className={styles.add_more_exams_button_bottom_nav}>
-                            <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more exam</Button>
+                            <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more {getCourseOrExamKeyword(true)}</Button>
                         </div>
                     </Modal>
                     <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } }></AddMoreExamsScreen1>

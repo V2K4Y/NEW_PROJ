@@ -4,7 +4,7 @@ import ArticleImg from "../l2_assets/exam_updates.png";
 import { Modal } from 'react-bootstrap';
 import MdArrowBackIosNew from '../../general_components/EGBackArrow';
 import { Loader } from '../../general_components/loader/Loader';
-import { randString, getIframeEventHandler } from '../../Constant';
+import { randString, getIframeEventHandler, getCourseOrExamKeyword } from '../../Constant';
 
 export default class Articles extends Component {
     constructor(props) {
@@ -77,8 +77,8 @@ export default class Articles extends Component {
                 {(() => {
                     return (
                         <div className="col-12">
-                            <div className={styles.articles_heading}> About Exam </div>
-                            <div className={styles.articles_sub_content}>Get to know about the exam you are preparing</div>
+                            <div className={styles.articles_heading}> About {getCourseOrExamKeyword()} </div>
+                            <div className={styles.articles_sub_content}>Get to know about the {getCourseOrExamKeyword(true)} you are preparing</div>
                             <div className={`row ${styles.artciles_section_container}`}>
                                 <div className="col-2 align-self-center" style={{ padding: "0" }}>
                                     <img className={styles.articles_img} src={ArticleImg} alt="exam_update_img" />
@@ -88,7 +88,7 @@ export default class Articles extends Component {
                             </div>
                             <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal} onEntered={() => { this.modalOnEnteredCallback() }}>
                                 {this.state.show_loader ? <Loader /> : null}
-                                <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew>About Exam </Modal.Header>
+                                <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew>About {getCourseOrExamKeyword()} </Modal.Header>
                                 <Modal.Body style={{ padding: "0", height: "100%" }}>
                                 {this.props.article_url !== null
                                     ? <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>

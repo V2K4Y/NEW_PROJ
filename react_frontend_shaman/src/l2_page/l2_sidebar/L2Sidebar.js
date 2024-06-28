@@ -10,7 +10,7 @@ import { IoHeartCircleOutline } from 'react-icons/io5';
 import { IoMdDownload, IoIosSettings } from 'react-icons/io';
 import { HiShare } from 'react-icons/hi';
 import { FaPhoneAlt, FaRegCalendarAlt } from 'react-icons/fa';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, removeCookie, getAPNDeviceTokenAndKeyID, apn_data, isAppUpdatedToLatestVersion, getCourseOrExamKeyword } from '../../Constant';
 import { Modal, ListGroup, Form } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import ErrorHandling from '../../general_components/ErrorHandling';
@@ -393,7 +393,7 @@ export default class L2Sidebar extends Component {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
             } else if (heading_name === "My Packages") {
                 url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
-            } else if (heading_name === "Exam Calendar") {
+            } else if (heading_name === `${getCourseOrExamKeyword()} Calendar`) {
                 url += '/exam_calendar'
             }
             // Update the state "iframe_url_sidebar"
@@ -627,9 +627,9 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                         <div className="sidebar_text"> Attempted Tests And Quizzes </div>
                     </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Exam Calendar")}>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal(`${getCourseOrExamKeyword()} Calendar`)}>
                         <div className="sidebar_icons"><FaRegCalendarAlt></FaRegCalendarAlt></div>
-                        <div className="sidebar_text"> Exam Calendar </div>
+                        <div className="sidebar_text"> {getCourseOrExamKeyword()} Calendar </div>
                     </div>
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Packages")}>
                         <div className="sidebar_icons"><BsGiftFill></BsGiftFill></div>
