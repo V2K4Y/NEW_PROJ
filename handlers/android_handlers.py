@@ -536,10 +536,66 @@ class GenericHandler(BaseHandler):
                         getCoursesDefaultHighlights('video_course')
                     ]
                 self.write_api_response(response_ds)
-    
+
+        if action == 'get_default_ebook_course_data':
+            ebco_id = 73
+            async with self.settings['pool'].acquire() as connection:
+                # Get ebook course details
+                q = '''
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity, CDEB.date_created) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity, CDEB.date_created) AS ebook_free_status, ARRAY_AGG(CEBC.ID ORDER BY CEBM.popularity, CDEB.date_created) AS folder_ids, ARRAY_AGG(CEBC.parent_name ORDER BY CEBM.popularity, CDEB.date_created) AS folder_names
+                    FROM eg_ebook_courses AS EBC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                    LEFT JOIN eg_ebook_course_classification AS CEBC ON CEBC.ID = CEBM.parent_id
+                    WHERE EBC.ID = $1 AND CDEB.active AND CDEB.share_with_other_domains IS TRUE
+                    GROUP BY EBC.ID;
+                    '''
+                db_result_ebook_course_details = await connection.fetchrow(q, ebco_id)
+                
+                ebook_course_purchased = False
+                if self.current_user:
+                    # Check if ebook course purchased by user
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions
+                        WHERE ebook_course_id = $1 AND user_id = $2;
+                        ''' % self.eg_hosttable_prefix
+                    ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
+                response_ds = dict()
+                if ebco_id:
+                    response_ds['ebook_course_details'] = [
+                        db_result_ebook_course_details["id"],
+                        db_result_ebook_course_details["course_name"],
+                        db_result_ebook_course_details["course_logo_desktop"],
+                        db_result_ebook_course_details["course_logo_mobile"],
+                        db_result_ebook_course_details["curr_price"],
+                        db_result_ebook_course_details["orig_price"],
+                        [
+                            [
+                                db_result_ebook_course_details["dropbox_ebook_file_ids"][idx_row],
+                                db_result_ebook_course_details["ebook_names"][idx_row],
+                                db_result_ebook_course_details["ebook_free_status"][idx_row],
+                                db_result_ebook_course_details["folder_ids"][idx_row]
+                            ]
+                            for idx_row in range(len(db_result_ebook_course_details["dropbox_ebook_file_ids"]))
+                        ],
+                        ebook_course_purchased
+                    ]
+                    if db_result_ebook_course_details["folder_ids"][0] is not None:
+                        # Add key 'folder_details' if folders is present
+                        response_ds['folder_details'] = dict()
+                        for idx_row in range(len(db_result_ebook_course_details["folder_ids"])):
+                            response_ds['folder_details'][db_result_ebook_course_details["folder_ids"][idx_row]] = db_result_ebook_course_details["folder_names"][idx_row]
+                    # Check E-Books allowed to download, if feature key 'ft_allow_e_library' meta value will be 2.
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_e_library';"
+                        feature_key_meta_value = await connection.fetchval(q, self.eg_hosttable_prefix)
+                        if feature_key_meta_value and feature_key_meta_value == '2':
+                            response_ds['allow_e_books_download'] = True
+                self.write_api_response(response_ds)
+
     async def post(self, version):
         action = self.get_body_argument('action', None)
- 
         if action == 'get_about_exam_url':
             # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
