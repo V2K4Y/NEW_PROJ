@@ -902,7 +902,7 @@ class GenericHandler(BaseHandler):
                         %s
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
+                        WHERE (VC.origin_wl_id = $1 OR CDV.share_with_other_domains IS TRUE) AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
                     ) AS x2;
                     ''' % (additional_select_q1, additional_select_q2, additional_join_q)
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
@@ -1096,6 +1096,7 @@ class GenericHandler(BaseHandler):
             course_id = int(self.get_body_argument('course_id'))
             dropbox_ebook_file_id = self.get_body_argument('dropbox_ebook_file_id')
             request_for_download = self.get_body_argument('request_for_download', None)
+            default_ebook = self.get_body_argument('default_ebook', None)
 
             async with self.settings['pool'].acquire() as connection:
                 additional_join = ""
@@ -1103,7 +1104,7 @@ class GenericHandler(BaseHandler):
                 additional_select_q2 = ""
                 if request_for_download is not None:
                     additional_select_q1 = ', x2.l2_id, x2.l2_name'
-                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] or default_ebook == 'true':
                         additional_join = 'INNER JOIN eg_exams AS EGE ON EGE.id = EBC.l2_id'
                         additional_select_q2 = ', EGE.id AS l2_id, EGE.exam_name AS l2_name'
                     else:
@@ -1112,6 +1113,7 @@ class GenericHandler(BaseHandler):
                             INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EGE.ID
                             ''' % self.eg_hosttable_prefix
                         additional_select_q2 = ', EGE.id AS l2_id, COALESCE(EES.exam_name, EGE.exam_name) AS l2_name'
+
                 q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_ebook_path %s
                     FROM (
@@ -1124,7 +1126,7 @@ class GenericHandler(BaseHandler):
                         INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                         INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
                         %s
-                        WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2 AND CDEB.dropbox_ebook_file_id = $3 AND EBC.active
+                        WHERE (EBC.origin_wl_id = $1 OR CDEB.share_with_other_domains IS TRUE) AND EBC.ID = $2 AND CDEB.dropbox_ebook_file_id = $3 AND EBC.active
                     ) AS x2;
                     '''% (additional_select_q1, additional_select_q2, additional_join)
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, dropbox_ebook_file_id)
