@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib, sys
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getDeviceIdsUsingXDAHeaders, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId
+from settings import getFormattedXDAHeaders, getCurrentTime, getDeviceIdsUsingXDAHeaders, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDropboxAppsBasePaths, getAppleTierClosestValue, getLiveStreamURLFromId, getCoursesDefaultHighlights
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -468,6 +468,75 @@ class AppFeatureAndFeatureStatus(BaseHandler):
 
 
 class GenericHandler(BaseHandler):
+    async def get(self, request):
+        action = self.get_argument('action', None)
+
+        if action == 'get_default_video_course_data':
+            vdco_id = 147
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity = 0, CVM.popularity, CDV.date_created) AS folder_names, VC.validity, VC.description
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    LEFT JOIN eg_course_videos_classification AS CVC ON CVC.ID = CVM.parent_id
+                    WHERE VC.active IS TRUE AND CDV.active IS TRUE AND CDV.share_with_other_domains IS TRUE AND CVM.is_free IS TRUE AND VC.ID = $1
+                    GROUP BY VC.ID;
+                    '''
+                db_result_video_course_details = await connection.fetchrow(q, vdco_id)
+
+                video_course_purchased = False
+                video_course_validity = db_result_video_course_details["validity"]
+                if self.current_user:
+                    # Check if video course purchased by user
+                    additional_q = ""
+                    arguments_list = [vdco_id, self.current_user]
+                    if db_result_video_course_details['validity'] is not None:
+                        additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                        arguments_list.append(db_result_video_course_details['validity'])
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_payment_transactions
+                        WHERE video_course_id = $1 AND user_id = $2 %s;
+                        ''' % (self.eg_hosttable_prefix, additional_q)
+                    video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
+                    if video_course_purchased and video_course_validity is not None:
+                        q = '''
+                            SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE video_course_id = $2 AND user_id = $3;
+                            ''' % self.eg_hosttable_prefix
+                        video_course_expiry = await connection.fetchval(q, video_course_validity, vdco_id, self.current_user)
+                        video_course_validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')     # We send the Video Course Expiry date in place of validity when the course is purchased and version == '3'.
+
+                response_ds = dict()
+                if db_result_video_course_details:
+                    response_ds['video_course_details'] = [
+                        db_result_video_course_details["id"],
+                        db_result_video_course_details["course_name"],
+                        db_result_video_course_details["course_logo_desktop"],
+                        db_result_video_course_details["course_logo_mobile"],
+                        db_result_video_course_details["curr_price"],
+                        db_result_video_course_details["orig_price"],
+                        [
+                            [
+                                db_result_video_course_details["video_ids"][idx_row],
+                                db_result_video_course_details["video_names"][idx_row],
+                                db_result_video_course_details["video_durations"][idx_row],
+                                db_result_video_course_details["video_thumbnails"][idx_row],
+                                db_result_video_course_details["video_free_status"][idx_row],
+                                [[data[0], data[1]] for data in escape.json_decode(db_result_video_course_details["study_material"][idx_row])] if db_result_video_course_details["study_material"][idx_row] is not None else None,
+                                db_result_video_course_details["folder_ids"][idx_row]
+                            ]
+                            for idx_row in range(len(db_result_video_course_details["video_ids"]))
+                        ],
+                        video_course_purchased,
+                        video_course_validity,
+                        db_result_video_course_details["description"],
+                        getCoursesDefaultHighlights('video_course')
+                    ]
+                self.write_api_response(response_ds)
+    
     async def post(self, version):
         action = self.get_body_argument('action', None)
  
