@@ -245,7 +245,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "", enable_DIY_kit_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -456,6 +456,31 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 </div>
             `;
             $('#home_page_customozation').append(home_page_customization_html)
+        }
+        if ('diy_kit_data' in json_data) {
+            let diy_kit_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center"><div><b>Feature Amount (₹)</b></div></label>
+                    <div class="col-md-9"><input class="form-control" type="number" name="DIY_kit_amount" value="${json_data.diy_kit_data[0]}" step="1" required="" min="1" disabled></div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 text-center"><div><b>Payment Date</b></div></label>
+                    <div class="col-md-9"><input class="form-control" value="${json_data.diy_kit_data[1]}" name="payment_date" type="date" onclick="this.showPicker();" max="${new Date().toISOString().split('T')[0]}" disabled required></div>
+                </div>
+            `;
+            $('#diy_kit').append(diy_kit_html)
+        } else {
+            let diy_kit_html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">
+                        <b>Enable Feature</b>
+                    </label>
+                    <div class="col-md-9">
+                        <input id="enable_DIY_kit_btn" type="checkbox" onclick="openDIYKitoptions(this)">
+                    </div>
+                </div>
+            `;
+            $('#diy_kit').append(diy_kit_html)
         }
 
         $('#website_details').html(website_details_html);
@@ -1318,6 +1343,56 @@ function customerLiveClassRenewalDateSubmit(btn_node) {
             generateAlert(true, "Updated Successfully !");
         } else {
             generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function openDIYKitoptions(obj) {
+    let html = `
+        <div id="diy_kit_form_element">
+            <div class="form-group row">
+                <label class="col-md-3 text-center"><div><b>Feature Amount (₹)</b></div></label>
+                <div class="col-md-9"><input class="form-control" type="number" name="DIY_kit_amount" value="" step="1" required="" min="1"></div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 text-center"><div><b>Payment Date</b></div></label>
+                <div class="col-md-9"><input class="form-control" name="payment_date" type="date" onclick="this.showPicker();" max="${new Date().toISOString().split('T')[0]}" required></div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="enableDIYKit();" id="btn_enable_diy_kit">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+            <input type="submit" style="display: none;">
+        </div>
+    `;
+    if (obj.checked){
+        $('#diy_kit').append(html);
+    } else {
+        $('#diy_kit #diy_kit_form_element').remove();
+    }
+}
+
+function enableDIYKit() {
+    if (!$('#diy_kit_form')[0].checkValidity()) {
+        $('#diy_kit_form').find(':submit').click();
+        return false;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=enable_DIY_kit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'enable_DIY_kit_feature_amount': $('#diy_kit_form_element input[name="DIY_kit_amount"]').val(),
+        'enable_DIY_kit_feature_pay_date': $('#diy_kit_form_element input[name="payment_date"]').val()
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('#btn_enable_diy_kit').parent().remove();
+            $('#enable_DIY_kit_btn').parents('.form-group').remove();
+            $('[name="DIY_kit_amount"], #diy_kit_form_element [name="payment_date"]').prop('disabled', true);
+            generateAlert(true, "Saved Successfully");
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");

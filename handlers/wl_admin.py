@@ -10510,6 +10510,12 @@ class TestSeriesPrintKit(BaseHandler):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
 
 
+class DIYKit(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/do_it_yourself_kit.html',  rdata=self.eg_hosttable_meta)
+
+
 class SingleTestReport(BaseHandler):
     @userAccessByRole
     async def get(self):

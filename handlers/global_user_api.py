@@ -164,7 +164,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit'], client_id)
                 
                 client_features_dict = dict()
                 if db_result_client_features:
@@ -224,6 +224,17 @@ class Clients(GlobalUser_BaseHandler):
                     if latest_ui_customization_package['transaction_amount'] and latest_ui_customization_package['transaction_type']:
                         ui_customization_data = [escape.json_decode(ui_customization_enabled), latest_ui_customization_package['transaction_amount'], datetime.strftime(latest_ui_customization_package['transaction_type'][0][0], "%Y-%m-%d"), latest_ui_customization_package['transaction_type'][0][1]]
 
+                DIY_kit_enabled_data = None
+                if 'ft_allow_DIY_kit' in client_features_dict:
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        ORDER BY date_created DESC
+                        '''
+                    db_result_DIY_kit_data = await connection.fetchrow(q, client_id, 14)
+                    if db_result_DIY_kit_data is not None:
+                        DIY_kit_enabled_data = [db_result_DIY_kit_data['transaction_amount'], datetime.strftime(db_result_DIY_kit_data['date_created'], "%Y-%m-%d")]
                 # Get payment gateway info
                 clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
@@ -277,6 +288,8 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
             if ui_customization_enabled and ui_customization_data:
                 response_ds['ui_customization_data'] = ui_customization_data
+            if DIY_kit_enabled_data is not None:
+                response_ds['diy_kit_data'] = DIY_kit_enabled_data
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -1449,6 +1462,25 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(home_customization_features))
             self.write_api_response(1)
+
+        elif action == 'enable_DIY_kit':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('enable_DIY_kit_feature_amount')
+            payment_date = json_data.get('enable_DIY_kit_feature_pay_date')
+            client_id = int(json_data.get('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.fetchval(q, client_id, 'ft_allow_DIY_kit', '1')
+                    q = '''
+                        INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, date_created, user_id)
+                        VALUES( $1, $2, $3, $4, $5);
+                        '''
+                    await connection.execute(q, client_id, 14, amount, datetime.strptime(payment_date, "%Y-%m-%d"), self.current_user)
+                return self.write_api_response(1)
 
 class PostSalesAutomation(GlobalUser_BaseHandler):
     @userAccessRoleManager

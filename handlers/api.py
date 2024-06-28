@@ -9635,7 +9635,7 @@ class GenericHandler(BaseHandler):
                 'ft_active_creator_mode': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf', 'ft_hide_packages', 'ft_active_creator_mode']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram', 'client_type', 'ft_allow_homepage_customization', 'ft_allow_test_report_pdf', 'ft_hide_packages', 'ft_active_creator_mode', 'ft_allow_DIY_kit']
 
             if sub_action == 'get_admin_features':
                 meta_keys.append('ft_allow_app_theme_customisation')
