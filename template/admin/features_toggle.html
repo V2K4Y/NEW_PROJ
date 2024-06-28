@@ -411,7 +411,11 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
                         $(obj).next().hide();
                     }
                 }
-                alert("Successfully Updated ");
+                let alert_message = "";
+                if (feature === 'ft_allow_package_l5_test_limit' && $(obj).prop('checked')) {
+                    alert_message = "Please inform the client to increase the Test limit  which is set to 0 in WL admin > Packages > Edit Package.";
+                }
+                alert(`Successfully Updated. ${alert_message}`);
             }
         }).fail(function() {
             // Server error
