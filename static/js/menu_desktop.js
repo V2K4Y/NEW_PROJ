@@ -143,6 +143,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'diglogboxdata': 'Please enter your 10 digit Activation Key below',
                 'submit': 'Apply',
                 'search_exams': 'Search Exams',
+                'search_courses': 'Search Courses'
             },
             '2': {
                 'mail': 'मेल:',
@@ -189,7 +190,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'activation': 'सक्रियण कुंजी',
                 'diglogboxdata': 'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
                 'submit': 'लागू',
-                'search_exams': 'परीक्षा खोजें'
+                'search_exams': 'परीक्षा खोजें',
+                'search_courses': 'पाठ्यक्रम खोजें'
             },
             '14' : {
                 'mail': 'Correo:',
@@ -237,22 +239,36 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
                 'submit': 'Aplicar',
                 'search_exams': 'Buscar Exámenes',
+                'search_courses': 'Buscar Cursos'
             }
         };
         let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
-            // Required updated creator mode key
-            $('body').on('client_features_status_created', function() {
-                let creator_mode = checkCreatorModeStatus();
-                $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
+            $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
+            $(".lang").each(function (index, element) {
+                $(this).text(arrLang[lang][$(this).attr("key")]);
+            });
+        });
+
+        // Update content Exam to Course on creator mode active
+        function updateContentExamToCourse() {
+            if (checkCreatorModeStatus()) {
+                $(".search_box").attr('placeholder', arrLang[lang]['search_courses']);
                 $(".lang").each(function (index, element) {
                     let key = $(this).attr("key");
-                    if (key === 'examCalendar' && creator_mode) {
-                        key = 'courseCalendar';
+                    if (key === 'examCalendar') {
+                        $(this).text(arrLang[lang]['courseCalendar']);
+                        return;
                     }
-                    $(this).text(arrLang[lang][key]);
                 });
-            });
+                $('#exam_calendar_footer_link a').text('Course Calendar');
+            }
+        }
+        $('body').on('client_features_status_created', function() {
+            updateContentExamToCourse();
+        });
+        $(window).on('load', function() {
+            updateContentExamToCourse();
         });
 
         // Get the <span> element that closes the modal
