@@ -217,6 +217,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'exammenu':'Exam Menu',
               'coursemenu':'Course Menu',
               'search_exams': 'Search Exams',
+              'search_courses': 'Search Courses'
             },
             '2': {
                 'mail': 'मेल:',
@@ -268,7 +269,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'home':'घर',
                 'exammenu':'परीक्षा मेनू',
                 'coursemenu':'पाठ्यक्रम मेनू',
-                'search_exams': 'परीक्षा खोजें'
+                'search_exams': 'परीक्षा खोजें',
+                'search_courses': 'पाठ्यक्रम खोजें'
            },
            '14' : {
                 'mail': 'Correo:',
@@ -321,24 +323,38 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exammenu':'Menú de examen',
                 'coursemenu':'Menú del curso',
                 'search_exams': 'Buscar Exámenes',
+                'search_courses': 'Buscar Cursos'
         }
           };
           let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
-            // Required updated creator mode key
-            $('body').on('client_features_status_created', function() {
-                let creator_mode = checkCreatorModeStatus();
-                let menu_element =  creator_mode ? $("#ex_exams") : $("#ex_courses");
-                $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
-                menu_element.remove()
+            $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_exams']);
+            $(".lang").each(function (index, element) {
+                $(this).text(arrLang[lang][$(this).attr("key")]);
+            });
+        });
+
+        // Update content Exam to Course on creator mode active
+        function updateContentExamToCourse() {
+            if (checkCreatorModeStatus()) {
+                $(".mbH_examCourseBox").attr('placeholder', arrLang[lang]['search_courses']);
                 $(".lang").each(function (index, element) {
                     let key = $(this).attr("key");
-                    if (key === 'examCalendar' && creator_mode) {
-                        key = 'courseCalendar';
+                    if (key === 'examCalendar' || key === 'exam_calendar') {
+                        $(this).text(arrLang[lang]['courseCalendar']);
                     }
-                    $(this).text(arrLang[lang][key]);
                 });
-            });
+            }
+        }
+        $('body').on('client_features_status_created', function() {
+            (checkCreatorModeStatus() ? $("#ex_exams") : $("#ex_courses")).remove();
+            updateContentExamToCourse();
+        });
+        $(window).on('load', function() {
+            if (localStorage.client_features_status && checkCreatorModeStatus()) {
+                (checkCreatorModeStatus() ? $("#ex_exams") : $("#ex_courses")).remove();
+            } 
+            updateContentExamToCourse();
         });
 
         // Get the <span> element that closes the modal
