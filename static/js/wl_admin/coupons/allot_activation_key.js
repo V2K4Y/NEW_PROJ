@@ -233,14 +233,17 @@ function couponGroupSelect(coupongroup_id_or_type) {
                 });
                 if (coupongroup_id_or_type === 'live_class_course') {
                     $('#select_live_class_course_id select').html(html);
+                    $('#select_live_class_course_id select').select2({width: '100%'});
                     $('#select_live_class_course_id').fadeIn();
                     $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
                 } else if (coupongroup_id_or_type === 'video_course') {
                     $('#select_video_course_id select').html(html);
+                    $('#select_video_course_id select').select2({width: '100%'});
                     $('#select_video_course_id').fadeIn();
                     $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
                 } else if (coupongroup_id_or_type === 'ebook_course') {
                     $('#select_ebook_course_id select').html(html);
+                    $('#select_ebook_course_id select').select2({width: '100%'});
                     $('#select_ebook_course_id').fadeIn();
                     $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
                 }
