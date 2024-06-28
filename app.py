@@ -200,6 +200,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/analytics/payment", handlers.wl_admin.PaymentAnalytics),
             (r"/wl_admin/payment_offline", handlers.wl_admin.PaymentOffline),
             (r"/wl_admin/test_series_print_kit", handlers.wl_admin.TestSeriesPrintKit),
+            (r"/wl_admin/do_it_yourself_kit", handlers.wl_admin.DIYKit),
             (r"/wl_admin/single_test_result", handlers.wl_admin.SingleTestReport),
             (r"/wl_admin/certificate", handlers.wl_admin.GenerateCertificate),
             (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),

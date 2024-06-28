@@ -37,6 +37,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#app_customization_tab').remove();
         }
+        if ('ft_allow_DIY_kit' in api_response_data) {
+            $('#DIY_kit_tab').show();
+        } else {
+            $('#DIY_kit_tab').remove();
+        }
         // Toggle ERP visibility
         if (api_response_data['ft_allow_erp']) {
             // Below trigger is intentionally called after document ready because "common.js" is executed before other JS files and hence
