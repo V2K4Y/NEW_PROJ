@@ -997,33 +997,31 @@ class GenericHandler(BaseHandler):
             if version == "1":
                 response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos'], db_row['validity']] for db_row in db_result_video_course_details]
             elif version == "2":
-                if not self.current_user:
-                    return self.write_api_response("", False, "User not logged in")
-
                 response_ds = []
                 for db_row in db_result_video_course_details:
                     video_course_purchased = False
                     validity = db_row['validity']
-                    additional_q = ""
-                    arguments_list = [db_row['id'], self.current_user]
-                    if validity is not None:
-                        additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
-                        arguments_list.append(validity)
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT COUNT(1)
-                            FROM eg_%s_payment_transactions AS PT
-                            WHERE video_course_id = $1 AND user_id = $2 %s;
-                            ''' % (self.eg_hosttable_prefix, additional_q)
-                        video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
-                        if video_course_purchased and validity is not None:
+                    if self.current_user:
+                        additional_q = ""
+                        arguments_list = [db_row['id'], self.current_user]
+                        if validity is not None:
+                            additional_q = "AND CURRENT_DATE <= date_created + (INTERVAL '1 DAY' * $3)"
+                            arguments_list.append(validity)
+                        async with self.settings['pool'].acquire() as connection:
                             q = '''
-                                SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                                SELECT COUNT(1)
                                 FROM eg_%s_payment_transactions AS PT
-                                WHERE video_course_id = $2 AND user_id = $3;
-                                ''' % self.eg_hosttable_prefix
-                            video_course_expiry = await connection.fetchval(q, validity, db_row['id'], self.current_user)
-                            validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')  # We send the Video Course Expiry date in place of validity when the course is purchased.
+                                WHERE video_course_id = $1 AND user_id = $2 %s;
+                                ''' % (self.eg_hosttable_prefix, additional_q)
+                            video_course_purchased = bool(await connection.fetchval(q, *arguments_list))
+                            if video_course_purchased and validity is not None:
+                                q = '''
+                                    SELECT date_created + (INTERVAL '1 DAY' * $1) AS video_course_expiry_date
+                                    FROM eg_%s_payment_transactions AS PT
+                                    WHERE video_course_id = $2 AND user_id = $3;
+                                    ''' % self.eg_hosttable_prefix
+                                video_course_expiry = await connection.fetchval(q, validity, db_row['id'], self.current_user)
+                                validity = video_course_expiry.strftime('%Y-%m-%d %H:%M:%S')  # We send the Video Course Expiry date in place of validity when the course is purchased.
                     response_ds.append([db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos'], validity, video_course_purchased])
             return self.write_api_response(response_ds)
 
