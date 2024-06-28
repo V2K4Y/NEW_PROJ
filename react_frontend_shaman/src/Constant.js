@@ -13,6 +13,10 @@ export let apn_data = {
 export let GLOBAL_LOADER_READY = {
     'active': false
 };
+// Global variable defined to show 'course' keyword instead of 'exam' if creator mode is active
+export let CREATOR_MODE = {
+    'active': false
+};
 
 export function updateLoaderCounterState(global_loader_state) {
     if (isAppUpdatedToLatestVersion(6.0)) {
@@ -594,4 +598,20 @@ export function joinZoomMeeting(zoom_meeting_id, zoom_meeting_password, live_cla
             }
         }, this, opt_req_parameters, null, false);
     }
+}
+
+export function getCourseOrExamKeyword(is_lower_case = false, is_plural = false, with_article = false) {
+    // This function return the keyword based on creator mode status and parameters value it received
+    let keyword = CREATOR_MODE.active ? 'Course' : 'Exam';
+    if (is_plural) {
+        keyword = `${keyword}s`;
+    }
+    if (is_lower_case) {
+        keyword = keyword.toLowerCase();
+    }
+    if (with_article && !is_plural) {
+        const article = /^[aeiou]/i.test(keyword) ? 'an' : 'a';
+        keyword = `${article} ${keyword}`;
+    }
+    return keyword;
 }

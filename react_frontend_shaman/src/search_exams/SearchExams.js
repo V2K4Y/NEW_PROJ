@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './SearchExams.module.css';
 import { Card, Modal } from 'react-bootstrap';
-import { egAPICall, BASE_URL } from '../Constant';
+import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
 import { IoMdClose } from "react-icons/io";
 import search_exam from './blank_search_exam.svg';
@@ -18,7 +18,7 @@ export default class SearchExams extends Component {
             selected_l2_id: null,
             selected_l2_name: null,
             show_api_call_error_msg: null,
-            modal_body_search_text: "Start searching for your Exam"
+            modal_body_search_text: `Start searching for your ${getCourseOrExamKeyword()}`
         };
         this.input_element = createRef();
     }
@@ -59,7 +59,7 @@ export default class SearchExams extends Component {
                         this.setState({ searched_exam_data: resp.result.data.filter((data) => data.url.split("/")[1].includes("tests")) }, () => {
                             // If string not matched with any exam, then we will update the text accordingly.
                             if (this.state.searched_exam_data.length === 0) {
-                                this.setState({ modal_body_search_text: "Oops! Wrong exam name, please try again" });
+                                this.setState({ modal_body_search_text: `Oops! Wrong ${getCourseOrExamKeyword(true)} name, please try again` });
                             }
                         })
                     } else {
@@ -68,7 +68,7 @@ export default class SearchExams extends Component {
                     }
                 } else {
                     // Here we are again setting the default text because in case when user entered the string which didn't get matched and after that entered some other text, then message of the body should also gets update.
-                    this.setState({ modal_body_search_text: "Start searching for your Exam" });
+                    this.setState({ modal_body_search_text: `Start searching for your ${getCourseOrExamKeyword()}` });
                 }
             });
         } else {
@@ -115,7 +115,7 @@ export default class SearchExams extends Component {
                 <Modal show={true} fullscreen={true}>
                     <Modal.Header className={styles.search_header} style={{ justifyContent: 'unset', borderBottomLeftRadius: this.state.searched_exam_data.length !== 0 ? '0px' : '28px' }}>
                         <MdArrowBackIosNew onClick={() => this.props.showHideSearchModal(false)} />
-                        <input id="search_exam" ref={this.input_element} type='search' placeholder='Search Exam (ex. SSC CGL)' style={{ width: '100%', outline: 'none' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
+                        <input id="search_exam" ref={this.input_element} type='search' placeholder={`Search ${getCourseOrExamKeyword()} (ex. SSC CGL)`} style={{ width: '100%', outline: 'none' }} onChange={(e) => this.handleInputChange(e)} value={this.state.search_text} />
                         {this.state.search_text !== '' ? <IoMdClose onClick={() => this.clearInputText()} style={{ width: '25px', height: '25px', opacity: '0.6' }} /> : null}
                     </Modal.Header>
                     <Modal.Body>

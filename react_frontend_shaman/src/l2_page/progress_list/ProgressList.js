@@ -3,6 +3,7 @@ import { Card } from 'react-bootstrap';
 import styles from './ProgressList.module.css';
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { getCourseOrExamKeyword } from '../../Constant';
 
 export class ProgressList extends Component {
     constructor(props) {
@@ -64,7 +65,7 @@ export class ProgressList extends Component {
             <div className="row">
                 <div className="col-12" >
                     <div className={styles.test_series_heading}> TEST SERIES</div>
-                    <div className={styles.test_series_sub_content}>Complete prepration with latest exam pattern</div>
+                    <div className={styles.test_series_sub_content}>Complete prepration with latest {getCourseOrExamKeyword(true)} pattern</div>
                     <div className="row">
                         <div className={`text-center d-flex flex-row flex-nowrap overflow-auto ${styles.progress_card_container}`} ref={this.ref_progress_card_container}>
                             {this.props.l3_insight.map((data, idx) => {

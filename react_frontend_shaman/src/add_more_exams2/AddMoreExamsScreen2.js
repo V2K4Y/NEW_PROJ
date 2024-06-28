@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import styles from './AddMoreExamsScreen2.module.css';
 import { Modal, Accordion } from 'react-bootstrap';
-import { egAPICall, BASE_URL } from '../Constant';
+import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import accordion_loader from '../general_components/loader/iPhone_loading.gif';
 import CardImages from '../general_components/CardImage';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -118,7 +118,7 @@ export class AddMoreExamsScreen2 extends Component {
                             </Accordion>
                         </Modal.Body>
                         <div className={styles.add_more_exams_button_bottom_nav}>
-                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an Exam'}</button>
+                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none", fontWeight: "600"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : `Select ${getCourseOrExamKeyword(false, false, true)}`}</button>
                         </div>
                     </Modal>
                 </div>

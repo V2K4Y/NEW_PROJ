@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie, removeCookie, joinZoomMeeting, getAPNDeviceTokenAndKeyID, isAppUpdatedToLatestVersion, CREATOR_MODE } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import MdArrowBackIosNew from '../general_components/EGBackArrow';
@@ -802,17 +802,24 @@ export default class L2Page extends Component {
         // API call to get app features data.
         let url = '/api/v1/android/app_feature_status';
         egAPICall(url, (eg_this, resp) => {
-            // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
-            if (resp.status && resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8)) {
-                // Callback function called from Swift to get the user ntoification preference.
-                window.requestNotificationPermisssionCallback = (is_request_granted) => {
-                    eg_this.is_notification_request_granted = is_request_granted;
-                    eg_this.verifyLoginAndOpenNext();
+            
+            if (resp.status) {
+                // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
+                if (resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8)) {
+                    // Callback function called from Swift to get the user ntoification preference.
+                    window.requestNotificationPermisssionCallback = (is_request_granted) => {
+                        eg_this.is_notification_request_granted = is_request_granted;
+                        eg_this.verifyLoginAndOpenNext();
+                    }
+                    let msg_wv = {
+                        'wv_action': 'request_notification_permisssion'
+                    }
+                    window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                 }
-                let msg_wv = {
-                    'wv_action': 'request_notification_permisssion'
+                // If creator mode is active then we set the value of global variable as true and show 'course' keyword instead of 'exam'
+                if (resp.result.data.ft_active_creator_mode) {
+                    CREATOR_MODE.active = true;
                 }
-                window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
             } else {
                 // The function is also passed into the error_callback to ensure its execution even if this API call failed. Since this API call is only to configure app for push notifications when live class is enabled, it's important for the app to continue functioning despite any failures in this specific API call.
                 eg_this.verifyLoginAndOpenNext();

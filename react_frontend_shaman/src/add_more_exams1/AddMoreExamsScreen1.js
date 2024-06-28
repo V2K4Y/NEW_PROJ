@@ -2,7 +2,7 @@ import { Component, createRef } from 'react';
 import './AddMoreExamsScreen1.css';
 import $ from 'jquery';
 import { Card, Modal } from 'react-bootstrap';
-import { egAPICall, BASE_URL } from '../Constant';
+import { egAPICall, BASE_URL, getCourseOrExamKeyword } from '../Constant';
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import { HiSearch } from "react-icons/hi";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
@@ -68,7 +68,7 @@ export class AddMoreExamsScreen1 extends Component {
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
             $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
-            $('#select_exam').text('Select an Exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
+            $('#select_exam').text(`Select ${getCourseOrExamKeyword(false, false, true)}`).css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
             $('.show_popular_exams_heading').addClass('heading_active');
             $('.show_all_exam_category_heading').removeClass('heading_active');
@@ -135,14 +135,14 @@ export class AddMoreExamsScreen1 extends Component {
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
                         <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>
-                            <span>Choose your exam</span>
+                            <span>Choose your {getCourseOrExamKeyword(true)}</span>
                             <HiSearch style={{ width: '25px', height: '25px' }} onClick={() => this.showHideSearchModal(true)}/>
                         </Modal.Header>
                         <Modal.Body>
                             <div className="text-center">
                                 <div className={`row ${this.state.popular_exams_data.length ?  '' : 'd-none'}`}>
-                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular Exams</div>
-                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All Exam Category</div>
+                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular {getCourseOrExamKeyword(false, true)}</div>
+                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All {getCourseOrExamKeyword()} Category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
@@ -181,10 +181,10 @@ export class AddMoreExamsScreen1 extends Component {
                             </div>
                         </Modal.Body>
                         <div className="add_more_exams_button_bottom_nav" >
-                            <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >Select an Exam</button>
+                            <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >Select {getCourseOrExamKeyword(false, false, true)}</button>
                         </div>
                         <div className="add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
-                            <button className="add_more_examsl0_button" >Select an Exam Category</button>
+                            <button className="add_more_examsl0_button" >Select {getCourseOrExamKeyword(false, false, true)} Category</button>
                         </div>
                     </Modal>
                     <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>
