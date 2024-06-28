@@ -191,7 +191,8 @@ th, td {
 }
 
 .opened_in_iphone .iphone_date_time_css {
-  min-width: 92%
+  min-width: 92%;
+  display: flex;
 }
 
 .opened_in_iphone .iphone_not_compatible {
