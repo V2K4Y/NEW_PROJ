@@ -92,7 +92,7 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
 }
 
 function showHideSidebarTabs(urls_list) {
-    let client_array = ['stgtestseries.edugorilla.com', 'nationaldemo.edugorilla.org', 'rakshamyogshala.com', 'kayakaonline.in'] // client array to enable certificate generation feature
+    let client_array = ['stgtestseries.edugorilla.com', 'nationaldemo.edugorilla.org', 'demo-site-dd42e8.edugorilla.com', 'rakshamyogshala.com', 'kayakaonline.in'] // client array to enable certificate generation feature
     $('.tab-option').hide();
     $('.tab-option a').each(function() {
        let element_url = $(this).attr('href').split('?')[0];
