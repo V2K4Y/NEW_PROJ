@@ -3037,6 +3037,10 @@ Currently below are the defined feature keys:
     • ft_reduce_min_base_price_to_10
         Presence of this key represents that client has minimum base price to 10.
         This feature will be accessible exclusively to clients who have already enabled 'ft_reduce_min_base_price_to_10'.
+    
+    • ft_allow_certificate_generation
+        Presence of this key represents that certificate generate feature is ebnabled for a client.
+    
     • ft_active_creator_mode
         Presence of this key is used to on creater mode, which will replace content "Exam" with "Course" in the portal.
 '''
@@ -5358,6 +5362,7 @@ Columns:
         >> 7: Template 2
         >> 8: Customisation of Template 2
         >> 9: Template 2 + Customisation of Template 2
+        >> 13: Certificate Generation
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

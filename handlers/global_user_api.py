@@ -2,7 +2,7 @@ from .global_user_base import GlobalUser_BaseHandler, userAccessRoleManager
 from tornado.web import escape
 
 from datetime import datetime, timedelta, timezone
-import calendar, math, os, random
+import calendar, math, os, random, pytz
 from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
@@ -164,12 +164,27 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation'], client_id)
                 
                 client_features_dict = dict()
                 if db_result_client_features:
                     client_features_dict = {_['meta_key'] : _['meta_value'] for _ in db_result_client_features}
-            
+
+                certificate_payment_data = dict()
+                if 'ft_allow_certificate_generation' in client_features_dict:
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2;
+                        '''
+                    db_result_certificate_payment_data = await connection.fetchrow(q, client_id, 13)
+                    # Define the IST timezone
+                    ist_timezone = pytz.timezone("Asia/Kolkata")
+                    # Convert the UTC datetime to IST
+                    ist_date = db_result_certificate_payment_data['date_created'].astimezone(ist_timezone)
+                    if db_result_certificate_payment_data:
+                        certificate_payment_data = {'payment_date' : ist_date.date().isoformat(), 'payment_amount' : db_result_certificate_payment_data['transaction_amount']}
+                
                 live_class_enabled  = client_features_dict['ft_allow_live_classes'] if 'ft_allow_live_classes' in client_features_dict else False
                 if live_class_enabled:
                     q = '''
@@ -288,6 +303,8 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['affiliate_dashboard_amount'] = coupon_affiliate_transaction_data
             if ui_customization_enabled and ui_customization_data:
                 response_ds['ui_customization_data'] = ui_customization_data
+            if certificate_payment_data:
+                response_ds['certificate_payment_data'] = certificate_payment_data
             if DIY_kit_enabled_data is not None:
                 response_ds['diy_kit_data'] = DIY_kit_enabled_data
             return self.write_api_response(response_ds)
@@ -1463,6 +1480,25 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, client_id, 'ft_allow_homepage_customization', escape.json_encode(home_customization_features))
             self.write_api_response(1)
 
+        elif action == 'enable_certificate_generation':
+            json_data = escape.json_decode(self.request.body.decode())
+            amount = json_data.get('certificate_generation_feature_amount')
+            payment_date = json_data.get('certificate_generation_feature_pay_date')
+            client_id = int(json_data.get('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.fetchval(q, client_id, 'ft_allow_certificate_generation', '1')
+                    q = '''
+                        INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, date_created)
+                        VALUES( $1, $2, $3, $4);
+                        '''
+                    await connection.execute(q, client_id, 13, amount, datetime.strptime(payment_date, "%Y-%m-%d"))
+                return self.write_api_response(1)
+        
         elif action == 'enable_DIY_kit':
             json_data = escape.json_decode(self.request.body.decode())
             amount = json_data.get('enable_DIY_kit_feature_amount')

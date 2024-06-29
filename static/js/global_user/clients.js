@@ -245,7 +245,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "", enable_DIY_kit_html = "";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "", customer_live_class_html = "", coupon_affiliate_dashboard = "", customer_youtube_live_stream_html = "", enable_DIY_kit_html = "", certificate_generation_form_htm = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -290,6 +290,18 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         coupon_affiliate_dashboard += genFormHTML(null, "Number Of Coupon Affiliates", 'affiliate_dashboard_count', "", "number", false, false, 1);
         coupon_affiliate_dashboard += genFormHTML(null, "Amount<div class='small text-muted'>Exclusive of GST</div>",'affiliate_dashboard_amount',  "", "number", false, false, 0.01);    
         
+        certificate_generation_form_htm += genFormHTML(null, "Feature Amount (₹)<div class='small text-muted'>Exclusive of GST</div>",'ceretificate_generation_feature_amount',  "", "number", false, false, 0.01);
+        certificate_generation_form_htm += `
+            <div class="form-group row">
+                <label class="col-md-3 text-center">
+                    <b>Payment Date</b>
+                </label>
+                <div class="col-md-9">
+                    <input class="form-control" name="certificate_generation_feature_payment_date" type="date" required>
+                </div>
+            </div>
+        `;
+
         if ('live_class_subscription_data' in json_data) {
             let live_class_subscription_data = json_data['live_class_subscription_data'];
             let today = new Date();
@@ -457,6 +469,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             `;
             $('#home_page_customozation').append(home_page_customization_html)
         }
+
         if ('diy_kit_data' in json_data) {
             let diy_kit_html = `
                 <div class="form-group row">
@@ -489,6 +502,34 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#sales_representative_details').html(sales_representative_details_html);
         $('#customer_success_representative_details').html(customer_success_representative_details_html);
         $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
+        $('#certificate_generation').html(certificate_generation_form_htm);
+        if('certificate_payment_data' in json_data) {
+            $('[name="ceretificate_generation_feature_amount"]').val(json_data['certificate_payment_data']['payment_amount']);
+            $('[name="certificate_generation_feature_payment_date"]').val(json_data['certificate_payment_data']['payment_date']);
+            $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').prop('disabled', true);
+            $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().show();
+            $('#certificate_generation_form, #enable_certificate_generation div').show();
+        } else {
+            if (!$('#enable_certificate_generation_btn').length) {
+                let enable_certificate_generation_html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">
+                        <svg style="height: 15px;" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M9.5 14.5H9C9 14.6894 9.107 14.8625 9.27639 14.9472C9.44579 15.0319 9.64849 15.0136 9.8 14.9L9.5 14.5ZM11.5 13L11.8 12.6C11.6222 12.4667 11.3778 12.4667 11.2 12.6L11.5 13ZM13.5 14.5L13.2 14.9C13.3515 15.0136 13.5542 15.0319 13.7236 14.9472C13.893 14.8625 14 14.6894 14 14.5H13.5ZM11.5 11C10.1193 11 9 9.88071 9 8.5H8C8 10.433 9.567 12 11.5 12V11ZM14 8.5C14 9.88071 12.8807 11 11.5 11V12C13.433 12 15 10.433 15 8.5H14ZM11.5 6C12.8807 6 14 7.11929 14 8.5H15C15 6.567 13.433 5 11.5 5V6ZM11.5 5C9.567 5 8 6.567 8 8.5H9C9 7.11929 10.1193 6 11.5 6V5ZM9 10.5V14.5H10V10.5H9ZM9.8 14.9L11.8 13.4L11.2 12.6L9.2 14.1L9.8 14.9ZM11.2 13.4L13.2 14.9L13.8 14.1L11.8 12.6L11.2 13.4ZM14 14.5V10.5H13V14.5H14ZM15 5V1.5H14V5H15ZM13.5 0H1.5V1H13.5V0ZM0 1.5V13.5H1V1.5H0ZM1.5 15H8V14H1.5V15ZM0 13.5C0 14.3284 0.671573 15 1.5 15V14C1.22386 14 1 13.7761 1 13.5H0ZM1.5 0C0.671574 0 0 0.671573 0 1.5H1C1 1.22386 1.22386 1 1.5 1V0ZM15 1.5C15 0.671573 14.3284 0 13.5 0V1C13.7761 1 14 1.22386 14 1.5H15ZM3 5H8V4H3V5ZM3 8H6V7H3V8Z" fill="#000000"></path> </g></svg>
+                            <b>Enable Certificate Generation Feature</b>
+                        </label>
+                        <div class="col-md-9">
+                            <input id="enable_certificate_generation_btn" type="checkbox" onclick="enableCertificateGeneration()">
+                        </div>
+                    </div>
+                `;
+                $('#certificate_generation').prepend(enable_certificate_generation_html);
+            }
+            $('#certificate_generation_form').show();
+            $('[name="certificate_generation_feature_payment_date"]').attr('onfocus', 'this.showPicker()');
+            $('[name="ceretificate_generation_feature_amount"]').prop({'disabled' : false, 'required' : true});
+            $('[name="ceretificate_generation_feature_amount"]').attr('min', '1');
+            $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().hide();
+        }
         if ('affiliate_dashboard_total_count' in json_data) {
             $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
             $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
@@ -1069,6 +1110,28 @@ function couponAffiliatedDashboardSubmit(event) {
     });
 }
 
+function submitCeretificateGenerationForm(event) {
+    event.preventDefault();
+    let certificate_generation_feature_amount = parseFloat($('[name="ceretificate_generation_feature_amount"]').val());
+    let certificate_generation_feature_pay_date = $('[name="certificate_generation_feature_payment_date"]').val();
+    let url = `/api/v1/global_user/ajax_clients?action=enable_certificate_generation`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'certificate_generation_feature_amount': certificate_generation_feature_amount,
+        'certificate_generation_feature_pay_date': certificate_generation_feature_pay_date
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            $('#enable_certificate_generation div').show();
+            $('#enable_certificate_generation_btn').parent().parent().hide();
+            $('#certificate_generation_form_submit_button').remove();
+            $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').prop('disabled', true);
+            generateAlert(true, "Saved Successfully");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });;
+}
 
 function enableLiveClass() {
     if (!$('#live_class_form')[0].checkValidity()) {
@@ -1169,6 +1232,16 @@ function enableUiCustomization() {
     `;
     $('#enable_customization_btn').prop('disabled', true);
     $('#home_page_customozation').append(html);
+}
+
+function enableCertificateGeneration() {
+    if ($('#enable_certificate_generation_btn').prop('checked')) {
+        $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().show();
+        $('#certificate_generation_form_submit_button').show();
+    } else {
+        $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().hide();
+        $('#certificate_generation_form_submit_button').hide();
+    }
 }
 
 function enableNewUi(checkbox, html_id) {
