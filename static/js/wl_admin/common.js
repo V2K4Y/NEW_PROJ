@@ -53,6 +53,9 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#erp_li').remove();
         }
+        if('ft_allow_certificate_generation' in api_response_data) {
+            $('#generate_cetificate_tab').show();
+        }
         $(document).ready(function () {
             $('body').trigger('website_feature_loaded');
         });
@@ -70,10 +73,10 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     let features_cookie_value = getCookie(features_cookie_name);
     if(features_cookie_value != null) {
         let website_features_status = JSON.parse(features_cookie_value);
-        updateVisibilility(website_features_status);
         if (localStorage.getItem('allowed_urls')) {
             showHideSidebarTabs(localStorage.getItem('allowed_urls'));
         }
+        updateVisibilility(website_features_status);
     } else {
         let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_admin_features";
         $.get(url, function(resp) {
