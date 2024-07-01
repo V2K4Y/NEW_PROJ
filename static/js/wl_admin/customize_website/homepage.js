@@ -28,11 +28,6 @@ function init() {
         $('#template_toggle_buttons div').css('display', window.innerWidth < 992 ? 'none' : '');
     }
     $('body').on('website_feature_loaded', () => {
-        if (['stgtestseries.edugorilla.com', 'testseries.edugorilla.com', 'test.mannpreetmusicacademy.com'].includes(location.hostname)) {
-            $('#template_3_btn').show();
-        } else {
-            $('#template_3_btn').remove();
-        }
         let website_features_status = JSON.parse(getCookie('website_features_status'));
         // Called it here to update UI when opened in mobile directly.
         enableDisableMobileDesktopUI(website_features_status);
