@@ -1382,7 +1382,7 @@ class GenericHandler(BaseHandler):
                     %s
                     WHERE VC.origin_wl_id = $1 %s AND VC.active AND CDV.active
                     GROUP BY VC.ID, PT.video_course_id %s
-                    ORDER BY VC.date_created DESC %s;
+                    ORDER BY VC.l2_id, VC.date_created DESC %s;
                     ''' % (optional_select_q, self.eg_hosttable_prefix, optional_join_q, conditional_where_q, optional_group_by_q, optional_limit_q)
                 db_result_video_courses_details = await connection.fetch(q, *q_arguments)
                 if self.isMobile() == 'ios':
