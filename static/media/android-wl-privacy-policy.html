@@ -165,6 +165,8 @@
                 node.href = 'https://docs.google.com/forms/d/e/1FAIpQLSe0TkMGM8qN1tR1iQlkQ5kpGIl9g-1LDBmQgjYyVQDSjyqJKw/viewform?usp=sf_link';
             } else if (data[1] == 'StudyMate') {
                 node.href = 'https://docs.google.com/forms/d/e/1FAIpQLSdyRSSGVzl1mqHQvuNcUnCV8e0rlGlhh3xOsNdQBerP-qtCKQ/viewform?usp=sf_link';
+            } else if (data[1] === 'Galaxy Education') {
+                node.href = 'https://forms.gle/owoZsZBW4XpS49zM8';
             } else {
                 node.href = 'https://forms.gle/3R2daBLE8Hm8gHK68';
             }
@@ -185,6 +187,8 @@
                 email = 'shikshasansthan01@gmail.com';
             } else if (data[1] == 'StudyMate') {
                 email = 'studymate022@gmail.com';
+            } else if (data[1] === 'Galaxy Education') {
+                email = 'galaxyeducation05@gmail.com';
             }
             node.href = `mailto:${email}`;
             node.innerHTML = `<span style="text-decoration: underline">${email}</span>`;
