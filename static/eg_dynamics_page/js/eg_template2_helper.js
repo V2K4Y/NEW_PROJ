@@ -1,10 +1,10 @@
 EG_GR_HELPER = {
     getCurrencySymbol: () => {
-        let features_cookie = EG_GR_HELPER.getCookieValueByName('client_features_status');
+        let local_storage_data = localStorage.getItem('client_features_status');
         let currency_symbol = '₹';
-        if (features_cookie !== null) {
-            let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-            currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+        if (local_storage_data) {
+            let features_data = JSON.parse(decodeURIComponent(local_storage_data));
+            currency_symbol = 'currency_symbol' in features_data ? features_data['currency_symbol'] : '₹';
         }
         return currency_symbol;
     },
