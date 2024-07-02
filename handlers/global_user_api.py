@@ -1580,7 +1580,7 @@ class PostSalesAutomation(GlobalUser_BaseHandler):
                     GROUP BY CPS.ID, CPS.total_deal_amount
                     ORDER BY CPS.ID;
                     '''
-                db_result_client_details = await connection.fetch(q, lead_id)
+                db_result_client_details = await connection.fetch(q, int(lead_id))
             
             payment_history = [[_['id'], _['total_deal_amount'], _['enabled_add_ons'], _['payment_history'], _['date_created'], _['due_date_validity']] for _ in db_result_client_details] if db_result_client_details else []
 
