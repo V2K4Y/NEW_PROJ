@@ -194,9 +194,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	$scope.client_features_configurations = {
-		"hide_header_exams_details": ["testseries.gameacademy.in", "proschool.org.in"].includes($scope.host_name),
-		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com", "examsharks.in", "exams.heats.co.in", "meritbodhi.com", "proschool.org.in"].includes($scope.host_name),
-		"hide_total_users_count": ["testseries.gameacademy.in", "proschool.org.in"].includes($scope.host_name)
+		"hide_header_exams_details": ["testseries.gameacademy.in", "proschool.org.in", "educativbeing.in"].includes($scope.host_name),
+		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com", "examsharks.in", "exams.heats.co.in", "meritbodhi.com", "proschool.org.in", "educativbeing.in"].includes($scope.host_name),
+		"hide_total_users_count": ["testseries.gameacademy.in", "proschool.org.in", "educativbeing.in"].includes($scope.host_name)
 	}
 
 	let mi_pack_name = "Mock Interviews"
