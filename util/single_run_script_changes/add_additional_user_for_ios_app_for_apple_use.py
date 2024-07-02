@@ -48,10 +48,10 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     additional_user_for_ios_app_for_apple_use = {
-        "user_name": "iOS Demo Support",
-        "user_email": "iosdemosupport@testseries.com",
-        "user_pass": "iosDem0supp0rt",
-        "user_phone": "1234567896",
+        "user_name": "Galaxy Education",
+        "user_email": "galaxyeducation@galaxy.com",
+        "user_pass": "Galaxy@05",
+        "user_phone": "1111220700",
         "access_level": 9,
         "allow_to_activate_all_tests": True
     }
