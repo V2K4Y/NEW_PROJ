@@ -280,13 +280,14 @@
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0 && !cookie_for_iPhone">
 								<div class="getTs_About_div {{!transformSpace(leftBarD[0])}}_" id="exam_course_test_section_id">
 									<div ng-if="!show_article_individually" id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
-										<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
-										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
+										<h2 class="getTs_AbtHeading" ng-bind="leftBarD[1]"></h2>
+										<p class="firstAbout getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(leftBarD[2]);"></p>
+										<span class="read_more"><a href="javascript:void(0);" ng-if="hide_read_more_btn" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'></a></span>
 									</div>
 									<div class="getTs_About_div" ng-if="show_article_individually" id="{{!transformSpace(leftBarD[0])}}">
 										<h2 class="getTs_AbtHeading" ng-bind="article_mapping_with_nav_bar_ids[current_article_id][1]"></h2>
-										<p id="firstAbout" class="getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(article_mapping_with_nav_bar_ids[current_article_id][2])"></p>
-										<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'></a></span>
+										<p class="firstAbout getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(article_mapping_with_nav_bar_ids[current_article_id][2])"></p>
+										<span class="read_more"><a href="javascript:void(0);" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'></a></span>
 									</div>
 								</div>
 							</div>
