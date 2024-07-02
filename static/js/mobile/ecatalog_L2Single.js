@@ -923,6 +923,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$(".quest_paper_tab").scroll(() => {
 				hideRightLeftArrow();
 			});
+			checkOverflow();
 		},
 		function(error) {
 			console.log("Something went wrong! Please try again later!");
@@ -1411,8 +1412,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	};
 
 	$scope.readMore = function () {
-		$("#firstAbout").css('max-height', 'unset');
-		$('#read_more').hide();
+		$(".firstAbout").css('max-height', 'unset');
+		$('.read_more').hide();
 	};
 	// Get text data for different languages from json file to use on page
 	function getVernacularTextContent(lang_code) {
@@ -1423,6 +1424,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		function Error(response) {
 			if (response.status == 404) {
 				getVernacularTextContent("1")
+			}
+		});
+	}
+
+	function checkOverflow() {
+		let elements = document.querySelectorAll('.firstAbout');
+		elements.forEach(function(element) {
+			if (element.scrollHeight <= element.clientHeight) {
+				$scope.hide_read_more_btn = false;
+			} else {
+				$scope.hide_read_more_btn = true;
 			}
 		});
 	}
