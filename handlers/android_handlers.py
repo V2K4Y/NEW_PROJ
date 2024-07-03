@@ -538,7 +538,7 @@ class GenericHandler(BaseHandler):
                 self.write_api_response(response_ds)
 
         if action == 'get_default_ebook_course_data':
-            ebco_id = 73
+            ebco_id = 4734
             async with self.settings['pool'].acquire() as connection:
                 # Get ebook course details
                 q = '''
