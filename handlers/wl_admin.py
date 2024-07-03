@@ -2915,16 +2915,21 @@ class ContentEditTestProperties(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL3.section_name, L3.section_name) AS l3_name, COALESCE(LL4.section_name, L4.section_name) AS l4_name, L5.test_name AS l5_name,
                         L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id
                     FROM eg_tests AS L5
                     INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_sections AS L3 ON L3.ID=L4.parent_id
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE L5.ID=$1;
-                    '''
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, l5_id)
             response_ds = [(res['l0_id'], res['l0_name']), (res['l1_id'], res['l1_name']), (res['l2_id'], res['l2_name']), (res['l3_id'], res['l3_name']), (res['l4_id'], res['l4_name']), (res['l5_id'], res['l5_name'])]
             return self.write_api_response(response_ds)
