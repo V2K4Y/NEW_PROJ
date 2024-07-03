@@ -802,7 +802,6 @@ export default class L2Page extends Component {
         // API call to get app features data.
         let url = '/api/v1/android/app_feature_status';
         egAPICall(url, (eg_this, resp) => {
-            
             if (resp.status) {
                 // If live class feature is enabled for the app and app is updated then only we will request for notification preference.
                 if (resp.result.data.ft_allow_live_classes && isAppUpdatedToLatestVersion(5.8)) {
@@ -815,6 +814,8 @@ export default class L2Page extends Component {
                         'wv_action': 'request_notification_permisssion'
                     }
                     window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                } else {
+                    eg_this.verifyLoginAndOpenNext();
                 }
                 // If creator mode is active then we set the value of global variable as true and show 'course' keyword instead of 'exam'
                 if (resp.result.data.ft_active_creator_mode) {
