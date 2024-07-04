@@ -225,7 +225,7 @@ async def main():
                             RETURNING ID;
                             '''
                         print('      | q   :', q)
-                        print('      | args:', (new_origin_wl_id, new_user_id, db_course['l2_id'], cleaned_course_name, db_course['course_logo_desktop'], new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'], '\n'))
+                        print('      | args:', (new_origin_wl_id, new_user_id, db_course['l2_id'], cleaned_course_name, new_course_logo_desktop, new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'], '\n'))
                         if commit_changes:
                             new_course_id = await connection.fetchval(q, new_origin_wl_id, new_user_id, db_course['l2_id'], cleaned_course_name, db_course['course_logo_desktop'], new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'])
                             # Add video mapping in "eg_video_course_and_video_mapping"
