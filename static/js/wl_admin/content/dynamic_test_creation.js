@@ -679,6 +679,9 @@ function updateSupportedLanguageList() {
             html += `<option value="${key}">${value['fullname']}</option>`;
         });
         $('#lang_supported').html(html);
+        $(`#lang_supported`).select2({
+            'placeholder': 'Select language'
+        });
     });
 }
 
