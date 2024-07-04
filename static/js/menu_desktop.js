@@ -320,7 +320,6 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         $scope.examSearchLoadingHead = false;
 
         $scope.header_init = function() {
-            getClientFeatureDataForLocalStorage();
             generateMenu();
         }
 
