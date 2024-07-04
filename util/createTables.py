@@ -141,7 +141,7 @@ The idea of the column name in "eg_tests"
                 }
             ],
             "test_id": <test id is string format>,
-            "disable_partial_marking": <store boolean value>,                       # Disable partial marking for the test. For multi-select question if no wrong answer is marked and its not exactly same as the original answers.
+            "disable_partial_marking": <store boolean value>,                       # Disable partial marking for the test. Marks will be rewarded only if the entire answer is correct, with no marks for partially correct answers.
             "sec_timing": <store boolean value>,                                    # Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.
             "optional_sec": <store boolean value>,                                  # If this key will be true then in the test have the optional section.
             "mn_non_comp": <minimum non compulsory section>                         # Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.
