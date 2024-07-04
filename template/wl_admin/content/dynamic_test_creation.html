@@ -3,6 +3,7 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/progress_tracker.min.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">  
 <style>
     th, td {
         vertical-align: middle !important;
@@ -32,6 +33,9 @@
         font-style: italic;
         font-size: x-small;
         color: #acb4bc;
+    }
+    .select2-selection__rendered {
+        text-align: left;
     }
     @media (max-width: 767px) {
         .icon_margin_md {
@@ -338,4 +342,5 @@
 <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/dynamic_test_creation.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 {% end %}

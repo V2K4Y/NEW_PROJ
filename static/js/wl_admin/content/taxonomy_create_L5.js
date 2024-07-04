@@ -32,6 +32,9 @@ function init() {
             LANG_MAP[key] = json_data[key]['fullname'];
         updateLanguage();
     });
+    $(`#lang_supported`).select2({
+        'placeholder': 'Select language'
+    });
 }
 
 function modeSelector() {
