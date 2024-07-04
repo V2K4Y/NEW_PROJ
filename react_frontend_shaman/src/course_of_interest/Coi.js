@@ -102,7 +102,7 @@ export class Coi extends Component {
                             <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more {getCourseOrExamKeyword(true)}</Button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } }></AddMoreExamsScreen1>
+                    <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={this.props.toggleL2Modal} toggleCoiModal={() => { this.toggleModal() } } show_back_arrow={true}></AddMoreExamsScreen1>
                 </div>
             </div>
         )

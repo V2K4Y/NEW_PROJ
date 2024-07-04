@@ -8,6 +8,7 @@ import { HiSearch } from "react-icons/hi";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
 import SearchExams from '../search_exams/SearchExams';
 import CardImages from '../general_components/CardImage';
+import MdArrowBackIosNew from '../general_components/EGBackArrow';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -135,7 +136,10 @@ export class AddMoreExamsScreen1 extends Component {
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
                         <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>
-                            <span>Choose your {getCourseOrExamKeyword(true)}</span>
+                            <div>
+                                {this.props.show_back_arrow ? <MdArrowBackIosNew onClick={() => this.toggleModal()}></MdArrowBackIosNew> : null }
+                                <span>Choose your {getCourseOrExamKeyword(true)}</span>
+                            </div>
                             <HiSearch style={{ width: '25px', height: '25px' }} onClick={() => this.showHideSearchModal(true)}/>
                         </Modal.Header>
                         <Modal.Body>
