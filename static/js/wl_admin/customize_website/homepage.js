@@ -111,7 +111,7 @@ function demoVideoList() {
                 <div class="table-responsive">
                     <table class="table table-dark">
                         <tbody>
-                            <tr onclick="PlayDemoVideo('Twex96TFj64')" style="cursor: pointer;">
+                            <tr onclick="PlayDemoVideo('_k2sn5iJ6AY')" style="cursor: pointer;">
                                 <th class="align-middle pr-0 pl-1 text-center">1.</th>
                                 <td class="font-weight-bold align-middle pl-0">Basic new UI customisation</td>
                                 <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
@@ -121,7 +121,7 @@ function demoVideoList() {
                                 <td class="font-weight-bold align-middle pl-0">Creating your own custom page footer</td>
                                 <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
                             </tr>
-                            <tr onclick="PlayDemoVideo('KUb2RKYz4A8')" style="cursor: pointer;">
+                            <tr onclick="PlayDemoVideo('-prEzN5GU-U')" style="cursor: pointer;">
                                 <th class="align-middle pr-0 pl-1 text-center">3.</th>
                                 <td class="font-weight-bold align-middle pl-0">Adding or updating image</td>
                                 <td ><a class="btn btn-primary float-right" style="color: #ffffff;">Watch</a></td>
