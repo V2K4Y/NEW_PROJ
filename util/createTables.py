@@ -1597,7 +1597,7 @@ eg_coupons = '''
 CREATE TABLE eg_%s_coupons (
     ID SERIAL NOT NULL,
     coupongroup_id INTEGER NOT NULL,
-    coupon_type NUMERIC(1) NOT NULL,
+    coupon_type NUMERIC(2) NOT NULL,
     coupon_code VARCHAR(12) NOT NULL UNIQUE,
     coupon_price NUMERIC(8, 2) NOT NULL,
     max_discount NUMERIC(8, 2) NOT NULL,
