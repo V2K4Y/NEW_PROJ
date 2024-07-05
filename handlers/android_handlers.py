@@ -297,6 +297,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         # This is because after exam switching feature was enabled, exam from another package can start reflecting in currently active package.
         # Therefore when "l2_id" is passed, then we calculate the value of "active_current_affairs" according to it and not package name.
         app_active_l2_id = self.get_argument("l2_id", None)
+        also_send_l2_name = self.get_argument("also_send_l2_name", None)
         if app_active_l2_id is not None:
             app_active_l2_id = int(app_active_l2_id)
 
@@ -463,6 +464,15 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_total_test = await connection.fetchval(q, app_active_l2_id)
                 response_ds['tests_available'] = db_result_total_test > 0
+            if also_send_l2_name is not None:
+                q = '''
+                    SELECT COALESCE(LL2.exam_name, L2.exam_name) as l2_name
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    WHERE L2.ID = $1;
+                    ''' % self.eg_hosttable_prefix
+                l2_name = await connection.fetchval(q, app_active_l2_id)
+                response_ds['l2_name'] = l2_name
 
         self.write_api_response(response_ds)
 
