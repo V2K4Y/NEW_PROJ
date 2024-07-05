@@ -368,7 +368,7 @@ def expireCookie(add_header, cookie_name, domain, path):
 ###############################################################################################################
 
 
-async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=None, live_class_course_id=None, video_course_id=None, ebook_course_id=None):
+async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=None, live_class_course_id=None, video_course_id=None, ebook_course_id=None, combined_pack=False):
     '''
     To merge into the existing payment flow, we need the user login cookie for the student
     Hence follow the below algorithm:
@@ -390,42 +390,59 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
     # Get coupon code corresponding to this coupon group and check if old user login session exists
     async with self.settings['pool'].acquire() as connection:
         # Get coupon
-        if live_class_course_id is not None:
+        if combined_pack:
             q = '''
                 SELECT coupon_code
                 FROM eg_%s_coupons
-                WHERE coupon_type = 7 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                WHERE coupon_type = 10 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
                 ORDER BY ID DESC LIMIT 1;
                 ''' % self.eg_hosttable_prefix
             coupon_code = await connection.fetchval(q)
-            json_data['lcco_id'] = live_class_course_id
-        elif video_course_id is not None:
-            q = '''
-                SELECT coupon_code
-                FROM eg_%s_coupons
-                WHERE coupon_type = 8 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
-                ORDER BY ID DESC LIMIT 1;
-                ''' % self.eg_hosttable_prefix
-            coupon_code = await connection.fetchval(q)
-            json_data['vdco_id'] = video_course_id
-        elif ebook_course_id is not None:
-            q = '''
-                SELECT coupon_code
-                FROM eg_%s_coupons
-                WHERE coupon_type = 9 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
-                ORDER BY ID DESC LIMIT 1;
-                ''' % self.eg_hosttable_prefix
-            coupon_code = await connection.fetchval(q)
-            json_data['ebco_id'] = ebook_course_id
+            if pack_id:
+                json_data['pack_id'] = pack_id
+            if live_class_course_id:
+                json_data['lcco_id'] = live_class_course_id
+            if video_course_id:
+                json_data['vdco_id'] = video_course_id
+            if ebook_course_id:
+                json_data['ebco_id'] = ebook_course_id
         else:
-            q = '''
-                SELECT coupon_code
-                FROM eg_%s_coupons
-                WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
-                ORDER BY ID DESC LIMIT 1;
-                ''' % self.eg_hosttable_prefix
-            coupon_code = await connection.fetchval(q, coupongroup_id)
-            json_data['pack_id'] = pack_id
+            if live_class_course_id is not None:
+                q = '''
+                    SELECT coupon_code
+                    FROM eg_%s_coupons
+                    WHERE coupon_type = 7 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                    ORDER BY ID DESC LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_code = await connection.fetchval(q)
+                json_data['lcco_id'] = live_class_course_id
+            elif video_course_id is not None:
+                q = '''
+                    SELECT coupon_code
+                    FROM eg_%s_coupons
+                    WHERE coupon_type = 8 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                    ORDER BY ID DESC LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_code = await connection.fetchval(q)
+                json_data['vdco_id'] = video_course_id
+            elif ebook_course_id is not None:
+                q = '''
+                    SELECT coupon_code
+                    FROM eg_%s_coupons
+                    WHERE coupon_type = 9 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                    ORDER BY ID DESC LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_code = await connection.fetchval(q)
+                json_data['ebco_id'] = ebook_course_id
+            else:
+                q = '''
+                    SELECT coupon_code
+                    FROM eg_%s_coupons
+                    WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+                    ORDER BY ID DESC LIMIT 1;
+                    ''' % self.eg_hosttable_prefix
+                coupon_code = await connection.fetchval(q, coupongroup_id)
+                json_data['pack_id'] = pack_id
         if coupon_code is None:
             return False
         json_data['coupon_code'] = coupon_code
@@ -462,6 +479,8 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=Non
         'status': 'success',
         'amount': resp['amount']
     }
+    if combined_pack:
+        post_data['combined_pack'] = True
     async with aiohttp.ClientSession() as session:
         payment_response = await session.post(url, data=post_data, headers=headers)
 

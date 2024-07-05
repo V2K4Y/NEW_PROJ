@@ -477,6 +477,7 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
         self.cc_user_emails = ds_userdetails.get('cc_user_emails')
         self.generic_mail_subject = ds_userdetails['generic_mail_subject']
         self.generic_mail_body = ds_userdetails['generic_mail_body']
+        self.combined_pack = ds_userdetails.get('combined_pack') # Required in case of combined pack purchase
         self.ds_userdetails = ds_userdetails
         ##################################################################
 
@@ -489,7 +490,10 @@ class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
-        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.combined_pack:
+            self.mail_data = {'subject': self.generic_mail_subject, 'message' : self.generic_mail_body}
+        else:
+            self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
             if 'cc_users_emails' in self.shortcodes:

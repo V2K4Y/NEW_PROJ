@@ -61,11 +61,11 @@ async def main(db_commit):
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    group_name = 'All L2 Packages'
-    group_code = '1096'
-    description = 'This package covers all the L2 exams for 12 months'
+    group_name = 'Master Key'
+    group_code = '1098'
+    description = "This covers Live Class Course, Video Course, E-Book Course and Testseries, combined or optional for a user."
     level_applicable = 2
-    packages_covered_by_this_group = await getAllL2ExamPackages(pool)  # Enter exam packages list here , currently we have requirement for all L2 packages thats why we called this function.
+    packages_covered_by_this_group = 'ALL'
     activation_code_only = True
     purchasable = True
     validity = 365
