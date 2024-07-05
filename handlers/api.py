@@ -29,6 +29,7 @@ from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 from handlers.services.notifications.main import Mail_Notification
+from handlers.services.notifications.utils import paymentGatewayTypeReadable
 
 
 
@@ -5548,7 +5549,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
             # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
             # In below code block we are calculating total cart value of the transaction for which this fuction has been called.
             # We get that by getting price of availabe purchasables i.e ts_package, book, pi_package.
-            if coupon['coupon_type'] == 5:
+            if coupon['coupon_type'] in [5, 10]:
                 cart_value = 0
                 if ts_package_id:
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
@@ -5643,7 +5644,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9]:
+    if coupon['coupon_type'] in [1, 5, 6, 7, 8, 9, 10]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
@@ -7159,8 +7160,9 @@ class ZeroAmountPostPayment(BaseHandler):
         gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
+        combined_pack = await self.sanitize_input(self.get_body_argument('combined_pack', False))
         if status == 'success':
-            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount),combined_pack=combined_pack)
         else:
             self.write_api_response("", False, status)
 
@@ -7984,7 +7986,7 @@ class PaymentWebhook(BaseHandler):
             await awaitPostSalesPaymentSuccess(self, payment_mode, txnid, gateway_txnid, amount)
 
 
-async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None, combined_pack=False):
     '''
     Argument details:
         • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
@@ -8025,6 +8027,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
     ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id, erpsf_id = None, None, None, None, None, None, None, None
     gateway_type, transaction_id, client_earning_initiated_by_edugorilla = None, None, None
     payment_already_completed = False
+    user_id = None
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -8032,7 +8035,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
-                ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id']
+                ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id, user_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['user_id']
                 if 'erpsf_id' in temp_session:
                     erpsf_id = temp_session['erpsf_id']
                 # Obtain gateway type
@@ -8067,10 +8070,10 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
             else:
                 # Check whether payment is already completed. Otherwise return control from this point as the "gateway_txnid" is invalid
-                q = "SELECT gateway_type, ID, txnid, package_id FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
+                q = "SELECT gateway_type, ID, txnid, package_id, user_id, video_course_id, live_class_course_id, ebook_course_id FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
                 result = await connection.fetchrow(q, gateway_txnid)
                 if result:
-                    ts_package_id, txnid = result['package_id'], result['txnid']
+                    ts_package_id, txnid, vdco_id, ebco_id, lcco_id, user_id = result['package_id'], result['txnid'], result['video_course_id'], result['live_class_course_id'], result['ebook_course_id'], result['user_id']
                     payment_already_completed = True
                     gateway_type, transaction_id = result['gateway_type'], result['id']
                 else:
@@ -8115,12 +8118,207 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     pass
 
     ############################################## NOTIFICATION ########################################################
-    if not payment_already_completed and ts_package_id:
+    if not payment_already_completed and ts_package_id or not payment_already_completed and combined_pack:
         # The below notitiation only make sense when the purchased package is of Testseries type, and is designed to work only for that.
         # Hence we do an extra check for "ts_package_id", so that when its None (can happen when PI or Book is purchased)
 
         # Send notification to user
-        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
+        if combined_pack:
+            async with pool.acquire() as connection:
+                # Fetching generic mail access key
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'generic_mail_access_key';"
+                generic_mail_access_key = await connection.fetchval(q)
+
+                video_course_name, live_class_course_name, ebook_course_name = None, None, None
+                package_details = []
+                course_names_list = []
+                mock_test_and_course_string_list = []
+                package_details_html, video_course_html, live_class_course_html, ebook_course_html, package_validity_access_string_html = "", "", "", "", ""
+                if vdco_id or lcco_id or ebco_id:
+                    mock_test_and_course_string_list.append('courses')
+                if ts_package_id:
+                    q = '''
+                        SELECT EPWC.pack_name::TEXT, EP.validity::INT FROM eg_%s_exam_package_wl_client AS EPWC
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+                        WHERE EPWC.id = $1;
+                        ''' % eg_hosttable_prefix
+                    db_result_package_details =  await connection.fetch(q, ts_package_id)
+                    for _ in db_result_package_details:
+                        package_details.append(_['pack_name'])
+                        package_details.append(_['validity'])
+                    mock_test_and_course_string_list.append('mock tests')
+                    package_details_html = '''
+                                            <tr>
+                                                <td align="right" valign="top" style="color: #282829; font-weight: 600; font-size: 14px; width: 45%;">
+                                                    Testseries <br>Package Name & Validity:
+                                                </td>
+                                                <td style="color: #282829; padding-left: 10px; font-size: 14px; vertical-align: middle;">{0} {1} Days</td>
+                                            </tr>
+                                            '''.format(package_details[0], package_details[1])
+
+                    package_validity_access_string_html = '''
+                                                        <tr>
+                                                            <td  style="color: #282829; font-size: 14px; font-weight: 400; line-height:1.5">
+                                                                and attempt all mock tests available in
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td  style="color: #282829; font-size: 14px; font-weight: 400; line-height:1.5">
+                                                                you <span style="font-weight: 600;">{0}</span> package
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td  style="color: #282829; font-size: 14px; font-weight: 400; line-height:1.5">
+                                                                for<span style="font-weight: 600;"> next {1} Days.</span> 
+                                                            </td>
+                                                        </tr>
+                                                        '''.format(package_details[0], package_details[1])
+
+                if vdco_id:
+                    q = "SELECT course_name FROM eg_video_courses WHERE id = $1"
+                    video_course_name =  await connection.fetchval(q, vdco_id)
+                    video_course_html = '''
+                        <tr>
+                            <td align="right" valign="top" style="color: #282829; font-weight: 600; font-size: 14px; width: 45%;">
+                                Video Course Name:
+                            </td>
+                            <td style="color: #282829; padding-left: 10px; font-size: 14px">
+                                {0}
+                            </td>
+                        </tr>'''.format(video_course_name) 
+                    course_names_list.append(video_course_name)
+                if lcco_id:
+                    q = "SELECT course_name FROM eg_live_class_courses WHERE id = $1"
+                    live_class_course_name =  await connection.fetchval(q, lcco_id)
+                    live_class_course_html = '''
+                        <tr>
+                            <td align="right" valign="top" style="color: #282829; font-weight: 600; font-size: 14px; width: 45%;">
+                                Live Course Name:
+                            </td>
+                            <td style="color: #282829; padding-left: 10px; font-size: 14px">
+                                {0}
+                            </td>
+                        </tr> '''.format(live_class_course_name)
+                    course_names_list.append(live_class_course_name)
+                if ebco_id:
+                    q = "SELECT course_name FROM eg_ebook_courses WHERE id = $1"
+                    ebook_course_name =  await connection.fetchval(q, ebco_id)
+                    ebook_course_html = '''
+                        <tr>
+                            <td align="right" valign="top" style="color: #282829; font-weight: 600; font-size: 14px; width: 45%;">
+                                E-Book Course Name:
+                            </td>
+                            <td style="color: #282829; padding-left: 10px; font-size: 14px">
+                                {0}
+                            </td>
+                        </tr> '''.format(ebook_course_name)
+                    course_names_list.append(ebook_course_name)
+
+                q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
+                user_details = await connection.fetchrow(q, user_id)
+        
+                # Get company basic details
+                meta_keys = ['name_brand', 'contact_email', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key=ANY($2::text[]);"
+                # Get comapny's fqdn to get absolute path of image logo url
+                fqdn = await connection.fetchval("SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1", eg_hosttable_prefix)
+                meta_values = {_['meta_key']: _['meta_value'] for _ in  await connection.fetch(q, eg_hosttable_prefix, meta_keys)}
+                DS = {
+                    'company_name': meta_values['name_brand'],
+                    'company_email': meta_values['contact_email'],
+                    'company_logo_header_url': fqdn+meta_values['logo_header'],
+                    'company_website_url': fqdn,
+                    'company_facebook_url': meta_values['url_facebook'],
+                    'company_twitter_url': meta_values['url_twitter'],
+                    'company_youtube_url': meta_values['url_youtube'],
+                    'company_linkedin_url': meta_values['url_linkedin']
+                }
+            
+            mail_css = '''
+                        <style type="text/css">
+                            @media only screen and (min-width: 620px) {
+                            .u-row {
+                                width: 600px !important;
+                            }
+                            .u-row .u-col {
+                                vertical-align: top;
+                            }
+
+                            .u-row .u-col-100 {
+                                width: 600px !important;
+                            }
+
+                            }
+
+                            @media (max-width: 620px) {
+                            .u-row-container {
+                                max-width: 100% !important;
+                                padding-left: 0px !important;
+                                padding-right: 0px !important;
+                            }
+                            .u-row .u-col {
+                                min-width: 320px !important;
+                                max-width: 100% !important;
+                                display: block !important;
+                            }
+                            .u-row {
+                                width: 100% !important;
+                            }
+                            .u-col {
+                                width: 100% !important;
+                            }
+                            .u-col > div {
+                                margin: 0 auto;
+                            }
+                            }
+                            body {
+                            margin: 0;
+                            padding: 0;
+                            }
+
+                            table,
+                            tr,
+                            td {
+                            vertical-align: top;
+                            border-collapse: collapse;
+                            }
+
+                            .ie-container table,
+                            .mso-container table {
+                            table-layout: fixed;
+                            }
+
+                            * {
+                            line-height: inherit;
+                            }
+
+                            a[x-apple-data-detectors='true'] {
+                            color: inherit !important;
+                            text-decoration: none !important;
+                            }
+
+                            table, td { color: #000000; } #u_body a { color: #0000ee; text-decoration: underline; }
+                        </style>
+                        '''
+            
+            with open('static/email_template.html', 'r') as file:
+                file_content = file.read()
+            mail_body = file_content.format(mail_css, DS['company_logo_header_url'], user_details['user_name'], '%s package%s' % (package_details[0], ', ' if course_names_list else '') if package_details else '', ', '.join(course_names_list[0:-1]) + ' and ' + course_names_list[-1] if len(course_names_list) > 1 else course_names_list[0] if course_names_list else '', " and ".join(mock_test_and_course_string_list) if len(mock_test_and_course_string_list) > 1 else mock_test_and_course_string_list[0], DS['company_website_url'],  user_details['user_email'],  " and ".join(mock_test_and_course_string_list) if len(mock_test_and_course_string_list) > 1 else mock_test_and_course_string_list[0],  package_details_html,  video_course_html,  live_class_course_html,  ebook_course_html,  paymentGatewayTypeReadable(gateway_type),  txnid,  DS['company_name'],  DS['company_website_url'], user_details['user_email'], user_details['user_email'], DS['company_twitter_url'], DS['company_facebook_url'], DS['company_youtube_url'], DS['company_linkedin_url'])
+
+            json_data = {
+                'action': 'send_generic_mail_notification',
+                'user_ids': escape.json_encode([user_id]),
+                'client_id': eg_hosttable_prefix,
+                'generic_mail_access_key': generic_mail_access_key,
+                'generic_mail_subject': '%s, your payment for package was successful. Start Practicing Now!' % (user_details['user_name']),
+                'generic_mail_body': mail_body,
+                'combined_pack' : combined_pack
+            }
+            url = '%s/api/v1/generic_handler' % os.getenv('HOME_URL')
+            async with aiohttp.ClientSession() as session:
+                await session.put(url, data=json_data)
+        else:
+            await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
         '''
         Send notification to admin only if T+2 is enabled. This is because we have updated the template for
         event "PACK_PURCHASE" and "COMPANY_ADMIN". This new template is intended to let the client know about his
@@ -10540,6 +10738,7 @@ class GenericHandler(BaseHandler):
             cc_user_ids = self.get_body_argument('cc_user_ids', None)
             email_ds = self.get_body_argument('email_ds', None)
             client_id = int(self.get_body_argument('client_id'))
+            combined_pack = self.get_body_argument('combined_pack', None)
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
@@ -10554,7 +10753,8 @@ class GenericHandler(BaseHandler):
                             'generic_mail_body': generic_mail_body,
                             'user_email': email,
                             'user_name': email_ds['user_name'],
-                            'company_logo_header_url': email_ds['company_logo_header_url']
+                            'company_logo_header_url': email_ds['company_logo_header_url'],
+                            'combined_pack' : combined_pack
                         }
                         await sendMailNotification(self.settings['pool'], client_id, "GENERIC_MAIL", "USER", generic_mail_data)
                 else:
@@ -10563,7 +10763,8 @@ class GenericHandler(BaseHandler):
                         generic_mail_data = {
                             'generic_mail_subject': generic_mail_subject,
                             'generic_mail_body': generic_mail_body,
-                            'user_id': user_id
+                            'user_id': user_id,
+                            'combined_pack' : combined_pack
                         }
                         if cc_user_ids:
                             generic_mail_data['cc_user_ids'] =  escape.json_decode(cc_user_ids)

@@ -8899,6 +8899,7 @@ class ajaxPackages(BaseHandler):
         else:
             raise HTTPError(404)
 
+
     @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
@@ -9051,7 +9052,7 @@ class CouponsStatus(BaseHandler):
                     WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = ANY($1::INT[])
                     GROUP BY coupon_type;
                     ''' % self.eg_hosttable_prefix
-                db_result_coupon_count = await connection.fetch(q, [7, 8, 9])
+                db_result_coupon_count = await connection.fetch(q, [7, 8, 9, 10])
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
                 q = '''
@@ -9083,6 +9084,8 @@ class CouponsStatus(BaseHandler):
                 response_ds['video_course_coupons_count'] = coupon_type_and_active_count_mapping[8]
             if coupon_type_and_active_count_mapping.get(9) is not None:
                 response_ds['ebook_course_coupons_count'] = coupon_type_and_active_count_mapping[9]
+            if coupon_type_and_active_count_mapping.get(10) is not None:
+                response_ds['single_activation_coupons_count'] = coupon_type_and_active_count_mapping[10]
             self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
@@ -9371,14 +9374,13 @@ class ajaxAllotActivationKey(BaseHandler):
             coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
             coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
             coupon_for_ebook_courses = self.get_body_argument('coupon_for_ebook_courses', None)
+            pack_id = int(self.get_body_argument("pack_id", None)) if self.get_body_argument("pack_id", None) else None
+            combined_pack = self.get_body_argument('combined_pack', None)
+            live_class_course_id = None
+            video_course_id = None
+            ebook_course_id = None
             
-            # Check live class course,video course and E-Library coupon has already been alloted to the selected user.
-            if coupon_for_live_class or coupon_for_video_courses or coupon_for_ebook_courses:
-                live_class_course_id = int(self.get_body_argument("live_class_course_id", None)) if self.get_body_argument("live_class_course_id", None) else None
-                video_course_id = int(self.get_body_argument("video_course_id", None)) if self.get_body_argument("video_course_id", None) else None
-                ebook_course_id = int(self.get_body_argument("ebook_course_id", None)) if self.get_body_argument("ebook_course_id", None) else None
-                additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
-                course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
+            async def checkPayment(additional_q, course_id):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT COUNT(1)
@@ -9386,19 +9388,60 @@ class ajaxAllotActivationKey(BaseHandler):
                         WHERE user_id = $1 AND %s = $2;
                         ''' %(self.eg_hosttable_prefix, additional_q)
                     course_purchased_by_user = await connection.fetchval(q, user_id, course_id)
-                    if course_purchased_by_user:
-                        return self.write_api_response("", False, "This course is already allocated to the selected user.")
-                if coupon_for_live_class:
-                    status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
-                elif coupon_for_video_courses:
-                    status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
-                elif coupon_for_ebook_courses:
-                    status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
-            else:
-                pack_id = int(self.get_body_argument("pack_id"))
-                coupongroup_id = int(self.get_body_argument("coupongroup_id"))
-                status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+                    return course_purchased_by_user
 
+            # Check live class course,video course and E-Library coupon has already been alloted to the selected user.
+            if coupon_for_live_class or coupon_for_video_courses or coupon_for_ebook_courses:
+                live_class_course_id = int(self.get_body_argument("live_class_course_id", None)) if self.get_body_argument("live_class_course_id", None) else None
+                video_course_id = int(self.get_body_argument("video_course_id", None)) if self.get_body_argument("video_course_id", None) else None
+                ebook_course_id = int(self.get_body_argument("ebook_course_id", None)) if self.get_body_argument("ebook_course_id", None) else None
+                
+                additional_q = ""
+                error_message_array = []
+                if combined_pack:
+                    if coupon_for_live_class:
+                        additional_q = "live_class_course_id"
+                        result = await checkPayment(additional_q, live_class_course_id)
+                        if result:
+                            error_message_array.append("Live Class Course")
+                    if coupon_for_video_courses:
+                        additional_q = "video_course_id"
+                        result = await checkPayment(additional_q, video_course_id)
+                        if result:
+                            error_message_array.append("Video Course")
+                    if coupon_for_ebook_courses:
+                        additional_q = "ebook_course_id"
+                        result = await checkPayment(additional_q, ebook_course_id)
+                        if result:
+                            error_message_array.append("E-Book Course")
+                    if error_message_array:
+                        error_message_array_length = len(error_message_array)
+                        error_message = "%s %s already allocated to the selected user." % (
+                            ", ".join(error_message_array) if error_message_array_length > 1 else error_message_array[0],
+                            'are' if error_message_array_length > 1 else 'is'
+                        )
+                        return self.write_api_response("", False, error_message)
+                else:
+                    additional_q  = "live_class_course_id" if coupon_for_live_class else "video_course_id" if coupon_for_video_courses else "ebook_course_id"
+                    course_id = live_class_course_id if live_class_course_id else video_course_id if video_course_id else ebook_course_id
+                    result = await checkPayment(additional_q, course_id)
+                    if result:
+                        return self.write_api_response("", False, "This course is already allocated to the selected user.")
+                
+                if not combined_pack:
+                    if coupon_for_live_class:
+                        status, error_msg = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+                    elif coupon_for_video_courses:
+                        status, error_msg = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
+                    elif coupon_for_ebook_courses:
+                        status, error_msg = await allotActivationKeyFunc(self, user_id, ebook_course_id=ebook_course_id)
+            else:
+                if not combined_pack:
+                    coupongroup_id = int(self.get_body_argument("coupongroup_id"))
+                    status, error_msg = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+            
+            if combined_pack:
+                status, error_msg = await allotActivationKeyFunc(self, user_id, pack_id=pack_id, live_class_course_id=live_class_course_id, video_course_id=video_course_id, ebook_course_id=ebook_course_id, combined_pack=True)
             if status:
                 return self.write_api_response(True)
             else:

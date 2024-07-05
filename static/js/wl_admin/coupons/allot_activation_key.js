@@ -66,7 +66,7 @@ function initializePurchasableCouponGroupsDetails() {
     });
 }
 
-function fillCouponDropdownAndShowCard() {
+function fillCouponDropdownAndShowCard(combined_pack = false) {
     let url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
         let html = "";
@@ -102,7 +102,7 @@ function fillCouponDropdownAndShowCard() {
                 html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
             });
         }
-        if(Object.keys(PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA).length !== 0 || data.live_class_course_coupons_count || data.video_course_coupons_count || data.ebook_course_coupons_count) {
+        if((Object.keys(PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA).length !== 0 || data.live_class_course_coupons_count || data.video_course_coupons_count || data.ebook_course_coupons_count || data.single_activation_coupons_count) && !combined_pack) {
             if (data.video_course_coupons_count) {
                 let features_cookie_value = getCookie('website_features_status');
                 if (features_cookie_value != null) {
@@ -133,6 +133,10 @@ function fillCouponDropdownAndShowCard() {
                 }
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'] = data.ebook_course_coupons_count;
             }
+            if (data.single_activation_coupons_count) {
+                html += `<option value="combined_pack">Master Key</option>`;
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['single_activation_coupons_count'] = data.single_activation_coupons_count;
+            }
             $('#coupongroup_type select').html(html);
             // Check if a previous activation group exists in URL. In which case select it by default.
             // This will be useful when admin is alloting same group to many students. Otherwise select -1 index for onchange property to work properly.
@@ -148,23 +152,28 @@ function fillCouponDropdownAndShowCard() {
                 $('#coupongroup_type select').prop("selectedIndex", -1);
             }
         } else {
-            html = `
-                <div class="text-center">
-                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No coupons available</div>
-                </div>`;
-            $('#coupongroup_type').html(html);
+            if (combined_pack) {
+                $('#select_category select').html(html);
+                $('#select_category select').prop("selectedIndex", -1);
+            } else {
+                html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No coupons available</div>
+                    </div>`;
+                $('#coupongroup_type').html(html);
+            }
         }
     });
 }
 
-function couponGroupSelect(coupongroup_id_or_type) {
+function couponGroupSelect(coupongroup_id_or_type, combined_pack = false) {
     // Update and show packages in that coupon group. Its written in a separate function, because query string is present in URL,
     // for auto selection, then we need to wait until the global variable is initialized. As for maximum generalization, data was obtaibed from different API calls.
     // In such we might need to execute same instruction from 2 places
     function updatePackagesInCouponGroupDropdown() {
         // STEP 1: Update general stat about coupon group
-        if (coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS) {
+        if ((coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS) || (combined_pack && (coupongroup_id_or_type in PURCHASABLE_COUPON_GROUP_DETAILS))) {
             if ($('#package_error_message').length) {
                 $('#package_error_message').remove();
             }
@@ -178,10 +187,36 @@ function couponGroupSelect(coupongroup_id_or_type) {
                             <i class="fa fa-info-circle fa-lg"></i>
                         </button>
                     </td>
-                    <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]}</td>
+                    ${!combined_pack ? `<td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id_or_type]} </td>` : ''}
                 </tr>`;
-            $('#coupongroup_status tbody').html(html);
-            $('#coupongroup_status, #testseries_coupon_status').fadeIn();
+            
+            let table_html = `
+                <div class="form-group row justify-content-center" id="coupongroup_status">
+                    <div class="col-md-3"></div>
+                    <div class="col-md-6" id="testseries_coupon_status">
+                        <table class="table table-sm table-bordered text-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Validity (days)</th>
+                                    <th>Level Applicable</th>
+                                    <th>Exams Covered</th>
+                                     ${!combined_pack ? `<th>Currently Available</th>` : ""}
+                                </tr>
+                            </thead>
+                            <tbody>${html}</tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6" id="live_class_course_coupon_status" style="display:none;"></div>
+                    <div class="col-md-6" id="video_course_coupon_status" style="display:none;"></div>
+                    <div class="col-md-6" id="ebook_course_coupon_status" style="display:none;"></div>
+                    <div class="col-md-6" id="combined_coupon_status" style="display:none;"></div>
+                </div>`;
+            $("#coupongroup_status").remove();
+            if (combined_pack) {
+                $('#select_category').after(table_html);
+            } else {
+                $("#coupongroup_type").after(table_html);
+            }
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
     
             // STEP 2: Update dropdown data for packages
@@ -211,16 +246,20 @@ function couponGroupSelect(coupongroup_id_or_type) {
                     $('#select_package select').trigger('onchange');
                 }
             } else {
-                $('#select_package select')[0].selectedIndex = -1;
+                $('#select_package select').val(null).trigger('change');
             }
             $('#select_package').fadeIn();
         } else {
-            $('#coupongroup_type').siblings().hide();
+            $('#coupongroup_status, #select_package, #student_search, #student_suggestions, #allot_button').hide();
             let html = "<div id='package_error_message' class='text-danger small font-weight-bold mt-2'> **Package associated with the provided coupon is currently unavailable. Please import the necessary packages. </div>";
-            $(html).insertAfter("select[name='coupongroup_type']");
+            if (combined_pack) {
+                $('#select_category div').append(html);
+            } else {
+                $(html).insertAfter("select[name='coupongroup_type']");
+            }
         }
     }
-    function showAllCourses(coupongroup_id_or_type) {
+    function showAllCourses(coupongroup_id_or_type, allot_combined_pack = false) {
         // This function is for showing available courses according to the "coupongroup_id_or_type".
         // Currently this function is only support two values of "coupongroup_id_or_type" i.e. 'live_class_course' and 'video_course'
         let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_${coupongroup_id_or_type}s`;
@@ -235,22 +274,36 @@ function couponGroupSelect(coupongroup_id_or_type) {
                     $('#select_live_class_course_id select').html(html);
                     $('#select_live_class_course_id select').select2({width: '100%'});
                     $('#select_live_class_course_id').fadeIn();
-                    $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
-                } else if (coupongroup_id_or_type === 'video_course') {
+                    if(allot_combined_pack) {
+                        $('#select_live_class_course_id label').text('Select Live Class Course');
+                    } else {
+                        $('#video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+                    }
+                }
+                if (coupongroup_id_or_type === 'video_course') {
                     $('#select_video_course_id select').html(html);
                     $('#select_video_course_id select').select2({width: '100%'});
                     $('#select_video_course_id').fadeIn();
-                    $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
-                } else if (coupongroup_id_or_type === 'ebook_course') {
+                    if(allot_combined_pack) {
+                        $('#select_video_course_id label').text('Select Video Course');
+                    } else {
+                        $('#live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+                    }
+                }
+                if (coupongroup_id_or_type === 'ebook_course') {
                     $('#select_ebook_course_id select').html(html);
                     $('#select_ebook_course_id select').select2({width: '100%'});
                     $('#select_ebook_course_id').fadeIn();
-                    $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
+                    if(allot_combined_pack) {
+                        $('#select_ebook_course_id label').text('Select Ebook Course');
+                    } else {
+                        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
+                    }
                 }
             } else {
                 generateAlert(false, response.msg);
             }
-        })
+        });
     }
     $('select[name=coupongroup_type]').siblings().remove();
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
@@ -258,30 +311,42 @@ function couponGroupSelect(coupongroup_id_or_type) {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
-        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
         $('#select_live_class_course_id select').prop('required', true);
         $('#select_package select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'video_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
-        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id, #ebook_course_coupon_status, #select_ebook_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
         $('#select_video_course_id select').prop('required', true);
         $('#select_package select, #select_live_class_course_id select, #select_ebook_course_id select').prop('required', false);
     } else if (coupongroup_id_or_type === 'ebook_course') {
         let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count']}`;
         showAllCourses(coupongroup_id_or_type);
         $('#coupongroup_status #ebook_course_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id').fadeOut();
-        $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #combined_coupon_status').fadeOut();        $('#coupongroup_status, #ebook_course_coupon_status').fadeIn();
         $('#select_ebook_course_id select').prop('required', true);
         $('#select_package select, #select_live_class_course_id select, #select_video_course_id select').prop('required', false);
+    } else if (coupongroup_id_or_type === 'combined_pack') {
+        let coupon_count_html = `<strong>Available Activation Keys:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['single_activation_coupons_count']}`;
+        $('#coupongroup_status #combined_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status, #select_live_class_course_id,  #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status').fadeOut()
+        $('#coupongroup_status, #combined_coupon_status').fadeIn();
+        fillCouponDropdownAndShowCard(true)
+        $('#select_category').show();
+        $('#select_category select, #select_package select, #select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false)
+        let coupon_groups_name = ['live_class_course', 'ebook_course', 'video_course']
+        coupon_groups_name.forEach((element) => {
+            showAllCourses(element, true);
+        })
     } else {
         $('#select_package select').prop('required', true);
         $('#select_live_class_course_id select, #select_video_course_id select, #select_ebook_course_id select').prop('required', false);
-        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id, #ebook_course_coupon_status, #select_ebook_course_id').fadeOut();
+        $('#live_class_course_coupon_status, #video_course_coupon_status, #ebook_course_coupon_status').fadeOut();
+        if (!combined_pack) {
+            $('#combined_coupon_status, #select_category, #select_live_class_course_id, #select_video_course_id, #select_ebook_course_id').fadeOut();
+        }
         if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
             updatePackagesInCouponGroupDropdown();
         } else {
@@ -337,8 +402,8 @@ function studentSelect() {
 function allotCoupon() {
     // Disable Allot Button until the request is Completed
     $(`#allot_button`).prop('disabled', true);
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
+    if (!$('#coupon_allotment_form')[0].checkValidity()) {
+        $('#coupon_allotment_form').find(':submit').click();
         return;
     }
 
@@ -346,25 +411,51 @@ function allotCoupon() {
     let data = {
         user_id: $("input[name='student_id']:checked").val()
     };
+
     let coupongroup_type = $('select[name="coupongroup_type"]').val();
-    if (coupongroup_type === 'live_class_course') {
+    let combined_pack = $('#coupongroup_type select').val() == 'combined_pack';
+    let combined_success_message_array = [];
+    if ((coupongroup_type === 'live_class_course' || combined_pack) && $('#select_live_class_course_id select').val()) {
         data['coupon_for_live_class'] = true;
         data['live_class_course_id'] = $('#select_live_class_course_id select').val();
-    } else if (coupongroup_type === 'video_course') {
+        if (combined_pack) {
+            combined_success_message_array.push("Live Class Course");
+        }
+    }
+    if ((coupongroup_type === 'video_course' || combined_pack) && $('#select_video_course_id select').val()) {
         data['coupon_for_video_courses'] = true;
         data['video_course_id'] = $('#select_video_course_id select').val();
-    } else if (coupongroup_type === 'ebook_course') {
+        if (combined_pack) {
+            combined_success_message_array.push("Video Course");
+        }
+    }
+    if ((coupongroup_type === 'ebook_course' || combined_pack) && $('#select_ebook_course_id select').val()) {
         data['coupon_for_ebook_courses'] = true;
         data['ebook_course_id'] = $('#select_ebook_course_id select').val();
-    } else {
-        data['coupongroup_id']= $('#coupongroup_type select').val();
+        if (combined_pack) {
+            combined_success_message_array.push("E-Book Course");
+        }
+    }
+    if ($('#coupongroup_type select').val()) {
+        if (combined_pack) {
+            data['combined_pack'] = true;
+            if ($('#select_package select').val()) {
+                combined_success_message_array.push("Test Series");
+            }
+        } else {
+            data['coupongroup_id']= $('#coupongroup_type select').val();
+        }
         data['pack_id']= $('#select_package select').val();
     }
-
     $.post(url, data).done(function(resp) {
         if (resp.status) {
             if (coupongroup_type === 'live_class_course' || coupongroup_type === 'video_course' || coupongroup_type === 'ebook_course') {
                 generateAlert(true, `Successfully alloted ${coupongroup_type.replaceAll('_', ' ')} to user.`);
+                setTimeout(function(){
+                    window.location.reload(1);
+                }, 2000);
+            } else if(combined_pack) {
+                generateAlert(true, `Successfully alloted ${combined_success_message_array.join(", ")} to user.`);
                 setTimeout(function(){
                     window.location.reload(1);
                 }, 2000);

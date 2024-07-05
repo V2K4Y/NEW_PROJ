@@ -1564,6 +1564,8 @@ Coupon Types:
 
     ## Type 9
         • It should be used to allot e_library courses.
+    ## Type 10
+        • It should be used to allot combined product which includes test series, live class course, video course, e-book course.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.

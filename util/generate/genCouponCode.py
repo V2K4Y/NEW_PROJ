@@ -49,7 +49,8 @@ GROUP_META = {
         '9002': [99, 30],
         '9003': [499, 365],
         '9004': [199, 30],
-        '9005': [99, 30]
+        '9005': [99, 30],
+        '1098' : [0, 365] # [max_discount, validity]
 }
 
 
@@ -352,6 +353,39 @@ async def main_type_9(db_commit):
     date_created = "02/Jun/2023 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
     coupon_type = 9
+    coupon_price = 0
+    min_cart_value = 0
+    total_issueable = 1
+    per_user_count = 1
+    percent_discount = 100
+    name_prefix = 'June'
+    # Insert into 'eg_coupons'
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
+
+
+async def main_type_10(db_commit):
+    GEN_CONFIG = {
+        '1098': 10
+    }
+    WL_CLIENT_ID  = 1
+    CODES = generate_codes_by_config(GEN_CONFIG)
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print("PROCESS PASSED")
+
+    # Code verification
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print("PROCESS PASSED")
+
+    # default coupon values
+    date_created = "05/Jun/2023 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    coupon_type = 10
     coupon_price = 0
     min_cart_value = 0
     total_issueable = 1
