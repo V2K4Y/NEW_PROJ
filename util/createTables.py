@@ -2866,7 +2866,9 @@ Currently below are the defined feature keys:
     • ft_allow_video_course
         Idea:
             Presence of this key in this table would allow client to enable or disable video course feature.
-            Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
+            The value will be an encoded list of video course IDs for duplication to clients, or an empty list if no course IDs are provided.
+            Sample DS:
+                [Video Course ID 1, Video Course ID 2, Video Course ID 3, .......]
 
     • ft_allow_e_library
         Idea:
@@ -5365,6 +5367,7 @@ Columns:
         >> 8: Customisation of Template 2
         >> 9: Template 2 + Customisation of Template 2
         >> 13: Certificate Generation
+        >> 14: Video Course.
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

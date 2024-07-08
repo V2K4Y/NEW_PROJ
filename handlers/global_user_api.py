@@ -2,7 +2,7 @@ from .global_user_base import GlobalUser_BaseHandler, userAccessRoleManager
 from tornado.web import escape
 
 from datetime import datetime, timedelta, timezone
-import calendar, math, os, random, pytz
+import calendar, math, os, random, pytz, shutil
 from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
@@ -11,7 +11,7 @@ from dateutil import tz
 from hashlib import sha256
 import dns.resolver
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId, sendMailNotification, broadcastUpdate, getProductWiseSalesData, getDefaultUsers, getWhitelabelClientMediaLocation
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -164,7 +164,7 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation'], client_id)
+                db_result_client_features = await connection.fetch(q, ['ft_allow_live_classes', 'ft_allow_affiliated_dashboard', 'ft_allow_homepage_customization', 'ft_allow_DIY_kit', 'ft_allow_certificate_generation', 'ft_allow_video_course'], client_id)
                 
                 client_features_dict = dict()
                 if db_result_client_features:
@@ -222,6 +222,19 @@ class Clients(GlobalUser_BaseHandler):
                         else:
                             youtube_live_stream_subscription_data = [youtube_live_stream_enabled, None, None]
 
+                video_course_enabled  = True if 'ft_allow_video_course' in client_features_dict else False
+                if video_course_enabled:
+                    q = '''
+                        SELECT date_created, transaction_amount::FLOAT
+                        FROM eg_global_user_transaction
+                        WHERE origin_wl_id = $1 AND transaction_type = $2
+                        ORDER BY date_created DESC;
+                        '''
+                    feature_expiry_date = await connection.fetchrow(q, client_id, 14)
+                    if feature_expiry_date:
+                        video_course_subscription_data = [True if client_features_dict['ft_allow_video_course'] else False, feature_expiry_date['transaction_amount'], datetime.strftime(feature_expiry_date['date_created'], "%Y-%m-%d")]
+                    else:
+                        video_course_subscription_data = [True if client_features_dict['ft_allow_video_course'] else False, None, None]
                 # Get data of ui customization
                 ui_customization_enabled  = client_features_dict['ft_allow_homepage_customization'] if 'ft_allow_homepage_customization' in client_features_dict else False
                 ui_customization_data = None
@@ -294,6 +307,8 @@ class Clients(GlobalUser_BaseHandler):
                 response_ds['live_class_subscription_data'] = live_class_subscription_data
                 if youtube_live_stream_enabled:
                     response_ds['youtube_live_stream_subscription_data'] = youtube_live_stream_subscription_data
+            if video_course_enabled:
+                response_ds['video_course_subscription_data'] = video_course_subscription_data
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
@@ -819,6 +834,61 @@ class Clients(GlobalUser_BaseHandler):
 
     @userAccessRoleManager
     async def post(self):
+        def duplicateCourseBannerImage(client_id, original_image):
+                directory_location = getWhitelabelClientMediaLocation("video_course_images", client_id)
+                new_course_logo = "%s/%s" % (directory_location, os.path.basename(original_image))
+                reachable_path_new_course_logo = new_course_logo
+                reachable_path_original_course_logo = original_image.lstrip("/")
+                if not os.path.exists(os.path.dirname(reachable_path_new_course_logo)):
+                    os.makedirs(os.path.dirname(reachable_path_new_course_logo))
+                shutil.copyfile(reachable_path_original_course_logo, reachable_path_new_course_logo)
+                return new_course_logo
+        
+        async def duplicateEdugorillaVideoCourse(connection, client_id, new_added_courses):
+            '''
+            Function used to duplicate EduGorilla video courses to client.
+            '''
+            q = '''
+                SELECT *
+                FROM eg_video_courses
+                WHERE origin_wl_id = $1 AND id = ANY($2::INT[]) AND date_created NOT IN (
+                    SELECT date_created
+                    FROM eg_video_courses WHERE origin_wl_id = $3
+                )
+                ORDER BY ID;
+                '''
+            db_result_new_courses = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], new_added_courses, client_id)
+            for db_course in db_result_new_courses:
+                new_course_logo_desktop = duplicateCourseBannerImage(client_id, db_course['course_logo_desktop']) if db_course['course_logo_desktop'] else None
+                new_course_logo_mobile = duplicateCourseBannerImage(client_id, db_course['course_logo_mobile'])
+
+                # Add course in "eg_video_courses"
+                cleaned_course_name = ""
+                if '(Client-Duplicate)' in db_course['course_name']:    
+                    cleaned_course_name = db_course['course_name'].replace('(Client-Duplicate)', "").strip()
+                elif '(School-Duplicate)' in db_course['course_name']:
+                    cleaned_course_name = db_course['course_name'].replace('(School-Duplicate)', "").strip()
+                else:
+                    cleaned_course_name = db_course['course_name']
+
+                q = '''
+                    INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active, date_created)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                    RETURNING ID;
+                    '''
+                # Passing user ID as 1 for default.
+                new_course_id = await connection.fetchval(q, client_id, 1, db_course['l2_id'], cleaned_course_name, new_course_logo_desktop, new_course_logo_mobile, db_course['orig_price'], db_course['curr_price'], True, db_course['date_created'])
+                # Add video mapping in "eg_video_course_and_video_mapping"
+                q = "SELECT video_id, is_free FROM eg_video_course_and_video_mapping WHERE course_id = $1 ORDER BY ID;"
+                db_result_video_mapping = await connection.fetch(q, db_course['id'])
+                q = '''
+                    INSERT INTO eg_video_course_and_video_mapping(course_id, video_id, is_free)
+                    VALUES($1, $2, $3)
+                    '''
+                await connection.executemany(q, [[new_course_id, row['video_id'], row['is_free']] for row in db_result_video_mapping])
+                # Mark the videos in "eg_video_courses_dropbox_videos" to be shareable on other domains
+                q = "UPDATE eg_video_courses_dropbox_videos SET share_with_other_domains = TRUE WHERE ID = ANY($1::INT[]);"
+                await connection.execute(q, [row['video_id'] for row in db_result_video_mapping])
         action = self.get_argument('action')
         client_id = self.get_argument('client_id', None)
         if client_id is not None:
@@ -1396,6 +1466,63 @@ class Clients(GlobalUser_BaseHandler):
                                     break
 
             self.write_api_response(1)
+
+        elif action == 'enable_video_course_for_client':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data.pop('client_id'))
+            amount_charged = float(json_data.pop('amount_charged'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount, date_created) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, client_id, 14, amount_charged, datetime.strptime(json_data['payment_date'], "%Y-%m-%d"))       # Here transaction_type = 14 represents payment for video course
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    await connection.execute(q, client_id, 'ft_allow_video_course', json_data['video_course_ids'])
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, client_id, 'ft_allow_video_course', 1)
+                    if json_data['video_course_ids']:
+                        duplicate_video_course_ids = escape.json_decode(json_data['video_course_ids'])
+                        # Duplicate EduGorilla video courses to client
+                        await duplicateEdugorillaVideoCourse(connection, client_id, duplicate_video_course_ids)
+                    q = '''
+                        SELECT account_id, revenue_relationship_breakdown
+                        FROM eg_affiliate_client_revenue_relationship
+                        WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                        '''
+                    client_revenue_relationship_data = await connection.fetchrow(q, client_id)
+                    # Update video base price share in revenue relationship modal if not available.
+                    if client_revenue_relationship_data:
+                        revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                        video_course_pack_type = os.getenv('VIDEO_COURSE_PACK_TYPE')
+                        if video_course_pack_type not in revenue_relationship_breakdown:
+                            q = '''
+                                SELECT meta_value
+                                FROM eg_general_configurations_data
+                                WHERE meta_key = $1; 
+                                '''
+                            base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                            # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                            pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                            for modal_type in base_price_sharing_prices_modal:
+                                if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                    client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                    video_course_default_validity = os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')
+                                    revenue_relationship_breakdown[video_course_pack_type] = {video_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][video_course_pack_type][video_course_default_validity] * client_sharing_percentage, 2)}
+                                    # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                    q = '''
+                                        UPDATE eg_affiliate_client_revenue_relationship 
+                                        SET currently_active = NULL 
+                                        WHERE origin_wl_id = $1;
+                                        '''
+                                    await connection.execute(q, client_id)
+                                    # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                    q = '''
+                                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                        VALUES($1, $2, $3, $4, $5);
+                                        '''
+                                    await connection.execute(q, client_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                    break
+
+            return self.write_api_response(1)
         
         elif action == 'submit_affiliate_coupon_dashboard':
             json_data = escape.json_decode(self.request.body.decode())
@@ -1517,6 +1644,149 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, 14, amount, datetime.strptime(payment_date, "%Y-%m-%d"), self.current_user)
                 return self.write_api_response(1)
+            
+        elif action == 'get_video_courses_data_for_duplicate':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) as l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, VC.course_name, VC.ID AS course_id
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID
+                    WHERE VC.origin_wl_id = $1;
+                    ''' % (client_id, client_id)
+                db_result_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])        # Get all video courses of Previledge client to allow to duplicate with client
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                client_duplicated_video_courses = await connection.fetchval(q, client_id, 'ft_allow_video_course')
+            edugorilla_video_courses = {}
+            for row in db_result_data:
+                l0_name = "<b>L0:</b> %s" % row['l0_name']
+                l1_name = "<b>L1:</b> %s" % row['l1_name']
+                l2_name = "<b>L2:</b> %s" % row['l2_name']
+                course_name = row['course_name']
+                if l0_name not in edugorilla_video_courses: edugorilla_video_courses[l0_name] = {}
+                if l1_name not in edugorilla_video_courses[l0_name]: edugorilla_video_courses[l0_name][l1_name] = {}
+                if l2_name not in edugorilla_video_courses[l0_name][l1_name]: edugorilla_video_courses[l0_name][l1_name][l2_name] = {}
+
+                # Assign course_name
+                edugorilla_video_courses[l0_name][l1_name][l2_name][course_name] = row['course_id']
+
+            response_ds = {
+                'edugorilla_video_courses': edugorilla_video_courses
+            }
+
+            if client_duplicated_video_courses:
+                response_ds['client_duplicated_video_courses'] = escape.json_decode(client_duplicated_video_courses)
+
+            return self.write_api_response(response_ds)
+    
+        elif action == 'update_video_courses_data_for_duplicate':
+            updated_video_course_ids = self.get_body_argument('video_course_ids')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    old_video_course_ids = await connection.fetchval(q, client_id, 'ft_allow_video_course')
+                    new_video_course_ids = set(escape.json_decode(updated_video_course_ids))
+                    new_added_courses = {}
+                    if old_video_course_ids:
+                        # Make to the list of ids in set for better comparision
+                        old_video_course_ids = set(escape.json_decode(old_video_course_ids))
+                        new_added_courses = new_video_course_ids - old_video_course_ids
+                        # Get removed video course ids
+                        delete_course_ids = old_video_course_ids - new_video_course_ids
+                        if delete_course_ids:
+                            q = '''
+                                SELECT VC.ID, VC.course_logo_mobile, VC.course_logo_desktop, VC.date_created, VC.l2_id
+                                FROM eg_video_courses AS VC
+                                INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                                INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                                WHERE VC.date_created IN (
+                                    SELECT VC.date_created
+                                    FROM eg_video_courses AS VC
+                                    GROUP BY VC.date_created
+                                    HAVING COUNT(1) > 1
+                                ) AND VC.origin_wl_id = $1 AND VC.ID = ANY($2::INT[])
+                                GROUP BY VC.ID;
+                                '''
+                            db_result_original_priviledge_client_courses_having_duplication = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], delete_course_ids)
+                            client_video_course_ids, client_course_logo, edugorilla_video_ids = set(), set(), set()
+                            for duplicated_course in db_result_original_priviledge_client_courses_having_duplication:
+                                # We have intentionally done a check on "l2_id" to prevent probability of 2 different cousrses having same date
+                                q = '''
+                                    SELECT VC.ID, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_AGG(CVM.video_id) AS video_ids
+                                    FROM eg_video_courses AS VC
+                                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                                    WHERE VC.date_created = $1 AND VC.l2_id = $2 AND VC.origin_wl_id = $3
+                                    GROUP BY VC.ID;
+                                    '''
+                                db_result_duplicated_courses = await connection.fetchrow(q, duplicated_course['date_created'], duplicated_course['l2_id'], client_id)
+                                if db_result_duplicated_courses:
+                                    client_video_course_ids.add(db_result_duplicated_courses['id'])
+                                    if db_result_duplicated_courses['course_logo_desktop']:
+                                        client_course_logo.add(db_result_duplicated_courses['course_logo_desktop'])
+                                    client_course_logo.add(db_result_duplicated_courses['course_logo_mobile'])
+                                    edugorilla_video_ids.update(db_result_duplicated_courses['video_ids'])
+                            if client_video_course_ids:
+                                q = '''
+                                    SELECT ARRAY_AGG(DISTINCT VC.course_name)
+                                    FROM eg_%s_payment_transactions AS PT
+                                    INNER JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                                    WHERE video_course_id = ANY($1::INT[]);
+                                    ''' % client_id
+                                courses_purchased_by_user = await connection.fetchval(q, client_video_course_ids)
+                                if courses_purchased_by_user:
+                                    video_course_names = ""
+                                    for index, name in enumerate(courses_purchased_by_user):
+                                        video_course_names += "%s. %s\n" % (index + 1, name)
+                                    return self.write_api_response("", False, "The following courses \n%s cannot be deleted because they have been purchased by users." % (video_course_names))
+                                # Delete video courses data from mapping
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping 
+                                    WHERE course_id = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, client_video_course_ids)
+                                # Deleting videos from analytics table
+                                q = '''
+                                    DELETE FROM eg_dropbox_video_play_analytics 
+                                    WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;
+                                    '''
+                                await connection.execute(q, edugorilla_video_ids, client_id)
+                                # Finally delete the course entry from main table
+                                q = '''
+                                    DELETE FROM eg_video_courses 
+                                    WHERE ID = ANY($1::INT[]);
+                                    '''
+                                await connection.execute(q, client_video_course_ids)
+                                for course_image in client_course_logo:
+                                    course_image = course_image.lstrip("/")
+                                    if os.path.exists(course_image):
+                                        os.remove(course_image)
+                    else:
+                        new_added_courses = new_video_course_ids
+                            
+                    # Get added video course ids
+                    if new_added_courses:
+                        await duplicateEdugorillaVideoCourse(connection, client_id, new_added_courses)
+
+                    # Update list of duplicate video courses in client key value
+                    q = '''
+                        UPDATE eg_whitelabel_client_features
+                        SET meta_value = $1
+                        WHERE client_id = $2 AND meta_key = $3;
+                        '''
+                    await connection.execute(q, updated_video_course_ids if new_video_course_ids else "", client_id, 'ft_allow_video_course')
+            return self.write_api_response(1)
 
 class PostSalesAutomation(GlobalUser_BaseHandler):
     @userAccessRoleManager
