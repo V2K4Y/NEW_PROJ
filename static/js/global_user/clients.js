@@ -303,6 +303,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         `;
 
         if ('live_class_subscription_data' in json_data) {
+            $('#live_class_title div').show();
             let live_class_subscription_data = json_data['live_class_subscription_data'];
             let today = new Date();
             let renewal_date = new Date(live_class_subscription_data[3]);
@@ -319,6 +320,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 customer_live_class_html += genFormHTML(null, "Number Of Parallel Live Classes", 'live_classes_count', live_class_subscription_data[0], "number");
                 customer_live_class_html += genFormHTML(null, "Renewal Date", 'renewal_date', live_class_subscription_data[3], "date");
                 customer_live_class_html += genFormHTML(null, "Validity<div class='small text-muted'>In years</div>", 'new_renewal_tenure', "", "number");
+                if ('youtube_live_stream_subscription_data' in json_data) {
+                    customer_live_class_html += "<hr>"
+                }
                 $('#customer_live_class').html(customer_live_class_html);
                 $('input[name=new_renewal_tenure], input[name=live_classes_count]').attr({'min': "1", 'onKeyDown': "restrictE(event)"});
                 $('input[name=live_class_renewal_amount]').attr({'min': "0", 'step': '.01', 'onKeyDown': "restrictE(event)"});
@@ -333,6 +337,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 customer_live_class_html += genFormHTML(null, "Number Of Parallel Live Classes", 'live_classes_count', live_class_subscription_data[0], "number");
                 customer_live_class_html += genFormHTML(null, "Renewal Date", 'renewal_date', live_class_subscription_data[3], "date");
                 customer_live_class_html += genFormHTML(null, "Validity<div class='small text-muted'>In years</div>", 'new_renewal_tenure', "", "number");
+                if ('youtube_live_stream_subscription_data' in json_data) {
+                    customer_live_class_html += "<hr>"
+                }
                 $('#customer_live_class').html(customer_live_class_html);
                 $('input[name=live_classes_count], input[name=new_renewal_tenure]').attr({'min': "1", 'onKeyDown': "restrictE(event)"});
                 $('input[name=live_class_renewal_amount]').attr({'min': "0", 'step': '.01', 'onKeyDown': "restrictE(event)"});
@@ -342,6 +349,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 $('#live_class_title, #live_class_form').show();
             }
             if ('youtube_live_stream_subscription_data' in json_data) {
+                $('#youtube_live_stream_title div').show();
                 let youtube_live_stream_subscription_data = json_data['youtube_live_stream_subscription_data'];
                 let payment_date_html = `
                     <div class="form-group row">
@@ -363,9 +371,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 $('#youtube_live_stream_title, #youtube_live_stream_form').show();
             } else if (!live_class_days_left || live_class_days_left >= 0) {
                 let youtube_live_stream_enable_input_html = `
-                    <div class="form-group row">
+                    <hr>
+                    <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
-                            <b>Enable YouTube Live Stream</b>
+                            <i class="fa fa-youtube-play"></i>
+                            <b class="d-block">YouTube Live Stream</b>
                         </label>
                         <div class="col-md-9">
                             <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
@@ -379,10 +389,12 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             }
         } else {
             $('#customer_live_class_edit_icon, #live_class_renew_button, #customer_live_class_submit_button, #youtube_live_stream_title, #youtube_live_stream_form').hide();
+            $('#live_class_title div').hide();
             let live_class_enable_input_html = `
-                <div class="form-group row">
+                <div class="form-group row align-items-center">
                     <label class="col-md-3 text-center">
-                        <b>Enable Live Class</b>
+                        <i class="fa fa-street-view"></i>
+                        <b class="d-block">Live Class</b>
                     </label>
                     <div class="col-md-9">
                         <input id="enable_live_class" type="checkbox" onclick="openLiveClassOptions()">
@@ -396,6 +408,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#home_page_customozation').empty();
         }
         if ('ui_customization_data' in json_data) {
+            $('#enable_new_ui_customization div').show();
             $('#enable_customization_btn').prop('checked', true).prop('disabled', true);
             let customization_data =  json_data['ui_customization_data']
             let html_str_for_type_8 = ''
@@ -439,7 +452,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     </div>
                 `;
                 html_str_for_type_8 = `
-                    <div class="form-group row" id="enable_ui_customization_for_type_8">
+                    <div class="form-group row align-items-center" id="enable_ui_customization_for_type_8">
                         <label class="col-md-3 text-center">
                             <b>Enable Customization</b>
                         </label>
@@ -457,10 +470,12 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             `;
             $('#home_page_customozation').append(final_input_field_html);
         } else {
+            $('#enable_new_ui_customization div').hide();
             let home_page_customization_html = `
-                <div class="form-group row">
+                <div class="form-group row align-items-center">
                     <label class="col-md-3 text-center">
-                        <b>Enable Feature</b>
+                        <i class="nav-icon fa fa-edit"></i>
+                        <b class="d-block">New UI Customization</b>
                     </label>
                     <div class="col-md-9">
                         <input id="enable_customization_btn" type="checkbox" onclick="enableUiCustomization()">
@@ -481,19 +496,22 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                     <div class="col-md-9"><input class="form-control" value="${json_data.diy_kit_data[1]}" name="payment_date" type="date" onclick="this.showPicker();" max="${new Date().toISOString().split('T')[0]}" disabled required></div>
                 </div>
             `;
-            $('#diy_kit').append(diy_kit_html)
+            $('#diy_kit').html(diy_kit_html)
+            $('#enable_diy_kit div').show();
         } else {
             let diy_kit_html = `
-                <div class="form-group row">
+                <div class="form-group row align-items-center">
                     <label class="col-md-3 text-center">
-                        <b>Enable Feature</b>
+                        <i class="nav-icon fa fa-pencil"></i>
+                        <b class="d-block">Ultimate Marketing Kit</b>
                     </label>
                     <div class="col-md-9">
                         <input id="enable_DIY_kit_btn" type="checkbox" onclick="openDIYKitoptions(this)">
                     </div>
                 </div>
             `;
-            $('#diy_kit').append(diy_kit_html)
+            $('#diy_kit').html(diy_kit_html);
+            $('#enable_diy_kit div').hide();
         }
 
         $('#website_details').html(website_details_html);
@@ -512,10 +530,10 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         } else {
             if (!$('#enable_certificate_generation_btn').length) {
                 let enable_certificate_generation_html = `
-                    <div class="form-group row">
+                    <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
                         <svg style="height: 15px;" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M9.5 14.5H9C9 14.6894 9.107 14.8625 9.27639 14.9472C9.44579 15.0319 9.64849 15.0136 9.8 14.9L9.5 14.5ZM11.5 13L11.8 12.6C11.6222 12.4667 11.3778 12.4667 11.2 12.6L11.5 13ZM13.5 14.5L13.2 14.9C13.3515 15.0136 13.5542 15.0319 13.7236 14.9472C13.893 14.8625 14 14.6894 14 14.5H13.5ZM11.5 11C10.1193 11 9 9.88071 9 8.5H8C8 10.433 9.567 12 11.5 12V11ZM14 8.5C14 9.88071 12.8807 11 11.5 11V12C13.433 12 15 10.433 15 8.5H14ZM11.5 6C12.8807 6 14 7.11929 14 8.5H15C15 6.567 13.433 5 11.5 5V6ZM11.5 5C9.567 5 8 6.567 8 8.5H9C9 7.11929 10.1193 6 11.5 6V5ZM9 10.5V14.5H10V10.5H9ZM9.8 14.9L11.8 13.4L11.2 12.6L9.2 14.1L9.8 14.9ZM11.2 13.4L13.2 14.9L13.8 14.1L11.8 12.6L11.2 13.4ZM14 14.5V10.5H13V14.5H14ZM15 5V1.5H14V5H15ZM13.5 0H1.5V1H13.5V0ZM0 1.5V13.5H1V1.5H0ZM1.5 15H8V14H1.5V15ZM0 13.5C0 14.3284 0.671573 15 1.5 15V14C1.22386 14 1 13.7761 1 13.5H0ZM1.5 0C0.671574 0 0 0.671573 0 1.5H1C1 1.22386 1.22386 1 1.5 1V0ZM15 1.5C15 0.671573 14.3284 0 13.5 0V1C13.7761 1 14 1.22386 14 1.5H15ZM3 5H8V4H3V5ZM3 8H6V7H3V8Z" fill="#000000"></path> </g></svg>
-                            <b>Enable Certificate Generation Feature</b>
+                        <b class="d-block">Certificate Generation Feature</b>
                         </label>
                         <div class="col-md-9">
                             <input id="enable_certificate_generation_btn" type="checkbox" onclick="enableCertificateGeneration()">
@@ -529,18 +547,22 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('[name="ceretificate_generation_feature_amount"]').prop({'disabled' : false, 'required' : true});
             $('[name="ceretificate_generation_feature_amount"]').attr('min', '1');
             $('[name="ceretificate_generation_feature_amount"], [name="certificate_generation_feature_payment_date"]').parent().parent().hide();
+            $('#enable_certificate_generation div').hide();
         }
         if ('affiliate_dashboard_total_count' in json_data) {
             $('#enable_coupon_affiliate_dashboard').parent().parent().remove();
             $('#coupon_affiliate_dashboard').html(coupon_affiliate_dashboard);
             $('[name="affiliate_dashboard_count"]').val(json_data['affiliate_dashboard_total_count']);
             $('[name="affiliate_dashboard_amount"]').val(json_data['affiliate_dashboard_amount']);
+            $('#coupon_affiliate_dashboard_edit_icon').parent().show();
         } else {
+            $('#coupon_affiliate_dashboard_edit_icon').parent().hide();
             if (!$('#enable_coupon_affiliate_dashboard').length) {
                 let coupon_affiliate_dashboard_chk_html = `
-                    <div class="form-group row">
+                    <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
-                            <b>Enable Coupon Affiliate</b>
+                            <i class="cui-credit-card"></i>
+                            <b class="d-block">Coupon Affiliate</b>
                         </label>
                         <div class="col-md-9">
                             <input id="enable_coupon_affiliate_dashboard" type="checkbox" onclick="displayCouponAffiliateForm()">
@@ -1160,9 +1182,10 @@ function enableLiveClass() {
             $("#btn_enable_live_class").remove();
             $('input[name="renewal_date"]').val(request_ds['live_class_renewal_date']).parent().parent().show();
             let youtube_live_stream_enable_input_html = `
-                <div class="form-group row">
+                <div class="form-group row align-items-center">
                     <label class="col-md-3 text-center">
-                        <b>Enable YouTube Live Stream</b>
+                        <i class="fa fa-youtube-play"></i>
+                        <b class="d-block">YouTube Live Stream</b>
                     </label>
                     <div class="col-md-9">
                         <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
@@ -1213,7 +1236,7 @@ function openYouTubeLiveStreamOption() {
 
 function enableUiCustomization() {
     let html = `
-        <div class="form-group row" id="enable_new_ui_only">
+        <div class="form-group row align-items-center" id="enable_new_ui_only">
             <label class="col-md-3 text-center">
                 <b>Enable New UI Only</b>
             </label>
@@ -1221,7 +1244,7 @@ function enableUiCustomization() {
                 <input type="checkbox" onchange="enableNewUi(this, 'enable_new_ui_only')">
             </div>
         </div>
-        <div class="form-group row" id="enable_new_ui_with_customization">
+        <div class="form-group row align-items-center" id="enable_new_ui_with_customization">
             <label class="col-md-3 text-center">
                 <b>Enable New UI With Customization</b>
             </label>
@@ -1401,9 +1424,10 @@ function customerLiveClassRenewalDateSubmit(btn_node) {
             $('#btn_disable_live_class').show();
             if (resp.result.data === 1) {
                 let youtube_live_stream_enable_input_html = `
-                    <div class="form-group row">
+                    <div class="form-group row align-items-center">
                         <label class="col-md-3 text-center">
-                            <b>Enable YouTube Live Stream</b>
+                            <i class="fa fa-youtube-play"></i>
+                            <b class="d-block">YouTube Live Stream</b>
                         </label>
                         <div class="col-md-9">
                             <input id="enable_youtube_live_stream" type="checkbox" onclick="openYouTubeLiveStreamOption()">
