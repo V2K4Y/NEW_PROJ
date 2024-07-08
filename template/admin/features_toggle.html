@@ -159,9 +159,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Refer And Earn</th>
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
-                <th>Allow Video Course</th>
                 <th>Allow Package</th>
-                <th>Duplicate Video Course</th>
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
                 <!--<th>Enable Multi-Resolution Conversion</th>-->
@@ -213,12 +211,10 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_refer_and_earn" onclick="submitForm(this, true, true)" ${'ft_refer_and_earn' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
-                        <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
                         <td>
                             <input type="checkbox" name="ft_allow_package" onclick="submitModal(this,${idx})" ${'ft_allow_package' in dt[10] ? 'checked':''} >
                             <button onclick="showModal(this,${idx})" style="display: ${'ft_allow_package' in dt[10] ? 'block':'none'}; font-size: 70%;" value=${'ft_allow_package' in dt[10] ? dt[10]['ft_allow_package'].replaceAll(' ', ''):''}>Show</button>
                         </td>
-                        <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>-->
@@ -356,9 +352,6 @@ function submitSignupFormCustomisation(obj) {
 
 function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='Confirm ?') {
     let feature = $(obj).attr('name');
-    if (feature === 'ft_duplicate_video_course') {
-        confirm_msg = "It takes 24 hours to duplicate the videos on the client's portal.";
-    }
 
     if(confirm(confirm_msg)) {
         let wc_id = $(obj).parent().parent().find('td:eq(0)').html();
@@ -383,7 +376,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
             }
         }
         if (new_feature) {
-            if (feature === 'ft_allow_video_course' || feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access' || feature === 'ft_allow_app_theme_customisation' || feature === 'ft_allow_signup_customisation') {
+            if (feature === 'ft_allow_package' || feature === 'ft_allow_international_currency' || feature === 'ft_allow_sub_admin_access' || feature === 'ft_allow_app_theme_customisation' || feature === 'ft_allow_signup_customisation') {
                 data.feature_value = `${obj.value}`;
             }
             if ($(obj).prop('checked')) {
@@ -399,11 +392,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
                 alert(resp.msg);
                 $(obj).prop("checked", !$(obj).prop("checked"));
             } else {
-                // Request success
-                if (feature === 'ft_allow_video_course' && $(obj).parent().next().find('input')[0].checked) {
-                    $(obj).parent().next().find('input')[0].checked = false;
-                }
-                else if (feature === 'ft_allow_sub_admin_access') {
+                if (feature === 'ft_allow_sub_admin_access') {
                     if (obj.checked) {
                         $(obj).next().show();
                         $(obj).next().find('#sub_admin_count').html(`Allowed count: ${parseInt(JSON.parse(obj.value).sub_admin_count)}`);
@@ -425,31 +414,6 @@ function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='C
     } else {
         $(obj).prop("checked", !$(obj).prop("checked"));
     }
-}
-
-function submitVideoCourseCode(obj) { 
-    let confirm_msg = "";
-    if($(obj).parent().next().find('input')[0].checked) {
-        confirm_msg = "Confirm ? If you disable 'Allow Video Course' then 'Duplicate Video Course' will automatically disable";
-    }
-    let video_course_code = 0;
-    if (obj.checked) {
-        video_course_code = prompt("Please enter \n1: Gibbon for coaching \n2: Gibbon For School");
-        if (video_course_code) {
-            if (video_course_code === '1' || video_course_code === '2') {
-                obj.value = video_course_code;
-                submitForm(obj, true, true);
-            } else {
-                alert("Enter valid number");
-                submitVideoCourseCode(obj);
-            } 
-        } else {
-            alert("Failed to enable video course feature");
-            obj.checked = false;
-        }
-    }  else {
-        submitForm(obj, true, true,  confirm_msg);
-    } 
 }
 
 function submitAllowSubAdminAccess(obj, previous_count=null) {
