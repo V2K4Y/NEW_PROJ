@@ -4,9 +4,14 @@
 .Nw_offerImage {
     height: 180px;
 }
-.Nw_offerImage img {
-    width: 100%;
-    height: 100%;
+.img_container {
+	max-width: 100%;
+}
+.bleed_blur_img {
+	z-index: 5;
+}
+.main_image_img {
+	z-index: 10;
 }
 .Nw_mbH_countBg {
 	box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.09);
