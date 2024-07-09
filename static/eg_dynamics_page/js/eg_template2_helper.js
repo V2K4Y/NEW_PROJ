@@ -961,8 +961,9 @@ EG_GR_HELPER = {
         let courses_count = $(document.currentScript).parents(".row")[0].querySelectorAll(".eg_gjs_card_hover_effect").length;
         let l0_name = '', l1_name = '', temp_html = '';
         // Here putting condition on L2 name because in case of testseries we are not sending and showing L2 name.
+        let level_names = [];
         if (l2_name !== null) {
-            temp_html = tagHTML(l2_name);
+            level_names.push(l2_name);
         }
         if (l1_node.querySelectorAll("ul li").length <= 1) {
             l1_name = l1_node.querySelectorAll("ul li div")[0].innerHTML;
@@ -970,7 +971,7 @@ EG_GR_HELPER = {
             $('.scrollbar_style').addClass('justify-content-center');
             $('.scrollbar_style .eg_gjs_card_hover_effect').parent().addClass('col-md-4 col-lg-4').removeClass('col-md-6 col-lg-6');
             $(l1_node).next().addClass('mx-auto col-12').removeClass('col-8 col-lg-9');
-            temp_html += tagHTML(l1_name);
+            level_names.push(l1_name);
         } else {
             $(l1_node).show();
             $('.scrollbar_style').removeClass('justify-content-center');
@@ -980,9 +981,13 @@ EG_GR_HELPER = {
         if (l0_node.querySelectorAll("ul li").length <= 1) {
             l0_name = l0_node.querySelectorAll("ul li a div div")[0].innerHTML;
             $(l0_node).hide();
-            temp_html += tagHTML(l0_name);
+            level_names.push(l0_name);
         } else {
             $(l0_node).show();
+        }
+        let unique_level_names = new Set(level_names.reverse());
+        for(let level of unique_level_names) {
+            temp_html += tagHTML(level);
         }
         temp_html = `<div style="position: relative;" class="card_tag_element justify-content-center row col-12 align-self-center w-100 mx-auto">${temp_html}</div>`;
         if (order === 0) {
