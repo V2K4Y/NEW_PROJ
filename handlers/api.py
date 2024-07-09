@@ -8617,6 +8617,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
+                # we have used regexp_replace to remove special characters in search
                 q = '''
                     SELECT * FROM
                         (SELECT DISTINCT ON (display_exam_name) EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS display_exam_name, EE.level, CASE WHEN EES.exam_name IS NULL THEN ETN.display_name END AS display_name, COALESCE(EES.image_url, EE.image_url) AS image_url
@@ -8624,7 +8625,7 @@ class ExamNameAjaxSearch(BaseHandler):
                         INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                         LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                         LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                        WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3)) AS SR
+                        WHERE EE.ID != ALL($1::int[]) AND (regexp_replace(COALESCE(EES.exam_name, EE.exam_name), '[^\w\s]', '', 'g') ILIKE $2 OR regexp_replace(ETN.search_name, '[^\w\s]', '', 'g') LIKE $3)) AS SR
                     ORDER BY SR.level DESC, SR.display_exam_name ASC;
                     ''' % (self.eg_hosttable_prefix)
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
