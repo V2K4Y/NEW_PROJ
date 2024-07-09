@@ -110,7 +110,7 @@ async def main():
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
                 LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                LEFT JOIN eg_tests AS L5 ON L5.section_ID = L4.ID
+                LEFT JOIN eg_tests AS L5 ON L5.section_ID = LL4.ID
                 LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ((ETM.visibility = 9 AND ETM.origin_wl_id = $1) OR (ETM.origin_wl_id = $2))
                 %s
                 LEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.active AND VC.origin_wl_id = $2
