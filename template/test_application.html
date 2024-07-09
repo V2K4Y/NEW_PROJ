@@ -103,7 +103,7 @@
 					<button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
 				</div>
 				<div class="modal-body">
-					<p class="text-danger text-center" ng-bind="vernacularStaticTextContent['para_text_1']"></p>
+					<p class="text-danger text-center" ng-bind="checkedCount < test_data['mn_non_comp'] ? vernacularStaticTextContent['para_text_1'] : vernacularStaticTextContent['checkbox_messaging']"></p>
 				</div>
 			</div>
 		</div>
@@ -697,8 +697,8 @@
 						</div>
 						<div class="stickyDiv_right">
 							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')" ng-bind="vernacularStaticTextContent['instructions'][1]"></button>
-							<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
-							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && (checkedCount < test_data['mn_non_comp'] || (terms_condition == false || terms_condition == null))" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']  && terms_condition == true" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 						</div>
 					</div>
 				</div>

@@ -107,7 +107,7 @@
                     <button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-danger text-center" ng-bind="vernacularStaticTextContent['para_text_1']"></p>
+                    <p class="text-danger text-center" ng-bind="checkedCount < test_data['mn_non_comp'] ? vernacularStaticTextContent['para_text_1'] : vernacularStaticTextContent['checkbox_messaging']"></p>
                 </div>
             </div>
         </div>
@@ -265,8 +265,8 @@
                 </div>
 				<div class="stickyDiv_start" ng-show="ins_step == 1">
                     <button ng-click="nis('prev')" type="button" class="btn MobN_reviewBtn"><i class="fa fa-angle-left"></i><span ng-bind="vernacularStaticTextContent['instructions'][3]"></span></button>
-                    <button ng-if="checkedCount < test_data['mn_non_comp']" style="float:right;" type="button" class="btn MobN_reviewBtn" ng-click="checkOptionalSectionChecked()" ng-bind="vernacularStaticTextContent['instructions'][2]"></button>
-                    <button ng-if="checkedCount >= test_data['mn_non_comp']" style="float:right; opacity: 1;" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'MobN_next'" type="button" class="btn MobN_reviewBtn" ng-click="start_test();toggleFullScreen();"><span ng-bind="vernacularStaticTextContent['instructions'][2]"></span><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+                    <button ng-if="checkedCount < test_data['mn_non_comp'] || (terms_condition == false || terms_condition == null)" style="float:right;" type="button" class="btn MobN_reviewBtn" ng-click="checkOptionalSectionChecked()" ng-bind="vernacularStaticTextContent['instructions'][2]"></button>
+                    <button ng-if="checkedCount >= test_data['mn_non_comp'] && terms_condition == true" style="float:right; opacity: 1;" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading) ? '' : 'MobN_next'" type="button" class="btn MobN_reviewBtn" ng-click="start_test();toggleFullScreen();"><span ng-bind="vernacularStaticTextContent['instructions'][2]"></span><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 				</div>
 			</div>
 		</div>
