@@ -1410,9 +1410,9 @@
 			if($scope.optionalCats.length > 0) {
 				if($scope.checkedCount < $scope.test_data.mn_non_comp) {
 					document.getElementById('scrollTableDiv').scrollTop = document.getElementById("optionalSectionDiv").offsetTop - 150;
-					$scope.optional_sec_error = true;
 				}
 			}
+			$scope.optional_sec_error = true;
 		}
 		$scope.close_optional_sec_error = function () {
 			$scope.optional_sec_error = false;
