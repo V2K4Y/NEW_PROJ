@@ -603,7 +603,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				});
 
 				data.result.data.upcoming_events.map((item) => {
-					 if (item[4] !== null && item[5] !== null) {
+					 if ((item[4] !== null && item[5] !== null || item[10] !== null)) {
 						$scope.ongoing_classes.push(item);
 					 }
 				});
@@ -1065,6 +1065,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}).fail(function() {
 			alert("Server side error!");
 		});
+	}
+
+	$scope.joinLiveStream = function(live_stream_url) {
+		if (live_stream_url) {
+			window.open(live_stream_url, '_blank');
+		}
 	}
 
 	$scope.scrollToDivNav = function(id) {

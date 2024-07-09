@@ -333,7 +333,7 @@
 					<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
 						<div class="row" style="background: #F9F9F9; border-top-left-radius: 10px; border-top-right-radius: 10px;">
 							<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 live_class_card_top_btns" style="padding-left: 12px !important; padding-right: 0px !important;">
-								<button class="live_class_live_btn" ng-if="ongoing_class[4] !== null && ongoing_class[5] !== null"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 0.8em; margin-right: 2px"></span>LIVE</button>
+								<button class="live_class_live_btn" ng-if="ongoing_class[10] !== null || (ongoing_class[4] !== null && ongoing_class[5] !== null)"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 0.8em; margin-right: 2px"></span>LIVE</button>
 								<button class="free_btn" ng-if="ongoing_class[9]">Free</button>
 								<div class="live_class_text_subject_name" ng-bind="ongoing_class[11]" title="{{!ongoing_class[11]}}"></div>
 							</div>
@@ -362,6 +362,7 @@
 									</div>
 									<div class="col-xs-3 col-sm-3 col-md-4 col-lg-4" style="flex: 1; margin: auto; text-align: end;">
 										<button class="btn_join_class" ng-if="(ongoing_class[8] || ongoing_class[9]) && ongoing_class[4] !== null && ongoing_class[5] !== null" ng-click="joinClass(ongoing_class[0])">Join Class</button>
+										<button class="btn_join_class text-nowrap" ng-if="(ongoing_class[8] || ongoing_class[9]) && ongoing_class[10] !== null" ng-click="joinLiveStream(ongoing_class[10])">Join Live Stream</button>
 										<button class="btn_view_course" ng-click="togglePopupData(ongoing_class[2], ongoing_class[8])" data-toggle="modal" data-target="#live_class_details_modal">View Course</button>
 									</div>
 								</div>
@@ -642,11 +643,11 @@
 												<div ng-bind="dateConversionFreeLiveClass(free_live_class_detail[1])" style=" background: #B40000; padding: 2px 5px;"></div>
 												<div ng-bind="timeInAMPM(free_live_class_detail[1])" style= "padding: 2px 5px; background: #FFFFFF; color: #383838; border-bottom-right-radius: 5px; border-top-right-radius: 5px;"></div>
 											</div>
-											<div class="live_btn_modal" ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null  && free_live_class_detail[9]" style="display: flex; border: 1px solid #B40000;">
+											<div class="live_btn_modal" ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[10] === null && free_live_class_detail[9]" style="display: flex; border: 1px solid #B40000;">
 												<div ng-bind="dateConversionFreeLiveClass(free_live_class_detail[1])" style=" color: #B40000; background-color: #FFF5F5; padding: 2px 5px; border-bottom-right-radius: 5px; border-top-right-radius: 5px;"></div>
 												<div ng-bind="timeInAMPM(free_live_class_detail[1])" style= "padding: 2px 5px; background: #FFFFFF; color: #383838; border-bottom-right-radius: 5px; border-top-right-radius: 5px;"></div>
 											</div>
-											<div class="live_btn_modal" ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 0.8em; margin-right: 2px;"></span>LIVE</div>
+											<div class="live_btn_modal" ng-if="((free_live_class_detail[5] !== null && free_live_class_detail[6] !== null) || free_live_class_detail[10] !== null) && free_live_class_detail[9]"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 0.8em; margin-right: 2px;"></span>LIVE</div>
 											<div class="free_btn_modal" ng-if="free_live_class_detail[9]">Free</div>
 										</div>
 									</div>
@@ -664,8 +665,9 @@
 												</div>
 												<div class="col-xs-5 col-sm-5 col-md-5 col-lg-5" style=" display: flex; align-items: center; justify-content: end;">
 													<button ng-if="free_live_class_detail[5] !== null && free_live_class_detail[6] !== null && free_live_class_detail[9]" class="btn_join_class_modal" ng-click="joinClass(free_live_class_detail[4])">Join Class</button>
+													<button ng-if="free_live_class_detail[9] && free_live_class_detail[10] !== null" class="btn_join_class_modal text-nowrap" ng-click="joinLiveStream(free_live_class_detail[10])">Join Live Stream</button>
 													<img ng-if="!free_live_class_detail[9] && free_live_class_detail[7]" src="static/images/l2_page/play_icn.png" alt="play_icn" style="cursor: pointer;"  ng-click="playLiveClassVideo(free_live_class_detail[4], free_live_class_detail[0], free_live_class_detail[8], lcco_purchased, free_live_class_detail[7], this)">
-													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
+													<div ng-if="free_live_class_detail[5] === null && free_live_class_detail[6] === null && free_live_class_detail[10] === null && free_live_class_detail[9] && live_class_timer[free_live_class_detail[4]]" class="btn_view_start_time">
 														<div style="padding: 2px 5px 2px 5px;">Starts in </div>
 														<div style="background: #FFFFFF; color: #383838; padding-right: 10px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; padding-left: 5px;">
 															<span ng-bind="live_class_timer[free_live_class_detail[4]][0]"></span>d &nbsp: &nbsp<span ng-bind="live_class_timer[free_live_class_detail[4]][1]+ ' '"></span> h &nbsp: &nbsp<span ng-bind="live_class_timer[free_live_class_detail[4]][2]"></span>m &nbsp: &nbsp <span style="width: 1vw; display: inline-block;" ng-bind="live_class_timer[free_live_class_detail[4]][3]"></span>s
@@ -725,7 +727,7 @@
 																	<div style="display: flex;">
 																		<div class="live_class_card_text" ng-bind="paid_scheduled_class_details[0]" title="{{!paid_scheduled_class_details[0]}}"></div>
 																	</div>
-																	<img class="live_class_live_gif" src="/static/images/l2_page/live_icon.gif" style="margin-left: 5px;" alt="live_icon" ng-if="paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null && paid_scheduled_class_details[9]">
+																	<img class="live_class_live_gif" src="/static/images/l2_page/live_icon.gif" style="margin-left: 5px;" alt="live_icon" ng-if="((paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null) || paid_scheduled_class_details[10] !== null) && paid_scheduled_class_details[9]">
 																</div>
 																<div class="live_class_ans_accordion" style="display: flex; align-items: center; padding: 0px !important; justify-content: start;">
 																	<div class="live_class_date">
@@ -749,6 +751,7 @@
 													<div class="col-sm-2 col-md-2 col-lg-2 col-xl-2" style="display: flex; align-items: center; justify-content: end;">
 														<img ng-if="((lcco_purchased || paid_scheduled_class_details[8]) && paid_scheduled_class_details[7]) || (!lcco_purchased  && !paid_scheduled_class_details[8] && !paid_scheduled_class_details[9] && paid_scheduled_class_details[7])" src="static/images/l2_page/play_vdo_icon_free.png" ng-style="lcco_purchased || paid_scheduled_class_details[8] ? {'opacity': '1'} : {'opacity': '0.5'}" alt="play_vdo_icon" alt="play" style="cursor: pointer;">
 														<button class="live_class_list_join_btn" ng-style="lcco_purchased || paid_scheduled_class_details[8] ? {'opacity': '1'} : {'opacity': '0.5'}" ng-if="paid_scheduled_class_details[9] && paid_scheduled_class_details[5] !== null && paid_scheduled_class_details[6] !== null" ng-click="joinClass(paid_scheduled_class_details[4])">Join</button>
+														<button class="live_class_list_join_btn text-nowrap" ng-style="lcco_purchased || paid_scheduled_class_details[8] ? {'opacity': '1'} : {'opacity': '0.5'}" ng-if="paid_scheduled_class_details[9] && paid_scheduled_class_details[10] !== null" ng-click="joinLiveStream(paid_scheduled_class_details[10])">Join Live Stream</button>
 													</div>
 												</div>
 											</div>
