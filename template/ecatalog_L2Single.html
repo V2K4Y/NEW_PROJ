@@ -374,7 +374,11 @@
 		<div class="container course_container" ng-if="live_class_course_details.length > 0">
 			<div class="live_class_course_heading" ng-if="ongoing_classes.length > 0">{{!live_class_course_details.length > 1 ? 'Courses' : 'Course'}}</div>
 			<div class="mt-5">
-				<div class="video_course_container" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" style="background-image: url({{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}});" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
+				<div class="video_course_container w-100" ng-click="togglePopupData(live_class_course_detail[0], live_class_course_detail[10])" data-toggle="modal" data-target="#live_class_details_modal" ng-repeat="live_class_course_detail in live_class_course_details">
+					<div class="img_container">
+						<img class="bleed_blur_img" src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}">
+						<img class='main_image_img' src="{{!(live_class_course_detail[4] !== null ? live_class_course_detail[4] : live_class_course_detail[5])}}" />
+					</div>
 					<div class="live_class_bestseller">Bestseller</div>
 					<div class="live_class_courses_shadow">
 						<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
@@ -524,9 +528,14 @@
 							<div class="row">
 								<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 modal_slider_left">
 									<div class="img_loading_background">
-										<img ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_top_banner" ng-src="{{!live_class_course_details_modal[3] ? live_class_course_details_modal[3] : live_class_course_details_modal[4]}}" alt="modal_top_banner" style="aspect-ratio: 3/1.5;">
-										<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner" ng-src="{{!video_courses_deatils[current_vdco_id][1][2] ? video_courses_deatils[current_vdco_id][1][2] : video_courses_deatils[current_vdco_id][1][3]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
-										<img  ng-if="current_product_in_modal === 'ebco'" class="live_class_modal_top_banner" ng-src="{{!e_library_course_details_data[current_ebco_id][0][2] ? e_library_course_details_data[current_ebco_id][0][2] : e_library_course_details_data[current_ebco_id][0][3]}}" alt="modal_top_banner2" style="aspect-ratio: 3/1.5;">
+										<div class="img_container" style="border-radius: 8px;">
+											<img ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_top_banner bleed_blur_img" ng-src="{{!live_class_course_details_modal[3] ? live_class_course_details_modal[3] : live_class_course_details_modal[4]}}" alt="modal_top_banner">
+											<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner bleed_blur_img" ng-src="{{!video_courses_deatils[current_vdco_id][1][2] ? video_courses_deatils[current_vdco_id][1][2] : video_courses_deatils[current_vdco_id][1][3]}}" alt="modal_top_banner2">
+											<img  ng-if="current_product_in_modal === 'ebco'" class="live_class_modal_top_banner bleed_blur_img" ng-src="{{!e_library_course_details_data[current_ebco_id][0][2] ? e_library_course_details_data[current_ebco_id][0][2] : e_library_course_details_data[current_ebco_id][0][3]}}" alt="modal_top_banner2">
+											<img ng-if="current_product_in_modal === 'lcco'" class="live_class_modal_top_banner main_image_img" ng-src="{{!live_class_course_details_modal[3] ? live_class_course_details_modal[3] : live_class_course_details_modal[4]}}" alt="modal_top_banner">
+											<img  ng-if="current_product_in_modal === 'vdco'" class="live_class_modal_top_banner main_image_img" ng-src="{{!video_courses_deatils[current_vdco_id][1][2] ? video_courses_deatils[current_vdco_id][1][2] : video_courses_deatils[current_vdco_id][1][3]}}" alt="modal_top_banner2">
+											<img  ng-if="current_product_in_modal === 'ebco'" class="live_class_modal_top_banner main_image_img" ng-src="{{!e_library_course_details_data[current_ebco_id][0][2] ? e_library_course_details_data[current_ebco_id][0][2] : e_library_course_details_data[current_ebco_id][0][3]}}" alt="modal_top_banner2">
+										</div>
 									</div>
 									<div class="modal_left_heading" ng-if="current_product_in_modal === 'vdco'" ng-bind="video_courses_deatils[current_vdco_id][1][1]"></div>
 									<div class="modal_left_heading" ng-if="current_product_in_modal === 'lcco'" ng-bind="live_class_course_details_modal[1]"></div>
@@ -888,7 +897,11 @@
 							<div class="row video_courses_container_parent" ng-click="togglePopupVideoCourses(video_courses_deatil[1][0])" data-toggle="modal" data-target="#live_class_details_modal">
 								<div class="xs-12 sm-12 md-12 lg-12">
 									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
-										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container" style="background-image: url({{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}});">
+										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container">
+											<div class="img_container">
+												<img class="bleed_blur_img" src="{{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}}">
+												<img class="main_image_img" src="{{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}}">
+											</div>
 											<div class="add_shadow">
 												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 												<div class="video_courses_total_videos">
@@ -934,7 +947,11 @@
 										<div class="xs-12 sm-12 md-12 lg-12 video_courses_course_name_small_card" ng-bind="video_courses_deatil[1][1]" title="{{!video_courses_deatil[1][1]}}" style="margin: 0 10px !important;"></div>
 									</div>
 									<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
-										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card" style="background-image: url({{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}});">
+										<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card">
+											<div class="img_container">
+												<img class="bleed_blur_img" src="{{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}}">
+												<img class="main_image_img" src="{{!(video_courses_deatil[1][2] !== null ? video_courses_deatil[1][2] : video_courses_deatil[1][3])}}">
+											</div>
 											<div class="add_shadow" style="border-radius: 12px;">
 												<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 												<div class="video_courses_total_videos">
@@ -1001,7 +1018,11 @@
 								<div class="row video_courses_container_parent" ng-click="getDetailsELibraryData(e_library_course_detail[0][0], true)" data-toggle="modal" data-target="#live_class_details_modal" data-toggle="modal" data-target="#live_class_details_modal">
 									<div class="xs-12 sm-12 md-12 lg-12">
 										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
-											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container" style="background-image: url({{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}});">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container">
+												<div class="img_container">
+													<img class="bleed_blur_img" src="{{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}}">
+													<img class="main_image_img" src="{{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}}">
+												</div>
 												<div class="add_shadow">
 													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 													<div class="video_courses_total_videos ">
@@ -1046,7 +1067,11 @@
 											<div class="xs-12 sm-12 md-12 lg-12 video_courses_course_name_small_card" ng-bind="e_library_course_detail[0][1]" title="{{!e_library_course_detail[0][1]}}" style="margin: 0 10px !important;"></div>
 										</div>
 										<div class="row img_loading_background" style="border-radius: 12px; margin: 0 5px;">
-											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card" style="background-image: url({{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}});">
+											<div class="xs-12 sm-12 md-12 lg-12 video_courses_video_container video_courses_video_container_small_card">
+												<div class="img_container">
+													<img class="bleed_blur_img" src="{{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}}">
+													<img class="main_image_img" src="{{!(e_library_course_detail[0][2] !== null ? e_library_course_detail[0][2] : e_library_course_detail[0][3])}}">
+												</div>
 												<div class="add_shadow" style="border-radius: 12px;">
 													<img class="live_class_eye" src="/static/images/l2_page/eye_icon.gif" alt="eye_gif">
 													<div class="video_courses_total_videos">

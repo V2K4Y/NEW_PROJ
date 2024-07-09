@@ -40,6 +40,29 @@
     width: 4%;
     margin-top: 25%;
 }
+/* For applying blur on image, you need to add these css */
+.img_container {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    max-width: 1037px;
+    width: auto;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+}
+.bleed_blur_img {
+    position: absolute;
+    filter: blur(5px);
+    width: 100%;
+    height: 100%;
+
+}
+.main_image_img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 /* test_series_common.css -> start */
 .tst_successApp_detail {
 	padding: 67px 0 67px 0;

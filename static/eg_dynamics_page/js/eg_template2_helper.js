@@ -498,11 +498,11 @@ EG_GR_HELPER = {
         } else {
             image_url = is_mobile ? live_course_data.course_logo_mobile : live_course_data.course_logo_desktop;
         }
-        let conditional_height_css = window.innerWidth < 540 ? 'height: 200px;' :  'height: 281px;';
+        let conditional_height_css = '';
         let conditional_ellipsis_css = ''
 
         if (explore_all_product_case) {
-            conditional_height_css = window.innerWidth > 992 ? 'min-height: 150px; max-height: 200px; margin-bottom: 10px;' : 'min-height: 120px; max-height: 200px; margin-bottom: 10px; margin-top: 15px;'; 
+            conditional_height_css = window.innerWidth > 992 ? 'margin-bottom: 10px;' : 'margin-bottom: 10px; margin-top: 15px;'; 
             conditional_ellipsis_css = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
         }
 
@@ -555,15 +555,19 @@ EG_GR_HELPER = {
                     </div>
                 </div>
                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 img_background_loader ${explore_all_product_case ? 'w-100':''}">
-                    <div onclick="EG_GR_HELPER.redirectToL2Url('${live_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
-                        <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
-                            <div class="row">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${live_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
+                        <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
+                        <div class="img_container">
+                            <img class="main_image_img" src="${image_url}">
+                            <img class="bleed_blur_img" src="${image_url}">
+                        </div>    
+                        <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
-                                    <div style="position: absolute; top: 10px; left: 10px; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 80%;">
+                                    <div style="position: absolute; top: 10px; left: 10px; z-index: 999; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 80%;">
                                         <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${live_course_data.l2_name}</div>
                                     </div>
-                                    <button style="font-size: 12px; color: #B40000; border: 1.27631px solid #B40000; padding-left: 2px !important; font-family: 'Poppins'; font-weight: 700; border-radius: 5px; position: absolute; top: 10px; right: 10px;"><span><img src="/static/eg_dynamics_page/images/live_icon.gif" style="height: 0.8em; margin-right: 2px"></span>LIVE</button>
-                                    <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
+                                    <button style="font-size: 12px; color: #B40000; z-index: 999; border: 1.27631px solid #B40000; padding-left: 2px !important; font-family: 'Poppins'; font-weight: 700; border-radius: 5px; position: absolute; top: 10px; right: 10px;"><span><img src="/static/eg_dynamics_page/images/live_icon.gif" style="height: 0.8em; margin-right: 2px"></span>LIVE</button>
+                                    <div class="start_button_parent_style" style="display: flex; justify-content: center; z-index: 999; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
                                         Start &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${live_course_data.course_name}">${live_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow"/>
                                     </div>
                                 </div>
@@ -588,10 +592,10 @@ EG_GR_HELPER = {
         }
         let original_price = video_course_data.original_price;
         let current_price = video_course_data.current_price;
-        let conditional_height_css = window.innerWidth < 540 ? 'height: 200px;' :  'height: 281px;';
+        let conditional_height_css = '';
         let conditional_ellipsis_css = ''
         if (explore_all_product_case) {
-            conditional_height_css = window.innerWidth > 992 ? 'min-height: 150px; max-height: 200px; margin-bottom: 10px;' : 'min-height: 120px; max-height: 200px; margin-bottom: 10px; margin-top: 15px;'; 
+            conditional_height_css = window.innerWidth > 992 ? 'margin-bottom: 10px;' : 'margin-bottom: 10px; margin-top: 15px;'; 
             conditional_ellipsis_css = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
         }
         const currency_symbol = EG_GR_HELPER.getCurrencySymbol();
@@ -620,14 +624,18 @@ EG_GR_HELPER = {
         let video_course_html = `
         <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 img_background_loader ${explore_all_product_case ? 'w-100':''}"">
-                    <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; width: 100%; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
-                        <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
-                            <div class="row">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${video_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
+                        <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
+                            <div class="img_container">
+                                <img class="main_image_img" src="${image_url}">
+                                <img class="bleed_blur_img" src="${image_url}">
+                            </div>   
+                            <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
-                                    <div style="position: absolute; top: 10px; left: 10px; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 90%;">
+                                    <div style="position: absolute; top: 10px; left: 10px; z-index: 999; padding: 2px 8px; background: #DDDDDD; border: 1px solid #a3aaaf; border-radius: 4px; max-width: 90%;">
                                         <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${video_course_data.l2_name}</div>
                                     </div>
-                                    <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
+                                    <div class="start_button_parent_style" style="display: flex; justify-content: center; align-items: center; z-index: 999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
                                         Start &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${video_course_data.course_name}">${video_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow" />
                                     </div>
                                 </div>
@@ -670,10 +678,10 @@ EG_GR_HELPER = {
         } else {
             image_url = is_mobile ? e_library_course_data.course_logo_mobile : e_library_course_data.course_logo_desktop;
         }
-        let conditional_height_css = window.innerWidth < 540 ? 'height: 200px;' :  'height: 281px;';
+        let conditional_height_css = '';
         let conditional_ellipsis_css = '';
         if (explore_all_product_case) {
-            conditional_height_css = window.innerWidth > 992 ? 'min-height: 150px; max-height: 200px; margin-bottom: 10px;' : 'min-height: 120px; max-height: 200px; margin-bottom: 10px; margin-top: 15px;'; 
+            conditional_height_css = window.innerWidth > 992 ? 'margin-bottom: 10px;' : 'margin-bottom: 10px; margin-top: 15px;'; 
             conditional_ellipsis_css = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
         }
 
@@ -716,14 +724,18 @@ EG_GR_HELPER = {
                     </div>
                 </div>
                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-7 align-self-center mb-2 img_background_loader ${explore_all_product_case ? 'w-100':''}">
-                    <div onclick="EG_GR_HELPER.redirectToL2Url('${e_library_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; background-size: cover; display: block; margin: auto; border-radius: 8px; overflow: hidden; width: 100%; ${is_mobile ? '' : 'float: right'}; cursor: pointer; padding: 0px; background-image: url('`+ image_url +`')">
-                        <div class="${explore_all_product_case ? 'd-none':''}" style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
-                            <div class="row">
+                    <div onclick="EG_GR_HELPER.redirectToL2Url('${e_library_course_data.l2_url}')" style="${conditional_height_css} max-width: 629px; width: 100%; display: block; margin: auto; border-radius: 8px; overflow: hidden; cursor: pointer;">
+                        <div style="background: linear-gradient(360deg, rgba(0, 0, 0, 0.1) 100%, rgba(0, 0, 0, 0.759325) 0.44%, rgba(0, 0, 0, 0.016376) 100.6%, rgba(0, 0, 0, 0) 100%); border-radius: 8px; height: 100%; display: flex; flex-direction: column; justify-content: end; position: relative;">
+                        <div class="img_container">
+                            <img class="main_image_img" src="${image_url}">
+                            <img class="bleed_blur_img" src="${image_url}">
+                        </div>
+                        <div class="row ${explore_all_product_case ? 'd-none':''}">
                                 <div class="col-12">
-                                    <div style="position: absolute; top: 10px; left: 10px; ${is_mobile ? 'max-width: 92%' : 'max-width: 96%'}; padding: 2px 8px; background: #DDDDDD;  border: 1px solid #a3aaaf; border-radius: 4px;">
+                                    <div style="position: absolute; z-index: 999; top: 10px; left: 10px; ${is_mobile ? 'max-width: 92%' : 'max-width: 96%'}; padding: 2px 8px; background: #DDDDDD;  border: 1px solid #a3aaaf; border-radius: 4px;">
                                         <div style="color: #787878; font-size: 14px; font-family: 'Poppins'; font-weight: 700;">${e_library_course_data.l2_name}</div>
                                     </div>
-                                    <div style="display: flex; justify-content: center; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
+                                    <div class="start_button_parent_style" style="display: flex; justify-content: center; align-items: center; z-index:999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 66px; padding: 0px 10px; color: white; font-size: 18px; font-family: 'Poppins'; font-weight: 600; background: #000000; opacity: 0.8; word-wrap: break-word">
                                         Read &nbsp; <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${e_library_course_data.course_name}">${e_library_course_data.course_name}</span><img style="margin-left: 12px;" src="/static/eg_dynamics_page/images/vector_arrow.png" alt="arrow" />
                                     </div>
                                 </div>
