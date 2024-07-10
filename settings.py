@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, os
 import json
 import logging
 import re
@@ -22,6 +22,7 @@ from tornado.ioloop import IOLoop
 
 from handlers.services.notifications.main import Mail_Notification
 from handlers import common
+from werkzeug.security import gen_salt
 
 # FCM
 from google.oauth2 import service_account
@@ -2069,3 +2070,320 @@ def get_fcm_oauth_access_token(service_account_json_data, scopes):
     )
     credentials.refresh(request)
     return credentials.token
+
+async def toggleFeature(self, action, wc_id):
+     # Below feature changes need to be broadcasted as they are kept in memory
+    if action == 'update_old_feature':
+        feature_name = self.get_body_argument("feature")
+        # Verify "feature_name" before updating database
+        allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit', 'ft_disable_portal'}
+        if feature_name not in allowed_feature_keys:
+            return self.write_api_response("", False, "Invalid keys provided")
+
+        # Update key in database
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1 RETURNING domain, fqdn, %s;" % (feature_name, feature_name, feature_name)
+                db_result_wc_details = await connection.fetchrow(q, wc_id)
+                activity_type = 1 if db_result_wc_details[feature_name] else 0
+
+                if activity_type == 1:
+                    if feature_name == 'ft_allow_sso':
+                        client_name = db_result_wc_details['domain']
+                        client_id = gen_salt(24)
+                        client_secret = gen_salt(48)
+                        token_endpoint_auth_method = 'client_secret_basic'
+                        response_type = escape.json_encode(["code"])
+                        grant_type = escape.json_encode(["authorization_code"])
+                        redirect_uri = escape.json_encode(['%s/sso_client/auth_callback' % db_result_wc_details['fqdn']])
+                        scope = escape.json_encode(["openid", "profile", "email"])
+                        client_sso_login_endpoint = ''
+                        client_cookie_authentication_endpoint = ''
+                        client_login_cookie_name = ''
+
+                        q = '''
+                            INSERT INTO eg_oauth2_clients (client_name, client_id, client_secret, token_endpoint_auth_method, response_type, grant_type, redirect_uri, scope, origin_wl_id, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                            ON CONFLICT (origin_wl_id)
+                            DO NOTHING;
+                            '''
+                        await connection.execute(q, client_name, client_id, client_secret, token_endpoint_auth_method, response_type, grant_type, redirect_uri, scope, wc_id, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name)
+
+                # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
+                q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                await connection.execute(q, self.current_user, wc_id, feature_name, activity_type)
+
+        # Broadcase app-servers to update their memory
+        await broadcastUpdate(self.settings['log'], wc_id)
+
+        # Return response
+        self.write_api_response(1)
+
+    # Below features need nod be broadcasted as they are retrieved at runtime from database
+    elif action == 'update_new_feature':
+        feature_name = self.get_body_argument("feature")
+        feature_current_status = int(self.get_body_argument('feature_current_status'))
+        # Verify "feature_name" before updating database
+        allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests', 'ft_show_quizes', 'show_client_owned_content_quiz', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_allow_sms_provider', 'ft_allow_international_currency', 'ft_disable_portal', 'ft_allow_multi_res_video', 'ft_stripe_enabled', 'ft_allow_bulk_signup', 'ft_allow_package', 'ft_allow_sub_admin_access', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_reduce_min_base_price_to_10', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit'}
+        if feature_name not in allowed_feature_keys:
+            return self.write_api_response("", False, "Invalid keys provided")
+
+        feature_value = '1'    # To enable toggle feature '1' is added as value.
+        if feature_name in ['ft_allow_video_course', 'ft_allow_international_currency', 'ft_allow_package']:
+            feature_value = self.get_body_argument("feature_value")
+        
+        if feature_name in ['ft_disable_portal', 'ft_duplicate_video_course', 'ft_allow_package'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
+            # Do not allow enabling/disabling feature for priviledge client
+            return self.write_api_response("", False, "This feature can't be enabled/disabled for priviledged client")
+        
+        # Update key in database
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if not feature_current_status:
+                    if feature_name == 'ft_allow_sub_admin_access':
+                        feature_data = escape.json_decode(self.get_body_argument("feature_value"))
+                        feature_value = feature_data['sub_admin_count']
+                        feature_amount = feature_data['amount_charged']
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, wc_id, feature_name)
+                    add_client_feature_values = [[wc_id, feature_name, feature_value]]
+                    if feature_name == 'ft_duplicate_video_course':
+                        q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        allow_video_course_enabled = await connection.fetchval(q, wc_id, "ft_allow_video_course")
+                        if allow_video_course_enabled == 0:
+                            return self.write_api_response("", False, "Video Course is not allowed for the client so it can't be dupicated")
+                    elif feature_name == 'ft_allow_international_currency':
+                        ''' 
+                        Here we are adding this condition because we want below restrictions for those clients only which are dealing in currency other than Rupees.
+                        Restrictions are:
+                            1. There must not be any pre-existing transactions on the portal.
+                            2. Paypal or stripe should be enabled.
+                            3. Paypal should be enabled for the supported currencies.
+                            4. For T+2 stripe should be enabled, paypal doesn't support T+2.
+                            5. Prices should be updated if currency is other than rupees.
+                        '''
+                        if feature_value != '1':
+                            q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
+                            total_amount = await connection.fetchval(q)
+                            if total_amount > 0:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
+                            client_features, q = [], '''
+                                SELECT meta_key
+                                FROM eg_whitelabel_client_features
+                                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                                '''
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
+                            for row in db_result_client_feature:
+                                client_features.append(row['meta_key'])
+                            if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
+                            elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3', '5']:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
+                            elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
+                                return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
+                            # Removing paytm and razorpay at the time of enabling intenational currency.
+                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                            currency_detail = await getCurrencyDetailsByCurrencyId(connection, feature_value)
+                            currency_exchange_rate = currency_detail['exchange_rate']
+                            q = '''
+                                UPDATE eg_%s_exam_package_wl_client
+                                SET pack_curr_price = pack_curr_price/$1, pack_orig_price = pack_orig_price/$1;
+                                ''' % wc_id
+                            await connection.execute(q, currency_exchange_rate)
+                            q = '''
+                                UPDATE eg_video_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_live_class_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+                            q = '''
+                                UPDATE eg_ebook_courses
+                                SET orig_price = orig_price/$1, curr_price = curr_price/$1
+                                WHERE origin_wl_id = $2;
+                                '''
+                            await connection.execute(q, currency_exchange_rate, wc_id)
+
+                        q = '''
+                            ALTER TABLE eg_%s_signup_temp_session
+                            ADD COLUMN phone_country_code VARCHAR(4) DEFAULT NULL;
+                            ''' % wc_id
+                        await connection.execute(q)
+                        
+                        q = '''
+                            ALTER TABLE eg_%s_users
+                            ADD COLUMN phone_country_code VARCHAR(4) DEFAULT NULL;
+                            ''' % wc_id
+                        await connection.execute(q)
+
+                    elif feature_name == 'ft_stripe_enabled':
+                        payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
+                        await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                    if feature_name in ['ft_allow_sub_admin_access', 'ft_allow_app_theme_customisation', 'ft_allow_signup_customisation']:
+                        if feature_name != 'ft_allow_sub_admin_access':
+                            feature_amount = self.get_body_argument("feature_value")
+                        feature_transaction_type = {
+                            'ft_allow_sub_admin_access' : 1,
+                            'ft_allow_app_theme_customisation' : 3,
+                            'ft_allow_signup_customisation' : 4
+                        }
+                        q = '''
+                            INSERT INTO eg_global_user_transaction(origin_wl_id, transaction_type, transaction_amount)
+                            VALUES($1, $2, $3);
+                            '''
+                        await connection.execute(q, wc_id, feature_transaction_type[feature_name], feature_amount)
+                    # Include revenue sharing for Video Courses or E-Library feature enable if it has not been added in the revenue_relationship_breakdown.
+                    if feature_name in ['ft_allow_e_library', 'ft_allow_video_course', 'ft_allow_package']:
+                        q = '''
+                            SELECT account_id, revenue_relationship_breakdown
+                            FROM eg_affiliate_client_revenue_relationship
+                            WHERE revenue_relationship_model_code = 1 AND origin_wl_id = $1 AND currently_active;
+                            '''
+                        client_revenue_relationship_data = await connection.fetchrow(q, wc_id)
+                        if client_revenue_relationship_data:
+                            revenue_relationship_breakdown = escape.json_decode(client_revenue_relationship_data['revenue_relationship_breakdown'])
+                            if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
+                                video_course_pack_type, video_course_default_validity, ebook_course_pack_type, ebook_course_default_validity = os.getenv('VIDEO_COURSE_PACK_TYPE'), os.getenv('VIDEO_COURE_DEFAULT_VALIDITY'), os.getenv('EBOOK_COURSE_PACK_TYPE'), os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')
+                            if (feature_name == 'ft_allow_video_course' and video_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_e_library' and ebook_course_pack_type not in revenue_relationship_breakdown) or (feature_name == 'ft_allow_package'):
+                                q = '''
+                                    SELECT meta_value
+                                    FROM eg_general_configurations_data
+                                    WHERE meta_key = $1; 
+                                    '''
+                                base_price_sharing_prices_modal = escape.json_decode(await connection.fetchval(q, 'default_base_price_sharing_prices_map'))
+                                # Get a random package type from existing revenue_relationship_breakdown to calculate sharing percentage
+                                pack_type = next(iter(revenue_relationship_breakdown.keys()))
+                                for modal_type in base_price_sharing_prices_modal:
+                                    if pack_type in base_price_sharing_prices_modal[modal_type]:
+                                        client_sharing_percentage = revenue_relationship_breakdown[pack_type]['365'] / base_price_sharing_prices_modal[modal_type][pack_type]['365']
+                                        if feature_name == 'ft_allow_video_course':
+                                            revenue_relationship_breakdown[video_course_pack_type] = {video_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][video_course_pack_type][video_course_default_validity] * client_sharing_percentage, 2)}
+                                        elif feature_name == 'ft_allow_e_library':
+                                            revenue_relationship_breakdown[ebook_course_pack_type] = {ebook_course_default_validity: round(base_price_sharing_prices_modal["uncovered_packs_breakdown"][ebook_course_pack_type][ebook_course_default_validity] * client_sharing_percentage, 2)}
+                                            # Deactivating revenue sharing marking currently_active as NULL from eg_affiliate_client_revenue_relationship 
+                                        elif feature_name == 'ft_allow_package':
+                                            pack_type_mapping = {
+                                                '1' : ['PT_1'],
+                                                '2' : ['PT_3'],
+                                                '3' : ['PT_4'],
+                                                '4' : ['PT_6'],
+                                                '5' : ['PT_4'],
+                                                '6' : ['PT_4'],
+                                                '7' : ['PT_1', 'PT_2', 'PT_4'],
+                                                '8' : ['PT_1', 'PT_2', 'PT_4'],
+                                                '9' : ['PT_1', 'PT_2', 'PT_4']
+                                            }
+                                            feature_value = escape.json_decode(feature_value)
+                                            allowed_pack_type = []
+                                            for package in feature_value["allowed_packages"]:
+                                                allowed_pack_type.extend(pack_type_mapping[package])
+                                            allowed_pack_type = list(set(allowed_pack_type))
+                                            pack_type_to_be_added = [pack_type for pack_type in allowed_pack_type if pack_type not in revenue_relationship_breakdown.keys()]
+                                            if pack_type_to_be_added:
+                                                pack_type_to_be_added_object = dict()
+                                                for pack_type in pack_type_to_be_added:
+                                                    pack_type_to_be_added_object[pack_type] = dict() 
+                                                    if pack_type in ['PT_1', 'PT_2', 'PT_3', 'PT_6']:
+                                                        for validity in base_price_sharing_prices_modal['model_breakdown'][pack_type].keys():
+                                                            pack_type_to_be_added[pack_type][validity] = round((base_price_sharing_prices_modal['model_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
+                                                    elif pack_type in ['PT_4']:
+                                                        for validity in base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type].keys():
+                                                            pack_type_to_be_added_object[pack_type][validity] = round((base_price_sharing_prices_modal['uncovered_packs_breakdown'][pack_type][validity] * client_sharing_percentage), 2)
+                                                revenue_relationship_breakdown.update(pack_type_to_be_added_object)
+                                        if feature_name in ['ft_allow_e_library', 'ft_allow_video_course']:
+                                            q = '''
+                                                UPDATE eg_affiliate_client_revenue_relationship 
+                                                SET currently_active = NULL 
+                                                WHERE origin_wl_id = $1;
+                                                '''
+                                            await connection.execute(q, wc_id)
+                                            # Adding new entry for revenue sharing including Video Course or E-Library in eg_affiliate_client_revenue_relationship
+                                            q = '''
+                                                INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                                                VALUES($1, $2, $3, $4, $5);
+                                                '''
+                                            await connection.execute(q, wc_id, client_revenue_relationship_data['account_id'], 1, escape.json_encode(revenue_relationship_breakdown), True)
+                                        else:
+                                            q = '''
+                                                UPDATE eg_affiliate_client_revenue_relationship 
+                                                SET revenue_relationship_breakdown = $2
+                                                WHERE origin_wl_id = $1 AND currently_active IS NOT NULL;
+                                                '''
+                                            await connection.execute(q, wc_id, escape.json_encode(revenue_relationship_breakdown))
+                                        break
+                    q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                    await connection.executemany(q, add_client_feature_values)
+                else:
+                    remove_client_feature_values = [[wc_id, feature_name]]
+                    if feature_name in  ['pg_no_paytm', 'pg_no_razorpay']:
+                        if feature_name == 'pg_no_paytm':
+                            q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
+                            for row in db_result_client_feature:
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                                if row['meta_key'] == 'ft_allow_international_currency' and feature_value != '1':
+                                    return self.write_api_response("", False, "Paytm payment gateway can't be enabled.\nInternational currency is enabled for the client")
+                        payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
+                        await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                    
+                    if feature_name == 'ft_allow_video_course':
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, wc_id, 'ft_duplicate_video_course')
+                    
+                    if feature_name == 'ft_allow_app_theme_customisation':
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, wc_id, 'ft_app_theme_color_codes')
+                    
+                    
+                    if feature_name == 'ft_allow_signup_customisation':
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, wc_id, 'signup_form_fields')
+                    
+                    q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    await connection.executemany(q, remove_client_feature_values)
+
+                    if feature_name == 'ft_allow_customize_extra_pages':
+                        # Delete html files and url from client meta table. The convention for "meta_key" and "html_file" is the as preferred in "wl_admin.py".
+                        # Therefore in case of any changes, please keep it in sync in both the places.
+                        page_types = [
+                            {
+                                'meta_key': 'url_about_us',
+                                'html_file': 'about_us.html'
+                            },
+                            {
+                                'meta_key': 'url_contact_us',
+                                'html_file': 'contact_us.html'
+                            }
+                        ]
+                        html_directory = getWhitelabelClientMediaLocation('custom_html_pages', wc_id)
+                        for page in page_types:
+                            html_file_path = "%s/%s" % (html_directory, page['html_file'])
+                            if os.path.exists(html_file_path):
+                                os.remove(html_file_path)
+                            q = "UPDATE eg_whitelabel_client_meta SET meta_value = '' WHERE meta_key = $1 AND client_id = $2;"
+                            await connection.execute(q, page['meta_key'], wc_id)
+
+                # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
+                activity_type = 1 if not feature_current_status else 0
+                q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                await connection.execute(q, self.current_user, wc_id, feature_name, activity_type)
+
+        # Some specific task must be done during the feature settings change for some special setting
+        feature_broadcast = ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation']
+        if feature_name in feature_broadcast:
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
+        elif feature_name == 'ft_disable_portal':
+            await broadcastUpdate(self.settings['log'], wc_id, 'disable_client_portal')
+        elif feature_name == 'show_exam_menu':
+            await createMenuJson(self.settings['pool'], wc_id)
+
+        # Return response
+        self.write_api_response(1)
