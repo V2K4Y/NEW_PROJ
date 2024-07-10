@@ -2501,12 +2501,19 @@
                                                     </div>`
                                                 return html_string;
                                             }
+                                            let test_counts = 0;
                                             for (const [key, value] of Object.entries(data.tag_wise_test_count)) {
+                                                if(key !== 'Current Affairs') {
+                                                    test_counts += value;
+                                                }
                                                 if (key === 'Current Affairs') {
                                                     continue;
                                                 }
                                                 html_testseries_string += generateHTMLForTestSeriesData(key, value);
                                             };
+                                            if(test_counts === 0) {
+                                                doc_script.parentElement.remove();
+                                            }
                                             html_testseries_string += generateHTMLForTestSeriesData('Latest Current Affair', '');
                                             // Fetchting 'quizes_count' from data as it is not present in key 'tag_wise_L3_count'.
                                             if ('quizes_count' in data) {
