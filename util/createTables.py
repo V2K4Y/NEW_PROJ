@@ -5366,8 +5366,12 @@ Columns:
         >> 7: Template 2
         >> 8: Customisation of Template 2
         >> 9: Template 2 + Customisation of Template 2
+        >> 10: Template 3
+        >> 11: Customization of Template 3
+        >> 12: Template 3 + Customization of Template 3
         >> 13: Certificate Generation
         >> 14: Video Course.
+        >> 16: Common transaction type for all other add-ons
     • transaction_amout       : Amount of the transaction.
     • date_created            : Date of the transaction.
     • feature_expiry_date     : Expiry date for the feature.

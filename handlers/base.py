@@ -111,7 +111,8 @@ USER_LEVEL_7 = {
         ('VideoCoursePackages', {'get', 'post'}),
         ('ELibraryPackages', {'get', 'post'}),
         ('ERP', {'get', 'post'}),
-        ('DIYKit', {'get'})
+        ('DIYKit', {'get'}),
+        ('PurchaseAddOn', {'get', 'post'})
     ], *list(USER_LEVEL_8['handlers.wl_admin'].items()),
        *[('ContentAllTest', {'get', 'post'})]]),    
     'handlers.admin': {
