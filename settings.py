@@ -1800,15 +1800,18 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
             INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-            INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
-            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-            INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-            WHERE ETM.visibility=9
+            LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+            LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+            LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility=9
+            LEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active
+            LEFT JOIN eg_video_courses AS EVC ON EVC.l2_id = L2.ID AND EVC.origin_wl_id = $1 AND EVC.active
+            LEFT JOIN eg_live_class_courses AS ELLC ON ELLC.l2_id = L2.ID AND ELLC.origin_wl_id = $1 AND ELLC.active
+            WHERE (EBC.l2_id IS NOT NULL OR EVC.l2_id IS NOT NULL OR ELLC.l2_id IS NOT NULL OR L5.ID IS NOT NULL)
             GROUP BY (L0.ID, LL0.ID, L1.ID, LL1.ID, L2.ID, LL2.ID)
             ORDER BY LL0.popularity, LL1.popularity, LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
-        exams = await connection.fetch(q)
+        exams = await connection.fetch(q, eg_hosttable_prefix)
 
     restructured_exams = OrderedDict()
     for exam in exams:
