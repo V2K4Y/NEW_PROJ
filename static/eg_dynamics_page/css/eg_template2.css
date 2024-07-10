@@ -129,6 +129,9 @@
     overflow: hidden;
     border-radius: 10px;
 }
+.carousel-indicators {
+    z-index: 99;
+}
 .bleed_blur_img {
     position: absolute;
     filter: blur(5px);
@@ -304,22 +307,6 @@
 }
 .eg_gjs_parent_item {
     display: block;
-    background-repeat: no-repeat;
-    z-index: -1;
-    background-size: cover;
-    filter: blur(0px);
-}
-.eg_gjs_parent_item::before {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: inherit;
-    z-index: -10;
-    filter: blur(35px);
-    right: 0; /* For the right side */
-    left: 0;
-    backdrop-filter: blur(5px);
 }
 .offer_link {
     height: 300px;
