@@ -1700,6 +1700,10 @@ padding: 0 0 0 27px;
   background: #45c35f;
   border: 1px solid #45c35f;
 }
+.read_more {
+  display: inline-block;
+  padding-bottom: 15px;
+}
 .firstAbout {
   max-height: 500px;
   overflow: hidden;
