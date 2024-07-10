@@ -19,7 +19,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getDefaultUsers, getCoursesDefaultHighlights, getProductWiseSalesData,
-                      get_fcm_oauth_access_token)
+                      get_fcm_oauth_access_token, toggleFeature)
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
                   fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess, getExamsCalendarEventTypeDefinition)
@@ -10713,6 +10713,76 @@ class GenerateCertificate(BaseHandler):
                     await connection.execute(q, self.eg_hosttable_prefix, 'certificate_data' , escape.json_encode(certificate_data))
                     return self.write_api_response(1)
         return self.write_api_response("", False, "Something went wrong.")
+
+class PurchaseAddOn(BaseHandler):
+    @userAccessByRole
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render('wl_admin/purchase_add_on.html',  rdata=self.eg_hosttable_meta)
+        
+        elif action == 'get_enabled_features':
+            new_features_list = ['ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_allow_coupon_menu', 'ft_dynamic_test_creation', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_online_tests', 'ft_allow_e_library', 'ft_refer_and_earn', 'ft_homepage_exam_vertical_data', 'ft_allow_signup_customisation', 'ft_allow_app_theme_customisation', 'ft_allow_erp', 'ft_allow_sms_provider', 'ft_test_security_mechanisms', 'ft_exam_calendar', 'ft_allow_bulk_signup', 'ft_allow_certificate_generation', 'ft_allow_DIY_kit']
+            enabled_features = []
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+                db_result_new_enabled_features = await connection.fetch(q, new_features_list, self.eg_hosttable_prefix)
+
+                q = "SELECT ft_allow_clap, ft_allow_sso, ft_allow_l2_single FROM eg_whitelabel_clients WHERE ID = $1;"
+                db_result_old_enabled_features = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if db_result_old_enabled_features['ft_allow_clap'] == True:
+                    enabled_features.append('ft_allow_clap')
+                if db_result_old_enabled_features['ft_allow_l2_single'] == True:
+                    enabled_features.append('ft_allow_l2_single')
+                if db_result_old_enabled_features['ft_allow_sso'] == True:
+                    enabled_features.append('ft_allow_sso')
+                for feature in db_result_new_enabled_features:
+                    enabled_features.append(feature['meta_key'])
+            if enabled_features:
+                return self.write_api_response(enabled_features)
+
+    @userAccessByRole
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'add_on_purchase_payment_handler':
+            gateway_type = self.get_body_argument('gateway_type')
+            add_on_type = int(self.get_body_argument('add_on'))
+            amount = int(self.get_body_argument('amount'))
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                                                # Local reference order id generated from random token
+            async with self.settings['pool'].acquire() as connection:
+                # used for fetching the name, phone_number and user_email of the user used for submitting the payment gateway
+                q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                user = await connection.fetchrow(q, self.current_user)
+            gateway_txnid, msg = await razorPayPrePayment(self, txnid, "WL Admin Template Sale", amount, user, None)
+            if not gateway_txnid:
+                return self.write_api_response("", False, msg)
+            else:
+                # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
+                pass
+            # Updating the temporary transaction data in eg_whitelabel_add_on_payment_temp_session for verification in post-payment-gateway phase
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_whitelabel_add_on_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, add_on_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, add_on_type, amount)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_whitelabel_add_on_payment_temp_session.")
+
+        elif action == 'add_on_purchase_payment_success':
+            payment_id = self.get_body_argument('payment_id')
+            order_id = self.get_body_argument('order_id')
+            signature = self.get_body_argument('signature')
+            payment_response = await razorpayPostPaymentVerification(self.settings['pool'], payment_id, order_id, signature, self.eg_hosttable_prefix)
+            if payment_response['status']:
+                gateway_txnid = payment_response['result']['gateway_txnid']
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_whitelabel_add_on_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+                        temp_session = await connection.fetchrow(q, gateway_txnid)
+                        if temp_session:
+                            q = "INSERT INTO eg_global_user_transaction (origin_wl_id, transaction_type, transaction_amount, user_id, txnid, gateway_txnid, gateway_type) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                            await connection.execute(q, temp_session['origin_wl_id'], temp_session['add_on_type'], temp_session['amount'], self.current_user, temp_session['txnid'], gateway_txnid, temp_session['gateway_type'])
+                            action = 'update_new_feature'
+                            wc_id = self.eg_hosttable_prefix
+                            await toggleFeature(self, action, wc_id)
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):
