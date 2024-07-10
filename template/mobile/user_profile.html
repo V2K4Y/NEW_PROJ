@@ -1289,21 +1289,24 @@
 					let join_class_btn_html = '';
 					let attendee_count_html = '';
 					let status_html_str = '';
+					let live_animation_btn = '';
 
 					if (data[10]) {
-						status_html_str = `<p class="ng-binding" color="red"> <span style="background-color: red; color: white; padding: 5px;">Live Now</span> | ${data[4] ? data[4] : 0} Min</p>`;
+						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"></span>Live</button>`;
+						status_html_str = `<p class="ng-binding" color="red"><i class="fa fa-hourglass-half" style="margin-right: 5px; font-size: 13px;" aria-hidden="true"></i> ${data[4] ? data[4] : 0} Mins</p>`;
 						join_class_btn_html = `
 							<div class="tsMt_examRight_p">
-								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinLiveStream('${data[10]}')">JOIN LIVE STREAM</button>
+								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinLiveStream('${data[10]}')">Join Live Stream</button>
 							</div>`;
 					} else if (!is_class_scheduled) {
 						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Started at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
 						attendee_count_html = `Attendee ${data[8]} | `;
 					} else if (data[1] && data[2]&& is_class_scheduled) {
-						status_html_str = `<p class="ng-binding" color="red"> <span style="background-color: red; color: white; padding: 5px;">Live Now</span> | ${data[4] ? data[4] : 0} Min</p>`;
+						live_animation_btn = `<button type="button" class="btn btn-light btn-sm"><span><img src="/static/images/l2_page/live_icon.gif" style="height: 14px;"></span>Live</button>`;
+						status_html_str = `<p class="ng-binding" color="red"><i class="fa fa-hourglass-half" style="margin-right: 5px; font-size: 13px;" aria-hidden="true"></i> ${data[4] ? data[4] : 0} Mins</p>`;
 						join_class_btn_html = `
 							<div class="tsMt_examRight_p">
-								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinClass(${data[5]})">JOIN CLASS</button>
+								<button target="_self" class="btn btn-success btn-sm ng-binding" onclick="joinClass(${data[5]})">Join Now</button>
 							</div>`;
 					} else if (is_class_scheduled && !(data[1] || data[2])) {
 						if (class_schedule_date.getDate() == selected_date) {
@@ -1316,9 +1319,12 @@
 					card_html += `
 					<div class="tsMt_exam_details">
 					<div class="tsMt_examLeft_p">
-					<h3 title="${data[0]}" class="ng-binding">${data[0]}</h3>
+						<div>
+							<div title="${data[0]}" class="ng-binding">${data[0]}</div>
+							 ${live_animation_btn}
+						</div>
 					${status_html_str}
-					<p class="tsM_dateT ng-binding">${attendee_count_html}${data[7]}</p>
+					<p class="tsM_dateT ng-binding">${attendee_count_html} By ${data[7]}</p>
 					</div>
 					${join_class_btn_html}
 					</div>
