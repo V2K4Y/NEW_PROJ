@@ -134,7 +134,7 @@ function fillCouponDropdownAndShowCard(combined_pack = false) {
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['ebook_course_coupon_count'] = data.ebook_course_coupons_count;
             }
             if (data.single_activation_coupons_count) {
-                html += `<option value="combined_pack">Master Key</option>`;
+                html += `<option value="combined_pack">All Products Key</option>`;
                 PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['single_activation_coupons_count'] = data.single_activation_coupons_count;
             }
             $('#coupongroup_type select').html(html);
