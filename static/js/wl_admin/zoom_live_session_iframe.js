@@ -53,7 +53,7 @@ function checkSystemRequirements(support_features) {
     } else if (alert_message === '' && browser_version_message) {
         alert_message = browser_version_message
     }
-    if (alert_message !== '') alert(alert_message);
+    if (alert_message !== '') generateAlert(true, alert_message);
 }
 
 function init() {
@@ -126,7 +126,7 @@ function zoomJoinMeet() {
                 // Start the timer for meeting auto-renew
                 egParticipantMeetingAutoRenewService();
             } else {
-                alert("Invalid role provided");
+                generateAlert(false, "Invalid role provided");
             }
         },
         error: (error) => {
@@ -182,12 +182,12 @@ function egHostPingService(action) {
                 }
             }
         } else {
-            alert(resp.msg);
+            generateAlert(false, resp.msg);
         }
     }).fail(function () {
         // We are showing an alert only after 3 consecutive host ping failures.
         if (NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert >= 2) {
-            alert("A network error occurred. Please check your internet connection.");
+            generateAlert(false, "A network error occurred. Please check your internet connection.");
             NETWORK_AND_WHITEBOARD_SETTINGS.ping_failure_count_before_alert = 0
         }
         else {
@@ -211,7 +211,7 @@ function egHostMeetingAutoRenew() {
             }
             parent.postMessage(msg_parent, "*");
         } else {
-            alert(resp.msg);
+            generateAlert(false, resp.msg);
         }
     }).fail(function () {
         console.log("Server side error");
@@ -269,10 +269,10 @@ function egParticipantMeetingAutoRenewService() {
             let difference_ms = meeting_end_date.getTime() - (new Date()).getTime();
             setTimeout(getRenewedZoomMeetingCredentials, difference_ms);
         } else {
-            alert(resp.msg);
+            generateAlert(false, resp.msg);
         }
     }).fail(function () {
-        alert("Server side error");
+        generateAlert(false, "Server side error");
     });
 }
 
@@ -409,7 +409,7 @@ function checkAndOpenAnnotation(e) {
     setTimeout(() => {
         window.removeEventListener('blur', customBlurDetector);
         if (!APP_INSTALLED) {
-            alert('Please install the Annotation app to use this feature.')
+            generateAlert(true,  'Please install the Annotation app to use this feature.')
         }
     }, 200);
 }
@@ -502,10 +502,10 @@ function startRecording() {
         };
         $.post(url, request_ds, function (resp) {
             if (!resp.status) {
-                alert(resp.msg);
+                generateAlert(false,  resp.msg);
             }
         }).fail(function () {
-            alert("Server side error");
+            generateAlert(false,  "Server side error");
         });
     }
 }
@@ -573,3 +573,16 @@ function addStartRecordingButton() {
         $('button[aria-label="Record"], a[aria-label="Record"]').attr('onClick', 'startRecording()');
     }, 500);
 }
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-info');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-info');
+        $('.egAlertTop #alert_message').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop #alert_message').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+} 

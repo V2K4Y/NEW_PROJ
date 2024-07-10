@@ -116,7 +116,28 @@
             }
             #wc-footer {
                 background: #1f2e35;
-            } 
+            }
+            .egAlertTop {
+                position: fixed;
+                top: 60px;
+                z-index: 999999;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .close:not(:disabled):not(.disabled) {
+                cursor: pointer;
+            }
+            .close {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                font-size: 1.3125rem;
+                font-weight: 700;
+                line-height: 1;
+                color: #000;
+                text-shadow: 0 1px 0 #fff;
+                opacity: .5;
+            }
          </style>
     </head>
 
@@ -129,6 +150,15 @@
                 <button onclick="renderWhiteboard()" id="hide_fullscreen_whiteboard_button" style="border-radius: 0 0 6px 6px; border: 0; background-color: #20a8d8; color: #fff; font-weight: 700; padding: 5px; display: none;">Hide FullScreen</button>
             </div>
             <iframe id="whiteboard_iframe" frameborder="0" src="/api/v1/generic_handler?action=live_class&sub_action=zoom_whiteboard_iframe" style="z-index: 10; position: absolute; width: 100%; height: 100%; display: flex;"></iframe>
+        </div>
+        <div class="egAlertTop" style="display: none;">
+            <div class="alert alert-success alert-dismissible" role="alert" style="padding: 8px; position: relative;">
+                <div id="alert_message" style="font-size: 14px; font-weight: 600; margin-right: 25px;"></div>
+                <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+                <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
         </div>
         <script src="https://source.zoom.us/3.7.0/lib/vendor/react.min.js"></script>
         <script src="https://source.zoom.us/3.7.0/lib/vendor/react-dom.min.js"></script>
