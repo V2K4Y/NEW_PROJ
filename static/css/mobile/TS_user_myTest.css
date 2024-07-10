@@ -145,13 +145,21 @@
   background: #fdecd8;
   color: #f68e13;
 }
-.tsMt_examLeft_p h3 {
-  font-size: 22px;
+.tsMt_examLeft_p div {
+  font-size: 17px;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 98%;
-  padding: 7px 0;
+  font-weight: 600;
   margin: 0 0 0 0;
+  display: flex;
+  align-items: center;
+}
+.tsMt_examLeft_p div .btn {
+  width: auto;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  margin-left: 5px;
 }
 .tsMt_examLeft_p p {
   color: #888;
@@ -1160,7 +1168,7 @@ margin: 0 0 10px 0;
     font-size: 14px;
   }
   .tsMt_examLeft_p {
-    width: 71%;
+    width: 60%;
   }
   .tsMt_examRight_p, .tsMt_orderPriceRight_p {
     width: 27%;
@@ -1944,7 +1952,6 @@ ul {
 }
 .card__header, .card__footer {
   padding: 0 1.25rem;
-  color: #7d8994;
   display: flex;
   justify-content: space-between;
   align-items: center;
