@@ -929,6 +929,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				$scope.getDetailsELibraryData(q_args.get('ebco_id'), true);
 			} else if (q_args.get('vdco_id')) {
 				$scope.togglePopupVideoCourses(q_args.get('vdco_id'));
+				// Open modal to play video course video, if video_id persists in url
+				if (q_args.get('video_id')) {
+					$scope.video_courses_deatils[q_args.get('vdco_id')][1][6].forEach((video_data) => {
+						if (video_data[0] == q_args.get('video_id')) {
+							$scope.playVideoCourseVideo(q_args.get('vdco_id'), video_data[0], video_data[1], video_data[4], null, $scope.video_courses_deatils[q_args.get('vdco_id')][1][7]);
+							return;
+						}
+					});
+				}
 			} else if (q_args.get('lcco_id')) {
 				let lcco_id = q_args.get('lcco_id');
 				$scope.live_class_course_details.forEach((course_data) => {

@@ -89,7 +89,7 @@
             document.getElementById("joining_class_msg").style.display = "block";
             joinLiveClass(digest['act_data']);
             return;
-        } else if (!isMobile() && [1, 22, 11].includes(digest['act_code'])) {
+        } else if (!isMobile() && [1, 22, 11, 21].includes(digest['act_code'])) {
             // Hide app link and show course redirecting message
             document.getElementById("app_url_desc").style.display = "none";
             document.getElementById("opening_course_msg").style.display = "block";
@@ -100,6 +100,8 @@
                 course_link_data = `vdco_id=${digest['act_data']}`;
             } else if (digest['act_code'] === 11) {     // act_code 11 used for E-Library
                 course_link_data = `ebco_id=${digest['act_data']}`;
+            } else if (digest['act_code'] === 21) {     // act_code 21 used for video in video course
+                course_link_data = `vdco_id=${digest['act_data'][0]}&video_id=${digest['act_data'][1]}`;
             }
             // When user used course (live class, video course or e-library) share link on web, we will redirect it to the course in L2 page.
             window.location.href = `${window.location.origin + digest['exam_url']}?${course_link_data}`;

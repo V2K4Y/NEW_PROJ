@@ -1145,7 +1145,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         </div>
                         <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 100%; display:none;" />
                     </td>
-                    <td><a href="${row[7]}" target="_blank">${row[6]}</a></td>
+                    <td><a id="course_exam_name" href="${row[7]}" target="_blank">${row[6]}</a></td>
                     <td>
                         <div>${showFormattedDate(row[8], true)}</div>
                         <div class="small text-muted">${getTimeDifference(row[8])}</div>
@@ -1197,7 +1197,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
 function copyCourseOrVideoShareUrl(course_id, video_id, exam_url=null) {
     let message_type, data;
     if (video_id !== null) {
-        data = {"act_code": 21, "act_data": [course_id, video_id]};         // act_code 21 and course_id and video_id both required to redirect to video of video course
+        data = {"act_code": 21, "act_data": [course_id, video_id], "exam_url": $(`#tr_existing_course_id_${course_id} a#course_exam_name`).attr('href')};         // act_code 21 and course_id and video_id both required to redirect to video of video course. The exam_url used to redirect to L2 page video course video on web.
         message_type = "Video";
     } else {
         data = {"act_code": 22, "act_data": course_id, "exam_url": exam_url};                     // act_code 22 and course_id is required to redirect to video course and exam_url used to redirect to L2 page video course on web.
