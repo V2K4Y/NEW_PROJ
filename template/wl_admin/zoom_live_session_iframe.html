@@ -138,6 +138,17 @@
                 text-shadow: 0 1px 0 #fff;
                 opacity: .5;
             }
+            /* This CSS is used to update the default meeting join text provided by Zoom */
+            .join-meeting {
+                visibility: hidden;
+                
+            }
+            .join-meeting:after {
+                content:'Joining Live Class...'; 
+                visibility: visible;
+                display: block;
+                position: relative;
+            }
          </style>
     </head>
 
