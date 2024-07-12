@@ -87,8 +87,6 @@ function init_ontrigger(data) {
     if(c_val) {
         $('#qa_template').val(c_val);
         set_template(c_val);
-    } else {
-        document.getElementById('qa_template').selectedIndex = -1;
     }
 }
 
