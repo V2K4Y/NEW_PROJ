@@ -75,11 +75,11 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
     
     optional_q = []; optional_q_args = []
     if for_last_four_days:
-        q = "UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+        q = "(UR.date_submitted > NOW() - INTERVAL '4 DAYS' OR EDVPA.date_created > NOW() - INTERVAL '4 DAYS' OR EDEA.date_created > NOW() - INTERVAL '4 DAYS' OR EZSLC.meeting_scheduled_date > NOW() - INTERVAL '4 DAYS')"
         optional_q.append(q)
     
     if len(escape_l2_ids) > 0:
-        q = "L2.ID != ALL($%s::INT[])" % (len(optional_q_args) + 1)
+        q = "L2.ID != ALL($%s::INT[])" % (len(optional_q_args) + 2)     # Adding 2 here because first variable will be of client id
         optional_q.append(q); optional_q_args.append(escape_l2_ids)
 
     # Merge the cases
@@ -90,17 +90,25 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
         # Exam images will be taken from client table means exam subscription table if there is no image url then image url will be taken from global table eg_exams
         q = '''
             SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(1) AS attempted_count
-            FROM eg_%s_user_report AS UR
-            INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
-            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+            FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            LEFT JOIN eg_sections AS L4 ON LL2.ID = L4.exam_id
+            LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            LEFT JOIN eg_tests AS L5 ON LL4.ID = L5.section_id
+            LEFT JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
+            LEFT JOIN eg_video_courses AS EVC ON EVC.l2_id = L2.ID AND EVC.origin_wl_id = $1 AND EVC.active
+            LEFT JOIN eg_video_course_and_video_mapping AS EVCVM ON EVCVM.course_id = EVC.ID
+            LEFT JOIN eg_dropbox_video_play_analytics AS EDVPA ON EDVPA.video_id = EVCVM.video_id
+            LEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active
+            LEFT JOIN eg_ebook_course_and_ebook_mapping AS EBCEM ON EBCEM.course_id = EBC.ID
+            LEFT JOIN eg_dropbox_ebook_analytics AS EDEA ON EDEA.ebook_id = EBCEM.ebook_id
+            LEFT JOIN eg_live_class_courses AS ELCC ON ELCC.l2_id = L2.ID AND ELCC.origin_wl_id = $1 AND ELCC.active
+            LEFT JOIN eg_zoom_scheduled_live_classes AS EZSLC ON EZSLC.course_id = ELCC.ID
             %s
             GROUP BY L2.ID, LL2.ID
-            ORDER BY attempted_count DESC LIMIT %s
+            ORDER BY attempted_count DESC LIMIT %s;
             ''' % (wlc['id'], wlc['id'], wlc['id'], mod_optional_q, limit)
-        l2s_data = await connection.fetch(q, *optional_q_args)
+        l2s_data = await connection.fetch(q, wlc['id'], *optional_q_args)
 
     l2s_formatted_data, l2_ids = [], []
     for L2 in l2s_data:
