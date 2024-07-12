@@ -516,6 +516,7 @@ function edit_update_template_5(q_ans_arr) {
 
 function updateQtemplateDropdown() {
     var html = `
+        <option value="0" disabled selected>Select Ques. Type</option>
         <option id="single_choice" value="1">Single Choice</option>
         <option id="multiple_choice" value="2">Multiple Choice</option>
         <option id="TF" value="3">True/False</option>
