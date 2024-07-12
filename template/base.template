@@ -480,17 +480,6 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="eg-footer-social" id="footer_follow_us_section">
-                                    <b class="footer_heading lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
-                                    <ul class="social_link" style="display: flex;">
-                                        <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
-                                        <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                                        <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                                        <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                                        <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                                        <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
-                                    </ul>
-                                </div>
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <span class="test-series-info info">
                                 </span>
@@ -532,12 +521,6 @@
                                 <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                             </ul>
-                            <p class="footer_heading footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
-                            <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
-                                <option value="1" selected>English</option>
-                                <option value="2">हिंदी</option>
-                                <option value="14">Español</option>
-                            </select>
                         </div>
                         {% else %}
                         <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_about_us">
@@ -565,18 +548,32 @@
                             <ul class="sub_menu" id="advertise" style="display:none;">
                                 <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
                             </ul>
-                            <p class="footer_heading footer_heading_language lang" key="changelanguage">Change Language</p>
-                            <ul class="sub_menu">
-                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;">
-                                        <option value="1" selected>English</option>
-                                        <option value="2">हिंदी</option>
-                                        <option value="14">Español</option>
-                                    </select>
-                                </li>
-                            </ul>
                         </div>
                         {% end %}
+                    </div>
+                    <div class="row text-white">
+                        <div class="col-md-9">
+                            <div class="eg-footer-social" id="footer_follow_us_section" style="margin-bottom: 17px;">
+                                <b class="footer_heading lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
+                                <ul class="social_link" style="display: flex;">
+                                    <li id="eg_url_facebook" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
+                                    <li id="eg_url_twitter" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                                    <li id="eg_url_youtube" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                                    <li id="eg_url_linkedin" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                                    <li id="eg_url_instagram" style="display: none;"><a itemprop="sameAs" href="" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                                    <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-right">
+                            <div id="lang_container" style="display:inline-block; margin-bottom: 17px;"> 
+                                <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
+                                    <option value="1" selected>&nbsp; &nbsp; &nbsp;English</option> 
+                                    <option value="2">&nbsp; &nbsp; &nbsp;हिंदी</option>
+                                    <option value="14">&nbsp; &nbsp; &nbsp;Español</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -695,6 +692,7 @@
     </script>
     <script>
         function changeLang(){
+            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
             location.reload(true);
             CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
@@ -707,6 +705,7 @@
         jQuery(document).ready(function($) {
             setLang();
             $("#langSwitcher").val($.cookie("lang"));
+            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $("#langSwitcherHeading").show();
             $("#langSwitcher").show();
         });
@@ -975,7 +974,7 @@
                     if (api_response_data['url_advertise_with_us']) {
                         $('#advertise a').attr('href', api_response_data['url_advertise_with_us']);
                         $('#advertise, #footer_article_heading_business').show();
-                        $('.footer_heading_language').css({"padding-top": "10px", "margin-bottom": "17px", "font-weight": "500"});
+                        $('.footer_heading_language').css({"margin-bottom": "17px", "font-weight": "500"});
                     }
                 }
                 if (window.location.host === 'testseries.javatpoint.com') {
@@ -1018,6 +1017,8 @@
 
                 if (!any_social_media_url_key_exists) {
                     $('#footer_follow_us_section').remove();
+                } else {
+                    $('#lang_container').parent().css('padding-top', '80px');
                 }
                 if (local_storage_data['header_footer_color_data']) {
                     let header_footer_color_data = JSON.parse(local_storage_data['header_footer_color_data']);
