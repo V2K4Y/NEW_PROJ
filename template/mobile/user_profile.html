@@ -77,6 +77,12 @@
 
 			<div  ng-if="!cookie_for_iPhone" class="Tmt_bottomFixed" id="btm_navbar"  >
 				<ul class="TSfb_tabList">
+					<li id="my_account_info_section" class="Ts_bottomTab TSfbLink_Maccount" onclick="openActivity(event, 'my_account')"
+						ng-click="getCitiesStates(); showFilter = false; hideShowChange();">
+						<span class="TSfb_icon"></span>
+						<span class="TSfb_text"><span
+								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
+					</li>
 					<li id="my_test_section" class="Ts_bottomTab TSfbLink_Mtest" ng-if="!client_without_testseries" onclick="openActivity(event, 'TS_MyTests')"
 						ng-click="showFilter = true;">
 						<span class="TSfb_icon"></span>
@@ -100,12 +106,6 @@
 						<span class="TSfb_icon"></span>
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span></span>
-					</li>
-					<li id="my_account_info_section" class="Ts_bottomTab TSfbLink_Maccount" onclick="openActivity(event, 'my_account')"
-						ng-click="getCitiesStates(); showFilter = false; hideShowChange();">
-						<span class="TSfb_icon"></span>
-						<span class="TSfb_text"><span
-								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
 					</li>
 					<li id="live_class_section" ng-if="live_class_courses_enabled" class="Ts_bottomTab TSfbLink_live_class" onclick="openActivity(event, 'live_class_card')" 
 						ng-click="showLiveClassCalendar();">
@@ -1241,7 +1241,7 @@
 		if (location.host === 'www.prodigytech.in') {
 			$('.TSfbLink_Maccount')[0].click();
 		} else {
-			$("#my_test_section")[0].click();
+			$("#my_account_info_section")[0].click();
 		}
 	}
 
