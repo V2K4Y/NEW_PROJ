@@ -10590,6 +10590,30 @@ class DIYKit(BaseHandler):
         return self.render('wl_admin/do_it_yourself_kit.html',  rdata=self.eg_hosttable_meta)
 
 
+class ChatGPTPrompts(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/chatgpt_prompts.html',  rdata=self.eg_hosttable_meta)
+
+
+class ExcelTemplates(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/excel_templates.html',  rdata=self.eg_hosttable_meta)
+
+
+class MarketingTools(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/marketing_tools.html',  rdata=self.eg_hosttable_meta)
+
+
+class BusinessToolKit(BaseHandler):
+    @userAccessByRole
+    def get(self):
+        return self.render('wl_admin/business_tool_kit.html',  rdata=self.eg_hosttable_meta)
+
+
 class SingleTestReport(BaseHandler):
     @userAccessByRole
     async def get(self):

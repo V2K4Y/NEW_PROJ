@@ -112,6 +112,10 @@ USER_LEVEL_7 = {
         ('ELibraryPackages', {'get', 'post'}),
         ('ERP', {'get', 'post'}),
         ('DIYKit', {'get'}),
+        ('ChatGPTPrompts', {'get'}),
+        ('ExcelTemplates', {'get'}),
+        ('MarketingTools', {'get'}),
+        ('BusinessToolKit', {'get'}),
         ('PurchaseAddOn', {'get', 'post'})
     ], *list(USER_LEVEL_8['handlers.wl_admin'].items()),
        *[('ContentAllTest', {'get', 'post'})]]),    
