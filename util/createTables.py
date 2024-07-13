@@ -2873,6 +2873,10 @@ Currently below are the defined feature keys:
     • ft_allow_e_library
         Idea:
             Presence of this key in this table would allow client to enable or disable E-Library feature.
+            values are:
+            1 : Allow E-Library Feature for the client
+            2 : Allow E-Library + Allow Download PDFs on Web Portal
+
 
     • daily_news_preference
         The idea of this key is to save client preference to show daily news content.
