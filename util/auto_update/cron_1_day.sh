@@ -21,6 +21,7 @@ python autoUpdateDuplicateVideoCourse.py >> /home/ubuntu/public_html/wl_shaman/c
 python autoUpdateCurrencyExchangeRates.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoSendLiveClassRenewalNotification.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python auto_update_exam_catalog_data_in_json_file.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python renewSSL.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

@@ -1,4 +1,4 @@
-import asyncio, glob, os, re, traceback
+import asyncio, glob, os, re, traceback, math
 from subprocess import Popen, PIPE
 from datetime import datetime, timezone
 
@@ -56,7 +56,7 @@ def moveClientNginxTempConfigToLiveLocation(nginx_client_config_file_path):
 
 def renewSSL(certbot_client_folder_path):
     domain_name = os.path.basename(certbot_client_folder_path)
-    cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ --webroot-path /home/ubuntu/public_html/wl_shaman renew --cert-name %s" % domain_name
+    cmd = "sudo certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ --webroot-path /home/ubuntu/public_html/wl_shaman renew --cert-name %s" % domain_name
     output, err = runCMD(cmd, success_indicator_word_in_success='Congratulations, all renewals succeeded.')
     print(output)
 
@@ -67,7 +67,7 @@ def renewSSL(certbot_client_folder_path):
     # Note: 'Input the webroot for ' is just a extra check that is important to us and not get the certifcate deleted for those corner cases
     if 'All renewal attempts failed' in err and 'Input the webroot for ' not in err and ('Domain: %s' % domain_name) in output:
         # Delete the certificate
-        cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % domain_name
+        cmd = "sudo certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ delete --cert-name %s" % domain_name
         output, err = runCMD(cmd, success_indicator_word_in_success='Deleted all files relating to certificate')
         print('@@@@ 72', output)
         print('@@@@ 73', err)
@@ -82,7 +82,7 @@ def renewSSL(certbot_client_folder_path):
     if 'All renewal attempts failed' in err and ('Failed authorization procedure. www.%s' % domain_name) in err:
         print('>> The string that you were lookig for has been found')
 
-        cmd = "certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman -d %s" % domain_name
+        cmd = "sudo certbot --config-dir /home/ubuntu/certbot/config --work-dir /home/ubuntu/certbot/work --logs-dir /home/ubuntu/certbot/logs/ certonly --webroot --webroot-path /home/ubuntu/public_html/wl_shaman -d %s" % domain_name
         output, err = runCMD(cmd, success_indicator_word_in_success='Congratulations! Your certificate and chain have been saved at')
         print('@@@@ 87', output)
         print('@@@@ 88', err)
@@ -95,48 +95,56 @@ async def main():
 
     expired_cert_info_array = []
     for certbot_client_folder_path in glob.glob(certbot_live_folder + "/*"):
-        if len(expired_cert_info_array) > 2:
-            break
         if not os.path.isdir(certbot_client_folder_path):
             continue
         cert_expire_date = getCertificateExpireDate(certbot_client_folder_path)
-        if os.path.basename(certbot_client_folder_path) in ['mocktest.subhasiddhreads.com']:
+        if os.path.basename(certbot_client_folder_path) == "testseries.careerachiever360.com":
             continue
-        if (cert_expire_date - current_time).days < 10:
-            print("Certificate expired:", os.path.basename(certbot_client_folder_path), "in", (cert_expire_date - current_time).days, "day(s)")
+        if (cert_expire_date - current_time).days < 5:
+            print("Certificate expired:", os.path.basename(certbot_client_folder_path))
             nginx_client_config_path = getNginxSSLFilePath(certbot_client_folder_path)
             expired_cert_info_array.append([certbot_client_folder_path, nginx_client_config_path])
-    # exit()
 
-    try:
-        # Move expired files to temp location
-        print()
-        for expired_cert_info in expired_cert_info_array:
-            moveClientNginxLiveConfigToTemp(expired_cert_info[1])
-        # Reload NGIXN
-        print()
-        cmd = "sudo service nginx reload"
-        runCMD(cmd)
-        # Renew SSL
-        print()
-        for expired_cert_info in expired_cert_info_array:
-            renewSSL(expired_cert_info[0])
-        # Move temp location SSL files to nginx
-        print()
-        for expired_cert_info in expired_cert_info_array:
-            moveClientNginxTempConfigToLiveLocation(expired_cert_info[1])
-        # Reload NGIXN
-        print()
-        cmd = "sudo service nginx reload"
-        runCMD(cmd)
-    except:
-        print('\n>> ERROR. Restoring nginx SSL config back')
-        for expired_cert_info in expired_cert_info_array:
-            moveClientNginxTempConfigToLiveLocation(expired_cert_info[1])
-        cmd = "sudo service nginx reload"
-        runCMD(cmd)
+    print('>> Total websites to renew:', len(expired_cert_info_array))
 
-        traceback.print_exc()
+    batch_size = 20
+    total_batches = math.ceil(len(expired_cert_info_array)/batch_size)
+    print('>> Total batches:', total_batches)
+
+    for batch_idx in range(0, len(expired_cert_info_array), batch_size):
+        print('>> Processing batch: %s/%s' % (round(batch_idx/batch_size)+1, total_batches))
+
+        curr_batch_expired_certificates = expired_cert_info_array[batch_idx : batch_idx + batch_size]
+
+        try:
+            # Move expired files to temp location
+            print()
+            for expired_cert_info in curr_batch_expired_certificates:
+                moveClientNginxLiveConfigToTemp(expired_cert_info[1])
+            # Reload NGIXN
+            print()
+            cmd = "sudo service nginx reload"
+            runCMD(cmd)
+            # Renew SSL
+            print()
+            for expired_cert_info in curr_batch_expired_certificates:
+                renewSSL(expired_cert_info[0])
+            # Move temp location SSL files to nginx
+            print()
+            for expired_cert_info in curr_batch_expired_certificates:
+                moveClientNginxTempConfigToLiveLocation(expired_cert_info[1])
+            # Reload NGIXN
+            print()
+            cmd = "sudo service nginx reload"
+            runCMD(cmd)
+        except:
+            print('\n>> ERROR. Restoring nginx SSL config back')
+            for expired_cert_info in curr_batch_expired_certificates:
+                moveClientNginxTempConfigToLiveLocation(expired_cert_info[1])
+            cmd = "sudo service nginx reload"
+            runCMD(cmd)
+
+            traceback.print_exc()
 
 
 if __name__ == '__main__':
