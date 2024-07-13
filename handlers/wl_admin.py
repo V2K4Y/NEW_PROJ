@@ -16635,7 +16635,7 @@ class ELibraryPackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active
+                    SELECT CDEB.ID, CEBM.parent_id, CEBC.parent_name, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free, CDEB.active, CDEB.share_with_other_domains
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
@@ -16648,7 +16648,7 @@ class ELibraryPackages(BaseHandler):
                 return self.write_api_response("", False, "Invalid course id")
             else:
                 response_ds, folder_details = dict(), dict()
-                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id']] for row in db_result_ebooks]
+                response_ds['ebook_course_details'] = [[row['id'], row['ebook_name'], row['date_created'], row['is_free'], row['active'], row['parent_id'], True if row['share_with_other_domains'] and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] else False] for row in db_result_ebooks]
                 # Create folder_details
                 if db_result_ebooks[0]['parent_id'] is not None:
                     # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
@@ -17272,21 +17272,25 @@ class ELibraryPackages(BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE client_id = $1 AND meta_key = $2;
                     '''
-                e_library_feature_key_value = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_e_library')
-                if e_library_feature_key_value:
-                    return self.write_api_response(e_library_feature_key_value)
-            return self.write_api_response("", False, 'Something Went Wrong')
+                e_library_feature_key_value = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_download_ebooks')
+            return self.write_api_response(e_library_feature_key_value)
 
         elif action == "change_allow_pdf_download_feature_status":
             status = self.get_body_argument('status')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = '''
-                        UPDATE eg_whitelabel_client_features
-                        SET meta_value = $1
-                        WHERE client_id = $2 AND meta_key = $3;
-                        '''
-                    await connection.execute(q, status, self.eg_hosttable_prefix, 'ft_allow_e_library')
+                    if status == '1':
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_download_ebooks', status)
+                    else:
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = $2;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_allow_download_ebooks')
 
             return self.write_api_response(1)
         

@@ -84,15 +84,6 @@ function init() {
                 "add_on_type": 16
             },
             {
-                "title": "E-Library",
-                "current_price": "₹9,999/-",
-                "actual_price": "₹12,000/-",
-                "description": "Explore a vast digital learning library, effortlessly adding e-books to enrich your students' learning experience.",
-                "image": "e_library.svg",
-                "key_name": "ft_allow_e_library",
-                "add_on_type": 16
-            },
-            {
                 "title": "Refer & Earn",
                 "current_price": "₹9,999/-",
                 "actual_price": "₹12,000/-",

@@ -493,6 +493,17 @@ th, td {
                                     <div id="customer_video_course">
                                     </div>
                                 </form>
+                                <hr>
+                                <div class="text-center mb-3" id="enable_e_library_section" style="display: none;">
+                                    <div>
+                                        <i class="nav-icon fa fa-book"></i>
+                                        <b>E-Library</b>
+                                    </div>
+                                </div>
+                                <form id="e_library_form">
+                                    <div id="customer_e_library">
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -581,25 +592,25 @@ th, td {
     </div>
 </div>
 <div class="row">
-    <div class="modal fade modal-fullscreen w-100 h-100" id="duplicate_video_courses_modal" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+    <div class="modal fade modal-fullscreen w-100 h-100" id="duplicate_courses_modal" tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header text-center" style="display: unset;">
                     <div>
-                        <h4 class="modal-title" style="display: inline;">Select Video Courses to Duplicate</h4>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="resetDuplicateVideoCourseModal()" ><span aria-hidden="true">&times;</span>
+                        <h4 class="modal-title" style="display: inline;">Select <span class="duplicate_course_name"></span> to Duplicate</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" ><span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div>
-                        <p class="m-0">Selected Course Count - <span id="duplicate_video_course_selected_count">0</span></p>
+                        <p class="m-0">Selected Course Count - <span id="duplicate_course_selected_count">0</span></p>
                     </div>
                 </div>
                 <div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
                     <!-- Container for dynamically update video course for duplicate -->
-                    <div id="dynamic_video_courses_data"></div>
+                    <div id="dynamic_duplicated_courses_data"></div>
                 </div>
-                <div class="modal-footer justify-content-center" id="duplicate_video_course_modal_footer">
-                    <button type="button" name="add_client" class="btn btn-primary" onclick="updateSelectedVideoCourseForDuplicate(this)">Duplicate Video Courses</button>
+                <div class="modal-footer justify-content-center" id="duplicate_course_modal_footer">
+                    <button type="button" class="btn btn-primary">Duplicate <span class="duplicate_course_name"></span></button>
                 </div>
             </div>
         </div>
