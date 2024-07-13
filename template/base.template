@@ -49,7 +49,7 @@
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-        <script defer src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
+        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
         <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
@@ -524,29 +524,29 @@
                         </div>
                         {% else %}
                         <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_about_us">
-                            <p class="footer_heading" id="footer_article_heading_about">ABOUT</p>
+                            <p class="footer_heading lang" id="footer_article_heading_about" key="about">ABOUT</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" id="footer_item_about_us" itemprop="url" href="">About Us</a></li>
+                                <li><a target="_blank" id="footer_item_about_us" itemprop="url" href="" class="lang" key="aboutus">About Us</a></li>
                             </ul> 
                         </div>
                         <div class="col-xs-12 col-sm-3 col-md-2" id="help_section_footer">
-                            <p class="footer_heading" id="footer_article_heading_help">HELP</p>
+                            <p class="footer_heading lang" id="footer_article_heading_help" key="help">HELP</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="" style="display: none;" id="eg_contact_us_url">Contact Us</a></li>
-                                <li id="exam_calendar_footer_link"><a target="_blank" itemprop="url" href="/exam_calendar">Exam Calendar</a></li>
+                                <li><a target="_blank" itemprop="url" href="" style="display: none;" id="eg_contact_us_url" class="lang" key="contact">Contact Us</a></li>
+                                <li id="exam_calendar_footer_link"><a target="_blank" itemprop="url" href="/exam_calendar" class="lang" key="examCalendar">Exam Calendar</a></li>
                             </ul> 
                         </div>
                         <div class="col-xs-12 col-sm-3 col-md-2" style="display: none;" id="eg_url_blog">          
-                            <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
+                            <p class="footer_heading lang" id="footer_article_heading_student" key="student">STUDENT</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="" id="footer_article_heading_blog">Blog</a></li>
+                                <li><a target="_blank" itemprop="url" href="" id="footer_article_heading_blog" class="lang" key="blog">Blog</a></li>
                             </ul> 
                         </div>
                        
                         <div class="col-xs-12 col-sm-3 col-md-2" id="footer_business_container" style="display:none;">          
-                            <p class="footer_heading" id="footer_article_heading_business" style="display:none;">BUSINESS</p>
+                            <p class="footer_heading lang" id="footer_article_heading_business" style="display:none;" key="business">BUSINESS</p>
                             <ul class="sub_menu" id="advertise" style="display:none;">
-                                <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
+                                <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise" class="lang" key="advertise">Advertise with us</a></li>
                             </ul>
                         </div>
                         {% end %}
@@ -697,18 +697,13 @@
             location.reload(true);
             CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
-        function setLang(){
-            if (typeof $.cookie('lang') === 'undefined'){
-                    $.cookie("lang","1",{path:"/"});     
-            }
-        } 
         jQuery(document).ready(function($) {
-            setLang();
-            $("#langSwitcher").val($.cookie("lang"));
-            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $("#langSwitcherHeading").show();
             $("#langSwitcher").show();
         });
+        function getDefaultLang() {
+            return $("#langSwitcher option:first").val();
+        }
     </script>
     <script>
         getClientFeatureDataForLocalStorage();
@@ -930,6 +925,22 @@
             }
         }
 
+        function updateLanguageOption (api_response_data) {
+            let vernacular_languages = [1, 2, 14];              // We are showing only vernacular languages here.
+            let html = '';
+            let languages = JSON.parse(api_response_data['allowed_languages']);
+            $.each(languages, function (idx, value) {
+                value = JSON.parse(value);
+                if (vernacular_languages.includes(value[0])){
+                    html += `<option value="${value[0]}">&nbsp; &nbsp; &nbsp;${value[1]}</option>`;
+                }
+            });
+            $('#langSwitcher').html(html);
+            $("#langSwitcher").val($.cookie("lang") || $('#langSwitcher option:first').val());
+            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
+            $('body').trigger('language_set');
+        }
+
         function getClientMetaCookie() {
             let client_meta_cookie_value = getCookieValueByName('client_meta');
             let client_meta_local_value = getLocalStorageByName('client_meta_data');
@@ -1088,6 +1099,7 @@
                     $('#support_time').text(`(${convertInCurrentTimezone(local_storage_data['support_time'].split(' - ')[0], local_storage_data['support_time'].split(' - ')[1])})`)
                 }
                 removeEmptyFooterSection();
+                updateLanguageOption(local_storage_data);
             }
         }
 

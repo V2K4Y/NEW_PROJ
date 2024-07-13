@@ -15,6 +15,9 @@
     $scope.ajax_loading = true;
     // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
     $scope.cookie_for_iPhone = getCookieValueByName("pextn");
+    $('body').on('language_set', function() {
+      getVernacularTextContent(getLanguageCode());
+    });
     $scope.load = function () {
       $scope.getCalendarDetails();
       getVernacularTextContent(getLanguageCode());
@@ -106,7 +109,7 @@
 
     // initialize language code
     function getLanguageCode() {
-      let languageCode = $.cookie("lang");
+      let languageCode = $.cookie("lang") || getDefaultLang();
       if (!languageCode) {
         languageCode = "1";
       }

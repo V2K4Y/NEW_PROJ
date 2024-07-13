@@ -79,6 +79,9 @@
             $scope.currency_symbol = getCurrencySymbol();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
+        $('body').on('language_set', () => {
+            getVernacularTextContent(getLanguageCode());
+        });
         //############################ EXTERNAL FUNCTIONS ############################
         // Auto invoked after page load
         $scope.initialLoading = function() {
@@ -623,7 +626,7 @@
 
         // initialize language code
         function getLanguageCode() {
-            var languageCode = $.cookie("lang");
+            var languageCode = $.cookie("lang") || getDefaultLang();
             if (!languageCode) {
                 languageCode = "1"
             }

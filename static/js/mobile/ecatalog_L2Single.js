@@ -222,7 +222,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('.stars-active').css("width", `${$scope.rating * 20}%`);
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
-
+	$('body').on('language_set', function() {
+		getVernacularTextContent(getLanguageCode());
+	});
 	$scope.load = function() {
 		$scope.currency_symbol = getCurrencySymbol();
 		$scope.ft_active_creator_mode = checkCreatorModeStatus();
@@ -1441,7 +1443,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	
 	// initialize language code
 	function getLanguageCode() {
-		var languageCode = $.cookie("lang");
+		var languageCode = $.cookie("lang") || getDefaultLang();
 		if (!languageCode) {
 			languageCode = "1"
 		}

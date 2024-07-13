@@ -7,6 +7,7 @@ let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression 
 
 function init() {
     checkAllowedSMSServiceForClient();
+    updateSupportedLanguageList();
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
@@ -14,6 +15,9 @@ function init() {
     resetEmailServiceProviderInfo();
     hideUnhideDynamicName();
     resetAllowedSiteSettings();
+    $('#allowed_languages').select2({
+        placeholder: "Select language"
+    });
     if (location.host !== 'testseries.edugorilla.com') {
         $('#support_time_block').show()
         $('#support_time').daterangepicker({
@@ -195,6 +199,21 @@ function resetCompanyDetails() {
             }
         });
         resetSmsServiceProviderAndTemplateInfo();
+    });
+}
+
+
+function updateSupportedLanguageList() {
+    // Initialize the select options with supported languages. Later it is to be obtained through API call.
+    let url = '/static/json/languages_map.json';
+    $.getJSON(url, function(json_data) {
+        let html = "";
+        $.each(json_data, function(key, value) {
+            if (['1', '2', '14'].includes(key)) {
+                html += `<option value='[${key}, "${value['fullname']}"]'>${value['fullname']}</option>`;
+            }
+        });
+        $('#allowed_languages').html(html);
     });
 }
 
@@ -763,6 +782,7 @@ function updatePortalSettings(btn) {
     let formData = new FormData();
     formData.append('ft_hide_packages', $('input[name="enable_disable_packages_pricing"').is(':checked'));
     formData.append('ft_active_creator_mode', $('input[name="update_content_course_with_exam"').is(':checked'));
+    formData.append('allowed_languages', JSON.stringify($('#allowed_languages').val()));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?action=update_portal_settings";
     $.ajax({
         type: 'POST',
@@ -794,6 +814,16 @@ function resetAllowedSiteSettings() {
             $('input[name="update_content_course_with_exam"').prop('checked', true);
         } else {
             $('input[name="update_content_course_with_exam"').prop('checked', false);
+        }
+
+        if (json_data['allowed_languages']) {
+            let selected_languages = [];
+            $.each(JSON.parse(json_data['allowed_languages']), function (idx, value) {
+                value = JSON.parse(value);
+                selected_languages.push(`[${value[0]}, "${value[1]}"]`);
+            });
+            $('#allowed_languages').val(selected_languages);
+            $('#allowed_languages').trigger('change');
         }
     });
 }

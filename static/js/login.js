@@ -19,6 +19,9 @@
             $scope.setCountryCode();
             $scope.ft_active_creator_mode = checkCreatorModeStatus();
         });
+        $('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
         $scope.load = function () {
             $scope.loadder();
             let url = new URL(window.location.href);
@@ -431,7 +434,7 @@
 
         // initialize language code
         function getLanguageCode() {
-            let languageCode = $.cookie("lang");
+            let languageCode = $.cookie("lang") || getDefaultLang();
             if (!languageCode) {
                 languageCode = "1"
             }

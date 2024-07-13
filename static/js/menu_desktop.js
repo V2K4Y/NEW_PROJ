@@ -143,7 +143,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'diglogboxdata': 'Please enter your 10 digit Activation Key below',
                 'submit': 'Apply',
                 'search_exams': 'Search Exams',
-                'search_courses': 'Search Courses'
+                'search_courses': 'Search Courses',
+                'advertise' : 'Advertise with us',
             },
             '2': {
                 'mail': 'मेल:',
@@ -191,7 +192,9 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'diglogboxdata': 'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
                 'submit': 'लागू',
                 'search_exams': 'परीक्षा खोजें',
-                'search_courses': 'पाठ्यक्रम खोजें'
+                'search_courses': 'पाठ्यक्रम खोजें',
+                'advertise' : 'हमारे साथ विज्ञापन करें',
+                
             },
             '14' : {
                 'mail': 'Correo:',
@@ -239,17 +242,24 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'diglogboxdata': 'Ingrese su clave de activación de 10 dígitos a continuación',
                 'submit': 'Aplicar',
                 'search_exams': 'Buscar Exámenes',
-                'search_courses': 'Buscar Cursos'
+                'search_courses': 'Buscar Cursos',
+                'advertise' : 'Anuncie con nosotras'
             }
         };
-        let lang = $.cookie('lang') || 1;
-        $(document).ready(function () {
+
+        let lang = $.cookie('lang') || getDefaultLang();
+        $('body').on('language_set', () => {
+            lang = getDefaultLang();
+            setLanguage()
+            updateContentExamToCourse();
+        });
+        function setLanguage() {
             $(".search_box").attr('placeholder', arrLang[lang]['search_exams']);
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
-        });
-
+        }
+        setLanguage()
         // Update content Exam to Course on creator mode active
         function updateContentExamToCourse() {
             if (checkCreatorModeStatus()) {
@@ -264,12 +274,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 $('#exam_calendar_footer_link a').text('Course Calendar');
             }
         }
-        $('body').on('client_features_status_created', function() {
-            updateContentExamToCourse();
-        });
-        $(window).on('load', function() {
-            updateContentExamToCourse();
-        });
+        updateContentExamToCourse();
 
         // Get the <span> element that closes the modal
         var span = "";
@@ -278,7 +283,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             span.onclick = function() {
                     modal.style.display = "none";
                 }
-        }        
+        }
         $(".Ts_more_sublist").hide();
         $(".Ts_more_exm_name").show();
         

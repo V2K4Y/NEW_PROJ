@@ -22,7 +22,9 @@
 			$scope.setCountryCode();
 			$scope.ft_active_creator_mode = checkCreatorModeStatus();
 		});
-
+		$('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
 		$scope.load = function() {
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
@@ -699,7 +701,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

@@ -9916,7 +9916,8 @@ class GenericHandler(BaseHandler):
                 'url_privacy_policy': None,
                 'url_terms_and_conditions': None,
                 'url_disclaimer': None,
-                'support_time' : None
+                'support_time' : None,
+                'allowed_languages' : None
             }
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -9935,6 +9936,14 @@ class GenericHandler(BaseHandler):
                 if header_footer_color_data[0] == '#ffffff':
                     header_footer_color_data[0] = None
                 local_storage_data['header_footer_color_data'] = escape.json_encode(header_footer_color_data)
+            if local_storage_data['allowed_languages'] is None:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = $1;
+                        '''
+                    local_storage_data['allowed_languages'] = await connection.fetchval(q, 'default_languages_for_footer')
             response_ds = {"local_storage_data":local_storage_data, "cookies_data":cookies_data}
             return self.write_api_response(response_ds)
 

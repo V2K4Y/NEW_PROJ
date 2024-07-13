@@ -51,7 +51,7 @@
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
         <script src="{{ static_url('node_modules/jquery/jquery-3.6.0-min.js') }}"></script>
-        <script defer src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
+        <script src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
         <!-- Mo Engage Start -->
         <script type="text/javascript">
@@ -790,18 +790,12 @@
             location.reload(true);
             CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
-        function setLang(){
-            if (typeof $.cookie('lang') === 'undefined'){
-                    $.cookie("lang","1",{path:"/"});     
-            }
-        }
         jQuery(document).ready(function($) {
-            setLang();
-            $("#langSwitcher").val($.cookie("lang"));
-            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
             $("#langSwitcher").show();
         });
-
+        function getDefaultLang() {
+            return $("#langSwitcher option:first").val();
+        }
     </script>
     <script>
         getClientFeatureDataForLocalStorage();
@@ -1148,7 +1142,24 @@
                     $('#eg_header_logo_redirect_url').attr('href', local_storage_data['header_logo_redirect_url']);
                 }
                 removeEmptyFooterSection();
+                updateLanguageOption(local_storage_data);
             }
+        }
+
+        function updateLanguageOption (api_response_data) {
+            let vernacular_languages = [1, 2, 14];              // We are showing only vernacular languages here.
+            let html = '';
+            let languages = JSON.parse(api_response_data['allowed_languages']);
+            $.each(languages, function (idx, value) {
+                value = JSON.parse(value);
+                if (vernacular_languages.includes(value[0])){
+                    html += `<option ng-click='uiLanguageMoengageEvent($event);' value="${value[0]}">&nbsp; &nbsp; &nbsp;${value[1]}</option>`;
+                }
+            });
+            $('#langSwitcher').html(html);
+            $("#langSwitcher").val($.cookie("lang") || $('#langSwitcher option:first').val());
+            $('#langSwitcher option:selected').text(`🌐 ${$('#langSwitcher option:selected').text().trim()}`);
+            $('body').trigger('language_set')
         }
 
         function removeEmptyFooterSection() {

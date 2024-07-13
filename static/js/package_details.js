@@ -95,7 +95,9 @@
 			return keyValue ? keyValue[2].replace(/"/g, '') : null;
 		}
 		$scope.cookie_for_iPhone = getCookie("pextn");
-
+		$('body').on('language_set', function() {
+            getVernacularTextContent(getLanguageCode());
+        });
 		$scope.load = function () {
 			$scope.currency_symbol = getCurrencySymbol();
 			$scope.setCountryCode();
@@ -1425,7 +1427,7 @@
 
 		// initialize language code
 		function getLanguageCode() {
-			var languageCode = $.cookie("lang");
+			var languageCode = $.cookie("lang") || getDefaultLang();
 			if (!languageCode) {
 				languageCode = "1"
 			}

@@ -11,6 +11,9 @@
                 $scope.load(d);
                 $("html, body").animate({ scrollTop: $("#news-list-container").offset().top - 60 }, 1500);
             }
+            $('body').on('language_set', function() {
+                getVernacularTextContent(getLanguageCode());
+            });
             $scope.API_response = {};
             $scope.news_array = null;
             $scope.load_items = [0,1,2,3,4,5];
@@ -126,7 +129,7 @@
 
             // initialize language code
             function getLanguageCode() {
-                var languageCode = $.cookie("lang");
+                var languageCode = $.cookie("lang") || getDefaultLang();
                 if (!languageCode) {
                     languageCode = "1"
                 }
