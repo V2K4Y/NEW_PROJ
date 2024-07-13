@@ -7,5 +7,15 @@
 {% block body %}
 <div class="container">
     <iframe src="{{file_path}}" style="width:100%; min-height:55vh; border:0;"></iframe>
+    <script>
+        function adjustIframeHeight() {
+            let iframe = document.getElementsByTagName('iframe')[0];
+            iframe.style.height = iframe.contentWindow.document.body.scrollHeight + "px";
+        }
+        window.onload = init;
+        function init() {
+            adjustIframeHeight();
+        }
+    </script>
 </div>
 {% end %}
