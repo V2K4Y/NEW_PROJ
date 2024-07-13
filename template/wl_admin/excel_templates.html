@@ -1,0 +1,1884 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<style type="text/css">
+    .arrow_container {
+        float: right;
+        font-size: 20px;
+    }
+
+    .accordion_tab:not(.collapsed) .rotate-icon {
+        transform: rotate(180deg);
+    }
+
+    .accordion_tab {
+        padding: 0.75rem 1.25rem;
+    }
+
+    .accordian_heading {
+        display: inline;
+        float: left;
+    }
+
+    th,
+    td {
+        vertical-align: middle !important;
+    }
+
+    p {
+        margin-bottom: 0px !important;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Excel Templates</strong>
+            </div>
+            <div class="card-body " id="accordion">
+                <div class="card">
+                    <div class="card-header" id="headingOne" role="tab">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">1. Accounting Templates</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">1. Accounting Templates</h5>
+                                <span class="arrow_container ml-auto"><i
+                                        class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseOne" class="collapse show" aria-labelledby="headingOne">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Account Reconciliation Report</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1D07avxTQIjTzI8nv6WZ2KRx8Q8OziVIB/edit?gid=2009601927#gid=2009601927" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Account Register</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1YOET8RQm7nryL1juQofYRzArogf7LxXU/edit?gid=1809877542#gid=1809877542" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Account Statement</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1fTk920HYEYbpKt9OPzCsD-ziy17IWJGA/edit?gid=1432573426#gid=1432573426" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounting Balance Sheet Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1DORiYbw0ReNoilx1KjNY6TvnvnwvqSFj/edit?gid=285776580#gid=285776580" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounting Service Invoice</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1u83LBxCcz4JqN_WR-EDFbKQ63qJWcV3q/edit?gid=696073125#gid=696073125" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounting Spreadsheet for Small Business</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Yp65tK0QV4LWijLDunK-L4jS86pO-Xhb/edit?gid=146896637#gid=146896637" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounting Spreadsheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1fdTUI2LuATdUENRAZOLMrcPQi1CpNjYA/edit?gid=623926305#gid=623926305" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounting Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1XTuBJKN7KG08ogaYXTJ4QnWf4Ngy9332/edit?gid=744251370#gid=744251370" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Accounts Receivable</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1nMGnj5BjBZ1EHwmhICCQBfONmwYODDf1/edit?gid=872569110#gid=872569110" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Balance Sheet with Financial Ratios</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1VMZDFGAySoUU0v6h3KLmyyztPjxaBlIh/edit?gid=1873077749#gid=1873077749" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Balance Sheet with Ratios and Working Capital</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1AtsZR6SKOolvZ__VYMfN5B1lolBAsN1c/edit?gid=1116722187#gid=1116722187" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Balance Sheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1m4x0AhmX8v7VFIbrAwVkTJq1CmfI4P_f/edit?gid=881772503#gid=881772503" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Cash Flow Predictor Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1W8P8kpO8Qr9ZNYU6gtyqKzLS4tlMqlNi/edit?gid=692238340#gid=692238340" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Cash Flow Statement</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1NKocmzUmmdmnwzTrvQsHm_kAfxqE0uLp/edit?gid=398933734#gid=398933734" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Cash Flow Tracker Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Qqz9wE7FMSMGRYyhg7hyzEL2R2Bf5_OL/edit?gid=809521137#gid=809521137" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Cash Flow Matrix</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1oRiK_SIlRg50vU41UyUDODIJV99KI69B/edit?gid=1293420766#gid=1293420766" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Cash Flow</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1b7Q4EYubApw6yM4AvEb2lglagBYE0wjJ/edit?gid=1504468259#gid=1504468259" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Fixed Asset Record With Depreciation</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1RPo5QCcL5LVlWnEWu87uOmP5PqpoPob0/edit?gid=334345964#gid=334345964" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Cash Flow Management Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1I38AmBb8NRFeubWJ54hs7-cmBHmQvuw6/edit?gid=830191550#gid=830191550" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Cashflow Planning Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1OzUaVnE4JgibH-mcjiLySNc_tWlt9Hwu/edit?gid=916684015#gid=916684015" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Balance Sheet Template</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1QdM7LZ0XWqldvvUo-vcsI3OlYVMELe-A/edit?gid=732152648#gid=732152648" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Cash Flow Statement</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1kOXTiDGFd_F1s5qYHlcPjWddI2pDnnzl/edit?gid=222250189#gid=222250189" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Profit and Loss Statement</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/16vjG7N1fGUyNFNFO_D2NoCs3LQvZsuR8/edit?gid=405591421#gid=405591421" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Profit and Loss Projection</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/18PgM9GS37j5yqnBghboAJBmTWfjOIxwL/edit?gid=1761296050#gid=1761296050" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Profit and Loss Statement</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1b3DWhdBHc8WHWbCtbDAgavP-7LY6WljX/edit?gid=20791863#gid=20791863" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Proforma Invoice</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1AntEcEvPg_92PuLaKKu84_0m2k4kmtaA/edit?gid=1971326779#gid=1971326779" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingTwo" role="tab">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">2. Budgeting Templates</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">2. Budgeting Templates</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Academic Club Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1dVY4lLc57ZxI9ZAB3P3z-iR72Be8umKn/edit?gid=599249176#gid=599249176" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Annual Business Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1jrb81wBG2fd6vqoDJCbQ7Evni3XRIcBm/edit?gid=571117397#gid=571117397" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Annual Church Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1JmS9tAYytfczo3JC84yQLE1mInVMCAcA/edit?gid=876540229#gid=876540229" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Annual Expense Report</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Bl3R2MHI2I8TiOXuCUTX73Apbum5IT3Q/edit?gid=304022230#gid=304022230" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Annual Restaurant Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1BcHn0KVG8A2Brj1QBx_B7MYuHnrgSLN_/edit?gid=386488004#gid=386488004" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Baby Shower Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1KyW5K6hkqRquwU8Suj62QixSADX5n8Uk/edit?gid=676964583#gid=676964583" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Basic Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1qBBgWg6ukHHLvO1fQSsMarQa98yAg-JQ/edit?gid=2012271450#gid=2012271450" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Budget Planner Inventory Spread Sheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Z7D3sd4_tc_qJoqOE08-iM4zV6zokGmG/edit?gid=293550907#gid=293550907" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Budget Spread Sheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1gZSsAiM1LbSFVWqzsWzncIDC7IXCtbXB/edit?gid=1216428004#gid=1216428004" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Budget Template With Charts</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1o5xBbP1rZw1dPJ4kNemceMqldNaD7kUu/edit?gid=943276922#gid=943276922" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1iIT5qoHVGjVSFx6BkJBcX-6RhBSVWUEo/edit?gid=1834228307#gid=1834228307" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Budget Cash Flow</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Pke8_6_NZkvyx2Rhgp87RtNjh4Mp1puC/edit?gid=1871734299#gid=1871734299" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Budget Analysis</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/12BUpOVlng3W0XMtrBreV2RLvTI02DCpV/edit?gid=2093478382#gid=2093478382" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1rSNWZiJWtdg-Vg6FChv0aX6Yq9Z-qpYC/edit?gid=1891606529#gid=1891606529" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Marketing Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1rVCn05wcsLuhAYNlHH15-fCEj0_JsD_f/edit?gid=902757809#gid=902757809" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Budget 12months</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1VDHxEK6bd2iNmpcRkrhItw05Jyb0HFK0/edit?gid=1856115749#gid=1856115749" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Budget COGS</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1A7a0nnLoKrthFWZGYaNnUAbngrA94Wue/edit?gid=808258262#gid=808258262" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Business Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/159womplW_XmRu6oCvX8ck4seMATSdZx0/edit?gid=575184#gid=575184" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Capital Expenditure Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Qh_fNtYO6XNIL4qOVQy46bYH8QxIOMAb/edit?gid=14904646#gid=14904646" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Catholic Church Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1XIRLAipfT5kLZojzrEDzH7T222FreaeK/edit?gid=1961613596#gid=1961613596" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Church Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1RiRyvdjusDCfPJigUpvEPA0a3qDoT495/edit?gid=1254683906#gid=1254683906" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Church Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1eM2DcLrErVf7ur0KOb0EEN-2RCspsKNx/edit?gid=1300389960#gid=1300389960" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">College Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1luav8csIp32W7gLIzYZ9YtLxzvHIn2V2/edit?gid=866685004#gid=866685004" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Construction Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1j29FOvr2pfGs63VORI1GzesvwF0teMXR/edit?gid=1447675828#gid=1447675828" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Construction Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1ovn09y21mOl6yHhx_4rujYfHtaVU1L8O/edit?gid=1688168104#gid=1688168104" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Content Marketing Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1lGAQKRs_K2WMMK-UOknPAW3QwJCAifZx/edit?gid=255509120#gid=255509120" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Corporate Business Plan Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1KjObzoypFEKV_xNnbTXf1-VZShibPSkJ/edit?gid=796579936#gid=796579936" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Corporate Monthly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1ItMGseRZ8QCTIrkMrLfFq3U4MJsJVxN-/edit?gid=432052600#gid=432052600" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Event Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1ZTm67IvgFnsZ5aya32Gl-4bOTrpKq1Gk/edit?gid=1129851652#gid=1129851652" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Event Budget Seminar</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/12Jz0V4Sjis6esxqSEUg1Nxymauxovy2O/edit?gid=2136823536#gid=2136823536" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Expenditure Budget Letter</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1TvR8qAeIWyXcpIJTrBjYsxoUeYmbKi3Q/edit?gid=1921097927#gid=1921097927" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Expense Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/15SrELu7VCw_So-LjhF1f0SVzlzmepIQ_/edit?gid=1204682226#gid=1204682226" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Family Budget Planner</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1I6tNIOUALgwn94idpEwg55hziw6QUeGu/edit?gid=812967#gid=812967" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Film Budget</p>
+                                        </td>
+                                        <td>
+                                            <p>
+                                                <a href="https://docs.google.com/spreadsheets/d/1UKsE4D3TvGxGP1yrFiehRmih-CQh5ycJ/edit?gid=449314593#gid=449314593" target="_blank">CLICK HERE-1</a>&nbsp;
+                                                <a href="https://docs.google.com/spreadsheets/d/1gTeNRjq-sOoCduuzRGYsJ5sPlVaUG-Gf/edit?gid=842504354#gid=842504354" target="_blank">CLICK HERE-2</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Basic Software Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Mc13OGlBM2qAEPtPLBm5_CfnvClGOCPd/edit?gid=743968084#gid=743968084" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Nonprofit Program Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1TzbCqIcJYA5iko8k3J88Yo70CZKCHFK1/edit?gid=1913583534#gid=1913583534" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Printable Wedding Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1nDFHmF90qOIAKWuT6OJxfJWY0hcq8kow/edit?gid=279050532#gid=279050532" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Sample Elementary School Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/13XlAwE2QgiH0k_TyNodesZUpNE0kq_KV/edit?gid=880800727#gid=880800727" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Sample Freelance Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1GdFRsHYLVwy0iwXurMcLYYdg3YhbTNft/edit?gid=2134775895#gid=2134775895" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Sample School Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1g2T5iSwoOjpxdnTlB0OldGp1peuS2NJs/edit?gid=1525438317#gid=1525438317" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Simple Real Estate Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1SBXo5wLYKgR08zbfrP46OHDRXuaytGNv/edit?gid=1421412934#gid=1421412934" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Free Weekly Freelance Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1rylYUe8Pe_Ir1kkUJTiGOD-Fh67pwVJi/edit?gid=1021441620#gid=1021441620" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Home Construction Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1LA9-NEFH3KmkElU6emUHkmLU58sLKdQz/edit?gid=682415868#gid=682415868" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Home Renovation Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1eaYb2u52Y38hPA8tewPnX1yvkM_djyDP/edit?gid=816534480#gid=816534480" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Home Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1vNnbosB-jcG-69qb9uV9-wFLraYOX4C4/edit?gid=2080654506#gid=2080654506" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Hotel Renovation Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1QwOzD_3zyR-wQAs5nS8OTi9X7cyru7dy/edit?gid=345612064#gid=345612064" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Household Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1YIZzlIPRIs0qj9qCOGLuY0-xFnQ98D6-/edit?gid=1371171679#gid=1371171679" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Household Monthly budget SpreadSheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/16ywVbQ1lh8Xh6AZ5jOcgQeiqtKP00Yvk/edit?gid=347606946#gid=347606946" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Household Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1lXktg5sOvyuHYDsOd53y-XBmjJI0IZIX/edit?gid=1287136368#gid=1287136368" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">HR Annual Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1qddSJ5_dd98g59bkxKyCNfxLxUFasjP-/edit?gid=7303837#gid=7303837" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">HR Department Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1slzFZLki02fshPkzdLYSO3vnPvZov550/edit?gid=538202036#gid=538202036" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">HR Training Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1X4otSF_20nkiINKjsl5LW6CVZZx768w1/edit?gid=504140863#gid=504140863" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Human Resource Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1UNY5H_XqLEjsTgJ7jbCHCr6TqER4_g5x/edit?gid=791678907#gid=791678907" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Business Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1gqEWEab_f7TMtUoVyMJx7KzRY8cd4703/edit?gid=869807007#gid=869807007" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Household Expense Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1SdE7b8N_YhFuKec8JunEGPPcieMrdjej/edit?gid=116836055#gid=116836055" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Personal Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/13XDdZpTY2RloALDq4xUWz5hTMiv0niEq/edit?gid=445969108#gid=445969108" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IC Project Budgeting</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1gJBUdsvYzPhTEtXMqUg4yNsutKRWEe73/edit?gid=964745976#gid=964745976" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">IT Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1ogFnSl4O26H_riUI2HnawPo9rqBlv-gX/edit?gid=1845837645#gid=1845837645" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Kitchen Renovation Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Lut3qEZQJcRZ9nhPX1QO_3vKxYwj9BLb/edit?gid=366400619#gid=366400619" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Manufacturing Overhead Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1hBknGm6kzQpBoS5CfNf1nY8tLE0kdQ16/edit?gid=1045040953#gid=1045040953" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Manufacturing Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/134h9kdTYlag5z7s55IJ9hqd-nlSIhHM2/edit?gid=380021512#gid=380021512" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Monthly Budget Planner </p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/19gSufNNTvdH6msLT2C3hVqgzK3nu-O4Y/edit?gid=480301657#gid=480301657" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Monthly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p>
+                                                <a href="https://docs.google.com/spreadsheets/d/1vDLzDtNLz8Y-frmChKisS_ciSnqJAHyn/edit?gid=94237154#gid=94237154" target="_blank">CLICK HERE-1</a>&nbsp;
+                                                <a href="https://docs.google.com/spreadsheets/d/1vDLzDtNLz8Y-frmChKisS_ciSnqJAHyn/edit?gid=94237154#gid=94237154" target="_blank">CLICK HERE-2</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Monthly Budget Worksheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1tk_Whk1R6mt9QPBNpU7rx7fUr-zAHXVz/edit?gid=1503098091#gid=1503098091" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Monthly Business Budget </p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1nBN6C2TZNRSjVfNLwPP9K7J8uU_nEh4n/edit?gid=1221249983#gid=1221249983" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Monthly Cash Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1lC8bXgrzIxwKeNGsYqLamLttZOWsrwKg/edit?gid=544653495#gid=544653495" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Non Profit Annual Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/16wO1070H262qjFTAMkNBpfCvRS0ySmS6/edit?gid=1735395172#gid=1735395172" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Non profit Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1HuLh_E9wifzBrUlW3Y2ZtNuQTCFW6Dxe/edit?gid=2066351048#gid=2066351048" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Non Profit Startup Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1GjU1TPcxMdvZjz3giHP2u-LnHSyrSdH7/edit?gid=110205824#gid=110205824" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Nonprofit Event Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1rGT5uTUhoArxCc3IYQjaonwQtJ9LjjoQ/edit?gid=245042204#gid=245042204" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Nonprofit Marketing Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1HFn_T4U9eOem0_sbGGpRXwjxkLpRCScT/edit?gid=1615753273#gid=1615753273" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Nonprofit Monthly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1cUBjFW_7DgaJUHUGgH12TCbMEpJBlziB/edit?gid=1381694550#gid=1381694550" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Nonprofit Organization Chart</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1WWudHnFyxuTnnck_347ui6uOvgUbpOcd/edit?gid=1672324630#gid=1672324630" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Personal Budget</p>
+                                        </td>
+                                        <td>
+                                            <p>
+                                                <a href="https://docs.google.com/spreadsheets/d/1VLs6Ka4NHHI6PVPuArfPuaKdsrBNpOw5/edit?gid=119180929#gid=119180929" target="_blank">CLICK HERE-1</a>&nbsp;
+                                                <a href="https://docs.google.com/spreadsheets/d/1fVEc4ots2akpjDbWOoJkzq7x8sDFJCpm/edit?gid=509149383#gid=509149383" target="_blank">CLICK HERE-2</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Personal Daily Budge</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1PcFd14ao_WsOtbUfCdinBeoscW9CACCU/edit?gid=1480952713#gid=1480952713" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Personal Monthly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1WXPYNepfcgje2z7NxooPTwOkL4WnUuV6/edit?gid=777575558#gid=777575558" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Personal Budget Spreadsheet</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1LTQzljNByxmIfr4zrkrfX25jctryaevD/edit?gid=821817171#gid=821817171" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Personal Monthly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/10ZO37Gr5HEhpCr9r1BAWm8rp_BHTNdtE/edit?gid=1936587490#gid=1936587490" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Pert Chart</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1ySv4yP_La50tabUxvxI4hA6lscQeDjRz/edit?gid=2051557143#gid=2051557143" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Printable Construction Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/195l8G8s28hnyUTgtXBmLdVg-cvZWBq5s/edit?gid=96891772#gid=96891772" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget Gantt Chart</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Y8TtQMy3h-ptVZeolWkdY83yB85Xojwm/edit?gid=70632084#gid=70632084" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1-dhukEAiJFEck9ceOHf4lDUMIDgw6TqI/edit?gid=908776357#gid=908776357" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Plan Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Pl_UQKNi5QItoeWQUOv2v_OGCG2Nboe4/edit?gid=387260494#gid=387260494" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget Basic</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1HTGBpv1FFW6USUG3Yl031QYjeyTf3WV5/edit?gid=1809305466#gid=1809305466" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget Detailed</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1KbG1tIKaYr5GoDNYEMaWZtPIlFWZHEmI/edit?gid=1292367416#gid=1292367416" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget Monthly</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1lKqOPW-sg_CEEPRF9R61MnX4PdLKPGuI/edit?gid=780888549#gid=780888549" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Project Budget WBS</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1PvVwyeDwPh9DOCWO2XaeQvKYfQ5nQB76/edit?gid=1760434709#gid=1760434709" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Real Estate Marketing Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1HgL0ZY0CLH4j9cgq-pVBkLmQ89yzb47L/edit?gid=435538715#gid=435538715" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Real Estate Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1Sk0MchS6LexTB8XVzrYRD9tqfsobzban/edit?gid=1373176264#gid=1373176264" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Renovation Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/13i8voGqQEZmQWL39mOUgCTPO64_UPK5J/edit?gid=2021920615#gid=2021920615" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Retirement Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1F0o71Y8PhXrDZgZbed6sDHsw1p0wRkzJ/edit?gid=308686133#gid=308686133" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Sample Church Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1PU453jYjrV_nfOsB595fcmNaLyOAznZO/edit?gid=1687316055#gid=1687316055" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Construction Project Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1B0eNKNnG6p5u_6qV1ySnGkqjvIa_yUbB/edit?gid=639075735#gid=639075735" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">School Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1axrMdTxMXlyZjrC0FFUtpMNK4ASHqlqJ/edit?gid=944482982#gid=944482982" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Yearly Budget Plan</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/16kcoKdolJMhAxZSiaXOMDWj_EfrVTUOm/edit?gid=421645711#gid=421645711" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Yearly Corporate Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1O_DYbhWmiQ8hImi_u5TATnGew-gW433E/edit?gid=290602008#gid=290602008" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <p class="s4">Yearly Budget</p>
+                                        </td>
+                                        <td>
+                                            <p><a href="https://docs.google.com/spreadsheets/d/1TOpEBpPz9p3_tdzmQBfsztQVkwAhMLYU/edit?gid=270757871#gid=270757871" target="_blank">CLICK HERE</a></p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingThree">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse"
+                                data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">3. Business Development</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">3. Business Development</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseThree" class="collapse" aria-labelledby="headingThree">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Business Development Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1dpbrY31B4tnyvm3PoRopzqy6vcs5GnDk/edit?gid=1542321456#gid=1542321456" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4"> Business Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1dcjOxXau1XDScIHignmE4jn_dL3S1CvJ/edit?gid=1654425305#gid=1654425305" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Business Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/16Q0SU6u7om2Hq7bIIu0_KHQ7DELEBAG8/edit?gid=81175987#gid=81175987" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Business Proposal Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1L-jTrVzHIC65yIgvmjVYIbweDTBpSN8_/edit?gid=249567093#gid=249567093" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Business Schedule Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1d0_tJhKK5jwhZclGNTxoeqR-XqBCDpiJ/edit?gid=92452539#gid=92452539" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Business Plan Workbook</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1gY3sTjxXNfKUjV7TccoiUyFwLjZE7y7f/edit?gid=996906473#gid=996906473" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                               <tr>
+                                    <td>
+                                        <p class="s4">Business Startup Costs</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1v_XralFWgqbHd2hKt9y8HvhUpYypL_ZE/edit?gid=1161095187#gid=1161095187" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingFour">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">4. HR Management</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">4. HR Management</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseFour" class="collapse" aria-labelledby="headingFour">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Asset Management Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1mDjqSNb2rwJ0_jkrWg8QA9T0n580tWeP/edit?gid=1082998608#gid=1082998608" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Attendance Record</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1OK5rfRCBPxMJ466PB_uAKYJlwnnr9PXR/edit?gid=1911696927#gid=1911696927" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Training Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1rwZ7abGV6FE2ZOuFCHZWt3-L0hFXlHV-/edit?gid=1296096750#gid=1296096750" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Absence Tracking</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/11HMKfqZzoKyZpqG9JIqppPFDW-E59l0Z/edit?gid=580482170#gid=580482170" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Shift Schedule</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1U_6X4DvwegqRslCJ1UwVeQFJL_1mxdBP/edit?gid=175070259#gid=175070259" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Leave Tracker</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1Il-litSuNmAFhEWWPO46GsLkFxCa1vDM/edit?gid=1170905056#gid=1170905056" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Schedule</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1UuP2ZMpNQYkqUdH5KudiYm_pUJ4lS57r/edit?gid=1685815398#gid=1685815398" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Biweekly Employees Timesheet</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/13pV4pd4n-KiCNBf7gh3HIaBNjETJqqvS/edit?gid=670606347#gid=670606347" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Weekly Employee Time Sheet</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1lT14BYg0aSxlJzsty-2e3CR5OQKZlF7T/edit?gid=1020961241#gid=1020961241" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Employee Timesheet</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1rZNDIwrySMURlfaRgZ15VP4hvNFWTOzZ/edit?gid=1300722705#gid=1300722705" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Equipment Inventory List</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1YDUepxh_sIpgsostv1m6P-H788cvotAA/edit?gid=1006430093#gid=1006430093" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Equipment Sign Out Sheet</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/15U-6N8A_LvA5ny1GbAfEkrubojeGO28f/edit?gid=823591114#gid=823591114" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Excel Leave Tracker - For 20 Employees</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1RW4MoOUQTiRLBksLiCdmDZb9CjU3hGQx/edit?gid=951071152#gid=951071152" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">HR Implementation Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1MUHlvQZdrzml73t4JQVf0bc8Uw141c83/edit?gid=127143762#gid=127143762" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Recruitment and Selection Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1pkAJ0PrVv0saKke4aCzn6jDDzN13Bzva/edit?gid=66623230#gid=66623230" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Recruitment Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1ZgvPvyCmDptPJ0ixfqDBFVcYoCP5XwwN/edit?gid=1053298279#gid=1053298279" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Recruitmemt Process Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1U7xCR_Yf7TqKI6MgHqEAhKmACreh41yJ/edit?gid=1183343993#gid=1183343993" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Sample HR Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1zK7HGNEU5l8RNw236F4xjCPkAdrnvbMl/edit?gid=1960419003#gid=1960419003" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingFive">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">5. Marketing Templates</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">5. Marketing Templates</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseFive" class="collapse" aria-labelledby="headingFive">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Content Marketing Budget</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1crJBwdrBSPPCZE-bN_16HT34Wej-3wTWfLVkAXL9c9w/edit?gid=1986021765#gid=1986021765" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">IC Marketing Plan</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/14yVc2I1prNR7c0kYDcWaDycW4s6xPxghlPTkx-NmAOY/edit?gid=1582942583#gid=1582942583" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">IC Social Media Report</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/12gUj2Xo61SqC_I9ebwZWS8ni-BjoSzk5/edit?gid=663942370#gid=663942370" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Market Budget</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1CG8LIJwdM4QgxrxhQiowN5abfkzedFo4/edit?gid=1515129160#gid=1515129160" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Action Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/18_t2w2m429TvWLtKdcXUv07JEsB5qBMh7Cp8m9_NNJ0/edit?gid=1351426877#gid=1351426877" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Agency Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1ITlc780gWjcW-R4x4SLI8v0n5zy32xDc/edit?gid=446067397#gid=446067397" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Budget Plan</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1AfbNQADu2tzSXho_mbvTnBPpNoYBQ3Os/edit?gid=113711553#gid=113711553" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Budget</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1-KMlCiPCblZY83w5x8qQTi3yWFXNTPdg/edit?gid=280312325#gid=280312325" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Campaign Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1KL418sT0JbKOYb1qQdBZGKxbsrgstrrTcXZMA_AP_sg/edit?gid=1135207139#gid=1135207139" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Campaign Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/18hepzas6QtSfIUYE-KC0_jgP52MH19Cy/edit?gid=1135207139#gid=1135207139" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Example Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1XLLqOA22VsEjC0glrZr8RB7-BPA7KgV_/edit?gid=877732739#gid=877732739" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Implementation Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1pOVep0cZPKkSCdW9d2D2TI6X-niRIESeoxNClCqWLX4/edit?gid=1647474694#gid=1647474694" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Marketing Operations Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1wn-uMENIQrsxdYyyVz8vGNSQiIk6RO3Ihgf64SRPpUE/edit?gid=640814154#gid=640814154" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Social Media Marketing Budget</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1Eo59WJe9BGeTd08VF09x4Gm2W912mLjgcUHYXekfsk0/edit?gid=1485165882#gid=1485165882" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingSix">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">6. Project Management</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">6. Project Management</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseSix" class="collapse" aria-labelledby="headingSix">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>
+                                        <p class="s4">New Product Development Gantt Chart </p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1oLE1Vo2erWqnwx-0NPx2nOxOpCOXAc2K/edit?gid=712064588#gid=712064588" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">New-Product Sales and Profit Forecasting Model </p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1yPOi55AVif0OmvPu5r_7mH0HYU6tNPtV/edit?gid=1279859009#gid=1279859009" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Product Development Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1snSnQ3XPMSyxPPmvTgt23EzftuH1JAbz/edit?gid=430498819#gid=430498819" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Production Management Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/11qGHsGVUzptPiaDBfTRFhpzkdzssSsav/edit?gid=312342961#gid=312342961" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Production Planning and Control Department Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1kQufdSzJFzgz3tPoM0sMaxQmEcckQiEa/edit?gid=1541208472#gid=1541208472" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Production Schedule Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1mczWnLKqhEXRzjEIJeSwmyO2-rw5FVGV/edit?gid=287786457#gid=287786457" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Delivarables Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/10ZbTU2uy0uYDramisozDmvLEvfkPBceB/edit?gid=793374646#gid=793374646" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Development Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1UKYWjNM-k6v8kMPSq7WJVUrcl-2LmDy7/edit?gid=1082454444#gid=1082454444" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Development Schedule Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1yenaxkcM84iaHOHcfElAwCjty242XNez/edit?gid=2042505649#gid=2042505649" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Earned Value Analysis</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1K8mNIDEPHbYBjnpXJcqe_zmvPuXqCCao/edit?gid=1180520320#gid=1180520320" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Implementation Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1FgC81oqLlSypg2OIUcvrGx7MLy1etruW/edit?gid=2075413115#gid=2075413115" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Life Cycle Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1RMmTEcohAvwPoE-iePc8NFx9YyLUtRs1/edit?gid=2025108427#gid=2025108427" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Maketing Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1VGRapq-4wEcDXXFPYsWYejw0QB7lyYj4/edit?gid=362955341#gid=362955341" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Management Audit Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1lWpmznaV1S0b1tSLWJnOuCWZnmObHfVG/edit?gid=1636353705#gid=1636353705" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Management Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1IJqomZ38yszKWRDxV6Xr0ma-Q1u65sa5/edit?gid=631433830#gid=631433830" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Management Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1X16WaqMljIxGsBkrKEARgVUTg1bRzDo_/edit?gid=1157228040#gid=1157228040" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Management Timeline Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1gloTWpZbdC-sDzO5ZA4P9nt5i1_C-H86/edit?gid=1586388677#gid=1586388677" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1-EyPvNKw2IIM9ORq3DaWCVRKsgrK8mEy/edit?gid=1271552594#gid=1271552594" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Proposal Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1r1e9SMkenW1H6gJFsFLkP-3_lYlpzzMz/edit?gid=832370280#gid=832370280" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Schedule Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1mkP2DHKlyrRMgbjd3OceIaTOpSOWXl6a/edit?gid=686621754#gid=686621754" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Status Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1LGpz7TsuZPKH6B0zp5qjF2UnjWuR9l4z/edit?gid=121012004#gid=121012004" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Status Report Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1O5e9WeBrBiCWm4kGjd22vrEaxFd3grR8/edit?gid=519001532#gid=519001532" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Timeline Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1HpeYw8PbHIYjezbWq8DeKUDApmMeztYy/edit?gid=1722629783#gid=1722629783" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Timeline</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1gXerB9VzJ_6-Bk5fNxqsGsfJ7C6SjZCe/edit?gid=839246291#gid=839246291" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Planner</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1qYfS-MkLYvTKiHZBeQ0BFJtUpZlfs22t/edit?gid=1005547027#gid=1005547027" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Schedule</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1RrsnS6ZuE9aQwyntFyAoINeiRHMiMEJP/edit?gid=1006744403#gid=1006744403" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Task List</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/19lvFKiySjbNdDdMieGmxnoyvvFKBWXX2/edit?gid=1637536169#gid=1637536169" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Task List with Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1LBpHFqa0xFJscdoLSWz0U6qdB1dPi1h_/edit?gid=1233132943#gid=1233132943" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Timecard Summary</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1s9s9wyVAOBjG2DwqPZ1G2VP57-TV1PI2/edit?gid=301524114#gid=301524114" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Timeline</p>
+                                    </td>
+                                    <td>
+                                        <p>
+                                            <a href="https://docs.google.com/spreadsheets/d/1IpYlsxjZzxF_cPmO4Ia-DDZxwaSOqBK9/edit?gid=1499883169#gid=1499883169" target="_blank">CLICK HERE-1</a>&nbsp;
+                                            <a href="https://docs.google.com/spreadsheets/d/1ekw0zeTRlB7Z72gxdMHuqejPN5Q-fZzA/edit?gid=786847372#gid=786847372" target="_blank">CLICK HERE-2</a>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Project Tracking</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1gEVxKe2ObAQw65z94VUlj6c3qZe4THjP/edit?gid=1604231092#gid=1604231092" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Yearly Project Management Gantt Chart Letter</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1plky6VXQenc7zHw75-aa_bmPEW7KnIQz/edit?gid=1341434429#gid=1341434429" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Yearly Project Management Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/13os_r7y1FC5PUaUYkxuxdXoGLakFaUjV/edit?gid=236792023#gid=236792023" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header" id="headingSeven">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed w-100 p-0 d-flex align-items-center" data-toggle="collapse" data-target="#collapseSeven" aria-expanded="false" aria-controls="collapseSeven">
+                                <h6 class="accordian_heading d-md-none mb-0 mt-1">7. Sales Templates</h6>
+                                <h5 class="accordian_heading mb-0 d-md-block d-none">7. Sales Templates</h5>
+                                <span class="arrow_container ml-auto"><i class="fa fa-angle-down rotate-icon"></i></span>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseSeven" class="collapse" aria-labelledby="headingSeven">
+                        <div class="card-body table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <p class="s4">Template Name</p>
+                                        </th>
+                                        <th>
+                                            <p class="s4">Action</p>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>
+                                        <p class="s4">12 month Sales Forecast</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1UMvC0WfNodXUtTL4b_NxktRSVo6WaEDB/edit?gid=509675586#gid=509675586" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">30 60 90 Sales Plan Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1xXZUnQ7tBbAehMwq17RJ46C3_KiSt4w8/edit?gid=365839388#gid=365839388" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Detailed Sales Forecast</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1pMbuOClLyc1QSWzwPxx8ID7dE522mpPd/edit?gid=774998847#gid=774998847" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">SaaS Cash Flow Forecast</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1tPw_mxVRpHU9DpJdJMTOgcFhVGYedIRP/edit?rtpof=true&gid=266078357#gid=266078357" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Sales Expense Budget Template</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1KN8DSqItIILNxL-5JVxNzx0Xs0h51dAr/edit?gid=1865784227#gid=1865784227" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Sales Forecasting Gantt Chart</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1JLGnNQCIJvKparIOF_HMTwbz0P9zvrmA/edit?gid=461149154#gid=461149154" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Sales Activity Gantt Chart Letter</p>
+                                    </td>
+                                    <td>
+                                        <p><a href="https://docs.google.com/spreadsheets/d/1wSMBhaGsD3QQg7oewTXxPvD1MI-GAnUk/edit?gid=755265862#gid=755265862" target="_blank">CLICK HERE</a></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="s4">Sales Invoice</p>
+                                    </td>
+                                    <td>
+                                        <p>
+                                            <a href="https://docs.google.com/spreadsheets/d/1-g9qaWSEK_sT7iSFvpZR4f2y3eTQH-fw/edit?gid=168926119#gid=168926119" target="_blank">CLICK HERE-1</a>&nbsp;
+                                            <a href="https://docs.google.com/spreadsheets/d/1BTU8_PlsoXzTKwe5kG3D3j3STEtZ2mFm/edit?gid=1411564828#gid=1411564828" target="_blank">CLICK HERE-2</a>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+{% end %}
